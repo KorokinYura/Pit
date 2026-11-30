@@ -1,0 +1,220 @@
+using System;
+using System.Collections.Generic;
+using Pit.Core.Characters;
+using Pit.Core.Combat;
+using Pit.Core.Content;
+using Pit.Core.Effects;
+using Pit.Core.Grid;
+using Pit.Core.Sim;
+using Pit.Core.Stats;
+using Pit.Core.Units;
+
+namespace Pit.Core.World
+{
+    public sealed class Location
+    {
+        private readonly LocationDef _def;
+        private readonly ContentDb _db;
+        private readonly SimRandom _rng;
+        private readonly Func<int> _nextUnitId;
+        private readonly List<Unit> _units = new List<Unit>();
+        private readonly List<GroundItem> _groundItems = new List<GroundItem>();
+        private readonly List<SpawnPoint> _spawns = new List<SpawnPoint>();
+        private int _nextGroundItemId = 1;
+
+        public Location(LocationDef def, ContentDb db, SimRandom rng, Func<int> nextUnitId)
+        {
+            _def = def;
+            _db = db;
+            _rng = rng;
+            _nextUnitId = nextUnitId;
+            Map = new GridMap(def.Width, def.Height);
+            foreach (var b in def.Blocked) Map.SetBlocked(b, true);
+            foreach (var s in def.Spawns) _spawns.Add(new SpawnPoint(s));
+        }
+
+        public string Id => _def.Id;
+        public GridMap Map { get; }
+        public IReadOnlyList<Unit> Units => _units;
+        public IReadOnlyList<GroundItem> GroundItems => _groundItems;
+        public IReadOnlyList<SpawnPoint> Spawns => _spawns;
+
+        /// <summary>AI/command hook, called per living unit in ascending Id order with the current tick.</summary>
+        public Action<Unit, int>? Think { get; set; }
+
+        public Unit AddCharacter(Character c, int groupId, int tick)
+        {
+            var pos = FindFreeTileNear(_def.Entry);
+            var u = new Unit
+            {
+                Id = _nextUnitId(),
+                Team = Team.Players,
+                Character = c,
+                GroupId = groupId,
+                Pos = pos,
+                Home = _def.Entry,
+            };
+            RecomputeStats(u);
+            u.Hp = u.Stats.Get(StatType.MaxHp);
+            InsertUnit(u);
+            return u;
+        }
+
+        public void RemoveUnit(int unitId)
+        {
+            int idx = _units.FindIndex(u => u.Id == unitId);
+            if (idx >= 0) _units.RemoveAt(idx);
+            foreach (var s in _spawns)
+                if (s.AliveUnitId == unitId) s.AliveUnitId = null;
+        }
+
+        public void RecomputeStats(Unit u)
+        {
+            var mods = new List<StatModifier>(EffectSystem.Modifiers(u, _db));
+            if (u.Character != null)
+                u.Stats = Leveling.ComputeStats(_db.Class(u.Character.ClassId), u.Character.Level, mods);
+            else if (u.Enemy != null)
+                u.Stats = StatBlock.Compute(u.Enemy.Stats, mods);
+            int max = u.Stats.Get(StatType.MaxHp);
+            if (u.Hp > max) u.Hp = max;
+        }
+
+        public GroundItem PlaceGroundItem(string itemId, int count, GridPos pos, int tick)
+        {
+            var g = new GroundItem
+            {
+                Id = _nextGroundItemId++,
+                ItemId = itemId,
+                Count = count,
+                Pos = pos,
+                DespawnAtTick = tick + SimConstants.GroundItemDespawnTicks,
+            };
+            _groundItems.Add(g);
+            return g;
+        }
+
+        public void DropLoot(EnemyDef e, GridPos pos, int tick)
+        {
+            if (e.LootTableId == null) return;
+            foreach (var entry in _db.Loot(e.LootTableId).Entries)
+            {
+                if (!_rng.RollPermille(entry.ChancePermille)) continue;
+                int count = _rng.NextInt(entry.Min, entry.Max + 1);
+                PlaceGroundItem(entry.ItemId, count, pos, tick);
+            }
+        }
+
+        public bool TryStep(Unit u, GridPos goal, int range, int tick)
+        {
+            if (u.Pos.DistanceTo(goal) <= range) return true;
+            if (tick < u.NextMoveTick) return true;
+            var path = Pathfinder.FindPath(Map, u.Pos, goal, range, p => IsOccupiedByOther(p, u));
+            if (path == null || path.Count == 0) return false;
+            u.Pos = path[0];
+            u.NextMoveTick = tick + CombatRules.MoveIntervalTicks(u.Stats.Get(StatType.MoveSpeed));
+            return true;
+        }
+
+        public void Tick(int tick, Func<Unit, bool> isManual, List<SimEvent> events)
+        {
+            // (1) spawns
+            foreach (var sp in _spawns)
+            {
+                if (tick < sp.RespawnAtTick) continue;
+                if (sp.AliveUnitId is int alive && _units.Exists(u => u.Id == alive)) continue;
+                SpawnEnemy(sp);
+            }
+
+            // (2) effects and stats
+            foreach (var u in _units.ToArray())
+            {
+                EffectSystem.Tick(u, _db, tick);
+                RecomputeStats(u);
+            }
+
+            // (3) AI / commands
+            if (Think != null)
+                foreach (var u in _units.ToArray())
+                    if (!u.IsDead) Think(u, tick);
+
+            // (4) deaths
+            foreach (var u in _units.ToArray())
+            {
+                if (!u.IsDead) continue;
+                events.Add(new UnitKilled(u.Id, u.LastDamagedBy, u.Enemy?.Id, u.Character?.Id, u.Pos));
+                RemoveUnit(u.Id);
+                if (u.Enemy != null)
+                {
+                    DropLoot(u.Enemy, u.Pos, tick);
+                    foreach (var sp in _spawns)
+                        if (sp.Def.EnemyId == u.Enemy.Id && sp.Def.Pos == u.Home)
+                        {
+                            sp.RespawnAtTick = tick + sp.Def.RespawnTicks;
+                            break;
+                        }
+                }
+            }
+
+            // (5) ground item despawn
+            _groundItems.RemoveAll(g => g.DespawnAtTick <= tick);
+        }
+
+        private void SpawnEnemy(SpawnPoint sp)
+        {
+            var def = _db.Enemy(sp.Def.EnemyId);
+            var u = new Unit
+            {
+                Id = _nextUnitId(),
+                Team = Team.Enemies,
+                Enemy = def,
+                Pos = FindFreeTileNear(sp.Def.Pos),
+                Home = sp.Def.Pos,
+            };
+            RecomputeStats(u);
+            u.Hp = u.Stats.Get(StatType.MaxHp);
+            InsertUnit(u);
+            sp.AliveUnitId = u.Id;
+        }
+
+        private void InsertUnit(Unit u)
+        {
+            int i = _units.Count;
+            while (i > 0 && _units[i - 1].Id > u.Id) i--;
+            _units.Insert(i, u);
+        }
+
+        private bool IsOccupiedByOther(GridPos p, Unit self)
+        {
+            foreach (var o in _units)
+                if (o != self && !o.IsDead && o.Pos == p) return true;
+            return false;
+        }
+
+        private bool IsFree(GridPos p)
+        {
+            if (!Map.IsWalkable(p)) return false;
+            foreach (var o in _units)
+                if (!o.IsDead && o.Pos == p) return false;
+            return true;
+        }
+
+        /// <summary>Chebyshev rings around center; each ring is walked clockwise starting from its north edge.</summary>
+        private GridPos FindFreeTileNear(GridPos center)
+        {
+            int maxR = Math.Max(Map.Width, Map.Height);
+            for (int r = 0; r <= maxR; r++)
+            {
+                if (r == 0)
+                {
+                    if (IsFree(center)) return center;
+                    continue;
+                }
+                for (int x = -r; x <= r; x++) { var p = new GridPos(center.X + x, center.Y - r); if (IsFree(p)) return p; }
+                for (int y = -r + 1; y <= r; y++) { var p = new GridPos(center.X + r, center.Y + y); if (IsFree(p)) return p; }
+                for (int x = r - 1; x >= -r; x--) { var p = new GridPos(center.X + x, center.Y + r); if (IsFree(p)) return p; }
+                for (int y = r - 1; y > -r; y--) { var p = new GridPos(center.X - r, center.Y + y); if (IsFree(p)) return p; }
+            }
+            throw new InvalidOperationException("No free tile in location '" + Id + "'");
+        }
+    }
+}
