@@ -19,7 +19,7 @@ namespace Pit.Core.World
         private readonly List<Character> _roster = new List<Character>();
         private readonly List<Group> _groups = new List<Group>();
         private readonly SortedDictionary<string, Location> _locations = new SortedDictionary<string, Location>(StringComparer.Ordinal);
-        private readonly Dictionary<int, int> _unitToCharacter = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _unitToGroup = new Dictionary<int, int>();
         private readonly List<SimEvent> _lastEvents = new List<SimEvent>();
         private int _nextUnitId;
         private int _nextCharacterId = 1;
@@ -103,7 +103,7 @@ namespace Pit.Core.World
             {
                 var c = _roster.First(r => r.Id == cid);
                 var u = loc.AddCharacter(c, g.Id, Tick);
-                _unitToCharacter[u.Id] = cid;
+                _unitToGroup[u.Id] = g.Id;
             }
             g.LocationId = locationId;
         }
@@ -223,15 +223,13 @@ namespace Pit.Core.World
                 return;
             }
             if (k.EnemyId == null) return;
-            if (!_unitToCharacter.TryGetValue(k.KillerUnitId, out var killerChar)) return;
+            if (!_unitToGroup.TryGetValue(k.KillerUnitId, out var killerGroupId)) return;
 
             var enemy = _db.Enemy(k.EnemyId);
             Gold += _rng.NextInt(enemy.GoldMin, enemy.GoldMax + 1);
 
-            var group = GroupOf(killerChar);
-            if (group == null) return;
             var recipients = loc.Units
-                .Where(u => !u.IsDead && u.Character != null && u.GroupId == group.Id)
+                .Where(u => !u.IsDead && u.Character != null && u.GroupId == killerGroupId)
                 .Select(u => u.Character!)
                 .OrderBy(c => c.Id)
                 .ToList();

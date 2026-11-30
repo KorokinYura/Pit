@@ -52,6 +52,12 @@ public class GameWorldTests
         rat.Hp = 1; rat.Effects.Add(new ActiveEffect { EffectId = "poison", SourceUnitId = me.Id, RemainingTicks = 50 });
         for (int i = 0; i < 20; i++) w.Advance();
         Assert.That(c.Xp + (c.Level - 1) * 100, Is.GreaterThanOrEqualTo(20)); }
+    [Test] public void KillerDiesSameTick_SurvivorGetsXp() { var w = World(); var a = w.Hire("a","warrior"); var b = w.Hire("b","warrior");
+        var g = w.CreateGroup(new[]{a.Id, b.Id}); w.SendGroup(g.Id, "field"); w.Advance();
+        var rat = w.GetLocation("field")!.Units.First(u => u.Enemy != null); var ua = w.FindUnit(a.Id)!;
+        rat.Hp = 0; rat.LastDamagedBy = ua.Id; ua.Hp = 0; w.Advance();
+        Assert.That(w.LastTickEvents.OfType<UnitKilled>().First().VictimCharacterId, Is.EqualTo(a.Id));
+        Assert.That(b.Xp, Is.EqualTo(20)); Assert.That(a.Xp, Is.EqualTo(0)); Assert.That(w.Gold, Is.GreaterThan(0)); }
     [Test] public void Recall_RemovesUnits_KeepsGroup() { var w = World(); var g = Solo(w, out var c); w.SendGroup(g.Id, "field");
         w.RecallGroup(g.Id); Assert.That(w.FindUnit(c.Id), Is.Null); Assert.That(g.CharacterIds, Does.Contain(c.Id));
         Assert.That(g.LocationId, Is.Null); }
