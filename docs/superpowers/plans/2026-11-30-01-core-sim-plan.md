@@ -8,7 +8,7 @@
 
 **Tech Stack:** C# 9, .NET Standard 2.1 (ядро), .NET 8 + NUnit 3 (тесты; NUnit совместим с Unity Test Framework).
 
-**Spec:** `/mnt/project-files/docs/specs/2026-11-30-iso-rpg-design.md` (утверждён 2026-11-30). Этот план покрывает разделы 5.1–5.3c и бой из 5.5; остальное — в планах 2–4 (см. «Дорожная карта» в конце).
+**Spec:** `docs/superpowers/specs/2026-11-30-iso-rpg-design.md` (утверждён 2026-11-30). Этот план покрывает разделы 5.1–5.3c и бой из 5.5; остальное — в планах 2–4 (см. «Дорожная карта» в конце).
 
 ## Global Constraints
 
