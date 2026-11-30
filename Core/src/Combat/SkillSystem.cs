@@ -9,10 +9,14 @@ namespace Pit.Core.Combat
 {
     public static class SkillSystem
     {
+        /// <summary>The skill's cooldown has run out (or never started) for this unit.</summary>
+        public static bool IsReady(Unit user, string skillId, int tick) =>
+            !user.ReadyAtTick.TryGetValue(skillId, out int readyAt) || tick >= readyAt;
+
         public static SkillUseResult TryUse(Unit user, SkillDef skill, Unit? target, IReadOnlyList<Unit> allies,
             ContentDb db, SimRandom rng, int tick, bool isBasicAttack)
         {
-            if (user.ReadyAtTick.TryGetValue(skill.Id, out int readyAt) && tick < readyAt)
+            if (!IsReady(user, skill.Id, tick))
                 return SkillUseResult.OnCooldown;
 
             var targets = new List<Unit>();

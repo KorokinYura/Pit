@@ -21,6 +21,11 @@ namespace Pit.Core.World
         private readonly List<Unit> _units = new List<Unit>();
         private readonly List<GroundItem> _groundItems = new List<GroundItem>();
         private readonly List<SpawnPoint> _spawns = new List<SpawnPoint>();
+        private readonly Pathfinder _paths;
+        /// <summary>Living units per tile, trusted only while <see cref="_occupancyLive"/> (the built-in AI phase of a
+        /// tick). Units that die mid-phase stay counted, so a non-zero count is confirmed by a scan.</summary>
+        private readonly int[] _occupancy;
+        private bool _occupancyLive;
         private int _nextGroundItemId = 1;
 
         public Location(LocationDef def, ContentDb db, SimRandom rng, Func<int> nextUnitId)
@@ -32,6 +37,8 @@ namespace Pit.Core.World
             Map = new GridMap(def.Width, def.Height);
             foreach (var b in def.Blocked) Map.SetBlocked(b, true);
             foreach (var s in def.Spawns) _spawns.Add(new SpawnPoint(s));
+            _paths = new Pathfinder(Map);
+            _occupancy = new int[def.Width * def.Height];
         }
 
         public string Id => _def.Id;
@@ -123,9 +130,14 @@ namespace Pit.Core.World
         {
             if (HasArrived(u, goal, range)) return true;
             if (tick < u.NextMoveTick) return true;
-            var path = Pathfinder.FindPath(Map, u.Pos, goal, range, p => IsOccupiedByOther(p, u));
+            var path = _paths.FindPath(u.Pos, goal, range, p => IsOccupiedByOther(p, u));
             if (path == null || path.Count == 0) return false;
             if (IsOccupiedByOther(path[0], u)) return true; // never stack; only an occupied goal can get here
+            if (_occupancyLive)
+            {
+                AdjustOccupancy(u.Pos, -1);
+                AdjustOccupancy(path[0], +1);
+            }
             u.Pos = path[0];
             u.NextMoveTick = tick + CombatRules.MoveIntervalTicks(u.Stats.Get(StatType.MoveSpeed));
             return true;
@@ -148,17 +160,26 @@ namespace Pit.Core.World
                 RecomputeStats(u);
             }
 
-            // (3) AI / commands
-            foreach (var u in _units.ToArray())
+            // (3) AI / commands. The built-in AI moves units only through TryStep, which keeps the occupancy grid
+            // current; an override might not, so it gets the plain scan.
+            if (Think == null) RebuildOccupancy();
+            try
             {
-                if (u.IsDead) continue;
-                if (Think != null) Think(u, tick);
-                else if (u.Enemy != null) EnemyAI.Think(u, this, tick);
-                else if (u.Character != null)
+                foreach (var u in _units.ToArray())
                 {
-                    if (isManual(u)) CharacterAI.ThinkManual(u, this, tick);
-                    else CharacterAI.ThinkAuto(u, this, tick);
+                    if (u.IsDead) continue;
+                    if (Think != null) Think(u, tick);
+                    else if (u.Enemy != null) EnemyAI.Think(u, this, tick);
+                    else if (u.Character != null)
+                    {
+                        if (isManual(u)) CharacterAI.ThinkManual(u, this, tick);
+                        else CharacterAI.ThinkAuto(u, this, tick);
+                    }
                 }
+            }
+            finally
+            {
+                _occupancyLive = false;
             }
             PickUpLoot();
 
@@ -219,11 +240,35 @@ namespace Pit.Core.World
             _units.Insert(i, u);
         }
 
+        /// <summary>
+        /// Floods from the unit over walkable tiles free of other living units; ask the returned pathfinder's
+        /// CanReach until the next flood.
+        /// </summary>
+        internal Pathfinder FloodFrom(Unit u)
+        {
+            _paths.Flood(u.Pos, p => IsOccupiedByOther(p, u));
+            return _paths;
+        }
+
         public bool IsOccupiedByOther(GridPos p, Unit self)
         {
+            if (_occupancyLive && Map.InBounds(p) && _occupancy[p.Y * Map.Width + p.X] == 0) return false;
             foreach (var o in _units)
                 if (o != self && !o.IsDead && o.Pos == p) return true;
             return false;
+        }
+
+        private void RebuildOccupancy()
+        {
+            Array.Clear(_occupancy, 0, _occupancy.Length);
+            foreach (var o in _units)
+                if (!o.IsDead) AdjustOccupancy(o.Pos, +1);
+            _occupancyLive = true;
+        }
+
+        private void AdjustOccupancy(GridPos p, int delta)
+        {
+            if (Map.InBounds(p)) _occupancy[p.Y * Map.Width + p.X] += delta;
         }
 
         private bool IsFree(GridPos p)

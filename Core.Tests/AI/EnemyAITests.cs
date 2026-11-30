@@ -17,4 +17,11 @@ public class EnemyAITests
         RunTicks(loc, 0, 3, manual: true); w.Pos = new GridPos(1,1); w.MoveTarget = null;
         var rat = loc.Units.Single(u => u.Enemy != null); rat.Pos = new GridPos(8,10);
         RunTicks(loc, 4, 60, manual: true); Assert.That(rat.Pos, Is.EqualTo(new GridPos(10,10))); }
+
+    [Test] public void UnreachableTarget_FailedPathWaitsForNextMoveSlot() {
+        var (loc, w) = FieldWithWarrior(ControlMode.Manual, warriorAt: new GridPos(7,10), wallAroundRat: true);
+        RunTicks(loc, 0, 1, manual: true);
+        var rat = loc.Units.Single(u => u.Enemy != null);
+        Assert.That(rat.Pos, Is.EqualTo(new GridPos(10,10)));
+        Assert.That(rat.NextMoveTick, Is.EqualTo(Pit.Core.Combat.CombatRules.MoveIntervalTicks(rat.Stats.Get(Pit.Core.Stats.StatType.MoveSpeed)))); }
 }

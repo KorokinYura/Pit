@@ -20,6 +20,7 @@ namespace Pit.Core.AI
             u.TargetUnitId = null;
             var db = loc.Db;
             var basic = db.Skill(db.Class(c.ClassId).BasicAttackSkillId);
+            if (!CanAct(u, basic, tick)) return; // every branch below would only wait this tick
             var enemies = SortedEnemies(u, loc);
 
             // (1) looped skills, in bar order, except the basic attack
@@ -102,6 +103,15 @@ namespace Pit.Core.AI
                 loc.TryStep(u, target.Pos, basic.Range, tick);
         }
 
+        /// <summary>The unit may move, or its basic attack or a looped skill is off cooldown.</summary>
+        private static bool CanAct(Unit u, SkillDef basic, int tick)
+        {
+            if (tick >= u.NextMoveTick || SkillSystem.IsReady(u, basic.Id, tick)) return true;
+            foreach (var skillId in u.Character!.SkillBar.LoopedSkillsInOrder())
+                if (SkillSystem.IsReady(u, skillId, tick)) return true;
+            return false;
+        }
+
         private static bool HasEffect(Unit u, string effectId)
         {
             foreach (var e in u.Effects) if (e.EffectId == effectId) return true;
@@ -128,12 +138,15 @@ namespace Pit.Core.AI
             return list;
         }
 
+        /// <summary>Nearest enemy the unit can get within range of; one flood from the unit answers for all of them.</summary>
         private static Unit? PickReachable(Unit u, Location loc, List<Unit> sortedEnemies, int range)
         {
+            Pathfinder? reach = null;
             foreach (var e in sortedEnemies)
             {
                 if (u.Pos.DistanceTo(e.Pos) <= range) return e;
-                if (Pathfinder.FindPath(loc.Map, u.Pos, e.Pos, range, p => loc.IsOccupiedByOther(p, u)) != null) return e;
+                reach ??= loc.FloodFrom(u);
+                if (reach.CanReach(e.Pos, range)) return e;
             }
             return null;
         }
