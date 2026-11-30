@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Core.Characters;
+using Pit.Core.AI;
 using Pit.Core.Combat;
 using Pit.Core.Content;
 using Pit.Core.Effects;
@@ -34,12 +35,14 @@ namespace Pit.Core.World
         }
 
         public string Id => _def.Id;
+        public ContentDb Db => _db;
+        public SimRandom Rng => _rng;
         public GridMap Map { get; }
         public IReadOnlyList<Unit> Units => _units;
         public IReadOnlyList<GroundItem> GroundItems => _groundItems;
         public IReadOnlyList<SpawnPoint> Spawns => _spawns;
 
-        /// <summary>AI/command hook, called per living unit in ascending Id order with the current tick.</summary>
+        /// <summary>Optional override of the default AI dispatch, called per living unit in ascending Id order with the current tick.</summary>
         public Action<Unit, int>? Think { get; set; }
 
         public Unit AddCharacter(Character c, int groupId, int tick)
@@ -133,9 +136,18 @@ namespace Pit.Core.World
             }
 
             // (3) AI / commands
-            if (Think != null)
-                foreach (var u in _units.ToArray())
-                    if (!u.IsDead) Think(u, tick);
+            foreach (var u in _units.ToArray())
+            {
+                if (u.IsDead) continue;
+                if (Think != null) Think(u, tick);
+                else if (u.Enemy != null) EnemyAI.Think(u, this, tick);
+                else if (u.Character != null)
+                {
+                    if (isManual(u)) CharacterAI.ThinkManual(u, this, tick);
+                    else CharacterAI.ThinkAuto(u, this, tick);
+                }
+            }
+            PickUpLoot();
 
             // (4) deaths
             foreach (var u in _units.ToArray())
@@ -153,6 +165,21 @@ namespace Pit.Core.World
 
             // (5) ground item despawn
             _groundItems.RemoveAll(g => g.DespawnAtTick <= tick);
+        }
+
+        private void PickUpLoot()
+        {
+            if (_groundItems.Count == 0) return;
+            foreach (var u in _units)
+            {
+                if (u.IsDead || u.Character == null) continue;
+                foreach (var g in _groundItems)
+                {
+                    if (g.Count <= 0 || g.Pos != u.Pos) continue;
+                    g.Count -= u.Character.Inventory.TryAdd(_db.Item(g.ItemId), g.Count);
+                }
+            }
+            _groundItems.RemoveAll(g => g.Count <= 0);
         }
 
         private void SpawnEnemy(SpawnPoint sp)
@@ -179,7 +206,7 @@ namespace Pit.Core.World
             _units.Insert(i, u);
         }
 
-        private bool IsOccupiedByOther(GridPos p, Unit self)
+        public bool IsOccupiedByOther(GridPos p, Unit self)
         {
             foreach (var o in _units)
                 if (o != self && !o.IsDead && o.Pos == p) return true;

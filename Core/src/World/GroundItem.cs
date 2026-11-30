@@ -6,7 +6,7 @@ namespace Pit.Core.World
     {
         public int Id { get; init; }
         public string ItemId { get; init; } = "";
-        public int Count { get; init; }
+        public int Count { get; set; }
         public GridPos Pos { get; init; }
         public int DespawnAtTick { get; init; }
     }
