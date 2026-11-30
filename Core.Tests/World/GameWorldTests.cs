@@ -82,4 +82,16 @@ public class GameWorldTests
         w.IssueMove(a.Id, new GridPos(1, 15)); w.IssueAttack(b.Id, 999);
         w.ObservedGroupId = null; w.Advance(); w.ObservedGroupId = g.Id;
         Assert.That(w.FindUnit(a.Id)!.MoveTarget, Is.Null); Assert.That(w.FindUnit(b.Id)!.TargetUnitId, Is.Null); }
+    [Test] public void StateHash_CoversRngEffectsCooldownsAndMoveTimer() {
+        (GameWorld w, Unit me) Setup() { var w = World(); var g = Solo(w, out var c); w.SendGroup(g.Id, "field"); w.Advance(); return (w, w.FindUnit(c.Id)!); }
+        var (w0, _) = Setup(); var baseline = w0.StateHash();
+        var (w1, _) = Setup(); w1.GetLocation("field")!.Rng.NextInt(0, 10);
+        Assert.That(w1.StateHash(), Is.Not.EqualTo(baseline), "rng");
+        var (w2, u2) = Setup(); u2.Effects.Add(new ActiveEffect { EffectId = "poison", SourceUnitId = 9, RemainingTicks = 5 });
+        Assert.That(w2.StateHash(), Is.Not.EqualTo(baseline), "effect");
+        var (w3, u3) = Setup(); u3.ReadyAtTick["battle_cry"] = 500;
+        Assert.That(w3.StateHash(), Is.Not.EqualTo(baseline), "cooldown");
+        var (w4, u4) = Setup(); u4.NextMoveTick += 3;
+        Assert.That(w4.StateHash(), Is.Not.EqualTo(baseline), "move timer");
+        var (w5, _) = Setup(); Assert.That(w5.StateHash(), Is.EqualTo(baseline)); }
 }

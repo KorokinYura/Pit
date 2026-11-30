@@ -166,7 +166,8 @@ namespace Pit.Core.World
         {
             var inv = CultureInfo.InvariantCulture;
             var sb = new StringBuilder();
-            sb.Append("T").Append(Tick.ToString(inv)).Append(" G").Append(Gold.ToString(inv)).Append('\n');
+            sb.Append("T").Append(Tick.ToString(inv)).Append(" G").Append(Gold.ToString(inv))
+              .Append(" R").Append(_rng.State.ToString(inv)).Append('\n');
             foreach (var c in _roster.OrderBy(c => c.Id))
             {
                 sb.Append("C").Append(c.Id.ToString(inv)).Append(" L").Append(c.Level.ToString(inv))
@@ -182,8 +183,17 @@ namespace Pit.Core.World
             {
                 sb.Append("L ").Append(loc.Id).Append('\n');
                 foreach (var u in loc.Units.OrderBy(u => u.Id))
+                {
                     sb.Append(" U").Append(u.Id.ToString(inv)).Append(" (").Append(u.Pos.X.ToString(inv)).Append(',')
-                      .Append(u.Pos.Y.ToString(inv)).Append(") H").Append(u.Hp.ToString(inv)).Append('\n');
+                      .Append(u.Pos.Y.ToString(inv)).Append(") H").Append(u.Hp.ToString(inv))
+                      .Append(" M").Append(u.NextMoveTick.ToString(inv)).Append(" E[");
+                    foreach (var e in u.Effects)
+                        sb.Append(e.EffectId).Append(':').Append(e.RemainingTicks.ToString(inv)).Append('@').Append(e.SourceUnitId.ToString(inv)).Append(';');
+                    sb.Append("] CD[");
+                    foreach (var cd in u.ReadyAtTick.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+                        sb.Append(cd.Key).Append(':').Append(cd.Value.ToString(inv)).Append(';');
+                    sb.Append("]\n");
+                }
                 foreach (var g in loc.GroundItems.OrderBy(g => g.Id))
                     sb.Append(" G").Append(g.Id.ToString(inv)).Append(' ').Append(g.ItemId).Append('x').Append(g.Count.ToString(inv))
                       .Append(" (").Append(g.Pos.X.ToString(inv)).Append(',').Append(g.Pos.Y.ToString(inv)).Append(")\n");
