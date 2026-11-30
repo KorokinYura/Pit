@@ -15,6 +15,9 @@ namespace Pit.Core.AI
         {
             var c = u.Character;
             if (c == null) return;
+            // Manual orders only live while the group is observed; an unobserved manual unit drops them.
+            u.MoveTarget = null;
+            u.TargetUnitId = null;
             var db = loc.Db;
             var basic = db.Skill(db.Class(c.ClassId).BasicAttackSkillId);
             var enemies = SortedEnemies(u, loc);

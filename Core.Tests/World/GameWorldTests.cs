@@ -76,4 +76,10 @@ public class GameWorldTests
     [Test] public void SameSeed_SameStateHash() {
         string Run() { var w = World(); var g = Solo(w, out _); w.SendGroup(g.Id, "field"); for (int i = 0; i < 300; i++) w.Advance(); return w.StateHash(); }
         Assert.That(Run(), Is.EqualTo(Run())); }
+    [Test] public void ManualOrders_ClearedWhileUnobserved() { var w = World();
+        var a = w.Hire("a", "warrior"); var b = w.Hire("b", "warrior"); a.Mode = ControlMode.Manual; b.Mode = ControlMode.Manual;
+        var g = w.CreateGroup(new[] { a.Id, b.Id }); w.SendGroup(g.Id, "field"); w.ObservedGroupId = g.Id;
+        w.IssueMove(a.Id, new GridPos(1, 15)); w.IssueAttack(b.Id, 999);
+        w.ObservedGroupId = null; w.Advance(); w.ObservedGroupId = g.Id;
+        Assert.That(w.FindUnit(a.Id)!.MoveTarget, Is.Null); Assert.That(w.FindUnit(b.Id)!.TargetUnitId, Is.Null); }
 }
