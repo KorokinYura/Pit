@@ -36,14 +36,14 @@ namespace Pit.Core.World
 
         public string Id => _def.Id;
         public ContentDb Db => _db;
-        public SimRandom Rng => _rng;
+        internal SimRandom Rng => _rng;
         public GridMap Map { get; }
         public IReadOnlyList<Unit> Units => _units;
         public IReadOnlyList<GroundItem> GroundItems => _groundItems;
         public IReadOnlyList<SpawnPoint> Spawns => _spawns;
 
         /// <summary>Optional override of the default AI dispatch, called per living unit in ascending Id order with the current tick.</summary>
-        public Action<Unit, int>? Think { get; set; }
+        internal Action<Unit, int>? Think { get; set; }
 
         public Unit AddCharacter(Character c, int groupId, int tick)
         {

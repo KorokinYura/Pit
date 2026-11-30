@@ -69,4 +69,9 @@ public class LocationTests
         Assert.That(loc.Units.Count, Is.EqualTo(1));
         loc.Tick(301, _ => false, ev);
         Assert.That(loc.Units.Count, Is.EqualTo(2)); }
+
+    [Test] public void RngAndThink_AreNotPublic() {
+        var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
+        Assert.That(typeof(Location).GetProperty("Rng", flags), Is.Null);
+        Assert.That(typeof(Location).GetProperty("Think", flags), Is.Null); }
 }
