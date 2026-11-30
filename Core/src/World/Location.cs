@@ -142,16 +142,12 @@ namespace Pit.Core.World
             {
                 if (!u.IsDead) continue;
                 events.Add(new UnitKilled(u.Id, u.LastDamagedBy, u.Enemy?.Id, u.Character?.Id, u.Pos));
+                var spawn = _spawns.Find(sp => sp.AliveUnitId == u.Id);
                 RemoveUnit(u.Id);
                 if (u.Enemy != null)
                 {
                     DropLoot(u.Enemy, u.Pos, tick);
-                    foreach (var sp in _spawns)
-                        if (sp.Def.EnemyId == u.Enemy.Id && sp.Def.Pos == u.Home)
-                        {
-                            sp.RespawnAtTick = tick + sp.Def.RespawnTicks;
-                            break;
-                        }
+                    if (spawn != null) spawn.RespawnAtTick = tick + spawn.Def.RespawnTicks;
                 }
             }
 

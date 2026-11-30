@@ -53,4 +53,20 @@ public class LocationTests
         var a = loc.AddCharacter(W(1), 1, 0); var b = loc.AddCharacter(W(2), 1, 0);
         loc.Think = (u, _) => seen.Add(u.Id); loc.Tick(0, _ => false, new());
         Assert.That(seen, Is.EqualTo(seen.OrderBy(i => i).ToList())); Assert.That(seen, Does.Contain(a.Id).And.Contain(b.Id)); }
+
+    [Test] public void TwoSpawnsSameEnemyAndPos_EachRespectsOwnTimer() {
+        var def = new Pit.Core.Content.LocationDef { Id = "twin", Width = 20, Height = 20, Entry = new GridPos(1, 1),
+            Spawns = new[] {
+                new Pit.Core.Content.SpawnPointDef { Pos = new GridPos(10, 10), EnemyId = "rat", RespawnTicks = 100 },
+                new Pit.Core.Content.SpawnPointDef { Pos = new GridPos(10, 10), EnemyId = "rat", RespawnTicks = 300 } } };
+        int n = 0; var loc = new Location(def, Db, new SimRandom(1), () => ++n); var ev = new List<SimEvent>();
+        loc.Tick(0, _ => false, ev); Assert.That(loc.Units.Count, Is.EqualTo(2));
+        var second = loc.Spawns[1].AliveUnitId!.Value;
+        loc.Units.Single(u => u.Id == second).Hp = 0;
+        loc.Tick(1, _ => false, ev);
+        Assert.That(loc.Units.Count, Is.EqualTo(1));
+        for (int t = 2; t <= 300; t++) loc.Tick(t, _ => false, ev);
+        Assert.That(loc.Units.Count, Is.EqualTo(1));
+        loc.Tick(301, _ => false, ev);
+        Assert.That(loc.Units.Count, Is.EqualTo(2)); }
 }
