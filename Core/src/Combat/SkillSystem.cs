@@ -40,9 +40,10 @@ namespace Pit.Core.Combat
             }
 
             EffectDef? fx = skill.EffectId != null ? db.Effect(skill.EffectId) : null;
+            int damagePercent = skill.Target == SkillTarget.Enemy ? skill.DamagePercent : 0; // only hostile skills deal damage
             foreach (var t in targets)
             {
-                int dmg = CombatRules.Damage(user.Stats.Get(StatType.Attack), skill.DamagePercent, t.Stats.Get(StatType.Defense));
+                int dmg = CombatRules.Damage(user.Stats.Get(StatType.Attack), damagePercent, t.Stats.Get(StatType.Defense));
                 if (dmg > 0)
                 {
                     t.Hp -= dmg;

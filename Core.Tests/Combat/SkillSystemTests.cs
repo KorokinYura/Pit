@@ -71,4 +71,13 @@ public class SkillSystemTests
     [Test] public void FailedUse_DoesNotStartCooldown() { var (w, rat, db) = Duel(2);
         SkillSystem.TryUse(w, db.Skill("slash"), rat, new[] { w }, db, new SimRandom(1), 0, true);
         Assert.That(w.ReadyAtTick, Is.Empty); }
+
+    [TestCase(SkillTarget.Self)]
+    [TestCase(SkillTarget.Ally)]
+    [TestCase(SkillTarget.Group)]
+    public void NonEnemySkill_DealsNoDamage(SkillTarget target) { var (w1, w2, _, db) = ThreeWarriors();
+        var skill = new SkillDef { Id = "odd", Target = target, Range = 1, CooldownTicks = 10, DamagePercent = 100 };
+        Assert.That(SkillSystem.TryUse(w1, skill, w2, new[] { w1, w2 }, db, new SimRandom(1), 0, false), Is.EqualTo(SkillUseResult.Used));
+        Assert.That(w1.Hp, Is.EqualTo(w1.Stats.Get(Pit.Core.Stats.StatType.MaxHp)));
+        Assert.That(w2.Hp, Is.EqualTo(w2.Stats.Get(Pit.Core.Stats.StatType.MaxHp))); }
 }
