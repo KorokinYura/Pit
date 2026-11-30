@@ -136,3 +136,12 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Pure C# core (not Unity-generated)
+!/PitCore.sln
+!/Core/*.csproj
+!/Core.Tests/*.csproj
+/Core/bin/
+/Core/obj/
+/Core.Tests/bin/
+/Core.Tests/obj/
