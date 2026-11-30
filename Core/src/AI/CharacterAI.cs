@@ -69,11 +69,11 @@ namespace Pit.Core.AI
 
             if (u.MoveTarget is GridPos mt)
             {
-                if (u.Pos == mt) u.MoveTarget = null;
+                if (loc.HasArrived(u, mt, 0)) u.MoveTarget = null;
                 else
                 {
                     if (!loc.TryStep(u, mt, 0, tick)) u.MoveTarget = null; // unreachable
-                    else if (u.Pos == mt) u.MoveTarget = null;
+                    else if (loc.HasArrived(u, mt, 0)) u.MoveTarget = null;
                     return;
                 }
             }
@@ -152,6 +152,7 @@ namespace Pit.Core.AI
             foreach (var g in items)
             {
                 if (g.Pos == u.Pos) return true; // picked up at the end of this tick
+                if (loc.IsOccupiedByOther(g.Pos, u)) continue; // someone stands on it; units never share a tile
                 if (loc.TryStep(u, g.Pos, 0, tick)) return true;
             }
             return false;

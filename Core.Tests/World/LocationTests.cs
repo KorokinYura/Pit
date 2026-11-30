@@ -74,4 +74,15 @@ public class LocationTests
         var flags = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance;
         Assert.That(typeof(Location).GetProperty("Rng", flags), Is.Null);
         Assert.That(typeof(Location).GetProperty("Think", flags), Is.Null); }
+
+    [Test] public void TwoEnemiesSharingSpawn_DoNotStackAtHome() {
+        var def = new Pit.Core.Content.LocationDef { Id = "twin2", Width = 20, Height = 20, Entry = new GridPos(1, 1),
+            Spawns = new[] {
+                new Pit.Core.Content.SpawnPointDef { Pos = new GridPos(10, 10), EnemyId = "rat", RespawnTicks = 100 },
+                new Pit.Core.Content.SpawnPointDef { Pos = new GridPos(10, 10), EnemyId = "rat", RespawnTicks = 100 } } };
+        int n = 0; var loc = new Location(def, Db, new SimRandom(1), () => ++n); var ev = new List<SimEvent>();
+        for (int t = 0; t <= 40; t++) loc.Tick(t, _ => false, ev);
+        Assert.That(loc.Units.Count, Is.EqualTo(2));
+        Assert.That(loc.Units[0].Pos, Is.Not.EqualTo(loc.Units[1].Pos));
+        Assert.That(loc.Units[1].Pos.DistanceTo(new GridPos(10, 10)), Is.EqualTo(1)); }
 }

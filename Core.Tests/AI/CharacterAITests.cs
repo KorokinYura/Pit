@@ -45,4 +45,20 @@ public class CharacterAITests
         Assert.That(inv.CountOf("rat_tail"), Is.EqualTo(3));
         Assert.That(loc.GroundItems.Single().ItemId, Is.EqualTo("rusty_sword"));
         RunTicks(loc, 2, 600, manual: false); Assert.That(loc.GroundItems, Is.Empty); }
+
+    [Test] public void ManualMoveOntoAlly_StopsAdjacent_AndClearsOrder() {
+        var (loc, w) = FieldWithWarrior(ControlMode.Manual, killRats: false);
+        var ally = loc.AddCharacter(new Character { Id = 2, Name = "a", ClassId = "warrior", Mode = ControlMode.Manual }, 1, 0);
+        ally.Pos = new GridPos(1, 6); w.MoveTarget = ally.Pos;
+        RunTicks(loc, 0, 40, manual: true);
+        Assert.That(w.Pos, Is.Not.EqualTo(ally.Pos)); Assert.That(w.Pos.DistanceTo(ally.Pos), Is.EqualTo(1));
+        Assert.That(w.MoveTarget, Is.Null); }
+
+    [Test] public void LootFetch_DoesNotStepOntoTeammateStandingOnLoot() {
+        var (loc, w) = FieldWithWarrior(ControlMode.Auto, killRats: false);
+        var mate = loc.AddCharacter(new Character { Id = 2, Name = "m", ClassId = "warrior" }, 1, 0);
+        mate.Character!.Inventory.TryAdd(Db.Item("rusty_sword"), Leveling.InventorySlots); // full: cannot take the tail
+        mate.Pos = new GridPos(6, 1); loc.PlaceGroundItem("rat_tail", 1, mate.Pos, 0);
+        RunTicks(loc, 0, 60, manual: false);
+        Assert.That(w.Pos, Is.Not.EqualTo(mate.Pos)); Assert.That(loc.GroundItems.Single().ItemId, Is.EqualTo("rat_tail")); }
 }

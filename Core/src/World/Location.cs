@@ -107,12 +107,25 @@ namespace Pit.Core.World
             }
         }
 
+        /// <summary>
+        /// In range of the goal, or (for range 0) next to a goal tile that another living unit stands on:
+        /// units never share a tile, so that is as close as the unit can get.
+        /// </summary>
+        public bool HasArrived(Unit u, GridPos goal, int range)
+        {
+            int d = u.Pos.DistanceTo(goal);
+            if (d <= range) return true;
+            return range == 0 && d == 1 && IsOccupiedByOther(goal, u);
+        }
+
+        /// <summary>One step toward the goal. True when moving, waiting for the move timer or arrived; false when unreachable.</summary>
         public bool TryStep(Unit u, GridPos goal, int range, int tick)
         {
-            if (u.Pos.DistanceTo(goal) <= range) return true;
+            if (HasArrived(u, goal, range)) return true;
             if (tick < u.NextMoveTick) return true;
             var path = Pathfinder.FindPath(Map, u.Pos, goal, range, p => IsOccupiedByOther(p, u));
             if (path == null || path.Count == 0) return false;
+            if (IsOccupiedByOther(path[0], u)) return true; // never stack; only an occupied goal can get here
             u.Pos = path[0];
             u.NextMoveTick = tick + CombatRules.MoveIntervalTicks(u.Stats.Get(StatType.MoveSpeed));
             return true;
