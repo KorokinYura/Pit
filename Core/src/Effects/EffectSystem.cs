@@ -33,7 +33,7 @@ namespace Pit.Core.Effects
             for (int i = 0; i < u.Effects.Count; i++)
             {
                 var e = u.Effects[i];
-                if (damageTick)
+                if (damageTick && !u.IsDead) // the lethal tick keeps its kill credit
                 {
                     int dps = db.Effect(e.EffectId).DamagePerSecond;
                     if (dps > 0)

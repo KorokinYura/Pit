@@ -46,4 +46,13 @@ public class EffectSystemTests
     [Test] public void Modifiers_YieldsActiveEffectModifiers() { var (u, db) = Target(0);
         u.Effects.Add(new ActiveEffect { EffectId = "battle_cry_fx", SourceUnitId = 1, RemainingTicks = 10 });
         Assert.That(EffectSystem.Modifiers(u, db), Is.EquivalentTo(db.Effect("battle_cry_fx").Modifiers)); }
+
+    [Test] public void SecondDot_AfterLethalTick_KeepsKillCredit_ButStillCountsDown() { var (u, db) = Target(0);
+        db.Add(new EffectDef { Id = "bleed", IsDebuff = true, DurationTicks = 50, DamagePerSecond = 4 });
+        u.Hp = 3;
+        u.Effects.Add(new ActiveEffect { EffectId = "poison", SourceUnitId = 7, RemainingTicks = 50 });
+        u.Effects.Add(new ActiveEffect { EffectId = "bleed", SourceUnitId = 8, RemainingTicks = 50 });
+        EffectSystem.Tick(u, db, 10);
+        Assert.That(u.LastDamagedBy, Is.EqualTo(7)); Assert.That(u.Hp, Is.EqualTo(0));
+        Assert.That(u.Effects.Select(e => e.RemainingTicks), Is.EqualTo(new[] { 49, 49 })); }
 }
