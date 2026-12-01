@@ -109,6 +109,11 @@ namespace Pit.Tests.Progression
 
             sim.Tick();
             Assert.That(Rats(sim).Length, Is.EqualTo(1));
+
+            // And again: respawning never runs out.
+            Kill(sim, Rats(sim).Single());
+            sim.Tick(100);
+            Assert.That(Rats(sim).Length, Is.EqualTo(1));
         }
 
         [Test]

@@ -16,8 +16,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, every character (level, xp, inventory, health, position) and
-    /// every enemy (location, health, position) and every ground item, each ordered by PersistentId. Positions are
-    /// rounded to 0.001.
+    /// every enemy (location, health, position, effects, cooldowns), spawn point timers, every ground item, the random
+    /// state and the id allocator; entities ordered by PersistentId. Positions are compared bit for bit.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -32,6 +32,8 @@ namespace Pit.Tests.Support
             _hash = OffsetBasis;
             Add((ulong)sim.CurrentTick);
             Add(sim.GetSingleton<PlayerWallet>().Gold);
+            Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
+            Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
             foreach (var character in SortedByPersistentId<Character>(sim))
             {
                 var data = sim.EntityManager.GetComponentData<Character>(character);
@@ -52,6 +54,15 @@ namespace Pit.Tests.Support
                 AddUnitState(sim, enemy);
             }
 
+            foreach (var location in SortedByLocationIndex(sim))
+            {
+                foreach (var point in sim.EntityManager.GetBuffer<SpawnPointState>(location))
+                {
+                    Add((ulong)point.RespawnTick);
+                    Add(point.AliveEnemy == Entity.Null ? 0 : 1);
+                }
+            }
+
             foreach (var entity in SortedByPersistentId<GroundItem>(sim))
             {
                 var item = sim.EntityManager.GetComponentData<GroundItem>(entity);
@@ -66,11 +77,14 @@ namespace Pit.Tests.Support
             return _hash;
         }
 
-        /// <summary>Health, death and position of a unit in a location; nothing for a character in the hub.</summary>
+        /// <summary>
+        /// Health, death, exact position, effects, cooldowns and manual order of a unit in a location; nothing for a
+        /// character in the hub. Control mode is input, not outcome, so it is left out.
+        /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {
             var entities = sim.EntityManager;
-            Add(sim.EntityManager.GetComponentData<PersistentId>(unit).Value);
+            Add(entities.GetComponentData<PersistentId>(unit).Value);
             if (!entities.HasComponent<LocalTransform>(unit))
             {
                 return;
@@ -79,13 +93,39 @@ namespace Pit.Tests.Support
             Add(entities.GetComponentData<Health>(unit).Current);
             Add(entities.IsComponentEnabled<Dead>(unit) ? 1 : 0);
             AddPosition(entities.GetComponentData<LocalTransform>(unit).Position.xy);
+            foreach (var effect in entities.GetBuffer<ActiveEffect>(unit))
+            {
+                Add(effect.EffectId.Value);
+                Add(effect.RemainingTicks);
+            }
+
+            foreach (var cooldown in entities.GetBuffer<SkillCooldown>(unit))
+            {
+                Add(cooldown.SkillId.Value);
+                Add((ulong)cooldown.ReadyTick);
+            }
+
+            if (entities.HasComponent<ManualOrder>(unit))
+            {
+                Add((int)entities.GetComponentData<ManualOrder>(unit).Kind);
+            }
         }
 
+        /// <summary>Bit-exact: the same build on the same machine must produce the very same floats.</summary>
         private void AddPosition(float2 position)
         {
-            var rounded = (int2)math.round(position * 1000f);
-            Add(rounded.x);
-            Add(rounded.y);
+            var bits = math.asuint(position);
+            Add((ulong)bits.x);
+            Add((ulong)bits.y);
+        }
+
+        private List<Entity> SortedByLocationIndex(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            var sorted = new List<Entity>(entities.ToArray());
+            sorted.Sort((a, b) => sim.EntityManager.GetComponentData<Location>(a).Index.CompareTo(sim.EntityManager.GetComponentData<Location>(b).Index));
+            return sorted;
         }
 
         private List<Entity> SortedByPersistentId<T>(SimTestWorld sim) where T : unmanaged, IComponentData

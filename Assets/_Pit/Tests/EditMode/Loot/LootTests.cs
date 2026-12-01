@@ -138,6 +138,23 @@ namespace Pit.Tests.Loot
         }
 
         [Test]
+        public void PickupRange_IsMeasuredFromTheBodyEdge()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = Solo(sim);
+            var position = sim.LocalPosition(hero);
+
+            // Radius 0.3 + PickupRadius 0.3: 0.55 from the center is in reach, 0.65 is not.
+            var near = sim.DropItem(Tail, 1, "arena", position + new float2(0.55f, 0f));
+            var far = sim.DropItem(Tail, 1, "arena", position + new float2(0f, 0.65f));
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(near), Is.False);
+            Assert.That(sim.EntityManager.Exists(far), Is.True);
+        }
+
+        [Test]
         public void TwoHeroesOnOneItem_SmallerPersistentIdGetsIt()
         {
             using var sim = new SimTestWorld();
