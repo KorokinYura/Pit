@@ -141,6 +141,7 @@ PresentationSystemGroup
 ```
 
 - Time: the tick counter is the `SimClock { uint Tick }` singleton; timers store "ready at tick N". The step is `1 / SimConfig.TicksPerSecond` (10 per second).
+- Death: `ApplyDamageSystem` stops applying requests to a target once its health is 0, so the killing blow (in request order) keeps `LastDamagedBy`; `DeathSystem` marks it `Dead` in the same tick and emits `UnitDiedEvent`, the only death signal for `SimRewardGroup`. A system that enables a component its own query filters on collects the entities first and flips the bits after iterating.
 - Request entities are destroyed by the system that consumes them. Event entities carry the `SimEvent` tag and are destroyed by `SimClockSystem` at the start of the next tick, so presentation can read them between ticks.
 
 ### 4.4 Several locations at once

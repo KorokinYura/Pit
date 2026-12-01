@@ -128,19 +128,17 @@ namespace Pit.Tests.Effects
             var attacker = sim.EntityManager.CreateEntity();
             sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = attacker, RemainingTicks = 50 });
 
-            sim.Tick(60);
+            sim.Tick(9);
+            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(100));
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(97));
 
-            // ApplyDamageSystem arrives in Task 11; until then the requests stay and are counted here.
-            var requests = DamageRequests(sim);
-            Assert.That(requests.Length, Is.EqualTo(5));
-            foreach (var request in requests)
-            {
-                Assert.That(request.Target, Is.EqualTo(target));
-                Assert.That(request.Source, Is.EqualTo(attacker));
-                Assert.That(request.Amount, Is.EqualTo(3));
-            }
+            sim.Tick(50);
 
+            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(85));
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(attacker));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
+            Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
         }
 
         [Test]
@@ -222,7 +220,7 @@ namespace Pit.Tests.Effects
             return landed;
         }
 
-        /// <summary>An effect target like a unit: stats with Attack 10, health 100, effect and modifier buffers, alive.</summary>
+        /// <summary>An effect target like a unit: stats with Attack 10, health 100, effect and modifier buffers, damage source, alive.</summary>
         private Entity CreateTarget(SimTestWorld sim, int debuffResist = 0)
         {
             var target = sim.CreateStatEntity(maxHp: 100, currentHp: 100);
@@ -232,6 +230,7 @@ namespace Pit.Tests.Effects
             sim.EntityManager.SetComponentData(target, new BaseStats { Value = stats });
             sim.EntityManager.SetComponentData(target, new FinalStats { Value = stats });
             sim.EntityManager.AddBuffer<ActiveEffect>(target);
+            sim.EntityManager.AddComponentData(target, new LastDamagedBy { Source = Entity.Null });
             sim.EntityManager.AddComponent<Dead>(target);
             sim.EntityManager.SetComponentEnabled<Dead>(target, false);
             return target;

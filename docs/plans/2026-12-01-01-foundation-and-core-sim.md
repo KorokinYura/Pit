@@ -652,7 +652,7 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Produces:
   - `struct UnitDiedEvent : IComponentData { Entity Victim; Entity Killer; int LocationIndex; float2 Position /* world */; }` (+ `SimEvent` tag)
-  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests in a stable order: by target `PersistentId`, source `PersistentId`, amount (never entity index); skip missing or `Dead` targets; `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source` when `Amount > 0`; destroy requests.
+  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests in a stable order: by target `PersistentId`, source `PersistentId`, amount (never entity index); skip `Amount <= 0` and targets that are missing, `Dead` or already at 0 health (the killing blow keeps the credit); `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source`; destroy requests.
   - `partial struct DeathSystem : ISystem` — after `ApplyDamageSystem`; every unit with `Health.Current == 0` and `Dead` disabled: enable `Dead`, set `PhysicsVelocity` to zero, disable `MoveIntent`/`ActionIntent`, create `UnitDiedEvent { Killer = LastDamagedBy.Source }`. Removal of the entity or its unit components happens in Task 16.
 
 - [ ] **Step 1: Write failing tests**
