@@ -1,14 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
 using Unity.Core;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Physics.Systems;
+using Unity.Transforms;
 
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// A World with every Pit.Sim system and the core singletons. Each Tick runs exactly one fixed step.
+    /// A World with every Pit.Sim, Unity Physics and Unity Transforms system and the core singletons.
+    /// Each Tick runs exactly one fixed step.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -22,7 +29,7 @@ namespace Pit.Tests.Support
             World = new World("SimTest");
             EntityManager = World.EntityManager;
 
-            DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(World, FindSimSystems());
+            DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(World, FindSystems());
 
             // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
@@ -35,6 +42,10 @@ namespace Pit.Tests.Support
             CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
             CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
             CreateSingleton(config);
+
+            var physicsStep = PhysicsStep.Default;
+            physicsStep.Gravity = float3.zero;
+            CreateSingleton(physicsStep);
 
             _content = new ContentBlobBuilder().Build(content ?? new TestContent().Create());
             CreateSingleton(new ContentDatabase { Blob = _content });
@@ -54,6 +65,9 @@ namespace Pit.Tests.Support
                 World.SetTime(new TimeData(_elapsedTime, _deltaTime));
                 _fixedStep.Update();
             }
+
+            // Tests read results right away, including the physics world.
+            EntityManager.CompleteAllTrackedJobs();
         }
 
         public T GetSingleton<T>() where T : unmanaged, IComponentData
@@ -68,6 +82,28 @@ namespace Pit.Tests.Support
             return query.CalculateEntityCount();
         }
 
+        /// <summary>The location entity created from the content definition with this key.</summary>
+        public Entity GetLocation(string key)
+        {
+            var id = new ContentId(key);
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
+            using var entities = query.ToEntityArray(Unity.Collections.Allocator.Temp);
+            foreach (var entity in entities)
+            {
+                if (EntityManager.GetComponentData<Location>(entity).DefinitionId == id)
+                {
+                    return entity;
+                }
+            }
+
+            throw new ArgumentException($"No location '{key}' exists. Tick at least once so locations are created.", nameof(key));
+        }
+
+        public float2 ToWorld(string locationKey, float2 localPosition)
+        {
+            return EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Origin + localPosition;
+        }
+
         public void Dispose()
         {
             World.Dispose();
@@ -80,15 +116,28 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentData(entity, value);
         }
 
-        private static List<Type> FindSimSystems()
+        private static List<Type> FindSystems()
         {
+            var assemblies = new HashSet<Assembly>
+            {
+                typeof(SimClockSystem).Assembly,
+                typeof(PhysicsSystemGroup).Assembly,
+                typeof(LocalTransform).Assembly,
+            };
+
             // A system is attached to its [UpdateInGroup] parent only if that parent is in the same list,
-            // so the DOTS groups that Pit.Sim groups live in are added explicitly.
-            var simAssembly = typeof(SimClockSystem).Assembly;
-            var systems = new List<Type> { typeof(FixedStepSimulationSystemGroup) };
+            // so the Unity.Entities groups our systems and Unity Physics live in are added explicitly, together with
+            // the command buffer systems they order against.
+            var systems = new List<Type>
+            {
+                typeof(FixedStepSimulationSystemGroup),
+                typeof(BeginSimulationEntityCommandBufferSystem),
+                typeof(BeginFixedStepSimulationEntityCommandBufferSystem),
+                typeof(EndFixedStepSimulationEntityCommandBufferSystem),
+            };
             foreach (var system in DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default))
             {
-                if (system.Assembly == simAssembly)
+                if (assemblies.Contains(system.Assembly))
                 {
                     systems.Add(system);
                 }

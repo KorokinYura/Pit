@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.Physics.Systems;
 
 namespace Pit.Sim.Core
 {
@@ -18,6 +19,7 @@ namespace Pit.Sim.Core
     /// <summary>Movement velocities, skill execution, effect ticks, loot pickup. Runs before the physics step.</summary>
     [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
     [UpdateAfter(typeof(SimInputGroup))]
+    [UpdateBefore(typeof(PhysicsSystemGroup))]
     public partial class SimActionGroup : ComponentSystemGroup
     {
     }
@@ -25,6 +27,7 @@ namespace Pit.Sim.Core
     /// <summary>Applying effects, stat recalculation, damage, death. Runs after the physics step.</summary>
     [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
     [UpdateAfter(typeof(SimActionGroup))]
+    [UpdateAfter(typeof(PhysicsSystemGroup))]
     public partial class SimResolveGroup : ComponentSystemGroup
     {
     }
