@@ -1,0 +1,109 @@
+#nullable enable
+using System.Collections.Generic;
+using Pit.Sim.Stats;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Content
+{
+    // Managed content model. Filled by the authoring converter (from ScriptableObjects) or by tests,
+    // then turned into a ContentBlob by ContentBlobBuilder. Never read by systems directly.
+    // References between definitions are keys; the builder resolves and validates them.
+
+    /// <summary>All content of the game, grouped by kind.</summary>
+    public sealed class ContentDefinitions
+    {
+        public List<ClassDefinition> Classes = new List<ClassDefinition>();
+        public List<SkillDefinition> Skills = new List<SkillDefinition>();
+        public List<EffectDefinition> Effects = new List<EffectDefinition>();
+        public List<EnemyDefinition> Enemies = new List<EnemyDefinition>();
+        public List<ItemDefinition> Items = new List<ItemDefinition>();
+        public List<LootTableDefinition> LootTables = new List<LootTableDefinition>();
+        public List<LocationDefinition> Locations = new List<LocationDefinition>();
+    }
+
+    public sealed class ClassDefinition
+    {
+        public string Key = string.Empty;
+        public StatBlock BaseStats;
+        public StatBlock GrowthPerLevel;
+        public float BodyRadius;
+        public string BasicAttackSkill = string.Empty;
+        public List<string> Skills = new List<string>();
+    }
+
+    public sealed class SkillDefinition
+    {
+        public string Key = string.Empty;
+        public SkillTarget Target;
+        /// <summary>Edge distance in world units.</summary>
+        public float Range;
+        public int CooldownTicks;
+        public int DamagePercent;
+        public string? Effect;
+        public int EffectChancePermille = 1000;
+    }
+
+    public sealed class EffectDefinition
+    {
+        public string Key = string.Empty;
+        public bool IsDebuff;
+        public int DurationTicks;
+        public List<StatModifier> Modifiers = new List<StatModifier>();
+        public int DamagePerSecond;
+    }
+
+    public sealed class EnemyDefinition
+    {
+        public string Key = string.Empty;
+        public StatBlock Stats;
+        public float BodyRadius;
+        public string BasicAttackSkill = string.Empty;
+        public List<string> Skills = new List<string>();
+        public int XpReward;
+        public int GoldMin;
+        public int GoldMax;
+        public string? LootTable;
+        public float AggroRange;
+    }
+
+    public sealed class ItemDefinition
+    {
+        public string Key = string.Empty;
+        public ItemKind Kind;
+        public int MaxStack;
+    }
+
+    public sealed class LootEntryDefinition
+    {
+        public string Item = string.Empty;
+        public int ChancePermille;
+        public int Min;
+        public int Max;
+    }
+
+    public sealed class LootTableDefinition
+    {
+        public string Key = string.Empty;
+        public List<LootEntryDefinition> Entries = new List<LootEntryDefinition>();
+    }
+
+    public sealed class SpawnPointDefinition
+    {
+        /// <summary>Local to the location.</summary>
+        public float2 Position;
+        public string Enemy = string.Empty;
+        public int RespawnTicks;
+    }
+
+    public sealed class LocationDefinition
+    {
+        public string Key = string.Empty;
+        /// <summary>Nav grid size in cells; one cell is one tile and one world unit.</summary>
+        public int2 Size;
+        public List<int2> BlockedCells = new List<int2>();
+        public List<SpawnPointDefinition> SpawnPoints = new List<SpawnPointDefinition>();
+        /// <summary>Local to the location.</summary>
+        public float2 EntryPosition;
+        public bool IsHub;
+    }
+}

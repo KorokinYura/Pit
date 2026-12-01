@@ -1,0 +1,167 @@
+using Pit.Sim.Stats;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Runtime content, read by systems through the ContentDatabase singleton.
+    /// Every array is sorted by <c>Id.Value</c>; the Find methods binary-search it and return an index or -1.
+    /// Callers take entries by reference: <c>ref var skill = ref blob.Skills[index];</c>
+    /// </summary>
+    public struct ContentBlob
+    {
+        public BlobArray<ClassBlob> Classes;
+        public BlobArray<SkillBlob> Skills;
+        public BlobArray<EffectBlob> Effects;
+        public BlobArray<EnemyBlob> Enemies;
+        public BlobArray<ItemBlob> Items;
+        public BlobArray<LootTableBlob> LootTables;
+        public BlobArray<LocationBlob> Locations;
+        /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
+        public BlobArray<int> LocationOrder;
+
+        public int FindClass(ContentId id) => Find(ref Classes, id);
+
+        public int FindSkill(ContentId id) => Find(ref Skills, id);
+
+        public int FindEffect(ContentId id) => Find(ref Effects, id);
+
+        public int FindEnemy(ContentId id) => Find(ref Enemies, id);
+
+        public int FindItem(ContentId id) => Find(ref Items, id);
+
+        public int FindLootTable(ContentId id) => Find(ref LootTables, id);
+
+        public int FindLocation(ContentId id) => Find(ref Locations, id);
+
+        private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
+        {
+            int low = 0;
+            int high = entries.Length - 1;
+            while (low <= high)
+            {
+                int middle = low + ((high - low) >> 1);
+                int value = entries[middle].Id.Value;
+                if (value == id.Value)
+                {
+                    return middle;
+                }
+
+                if (value < id.Value)
+                {
+                    low = middle + 1;
+                }
+                else
+                {
+                    high = middle - 1;
+                }
+            }
+
+            return -1;
+        }
+    }
+
+    /// <summary>A blob entry addressed by a <see cref="ContentId"/>.</summary>
+    public interface IContentEntry
+    {
+        ContentId Id { get; }
+    }
+
+    public struct ClassBlob : IContentEntry
+    {
+        public ContentId Id;
+        public StatBlock BaseStats;
+        public StatBlock GrowthPerLevel;
+        public float BodyRadius;
+        public ContentId BasicAttackSkillId;
+        public BlobArray<ContentId> SkillIds;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct SkillBlob : IContentEntry
+    {
+        public ContentId Id;
+        public SkillTarget Target;
+        public float Range;
+        public int CooldownTicks;
+        public int DamagePercent;
+        public ContentId EffectId;
+        public int EffectChancePermille;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct EffectBlob : IContentEntry
+    {
+        public ContentId Id;
+        public bool IsDebuff;
+        public int DurationTicks;
+        public BlobArray<StatModifier> Modifiers;
+        public int DamagePerSecond;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct EnemyBlob : IContentEntry
+    {
+        public ContentId Id;
+        public StatBlock Stats;
+        public float BodyRadius;
+        public ContentId BasicAttackSkillId;
+        public BlobArray<ContentId> SkillIds;
+        public int XpReward;
+        public int GoldMin;
+        public int GoldMax;
+        public ContentId LootTableId;
+        public float AggroRange;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct ItemBlob : IContentEntry
+    {
+        public ContentId Id;
+        public ItemKind Kind;
+        public int MaxStack;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct LootEntryBlob
+    {
+        public ContentId ItemId;
+        public int ChancePermille;
+        public int Min;
+        public int Max;
+    }
+
+    public struct LootTableBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<LootEntryBlob> Entries;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct SpawnPointBlob
+    {
+        public float2 Position;
+        public ContentId EnemyId;
+        public int RespawnTicks;
+    }
+
+    public struct LocationBlob : IContentEntry
+    {
+        public ContentId Id;
+        public int2 Size;
+        /// <summary>Index = y * Size.x + x.</summary>
+        public BlobArray<bool> Walkable;
+        public BlobArray<SpawnPointBlob> SpawnPoints;
+        public float2 EntryPosition;
+        public bool IsHub;
+
+        ContentId IContentEntry.Id => Id;
+    }
+}

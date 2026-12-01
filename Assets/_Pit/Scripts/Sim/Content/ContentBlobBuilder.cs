@@ -1,0 +1,287 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.Content
+{
+    /// <summary>
+    /// Turns <see cref="ContentDefinitions"/> into a <see cref="ContentBlob"/>: resolves keys to ids, validates
+    /// references and sorts every array by id. The result uses Allocator.Persistent; the caller owns and disposes it.
+    /// </summary>
+    public sealed class ContentBlobBuilder
+    {
+        public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions)
+        {
+            var ids = new KnownIds
+            {
+                Skills = CollectIds(definitions.Skills, skill => skill.Key, "skill"),
+                Effects = CollectIds(definitions.Effects, effect => effect.Key, "effect"),
+                Enemies = CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
+                Items = CollectIds(definitions.Items, item => item.Key, "item"),
+                LootTables = CollectIds(definitions.LootTables, table => table.Key, "loot table"),
+            };
+            CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
+            CollectIds(definitions.Locations, location => location.Key, "location");
+
+            var builder = new BlobBuilder(Allocator.Temp);
+            try
+            {
+                ref var root = ref builder.ConstructRoot<ContentBlob>();
+                BuildClasses(ref builder, ref root, definitions.Classes, ids);
+                BuildSkills(ref builder, ref root, definitions.Skills, ids);
+                BuildEffects(ref builder, ref root, definitions.Effects);
+                BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
+                BuildItems(ref builder, ref root, definitions.Items);
+                BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
+                BuildLocations(ref builder, ref root, definitions.Locations, ids);
+                return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
+            }
+            finally
+            {
+                builder.Dispose();
+            }
+        }
+
+        private void BuildClasses(ref BlobBuilder builder, ref ContentBlob root, List<ClassDefinition> definitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, characterClass => characterClass.Key);
+            var array = builder.Allocate(ref root.Classes, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.BaseStats = definition.BaseStats;
+                entry.GrowthPerLevel = definition.GrowthPerLevel;
+                entry.BodyRadius = definition.BodyRadius;
+                entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
+                BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+            }
+        }
+
+        private void BuildSkills(ref BlobBuilder builder, ref ContentBlob root, List<SkillDefinition> definitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, skill => skill.Key);
+            var array = builder.Allocate(ref root.Skills, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                array[i] = new SkillBlob
+                {
+                    Id = new ContentId(definition.Key),
+                    Target = definition.Target,
+                    Range = definition.Range,
+                    CooldownTicks = definition.CooldownTicks,
+                    DamagePercent = definition.DamagePercent,
+                    EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key),
+                    EffectChancePermille = definition.EffectChancePermille,
+                };
+            }
+        }
+
+        private void BuildEffects(ref BlobBuilder builder, ref ContentBlob root, List<EffectDefinition> definitions)
+        {
+            var sorted = SortById(definitions, effect => effect.Key);
+            var array = builder.Allocate(ref root.Effects, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.IsDebuff = definition.IsDebuff;
+                entry.DurationTicks = definition.DurationTicks;
+                entry.DamagePerSecond = definition.DamagePerSecond;
+                var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
+                for (int m = 0; m < definition.Modifiers.Count; m++)
+                {
+                    // Modifiers applied by an effect are tagged with it, so they can be removed when it expires.
+                    var modifier = definition.Modifiers[m];
+                    modifier.SourceEffectId = entry.Id;
+                    modifiers[m] = modifier;
+                }
+            }
+        }
+
+        private void BuildEnemies(ref BlobBuilder builder, ref ContentBlob root, List<EnemyDefinition> definitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, enemy => enemy.Key);
+            var array = builder.Allocate(ref root.Enemies, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Stats = definition.Stats;
+                entry.BodyRadius = definition.BodyRadius;
+                entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
+                entry.XpReward = definition.XpReward;
+                entry.GoldMin = definition.GoldMin;
+                entry.GoldMax = definition.GoldMax;
+                entry.LootTableId = ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
+                entry.AggroRange = definition.AggroRange;
+                BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+            }
+        }
+
+        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions)
+        {
+            var sorted = SortById(definitions, item => item.Key);
+            var array = builder.Allocate(ref root.Items, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                array[i] = new ItemBlob
+                {
+                    Id = new ContentId(definition.Key),
+                    Kind = definition.Kind,
+                    MaxStack = definition.MaxStack,
+                };
+            }
+        }
+
+        private void BuildLootTables(ref BlobBuilder builder, ref ContentBlob root, List<LootTableDefinition> definitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, table => table.Key);
+            var array = builder.Allocate(ref root.LootTables, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                var entries = builder.Allocate(ref entry.Entries, definition.Entries.Count);
+                for (int e = 0; e < definition.Entries.Count; e++)
+                {
+                    var loot = definition.Entries[e];
+                    entries[e] = new LootEntryBlob
+                    {
+                        ItemId = ResolveRequired(loot.Item, ids.Items, "item", definition.Key),
+                        ChancePermille = loot.ChancePermille,
+                        Min = loot.Min,
+                        Max = loot.Max,
+                    };
+                }
+            }
+        }
+
+        private void BuildLocations(ref BlobBuilder builder, ref ContentBlob root, List<LocationDefinition> definitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, location => location.Key);
+            var array = builder.Allocate(ref root.Locations, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                BuildLocation(ref builder, ref array[i], sorted[i], ids);
+            }
+
+            var order = builder.Allocate(ref root.LocationOrder, definitions.Count);
+            for (int i = 0; i < definitions.Count; i++)
+            {
+                order[i] = sorted.IndexOf(definitions[i]);
+            }
+        }
+
+        private void BuildLocation(ref BlobBuilder builder, ref LocationBlob entry, LocationDefinition definition, KnownIds ids)
+        {
+            entry.Id = new ContentId(definition.Key);
+            entry.Size = definition.Size;
+            entry.EntryPosition = definition.EntryPosition;
+            entry.IsHub = definition.IsHub;
+
+            var walkable = builder.Allocate(ref entry.Walkable, definition.Size.x * definition.Size.y);
+            for (int c = 0; c < walkable.Length; c++)
+            {
+                walkable[c] = true;
+            }
+
+            foreach (var cell in definition.BlockedCells)
+            {
+                if (cell.x < 0 || cell.y < 0 || cell.x >= definition.Size.x || cell.y >= definition.Size.y)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Blocked cell {cell} is outside location '{definition.Key}' of size {definition.Size}.");
+                }
+
+                walkable[cell.y * definition.Size.x + cell.x] = false;
+            }
+
+            var spawnPoints = builder.Allocate(ref entry.SpawnPoints, definition.SpawnPoints.Count);
+            for (int s = 0; s < definition.SpawnPoints.Count; s++)
+            {
+                var spawn = definition.SpawnPoints[s];
+                spawnPoints[s] = new SpawnPointBlob
+                {
+                    Position = spawn.Position,
+                    EnemyId = ResolveRequired(spawn.Enemy, ids.Enemies, "enemy", definition.Key),
+                    RespawnTicks = spawn.RespawnTicks,
+                };
+            }
+        }
+
+        private void BuildSkillIds(ref BlobBuilder builder, ref BlobArray<ContentId> target, List<string> skillKeys, KnownIds ids, string ownerKey)
+        {
+            var array = builder.Allocate(ref target, skillKeys.Count);
+            for (int s = 0; s < skillKeys.Count; s++)
+            {
+                array[s] = ResolveRequired(skillKeys[s], ids.Skills, "skill", ownerKey);
+            }
+        }
+
+        private HashSet<ContentId> CollectIds<T>(List<T> definitions, Func<T, string> keyOf, string kind)
+        {
+            var ids = new HashSet<ContentId>();
+            foreach (var definition in definitions)
+            {
+                var key = keyOf(definition);
+                if (!ids.Add(new ContentId(key)))
+                {
+                    throw new ArgumentException($"Duplicate {kind} id for key '{key}'.");
+                }
+            }
+
+            return ids;
+        }
+
+        private List<T> SortById<T>(List<T> definitions, Func<T, string> keyOf)
+        {
+            var sorted = new List<T>(definitions);
+            sorted.Sort((a, b) => new ContentId(keyOf(a)).Value.CompareTo(new ContentId(keyOf(b)).Value));
+            return sorted;
+        }
+
+        private ContentId ResolveRequired(string key, HashSet<ContentId> knownIds, string kind, string ownerKey)
+        {
+            if (string.IsNullOrEmpty(key))
+            {
+                throw new KeyNotFoundException($"'{ownerKey}' is missing a required {kind} reference.");
+            }
+
+            return Resolve(key, knownIds, kind, ownerKey);
+        }
+
+        private ContentId ResolveOptional(string? key, HashSet<ContentId> knownIds, string kind, string ownerKey)
+        {
+            return string.IsNullOrEmpty(key) ? default : Resolve(key!, knownIds, kind, ownerKey);
+        }
+
+        private ContentId Resolve(string key, HashSet<ContentId> knownIds, string kind, string ownerKey)
+        {
+            var id = new ContentId(key);
+            if (!knownIds.Contains(id))
+            {
+                throw new KeyNotFoundException($"'{ownerKey}' references unknown {kind} '{key}'.");
+            }
+
+            return id;
+        }
+
+        /// <summary>Ids that references may point to, collected before building so order between kinds does not matter.</summary>
+        private sealed class KnownIds
+        {
+            public HashSet<ContentId> Skills = new HashSet<ContentId>();
+            public HashSet<ContentId> Effects = new HashSet<ContentId>();
+            public HashSet<ContentId> Enemies = new HashSet<ContentId>();
+            public HashSet<ContentId> Items = new HashSet<ContentId>();
+            public HashSet<ContentId> LootTables = new HashSet<ContentId>();
+        }
+    }
+}

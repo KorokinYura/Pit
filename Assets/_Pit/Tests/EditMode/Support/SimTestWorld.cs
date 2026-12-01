@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Unity.Core;
 using Unity.Entities;
@@ -13,9 +14,10 @@ namespace Pit.Tests.Support
     {
         private readonly FixedStepSimulationSystemGroup _fixedStep;
         private readonly float _deltaTime;
+        private readonly BlobAssetReference<ContentBlob> _content;
         private double _elapsedTime;
 
-        public SimTestWorld(uint seed = 1)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -33,6 +35,9 @@ namespace Pit.Tests.Support
             CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
             CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
             CreateSingleton(config);
+
+            _content = new ContentBlobBuilder().Build(content ?? new TestContent().Create());
+            CreateSingleton(new ContentDatabase { Blob = _content });
         }
 
         public World World { get; }
@@ -66,6 +71,7 @@ namespace Pit.Tests.Support
         public void Dispose()
         {
             World.Dispose();
+            _content.Dispose();
         }
 
         private void CreateSingleton<T>(T value) where T : unmanaged, IComponentData
