@@ -1,0 +1,167 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pit.Authoring;
+using Pit.Authoring.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Sim.Stats;
+using Unity.Mathematics;
+using UnityEditor;
+using UnityEngine;
+
+namespace Pit.Tests.Authoring
+{
+    public sealed class ContentAssetConverterTests
+    {
+        private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
+
+        [TearDown]
+        public void DestroyAssets()
+        {
+            foreach (var asset in _created)
+            {
+                Object.DestroyImmediate(asset);
+            }
+
+            _created.Clear();
+        }
+
+        [Test]
+        public void Convert_UsesAssetNamesAsKeys()
+        {
+            var slash = Create<SkillAsset>("slash");
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.BasicAttack = slash;
+            warrior.Skills.Add(slash);
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash, warrior });
+
+            Assert.That(content.Skills[0].Key, Is.EqualTo("slash"));
+            Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
+            Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
+            Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
+        }
+
+        [Test]
+        public void Convert_EffectReferenceBecomesKey()
+        {
+            var poison = Create<EffectAsset>("poison");
+            var bite = Create<SkillAsset>("poison_bite");
+            bite.Effect = poison;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { poison, bite });
+
+            Assert.That(content.Skills[0].Effect, Is.EqualTo("poison"));
+        }
+
+        [Test]
+        public void Convert_MissingReference_ReportedByBuilder()
+        {
+            var warrior = Create<ClassAsset>("warrior");
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { warrior });
+
+            Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("warrior"));
+        }
+
+        [Test]
+        public void Convert_ThenBuild_Succeeds()
+        {
+            var content = new ContentAssetConverter().Convert(CreateFieldContent());
+
+            var blob = new ContentBlobBuilder().Build(content);
+            try
+            {
+                ref var rat = ref blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))];
+                Assert.That(rat.XpReward, Is.EqualTo(20));
+                Assert.That(rat.LootTableId, Is.EqualTo(new ContentId("rat_loot")));
+                ref var field = ref blob.Value.Locations[blob.Value.LocationOrder[0]];
+                Assert.That(field.Id, Is.EqualTo(new ContentId("field")));
+                Assert.That(field.SpawnPoints[0].EnemyId, Is.EqualTo(new ContentId("rat")));
+                Assert.That(field.Walkable[3 * field.Size.x + 2], Is.False, "blocked cell (2, 3)");
+                ref var buff = ref blob.Value.Effects[blob.Value.FindEffect(new ContentId("battle_cry_fx"))];
+                Assert.That(buff.Modifiers[0].Percent, Is.EqualTo(20));
+            }
+            finally
+            {
+                blob.Dispose();
+            }
+        }
+
+        [Test]
+        public void ShippedContentAssets_Build()
+        {
+            var assets = new List<ScriptableObject>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
+            {
+                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            try
+            {
+                Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+                Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
+                Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
+            }
+            finally
+            {
+                blob.Dispose();
+            }
+        }
+
+        /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>
+        private ScriptableObject[] CreateFieldContent()
+        {
+            var slash = Create<SkillAsset>("slash");
+            slash.Range = 0.5f;
+            slash.CooldownTicks = 10;
+            slash.DamagePercent = 100;
+            var buff = Create<EffectAsset>("battle_cry_fx");
+            buff.DurationTicks = 100;
+            buff.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Percent = 20 });
+            var battleCry = Create<SkillAsset>("battle_cry");
+            battleCry.Target = SkillTarget.Group;
+            battleCry.CooldownTicks = 150;
+            battleCry.Effect = buff;
+            var bite = Create<SkillAsset>("bite");
+            bite.Range = 0.5f;
+            bite.CooldownTicks = 12;
+            bite.DamagePercent = 100;
+
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100 };
+            warrior.BasicAttack = slash;
+            warrior.Skills.AddRange(new[] { slash, battleCry });
+
+            var tail = Create<ItemAsset>("rat_tail");
+            tail.Kind = ItemKind.Resource;
+            tail.MaxStack = 99;
+            var loot = Create<LootTableAsset>("rat_loot");
+            loot.Entries.Add(new LootTableAsset.LootEntry { Item = tail, ChancePermille = 1000, Min = 1, Max = 1 });
+
+            var rat = Create<EnemyAsset>("rat");
+            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100 };
+            rat.BasicAttack = bite;
+            rat.XpReward = 20;
+            rat.GoldMin = 1;
+            rat.GoldMax = 3;
+            rat.LootTable = loot;
+            rat.AggroRange = 5f;
+
+            var field = Create<LocationAsset>("field");
+            field.Size = new int2(20, 20);
+            field.BlockedCells.Add(new int2(2, 3));
+            field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(10.5f, 10.5f), Enemy = rat, RespawnTicks = 100 });
+
+            return new ScriptableObject[] { slash, buff, battleCry, bite, warrior, tail, loot, rat, field };
+        }
+
+        private T Create<T>(string assetName) where T : ScriptableObject
+        {
+            var asset = ScriptableObject.CreateInstance<T>();
+            asset.name = assetName;
+            _created.Add(asset);
+            return asset;
+        }
+    }
+}

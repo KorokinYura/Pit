@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+using Pit.Authoring.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Sim.Stats;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Pit.Authoring
+{
+    /// <summary>
+    /// Turns content assets into the simulation's content definitions. A definition's key is its asset's name and
+    /// asset references become keys, so ContentBlobBuilder resolves and validates them as usual. Locations keep the
+    /// order of the asset list, which is the order of location registry indices.
+    /// </summary>
+    public sealed class ContentAssetConverter
+    {
+        public ContentDefinitions Convert(IReadOnlyList<ScriptableObject> assets)
+        {
+            var content = new ContentDefinitions();
+            for (int i = 0; i < assets.Count; i++)
+            {
+                var asset = assets[i];
+                switch (asset)
+                {
+                    case ClassAsset characterClass:
+                        content.Classes.Add(ToDefinition(characterClass));
+                        break;
+                    case SkillAsset skill:
+                        content.Skills.Add(ToDefinition(skill));
+                        break;
+                    case EffectAsset effect:
+                        content.Effects.Add(ToDefinition(effect));
+                        break;
+                    case EnemyAsset enemy:
+                        content.Enemies.Add(ToDefinition(enemy));
+                        break;
+                    case ItemAsset item:
+                        content.Items.Add(new ItemDefinition { Key = item.name, Kind = item.Kind, MaxStack = item.MaxStack });
+                        break;
+                    case LootTableAsset lootTable:
+                        content.LootTables.Add(ToDefinition(lootTable));
+                        break;
+                    case LocationAsset location:
+                        content.Locations.Add(ToDefinition(location));
+                        break;
+                    case null:
+                        throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
+                    default:
+                        throw new ArgumentException($"'{asset.name}' is not a content asset.", nameof(assets));
+                }
+            }
+
+            return content;
+        }
+
+        private ClassDefinition ToDefinition(ClassAsset asset)
+        {
+            return new ClassDefinition
+            {
+                Key = asset.name,
+                BaseStats = asset.BaseStats,
+                GrowthPerLevel = asset.GrowthPerLevel,
+                BodyRadius = asset.BodyRadius,
+                BasicAttackSkill = KeyOf(asset.BasicAttack),
+                Skills = KeysOf(asset.Skills),
+            };
+        }
+
+        private SkillDefinition ToDefinition(SkillAsset asset)
+        {
+            return new SkillDefinition
+            {
+                Key = asset.name,
+                Target = asset.Target,
+                Range = asset.Range,
+                CooldownTicks = asset.CooldownTicks,
+                DamagePercent = asset.DamagePercent,
+                Effect = asset.Effect != null ? asset.Effect.name : null,
+                EffectChancePermille = asset.EffectChancePermille,
+            };
+        }
+
+        private EffectDefinition ToDefinition(EffectAsset asset)
+        {
+            var definition = new EffectDefinition
+            {
+                Key = asset.name,
+                IsDebuff = asset.IsDebuff,
+                DurationTicks = asset.DurationTicks,
+                DamagePerSecond = asset.DamagePerSecond,
+            };
+            foreach (var modifier in asset.Modifiers)
+            {
+                definition.Modifiers.Add(new StatModifier { Stat = modifier.Stat, Flat = modifier.Flat, Percent = modifier.Percent });
+            }
+
+            return definition;
+        }
+
+        private EnemyDefinition ToDefinition(EnemyAsset asset)
+        {
+            return new EnemyDefinition
+            {
+                Key = asset.name,
+                Stats = asset.Stats,
+                BodyRadius = asset.BodyRadius,
+                BasicAttackSkill = KeyOf(asset.BasicAttack),
+                Skills = KeysOf(asset.Skills),
+                XpReward = asset.XpReward,
+                GoldMin = asset.GoldMin,
+                GoldMax = asset.GoldMax,
+                LootTable = asset.LootTable != null ? asset.LootTable.name : null,
+                AggroRange = asset.AggroRange,
+            };
+        }
+
+        private LootTableDefinition ToDefinition(LootTableAsset asset)
+        {
+            var definition = new LootTableDefinition { Key = asset.name };
+            foreach (var entry in asset.Entries)
+            {
+                definition.Entries.Add(new LootEntryDefinition { Item = KeyOf(entry.Item), ChancePermille = entry.ChancePermille, Min = entry.Min, Max = entry.Max });
+            }
+
+            return definition;
+        }
+
+        private LocationDefinition ToDefinition(LocationAsset asset)
+        {
+            var definition = new LocationDefinition
+            {
+                Key = asset.name,
+                Size = asset.Size,
+                BlockedCells = new List<int2>(asset.BlockedCells),
+                EntryPosition = asset.EntryPosition,
+                IsHub = asset.IsHub,
+            };
+            foreach (var spawnPoint in asset.SpawnPoints)
+            {
+                definition.SpawnPoints.Add(new SpawnPointDefinition { Position = spawnPoint.Position, Enemy = KeyOf(spawnPoint.Enemy), RespawnTicks = spawnPoint.RespawnTicks });
+            }
+
+            return definition;
+        }
+
+        /// <summary>The referenced asset's key; empty for a missing reference, which the builder reports with its owner.</summary>
+        private string KeyOf(ScriptableObject? asset)
+        {
+            return asset != null ? asset.name : string.Empty;
+        }
+
+        private List<string> KeysOf<T>(List<T> assets) where T : ScriptableObject
+        {
+            var keys = new List<string>(assets.Count);
+            foreach (var asset in assets)
+            {
+                keys.Add(KeyOf(asset));
+            }
+
+            return keys;
+        }
+    }
+}

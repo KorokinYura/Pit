@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
+  m_Name: warrior
+  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.ClassAsset
+  BaseStats:
+    MaxHp: 100
+    Attack: 12
+    Defense: 4
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+  GrowthPerLevel:
+    MaxHp: 10
+    Attack: 2
+    Defense: 1
+    DebuffResist: 0
+    AttackSpeed: 0
+    MoveSpeed: 0
+  BodyRadius: 0.3
+  BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  Skills:
+  - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
+  - {fileID: 11400000, guid: 2ea3b097437491c4aa01dcc59953b951, type: 2}

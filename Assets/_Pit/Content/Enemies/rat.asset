@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: rat
+  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.EnemyAsset
+  Stats:
+    MaxHp: 30
+    Attack: 6
+    Defense: 0
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+  BodyRadius: 0.3
+  BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
+  Skills: []
+  XpReward: 20
+  GoldMin: 1
+  GoldMax: 3
+  LootTable: {fileID: 11400000, guid: a8cbe8f94ccdfbe46a48e5ada37b0504, type: 2}
+  AggroRange: 5

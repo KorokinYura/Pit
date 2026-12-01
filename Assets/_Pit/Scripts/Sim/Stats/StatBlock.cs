@@ -3,6 +3,7 @@ using System;
 namespace Pit.Sim.Stats
 {
     /// <summary>One value per <see cref="StatType"/>. Used for base stats, growth and final stats.</summary>
+    [Serializable]
     public struct StatBlock
     {
         public int MaxHp;

@@ -859,7 +859,8 @@ public sealed class ProjectSmokeTests
 
 **Files:**
 - Create: `Authoring/ContentAssets/ClassAsset.cs`, `SkillAsset.cs`, `EffectAsset.cs`, `EnemyAsset.cs`, `ItemAsset.cs`, `LootTableAsset.cs`, `LocationAsset.cs` (`ScriptableObject`s, `[CreateAssetMenu(menuName = "Pit/Content/…")]`, key = asset name)
-- Create: `Authoring/ContentAssetConverter.cs`, `ContentCatalogAuthoring.cs`, `SimConfigAuthoring.cs`
+- Create: `Authoring/ContentAssetConverter.cs`, `ContentCatalogAuthoring.cs`, `SimConfigAuthoring.cs`; `Authoring/ContentAssets/StatModifierEntry.cs` (serializable modifier row for `EffectAsset`)
+- Modify: `StatBlock` gets `[Serializable]` so assets can hold stats; `Pit.Authoring` references `Unity.Physics` and gets `csc.rsp` with `-nullable:enable`
 - Test: `Tests/EditMode/Authoring/ContentAssetConverterTests.cs`
 
 **Interfaces:**

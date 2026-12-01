@@ -69,7 +69,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
   Prefabs/          entity prefabs (with Authoring) and view prefabs
   Scenes/
-    Main.unity      + SubScenes/ (one subscene per location and a shared Content.subscene)
+    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 03
 ```
 
 Assembly dependency rules:
@@ -170,9 +170,11 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 ### 4.6 Content (definitions)
 
 - Designer data (items, skills, effects, classes, enemies, loot tables, quests) is edited as ScriptableObjects in `Content/`.
-- A baker on `Content.subscene` builds them into blobs (`BlobBuilder` → `AddBlobAsset`) and puts them into a `ContentDatabase` singleton.
+- `ContentCatalogAuthoring` in `SubScenes/Simulation.unity` lists the assets; its baker converts them (`ContentAssetConverter` → `ContentBlobBuilder`), calls `AddBlobAsset` and puts the blob into the `ContentDatabase` singleton. `SimConfigAuthoring` on the same GameObject bakes the config, rules and starting state singletons onto the same entity.
+- An authoring that turns fields into components exposes `Create…` methods for them, so EditMode tests check its values without baking.
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
-- A reference to a definition in state and saves is a stable numeric id (hash of the asset GUID), not an array index.
+- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: saves (Plan 02+) must map old keys or forbid renames of shipped content.
+- The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
 - No `Resources.LoadAll`.
 
 ### 4.7 Items
@@ -251,7 +253,7 @@ world.Dispose();
 ### 7.2 Style (from Cradle)
 
 - **English only** in code, comments, identifiers, logs, commit messages and documents.
-- C# with `#nullable enable` in managed assemblies; `Pit.Sim` doesn't need nullable (structs).
+- C# with nullable reference types in managed assemblies, switched on per assembly by a `csc.rsp` with `-nullable:enable` next to the asmdef; `Pit.Sim` doesn't need it (structs).
 - `PascalCase` for types, methods, properties, public component fields. `_camelCase` for private class fields. `camelCase` for locals and parameters.
 - Classes are `sealed` by default. Event data and contexts are `readonly struct`.
 - Serialized authoring/ScriptableObject fields: `[field: SerializeField] public T Name { get; private set; }` or public fields in Authoring.
