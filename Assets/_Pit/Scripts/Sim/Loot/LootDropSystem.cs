@@ -1,9 +1,9 @@
-using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
+using Pit.Sim.Progression;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -18,7 +18,8 @@ namespace Pit.Sim.Loot
     /// scatter would land where the victim's region doesn't reach). Deaths are handled by victim PersistentId, so the
     /// rolls are deterministic.
     /// </summary>
-    [UpdateInGroup(typeof(SimRewardGroup), OrderFirst = true)]
+    [UpdateInGroup(typeof(SimRewardGroup))]
+    [UpdateAfter(typeof(KillRewardSystem))]
     public partial struct LootDropSystem : ISystem
     {
         private EntityQuery _deaths;
@@ -50,10 +51,10 @@ namespace Pit.Sim.Loot
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var groundItems = new GroundItemFactory(commands);
 
-            var deaths = OrderDeaths(SystemAPI.GetComponentLookup<PersistentId>(true));
+            var deaths = new UnitDiedEventOrder(SystemAPI.GetComponentLookup<PersistentId>(true)).ToOrderedArray(_deaths, Allocator.Temp);
             for (int i = 0; i < deaths.Length; i++)
             {
-                var death = deaths[i].Event;
+                var death = deaths[i];
                 if (!enemies.HasComponent(death.Victim))
                 {
                     continue;
@@ -91,36 +92,6 @@ namespace Pit.Sim.Loot
             deaths.Dispose();
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private NativeArray<OrderedDeath> OrderDeaths(ComponentLookup<PersistentId> persistentIds)
-        {
-            var events = _deaths.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedDeath>(events.Length, Allocator.Temp);
-            for (int i = 0; i < events.Length; i++)
-            {
-                var victim = events[i].Victim;
-                ordered[i] = new OrderedDeath
-                {
-                    VictimId = persistentIds.HasComponent(victim) ? persistentIds[victim].Value : 0,
-                    Event = events[i],
-                };
-            }
-
-            events.Dispose();
-            ordered.Sort();
-            return ordered;
-        }
-
-        private struct OrderedDeath : IComparable<OrderedDeath>
-        {
-            public ulong VictimId;
-            public UnitDiedEvent Event;
-
-            public int CompareTo(OrderedDeath other)
-            {
-                return VictimId.CompareTo(other.VictimId);
-            }
         }
     }
 }

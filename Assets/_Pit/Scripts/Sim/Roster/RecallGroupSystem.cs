@@ -52,7 +52,7 @@ namespace Pit.Sim.Roster
                 {
                     var character = members[i].Character;
                     units.RemoveUnitComponents(character);
-                    RemoveEffectModifiers(modifiers[character]);
+                    new StatModifierEditor(modifiers[character]).RemoveEffectModifiers();
                     commands.SetComponentEnabled<StatsDirty>(character, true);
                 }
 
@@ -61,17 +61,6 @@ namespace Pit.Sim.Roster
 
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private void RemoveEffectModifiers(DynamicBuffer<StatModifier> modifiers)
-        {
-            for (int i = modifiers.Length - 1; i >= 0; i--)
-            {
-                if (!modifiers[i].SourceEffectId.IsNone)
-                {
-                    modifiers.RemoveAt(i);
-                }
-            }
         }
     }
 }

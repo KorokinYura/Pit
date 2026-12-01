@@ -1,0 +1,312 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Loot;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Pit.Tests.Progression
+{
+    public sealed class ProgressionTests
+    {
+        [Test]
+        public void KillGivesGoldAndXp()
+        {
+            using var sim = new SimTestWorld();
+            var hero = SendParty(sim, "field", "hero")[0];
+
+            RunUntilRatDies(sim);
+
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3));
+            Assert.That(Xp(sim, hero), Is.EqualTo(20));
+        }
+
+        [Test]
+        public void XpSplitEqually()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = SendParty(sim, "field", "a", "b");
+
+            RunUntilRatDies(sim);
+
+            Assert.That(Xp(sim, heroes[0]), Is.EqualTo(10));
+            Assert.That(Xp(sim, heroes[1]), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void XpRemainder_ToSmallestPersistentId()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = SendParty(sim, "field", "a", "b", "c");
+
+            RunUntilRatDies(sim);
+
+            // Hired in order, so 'a' has the smallest PersistentId: 20 / 3 = 6 each, remainder 2 to 'a'.
+            Assert.That(heroes.Select(hero => Xp(sim, hero)).ToArray(), Is.EqualTo(new long[] { 8, 6, 6 }));
+        }
+
+        [Test]
+        public void TwoGroupsSameLocation_XpOnlyToKillersGroup()
+        {
+            using var sim = new SimTestWorld();
+            var a = SendParty(sim, "field", "a")[0];
+            var b = SendParty(sim, "field", "b")[0];
+
+            var killer = RunUntilRatDies(sim);
+
+            Assert.That(killer == a || killer == b, Is.True);
+            var other = killer == a ? b : a;
+            Assert.That(Xp(sim, killer), Is.EqualTo(20));
+            Assert.That(Xp(sim, other), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AddXp_MultipleLevels()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("hero", "warrior");
+            var character = sim.EntityManager.GetComponentData<Character>(hero);
+            character.Xp = 450;
+            sim.EntityManager.SetComponentData(hero, character);
+
+            sim.Tick();
+
+            character = sim.EntityManager.GetComponentData<Character>(hero);
+            Assert.That(character.Level, Is.EqualTo(3));
+            Assert.That(character.Xp, Is.EqualTo(50));
+            Assert.That(sim.EntityManager.GetComponentData<BaseStats>(hero).Value.MaxHp, Is.EqualTo(120));
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.MaxHp, Is.EqualTo(120));
+        }
+
+        [Test]
+        public void DeadEnemy_RespawnsAfterTimer()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            sim.Tick();
+            var rat = Rats(sim).Single();
+
+            Kill(sim, rat);
+            uint deathTick = sim.CurrentTick;
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0].RespawnTick, Is.EqualTo(deathTick + 100));
+
+            sim.Tick(99);
+            Assert.That(Rats(sim).Length, Is.EqualTo(0));
+
+            sim.Tick();
+            Assert.That(Rats(sim).Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void EnemyWithoutSpawnPoint_RemovedWithoutTouchingSpawnPoints()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            sim.Tick();
+            var extra = sim.SpawnEnemy("rat", "field", new float2(3.5f, 3.5f));
+            var before = sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0];
+
+            Kill(sim, extra);
+
+            Assert.That(sim.EntityManager.Exists(extra), Is.False);
+            var after = sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0];
+            Assert.That(after.AliveEnemy, Is.EqualTo(before.AliveEnemy));
+            Assert.That(after.RespawnTick, Is.EqualTo(before.RespawnTick));
+        }
+
+        [Test]
+        public void CharacterDeath_ReturnsToPoolKeepingProgress()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = SendParty(sim, "arena", "hero")[0];
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            sim.EntityManager.SetComponentData(hero, new Character { ClassId = new ContentId("warrior"), Level = 2, Xp = 30 });
+            new InventoryEditor(sim.EntityManager.GetBuffer<InventorySlot>(hero), sim.GetSingleton<ContentDatabase>().Blob).TryAdd(new ContentId("rat_tail"), 3);
+            sim.EntityManager.GetBuffer<StatModifier>(hero).Add(new StatModifier { Stat = StatType.Attack, Percent = 20, SourceEffectId = new ContentId("battle_cry_fx") });
+
+            Kill(sim, hero);
+
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            var character = sim.EntityManager.GetComponentData<Character>(hero);
+            Assert.That(character.Level, Is.EqualTo(2));
+            Assert.That(character.Xp, Is.EqualTo(30));
+            Assert.That(new InventoryEditor(sim.EntityManager.GetBuffer<InventorySlot>(hero), sim.GetSingleton<ContentDatabase>().Blob).CountOf(new ContentId("rat_tail")), Is.EqualTo(3));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(hero).Length, Is.EqualTo(0), "effect modifiers are dropped");
+        }
+
+        [Test]
+        public void OneMemberDies_GroupStaysWithTheOthers()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group;
+
+            Kill(sim, heroes[0]);
+
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group);
+            Assert.That(members.Length, Is.EqualTo(1));
+            Assert.That(members[0].Character, Is.EqualTo(heroes[1]));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+        }
+
+        [Test]
+        public void AllMembersDie_GroupEmptied_LocationKeepsTicking()
+        {
+            using var sim = new SimTestWorld();
+            var hero = SendParty(sim, "cellar", "hero")[0];
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 1 });
+
+            for (int tick = 0; tick < 300 && sim.EntityManager.GetComponentData<GroupMember>(hero).Group != Entity.Null; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.DoesNotThrow(() => sim.Tick(100));
+            var king = Enemies(sim, "rat_king").Single();
+            Assert.That(math.distance(sim.LocalPosition(king), new float2(6.5f, 6.5f)), Is.LessThanOrEqualTo(0.2f), "the rat king went back home");
+        }
+
+        [Test]
+        public void DotKill_CreditsEffectSource()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = SendParty(sim, "field", "hero")[0];
+            var rat = PoisonedRat(sim, source: hero);
+
+            for (int tick = 0; tick < 10 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(Xp(sim, hero), Is.EqualTo(20));
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3));
+            Assert.That(sim.CountEntitiesWith<GroundItem>(), Is.GreaterThanOrEqualTo(1), "the rat's tail dropped");
+        }
+
+        [Test]
+        public void KillerDyingInTheSameTick_StillCreditsItsGroup()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "field", "a", "b");
+            var rat = PoisonedRat(sim, source: heroes[0]);
+
+            // Poison hits on whole-second ticks; the killer is killed in that same tick.
+            int ticksToHit = 10 - (int)(sim.CurrentTick % 10);
+            sim.Tick(ticksToHit - 1);
+            RequestDamage(sim, heroes[0], 1000);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group, Is.EqualTo(Entity.Null));
+            Assert.That(Xp(sim, heroes[0]), Is.EqualTo(0), "dead members get no share");
+            Assert.That(Xp(sim, heroes[1]), Is.EqualTo(20));
+        }
+
+        [Test]
+        public void KillerDeadInAnEarlierTick_GivesNoReward()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "field", "a", "b");
+            RequestDamage(sim, heroes[0], 1000);
+            sim.Tick();
+            var rat = PoisonedRat(sim, source: heroes[0]);
+
+            for (int tick = 0; tick < 10 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(Xp(sim, heroes[1]), Is.EqualTo(0));
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+        }
+
+        /// <summary>Hires warriors with the given names in order, groups them and sends the group to the location.</summary>
+        private Entity[] SendParty(SimTestWorld sim, string locationKey, params string[] names)
+        {
+            var heroes = names.Select(name => sim.Hire(name, "warrior")).ToArray();
+            sim.SendGroup(sim.CreateGroup(heroes), locationKey);
+            return heroes;
+        }
+
+        /// <summary>Ticks until the field's spawn-point rat has died and been removed; returns its killer.</summary>
+        private Entity RunUntilRatDies(SimTestWorld sim)
+        {
+            var rat = Rats(sim).Single();
+            for (int tick = 0; tick < 600 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat was not killed");
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitDiedEvent>());
+            using var deaths = query.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp);
+            return deaths.ToArray().Single(death => death.Victim == rat).Killer;
+        }
+
+        /// <summary>The field's rat at 1 HP with poison from <paramref name="source"/>; it dies on the next whole-second tick.</summary>
+        private Entity PoisonedRat(SimTestWorld sim, Entity source)
+        {
+            var rat = Rats(sim).Single();
+            sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Source = source, RemainingTicks = 50 });
+            return rat;
+        }
+
+        private void Kill(SimTestWorld sim, Entity unit)
+        {
+            RequestDamage(sim, unit, 1000);
+            sim.Tick();
+        }
+
+        private void RequestDamage(SimTestWorld sim, Entity target, int amount)
+        {
+            var request = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        private long Xp(SimTestWorld sim, Entity hero)
+        {
+            return sim.EntityManager.GetComponentData<Character>(hero).Xp;
+        }
+
+        private Entity[] Rats(SimTestWorld sim)
+        {
+            return Enemies(sim, "rat");
+        }
+
+        private Entity[] Enemies(SimTestWorld sim, string enemyKey)
+        {
+            var id = new ContentId(enemyKey);
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>());
+            using var enemies = query.ToEntityArray(Allocator.Temp);
+            return enemies.ToArray().Where(enemy => sim.EntityManager.GetComponentData<EnemyUnit>(enemy).DefinitionId == id).ToArray();
+        }
+    }
+}

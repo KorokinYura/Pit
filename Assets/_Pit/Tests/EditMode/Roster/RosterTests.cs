@@ -139,6 +139,17 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
+        public void SendGroup_Empty_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Clear();
+            sim.SendGroup(group, "arena");
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
         public void SendGroup_UnknownLocation_Rejected()
         {
             using var sim = new SimTestWorld();

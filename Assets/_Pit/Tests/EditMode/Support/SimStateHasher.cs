@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Progression;
 using Pit.Sim.Loot;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -14,7 +15,7 @@ using Unity.Transforms;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// A 64-bit FNV-1a hash of the gameplay state: tick, every character (level, xp, inventory, health, position) and
+    /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, every character (level, xp, inventory, health, position) and
     /// every enemy (location, health, position) and every ground item, each ordered by PersistentId. Positions are
     /// rounded to 0.001.
     /// Two runs with equal hashes played out the same.
@@ -30,6 +31,7 @@ namespace Pit.Tests.Support
         {
             _hash = OffsetBasis;
             Add((ulong)sim.CurrentTick);
+            Add(sim.GetSingleton<PlayerWallet>().Gold);
             foreach (var character in SortedByPersistentId<Character>(sim))
             {
                 var data = sim.EntityManager.GetComponentData<Character>(character);

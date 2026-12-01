@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Locations;
+using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -155,11 +156,16 @@ namespace Pit.Tests.Combat
             Assert.That(sim.CountEntitiesWith<DamageRequest>(), Is.EqualTo(0));
         }
 
-        /// <summary>A test world without AI decisions, so only the tests' requests and orders act.</summary>
+        /// <summary>
+        /// A test world without AI decisions and without death outcomes, so only the tests' requests act and a dead unit
+        /// stays in place to be inspected.
+        /// </summary>
         private SimTestWorld NewSim()
         {
             var sim = new SimTestWorld();
             sim.DisableDecisions();
+            sim.DisableSystem<CharacterDeathSystem>();
+            sim.DisableSystem<EnemyDeathSystem>();
             return sim;
         }
 

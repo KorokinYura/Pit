@@ -20,16 +20,17 @@ namespace Pit.Tests.AI
         public void AutoWarrior_KillsRat()
         {
             using var sim = new SimTestWorld();
-            Solo(sim, "field");
+            var hero = Solo(sim, "field");
+            var rat = Rat(sim);
 
-            bool killed = false;
-            for (int tick = 0; tick < 600 && !killed; tick++)
+            for (int tick = 0; tick < 600 && sim.EntityManager.Exists(rat); tick++)
             {
                 sim.Tick();
-                killed = DiedEvents(sim).Any(died => sim.EntityManager.HasComponent<EnemyUnit>(died.Victim));
             }
 
-            Assert.That(killed, Is.True);
+            // A dead enemy is removed in its death tick.
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Xp, Is.GreaterThan(0));
         }
 
         [Test]
@@ -67,12 +68,12 @@ namespace Pit.Tests.AI
             var rat = sim.SpawnEnemy("rat", "field", new float2(1.5f, 6.5f));
 
             sim.OrderManualAttack(hero, rat);
-            for (int tick = 0; tick < 200 && !sim.EntityManager.IsComponentEnabled<Dead>(rat); tick++)
+            for (int tick = 0; tick < 200 && sim.EntityManager.Exists(rat); tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(rat), Is.True);
+            Assert.That(sim.EntityManager.Exists(rat), Is.False, "the rat died and was removed");
             sim.Tick();
             Assert.That(sim.EntityManager.GetComponentData<ManualOrder>(hero).Kind, Is.EqualTo(ManualOrderKind.None));
         }
@@ -129,7 +130,8 @@ namespace Pit.Tests.AI
             var start = sim.LocalPosition(hero);
             var rat = Rat(sim);
 
-            sim.Tick(30);
+            // Two hits (12 each) leave the 30 HP rat alive, so it can still be inspected.
+            sim.Tick(15);
 
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(0.05f));
             Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30));
@@ -155,12 +157,12 @@ namespace Pit.Tests.AI
             var hero = Solo(sim, "field");
             var reachable = sim.SpawnEnemy("rat", "field", new float2(1.5f, 15.5f));
 
-            for (int tick = 0; tick < 200 && !sim.EntityManager.IsComponentEnabled<Dead>(reachable); tick++)
+            for (int tick = 0; tick < 200 && sim.EntityManager.Exists(reachable); tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(reachable), Is.True, "the walled-in rat is nearer but unreachable");
+            Assert.That(sim.EntityManager.Exists(reachable), Is.False, "the walled-in rat is nearer but unreachable");
         }
 
         /// <summary>Test content whose field spawn point (10.5, 10.5) is enclosed by walls.</summary>
@@ -222,13 +224,6 @@ namespace Pit.Tests.AI
         {
             var id = new ContentId(effectKey);
             return sim.EntityManager.GetBuffer<ActiveEffect>(unit).AsNativeArray().ToArray().Any(effect => effect.EffectId == id);
-        }
-
-        private UnitDiedEvent[] DiedEvents(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitDiedEvent>());
-            using var events = query.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp);
-            return events.ToArray();
         }
     }
 }

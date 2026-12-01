@@ -60,6 +60,13 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                // Members who died left the group; an empty group has nobody to send.
+                if (entries[group].Length == 0)
+                {
+                    rejections.Reject("Group has no members.");
+                    continue;
+                }
+
                 if (!registry.TryFindLocation(request.ValueRO.LocationId, locations, out var locationEntity))
                 {
                     rejections.Reject("Unknown location.");

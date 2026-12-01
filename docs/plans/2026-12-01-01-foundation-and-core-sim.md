@@ -66,7 +66,7 @@ Assets/_Pit/Scripts/Sim/Pit.Sim.asmdef
   Combat/      CombatComponents.cs, CombatRules.cs, SkillExecutionSystem.cs, ApplyDamageSystem.cs, DeathSystem.cs
   AI/          DecisionRules.cs, EnemySpawnSystem.cs, EnemyDecisionSystem.cs, CharacterDecisionSystem.cs, ManualCommandSystem.cs
   Loot/        LootComponents.cs, LootDropSystem.cs, LootPickupSystem.cs, GroundItemDespawnSystem.cs
-  Progression/ LevelingRules.cs, KillRewardSystem.cs, LevelUpSystem.cs, EnemyDeathSystem.cs, CharacterDeathSystem.cs
+  Progression/ LevelingRules.cs, PlayerWallet.cs, KillRewardSystem.cs, LevelUpSystem.cs, EnemyDeathSystem.cs, CharacterDeathSystem.cs
 Assets/_Pit/Scripts/Authoring/Pit.Authoring.asmdef   ContentAssets/*.cs (ScriptableObjects), ContentAssetConverter.cs, ContentCatalogAuthoring.cs, SimConfigAuthoring.cs
 Assets/_Pit/Scripts/App/Pit.App.asmdef (+ csc.rsp)   PitLifetimeScope.cs, ISimCommandSender.cs, SimCommandSender.cs, SimTimestepSystem.cs
 Assets/_Pit/Tests/EditMode/Pit.Tests.EditMode.asmdef
@@ -820,7 +820,8 @@ public sealed class ProjectSmokeTests
 ### Task 16: Rewards, leveling and death outcomes
 
 **Files:**
-- Create: `Sim/Progression/KillRewardSystem.cs`, `LevelUpSystem.cs`, `EnemyDeathSystem.cs`, `CharacterDeathSystem.cs`
+- Create: `Sim/Progression/PlayerWallet.cs`, `KillRewardSystem.cs`, `LevelUpSystem.cs`, `EnemyDeathSystem.cs`, `CharacterDeathSystem.cs`; `Sim/Combat/UnitDiedEventOrder.cs` (shared with `LootDropSystem`); `Sim/Stats/StatModifierEditor.cs` (shared with `RecallGroupSystem`, `EffectTickSystem`)
+- Modify: `SendGroupSystem` rejects a group without members (possible once members die)
 - Modify: `LootDropSystem` — replace `OrderFirst` with `[UpdateAfter(typeof(KillRewardSystem))]` (the order decides whether gold or loot draws random numbers first)
 - Modify: `LocationBootstrapSystem` also creates the `PlayerWallet` singleton
 - Test: `Tests/EditMode/Progression/ProgressionTests.cs`
@@ -828,7 +829,7 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Produces:
   - `struct PlayerWallet : IComponentData { long Gold; }` (singleton)
-  - `partial struct KillRewardSystem : ISystem` — `SimRewardGroup`, first; for each `UnitDiedEvent` with an enemy victim and a killer that is a character in a group: gold `SimRandom.Value.NextInt(GoldMin, GoldMax + 1)` to `PlayerWallet`; `XpReward` split evenly (integer) among living members of the killer's group in the same location, remainder to the member with the smallest `PersistentId`. The killer may already be dead (DoT); then the split goes to the remaining living members; if none, no XP.
+  - `partial struct KillRewardSystem : ISystem` — `SimRewardGroup`, first; for each `UnitDiedEvent` with an enemy victim and a killer that is a character in a group: gold `SimRandom.Value.NextInt(GoldMin, GoldMax + 1)` to `PlayerWallet`; `XpReward` split evenly (integer) among living members of the killer's group in the same location, remainder to the member with the smallest `PersistentId`. The killer may have died in the same tick (it is still in its group then); the split goes to the remaining living members; if none, no XP. A killer that died in an earlier tick has left its group, so such a kill gives no reward. Deaths are handled by victim `PersistentId` (`UnitDiedEventOrder`, shared with `LootDropSystem`).
   - `partial struct EnemyDeathSystem : ISystem` — after `LootDropSystem`; for each dead enemy: spawn point `AliveEnemy = Null`, `RespawnTick = Tick + RespawnTicks` (skipped when `SpawnPointIndex < 0`: an enemy not created by a spawn point, e.g. by the `SpawnEnemy` test helper); destroy the enemy entity.
   - `partial struct CharacterDeathSystem : ISystem` — after `EnemyDeathSystem`; for each dead character: `RemoveUnitComponents`, remove effect modifiers and enable `StatsDirty`, remove from the group's members, `GroupMember = Null`; a group with no members gets `Location = Null`. Level, XP and inventory unchanged (spec 5.2).
   - `partial struct LevelUpSystem : ISystem` — after `CharacterDeathSystem`; while `Xp >= CalculateXpToNextLevel(Level)`: subtract, `Level++`; then `BaseStats = CalculateBaseStats(class base, growth, Level)` and enable `StatsDirty`.

@@ -75,7 +75,7 @@ namespace Pit.Sim.Effects
                 }
 
                 effects.RemoveAt(i);
-                RemoveModifiers(modifiers, effect.EffectId);
+                new StatModifierEditor(modifiers).RemoveModifiersOf(effect.EffectId);
                 expired = true;
             }
 
@@ -87,17 +87,6 @@ namespace Pit.Sim.Effects
         {
             int index = content.Value.FindEffect(effectId);
             return index < 0 ? 0 : content.Value.Effects[index].DamagePerSecond;
-        }
-
-        private void RemoveModifiers(DynamicBuffer<StatModifier> modifiers, ContentId effectId)
-        {
-            for (int i = modifiers.Length - 1; i >= 0; i--)
-            {
-                if (modifiers[i].SourceEffectId == effectId)
-                {
-                    modifiers.RemoveAt(i);
-                }
-            }
         }
     }
 }
