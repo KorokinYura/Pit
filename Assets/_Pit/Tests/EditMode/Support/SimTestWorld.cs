@@ -51,6 +51,7 @@ namespace Pit.Tests.Support
             CreateSingleton(testConfig.CreateLevelingRules());
             CreateSingleton(testConfig.CreateMovementRules());
             CreateSingleton(testConfig.CreateCombatRules());
+            CreateSingleton(testConfig.CreateEffectRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;

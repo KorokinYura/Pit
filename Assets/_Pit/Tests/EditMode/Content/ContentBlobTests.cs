@@ -52,6 +52,14 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_EffectWithoutDuration_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Effects.Find(e => e.Key == "poison").DurationTicks = 0;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("poison"));
+        }
+
+        [Test]
         public void Build_LocationWalkability()
         {
             var definitions = new TestContent().Create();

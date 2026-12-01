@@ -88,6 +88,11 @@ namespace Pit.Sim.Content
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
+                if (definition.DurationTicks <= 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Effect '{definition.Key}' must last at least one tick.");
+                }
+
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsDebuff = definition.IsDebuff;

@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -6,7 +7,8 @@ using Unity.Entities;
 namespace Pit.Sim.Stats
 {
     /// <summary>Rebuilds FinalStats for entities with enabled StatsDirty and keeps Health within the new MaxHp.</summary>
-    [UpdateInGroup(typeof(SimResolveGroup), OrderFirst = true)]
+    [UpdateInGroup(typeof(SimResolveGroup))]
+    [UpdateAfter(typeof(ApplyEffectSystem))]
     public partial struct RecalculateStatsSystem : ISystem
     {
         [BurstCompile]

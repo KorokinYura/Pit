@@ -24,7 +24,7 @@
 - Distances between units are edge to edge: `distance(centers) - radiusA - radiusB`. Every skill/aggro/pickup range is compared against that.
 - Determinism (same machine, same build): units of one location are processed in ascending `PersistentId` order; ties in "nearest" choices go to the smaller `PersistentId`; Unity Physics is deterministic for the same inputs.
 - Location `i` (registry index) has its origin at `(i * LocationSpacing, 0)`; content positions are local to the location.
-- Values (copied into config/rules defaults, Task 17 authoring defaults and `TestConfig` in tests): `TicksPerSecond = 10`, `GroundItemDespawnTicks = 600`, `InventorySlotCount = 20`, `SkillBarSlotCount = 8`, `MaxActiveCharacters = 4`, `LootSafeRadius = 5`, `PickupRadius = 0.3`, `XpBase = 50`, `MinSpeedPercent = 10`, `BaseMoveSpeed = 2.5` (units per second at MoveSpeed 100), `RepathIntervalTicks = 5`, `WaypointReachDistance = 0.1`, `RetargetDistance = 0.5`, `YieldDistance = 0.1`, `MinDamage = 1`, `LocationSpacing = 1000`, `UnitRadius = 0.3` (default body radius of classes and enemies).
+- Values (copied into config/rules defaults, Task 17 authoring defaults and `TestConfig` in tests): `TicksPerSecond = 10`, `GroundItemDespawnTicks = 600`, `InventorySlotCount = 20`, `SkillBarSlotCount = 8`, `MaxActiveCharacters = 4`, `LootSafeRadius = 5`, `PickupRadius = 0.3`, `XpBase = 50`, `MinSpeedPercent = 10`, `BaseMoveSpeed = 2.5` (units per second at MoveSpeed 100), `RepathIntervalTicks = 5`, `WaypointReachDistance = 0.1`, `RetargetDistance = 0.5`, `YieldDistance = 0.1`, `MinDamage = 1`, `HalfChanceResist = 100`, `LocationSpacing = 1000`, `UnitRadius = 0.3` (default body radius of classes and enemies).
 - Combat result must not depend on which group is observed (spec anti-goal), except manual orders for the observed group.
 - A manually controlled character outside the observed group behaves as on autobattle (spec 5.3).
 - Death: the character leaves the location and its group and goes to the pool; level, experience and inventory are kept (spec 5.2).
@@ -612,8 +612,8 @@ public sealed class ProjectSmokeTests
 - Produces:
   - `struct ApplyEffectRequest : IComponentData { Entity Target; Entity Source; ContentId EffectId; int ChancePermille; }`
   - `struct DamageRequest : IComponentData { Entity Target; Entity Source; int Amount; }`
-  - `struct EffectRules : IComponentData { int CalculateLandChancePermille(int chancePermille, int debuffResist) /* chancePermille * 100 / (100 + debuffResist) */; }`
-  - `partial struct ApplyEffectSystem : ISystem` — `SimResolveGroup`, first. Requests in creation order (sorted by entity index); skip if target missing or `Dead` enabled. Debuff: roll `SimRandom.RollPermille(CalculateLandChancePermille(...))`; buff: always lands and does not touch the random. Landing: if the target already has this effect → refresh `RemainingTicks` and `Source`; else add `ActiveEffect` and one `StatModifier` per effect modifier with `SourceEffectId = EffectId`; enable `StatsDirty`. Destroys the request.
+  - `struct EffectRules : IComponentData { int HalfChanceResist; int CalculateLandChancePermille(int chancePermille, int debuffResist) /* chancePermille * HalfChanceResist / (HalfChanceResist + debuffResist) */; }`
+  - `partial struct ApplyEffectSystem : ISystem` — `SimResolveGroup`, first. Requests in a stable order: by target `PersistentId`, source `PersistentId`, effect id, chance (never entity index: indices are reused); skip if target missing or `Dead` enabled. Debuff: roll `SimRandom.RollPermille(CalculateLandChancePermille(...))`; buff: always lands and does not touch the random. Landing: if the target already has this effect → refresh `RemainingTicks` and `Source`; else add `ActiveEffect` and one `StatModifier` per effect modifier with `SourceEffectId = EffectId`; enable `StatsDirty`. Destroys the request.
   - `partial struct EffectTickSystem : ISystem` — `SimActionGroup` after `SkillExecutionSystem` (until Task 12 exists: after `UnitMovementSystem`). For each unit with effects, not `Dead`: for each effect with `DamagePerSecond > 0` and `Tick % TicksPerSecond == 0` → create `DamageRequest { Source = effect.Source, Amount = DamagePerSecond }`; then `RemainingTicks--`; at 0 remove the effect and its `StatModifier` entries, enable `StatsDirty`.
 
 - [ ] **Step 1: Write failing tests**
@@ -652,7 +652,7 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Produces:
   - `struct UnitDiedEvent : IComponentData { Entity Victim; Entity Killer; int LocationIndex; float2 Position /* world */; }` (+ `SimEvent` tag)
-  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests sorted by entity index; skip missing or `Dead` targets; `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source` when `Amount > 0`; destroy requests.
+  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests in a stable order: by target `PersistentId`, source `PersistentId`, amount (never entity index); skip missing or `Dead` targets; `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source` when `Amount > 0`; destroy requests.
   - `partial struct DeathSystem : ISystem` — after `ApplyDamageSystem`; every unit with `Health.Current == 0` and `Dead` disabled: enable `Dead`, set `PhysicsVelocity` to zero, disable `MoveIntent`/`ActionIntent`, create `UnitDiedEvent { Killer = LastDamagedBy.Source }`. Removal of the entity or its unit components happens in Task 16.
 
 - [ ] **Step 1: Write failing tests**

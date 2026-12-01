@@ -1,0 +1,253 @@
+using NUnit.Framework;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Tests.Effects
+{
+    public sealed class EffectTests
+    {
+        private const string BattleCry = "battle_cry_fx";
+        private const string Poison = "poison";
+
+        [Test]
+        public void LandChance_ReducedByResist()
+        {
+            var rules = new TestConfig().CreateEffectRules();
+            Assert.That(rules.CalculateLandChancePermille(500, 0), Is.EqualTo(500));
+            Assert.That(rules.CalculateLandChancePermille(500, 100), Is.EqualTo(250));
+        }
+
+        [Test]
+        public void Buff_AlwaysLands_EvenWithHugeResist()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim, debuffResist: 1000);
+            var randomBefore = sim.GetSingleton<SimRandom>().Value.state;
+            RequestEffect(sim, target, BattleCry, 1000);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+            Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(randomBefore), "a buff must not consume randomness");
+        }
+
+        [Test]
+        public void Debuff_ChanceReducedByResist()
+        {
+            Assert.That(Landed(0), Is.InRange(900, 1100));
+            Assert.That(Landed(100), Is.InRange(400, 600));
+        }
+
+        [Test]
+        public void Reapply_RefreshesNotStacks()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            var firstSource = sim.EntityManager.CreateEntity();
+            var secondSource = sim.EntityManager.CreateEntity();
+            RequestEffect(sim, target, BattleCry, 1000, firstSource);
+            sim.Tick();
+            var effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
+            effects[0] = new ActiveEffect { EffectId = effects[0].EffectId, Source = effects[0].Source, RemainingTicks = 3 };
+
+            RequestEffect(sim, target, BattleCry, 1000, secondSource);
+            sim.Tick();
+
+            effects = sim.EntityManager.GetBuffer<ActiveEffect>(target);
+            Assert.That(effects.Length, Is.EqualTo(1));
+            Assert.That(effects[0].RemainingTicks, Is.EqualTo(100));
+            Assert.That(effects[0].Source, Is.EqualTo(secondSource));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+        }
+
+        [Test]
+        public void SameEffectTwiceInOneTick_LandsOnce()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, BattleCry, 1000);
+            RequestEffect(sim, target, BattleCry, 1000);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void UnknownEffect_SkippedAndRequestDestroyed()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, "missing_fx", 1000);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
+            Assert.That(sim.CountEntitiesWith<ApplyEffectRequest>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Rolls_DoNotDependOnRequestEntityOrder()
+        {
+            // The same requests created in opposite orders land on the same targets.
+            Assert.That(LandedTargets(reverse: true), Is.EqualTo(LandedTargets(reverse: false)));
+        }
+
+        [Test]
+        public void Expiry_RemovesModifierAndRecalculates()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            RequestEffect(sim, target, BattleCry, 1000);
+            sim.Tick();
+
+            sim.Tick(99);
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(12));
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetBuffer<StatModifier>(target).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(target).Value.Attack, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void Poison_DamagesOncePerSecondThenExpires()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            var attacker = sim.EntityManager.CreateEntity();
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = attacker, RemainingTicks = 50 });
+
+            sim.Tick(60);
+
+            // ApplyDamageSystem arrives in Task 11; until then the requests stay and are counted here.
+            var requests = DamageRequests(sim);
+            Assert.That(requests.Length, Is.EqualTo(5));
+            foreach (var request in requests)
+            {
+                Assert.That(request.Target, Is.EqualTo(target));
+                Assert.That(request.Source, Is.EqualTo(attacker));
+                Assert.That(request.Amount, Is.EqualTo(3));
+            }
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DeadTarget_GetsNoEffect()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            sim.EntityManager.SetComponentEnabled<Dead>(target, true);
+            RequestEffect(sim, target, BattleCry, 1000);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
+            Assert.That(sim.CountEntitiesWith<ApplyEffectRequest>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DeadUnit_EffectsDoNotTick()
+        {
+            using var sim = new SimTestWorld();
+            var target = CreateTarget(sim);
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), RemainingTicks = 50 });
+            sim.EntityManager.SetComponentEnabled<Dead>(target, true);
+
+            sim.Tick(20);
+
+            Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].RemainingTicks, Is.EqualTo(50));
+        }
+
+        /// <summary>How many of 2000 fresh targets a 500 permille poison lands on.</summary>
+        private int Landed(int debuffResist)
+        {
+            const int targetCount = 2000;
+            using var sim = new SimTestWorld();
+            var targets = new Entity[targetCount];
+            for (int i = 0; i < targetCount; i++)
+            {
+                targets[i] = CreateTarget(sim, debuffResist: debuffResist);
+                RequestEffect(sim, targets[i], Poison, 500);
+            }
+
+            sim.Tick();
+
+            int landed = 0;
+            foreach (var target in targets)
+            {
+                landed += sim.EntityManager.GetBuffer<ActiveEffect>(target).Length;
+            }
+
+            return landed;
+        }
+
+        /// <summary>Which of 20 targets (by creation order) a 500 permille poison lands on.</summary>
+        private bool[] LandedTargets(bool reverse)
+        {
+            const int targetCount = 20;
+            using var sim = new SimTestWorld();
+            var targets = new Entity[targetCount];
+            for (int i = 0; i < targetCount; i++)
+            {
+                targets[i] = CreateTarget(sim);
+                sim.EntityManager.AddComponentData(targets[i], new PersistentId { Value = (ulong)(i + 1) });
+            }
+
+            for (int i = 0; i < targetCount; i++)
+            {
+                RequestEffect(sim, targets[reverse ? targetCount - 1 - i : i], Poison, 500);
+            }
+
+            sim.Tick();
+
+            var landed = new bool[targetCount];
+            for (int i = 0; i < targetCount; i++)
+            {
+                landed[i] = sim.EntityManager.GetBuffer<ActiveEffect>(targets[i]).Length > 0;
+            }
+
+            return landed;
+        }
+
+        /// <summary>An effect target like a unit: stats with Attack 10, health 100, effect and modifier buffers, alive.</summary>
+        private Entity CreateTarget(SimTestWorld sim, int debuffResist = 0)
+        {
+            var target = sim.CreateStatEntity(maxHp: 100, currentHp: 100);
+            var stats = sim.EntityManager.GetComponentData<BaseStats>(target).Value;
+            stats.Attack = 10;
+            stats.DebuffResist = debuffResist;
+            sim.EntityManager.SetComponentData(target, new BaseStats { Value = stats });
+            sim.EntityManager.SetComponentData(target, new FinalStats { Value = stats });
+            sim.EntityManager.AddBuffer<ActiveEffect>(target);
+            sim.EntityManager.AddComponent<Dead>(target);
+            sim.EntityManager.SetComponentEnabled<Dead>(target, false);
+            return target;
+        }
+
+        private void RequestEffect(SimTestWorld sim, Entity target, string effectKey, int chancePermille, Entity source = default)
+        {
+            var request = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(request, new ApplyEffectRequest { Target = target, Source = source, EffectId = new ContentId(effectKey), ChancePermille = chancePermille });
+        }
+
+        private DamageRequest[] DamageRequests(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<DamageRequest>());
+            using var requests = query.ToComponentDataArray<DamageRequest>(Allocator.Temp);
+            return requests.ToArray();
+        }
+    }
+}

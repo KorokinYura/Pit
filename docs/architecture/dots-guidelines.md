@@ -118,7 +118,8 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - In `OnCreate`: `state.RequireForUpdate<…>()` for everything the system is meaningless without (singletons, content).
 - A system does one thing. Name by meaning, verb-first: `ApplyDamageSystem`, `TickStatusEffectsSystem`, `RecalculateStatsSystem`.
 - Structural changes (create/destroy entity, add/remove component) only through an `EntityCommandBuffer`. Main-thread systems: a local `new EntityCommandBuffer(Allocator.Temp)` played back with `Playback(state.EntityManager)` at the end of `OnUpdate`, so the next system in the same tick sees the result. Jobs: an ECB system singleton, `ParallelWriter` with `[ChunkIndexInQuery]` as the sortKey.
-- Systems that move units, pick targets or resolve per-location conflicts run on the main thread with Burst, per location, units sorted by `PersistentId` (determinism). Independent per-entity work (stat recalculation, timers) uses `IJobEntity` + `ScheduleParallel`.
+- Systems that move units, pick targets or resolve per-location conflicts run on the main thread with Burst, per location, units sorted by `PersistentId` (determinism). Independent per-entity work (stat recalculation, timers) uses `IJobEntity` + `ScheduleParallel`. Exception: per-entity work that creates request entities consumed later in the same tick (effect ticks creating `DamageRequest`s) is a main-thread Burst `foreach` with a Temp ECB, since a job's ECB system would delay the requests by a tick.
+- Requests are handled in an order derived from their content (`PersistentId`s of target and source, then other fields), never by entity index: indices are reused, so unrelated entity churn (a UI request, which group is observed) would change who gets which random roll.
 - Gameplay math is integer only; randomness only through the `SimRandom` singleton.
 - No static mutable state. Global state = a singleton component.
 

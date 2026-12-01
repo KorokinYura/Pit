@@ -1,5 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -44,6 +45,11 @@ namespace Pit.Tests.Support
                 RetargetDistance = 0.5f,
                 YieldDistance = 0.1f,
             };
+        }
+
+        public EffectRules CreateEffectRules()
+        {
+            return new EffectRules { HalfChanceResist = 100 };
         }
 
         public CombatRules CreateCombatRules()
