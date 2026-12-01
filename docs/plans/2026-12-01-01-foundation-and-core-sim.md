@@ -24,7 +24,7 @@
 - Distances between units are edge to edge: `distance(centers) - radiusA - radiusB`. Every skill/aggro/pickup range is compared against that.
 - Determinism (same machine, same build): units of one location are processed in ascending `PersistentId` order; ties in "nearest" choices go to the smaller `PersistentId`; Unity Physics is deterministic for the same inputs.
 - Location `i` (registry index) has its origin at `(i * LocationSpacing, 0)`; content positions are local to the location.
-- Values (copied into config/rules defaults, Task 17 authoring defaults and `TestConfig` in tests): `TicksPerSecond = 10`, `GroundItemDespawnTicks = 600`, `InventorySlotCount = 20`, `SkillBarSlotCount = 8`, `MaxActiveCharacters = 4`, `LootSafeRadius = 5`, `PickupRadius = 0.3`, `XpBase = 50`, `MinSpeedPercent = 10`, `BaseMoveSpeed = 2.5` (units per second at MoveSpeed 100), `RepathIntervalTicks = 5`, `WaypointReachDistance = 0.1`, `LocationSpacing = 1000`, `UnitRadius = 0.3` (default body radius of classes and enemies).
+- Values (copied into config/rules defaults, Task 17 authoring defaults and `TestConfig` in tests): `TicksPerSecond = 10`, `GroundItemDespawnTicks = 600`, `InventorySlotCount = 20`, `SkillBarSlotCount = 8`, `MaxActiveCharacters = 4`, `LootSafeRadius = 5`, `PickupRadius = 0.3`, `XpBase = 50`, `MinSpeedPercent = 10`, `BaseMoveSpeed = 2.5` (units per second at MoveSpeed 100), `RepathIntervalTicks = 5`, `WaypointReachDistance = 0.1`, `RetargetDistance = 0.5`, `YieldDistance = 0.1`, `MinDamage = 1`, `HalfChanceResist = 100`, `ReturnHomeDistance = 0.2`, `LootScatter = 0.3`, `LocationSpacing = 1000`, `UnitRadius = 0.3` (default body radius of classes and enemies).
 - Combat result must not depend on which group is observed (spec anti-goal), except manual orders for the observed group.
 - A manually controlled character outside the observed group behaves as on autobattle (spec 5.3).
 - Death: the character leaves the location and its group and goes to the pool; level, experience and inventory are kept (spec 5.2).
@@ -64,9 +64,9 @@ Assets/_Pit/Scripts/Sim/Pit.Sim.asmdef
   Movement/    MoveComponents.cs, MovementRules.cs, UnitMovementSystem.cs
   Effects/     EffectComponents.cs, EffectRules.cs, ApplyEffectSystem.cs, EffectTickSystem.cs
   Combat/      CombatComponents.cs, CombatRules.cs, SkillExecutionSystem.cs, ApplyDamageSystem.cs, DeathSystem.cs
-  AI/          EnemySpawnSystem.cs, EnemyDecisionSystem.cs, CharacterDecisionSystem.cs, ManualCommandSystem.cs
+  AI/          DecisionRules.cs, EnemySpawnSystem.cs, EnemyDecisionSystem.cs, CharacterDecisionSystem.cs, ManualCommandSystem.cs
   Loot/        LootComponents.cs, LootDropSystem.cs, LootPickupSystem.cs, GroundItemDespawnSystem.cs
-  Progression/ LevelingRules.cs, KillRewardSystem.cs, LevelUpSystem.cs, EnemyDeathSystem.cs, CharacterDeathSystem.cs
+  Progression/ LevelingRules.cs, PlayerWallet.cs, KillRewardSystem.cs, LevelUpSystem.cs, EnemyDeathSystem.cs, CharacterDeathSystem.cs
 Assets/_Pit/Scripts/Authoring/Pit.Authoring.asmdef   ContentAssets/*.cs (ScriptableObjects), ContentAssetConverter.cs, ContentCatalogAuthoring.cs, SimConfigAuthoring.cs
 Assets/_Pit/Scripts/App/Pit.App.asmdef (+ csc.rsp)   PitLifetimeScope.cs, ISimCommandSender.cs, SimCommandSender.cs, SimTimestepSystem.cs
 Assets/_Pit/Tests/EditMode/Pit.Tests.EditMode.asmdef
@@ -148,7 +148,7 @@ public sealed class ProjectSmokeTests
   - `partial struct SimClockSystem : ISystem` — `[UpdateInGroup(typeof(SimCommandGroup), OrderFirst = true)]`; `RequireForUpdate<SimClock>`; destroys all entities with `SimEvent`, then `Tick++`.
   - `struct PersistentId : IComponentData { ulong Value; }`; `struct PersistentIdAllocator : IComponentData { ulong NextValue; ulong Allocate(); }` (singleton, `Allocate` returns `NextValue++`, first value 1).
   - `struct SimRandom : IComponentData { Unity.Mathematics.Random Value; bool RollPermille(int chancePermille); }` (singleton; `RollPermille` = `Value.NextInt(0, 1000) < chancePermille`, mutates `Value`).
-  - `struct SimConfig : IComponentData { int TicksPerSecond; int GroundItemDespawnTicks; int InventorySlotCount; int SkillBarSlotCount; int MaxActiveCharacters; float LootSafeRadius; float PickupRadius; float LocationSpacing; }` (singleton)
+  - `struct SimConfig : IComponentData { int TicksPerSecond; int GroundItemDespawnTicks; int InventorySlotCount; int SkillBarSlotCount; int MaxActiveCharacters; float LootSafeRadius; float PickupRadius; float LootScatter /* added in Task 15 */; float LocationSpacing; }` (singleton)
   - `struct PersistentIdComparer : IComparer<Entity> { PersistentIdComparer(ComponentLookup<PersistentId> persistentIds); }` — compares by `PersistentId.Value`.
   - Test support: `sealed class SimTestWorld : IDisposable { SimTestWorld(ContentDefinitions? content = null, uint seed = 1); World World; EntityManager EntityManager; uint CurrentTick; void Tick(int count = 1); T GetSingleton<T>() where T : unmanaged, IComponentData; int CountEntitiesWith<T>(); void Dispose(); }` and `sealed class TestConfig { SimConfig CreateSimConfig(); }` with the Global Constraints values. Later tasks extend `TestConfig` with `CreateCombatRules()` etc. and `SimTestWorld` with request helpers.
 
@@ -555,13 +555,14 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Consumes: `GridPathfinder`, `PathSmoother`, `NavGridView`, `LocationLookup`, `MoveIntent`, `PathWaypoint`, `FinalStats`, `SimClock`, `PersistentIdComparer`, `UnitBody`.
 - Produces:
-  - `struct MovementRules : IComponentData { float BaseMoveSpeed; int RepathIntervalTicks; float WaypointReachDistance; float CalculateMoveSpeed(int moveSpeedPercent) /* BaseMoveSpeed * moveSpeedPercent / 100 */; }`
-  - `struct PathState : IComponentData { uint RepathTick; float2 PlannedTarget; }`
-  - `struct CombatRules : IComponentData { int CalculateDamage(int attack, int damagePercent, int defense); int CalculateCooldownTicks(int baseCooldownTicks, bool isBasicAttack, int attackSpeed); }` — damage: `damagePercent == 0 ? 0 : max(1, attack * damagePercent / 100 - defense)`; cooldown: basic attack `baseCooldownTicks * 100 / attackSpeed`, other skills `baseCooldownTicks`.
+  - `struct MovementRules : IComponentData { float BaseMoveSpeed; int RepathIntervalTicks; float WaypointReachDistance; float RetargetDistance; float YieldDistance; float CalculateMoveSpeed(int moveSpeedPercent) /* BaseMoveSpeed * moveSpeedPercent / 100 */; float CalculateDistanceToStop(in UnitBody body, float2 targetPosition, float stopDistance) /* stopDistance > 0: edge distance to the target - stopDistance + WaypointReachDistance (the unit ends inside its stop distance); 0: center distance to the target */; }`
+  - `struct PathState : IComponentData { uint RepathTick; float2 PlannedTarget; bool PathFailed; }` (a failed search toward the same target is not retried before `RepathTick`, so AI re-issuing an unreachable move doesn't run A* every tick)
+  - `struct CombatRules : IComponentData { int MinDamage; int CalculateDamage(int attack, int damagePercent, int defense); int CalculateCooldownTicks(int baseCooldownTicks, bool isBasicAttack, int attackSpeed); }` — damage: `damagePercent == 0 ? 0 : max(MinDamage, attack * damagePercent / 100 - defense)`; cooldown: basic attack `baseCooldownTicks * 100 / attackSpeed`, other skills `baseCooldownTicks`.
   - `partial struct UnitMovementSystem : ISystem` — `SimActionGroup`, first. Per location in registry order, living units sorted by `PersistentId`:
-    - without enabled `MoveIntent`: `PhysicsVelocity.Linear = 0`.
-    - with `MoveIntent`: if the edge distance from the body to `TargetPosition` is `<= StopDistance` → velocity 0, disable the intent, clear waypoints. Else replan when `Tick >= RepathTick` or `|TargetPosition - PlannedTarget| > 0.5` or waypoints are empty: `TryFindPath` from the body's cell to the target's cell, then `Smooth`; no path → velocity 0, disable the intent; `RepathTick = Tick + RepathIntervalTicks`. Drop leading waypoints closer than `WaypointReachDistance`; set `PhysicsVelocity.Linear = normalize(waypoint - position) * CalculateMoveSpeed(MoveSpeed)` with z = 0, but never longer than the remaining distance to the stop point divided by the tick step (no overshoot).
-    - `PhysicsVelocity.Angular` is always 0.
+    - without enabled `MoveIntent`: `PhysicsVelocity.Linear = 0`, waypoints cleared.
+    - with `MoveIntent`: if `CalculateDistanceToStop` is `<= WaypointReachDistance` (a positive `StopDistance` is an edge distance; `StopDistance = 0` means standing on the point) → velocity 0, disable the intent, clear waypoints. Else replan when `Tick >= RepathTick` or `|TargetPosition - PlannedTarget| > RetargetDistance` or waypoints are empty: `TryFindPath` from the body's cell to the target's cell, then `Smooth`; no path → velocity 0, disable the intent; `RepathTick = Tick + RepathIntervalTicks`. The last waypoint is always set to `TargetPosition`. Drop leading waypoints closer than `max(WaypointReachDistance, one step)` (never the last one); set `PhysicsVelocity.Linear = normalize(waypoint - position) * CalculateMoveSpeed(MoveSpeed)` with z = 0, but never longer than the remaining distance to the stop point divided by the tick step (no overshoot).
+    - Yield: a moving unit waits (velocity 0) while a moving unit with a smaller `PersistentId` is within `YieldDistance` edge distance on the side it is heading to (`CollisionWorld.OverlapSphere` over unit layers); this keeps two bodies from wedging in a one-tile doorway.
+    - `PhysicsVelocity.Angular` is always 0. Unit and wall colliders are frictionless, so bodies slide along walls and each other.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -611,8 +612,8 @@ public sealed class ProjectSmokeTests
 - Produces:
   - `struct ApplyEffectRequest : IComponentData { Entity Target; Entity Source; ContentId EffectId; int ChancePermille; }`
   - `struct DamageRequest : IComponentData { Entity Target; Entity Source; int Amount; }`
-  - `struct EffectRules : IComponentData { int CalculateLandChancePermille(int chancePermille, int debuffResist) /* chancePermille * 100 / (100 + debuffResist) */; }`
-  - `partial struct ApplyEffectSystem : ISystem` — `SimResolveGroup`, first. Requests in creation order (sorted by entity index); skip if target missing or `Dead` enabled. Debuff: roll `SimRandom.RollPermille(CalculateLandChancePermille(...))`; buff: always lands and does not touch the random. Landing: if the target already has this effect → refresh `RemainingTicks` and `Source`; else add `ActiveEffect` and one `StatModifier` per effect modifier with `SourceEffectId = EffectId`; enable `StatsDirty`. Destroys the request.
+  - `struct EffectRules : IComponentData { int HalfChanceResist; int CalculateLandChancePermille(int chancePermille, int debuffResist) /* chancePermille * HalfChanceResist / (HalfChanceResist + debuffResist) */; }`
+  - `partial struct ApplyEffectSystem : ISystem` — `SimResolveGroup`, first. Requests in a stable order: by target `PersistentId`, source `PersistentId`, effect id, chance (never entity index: indices are reused); skip if target missing or `Dead` enabled. Debuff: roll `SimRandom.RollPermille(CalculateLandChancePermille(...))`; buff: always lands and does not touch the random. Landing: if the target already has this effect → refresh `RemainingTicks` and `Source`; else add `ActiveEffect` and one `StatModifier` per effect modifier with `SourceEffectId = EffectId`; enable `StatsDirty`. Destroys the request.
   - `partial struct EffectTickSystem : ISystem` — `SimActionGroup` after `SkillExecutionSystem` (until Task 12 exists: after `UnitMovementSystem`). For each unit with effects, not `Dead`: for each effect with `DamagePerSecond > 0` and `Tick % TicksPerSecond == 0` → create `DamageRequest { Source = effect.Source, Amount = DamagePerSecond }`; then `RemainingTicks--`; at 0 remove the effect and its `StatModifier` entries, enable `StatsDirty`.
 
 - [ ] **Step 1: Write failing tests**
@@ -651,7 +652,7 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Produces:
   - `struct UnitDiedEvent : IComponentData { Entity Victim; Entity Killer; int LocationIndex; float2 Position /* world */; }` (+ `SimEvent` tag)
-  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests sorted by entity index; skip missing or `Dead` targets; `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source` when `Amount > 0`; destroy requests.
+  - `partial struct ApplyDamageSystem : ISystem` — `SimResolveGroup` after `RecalculateStatsSystem`; requests in a stable order: by target `PersistentId`, source `PersistentId`, amount (never entity index); skip `Amount <= 0` and targets that are missing, `Dead` or already at 0 health (the killing blow keeps the credit); `Health.Current = max(0, Current - Amount)`; `LastDamagedBy.Source = request.Source`; destroy requests.
   - `partial struct DeathSystem : ISystem` — after `ApplyDamageSystem`; every unit with `Health.Current == 0` and `Dead` disabled: enable `Dead`, set `PhysicsVelocity` to zero, disable `MoveIntent`/`ActionIntent`, create `UnitDiedEvent { Killer = LastDamagedBy.Source }`. Removal of the entity or its unit components happens in Task 16.
 
 - [ ] **Step 1: Write failing tests**
@@ -724,7 +725,7 @@ public sealed class ProjectSmokeTests
 - Produces:
   - `struct UnitSensor { UnitSensor(CollisionWorld collisionWorld, ComponentLookup<PersistentId> persistentIds, ComponentLookup<Dead> dead, ComponentLookup<BodyRadius> radii, ComponentLookup<LocalTransform> transforms); bool TryFindNearest(in UnitBody origin, float maxEdgeDistance, uint layers, Entity self, out Entity nearest); bool HasAny(in UnitBody origin, float maxEdgeDistance, uint layers, Entity self); }` — `CollisionWorld.OverlapAabb` around the origin (half extent = `maxEdgeDistance + origin.Radius + 1`), keeps bodies whose entity exists, isn't `self`, isn't `Dead`, and whose edge distance from the current `LocalTransform` is `<= maxEdgeDistance`; nearest by edge distance, ties → smaller `PersistentId`. Locations are 1000 units apart, so a query never sees another location.
   - `partial struct EnemySpawnSystem : ISystem` — `SimInputGroup`, `OrderFirst`; for each location and spawn point: if `AliveEnemy == Null` and `Tick >= RespawnTick` → create the enemy at the spawn position (world = origin + local), set `AliveEnemy`.
-  - `partial struct EnemyDecisionSystem : ISystem` — `SimInputGroup` after `EnemySpawnSystem`; enemies not `Dead`, sorted by `PersistentId`: target = `UnitSensor.TryFindNearest` over `CollisionLayers.Player` within `AggroRange`. With a target: first ready skill from `EnemyBlob.SkillIds` whose range covers the target, else the basic attack if in range → enable `ActionIntent`; otherwise → `MoveIntent { TargetPosition = target position, StopDistance = basic attack range * 0.9 }` (edge distance; the 0.9 margin keeps the target in range after arriving). No target and farther than 0.2 from `HomePosition` → `MoveIntent` home (stop distance 0). Readiness = `Tick >= ReadyTick` from `SkillCooldown`.
+  - `partial struct EnemyDecisionSystem : ISystem` — `SimInputGroup` after `EnemySpawnSystem`; enemies not `Dead`, sorted by `PersistentId`: target = `UnitSensor.TryFindNearest` over `CollisionLayers.Player` within `AggroRange`. With a target: first ready `Enemy`-target skill from `EnemyBlob.SkillIds` whose range covers the target, else the basic attack if ready and in range → enable `ActionIntent`, disable `MoveIntent`; in basic attack range with everything on cooldown → disable `MoveIntent` and wait; otherwise → `MoveIntent { TargetPosition = target position, StopDistance = basic attack range + target radius }` (edge distance to the target's center; movement stops inside it, so the target is in range on arrival). No target and farther than `DecisionRules.ReturnHomeDistance` (0.2) from `HomePosition` → `MoveIntent` home (stop distance 0). Readiness through `SkillCooldownEditor` (shared with `SkillExecutionSystem`). Readiness = `Tick >= ReadyTick` from `SkillCooldown`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -749,6 +750,7 @@ public sealed class ProjectSmokeTests
 **Files:**
 - Create: `Sim/AI/CharacterDecisionSystem.cs`, `ManualCommandSystem.cs`
 - Modify: `Sim/Roster/RosterRequests.cs` (manual requests)
+- Modify: `SimTestWorld` — a way to switch off the decision systems (`EnemyDecisionSystem`, `CharacterDecisionSystem`) for tests that set intents directly (`MovementTests`, `SkillExecutionTests`, `DamageAndDeathTests`), otherwise AI overwrites their `MoveIntent`/`ActionIntent` in `SimInputGroup`. The same applies to `EnemyDecisionSystem` from Task 13 for tests with enemies.
 - Test: `Tests/EditMode/AI/CharacterAITests.cs`
 
 **Interfaces:**
@@ -756,9 +758,10 @@ public sealed class ProjectSmokeTests
   - Requests: `ManualMoveRequest { Entity Character; float2 Position /* world */; }`, `ManualAttackRequest { Entity Character; Entity Target; }`, `SetControlModeRequest { Entity Character; ControlMode Mode; }`.
   - `partial struct ManualCommandSystem : ISystem` — `SimCommandGroup`, last; `SetControlModeRequest` always applies; move/attack requests apply only if the character is in a location, in `Manual` mode and its group is `ObservedGroup.Group`, else `CommandRejectedEvent`.
   - `partial struct CharacterDecisionSystem : ISystem` — `SimInputGroup` after `EnemyDecisionSystem`; living player units sorted by `PersistentId`. Manual branch when `Control.Mode == Manual` and the group is observed, otherwise the auto branch (spec 5.3).
-    - Auto: (1) looped skill-bar skills in slot order: `Self`/`Group` buff → if the user lacks that effect; `Ally` → a group member in range without that effect; `Enemy` → the current target if in range; first ready one → `ActionIntent`, stop. (2) No living enemy within `LootSafeRadius` (`UnitSensor.HasAny` over `CollisionLayers.Enemy`) and a ground item in the location that `InventoryEditor.CanAcceptAny` accepts → `MoveIntent` to the nearest such item (stop distance 0). (3) Else target = nearest living enemy in the location (all enemies with the same `LocationId`, by edge distance) whose cell `GridPathfinder` can reach; in basic-attack range → `ActionIntent` basic attack; else `MoveIntent` with stop distance = basic attack range × 0.9. Unreachable enemies are skipped. (4) Nothing → stand.
+    - Auto: (1) looped skill-bar skills in slot order: `Self`/`Group` buff → if the user lacks that effect; `Ally` → a group member in range without that effect; `Enemy` → the current target if in range; first ready one → `ActionIntent`, stop. (2) No living enemy within `LootSafeRadius` (checked against the enemy candidates of step (3), current positions) and a ground item in the location that `InventoryEditor.CanAcceptAny` accepts → `MoveIntent` to the nearest such item (stop distance 0). (3) Else target = nearest living enemy in the location (all enemies with the same `LocationId`, by edge distance) whose cell is reachable (same region); in basic-attack range → `ActionIntent` basic attack when ready (otherwise hold position); else `MoveIntent` with stop distance = basic attack range + target radius (as for enemies, Task 13). Enemies already within basic-attack range count as reachable without a search. Unreachable enemies are skipped. (4) Nothing → stand.
     - Manual: `Move` → `MoveIntent` to the position, clear the order when reached; `Attack` → chase and basic-attack the target, clear when the target is dead; `None` → basic attack an enemy already in range, never move.
-  - Ground item lookup is added in Task 15; until then step (2) is skipped behind a query that returns no items.
+  - Ground item lookup is added in Task 15; until then step (2) is left out.
+  - Reachability is `NavGridView.AreConnected` (connected regions baked into `LocationBlob.Regions` by `ContentBlobBuilder`), not an A* per candidate: walls are static and paths never cut corners, so same region = reachable.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -773,7 +776,7 @@ public sealed class ProjectSmokeTests
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.AI` — FAIL.
-- [ ] **Step 3: Implement** (move `SimStateHasher` into `Tests/EditMode/Support/` now: tick, gold, per character level/xp/inventory/position (rounded to 0.001)/hp ordered by `PersistentId`, per location units and ground items).
+- [ ] **Step 3: Implement** (move `SimStateHasher` into `Tests/EditMode/Support/` now: tick, per character level/xp/inventory/position (rounded to 0.001)/hp ordered by `PersistentId`, per location units; gold and ground items are added to it by the tasks that introduce them).
 - [ ] **Step 4: Run** `-Filter Pit.Tests.AI` — PASS.
 - [ ] **Step 5: Commit** `feat(sim): character autobattle and manual control`
 
@@ -789,7 +792,7 @@ public sealed class ProjectSmokeTests
 **Interfaces:**
 - Produces:
   - `struct GroundItem : IComponentData { ContentId ItemId; int Count; uint DespawnTick; }` (entities also carry `LocationId`, `LocalTransform`, `PersistentId`; no collider: they don't block anyone).
-  - `partial struct LootDropSystem : ISystem` — `SimRewardGroup` after `KillRewardSystem`; for each `UnitDiedEvent` whose victim is an enemy with a loot table: each entry rolls `SimRandom.RollPermille(ChancePermille)`, count = `Value.NextInt(Min, Max + 1)`, one ground item per dropped entry at the victim's position plus a random offset of up to 0.3 on each axis (`SimRandom`), `DespawnTick = Tick + GroundItemDespawnTicks`.
+  - `partial struct LootDropSystem : ISystem` — `SimRewardGroup` after `KillRewardSystem` (until Task 16: `OrderFirst`); deaths handled by victim `PersistentId`; for each `UnitDiedEvent` whose victim is an enemy with a loot table: each entry rolls `SimRandom.RollPermille(ChancePermille)`, count = `Value.NextInt(Min, Max + 1)`, one ground item per dropped entry at the victim's position plus a random offset of up to `SimConfig.LootScatter` (0.3) on each axis (`SimRandom`), `DespawnTick = Tick + GroundItemDespawnTicks`.
   - `partial struct LootPickupSystem : ISystem` — `SimActionGroup`, last; each living character whose body edge is within `PickupRadius` of a ground item in the same location: `InventoryEditor.TryAdd`; remainder stays (same `DespawnTick`); count 0 → destroy.
   - `partial struct GroundItemDespawnSystem : ISystem` — `SimRewardGroup`, last; destroys ground items with `Tick >= DespawnTick`.
 
@@ -817,15 +820,17 @@ public sealed class ProjectSmokeTests
 ### Task 16: Rewards, leveling and death outcomes
 
 **Files:**
-- Create: `Sim/Progression/KillRewardSystem.cs`, `LevelUpSystem.cs`, `EnemyDeathSystem.cs`, `CharacterDeathSystem.cs`
+- Create: `Sim/Progression/PlayerWallet.cs`, `KillRewardSystem.cs`, `LevelUpSystem.cs`, `EnemyDeathSystem.cs`, `CharacterDeathSystem.cs`; `Sim/Combat/UnitDiedEventOrder.cs` (shared with `LootDropSystem`); `Sim/Stats/StatModifierEditor.cs` (shared with `RecallGroupSystem`, `EffectTickSystem`)
+- Modify: `SendGroupSystem` rejects a group without members (possible once members die)
+- Modify: `LootDropSystem` — replace `OrderFirst` with `[UpdateAfter(typeof(KillRewardSystem))]` (the order decides whether gold or loot draws random numbers first)
 - Modify: `LocationBootstrapSystem` also creates the `PlayerWallet` singleton
 - Test: `Tests/EditMode/Progression/ProgressionTests.cs`
 
 **Interfaces:**
 - Produces:
   - `struct PlayerWallet : IComponentData { long Gold; }` (singleton)
-  - `partial struct KillRewardSystem : ISystem` — `SimRewardGroup`, first; for each `UnitDiedEvent` with an enemy victim and a killer that is a character in a group: gold `SimRandom.Value.NextInt(GoldMin, GoldMax + 1)` to `PlayerWallet`; `XpReward` split evenly (integer) among living members of the killer's group in the same location, remainder to the member with the smallest `PersistentId`. The killer may already be dead (DoT); then the split goes to the remaining living members; if none, no XP.
-  - `partial struct EnemyDeathSystem : ISystem` — after `LootDropSystem`; for each dead enemy: spawn point `AliveEnemy = Null`, `RespawnTick = Tick + RespawnTicks`; destroy the enemy entity.
+  - `partial struct KillRewardSystem : ISystem` — `SimRewardGroup`, first; for each `UnitDiedEvent` with an enemy victim and a killer that is a character in a group: gold `SimRandom.Value.NextInt(GoldMin, GoldMax + 1)` to `PlayerWallet`; `XpReward` split evenly (integer) among living members of the killer's group in the same location, remainder to the member with the smallest `PersistentId`. The killer may have died in the same tick (it is still in its group then); the split goes to the remaining living members; if none, no XP. A killer that died in an earlier tick has left its group, so such a kill gives no reward. Deaths are handled by victim `PersistentId` (`UnitDiedEventOrder`, shared with `LootDropSystem`).
+  - `partial struct EnemyDeathSystem : ISystem` — after `LootDropSystem`; for each dead enemy: spawn point `AliveEnemy = Null`, `RespawnTick = Tick + RespawnTicks` (skipped when `SpawnPointIndex < 0`: an enemy not created by a spawn point, e.g. by the `SpawnEnemy` test helper); destroy the enemy entity.
   - `partial struct CharacterDeathSystem : ISystem` — after `EnemyDeathSystem`; for each dead character: `RemoveUnitComponents`, remove effect modifiers and enable `StatsDirty`, remove from the group's members, `GroupMember = Null`; a group with no members gets `Location = Null`. Level, XP and inventory unchanged (spec 5.2).
   - `partial struct LevelUpSystem : ISystem` — after `CharacterDeathSystem`; while `Xp >= CalculateXpToNextLevel(Level)`: subtract, `Level++`; then `BaseStats = CalculateBaseStats(class base, growth, Level)` and enable `StatsDirty`.
 
@@ -854,7 +859,8 @@ public sealed class ProjectSmokeTests
 
 **Files:**
 - Create: `Authoring/ContentAssets/ClassAsset.cs`, `SkillAsset.cs`, `EffectAsset.cs`, `EnemyAsset.cs`, `ItemAsset.cs`, `LootTableAsset.cs`, `LocationAsset.cs` (`ScriptableObject`s, `[CreateAssetMenu(menuName = "Pit/Content/…")]`, key = asset name)
-- Create: `Authoring/ContentAssetConverter.cs`, `ContentCatalogAuthoring.cs`, `SimConfigAuthoring.cs`
+- Create: `Authoring/ContentAssetConverter.cs`, `ContentCatalogAuthoring.cs`, `SimConfigAuthoring.cs`; `Authoring/ContentAssets/StatModifierEntry.cs` (serializable modifier row for `EffectAsset`)
+- Modify: `StatBlock` gets `[Serializable]` so assets can hold stats; `Pit.Authoring` references `Unity.Physics` and gets `csc.rsp` with `-nullable:enable`
 - Test: `Tests/EditMode/Authoring/ContentAssetConverterTests.cs`
 
 **Interfaces:**
@@ -863,7 +869,7 @@ public sealed class ProjectSmokeTests
   - Each asset mirrors its definition; references are asset references (e.g. `SkillAsset.Effect : EffectAsset`), so typos are impossible in the editor. `LocationAsset` has `Size`, `BlockedCells`, `SpawnPoints` (local positions), `EntryPosition`, `IsHub` (the Tilemap import arrives in Plan 03 and fills these fields).
   - `sealed class ContentAssetConverter { ContentDefinitions Convert(IReadOnlyList<ScriptableObject> assets); }` — key = `asset.name`; references become keys.
   - `sealed class ContentCatalogAuthoring : MonoBehaviour { List<ScriptableObject> Assets; }` + nested `Baker` — `DependsOn` every asset, converts, builds the blob, `AddBlobAsset`, adds `ContentDatabase` to `GetEntity(TransformUsageFlags.None)`.
-  - `sealed class SimConfigAuthoring : MonoBehaviour` with serialized fields for every `SimConfig`/rules value (defaults = Global Constraints) and `uint RandomSeed`; Baker adds `SimConfig`, `StatRules`, `CombatRules`, `EffectRules`, `LevelingRules`, `MovementRules`, `PhysicsStep { Gravity = float3.zero, SimulationType = UnityPhysics }`, `SimClock`, `PersistentIdAllocator { NextValue = 1 }`, `SimRandom` to one entity.
+  - `sealed class SimConfigAuthoring : MonoBehaviour` with serialized fields for every `SimConfig`/rules value (defaults = Global Constraints) and `uint RandomSeed`; Baker adds `SimConfig`, `StatRules`, `CombatRules`, `EffectRules`, `LevelingRules`, `MovementRules`, `DecisionRules`, `PhysicsStep { Gravity = float3.zero, SimulationType = UnityPhysics }`, `SimClock`, `PersistentIdAllocator { NextValue = 1 }`, `SimRandom` to one entity.
   - Scene: `Assets/_Pit/Scenes/Main.unity` with subscene `Assets/_Pit/Scenes/SubScenes/Simulation.unity` holding both authoring components and test content assets under `Assets/_Pit/Content/` mirroring `TestContent` (warrior, rat, rat_king, field, cellar, hub).
 
 - [ ] **Step 1: Write failing tests**
@@ -884,7 +890,7 @@ public sealed class ProjectSmokeTests
 ### Task 18: Composition root and command sender (DI)
 
 **Files:**
-- Create: `App/ISimCommandSender.cs`, `SimCommandSender.cs`, `PitLifetimeScope.cs`, `SimTimestepSystem.cs`
+- Create: `App/ISimCommandSender.cs`, `SimCommandSender.cs`, `SimInstaller.cs` (VContainer `IInstaller` used by the scope and the tests), `PitLifetimeScope.cs`, `SimTimestepSystem.cs`
 - Modify: `Main.unity` — add a `PitLifetimeScope` GameObject
 - Test: `Tests/EditMode/App/CompositionTests.cs`
 
@@ -894,7 +900,7 @@ public sealed class ProjectSmokeTests
   - `interface ISimCommandSender { void Hire(FixedString64Bytes name, ContentId classId); void CreateGroup(IReadOnlyList<Entity> characters); void DisbandGroup(Entity group); void SendGroup(Entity group, ContentId locationId); void RecallGroup(Entity group); void ObserveGroup(Entity group); void OrderMove(Entity character, float2 position); void OrderAttack(Entity character, Entity target); void SetControlMode(Entity character, ControlMode mode); }`
   - `sealed class SimCommandSender : ISimCommandSender { SimCommandSender(World world); }` — each method creates the matching request entity through `world.EntityManager`. UI (Plan 04) depends only on the interface.
   - `sealed class PitLifetimeScope : LifetimeScope` — `Configure`: `builder.RegisterInstance(World.DefaultGameObjectInjectionWorld)`; `builder.Register<ISimCommandSender, SimCommandSender>(Lifetime.Singleton)`. Later plans add their registrations here.
-  - `partial class SimTimestepSystem : SystemBase` — `InitializationSystemGroup`; `RequireForUpdate<SimConfig>`; once: `FixedStepSimulationSystemGroup.Timestep = 1f / SimConfig.TicksPerSecond`, then `Enabled = false`.
+  - `sealed partial class SimTimestepSystem : SystemBase` — `InitializationSystemGroup` after `SceneSystemGroup`; `RequireForUpdate<SimConfig>`; keeps `FixedStepSimulationSystemGroup.Timestep = 1f / SimConfig.TicksPerSecond` (writes only when it differs, so a rebaked config applies).
 
 - [ ] **Step 1: Write failing tests**
 

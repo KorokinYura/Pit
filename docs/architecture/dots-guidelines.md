@@ -69,7 +69,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
   Prefabs/          entity prefabs (with Authoring) and view prefabs
   Scenes/
-    Main.unity      + SubScenes/ (one subscene per location and a shared Content.subscene)
+    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 03
 ```
 
 Assembly dependency rules:
@@ -118,13 +118,14 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - In `OnCreate`: `state.RequireForUpdate<…>()` for everything the system is meaningless without (singletons, content).
 - A system does one thing. Name by meaning, verb-first: `ApplyDamageSystem`, `TickStatusEffectsSystem`, `RecalculateStatsSystem`.
 - Structural changes (create/destroy entity, add/remove component) only through an `EntityCommandBuffer`. Main-thread systems: a local `new EntityCommandBuffer(Allocator.Temp)` played back with `Playback(state.EntityManager)` at the end of `OnUpdate`, so the next system in the same tick sees the result. Jobs: an ECB system singleton, `ParallelWriter` with `[ChunkIndexInQuery]` as the sortKey.
-- Systems that move units, pick targets or resolve per-location conflicts run on the main thread with Burst, per location, units sorted by `PersistentId` (determinism). Independent per-entity work (stat recalculation, timers) uses `IJobEntity` + `ScheduleParallel`.
+- Systems that move units, pick targets or resolve per-location conflicts run on the main thread with Burst, per location, units sorted by `PersistentId` (determinism). Independent per-entity work (stat recalculation, timers) uses `IJobEntity` + `ScheduleParallel`. Exception: per-entity work that creates request entities consumed later in the same tick (effect ticks creating `DamageRequest`s) is a main-thread Burst `foreach` with a Temp ECB, since a job's ECB system would delay the requests by a tick.
+- Requests are handled in an order derived from their content (`PersistentId`s of target and source, then other fields), never by entity index: indices are reused, so unrelated entity churn (a UI request, which group is observed) would change who gets which random roll.
 - Gameplay math is integer only; randomness only through the `SimRandom` singleton.
 - No static mutable state. Global state = a singleton component.
 
 ### 4.3 Order and tick
 
-- All gameplay logic lives in `FixedStepSimulationSystemGroup` with a step from config (initially `1/20` s). The step is set once at bootstrap: `World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().Timestep`.
+- All gameplay logic lives in `FixedStepSimulationSystemGroup` with a step from config (`1 / SimConfig.TicksPerSecond`, initially `1/10` s). The step is set once at bootstrap: `World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().Timestep`.
 - Our own subgroups inside it; order is set by attributes, not registration:
 
 ```
@@ -139,7 +140,12 @@ PresentationSystemGroup
   view sync, UI bridge
 ```
 
+- The step is applied by `SimTimestepSystem` in `Pit.App`, on purpose outside `Pit.Sim`: `SimTestWorld` takes only `Pit.Sim` (and physics/transforms) systems and runs one fixed step per `Tick()` itself.
 - Time: the tick counter is the `SimClock { uint Tick }` singleton; timers store "ready at tick N". The step is `1 / SimConfig.TicksPerSecond` (10 per second).
+- **Decision (2026-12-01, Yura): kill credit for damage over time.** A kill goes to the group the killer is in at the moment of the kill. If the effect's source died in an earlier tick, it has left its group, so that kill gives no gold or XP to anyone. Accepted for now; the alternative, if it is ever needed, is to store the source's group in `ActiveEffect`.
+- Death outcomes happen in the death tick (`SimRewardGroup`): rewards and loot first, then dead enemies are destroyed and dead characters go back to the pool. `UnitDiedEvent.Victim` may therefore be destroyed (enemy) or no longer a unit (character): presentation uses the event's `Position` and `LocationIndex`. Systems that roll random numbers per death take the events through `UnitDiedEventOrder` (victim `PersistentId` order).
+- Death: `ApplyDamageSystem` stops applying requests to a target once its health is 0, so the killing blow (in request order) keeps `LastDamagedBy`; `DeathSystem` marks it `Dead` in the same tick and emits `UnitDiedEvent`, the only death signal for `SimRewardGroup`. A system that enables a component its own query filters on collects the entities first and flips the bits after iterating.
+- To store an entity created in a command buffer inside a buffer of another entity (a spawn point's `AliveEnemy`), rewrite that buffer with `commands.SetBuffer<T>` in the same command buffer: playback replaces deferred entities in buffer elements with the real ones.
 - Request entities are destroyed by the system that consumes them. Event entities carry the `SimEvent` tag and are destroyed by `SimClockSystem` at the start of the next tick, so presentation can read them between ticks.
 
 ### 4.4 Several locations at once
@@ -165,9 +171,11 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 ### 4.6 Content (definitions)
 
 - Designer data (items, skills, effects, classes, enemies, loot tables, quests) is edited as ScriptableObjects in `Content/`.
-- A baker on `Content.subscene` builds them into blobs (`BlobBuilder` → `AddBlobAsset`) and puts them into a `ContentDatabase` singleton.
+- `ContentCatalogAuthoring` in `SubScenes/Simulation.unity` lists the assets; its baker converts them (`ContentAssetConverter` → `ContentBlobBuilder`), calls `AddBlobAsset` and puts the blob into the `ContentDatabase` singleton. `SimConfigAuthoring` on the same GameObject bakes the config, rules and starting state singletons onto the same entity.
+- An authoring that turns fields into components exposes `Create…` methods for them, so EditMode tests check its values without baking.
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
-- A reference to a definition in state and saves is a stable numeric id (hash of the asset GUID), not an array index.
+- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: saves (Plan 02+) must map old keys or forbid renames of shipped content.
+- The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
 - No `Resources.LoadAll`.
 
 ### 4.7 Items
@@ -182,8 +190,12 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - **Decision (2026-12-01, Yura): free movement.** Positions are continuous (`float`, 1 unit = 1 tile) on the ground plane; z is always 0. The isometric look exists only in presentation.
 - Units are Unity Physics dynamic bodies: `PhysicsCollider` (sphere, `BodyRadius`), `PhysicsVelocity`, `PhysicsMass` with `InverseInertia = 0` (no rotation), `PhysicsGravityFactor = 0`, no damping. Walls are static box bodies created from the nav grid (runs of blocked cells merged). Physics keeps units out of walls and pushes units apart.
 - The movement system only sets velocities (before `PhysicsSystemGroup`); it never writes positions. A unit with no move intent gets zero velocity every tick.
+- `MoveIntent.StopDistance` is the edge distance from the body to the target point that the unit stops within (it ends up to `WaypointReachDistance` inside it); `0` means standing on the point. The velocity is capped so one step never carries the body past its stop point.
+- Colliders are frictionless: bodies slide along walls and past each other. Crowds don't use avoidance: a moving unit waits while a moving unit with a smaller `PersistentId` touches it from ahead, which is deterministic and never cycles.
+- A main-thread system that reads `PhysicsWorldSingleton` or writes body components calls `state.CompleteDependency()` first: the previous tick's physics jobs may still be running.
 - Spatial queries go through `CollisionWorld` (`OverlapAabb`, `CheckSphere`, `SphereCast`) with `CollisionFilter` layers: `Wall`, `Player`, `Enemy`. Results come from the physics world built in the previous tick, so always check `Exists` and `Dead`.
-- Ranges (attack, aggro, pickup) are **edge distances**: center distance minus both radii (`UnitBody.EdgeDistanceTo`).
+- Ranges (attack, aggro, pickup) are **edge distances**: center distance minus both radii (`UnitBody.EdgeDistanceTo`). They ignore walls: a target in melee range across a one-tile wall can be hit.
+- Reachability ("can this unit walk there at all") is `NavGridView.AreConnected`: connected regions of the static nav grid, baked into the location blob. A* runs only to plan a path.
 - Runtime colliders (unit spheres per radius and team, wall boxes) are created only through `ColliderLibrary` and disposed when it is destroyed.
 - Rules math stays integer (HP, stats, chances); positions, distances and speeds are `float`.
 
@@ -222,6 +234,14 @@ world.Dispose();
 
 - Formulas (damage, debuff chance, experience curve) are methods on rules singletons and are tested by constructing the struct directly, without a World.
 - The shared test world (`SimTestWorld`) builds a World with all `Pit.Sim` systems, sets `FixedStepSimulationSystemGroup.RateManager = null` and advances one tick per `Tick()`.
+  - Systems come from `DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default)` (Entities 6.6) filtered to the `Pit.Sim` assembly and are added with `DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups`.
+  - That call attaches a system to its `[UpdateInGroup]` parent only if the parent is in the same list; otherwise it logs "could not be added to group" and the system never updates. So the test world takes every system from the `Pit.Sim`, `Unity.Physics` and `Unity.Transforms` assemblies and adds the `Unity.Entities` systems they hang on explicitly: `FixedStepSimulationSystemGroup` and the `BeginSimulation`/`BeginFixedStepSimulation`/`EndFixedStepSimulation` command buffer systems (without them the sorter logs "Ignoring invalid [UpdateAfter]" warnings).
+  - Physics in tests needs a `PhysicsStep` singleton (`Gravity = 0`); `SimTestWorld.Tick` calls `CompleteAllTrackedJobs()` so tests can read `PhysicsWorldSingleton` right away.
+- `EntityManager` has no `GetComponentLookup` in Entities 6.6: test code that needs lookups (for example to build a `UnitSensor`) takes them from `SimTestWorld.GetLookup<T>()`, backed by the never-updating `LookupSourceSystem`.
+- Tests that set intents or requests themselves call `SimTestWorld.DisableDecisions()` (character and enemy AI off); tests that inspect a dead unit also disable `CharacterDeathSystem`/`EnemyDeathSystem`, since death outcomes remove the unit in its death tick.
+- Determinism is checked with `SimStateHasher` (tick, gold, random state, id allocator, characters, enemies with effects and cooldowns, spawn timers, ground items; positions bit for bit): same seed → same hash, switching the observed group or manual control of an unobserved character while another group is observed → same hash, different seed → different hash (`Tests/EditMode/Integration`).
+- Performance baseline (Plan 01): 4 locations × 26 rats with a sturdy hero fighting in each, physics included, measured in a batchmode EditMode test run (editor Burst settings, safety checks on); the test (`[Category("Performance")]`) fails above 5 ms per tick. Measured: about 0.8 ms per tick.
+- Editor-side checks that need the Editor (creating scenes, a Play Mode smoke run) run as a throwaway editor script through `-executeMethod` in batchmode and are deleted afterwards.
 - Every rules system is covered by a test. TDD by default.
 
 ---
@@ -231,6 +251,7 @@ world.Dispose();
 ### 7.1 Quality requirements (Yura, 2026-12-01)
 
 - **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
+- **Composition:** `PitLifetimeScope` is the only class that touches `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`.
 - **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
 - **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons (4.1).
 - **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `float2 targetPosition`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.
@@ -239,7 +260,7 @@ world.Dispose();
 ### 7.2 Style (from Cradle)
 
 - **English only** in code, comments, identifiers, logs, commit messages and documents.
-- C# with `#nullable enable` in managed assemblies; `Pit.Sim` doesn't need nullable (structs).
+- C# with nullable reference types in managed assemblies, switched on per assembly by a `csc.rsp` with `-nullable:enable` next to the asmdef; `Pit.Sim` doesn't need it (structs).
 - `PascalCase` for types, methods, properties, public component fields. `_camelCase` for private class fields. `camelCase` for locals and parameters.
 - Classes are `sealed` by default. Event data and contexts are `readonly struct`.
 - Serialized authoring/ScriptableObject fields: `[field: SerializeField] public T Name { get; private set; }` or public fields in Authoring.

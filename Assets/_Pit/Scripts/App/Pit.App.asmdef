@@ -1,0 +1,21 @@
+{
+  "name": "Pit.App",
+  "rootNamespace": "Pit.App",
+  "references": [
+    "Pit.Sim",
+    "Unity.Entities",
+    "Unity.Scenes",
+    "Unity.Collections",
+    "Unity.Mathematics",
+    "VContainer"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

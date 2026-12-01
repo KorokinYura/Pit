@@ -1,0 +1,40 @@
+using Pit.Sim.Physics;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Movement
+{
+    /// <summary>Singleton with movement balance values and formulas.</summary>
+    public struct MovementRules : IComponentData
+    {
+        /// <summary>World units per second at MoveSpeed 100.</summary>
+        public float BaseMoveSpeed;
+        /// <summary>A moving unit replans its path once this many ticks have passed since the last plan.</summary>
+        public int RepathIntervalTicks;
+        /// <summary>How close counts as reached, both for waypoints and for the stop point.</summary>
+        public float WaypointReachDistance;
+        /// <summary>A target that moved farther than this from the planned one is replanned right away.</summary>
+        public float RetargetDistance;
+        /// <summary>Edge distance at which a moving unit waits for a moving unit ahead of it with a smaller PersistentId.</summary>
+        public float YieldDistance;
+
+        /// <summary>World units per second for a MoveSpeed stat given in percent.</summary>
+        public float CalculateMoveSpeed(int moveSpeedPercent)
+        {
+            return BaseMoveSpeed * moveSpeedPercent / 100f;
+        }
+
+        /// <summary>
+        /// How far the body's center still has to travel to its stop point; the unit has arrived once this is at most
+        /// <see cref="WaypointReachDistance"/>. A positive stop distance is the edge distance from the body to the target
+        /// that must not be exceeded, so the stop point lies <see cref="WaypointReachDistance"/> inside it;
+        /// zero means standing on the target point.
+        /// </summary>
+        public float CalculateDistanceToStop(in UnitBody body, float2 targetPosition, float stopDistance)
+        {
+            return stopDistance > 0f
+                ? body.EdgeDistanceTo(targetPosition) - stopDistance + WaypointReachDistance
+                : math.distance(body.Position, targetPosition);
+        }
+    }
+}

@@ -1,0 +1,36 @@
+using System.Collections.Generic;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.App
+{
+    /// <summary>
+    /// The only way managed code (UI, input) gives orders to the simulation: every call becomes a request entity that
+    /// the simulation handles on its next tick. Invalid requests come back as CommandRejectedEvents.
+    /// </summary>
+    public interface ISimCommandSender
+    {
+        void Hire(FixedString64Bytes name, ContentId classId);
+
+        void CreateGroup(IReadOnlyList<Entity> characters);
+
+        void DisbandGroup(Entity group);
+
+        void SendGroup(Entity group, ContentId locationId);
+
+        void RecallGroup(Entity group);
+
+        /// <summary>Entity.Null switches to the hub view.</summary>
+        void ObserveGroup(Entity group);
+
+        /// <summary>A manual move order; <paramref name="position"/> is in world space.</summary>
+        void OrderMove(Entity character, float2 position);
+
+        void OrderAttack(Entity character, Entity target);
+
+        void SetControlMode(Entity character, ControlMode mode);
+    }
+}

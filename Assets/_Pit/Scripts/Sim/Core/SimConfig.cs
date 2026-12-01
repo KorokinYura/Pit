@@ -1,0 +1,19 @@
+using Unity.Entities;
+
+namespace Pit.Sim.Core
+{
+    /// <summary>Singleton with global simulation settings, baked from authoring (tests use TestConfig).</summary>
+    public struct SimConfig : IComponentData
+    {
+        public int TicksPerSecond;
+        public int GroundItemDespawnTicks;
+        public int InventorySlotCount;
+        public int SkillBarSlotCount;
+        public int MaxActiveCharacters;
+        public float LootSafeRadius;
+        public float PickupRadius;
+        /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
+        public float LootScatter;
+        public float LocationSpacing;
+    }
+}

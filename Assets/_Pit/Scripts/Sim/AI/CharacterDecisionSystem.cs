@@ -1,0 +1,505 @@
+using System;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Loot;
+using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Pit.Sim.AI
+{
+    /// <summary>
+    /// Writes intents for living characters, per location in registry order, then by PersistentId.
+    /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
+    /// autobattle (spec 5.3): looped skill-bar skills first, then ground loot while no enemy is near, then the nearest
+    /// reachable enemy of its location.
+    /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
+    /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
+    /// </summary>
+    [UpdateInGroup(typeof(SimInputGroup))]
+    [UpdateAfter(typeof(EnemyDecisionSystem))]
+    public partial struct CharacterDecisionSystem : ISystem
+    {
+        private EntityQuery _characters;
+        private EntityQuery _enemies;
+        private EntityQuery _groundItems;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _characters = SystemAPI.QueryBuilder()
+                .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
+                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
+                .WithAllRW<ManualOrder>()
+                .WithPresentRW<MoveIntent, ActionIntent>()
+                .WithDisabled<Dead>()
+                .Build();
+            _enemies = SystemAPI.QueryBuilder()
+                .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, LocationId>()
+                .WithDisabled<Dead>()
+                .Build();
+            _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
+            state.RequireForUpdate(_characters);
+            state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<ObservedGroup>();
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<PhysicsWorldSingleton>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            // Main-thread reads of bodies and of the previous tick's physics world.
+            state.CompleteDependency();
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
+            var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
+            var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var context = new DecisionContext
+            {
+                Entities = state.EntityManager,
+                Tick = SystemAPI.GetSingleton<SimClock>().Tick,
+                ReachDistance = SystemAPI.GetSingleton<MovementRules>().WaypointReachDistance,
+                LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
+                ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
+                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, persistentIds, dead, radii, transforms),
+                PersistentIds = persistentIds,
+                Transforms = transforms,
+                Radii = radii,
+                Dead = dead,
+                Teams = SystemAPI.GetComponentLookup<Team>(true),
+                Characters = SystemAPI.GetComponentLookup<Character>(true),
+                Controls = SystemAPI.GetComponentLookup<Control>(true),
+                GroupMembers = SystemAPI.GetComponentLookup<GroupMember>(true),
+                GroupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true),
+                SkillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true),
+                Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
+                Effects = SystemAPI.GetBufferLookup<ActiveEffect>(true),
+                Paths = SystemAPI.GetComponentLookup<PathState>(true),
+                Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
+                GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
+                Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
+                ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
+                MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
+                ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
+                Candidates = new NativeList<Candidate>(16, Allocator.Temp),
+                            };
+
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var comparer = new PersistentIdComparer(persistentIds);
+            for (int index = 0; index < registry.Count; index++)
+            {
+                var location = locations[registry.GetLocation(index)];
+                var filter = new LocationId { Index = location.Index };
+                _characters.SetSharedComponentFilter(filter);
+                if (_characters.IsEmpty)
+                {
+                    continue;
+                }
+
+                _enemies.SetSharedComponentFilter(filter);
+                _groundItems.SetSharedComponentFilter(filter);
+                var enemies = _enemies.ToEntityArray(Allocator.Temp);
+                var items = _groundItems.ToEntityArray(Allocator.Temp);
+                var characters = _characters.ToEntityArray(Allocator.Temp);
+                characters.Sort(comparer);
+                var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
+                context.LocationIndex = location.Index;
+                for (int i = 0; i < characters.Length; i++)
+                {
+                    Decide(characters[i], map, enemies, items, ref context);
+                }
+
+                characters.Dispose();
+                enemies.Dispose();
+                items.Dispose();
+            }
+
+            _characters.ResetFilter();
+            _enemies.ResetFilter();
+            _groundItems.ResetFilter();
+            context.Candidates.Dispose();
+        }
+
+        private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
+        {
+            int classIndex = context.Content.Value.FindClass(context.Characters[character].ClassId);
+            if (classIndex < 0)
+            {
+                // A class removed from content since the character was saved: nothing sensible to do.
+                context.MoveIntents.SetComponentEnabled(character, false);
+                return;
+            }
+
+            ref var characterClass = ref context.Content.Value.Classes[classIndex];
+            ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(characterClass.BasicAttackSkillId)];
+            bool isObserved = context.ObservedGroup != Entity.Null && context.GroupMembers[character].Group == context.ObservedGroup;
+            if (isObserved && context.Controls[character].Mode == ControlMode.Manual)
+            {
+                FollowManualOrder(character, ref basicAttack, ref context);
+                return;
+            }
+
+            // Orders belong to the observed manual character; one left from before must not resume later.
+            if (context.ManualOrders[character].Kind != ManualOrderKind.None)
+            {
+                context.ManualOrders[character] = new ManualOrder();
+            }
+
+            var target = FindReachableTarget(character, map, enemies, basicAttack.Range, ref context);
+            if (TryUseLoopedSkill(character, target, ref context))
+            {
+                return;
+            }
+
+            if (TryFindLoot(character, map, items, ref context, out var loot))
+            {
+                context.Move(character, context.Transforms[loot].Position.xy, 0f);
+                return;
+            }
+
+            if (target == Entity.Null)
+            {
+                context.MoveIntents.SetComponentEnabled(character, false);
+                return;
+            }
+
+            Engage(character, target, ref basicAttack, ref context);
+        }
+
+        /// <summary>
+        /// The nearest living enemy of the location (edge distance, ties by PersistentId) that is within basic attack
+        /// range or whose cell can be reached; Entity.Null when there is none.
+        /// </summary>
+        private Entity FindReachableTarget(Entity character, in NavGridView map, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
+        {
+            var body = context.Body(character);
+            context.Candidates.Clear();
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                context.Candidates.Add(new Candidate
+                {
+                    Distance = body.EdgeDistanceTo(context.Body(enemies[i])),
+                    Id = context.PersistentIds[enemies[i]].Value,
+                    Unit = enemies[i],
+                });
+            }
+
+            context.Candidates.Sort();
+            var startCell = map.ToCell(body.Position);
+            for (int i = 0; i < context.Candidates.Length; i++)
+            {
+                var candidate = context.Candidates[i];
+                if (candidate.Distance <= basicAttackRange || map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy)))
+                {
+                    return candidate.Unit;
+                }
+            }
+
+            return Entity.Null;
+        }
+
+        /// <summary>
+        /// The nearest reachable ground item (ties by PersistentId) the character's inventory can take, but only while no
+        /// living enemy of the location is within LootSafeRadius. Reads the enemy candidates FindReachableTarget just
+        /// sorted, so the check uses current positions rather than the previous tick's physics world.
+        /// </summary>
+        private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
+        {
+            loot = Entity.Null;
+            var body = context.Body(character);
+            bool isEnemyNear = context.Candidates.Length > 0 && context.Candidates[0].Distance <= context.LootSafeRadius;
+            if (items.Length == 0 || isEnemyNear)
+            {
+                return false;
+            }
+
+            var inventory = new InventoryEditor(context.Inventories[character], context.Content);
+            var startCell = map.ToCell(body.Position);
+            float nearestDistance = float.MaxValue;
+            ulong nearestId = ulong.MaxValue;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var position = context.Transforms[items[i]].Position.xy;
+                float distance = math.distance(body.Position, position);
+                ulong id = context.PersistentIds[items[i]].Value;
+                bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
+                if (isNearer && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
+                {
+                    loot = items[i];
+                    nearestDistance = distance;
+                    nearestId = id;
+                }
+            }
+
+            return loot != Entity.Null;
+        }
+
+        /// <summary>
+        /// The first ready looped skill-bar skill that is worth using now: a Self or Group buff the character lacks,
+        /// an Ally effect for a group member in range that lacks it, or an Enemy skill on the target in range.
+        /// </summary>
+        private bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
+        {
+            var bar = context.SkillBars[character];
+            var cooldowns = new SkillCooldownEditor(context.Cooldowns[character]);
+            for (int slot = 0; slot < bar.Length; slot++)
+            {
+                var skillId = bar[slot].SkillId;
+                if (!bar[slot].IsLooped || skillId.IsNone || !cooldowns.IsReady(skillId, context.Tick))
+                {
+                    continue;
+                }
+
+                int skillIndex = context.Content.Value.FindSkill(skillId);
+                if (skillIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var skill = ref context.Content.Value.Skills[skillIndex];
+                if (TryChooseSkillTarget(character, target, ref skill, ref context, out var skillTarget))
+                {
+                    context.Act(character, skillId, skillTarget);
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
+        {
+            skillTarget = Entity.Null;
+            switch (skill.Target)
+            {
+                case SkillTarget.Self:
+                case SkillTarget.Group:
+                    skillTarget = character;
+                    return !context.HasEffect(character, skill.EffectId);
+
+                case SkillTarget.Ally:
+                    return TryFindAllyWithoutEffect(character, ref skill, ref context, out skillTarget);
+
+                case SkillTarget.Enemy:
+                    skillTarget = target;
+                    return target != Entity.Null && context.Body(character).EdgeDistanceTo(context.Body(target)) <= skill.Range;
+
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>The first member of the character's group (itself included) in range, alive here and without the effect.</summary>
+        private bool TryFindAllyWithoutEffect(Entity character, ref SkillBlob skill, ref DecisionContext context, out Entity ally)
+        {
+            ally = Entity.Null;
+            var group = context.GroupMembers[character].Group;
+            if (!context.GroupEntries.HasBuffer(group))
+            {
+                return false;
+            }
+
+            var body = context.Body(character);
+            var members = context.GroupEntries[group];
+            for (int i = 0; i < members.Length; i++)
+            {
+                var member = members[i].Character;
+                if (!context.Transforms.HasComponent(member) || context.Dead.IsComponentEnabled(member) || context.HasEffect(member, skill.EffectId))
+                {
+                    continue;
+                }
+
+                if (body.EdgeDistanceTo(context.Body(member)) <= skill.Range)
+                {
+                    ally = member;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range.</summary>
+        private void Engage(Entity character, Entity target, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            var targetBody = context.Body(target);
+            if (context.Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
+            {
+                context.MoveIntents.SetComponentEnabled(character, false);
+                if (new SkillCooldownEditor(context.Cooldowns[character]).IsReady(basicAttack.Id, context.Tick))
+                {
+                    context.Act(character, basicAttack.Id, target);
+                }
+
+                return;
+            }
+
+            // The stop distance is measured to the target's center, so its radius is added to reach its edge.
+            context.Move(character, targetBody.Position, basicAttack.Range + targetBody.Radius);
+        }
+
+        private void FollowManualOrder(Entity character, ref SkillBlob basicAttack, ref DecisionContext context)
+        {
+            var order = context.ManualOrders[character];
+            switch (order.Kind)
+            {
+                case ManualOrderKind.Move:
+                    FollowMoveOrder(character, order.Position, ref context);
+                    return;
+
+                case ManualOrderKind.Attack:
+                    if (IsLivingEnemyHere(character, order.Target, ref context))
+                    {
+                        Engage(character, order.Target, ref basicAttack, ref context);
+                        return;
+                    }
+
+                    // The target died or left: the order is done.
+                    context.ManualOrders[character] = new ManualOrder();
+                    context.MoveIntents.SetComponentEnabled(character, false);
+                    return;
+
+                default:
+                    // No order: never move, but hit an enemy that is already in reach.
+                    context.MoveIntents.SetComponentEnabled(character, false);
+                    var cooldowns = new SkillCooldownEditor(context.Cooldowns[character]);
+                    if (cooldowns.IsReady(basicAttack.Id, context.Tick)
+                        && context.Sensor.TryFindNearest(context.Body(character), basicAttack.Range, CollisionLayers.Enemy, character, out var enemy))
+                    {
+                        context.Act(character, basicAttack.Id, enemy);
+                    }
+
+                    return;
+            }
+        }
+
+        /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>
+        private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
+        {
+            // A body stuck while covering the point also counts: the exact spot may be too close to a wall to stand on.
+            var path = context.Paths[character];
+            var body = context.Body(character);
+            float distance = math.distance(body.Position, position);
+            bool isStuck = math.length(context.Velocities[character].Linear) < context.ReachDistance;
+            bool arrived = distance <= context.ReachDistance || (distance <= body.Radius && isStuck);
+            bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
+            if (arrived || unreachable)
+            {
+                context.ManualOrders[character] = new ManualOrder();
+                context.MoveIntents.SetComponentEnabled(character, false);
+                return;
+            }
+
+            context.Move(character, position, 0f);
+        }
+
+        private bool IsLivingEnemyHere(Entity character, Entity target, ref DecisionContext context)
+        {
+            // A recalled or destroyed target has no Team any more.
+            return context.Teams.HasComponent(target)
+                && !context.Dead.IsComponentEnabled(target)
+                && context.Teams[target].Value != context.Teams[character].Value
+                && context.Entities.GetSharedComponent<LocationId>(target).Index == context.LocationIndex;
+        }
+
+        private struct Candidate : IComparable<Candidate>
+        {
+            public float Distance;
+            public ulong Id;
+            public Entity Unit;
+
+            public int CompareTo(Candidate other)
+            {
+                int order = Distance.CompareTo(other.Distance);
+                return order != 0 ? order : Id.CompareTo(other.Id);
+            }
+        }
+
+        /// <summary>Per-update values, lookups and scratch memory shared by every character decided this tick.</summary>
+        private struct DecisionContext
+        {
+            public EntityManager Entities;
+            public int LocationIndex;
+            public uint Tick;
+            public float ReachDistance;
+            public float LootSafeRadius;
+            public Entity ObservedGroup;
+            public BlobAssetReference<ContentBlob> Content;
+            public UnitSensor Sensor;
+            public ComponentLookup<PersistentId> PersistentIds;
+            public ComponentLookup<LocalTransform> Transforms;
+            public ComponentLookup<BodyRadius> Radii;
+            public ComponentLookup<Dead> Dead;
+            public ComponentLookup<Team> Teams;
+            public ComponentLookup<Character> Characters;
+            public ComponentLookup<Control> Controls;
+            public ComponentLookup<GroupMember> GroupMembers;
+            public BufferLookup<GroupMemberEntry> GroupEntries;
+            public BufferLookup<SkillBarSlot> SkillBars;
+            public BufferLookup<SkillCooldown> Cooldowns;
+            public BufferLookup<ActiveEffect> Effects;
+            public ComponentLookup<PathState> Paths;
+            /// <summary>Velocities after the last physics step, i.e. how the body actually moved.</summary>
+            public ComponentLookup<PhysicsVelocity> Velocities;
+            public ComponentLookup<GroundItem> GroundItems;
+            public BufferLookup<InventorySlot> Inventories;
+            public ComponentLookup<ManualOrder> ManualOrders;
+            public ComponentLookup<MoveIntent> MoveIntents;
+            public ComponentLookup<ActionIntent> ActionIntents;
+            public NativeList<Candidate> Candidates;
+
+            public UnitBody Body(Entity unit)
+            {
+                return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
+            }
+
+            /// <summary>An effect id of none counts as missing, so a skill without an effect is always worth using.</summary>
+            public bool HasEffect(Entity unit, ContentId effectId)
+            {
+                if (effectId.IsNone)
+                {
+                    return false;
+                }
+
+                var effects = Effects[unit];
+                for (int i = 0; i < effects.Length; i++)
+                {
+                    if (effects[i].EffectId == effectId)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            public void Act(Entity unit, ContentId skillId, Entity target)
+            {
+                ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target };
+                ActionIntents.SetComponentEnabled(unit, true);
+            }
+
+            public void Move(Entity unit, float2 targetPosition, float stopDistance)
+            {
+                MoveIntents[unit] = new MoveIntent { TargetPosition = targetPosition, StopDistance = stopDistance };
+                MoveIntents.SetComponentEnabled(unit, true);
+            }
+        }
+    }
+}

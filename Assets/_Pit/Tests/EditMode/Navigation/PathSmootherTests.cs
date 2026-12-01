@@ -1,0 +1,95 @@
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Locations;
+using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+
+namespace Pit.Tests.Navigation
+{
+    public sealed class PathSmootherTests
+    {
+        private const float BodyRadius = 0.3f;
+
+        [Test]
+        public void OpenField_SingleWaypointToGoal()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick(2);
+            var start = sim.ToWorld("arena", new float2(1.5f, 1.5f));
+            var goal = sim.ToWorld("arena", new float2(8.5f, 1.5f));
+
+            var waypoints = FindSmoothPath(sim, start, goal);
+
+            Assert.That(waypoints.Length, Is.EqualTo(1));
+            Assert.That(waypoints[0], Is.EqualTo(goal));
+        }
+
+        [Test]
+        public void AroundWall_WaypointsAvoidWall()
+        {
+            var content = new TestContent().Create();
+            var arena = content.Locations.Find(l => l.Key == "arena");
+            for (int y = 0; y <= 7; y++)
+            {
+                arena.BlockedCells.Add(new int2(5, y));
+            }
+
+            using var sim = new SimTestWorld(content);
+            sim.Tick(2);
+            var start = sim.ToWorld("arena", new float2(1.5f, 1.5f));
+            var goal = sim.ToWorld("arena", new float2(8.5f, 1.5f));
+
+            var waypoints = FindSmoothPath(sim, start, goal);
+
+            Assert.That(waypoints.Length, Is.GreaterThanOrEqualTo(2));
+            Assert.That(waypoints[waypoints.Length - 1], Is.EqualTo(goal));
+            var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+            var walls = default(CollisionLayers).ForQuery(CollisionLayers.Wall);
+            var from = start;
+            foreach (var to in waypoints)
+            {
+                var offset = to - from;
+                var length = math.length(offset);
+                var hit = world.SphereCast(new float3(from, 0f), BodyRadius, new float3(offset / length, 0f), length, walls);
+                Assert.That(hit, Is.False, $"segment {from} -> {to} hits a wall");
+                from = to;
+            }
+        }
+
+        private float2[] FindSmoothPath(SimTestWorld sim, float2 start, float2 goal)
+        {
+            var locationEntity = sim.GetLocation("arena");
+            var location = sim.EntityManager.GetComponentData<Location>(locationEntity);
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            var map = new NavGridView(content, location.ContentIndex, location.Origin);
+
+            var cells = new NativeList<int2>(Allocator.Temp);
+            try
+            {
+                Assert.That(new GridPathfinder().TryFindPath(map, map.ToCell(start), map.ToCell(goal), ref cells), Is.True);
+
+                var agent = sim.EntityManager.CreateEntity();
+                var waypoints = sim.EntityManager.AddBuffer<PathWaypoint>(agent);
+                var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+                new PathSmoother(world, default(CollisionLayers)).Smooth(start, goal, map, cells, BodyRadius, ref waypoints);
+
+                var result = new float2[waypoints.Length];
+                for (int i = 0; i < waypoints.Length; i++)
+                {
+                    result[i] = waypoints[i].Position;
+                }
+
+                return result;
+            }
+            finally
+            {
+                cells.Dispose();
+            }
+        }
+    }
+}

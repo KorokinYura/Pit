@@ -1,0 +1,89 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Navigation;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Navigation
+{
+    public sealed class NavGridViewTests
+    {
+        private BlobAssetReference<ContentBlob> _content;
+
+        [TearDown]
+        public void DisposeContent()
+        {
+            if (_content.IsCreated)
+            {
+                _content.Dispose();
+            }
+        }
+
+        [Test]
+        public void ToCell_RoundsDownFromOrigin()
+        {
+            Assert.That(Arena().ToCell(new float2(2003.7f, 4.2f)), Is.EqualTo(new int2(3, 4)));
+        }
+
+        [Test]
+        public void ToWorld_IsCellCenter()
+        {
+            Assert.That(Arena().ToWorld(new int2(3, 4)), Is.EqualTo(new float2(2003.5f, 4.5f)));
+        }
+
+        [Test]
+        public void OutOfBounds_NotWalkable()
+        {
+            Assert.That(Arena().IsWalkable(new int2(10, 0)), Is.False);
+        }
+
+        [Test]
+        public void Wall_NotWalkable()
+        {
+            Assert.That(Arena(wall: new int2(2, 2)).IsWalkable(new int2(2, 2)), Is.False);
+        }
+
+        [Test]
+        public void FindWalkableNear_SkipsWall()
+        {
+            Assert.That(Arena(wall: new int2(1, 1)).TryFindWalkableCellNear(new int2(1, 1), out var cell), Is.True);
+            Assert.That(cell, Is.EqualTo(new int2(0, 0)));
+        }
+
+        /// <summary>The arena (registry index 2, so origin (2000, 0)) with an optional wall cell.</summary>
+        [Test]
+        public void AreConnected_SplitByFullWall()
+        {
+            // Wall column x = 5 across the whole arena: the halves are separate regions.
+            var map = ArenaWithWalls(Enumerable.Range(0, 10).Select(y => new int2(5, y)));
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(4, 9)), Is.True);
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(9, 0)), Is.False);
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(5, 0)), Is.False, "a wall cell is never connected");
+        }
+
+        [Test]
+        public void AreConnected_ThroughGap()
+        {
+            var map = ArenaWithWalls(Enumerable.Range(0, 9).Select(y => new int2(5, y)));
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(9, 0)), Is.True);
+        }
+
+        private NavGridView Arena(int2? wall = null)
+        {
+            return ArenaWithWalls(wall.HasValue ? new[] { wall.Value } : new int2[0]);
+        }
+
+        private NavGridView ArenaWithWalls(IEnumerable<int2> walls)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Locations.Find(l => l.Key == "arena").BlockedCells.AddRange(walls);
+
+            _content = new ContentBlobBuilder().Build(definitions);
+            var contentIndex = _content.Value.FindLocation(new ContentId("arena"));
+            return new NavGridView(_content, contentIndex, new float2(2000f, 0f));
+        }
+    }
+}

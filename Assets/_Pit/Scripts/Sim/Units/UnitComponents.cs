@@ -1,0 +1,86 @@
+using Pit.Sim.Content;
+using Pit.Sim.Physics;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Units
+{
+    // Components every unit in a location has (characters and enemies), added by UnitFactory.
+
+    public struct Team : IComponentData
+    {
+        public TeamKind Value;
+    }
+
+    public struct BodyRadius : IComponentData
+    {
+        public float Value;
+    }
+
+    /// <summary>World position the unit returns to (entry point for characters, spawn point for enemies).</summary>
+    public struct HomePosition : IComponentData
+    {
+        public float2 Value;
+    }
+
+    /// <summary>Who dealt the last damage; the kill is credited to it.</summary>
+    public struct LastDamagedBy : IComponentData
+    {
+        public Entity Source;
+    }
+
+    public struct Dead : IComponentData, IEnableableComponent
+    {
+    }
+
+    public struct SkillCooldown : IBufferElementData
+    {
+        public ContentId SkillId;
+        public uint ReadyTick;
+    }
+
+    /// <summary>Where the unit wants to go. Written by AI and manual orders, consumed by movement.</summary>
+    public struct MoveIntent : IComponentData, IEnableableComponent
+    {
+        public float2 TargetPosition;
+        /// <summary>Edge distance from the body to the target that the unit stops within; 0 means standing on the target point.</summary>
+        public float StopDistance;
+    }
+
+    /// <summary>Which skill the unit wants to use on whom. Written by AI and manual orders, consumed by skill execution.</summary>
+    public struct ActionIntent : IComponentData, IEnableableComponent
+    {
+        public ContentId SkillId;
+        public Entity Target;
+    }
+
+    public struct ActiveEffect : IBufferElementData
+    {
+        public ContentId EffectId;
+        public Entity Source;
+        public int RemainingTicks;
+    }
+
+    public struct EnemyUnit : IComponentData
+    {
+        public ContentId DefinitionId;
+        /// <summary>Index into the location's spawn points; -1 for an enemy not created by a spawn point.</summary>
+        public int SpawnPointIndex;
+    }
+
+    public enum SkillUseResult
+    {
+        None = 0,
+        Used = 10,
+        OnCooldown = 20,
+        OutOfRange = 30,
+        InvalidTarget = 40,
+    }
+
+    /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>
+    public struct LastSkillResult : IComponentData
+    {
+        public SkillUseResult Value;
+        public ContentId SkillId;
+    }
+}
