@@ -1,0 +1,23 @@
+using Pit.Sim.Core;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>Config values from the plan's Global Constraints, shared by all tests.</summary>
+    public sealed class TestConfig
+    {
+        public SimConfig CreateSimConfig()
+        {
+            return new SimConfig
+            {
+                TicksPerSecond = 10,
+                GroundItemDespawnTicks = 600,
+                InventorySlotCount = 20,
+                SkillBarSlotCount = 8,
+                MaxActiveCharacters = 4,
+                LootSafeRadius = 5f,
+                PickupRadius = 0.3f,
+                LocationSpacing = 1000f,
+            };
+        }
+    }
+}

@@ -222,6 +222,8 @@ world.Dispose();
 
 - Formulas (damage, debuff chance, experience curve) are methods on rules singletons and are tested by constructing the struct directly, without a World.
 - The shared test world (`SimTestWorld`) builds a World with all `Pit.Sim` systems, sets `FixedStepSimulationSystemGroup.RateManager = null` and advances one tick per `Tick()`.
+  - Systems come from `DefaultWorldInitialization.GetAllSystems(WorldSystemFilterFlags.Default)` (Entities 6.6) filtered to the `Pit.Sim` assembly and are added with `DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups`.
+  - That call attaches a system to its `[UpdateInGroup]` parent only if the parent is in the same list; otherwise it logs "could not be added to group" and the system never updates. So the DOTS groups our groups live in (`FixedStepSimulationSystemGroup`, later `PhysicsSystemGroup` and its systems) are added to the list explicitly.
 - Every rules system is covered by a test. TDD by default.
 
 ---
