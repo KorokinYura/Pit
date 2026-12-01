@@ -1,6 +1,6 @@
 # Pit: coding and architecture guidelines on Unity DOTS (ECS)
 
-A document for AI and people writing Pit code. Project foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms, Physics). Source of ideas: the [Cradle](https://github.com/MaximKorokin/Cradle) project (a top-down 2D RPG on classic Unity + VContainer). Anything Cradle wrote by hand that DOTS provides out of the box is taken from DOTS in Pit.
+A document for AI and people writing Pit code. Project foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms; Unity Physics only if a later need appears, see 4.8). Source of ideas: the [Cradle](https://github.com/MaximKorokin/Cradle) project (a top-down 2D RPG on classic Unity + VContainer). Anything Cradle wrote by hand that DOTS provides out of the box is taken from DOTS in Pit.
 
 The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in section 3).
 
@@ -26,9 +26,9 @@ Cradle is useful as a domain example (stats, items with traits, status effects, 
 | `IterateMatchingEntities` + `foreach` | `IJobEntity` (`ScheduleParallel`) or `foreach (… in SystemAPI.Query<…>())`. |
 | `EventBusCore`, `GlobalEventBus`, `entity.Publish/Subscribe`, subscriber priorities | No callback events. Instead: request entities, `DynamicBuffer` of events on the target, enableable flags, change filters. Order comes from system order, not subscription priority (section 4.5). |
 | `TrackEntityAdded`, `TrackEntityCreatedEvent`, `MarkCreated` | Initialization: query `WithNone<Initialized>` → a system adds components and `Initialized`. Cleanup: `ICleanupComponentData`. |
-| `SpatialModule` (position, facing) | `LocalTransform` (Unity Transforms) + our own `Facing`. |
-| `KinematicsModule`, `MoveControl2D`, `Rigidbody2D` | Grid movement by our own system (section 3). Unity Physics for queries only. |
-| `EntitySensor`, `UnityWorldQuery` (`Physics2D.Overlap…`), `Collision2DTriggerDetector`, `Trigger2D` | Unity Physics: `CollisionWorld.OverlapAabb / CalculateDistance` with `CollisionFilter` (factions on layers). Triggers: `ITriggerEventsJob`. |
+| `SpatialModule` (position, facing) | Simulation: `GridPosition` (cell). Presentation: `LocalTransform` (Unity Transforms) derived from it for interpolation (Plan 03). |
+| `KinematicsModule`, `MoveControl2D`, `Rigidbody2D` | Grid movement by our own system (section 3). No physics bodies. |
+| `EntitySensor`, `UnityWorldQuery` (`Physics2D.Overlap…`), `Collision2DTriggerDetector`, `Trigger2D` | The location's cell occupancy buffer (needed for pathfinding anyway) is the spatial index; range checks are Chebyshev distance on `GridPosition` (section 4.8). |
 | `CooldownCounter`, `TimeCounter`, `CoroutinesHandler`, coroutines | Timer fields in components decremented by a system using `SystemAPI.Time.DeltaTime`, or "ready at tick N" (`uint ReadyTick`). No coroutines in the simulation. |
 | `MonoBehaviourDispatcher`, `MonoBehaviourSingleton`, `GameBootstrap` | Systems and singleton components. Bootstrap: subscene + an init system. |
 | `MyMath`, `Mathf`, `Vector2/3` | `Unity.Mathematics` (`float2`, `int2`, `math.*`). |
@@ -40,7 +40,7 @@ Cradle is useful as a domain example (stats, items with traits, status effects, 
 | `IInteractionStep` (Sequence/Parallel/Wait as objects) | A skill is data in a blob (list of effects, timings). Execution state: an `ActionState` component (phase, timer). Effects: request entities `DamageRequest`, `ApplyEffectRequest`. No polymorphic objects in the simulation. |
 | `IControlProvider` (Player/AI/Stun/Fear), `IntentModule` | The idea stays: player input and AI write the same `MoveIntent` / `ActionIntent` component, other systems read only the intent. Stun/fear: enableable tags checked by intent systems. |
 | `ItemCommandHandler` + `IItemCommand` | A command is a request entity (`TransferItemRequest`, `EquipRequest`…), processed and destroyed by `ItemCommandSystem`. UI creates requests via ECB. |
-| `VContainer` (DI) | No DI in the simulation: dependencies are components, singletons, blobs. VContainer is allowed **only** in the UI/presentation layer. |
+| `VContainer` (DI) | DI stays (section 7.1). Managed code: VContainer constructor injection. ECS systems: dependencies are injected by the World as singleton components, blobs and lookups. |
 
 ### 1.2 What we take from Cradle nearly as is
 
@@ -73,7 +73,7 @@ Assets/_Pit/
 ```
 
 Assembly dependency rules:
-- `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`, `Unity.Transforms`, `Unity.Physics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
+- `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
 - `Pit.Authoring` → `Pit.Sim`. Authoring and baking only.
 - `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them.
 - One folder = one feature. Namespace mirrors the path: `Pit.Sim.Combat`, `Pit.UI.Windows`.
@@ -101,7 +101,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ### 4.1 Components
 
-- `IComponentData` = `struct`, data only, no methods with logic (pure helper properties like `IsFull` are fine).
+- `IComponentData` = `struct`, data only, no methods with logic (pure helper properties like `IsFull` are fine). Exception: **rules singletons** (`CombatRules`, `StatRules`, `EffectRules`, `LevelingRules`) hold balance values and expose pure calculation methods (`CalculateDamage`). This replaces `static` formula classes: the values are injected through the World and tests can swap them.
 - Only blittable/unmanaged fields: `int`, `float`, `float2`, `Entity`, `FixedString64Bytes`, `BlobAssetReference<T>`. No `string`, `class`, `List`.
 - One component = one idea. `Health { Current, Max }`, not a 20-field "creature module". Split when fields are read by different systems.
 - Frequently toggled state flags: `IEnableableComponent` (`Dead`, `Stunned`, `AutoBattle`). Adding/removing a component (a structural change) only for rare transitions.
@@ -117,7 +117,9 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - No `Entities.ForEach` (deprecated). Loops: `foreach (var (a, b) in SystemAPI.Query<RefRW<A>, RefRO<B>>())` for simple cases, `IJobEntity` + `ScheduleParallel()` for bulk work.
 - In `OnCreate`: `state.RequireForUpdate<…>()` for everything the system is meaningless without (singletons, content).
 - A system does one thing. Name by meaning, verb-first: `ApplyDamageSystem`, `TickStatusEffectsSystem`, `RecalculateStatsSystem`.
-- Structural changes (create/destroy entity, add/remove component) only through an `EntityCommandBuffer` from the ECB system of its group (`EndFixedStepSimulationEntityCommandBufferSystem.Singleton`). In jobs, `ParallelWriter` with `[ChunkIndexInQuery]` as the sortKey.
+- Structural changes (create/destroy entity, add/remove component) only through an `EntityCommandBuffer`. Main-thread systems: a local `new EntityCommandBuffer(Allocator.Temp)` played back with `Playback(state.EntityManager)` at the end of `OnUpdate`, so the next system in the same tick sees the result. Jobs: an ECB system singleton, `ParallelWriter` with `[ChunkIndexInQuery]` as the sortKey.
+- Systems that move units, pick targets or resolve per-location conflicts run on the main thread with Burst, per location, units sorted by `PersistentId` (determinism). Independent per-entity work (stat recalculation, timers) uses `IJobEntity` + `ScheduleParallel`.
+- Gameplay math is integer only; randomness only through the `SimRandom` singleton.
 - No static mutable state. Global state = a singleton component.
 
 ### 4.3 Order and tick
@@ -127,21 +129,22 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ```
 FixedStepSimulationSystemGroup
-  InputGroup         intents from the player and AI
-  ActionGroup        skill selection and execution, grid movement
-  ResolveGroup       damage, healing, effects, death
-  RewardGroup        experience, loot, quests
-  CleanupGroup       destroying requests, despawn
+  SimCommandGroup    clock, location bootstrap, roster/group commands, manual orders
+  SimInputGroup      enemy spawn, intents from AI and manual orders
+  SimActionGroup     grid movement, skill execution, effect ticks, loot pickup
+  SimResolveGroup    applying effects, stat recalculation, damage, death
+  SimRewardGroup     rewards, loot drops, despawn, death outcomes, level-ups
 PresentationSystemGroup
   view sync, UI bridge
 ```
 
-- Time: `SystemAPI.Time.DeltaTime` (inside the fixed group this is the tick step). Tick counter: singleton `SimTick { uint Value }`.
+- Time: the tick counter is the `SimClock { uint Tick }` singleton; timers store "ready at tick N". The step is `1 / SimConfig.TicksPerSecond` (10 per second).
+- Request entities are destroyed by the system that consumes them. Event entities carry the `SimEvent` tag and are destroyed by `SimClockSystem` at the start of the next tick, so presentation can read them between ticks.
 
 ### 4.4 Several locations at once
 
 - One `World`. Every location entity carries `LocationId` (`ISharedComponentData`), so chunks are split by location automatically.
-- Locations are placed in world space with an offset (e.g. location N at X = `N * 10000`), so a single `PhysicsWorld` serves all locations and spatial queries don't touch neighbors.
+- `LocationId.Index` is an index into the `LocationRegistry` singleton's `LocationEntry` buffer, which maps it to the location entity (grid, occupancy, spawn points).
 - Rules systems run over all locations at once. A location filter (`WithSharedComponentFilter`) is needed only for presentation and for logic that concerns one location.
 - The hub is a location too, just without combat systems (`RequireForUpdate`/tags).
 
@@ -174,9 +177,8 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 
 ### 4.8 Physics and spatial queries
 
-- Unity Physics is used for "who is near / who is in radius / what did we hit": `PhysicsCollider` on units and loot (kinematic or static, no dynamics), queries via `SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld`.
-- Factions and target types are `CollisionFilter` layers, not iteration with predicates.
-- If a custom spatial hash (`NativeParallelMultiHashMap<int2, Entity>`) turns out simpler and faster for the grid, record that decision with its reason in this document.
+- **Decision (2026-12-01):** the simulation is grid-based, so it does not use Unity Physics. Each location keeps a `CellOccupant` buffer (one entry per cell) that pathfinding needs anyway; it doubles as the spatial index. "Who is near" = Chebyshev distance on `GridPosition` over the units of one location. Unity Physics would add colliders, float positions and a broadphase rebuild every tick for no gain.
+- Revisit only if a mechanic needs continuous shapes (projectiles, area effects that don't align to cells); then record the new decision here.
 
 ---
 
@@ -213,12 +215,23 @@ Assert.AreEqual(7, em.GetComponentData<Health>(target).Current);
 world.Dispose();
 ```
 
-- Formulas (damage, debuff chance, experience curve) go into `static` pure Burst-compatible functions and are tested separately without a World.
+- Formulas (damage, debuff chance, experience curve) are methods on rules singletons and are tested by constructing the struct directly, without a World.
+- The shared test world (`SimTestWorld`) builds a World with all `Pit.Sim` systems, sets `FixedStepSimulationSystemGroup.RateManager = null` and advances one tick per `Tick()`.
 - Every rules system is covered by a test. TDD by default.
 
 ---
 
-## 7. Code style (from Cradle)
+## 7. Code quality and style
+
+### 7.1 Quality requirements (Yura, 2026-12-01)
+
+- **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
+- **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
+- **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons (4.1).
+- **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `int2 targetCell`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.
+- **SOLID where possible:** a system or class has one reason to change; new content is new data, new mechanics are new components and systems (existing ones stay closed); interfaces are small and specific; high-level code depends on abstractions.
+
+### 7.2 Style (from Cradle)
 
 - **English only** in code, comments, identifiers, logs, commit messages and documents.
 - C# with `#nullable enable` in managed assemblies; `Pit.Sim` doesn't need nullable (structs).
@@ -232,6 +245,7 @@ world.Dispose();
 - Logging: a thin `PitLog` (like `SLog`) in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
 - Comments explain "why", not "what".
 - Magic numbers go to config (a singleton component from authoring), not code.
+- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`); prefabs + bakers are for authored scene objects (config, content catalog, later presentation).
 
 ---
 
@@ -257,4 +271,6 @@ world.Dispose();
 - `List`, `Dictionary`, `string`, LINQ in components or Burst systems.
 - A hand-written timer/random/vectors/entity pool instead of DOTS.
 - `Resources.Load`, MonoBehaviour singletons.
+- A `static` class or member that isn't strictly necessary; a concrete dependency where an injected one belongs.
+- Vague or bulky names (`DoStuff`, `HandleData`, `characterListManagerHelper`).
 - Non-English text in code or documents.
