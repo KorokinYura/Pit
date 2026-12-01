@@ -235,11 +235,11 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(98), "bite: attack 6 - defense 4");
         }
 
-        /// <summary>A test world without enemy AI, so intents set by the tests are the only ones.</summary>
+        /// <summary>A test world without AI decisions, so intents set by the tests are the only ones.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
             var sim = new SimTestWorld(content);
-            sim.DisableSystem<EnemyDecisionSystem>();
+            sim.DisableDecisions();
             return sim;
         }
 

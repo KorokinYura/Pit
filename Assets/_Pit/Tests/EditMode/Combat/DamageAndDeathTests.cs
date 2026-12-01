@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Stats;
@@ -17,7 +18,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void Damage_ReducesHealthAndRecordsSource()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
             var source = sim.Hire("source", "warrior");
             RequestDamage(sim, hero, source, 12);
@@ -32,7 +33,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void Damage_NeverBelowZero()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
             RequestDamage(sim, hero, Entity.Null, 50);
 
@@ -44,7 +45,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void ZeroDamage_KeepsLastSource()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
             var source = sim.Hire("source", "warrior");
             RequestDamage(sim, hero, source, 5);
@@ -59,7 +60,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void LastSource_DoesNotDependOnRequestOrder()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 100);
             var first = sim.Hire("first", "warrior");
             var second = sim.Hire("second", "warrior");
@@ -81,7 +82,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void Death_EnablesDeadEmitsEvent()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 5);
             var killer = sim.Hire("killer", "warrior");
             sim.OrderMove(hero, new float2(8.5f, 1.5f));
@@ -106,7 +107,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void TwoLethalHitsInOneTick_OneDeath_KillingBlowCredited()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 5);
             var killer = sim.Hire("killer", "warrior");
             var late = sim.Hire("late", "warrior");
@@ -125,7 +126,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void MissingTarget_SkippedAndRequestDestroyed()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var gone = sim.EntityManager.CreateEntity();
             sim.EntityManager.DestroyEntity(gone);
             RequestDamage(sim, gone, Entity.Null, 10);
@@ -139,7 +140,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void DeadUnit_IgnoresFurtherDamage()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = HeroInArena(sim, health: 5);
             var killer = sim.Hire("killer", "warrior");
             RequestDamage(sim, hero, killer, 10);
@@ -152,6 +153,14 @@ namespace Pit.Tests.Combat
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(killer));
             Assert.That(DiedEvents(sim).Length, Is.EqualTo(0));
             Assert.That(sim.CountEntitiesWith<DamageRequest>(), Is.EqualTo(0));
+        }
+
+        /// <summary>A test world without AI decisions, so only the tests' requests and orders act.</summary>
+        private SimTestWorld NewSim()
+        {
+            var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            return sim;
         }
 
         /// <summary>A warrior sent alone to the arena, with its health set.</summary>

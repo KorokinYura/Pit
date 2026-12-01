@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Roster
 {
@@ -42,5 +43,27 @@ namespace Pit.Sim.Roster
     public struct ObserveGroupRequest : IComponentData
     {
         public Entity Group;
+    }
+
+    /// <summary>Always applies; switching resets the character's manual order.</summary>
+    public struct SetControlModeRequest : IComponentData
+    {
+        public Entity Character;
+        public ControlMode Mode;
+    }
+
+    /// <summary>Applies only to a manually controlled character of the observed group in a location.</summary>
+    public struct ManualMoveRequest : IComponentData
+    {
+        public Entity Character;
+        /// <summary>World position.</summary>
+        public float2 Position;
+    }
+
+    /// <summary>Applies only to a manually controlled character of the observed group, against a living enemy in its location.</summary>
+    public struct ManualAttackRequest : IComponentData
+    {
+        public Entity Character;
+        public Entity Target;
     }
 }

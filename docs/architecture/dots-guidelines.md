@@ -189,7 +189,8 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - Colliders are frictionless: bodies slide along walls and past each other. Crowds don't use avoidance: a moving unit waits while a moving unit with a smaller `PersistentId` touches it from ahead, which is deterministic and never cycles.
 - A main-thread system that reads `PhysicsWorldSingleton` or writes body components calls `state.CompleteDependency()` first: the previous tick's physics jobs may still be running.
 - Spatial queries go through `CollisionWorld` (`OverlapAabb`, `CheckSphere`, `SphereCast`) with `CollisionFilter` layers: `Wall`, `Player`, `Enemy`. Results come from the physics world built in the previous tick, so always check `Exists` and `Dead`.
-- Ranges (attack, aggro, pickup) are **edge distances**: center distance minus both radii (`UnitBody.EdgeDistanceTo`).
+- Ranges (attack, aggro, pickup) are **edge distances**: center distance minus both radii (`UnitBody.EdgeDistanceTo`). They ignore walls: a target in melee range across a one-tile wall can be hit.
+- Reachability ("can this unit walk there at all") is `NavGridView.AreConnected`: connected regions of the static nav grid, baked into the location blob. A* runs only to plan a path.
 - Runtime colliders (unit spheres per radius and team, wall boxes) are created only through `ColliderLibrary` and disposed when it is destroyed.
 - Rules math stays integer (HP, stats, chances); positions, distances and speeds are `float`.
 

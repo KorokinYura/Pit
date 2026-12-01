@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Content
 {
@@ -209,6 +210,8 @@ namespace Pit.Sim.Content
                 walkable[cell.y * definition.Size.x + cell.x] = false;
             }
 
+            BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
+
             var spawnPoints = builder.Allocate(ref entry.SpawnPoints, definition.SpawnPoints.Count);
             for (int s = 0; s < definition.SpawnPoints.Count; s++)
             {
@@ -219,6 +222,82 @@ namespace Pit.Sim.Content
                     EnemyId = ResolveRequired(spawn.Enemy, ids.Enemies, "enemy", definition.Key),
                     RespawnTicks = spawn.RespawnTicks,
                 };
+            }
+        }
+
+        /// <summary>
+        /// Labels each walkable cell with its connected region (4-neighbour flood fill; blocked cells get -1).
+        /// Pathfinding never cuts corners, so two cells are reachable from each other exactly when their labels match.
+        /// </summary>
+        private void BuildRegions(ref BlobBuilder builder, ref BlobArray<int> target, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            var isWalkable = new bool[walkable.Length];
+            for (int c = 0; c < isWalkable.Length; c++)
+            {
+                isWalkable[c] = walkable[c];
+            }
+
+            var labels = LabelRegions(isWalkable, size);
+            var regions = builder.Allocate(ref target, labels.Length);
+            for (int c = 0; c < labels.Length; c++)
+            {
+                regions[c] = labels[c];
+            }
+        }
+
+        private int[] LabelRegions(bool[] walkable, int2 size)
+        {
+            var labels = new int[walkable.Length];
+            Array.Fill(labels, -1);
+            int nextRegion = 0;
+            var frontier = new Queue<int>();
+            for (int seed = 0; seed < walkable.Length; seed++)
+            {
+                if (!walkable[seed] || labels[seed] >= 0)
+                {
+                    continue;
+                }
+
+                labels[seed] = nextRegion;
+                frontier.Enqueue(seed);
+                while (frontier.Count > 0)
+                {
+                    int cell = frontier.Dequeue();
+                    int x = cell % size.x;
+                    int y = cell / size.x;
+                    if (x > 0)
+                    {
+                        Flood(cell - 1);
+                    }
+
+                    if (x < size.x - 1)
+                    {
+                        Flood(cell + 1);
+                    }
+
+                    if (y > 0)
+                    {
+                        Flood(cell - size.x);
+                    }
+
+                    if (y < size.y - 1)
+                    {
+                        Flood(cell + size.x);
+                    }
+                }
+
+                nextRegion++;
+            }
+
+            return labels;
+
+            void Flood(int neighbor)
+            {
+                if (walkable[neighbor] && labels[neighbor] < 0)
+                {
+                    labels[neighbor] = nextRegion;
+                    frontier.Enqueue(neighbor);
+                }
             }
         }
 

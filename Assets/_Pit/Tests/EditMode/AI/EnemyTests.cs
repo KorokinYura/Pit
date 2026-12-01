@@ -126,7 +126,7 @@ namespace Pit.Tests.AI
         public void Sensor_SkipsDeadAndBreaksTiesByPersistentId()
         {
             using var sim = new SimTestWorld();
-            sim.DisableSystem<EnemyDecisionSystem>();
+            sim.DisableDecisions();
             var first = sim.Hire("first", "warrior");
             var second = sim.Hire("second", "warrior");
             var third = sim.Hire("third", "warrior");
@@ -146,7 +146,7 @@ namespace Pit.Tests.AI
         public void Sensor_FindsNearestWithinEdgeDistance()
         {
             using var sim = new SimTestWorld();
-            sim.DisableSystem<EnemyDecisionSystem>();
+            sim.DisableDecisions();
             var near = sim.Hire("near", "warrior");
             var far = sim.Hire("far", "warrior");
             sim.SendGroup(sim.CreateGroup(near, far), "arena");
@@ -166,7 +166,7 @@ namespace Pit.Tests.AI
         public void Sensor_IgnoresOtherLocations()
         {
             using var sim = new SimTestWorld();
-            sim.DisableSystem<EnemyDecisionSystem>();
+            sim.DisableDecisions();
             var hero = Solo(sim, "arena");
             sim.Teleport(hero, new float2(5.5f, 5.5f));
             var rat = sim.SpawnEnemy("rat", "field", new float2(5.5f, 5.5f));

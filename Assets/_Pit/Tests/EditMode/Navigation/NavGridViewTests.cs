@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Navigation;
@@ -52,13 +54,32 @@ namespace Pit.Tests.Navigation
         }
 
         /// <summary>The arena (registry index 2, so origin (2000, 0)) with an optional wall cell.</summary>
+        [Test]
+        public void AreConnected_SplitByFullWall()
+        {
+            // Wall column x = 5 across the whole arena: the halves are separate regions.
+            var map = ArenaWithWalls(Enumerable.Range(0, 10).Select(y => new int2(5, y)));
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(4, 9)), Is.True);
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(9, 0)), Is.False);
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(5, 0)), Is.False, "a wall cell is never connected");
+        }
+
+        [Test]
+        public void AreConnected_ThroughGap()
+        {
+            var map = ArenaWithWalls(Enumerable.Range(0, 9).Select(y => new int2(5, y)));
+            Assert.That(map.AreConnected(new int2(0, 0), new int2(9, 0)), Is.True);
+        }
+
         private NavGridView Arena(int2? wall = null)
         {
+            return ArenaWithWalls(wall.HasValue ? new[] { wall.Value } : new int2[0]);
+        }
+
+        private NavGridView ArenaWithWalls(IEnumerable<int2> walls)
+        {
             var definitions = new TestContent().Create();
-            if (wall.HasValue)
-            {
-                definitions.Locations.Find(l => l.Key == "arena").BlockedCells.Add(wall.Value);
-            }
+            definitions.Locations.Find(l => l.Key == "arena").BlockedCells.AddRange(walls);
 
             _content = new ContentBlobBuilder().Build(definitions);
             var contentIndex = _content.Value.FindLocation(new ContentId("arena"));

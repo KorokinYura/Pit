@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -29,7 +30,7 @@ namespace Pit.Tests.Movement
         [Test]
         public void Unit_ReachesPointAtExpectedSpeed()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(1.5f, 6.5f));
 
@@ -46,7 +47,7 @@ namespace Pit.Tests.Movement
         [Test]
         public void IdleUnit_StandsStill()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Party(sim, 1)[0];
             var start = sim.LocalPosition(hero);
             sim.EntityManager.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(1f, 0f, 0f) });
@@ -62,7 +63,7 @@ namespace Pit.Tests.Movement
         {
             // Column wall at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
             var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
-            using var sim = new SimTestWorld(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked));
             var hero = Party(sim, 1)[0];
             var target = new float2(8.5f, 1.5f);
             sim.OrderMove(hero, target);
@@ -75,7 +76,7 @@ namespace Pit.Tests.Movement
         [Test]
         public void StopDistance_StopsShort()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Party(sim, 1)[0];
             var target = new float2(1.5f, 6.5f);
             sim.OrderMove(hero, target, 1f);
@@ -90,7 +91,7 @@ namespace Pit.Tests.Movement
         [Test]
         public void NewTarget_ReplansRightAway()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(8.5f, 1.5f));
             sim.Tick(3);
@@ -107,7 +108,7 @@ namespace Pit.Tests.Movement
         {
             // A closed room around cell (7, 7).
             var blocked = Cells(Enumerable.Range(6, 3).SelectMany(x => Enumerable.Range(6, 3).Select(y => new int2(x, y))).Where(c => !c.Equals(new int2(7, 7))));
-            using var sim = new SimTestWorld(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked));
             var hero = Party(sim, 1)[0];
             var start = sim.LocalPosition(hero);
             sim.OrderMove(hero, new float2(7.5f, 7.5f));
@@ -124,7 +125,7 @@ namespace Pit.Tests.Movement
         public void NoPath_NotSearchedAgainBeforeRepathInterval()
         {
             var blocked = Cells(Enumerable.Range(6, 3).SelectMany(x => Enumerable.Range(6, 3).Select(y => new int2(x, y))).Where(c => !c.Equals(new int2(7, 7))));
-            using var sim = new SimTestWorld(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked));
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(7.5f, 7.5f));
             sim.Tick();
@@ -142,7 +143,7 @@ namespace Pit.Tests.Movement
         [Test]
         public void Units_PushApartInsteadOfOverlapping()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var heroes = Party(sim, 2);
             foreach (var hero in heroes)
             {
@@ -160,7 +161,7 @@ namespace Pit.Tests.Movement
         {
             // Wall row at y = 5 with a one-tile gap at x = 4.
             var blocked = Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5)));
-            using var sim = new SimTestWorld(ArenaWith(blocked));
+            using var sim = NewSim(ArenaWith(blocked));
             var heroes = Party(sim, 4);
             var targets = new[] { new float2(1.5f, 8.5f), new float2(3.5f, 8.5f), new float2(5.5f, 8.5f), new float2(7.5f, 8.5f) };
             for (int i = 0; i < heroes.Length; i++)
@@ -185,6 +186,14 @@ namespace Pit.Tests.Movement
                 sim.Tick();
                 Assert.That(sim.LocalPosition(unit).y, Is.GreaterThanOrEqualTo(before - 1e-4f), $"tick {tick}: moved back");
             }
+        }
+
+        /// <summary>A test world without AI decisions, so the tests' move orders are the only intents.</summary>
+        private SimTestWorld NewSim(ContentDefinitions? content = null)
+        {
+            var sim = new SimTestWorld(content);
+            sim.DisableDecisions();
+            return sim;
         }
 
         /// <summary>Hires warriors, groups them and sends the group to the arena (entry (1.5, 1.5)).</summary>

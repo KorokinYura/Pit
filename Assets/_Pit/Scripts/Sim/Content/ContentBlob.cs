@@ -158,6 +158,8 @@ namespace Pit.Sim.Content
         public int2 Size;
         /// <summary>Index = y * Size.x + x.</summary>
         public BlobArray<bool> Walkable;
+        /// <summary>Connected region of each cell (index as Walkable); -1 for blocked cells. Equal labels = reachable.</summary>
+        public BlobArray<int> Regions;
         public BlobArray<SpawnPointBlob> SpawnPoints;
         public float2 EntryPosition;
         public bool IsHub;

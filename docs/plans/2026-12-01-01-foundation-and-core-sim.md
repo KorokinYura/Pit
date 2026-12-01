@@ -758,9 +758,10 @@ public sealed class ProjectSmokeTests
   - Requests: `ManualMoveRequest { Entity Character; float2 Position /* world */; }`, `ManualAttackRequest { Entity Character; Entity Target; }`, `SetControlModeRequest { Entity Character; ControlMode Mode; }`.
   - `partial struct ManualCommandSystem : ISystem` — `SimCommandGroup`, last; `SetControlModeRequest` always applies; move/attack requests apply only if the character is in a location, in `Manual` mode and its group is `ObservedGroup.Group`, else `CommandRejectedEvent`.
   - `partial struct CharacterDecisionSystem : ISystem` — `SimInputGroup` after `EnemyDecisionSystem`; living player units sorted by `PersistentId`. Manual branch when `Control.Mode == Manual` and the group is observed, otherwise the auto branch (spec 5.3).
-    - Auto: (1) looped skill-bar skills in slot order: `Self`/`Group` buff → if the user lacks that effect; `Ally` → a group member in range without that effect; `Enemy` → the current target if in range; first ready one → `ActionIntent`, stop. (2) No living enemy within `LootSafeRadius` (`UnitSensor.HasAny` over `CollisionLayers.Enemy`) and a ground item in the location that `InventoryEditor.CanAcceptAny` accepts → `MoveIntent` to the nearest such item (stop distance 0). (3) Else target = nearest living enemy in the location (all enemies with the same `LocationId`, by edge distance) whose cell `GridPathfinder` can reach; in basic-attack range → `ActionIntent` basic attack; else `MoveIntent` with stop distance = basic attack range × 0.9. Unreachable enemies are skipped. (4) Nothing → stand.
+    - Auto: (1) looped skill-bar skills in slot order: `Self`/`Group` buff → if the user lacks that effect; `Ally` → a group member in range without that effect; `Enemy` → the current target if in range; first ready one → `ActionIntent`, stop. (2) No living enemy within `LootSafeRadius` (`UnitSensor.HasAny` over `CollisionLayers.Enemy`) and a ground item in the location that `InventoryEditor.CanAcceptAny` accepts → `MoveIntent` to the nearest such item (stop distance 0). (3) Else target = nearest living enemy in the location (all enemies with the same `LocationId`, by edge distance) whose cell is reachable (same region); in basic-attack range → `ActionIntent` basic attack when ready (otherwise hold position); else `MoveIntent` with stop distance = basic attack range + target radius (as for enemies, Task 13). Enemies already within basic-attack range count as reachable without a search. Unreachable enemies are skipped. (4) Nothing → stand.
     - Manual: `Move` → `MoveIntent` to the position, clear the order when reached; `Attack` → chase and basic-attack the target, clear when the target is dead; `None` → basic attack an enemy already in range, never move.
-  - Ground item lookup is added in Task 15; until then step (2) is skipped behind a query that returns no items.
+  - Ground item lookup is added in Task 15; until then step (2) is left out.
+  - Reachability is `NavGridView.AreConnected` (connected regions baked into `LocationBlob.Regions` by `ContentBlobBuilder`), not an A* per candidate: walls are static and paths never cut corners, so same region = reachable.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -775,7 +776,7 @@ public sealed class ProjectSmokeTests
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.AI` — FAIL.
-- [ ] **Step 3: Implement** (move `SimStateHasher` into `Tests/EditMode/Support/` now: tick, gold, per character level/xp/inventory/position (rounded to 0.001)/hp ordered by `PersistentId`, per location units and ground items).
+- [ ] **Step 3: Implement** (move `SimStateHasher` into `Tests/EditMode/Support/` now: tick, per character level/xp/inventory/position (rounded to 0.001)/hp ordered by `PersistentId`, per location units; gold and ground items are added to it by the tasks that introduce them).
 - [ ] **Step 4: Run** `-Filter Pit.Tests.AI` — PASS.
 - [ ] **Step 5: Commit** `feat(sim): character autobattle and manual control`
 

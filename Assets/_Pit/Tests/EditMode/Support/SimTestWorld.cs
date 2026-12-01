@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -125,6 +126,13 @@ namespace Pit.Tests.Support
             var lookup = state.GetComponentLookup<T>(true);
             lookup.Update(ref state);
             return lookup;
+        }
+
+        /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
+        public void DisableDecisions()
+        {
+            DisableSystem<CharacterDecisionSystem>();
+            DisableSystem<EnemyDecisionSystem>();
         }
 
         /// <summary>Stops a system from updating, e.g. an AI system in a test that sets intents itself.</summary>
@@ -268,6 +276,22 @@ namespace Pit.Tests.Support
         public void Observe(Entity group)
         {
             Request(new ObserveGroupRequest { Group = group });
+        }
+
+        public void SetControlMode(Entity character, ControlMode mode)
+        {
+            Request(new SetControlModeRequest { Character = character, Mode = mode });
+        }
+
+        /// <summary>Requests a manual move to a point in the character's location coordinates.</summary>
+        public void OrderManualMove(Entity character, float2 localPosition)
+        {
+            Request(new ManualMoveRequest { Character = character, Position = LocationOf(character).Origin + localPosition });
+        }
+
+        public void OrderManualAttack(Entity character, Entity target)
+        {
+            Request(new ManualAttackRequest { Character = character, Target = target });
         }
 
         public void Dispose()

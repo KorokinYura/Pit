@@ -35,6 +35,18 @@ namespace Pit.Sim.Navigation
             return location.Walkable[cell.y * Size.x + cell.x];
         }
 
+        /// <summary>True when both cells are walkable and a path between them exists (same connected region).</summary>
+        public bool AreConnected(int2 from, int2 to)
+        {
+            if (!IsWalkable(from) || !IsWalkable(to))
+            {
+                return false;
+            }
+
+            ref var regions = ref _content.Value.Locations[_locationContentIndex].Regions;
+            return regions[from.y * Size.x + from.x] == regions[to.y * Size.x + to.x];
+        }
+
         public int2 ToCell(float2 worldPosition)
         {
             return (int2)math.floor(worldPosition - _origin);
