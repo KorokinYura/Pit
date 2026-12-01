@@ -4,6 +4,7 @@ using System.Reflection;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Stats;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -35,13 +36,15 @@ namespace Pit.Tests.Support
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             _fixedStep.RateManager = null;
 
-            var config = new TestConfig().CreateSimConfig();
+            var testConfig = new TestConfig();
+            var config = testConfig.CreateSimConfig();
             _deltaTime = 1f / config.TicksPerSecond;
 
             CreateSingleton(new SimClock());
             CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
             CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
             CreateSingleton(config);
+            CreateSingleton(testConfig.CreateStatRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -102,6 +105,18 @@ namespace Pit.Tests.Support
         public float2 ToWorld(string locationKey, float2 localPosition)
         {
             return EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Origin + localPosition;
+        }
+
+        /// <summary>An entity with base/final stats, health, an empty modifier buffer and StatsDirty enabled.</summary>
+        public Entity CreateStatEntity(int maxHp, int currentHp)
+        {
+            var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100 };
+            var entity = EntityManager.CreateEntity(typeof(BaseStats), typeof(FinalStats), typeof(Health), typeof(StatsDirty));
+            EntityManager.SetComponentData(entity, new BaseStats { Value = stats });
+            EntityManager.SetComponentData(entity, new FinalStats { Value = stats });
+            EntityManager.SetComponentData(entity, new Health { Current = currentHp });
+            EntityManager.AddBuffer<StatModifier>(entity);
+            return entity;
         }
 
         public void Dispose()

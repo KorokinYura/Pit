@@ -124,7 +124,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ### 4.3 Order and tick
 
-- All gameplay logic lives in `FixedStepSimulationSystemGroup` with a step from config (initially `1/20` s). The step is set once at bootstrap: `World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().Timestep`.
+- All gameplay logic lives in `FixedStepSimulationSystemGroup` with a step from config (`1 / SimConfig.TicksPerSecond`, initially `1/10` s). The step is set once at bootstrap: `World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().Timestep`.
 - Our own subgroups inside it; order is set by attributes, not registration:
 
 ```

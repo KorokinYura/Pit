@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Stats;
 
 namespace Pit.Tests.Support
 {
@@ -18,6 +19,11 @@ namespace Pit.Tests.Support
                 PickupRadius = 0.3f,
                 LocationSpacing = 1000f,
             };
+        }
+
+        public StatRules CreateStatRules()
+        {
+            return new StatRules { MinSpeedPercent = 10 };
         }
     }
 }
