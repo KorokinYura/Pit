@@ -1,4 +1,6 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Core;
+using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 
@@ -30,6 +32,23 @@ namespace Pit.Tests.Support
         public LevelingRules CreateLevelingRules()
         {
             return new LevelingRules { XpBase = 50 };
+        }
+
+        public MovementRules CreateMovementRules()
+        {
+            return new MovementRules
+            {
+                BaseMoveSpeed = 2.5f,
+                RepathIntervalTicks = 5,
+                WaypointReachDistance = 0.1f,
+                RetargetDistance = 0.5f,
+                YieldDistance = 0.1f,
+            };
+        }
+
+        public CombatRules CreateCombatRules()
+        {
+            return new CombatRules { MinDamage = 1 };
         }
     }
 }

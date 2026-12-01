@@ -5,8 +5,9 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
-using Unity.Collections;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Collections;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -48,6 +49,8 @@ namespace Pit.Tests.Support
             CreateSingleton(config);
             CreateSingleton(testConfig.CreateStatRules());
             CreateSingleton(testConfig.CreateLevelingRules());
+            CreateSingleton(testConfig.CreateMovementRules());
+            CreateSingleton(testConfig.CreateCombatRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -108,6 +111,20 @@ namespace Pit.Tests.Support
         public float2 ToWorld(string locationKey, float2 localPosition)
         {
             return EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Origin + localPosition;
+        }
+
+        /// <summary>A unit's position relative to the origin of the location it is in.</summary>
+        public float2 LocalPosition(Entity unit)
+        {
+            return EntityManager.GetComponentData<LocalTransform>(unit).Position.xy - LocationOf(unit).Origin;
+        }
+
+        /// <summary>Sets and enables the unit's MoveIntent toward a point given in its location's coordinates.</summary>
+        public void OrderMove(Entity unit, float2 localTarget, float stopDistance = 0f)
+        {
+            var target = LocationOf(unit).Origin + localTarget;
+            EntityManager.SetComponentData(unit, new MoveIntent { TargetPosition = target, StopDistance = stopDistance });
+            EntityManager.SetComponentEnabled<MoveIntent>(unit, true);
         }
 
         /// <summary>An entity with base/final stats, health, an empty modifier buffer and StatsDirty enabled.</summary>
@@ -198,6 +215,22 @@ namespace Pit.Tests.Support
             var entity = EntityManager.CreateEntity();
             EntityManager.AddComponentData(entity, request);
             Tick();
+        }
+
+        private Location LocationOf(Entity unit)
+        {
+            int index = EntityManager.GetSharedComponent<LocationId>(unit).Index;
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
+            using var locations = query.ToComponentDataArray<Location>(Allocator.Temp);
+            foreach (var location in locations)
+            {
+                if (location.Index == index)
+                {
+                    return location;
+                }
+            }
+
+            throw new ArgumentException($"Unit {unit} is in no known location.", nameof(unit));
         }
 
         private Entity[] AllGroups()

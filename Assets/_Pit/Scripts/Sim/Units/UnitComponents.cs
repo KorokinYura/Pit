@@ -43,7 +43,7 @@ namespace Pit.Sim.Units
     public struct MoveIntent : IComponentData, IEnableableComponent
     {
         public float2 TargetPosition;
-        /// <summary>Edge distance from the body to the target at which the unit stops.</summary>
+        /// <summary>Edge distance from the body to the target that the unit stops within; 0 means standing on the target point.</summary>
         public float StopDistance;
     }
 

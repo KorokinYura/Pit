@@ -1,0 +1,222 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Pit.Tests.Movement
+{
+    public sealed class MovementTests
+    {
+        private const string Arena = "arena";
+        private const float BodyRadius = 0.3f;
+        private const float ArrivalTolerance = 0.15f;
+
+        [Test]
+        public void MoveSpeed_ScalesWithPercent()
+        {
+            Assert.That(new TestConfig().CreateMovementRules().CalculateMoveSpeed(200), Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void Unit_ReachesPointAtExpectedSpeed()
+        {
+            using var sim = new SimTestWorld();
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(1.5f, 6.5f));
+
+            TickNeverTurningBack(sim, hero, 10);
+            Assert.That(sim.LocalPosition(hero).y, Is.EqualTo(4.0f).Within(0.3f));
+
+            TickNeverTurningBack(sim, hero, 20);
+            Assert.That(math.distance(sim.LocalPosition(hero), new float2(1.5f, 6.5f)), Is.LessThan(ArrivalTolerance));
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            Assert.That(sim.EntityManager.GetBuffer<PathWaypoint>(hero).Length, Is.EqualTo(0));
+            Assert.That(math.length(Velocity(sim, hero)), Is.LessThan(1e-5f));
+        }
+
+        [Test]
+        public void IdleUnit_StandsStill()
+        {
+            using var sim = new SimTestWorld();
+            var hero = Party(sim, 1)[0];
+            var start = sim.LocalPosition(hero);
+            sim.EntityManager.SetComponentData(hero, new PhysicsVelocity { Linear = new float3(1f, 0f, 0f) });
+
+            sim.Tick(5);
+
+            Assert.That(math.length(Velocity(sim, hero)), Is.LessThan(1e-5f));
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void Unit_WalksAroundWall()
+        {
+            // Column wall at x = 5 for y = 0..7; the way around is the gap at y = 8..9.
+            var blocked = Cells(Enumerable.Range(0, 8).Select(y => new int2(5, y)));
+            using var sim = new SimTestWorld(ArenaWith(blocked));
+            var hero = Party(sim, 1)[0];
+            var target = new float2(8.5f, 1.5f);
+            sim.OrderMove(hero, target);
+
+            RunUntilStopped(sim, blocked, 120, hero);
+
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        [Test]
+        public void StopDistance_StopsShort()
+        {
+            using var sim = new SimTestWorld();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(1.5f, 6.5f);
+            sim.OrderMove(hero, target, 1f);
+
+            RunUntilStopped(sim, Cells(), 40, hero);
+
+            // Never farther than asked (a skill range must hold), at most the arrival tolerance closer.
+            var edgeDistance = new UnitBody(sim.LocalPosition(hero), BodyRadius).EdgeDistanceTo(target);
+            Assert.That(edgeDistance, Is.InRange(0.9f, 1.0f + 1e-3f));
+        }
+
+        [Test]
+        public void NewTarget_ReplansRightAway()
+        {
+            using var sim = new SimTestWorld();
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(8.5f, 1.5f));
+            sim.Tick(3);
+
+            // Well inside the repath interval, but the target moved too far to keep the old path.
+            sim.OrderMove(hero, new float2(1.5f, 8.5f));
+            sim.Tick();
+
+            Assert.That(math.normalize(Velocity(sim, hero).xy).y, Is.GreaterThan(0.9f));
+        }
+
+        [Test]
+        public void NoPath_DisablesIntentAndStands()
+        {
+            // A closed room around cell (7, 7).
+            var blocked = Cells(Enumerable.Range(6, 3).SelectMany(x => Enumerable.Range(6, 3).Select(y => new int2(x, y))).Where(c => !c.Equals(new int2(7, 7))));
+            using var sim = new SimTestWorld(ArenaWith(blocked));
+            var hero = Party(sim, 1)[0];
+            var start = sim.LocalPosition(hero);
+            sim.OrderMove(hero, new float2(7.5f, 7.5f));
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            Assert.That(math.length(Velocity(sim, hero)), Is.LessThan(1e-5f));
+
+            sim.Tick(5);
+            Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void Units_PushApartInsteadOfOverlapping()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = Party(sim, 2);
+            foreach (var hero in heroes)
+            {
+                sim.OrderMove(hero, new float2(5.5f, 5.5f));
+            }
+
+            sim.Tick(40);
+
+            // Radii 0.3 + 0.3, minus what the solver lets overlap.
+            Assert.That(math.distance(sim.LocalPosition(heroes[0]), sim.LocalPosition(heroes[1])), Is.GreaterThanOrEqualTo(0.5f));
+        }
+
+        [Test]
+        public void Crowd_PassesDoorwayWithoutTunneling()
+        {
+            // Wall row at y = 5 with a one-tile gap at x = 4.
+            var blocked = Cells(Enumerable.Range(0, 10).Where(x => x != 4).Select(x => new int2(x, 5)));
+            using var sim = new SimTestWorld(ArenaWith(blocked));
+            var heroes = Party(sim, 4);
+            var targets = new[] { new float2(1.5f, 8.5f), new float2(3.5f, 8.5f), new float2(5.5f, 8.5f), new float2(7.5f, 8.5f) };
+            for (int i = 0; i < heroes.Length; i++)
+            {
+                sim.OrderMove(heroes[i], targets[i]);
+            }
+
+            RunUntilStopped(sim, blocked, 200, heroes);
+
+            for (int i = 0; i < heroes.Length; i++)
+            {
+                Assert.That(math.distance(sim.LocalPosition(heroes[i]), targets[i]), Is.LessThan(ArrivalTolerance), $"hero {i}");
+            }
+        }
+
+        /// <summary>Ticks while checking that a unit walking toward +y never moves back.</summary>
+        private void TickNeverTurningBack(SimTestWorld sim, Entity unit, int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                float before = sim.LocalPosition(unit).y;
+                sim.Tick();
+                Assert.That(sim.LocalPosition(unit).y, Is.GreaterThanOrEqualTo(before - 1e-4f), $"tick {tick}: moved back");
+            }
+        }
+
+        /// <summary>Hires warriors, groups them and sends the group to the arena (entry (1.5, 1.5)).</summary>
+        private Entity[] Party(SimTestWorld sim, int size)
+        {
+            var heroes = Enumerable.Range(0, size).Select(i => sim.Hire($"hero{i}", "warrior")).ToArray();
+            sim.SendGroup(sim.CreateGroup(heroes), Arena);
+            return heroes;
+        }
+
+        /// <summary>Ticks until no unit has an enabled MoveIntent, checking every tick that no body center is in a wall or off the plane.</summary>
+        private void RunUntilStopped(SimTestWorld sim, HashSet<int2> blocked, int maxTicks, params Entity[] units)
+        {
+            for (int tick = 1; tick <= maxTicks; tick++)
+            {
+                sim.Tick();
+                bool moving = false;
+                foreach (var unit in units)
+                {
+                    var position = sim.EntityManager.GetComponentData<LocalTransform>(unit).Position;
+                    var cell = (int2)math.floor(sim.LocalPosition(unit));
+                    Assert.That(blocked.Contains(cell), Is.False, $"tick {tick}: {unit} is inside wall cell {cell}");
+                    Assert.That(math.all(cell >= 0) && math.all(cell < 10), Is.True, $"tick {tick}: {unit} left the map at {cell}");
+                    Assert.That(position.z, Is.EqualTo(0f), $"tick {tick}: {unit} left the ground plane");
+                    moving |= sim.EntityManager.IsComponentEnabled<MoveIntent>(unit);
+                }
+
+                if (!moving)
+                {
+                    return;
+                }
+            }
+
+            var states = units.Select(unit => $"{unit} at {sim.LocalPosition(unit)} moving {sim.EntityManager.IsComponentEnabled<MoveIntent>(unit)} velocity {Velocity(sim, unit)}");
+            Assert.Fail($"Units still moving after {maxTicks} ticks: {string.Join("; ", states)}");
+        }
+
+        private float3 Velocity(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<PhysicsVelocity>(unit).Linear;
+        }
+
+        private ContentDefinitions ArenaWith(HashSet<int2> blocked)
+        {
+            var content = new TestContent().Create();
+            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(blocked);
+            return content;
+        }
+
+        private HashSet<int2> Cells(IEnumerable<int2>? cells = null)
+        {
+            return cells == null ? new HashSet<int2>() : new HashSet<int2>(cells);
+        }
+    }
+}

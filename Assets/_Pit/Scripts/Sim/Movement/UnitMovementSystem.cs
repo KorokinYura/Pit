@@ -1,0 +1,250 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Navigation;
+using Pit.Sim.Physics;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Pit.Sim.Movement
+{
+    /// <summary>
+    /// Steers every living unit by setting its PhysicsVelocity; Unity Physics then moves the bodies and keeps them
+    /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
+    /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled.
+    /// A moving unit waits while a moving unit with a smaller PersistentId touches it from ahead, so crowds in narrow
+    /// passages file through instead of wedging. Units are processed per location in registry order, then by
+    /// PersistentId, so the result is deterministic.
+    /// </summary>
+    [UpdateInGroup(typeof(SimActionGroup), OrderFirst = true)]
+    public partial struct UnitMovementSystem : ISystem
+    {
+        private EntityQuery _units;
+        private ComponentLookup<PersistentId> _persistentIds;
+        private ComponentLookup<Location> _locations;
+        private ComponentLookup<LocalTransform> _transforms;
+        private ComponentLookup<BodyRadius> _radii;
+        private ComponentLookup<FinalStats> _finalStats;
+        private ComponentLookup<MoveIntent> _moveIntents;
+        private ComponentLookup<PathState> _paths;
+        private ComponentLookup<PhysicsVelocity> _velocities;
+        private BufferLookup<PathWaypoint> _waypoints;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _units = SystemAPI.QueryBuilder()
+                .WithAll<LocationId, PersistentId, LocalTransform, BodyRadius, FinalStats>()
+                .WithAllRW<PathState, PathWaypoint>()
+                .WithAllRW<PhysicsVelocity>()
+                .WithPresentRW<MoveIntent>()
+                .WithDisabled<Dead>()
+                .Build();
+            state.RequireForUpdate(_units);
+            state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<LocationRegistry>();
+            state.RequireForUpdate<PhysicsWorldSingleton>();
+
+            _persistentIds = state.GetComponentLookup<PersistentId>(true);
+            _locations = state.GetComponentLookup<Location>(true);
+            _transforms = state.GetComponentLookup<LocalTransform>(true);
+            _radii = state.GetComponentLookup<BodyRadius>(true);
+            _finalStats = state.GetComponentLookup<FinalStats>(true);
+            _moveIntents = state.GetComponentLookup<MoveIntent>();
+            _paths = state.GetComponentLookup<PathState>();
+            _velocities = state.GetComponentLookup<PhysicsVelocity>();
+            _waypoints = state.GetBufferLookup<PathWaypoint>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            // Main-thread work on bodies and on the previous tick's physics world.
+            state.CompleteDependency();
+            UpdateLookups(ref state);
+
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
+            var layers = default(CollisionLayers);
+            var step = new StepContext
+            {
+                Rules = SystemAPI.GetSingleton<MovementRules>(),
+                Tick = SystemAPI.GetSingleton<SimClock>().Tick,
+                DeltaTime = SystemAPI.Time.DeltaTime,
+                CollisionWorld = collisionWorld,
+                Smoother = new PathSmoother(collisionWorld, layers),
+                UnitFilter = layers.ForQuery(CollisionLayers.Player | CollisionLayers.Enemy),
+                Cells = new NativeList<int2>(64, Allocator.Temp),
+                Neighbors = new NativeList<DistanceHit>(16, Allocator.Temp),
+            };
+            var comparer = new PersistentIdComparer(_persistentIds);
+
+            for (int index = 0; index < registry.Count; index++)
+            {
+                var location = _locations[registry.GetLocation(index)];
+                var map = new NavGridView(content, location.ContentIndex, location.Origin);
+                _units.SetSharedComponentFilter(new LocationId { Index = location.Index });
+                var units = _units.ToEntityArray(Allocator.Temp);
+                units.Sort(comparer);
+                for (int i = 0; i < units.Length; i++)
+                {
+                    MoveUnit(units[i], map, ref step);
+                }
+
+                units.Dispose();
+            }
+
+            _units.ResetFilter();
+            step.Cells.Dispose();
+            step.Neighbors.Dispose();
+        }
+
+        private void UpdateLookups(ref SystemState state)
+        {
+            _persistentIds.Update(ref state);
+            _locations.Update(ref state);
+            _transforms.Update(ref state);
+            _radii.Update(ref state);
+            _finalStats.Update(ref state);
+            _moveIntents.Update(ref state);
+            _paths.Update(ref state);
+            _velocities.Update(ref state);
+            _waypoints.Update(ref state);
+        }
+
+        private void MoveUnit(Entity unit, in NavGridView map, ref StepContext step)
+        {
+            var waypoints = _waypoints[unit];
+            if (!_moveIntents.IsComponentEnabled(unit))
+            {
+                Stand(unit, waypoints);
+                return;
+            }
+
+            var intent = _moveIntents[unit];
+            var body = new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
+            float distanceToStop = step.Rules.CalculateDistanceToStop(body, intent.TargetPosition, intent.StopDistance);
+            if (distanceToStop <= step.Rules.WaypointReachDistance)
+            {
+                EndMove(unit, waypoints);
+                return;
+            }
+
+            if (ShouldReplan(_paths[unit], intent.TargetPosition, waypoints.Length, step))
+            {
+                if (!new GridPathfinder().TryFindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition), ref step.Cells))
+                {
+                    EndMove(unit, waypoints);
+                    return;
+                }
+
+                step.Smoother.Smooth(body.Position, intent.TargetPosition, map, step.Cells, body.Radius, ref waypoints);
+                _paths[unit] = new PathState
+                {
+                    RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks,
+                    PlannedTarget = intent.TargetPosition,
+                };
+            }
+
+            // The last waypoint is the target itself; it follows a target that moved less than RetargetDistance.
+            waypoints[waypoints.Length - 1] = new PathWaypoint { Position = intent.TargetPosition };
+
+            // Capped so the step never carries the body past its stop point.
+            float speed = math.min(step.Rules.CalculateMoveSpeed(_finalStats[unit].Value.MoveSpeed), distanceToStop / step.DeltaTime);
+
+            // A waypoint within one step is passed now, otherwise the body would step over it and turn back.
+            float reachDistance = math.max(step.Rules.WaypointReachDistance, speed * step.DeltaTime);
+            while (waypoints.Length > 1 && math.distance(body.Position, waypoints[0].Position) <= reachDistance)
+            {
+                waypoints.RemoveAt(0);
+            }
+
+            var direction = math.normalizesafe(waypoints[0].Position - body.Position);
+            if (ShouldYield(unit, body, direction, ref step))
+            {
+                SetVelocity(unit, float2.zero);
+                return;
+            }
+
+            SetVelocity(unit, direction * speed);
+        }
+
+        private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)
+        {
+            return waypointCount == 0
+                || step.Tick >= path.RepathTick
+                || math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
+        }
+
+        /// <summary>
+        /// True when a moving unit with a smaller PersistentId touches this one from the side it is heading to.
+        /// The smallest id never waits, so waiting never forms a cycle.
+        /// </summary>
+        private bool ShouldYield(Entity unit, in UnitBody body, float2 direction, ref StepContext step)
+        {
+            step.Neighbors.Clear();
+            var center = new float3(body.Position, 0f);
+            step.CollisionWorld.OverlapSphere(center, body.Radius + step.Rules.YieldDistance, ref step.Neighbors, step.UnitFilter);
+
+            ulong id = _persistentIds[unit].Value;
+            for (int i = 0; i < step.Neighbors.Length; i++)
+            {
+                // Bodies come from the previous tick's physics world: the entity may be gone or no longer a unit.
+                var other = step.Neighbors[i].Entity;
+                if (other == unit || !_moveIntents.HasComponent(other) || !_moveIntents.IsComponentEnabled(other))
+                {
+                    continue;
+                }
+
+                if (_persistentIds[other].Value < id && math.dot(_transforms[other].Position.xy - body.Position, direction) > 0f)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void EndMove(Entity unit, DynamicBuffer<PathWaypoint> waypoints)
+        {
+            Stand(unit, waypoints);
+            _moveIntents.SetComponentEnabled(unit, false);
+        }
+
+        private void Stand(Entity unit, DynamicBuffer<PathWaypoint> waypoints)
+        {
+            SetVelocity(unit, float2.zero);
+            if (waypoints.Length > 0)
+            {
+                waypoints.Clear();
+            }
+        }
+
+        private void SetVelocity(Entity unit, float2 linear)
+        {
+            _velocities[unit] = new PhysicsVelocity { Linear = new float3(linear, 0f), Angular = float3.zero };
+        }
+
+        /// <summary>Per-update values and scratch memory shared by every unit processed this tick.</summary>
+        private struct StepContext
+        {
+            public MovementRules Rules;
+            public uint Tick;
+            public float DeltaTime;
+            public CollisionWorld CollisionWorld;
+            public PathSmoother Smoother;
+            public CollisionFilter UnitFilter;
+            public NativeList<int2> Cells;
+            public NativeList<DistanceHit> Neighbors;
+        }
+    }
+}

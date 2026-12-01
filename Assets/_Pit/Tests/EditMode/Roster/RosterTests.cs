@@ -74,8 +74,8 @@ namespace Pit.Tests.Roster
             var b = sim.Hire("b", "warrior");
             var group = sim.CreateGroup(a, b);
             sim.SendGroup(group, "arena");
-            AssertNear(LocalPosition(sim, a), new float2(1.5f, 1.5f));
-            AssertNear(LocalPosition(sim, b), new float2(0.7f, 1.5f));
+            AssertNear(sim.LocalPosition(a), new float2(1.5f, 1.5f));
+            AssertNear(sim.LocalPosition(b), new float2(0.7f, 1.5f));
             Assert.That(sim.EntityManager.GetComponentData<Health>(a).Current, Is.EqualTo(100));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(a).Index, Is.EqualTo(2));
@@ -93,7 +93,7 @@ namespace Pit.Tests.Roster
             var b = sim.Hire("b", "warrior");
             var group = sim.CreateGroup(a, b);
             sim.SendGroup(group, "arena");
-            AssertNear(LocalPosition(sim, b), new float2(0.5f, 0.5f));
+            AssertNear(sim.LocalPosition(b), new float2(0.5f, 0.5f));
         }
 
         [Test]
@@ -197,13 +197,6 @@ namespace Pit.Tests.Roster
             Assert.That(stats.MaxHp, Is.EqualTo(120));
             Assert.That(stats.Attack, Is.EqualTo(16));
             Assert.That(stats.Defense, Is.EqualTo(6));
-        }
-
-        private float2 LocalPosition(SimTestWorld sim, Entity unit)
-        {
-            var location = sim.EntityManager.GetComponentData<Group>(sim.EntityManager.GetComponentData<GroupMember>(unit).Group).Location;
-            var origin = sim.EntityManager.GetComponentData<Location>(location).Origin;
-            return sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy - origin;
         }
 
         private void AssertNear(float2 actual, float2 expected)

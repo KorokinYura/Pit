@@ -44,7 +44,7 @@ namespace Pit.Sim.Physics
             }
 
             var geometry = new SphereGeometry { Center = float3.zero, Radius = radius };
-            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team));
+            var collider = SphereCollider.Create(geometry, default(CollisionLayers).ForUnit(team), Frictionless());
             _entries.Add(new ColliderLibraryEntry { Key = key, Collider = collider });
             return collider;
         }
@@ -59,9 +59,18 @@ namespace Pit.Sim.Physics
                 Size = new float3(size, 1f),
                 BevelRadius = 0f,
             };
-            var collider = BoxCollider.Create(geometry, default(CollisionLayers).ForWall());
+            var collider = BoxCollider.Create(geometry, default(CollisionLayers).ForWall(), Frictionless());
             _entries.Add(new ColliderLibraryEntry { Key = UncachedKey, Collider = collider });
             return collider;
+        }
+
+        /// <summary>Bodies slide along walls and past each other instead of sticking where they touch.</summary>
+        private Material Frictionless()
+        {
+            var material = Material.Default;
+            material.Friction = 0f;
+            material.FrictionCombinePolicy = Material.CombinePolicy.Minimum;
+            return material;
         }
     }
 }
