@@ -1,6 +1,6 @@
 # Pit: coding and architecture guidelines on Unity DOTS (ECS)
 
-A document for AI and people writing Pit code. Project foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms; Unity Physics only if a later need appears, see 4.8). Source of ideas: the [Cradle](https://github.com/MaximKorokin/Cradle) project (a top-down 2D RPG on classic Unity + VContainer). Anything Cradle wrote by hand that DOTS provides out of the box is taken from DOTS in Pit.
+A document for AI and people writing Pit code. Project foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms, Physics). Source of ideas: the [Cradle](https://github.com/MaximKorokin/Cradle) project (a top-down 2D RPG on classic Unity + VContainer). Anything Cradle wrote by hand that DOTS provides out of the box is taken from DOTS in Pit.
 
 The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in section 3).
 
@@ -26,9 +26,9 @@ Cradle is useful as a domain example (stats, items with traits, status effects, 
 | `IterateMatchingEntities` + `foreach` | `IJobEntity` (`ScheduleParallel`) or `foreach (… in SystemAPI.Query<…>())`. |
 | `EventBusCore`, `GlobalEventBus`, `entity.Publish/Subscribe`, subscriber priorities | No callback events. Instead: request entities, `DynamicBuffer` of events on the target, enableable flags, change filters. Order comes from system order, not subscription priority (section 4.5). |
 | `TrackEntityAdded`, `TrackEntityCreatedEvent`, `MarkCreated` | Initialization: query `WithNone<Initialized>` → a system adds components and `Initialized`. Cleanup: `ICleanupComponentData`. |
-| `SpatialModule` (position, facing) | Simulation: `GridPosition` (cell). Presentation: `LocalTransform` (Unity Transforms) derived from it for interpolation (Plan 03). |
-| `KinematicsModule`, `MoveControl2D`, `Rigidbody2D` | Grid movement by our own system (section 3). No physics bodies. |
-| `EntitySensor`, `UnityWorldQuery` (`Physics2D.Overlap…`), `Collision2DTriggerDetector`, `Trigger2D` | The location's cell occupancy buffer (needed for pathfinding anyway) is the spatial index; range checks are Chebyshev distance on `GridPosition` (section 4.8). |
+| `SpatialModule` (position, facing) | `LocalTransform` (Unity Transforms) on the ground plane (z = 0) + `BodyRadius`; facing comes later with presentation. |
+| `KinematicsModule`, `MoveControl2D`, `Rigidbody2D` | Unity Physics dynamic bodies (sphere collider, no gravity, no rotation); our movement system only sets `PhysicsVelocity` along the path (section 4.8). |
+| `EntitySensor`, `UnityWorldQuery` (`Physics2D.Overlap…`), `Collision2DTriggerDetector`, `Trigger2D` | Unity Physics queries: `CollisionWorld.OverlapAabb` / `CheckSphere` / `SphereCast` with `CollisionFilter` layers (walls, players, enemies), wrapped in a small `UnitSensor` (section 4.8). |
 | `CooldownCounter`, `TimeCounter`, `CoroutinesHandler`, coroutines | Timer fields in components decremented by a system using `SystemAPI.Time.DeltaTime`, or "ready at tick N" (`uint ReadyTick`). No coroutines in the simulation. |
 | `MonoBehaviourDispatcher`, `MonoBehaviourSingleton`, `GameBootstrap` | Systems and singleton components. Bootstrap: subscene + an init system. |
 | `MyMath`, `Mathf`, `Vector2/3` | `Unity.Mathematics` (`float2`, `int2`, `math.*`). |
@@ -59,7 +59,7 @@ Assets/_Pit/
   Scripts/
     Sim/            Pit.Sim.asmdef           simulation components + systems (ISystem, Burst)
       Common/       shared components (PersistentId, LocationId, tags)
-      Stats/ Combat/ Movement/ Grid/ AI/ Items/ Effects/ Quests/ Economy/ Spawning/ Loot/ ...
+      Stats/ Combat/ Movement/ Navigation/ Physics/ AI/ Items/ Effects/ Quests/ Economy/ Spawning/ Loot/ ...
     Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, ScriptableObject content definitions
     Presentation/   Pit.Presentation.asmdef  managed sync systems, views (GameObject/SpriteRenderer), camera, input
     UI/             Pit.UI.asmdef            windows, controllers, data aggregators (VContainer)
@@ -84,9 +84,9 @@ Assembly dependency rules:
 
 Only this, and only as Burst systems/jobs:
 
-1. **Isometric location grid**: walkability/occupancy data (`BlobAsset` from Tilemap + an occupancy `NativeArray` in the location singleton), cell ↔ world conversion.
-2. **A\* pathfinding** on the grid: a Burst job. AI Navigation's NavMesh doesn't work with ECS, so we write our own.
-3. **Grid movement**: a system that drives `LocalTransform` along a path. No dynamic physics bodies.
+1. **Navigation grid**: a coarse walkability grid per location (one cell per tile, `BlobAsset` baked from the Tilemap), position ↔ cell conversion. Movement itself is free; the grid only feeds pathfinding.
+2. **A\* pathfinding** on that grid plus path smoothing (string pulling checked with physics sphere casts): Burst code. AI Navigation's NavMesh doesn't work with ECS, so we write our own.
+3. **Steering**: a system that sets each unit's `PhysicsVelocity` toward the next waypoint. Unity Physics does the rest (integration, collisions with walls and other units).
 4. **Autobattle AI**: an action-selection system that writes intents.
 5. **Game rules**: damage, stats, effects, loot, experience, quests, economy, items.
 6. **Saving** (DOTS has no versioned format).
@@ -131,7 +131,8 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 FixedStepSimulationSystemGroup
   SimCommandGroup    clock, location bootstrap, roster/group commands, manual orders
   SimInputGroup      enemy spawn, intents from AI and manual orders
-  SimActionGroup     grid movement, skill execution, effect ticks, loot pickup
+  SimActionGroup     movement (velocities), skill execution, effect ticks, loot pickup
+  PhysicsSystemGroup Unity Physics step
   SimResolveGroup    applying effects, stat recalculation, damage, death
   SimRewardGroup     rewards, loot drops, despawn, death outcomes, level-ups
 PresentationSystemGroup
@@ -144,7 +145,8 @@ PresentationSystemGroup
 ### 4.4 Several locations at once
 
 - One `World`. Every location entity carries `LocationId` (`ISharedComponentData`), so chunks are split by location automatically.
-- `LocationId.Index` is an index into the `LocationRegistry` singleton's `LocationEntry` buffer, which maps it to the location entity (grid, occupancy, spawn points).
+- `LocationId.Index` is an index into the `LocationRegistry` singleton's `LocationEntry` buffer, which maps it to the location entity (origin, nav grid, spawn points).
+- Location `i` has its origin at `(i * LocationSpacing, 0)` (1000 units apart), so one `PhysicsWorld` serves all locations and spatial queries never reach a neighbor. Content positions are local; world = origin + local.
 - Rules systems run over all locations at once. A location filter (`WithSharedComponentFilter`) is needed only for presentation and for logic that concerns one location.
 - The hub is a location too, just without combat systems (`RequireForUpdate`/tags).
 
@@ -175,12 +177,15 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - A gear instance with upgrades = its own entity: `ItemInstance { DefId }`, `Enhancement { Level }`, `DynamicBuffer<Socket>`… New upgrade kinds = new components; existing code is untouched.
 - Inventory, stash, equipment: `DynamicBuffer<ItemSlot>` on the owner. All item operations go through requests and a single `ItemCommandSystem` (like `ItemCommandHandler` in Cradle).
 
-### 4.8 Physics and spatial queries
+### 4.8 Movement, physics and spatial queries
 
-- **Decision (2026-12-01):** the simulation is grid-based, so it does not use Unity Physics. Each location keeps a `CellOccupant` buffer (one entry per cell) that pathfinding needs anyway; it doubles as the spatial index. "Who is near" = Chebyshev distance on `GridPosition` over the units of one location. Unity Physics would add colliders, float positions and a broadphase rebuild every tick for no gain.
-- Revisit only if a mechanic needs continuous shapes (projectiles, area effects that don't align to cells); then record the new decision here.
-
----
+- **Decision (2026-12-01, Yura): free movement.** Positions are continuous (`float`, 1 unit = 1 tile) on the ground plane; z is always 0. The isometric look exists only in presentation.
+- Units are Unity Physics dynamic bodies: `PhysicsCollider` (sphere, `BodyRadius`), `PhysicsVelocity`, `PhysicsMass` with `InverseInertia = 0` (no rotation), `PhysicsGravityFactor = 0`, no damping. Walls are static box bodies created from the nav grid (runs of blocked cells merged). Physics keeps units out of walls and pushes units apart.
+- The movement system only sets velocities (before `PhysicsSystemGroup`); it never writes positions. A unit with no move intent gets zero velocity every tick.
+- Spatial queries go through `CollisionWorld` (`OverlapAabb`, `CheckSphere`, `SphereCast`) with `CollisionFilter` layers: `Wall`, `Player`, `Enemy`. Results come from the physics world built in the previous tick, so always check `Exists` and `Dead`.
+- Ranges (attack, aggro, pickup) are **edge distances**: center distance minus both radii (`UnitBody.EdgeDistanceTo`).
+- Runtime colliders (unit spheres per radius and team, wall boxes) are created only through `ColliderLibrary` and disposed when it is destroyed.
+- Rules math stays integer (HP, stats, chances); positions, distances and speeds are `float`.
 
 ## 5. Presentation (render only the watched location)
 
@@ -189,7 +194,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
   - creates a view when one appears (`WithNone<ViewLink>`) and returns it to the pool when it disappears (`ICleanupComponentData`);
   - copies position with interpolation between ticks (we store `PreviousPosition`), facing, animation parameters, gear.
 - Entity ↔ view link: a managed `ViewLink` component (class `IComponentData`) or a dictionary in the presentation system. Burst systems never touch views.
-- Maps are drawn with a Tilemap in the location's regular scene. The same map is baked into a grid blob for the simulation (single source of truth: the Tilemap prefab/asset).
+- Maps are drawn with a Tilemap in the location's regular scene. The same map is baked into the nav grid blob for the simulation (single source of truth: the Tilemap prefab/asset).
 - Camera: Cinemachine; the target comes from the selected entity via a presentation system.
 - Input: Input System → managed input system → intents/requests into ECS.
 
@@ -228,7 +233,7 @@ world.Dispose();
 - **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
 - **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
 - **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons (4.1).
-- **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `int2 targetCell`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.
+- **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `float2 targetPosition`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.
 - **SOLID where possible:** a system or class has one reason to change; new content is new data, new mechanics are new components and systems (existing ones stay closed); interfaces are small and specific; high-level code depends on abstractions.
 
 ### 7.2 Style (from Cradle)
