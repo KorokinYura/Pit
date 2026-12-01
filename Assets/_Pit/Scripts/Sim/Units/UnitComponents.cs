@@ -64,6 +64,7 @@ namespace Pit.Sim.Units
     public struct EnemyUnit : IComponentData
     {
         public ContentId DefinitionId;
+        /// <summary>Index into the location's spawn points; -1 for an enemy not created by a spawn point.</summary>
         public int SpawnPointIndex;
     }
 

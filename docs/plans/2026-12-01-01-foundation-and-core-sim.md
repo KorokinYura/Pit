@@ -750,6 +750,7 @@ public sealed class ProjectSmokeTests
 **Files:**
 - Create: `Sim/AI/CharacterDecisionSystem.cs`, `ManualCommandSystem.cs`
 - Modify: `Sim/Roster/RosterRequests.cs` (manual requests)
+- Modify: `SimTestWorld` — a way to switch off the decision systems (`EnemyDecisionSystem`, `CharacterDecisionSystem`) for tests that set intents directly (`MovementTests`, `SkillExecutionTests`, `DamageAndDeathTests`), otherwise AI overwrites their `MoveIntent`/`ActionIntent` in `SimInputGroup`. The same applies to `EnemyDecisionSystem` from Task 13 for tests with enemies.
 - Test: `Tests/EditMode/AI/CharacterAITests.cs`
 
 **Interfaces:**
@@ -826,7 +827,7 @@ public sealed class ProjectSmokeTests
 - Produces:
   - `struct PlayerWallet : IComponentData { long Gold; }` (singleton)
   - `partial struct KillRewardSystem : ISystem` — `SimRewardGroup`, first; for each `UnitDiedEvent` with an enemy victim and a killer that is a character in a group: gold `SimRandom.Value.NextInt(GoldMin, GoldMax + 1)` to `PlayerWallet`; `XpReward` split evenly (integer) among living members of the killer's group in the same location, remainder to the member with the smallest `PersistentId`. The killer may already be dead (DoT); then the split goes to the remaining living members; if none, no XP.
-  - `partial struct EnemyDeathSystem : ISystem` — after `LootDropSystem`; for each dead enemy: spawn point `AliveEnemy = Null`, `RespawnTick = Tick + RespawnTicks`; destroy the enemy entity.
+  - `partial struct EnemyDeathSystem : ISystem` — after `LootDropSystem`; for each dead enemy: spawn point `AliveEnemy = Null`, `RespawnTick = Tick + RespawnTicks` (skipped when `SpawnPointIndex < 0`: an enemy not created by a spawn point, e.g. by the `SpawnEnemy` test helper); destroy the enemy entity.
   - `partial struct CharacterDeathSystem : ISystem` — after `EnemyDeathSystem`; for each dead character: `RemoveUnitComponents`, remove effect modifiers and enable `StatsDirty`, remove from the group's members, `GroupMember = Null`; a group with no members gets `Location = Null`. Level, XP and inventory unchanged (spec 5.2).
   - `partial struct LevelUpSystem : ISystem` — after `CharacterDeathSystem`; while `Xp >= CalculateXpToNextLevel(Level)`: subtract, `Level++`; then `BaseStats = CalculateBaseStats(class base, growth, Level)` and enable `StatsDirty`.
 

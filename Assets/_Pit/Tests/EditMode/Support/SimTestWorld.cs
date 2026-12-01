@@ -4,6 +4,7 @@ using System.Reflection;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -112,6 +113,46 @@ namespace Pit.Tests.Support
         public float2 ToWorld(string locationKey, float2 localPosition)
         {
             return EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Origin + localPosition;
+        }
+
+        /// <summary>Creates an enemy unit (not tied to a spawn point) at a local position and returns it.</summary>
+        public Entity SpawnEnemy(string enemyKey, string locationKey, float2 localPosition)
+        {
+            var location = EntityManager.GetComponentData<Location>(GetLocation(locationKey));
+            int enemyIndex = _content.Value.FindEnemy(new ContentId(enemyKey));
+            ref var enemy = ref _content.Value.Enemies[enemyIndex];
+
+            using var allocatorQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            var allocator = allocatorQuery.GetSingletonRW<PersistentIdAllocator>();
+            ulong persistentId = allocator.ValueRW.Allocate();
+
+            using var libraryQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            var colliders = new ColliderLibraryEditor(EntityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
+            var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
+
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            new UnitFactory(commands).CreateEnemy(ref enemy, location.Index, -1, location.Origin + localPosition, persistentId, collider);
+            commands.Playback(EntityManager);
+            commands.Dispose();
+
+            using var enemies = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<PersistentId>());
+            using var entities = enemies.ToEntityArray(Allocator.Temp);
+            foreach (var entity in entities)
+            {
+                if (EntityManager.GetComponentData<PersistentId>(entity).Value == persistentId)
+                {
+                    return entity;
+                }
+            }
+
+            throw new InvalidOperationException($"Enemy '{enemyKey}' was not created.");
+        }
+
+        /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>
+        public void OrderSkill(Entity user, string skillKey, Entity target)
+        {
+            EntityManager.SetComponentData(user, new ActionIntent { SkillId = new ContentId(skillKey), Target = target });
+            EntityManager.SetComponentEnabled<ActionIntent>(user, true);
         }
 
         /// <summary>A unit's position relative to the origin of the location it is in.</summary>

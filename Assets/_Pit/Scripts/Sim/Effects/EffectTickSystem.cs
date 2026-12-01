@@ -1,7 +1,6 @@
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Movement;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -16,7 +15,7 @@ namespace Pit.Sim.Effects
     /// Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
-    [UpdateAfter(typeof(UnitMovementSystem))]
+    [UpdateAfter(typeof(SkillExecutionSystem))]
     public partial struct EffectTickSystem : ISystem
     {
         [BurstCompile]
