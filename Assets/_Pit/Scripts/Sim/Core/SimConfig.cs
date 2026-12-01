@@ -12,6 +12,8 @@ namespace Pit.Sim.Core
         public int MaxActiveCharacters;
         public float LootSafeRadius;
         public float PickupRadius;
+        /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
+        public float LootScatter;
         public float LocationSpacing;
     }
 }

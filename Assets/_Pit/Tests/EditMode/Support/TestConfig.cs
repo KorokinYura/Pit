@@ -22,6 +22,7 @@ namespace Pit.Tests.Support
                 MaxActiveCharacters = 4,
                 LootSafeRadius = 5f,
                 PickupRadius = 0.3f,
+                LootScatter = 0.3f,
                 LocationSpacing = 1000f,
             };
         }

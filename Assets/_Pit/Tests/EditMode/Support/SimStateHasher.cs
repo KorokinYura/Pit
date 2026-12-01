@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -14,7 +15,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, every character (level, xp, inventory, health, position) and
-    /// every enemy (location, health, position), each ordered by PersistentId. Positions are rounded to 0.001.
+    /// every enemy (location, health, position) and every ground item, each ordered by PersistentId. Positions are
+    /// rounded to 0.001.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -48,6 +50,17 @@ namespace Pit.Tests.Support
                 AddUnitState(sim, enemy);
             }
 
+            foreach (var entity in SortedByPersistentId<GroundItem>(sim))
+            {
+                var item = sim.EntityManager.GetComponentData<GroundItem>(entity);
+                Add(sim.EntityManager.GetComponentData<PersistentId>(entity).Value);
+                Add(sim.EntityManager.GetSharedComponent<LocationId>(entity).Index);
+                Add(item.ItemId.Value);
+                Add(item.Count);
+                Add((ulong)item.DespawnTick);
+                AddPosition(sim.EntityManager.GetComponentData<LocalTransform>(entity).Position.xy);
+            }
+
             return _hash;
         }
 
@@ -63,9 +76,14 @@ namespace Pit.Tests.Support
 
             Add(entities.GetComponentData<Health>(unit).Current);
             Add(entities.IsComponentEnabled<Dead>(unit) ? 1 : 0);
-            var position = (int2)math.round(entities.GetComponentData<LocalTransform>(unit).Position.xy * 1000f);
-            Add(position.x);
-            Add(position.y);
+            AddPosition(entities.GetComponentData<LocalTransform>(unit).Position.xy);
+        }
+
+        private void AddPosition(float2 position)
+        {
+            var rounded = (int2)math.round(position * 1000f);
+            Add(rounded.x);
+            Add(rounded.y);
         }
 
         private List<Entity> SortedByPersistentId<T>(SimTestWorld sim) where T : unmanaged, IComponentData

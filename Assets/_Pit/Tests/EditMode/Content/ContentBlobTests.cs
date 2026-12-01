@@ -60,6 +60,16 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_LootEntryWithMinAboveMax_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var entry = definitions.LootTables[0].Entries[0];
+            entry.Min = 3;
+            entry.Max = 2;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("rat_loot"));
+        }
+
+        [Test]
         public void Build_LocationWalkability()
         {
             var definitions = new TestContent().Create();

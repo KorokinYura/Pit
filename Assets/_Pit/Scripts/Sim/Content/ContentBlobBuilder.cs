@@ -160,6 +160,11 @@ namespace Pit.Sim.Content
                 for (int e = 0; e < definition.Entries.Count; e++)
                 {
                     var loot = definition.Entries[e];
+                    if (loot.ChancePermille < 0 || loot.ChancePermille > 1000 || loot.Min < 1 || loot.Max < loot.Min)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Loot table '{definition.Key}' entry '{loot.Item}' needs a chance in 0..1000 and 1 <= Min <= Max.");
+                    }
+
                     entries[e] = new LootEntryBlob
                     {
                         ItemId = ResolveRequired(loot.Item, ids.Items, "item", definition.Key),

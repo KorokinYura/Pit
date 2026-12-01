@@ -1,7 +1,9 @@
 using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
@@ -19,7 +21,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Writes intents for living characters, per location in registry order, then by PersistentId.
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
-    /// autobattle (spec 5.3): looped skill-bar skills first, then the nearest reachable enemy of its location.
+    /// autobattle (spec 5.3): looped skill-bar skills first, then ground loot while no enemy is near, then the nearest
+    /// reachable enemy of its location.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
     /// </summary>
@@ -29,13 +32,14 @@ namespace Pit.Sim.AI
     {
         private EntityQuery _characters;
         private EntityQuery _enemies;
+        private EntityQuery _groundItems;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
-                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect>()
+                .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
                 .WithAllRW<ManualOrder>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithDisabled<Dead>()
@@ -44,7 +48,9 @@ namespace Pit.Sim.AI
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, LocationId>()
                 .WithDisabled<Dead>()
                 .Build();
+            _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
             state.RequireForUpdate(_characters);
+            state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<SimClock>();
@@ -67,6 +73,7 @@ namespace Pit.Sim.AI
                 Entities = state.EntityManager,
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 ReachDistance = SystemAPI.GetSingleton<MovementRules>().WaypointReachDistance,
+                LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, persistentIds, dead, radii, transforms),
@@ -84,6 +91,8 @@ namespace Pit.Sim.AI
                 Effects = SystemAPI.GetBufferLookup<ActiveEffect>(true),
                 Paths = SystemAPI.GetComponentLookup<PathState>(true),
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
+                GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
+                Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
@@ -104,26 +113,30 @@ namespace Pit.Sim.AI
                 }
 
                 _enemies.SetSharedComponentFilter(filter);
+                _groundItems.SetSharedComponentFilter(filter);
                 var enemies = _enemies.ToEntityArray(Allocator.Temp);
+                var items = _groundItems.ToEntityArray(Allocator.Temp);
                 var characters = _characters.ToEntityArray(Allocator.Temp);
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
                 for (int i = 0; i < characters.Length; i++)
                 {
-                    Decide(characters[i], map, enemies, ref context);
+                    Decide(characters[i], map, enemies, items, ref context);
                 }
 
                 characters.Dispose();
                 enemies.Dispose();
+                items.Dispose();
             }
 
             _characters.ResetFilter();
             _enemies.ResetFilter();
+            _groundItems.ResetFilter();
             context.Candidates.Dispose();
         }
 
-        private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, ref DecisionContext context)
+        private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
         {
             int classIndex = context.Content.Value.FindClass(context.Characters[character].ClassId);
             if (classIndex < 0)
@@ -148,11 +161,15 @@ namespace Pit.Sim.AI
                 context.ManualOrders[character] = new ManualOrder();
             }
 
-            // Ground loot (auto step 2) is added with ground items in Task 15.
-
             var target = FindReachableTarget(character, map, enemies, basicAttack.Range, ref context);
             if (TryUseLoopedSkill(character, target, ref context))
             {
+                return;
+            }
+
+            if (TryFindLoot(character, map, items, ref context, out var loot))
+            {
+                context.Move(character, context.Transforms[loot].Position.xy, 0f);
                 return;
             }
 
@@ -195,6 +212,42 @@ namespace Pit.Sim.AI
             }
 
             return Entity.Null;
+        }
+
+        /// <summary>
+        /// The nearest reachable ground item (ties by PersistentId) the character's inventory can take, but only while no
+        /// living enemy of the location is within LootSafeRadius. Reads the enemy candidates FindReachableTarget just
+        /// sorted, so the check uses current positions rather than the previous tick's physics world.
+        /// </summary>
+        private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
+        {
+            loot = Entity.Null;
+            var body = context.Body(character);
+            bool isEnemyNear = context.Candidates.Length > 0 && context.Candidates[0].Distance <= context.LootSafeRadius;
+            if (items.Length == 0 || isEnemyNear)
+            {
+                return false;
+            }
+
+            var inventory = new InventoryEditor(context.Inventories[character], context.Content);
+            var startCell = map.ToCell(body.Position);
+            float nearestDistance = float.MaxValue;
+            ulong nearestId = ulong.MaxValue;
+            for (int i = 0; i < items.Length; i++)
+            {
+                var position = context.Transforms[items[i]].Position.xy;
+                float distance = math.distance(body.Position, position);
+                ulong id = context.PersistentIds[items[i]].Value;
+                bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
+                if (isNearer && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
+                {
+                    loot = items[i];
+                    nearestDistance = distance;
+                    nearestId = id;
+                }
+            }
+
+            return loot != Entity.Null;
         }
 
         /// <summary>
@@ -385,6 +438,7 @@ namespace Pit.Sim.AI
             public int LocationIndex;
             public uint Tick;
             public float ReachDistance;
+            public float LootSafeRadius;
             public Entity ObservedGroup;
             public BlobAssetReference<ContentBlob> Content;
             public UnitSensor Sensor;
@@ -403,6 +457,8 @@ namespace Pit.Sim.AI
             public ComponentLookup<PathState> Paths;
             /// <summary>Velocities after the last physics step, i.e. how the body actually moved.</summary>
             public ComponentLookup<PhysicsVelocity> Velocities;
+            public ComponentLookup<GroundItem> GroundItems;
+            public BufferLookup<InventorySlot> Inventories;
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;

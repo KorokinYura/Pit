@@ -5,6 +5,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Loot;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -168,17 +169,22 @@ namespace Pit.Tests.Support
             commands.Playback(EntityManager);
             commands.Dispose();
 
-            using var enemies = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<PersistentId>());
-            using var entities = enemies.ToEntityArray(Allocator.Temp);
-            foreach (var entity in entities)
-            {
-                if (EntityManager.GetComponentData<PersistentId>(entity).Value == persistentId)
-                {
-                    return entity;
-                }
-            }
+            return FindByPersistentId<EnemyUnit>(persistentId);
+        }
 
-            throw new InvalidOperationException($"Enemy '{enemyKey}' was not created.");
+        /// <summary>Puts a ground item at a local position of a location, despawning after the configured time.</summary>
+        public Entity DropItem(string itemKey, int count, string locationKey, float2 localPosition)
+        {
+            var location = EntityManager.GetComponentData<Location>(GetLocation(locationKey));
+            using var allocatorQuery = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
+            ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
+            uint despawnTick = CurrentTick + (uint)GetSingleton<SimConfig>().GroundItemDespawnTicks;
+
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            new GroundItemFactory(commands).Create(new ContentId(itemKey), count, location.Index, location.Origin + localPosition, persistentId, despawnTick);
+            commands.Playback(EntityManager);
+            commands.Dispose();
+            return FindByPersistentId<GroundItem>(persistentId);
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>
@@ -306,6 +312,21 @@ namespace Pit.Tests.Support
             var entity = EntityManager.CreateEntity();
             EntityManager.AddComponentData(entity, request);
             Tick();
+        }
+
+        private Entity FindByPersistentId<T>(ulong persistentId) where T : unmanaged, IComponentData
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>(), ComponentType.ReadOnly<PersistentId>());
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            foreach (var entity in entities)
+            {
+                if (EntityManager.GetComponentData<PersistentId>(entity).Value == persistentId)
+                {
+                    return entity;
+                }
+            }
+
+            throw new InvalidOperationException($"No {typeof(T).Name} with PersistentId {persistentId}.");
         }
 
         private Location LocationOf(Entity unit)
