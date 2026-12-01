@@ -141,18 +141,26 @@ namespace Pit.Sim.Movement
 
             if (ShouldReplan(_paths[unit], intent.TargetPosition, waypoints.Length, step))
             {
-                if (!new GridPathfinder().TryFindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition), ref step.Cells))
+                bool found = new GridPathfinder().TryFindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition), ref step.Cells);
+                _paths[unit] = new PathState
+                {
+                    RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks,
+                    PlannedTarget = intent.TargetPosition,
+                    PathFailed = !found,
+                };
+                if (!found)
                 {
                     EndMove(unit, waypoints);
                     return;
                 }
 
                 step.Smoother.Smooth(body.Position, intent.TargetPosition, map, step.Cells, body.Radius, ref waypoints);
-                _paths[unit] = new PathState
-                {
-                    RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks,
-                    PlannedTarget = intent.TargetPosition,
-                };
+            }
+            else if (waypoints.Length == 0)
+            {
+                // Recently failed toward this target: give up again without searching.
+                EndMove(unit, waypoints);
+                return;
             }
 
             // The last waypoint is the target itself; it follows a target that moved less than RetargetDistance.
@@ -180,9 +188,8 @@ namespace Pit.Sim.Movement
 
         private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)
         {
-            return waypointCount == 0
-                || step.Tick >= path.RepathTick
-                || math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
+            bool isDue = step.Tick >= path.RepathTick || math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
+            return isDue || (waypointCount == 0 && !path.PathFailed);
         }
 
         /// <summary>

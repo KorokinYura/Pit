@@ -1,3 +1,4 @@
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -50,6 +51,11 @@ namespace Pit.Tests.Support
         public EffectRules CreateEffectRules()
         {
             return new EffectRules { HalfChanceResist = 100 };
+        }
+
+        public DecisionRules CreateDecisionRules()
+        {
+            return new DecisionRules { ReturnHomeDistance = 0.2f };
         }
 
         public CombatRules CreateCombatRules()

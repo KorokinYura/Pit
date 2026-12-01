@@ -126,8 +126,8 @@ namespace Pit.Sim.Combat
             }
 
             ref var skill = ref content.Value.Skills[skillIndex];
-            var cooldowns = _cooldowns[user];
-            if (tick < ReadyTick(cooldowns, skill.Id))
+            var cooldowns = new SkillCooldownEditor(_cooldowns[user]);
+            if (!cooldowns.IsReady(skill.Id, tick))
             {
                 return SkillUseResult.OnCooldown;
             }
@@ -158,7 +158,7 @@ namespace Pit.Sim.Combat
 
             bool isBasicAttack = skill.Id == BasicAttackOf(user, content);
             int cooldownTicks = rules.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, userStats.AttackSpeed);
-            SetReadyTick(cooldowns, skill.Id, tick + (uint)cooldownTicks);
+            cooldowns.SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             return SkillUseResult.Used;
         }
 
@@ -256,33 +256,6 @@ namespace Pit.Sim.Combat
             }
 
             return default;
-        }
-
-        private uint ReadyTick(DynamicBuffer<SkillCooldown> cooldowns, ContentId skillId)
-        {
-            for (int i = 0; i < cooldowns.Length; i++)
-            {
-                if (cooldowns[i].SkillId == skillId)
-                {
-                    return cooldowns[i].ReadyTick;
-                }
-            }
-
-            return 0;
-        }
-
-        private void SetReadyTick(DynamicBuffer<SkillCooldown> cooldowns, ContentId skillId, uint readyTick)
-        {
-            for (int i = 0; i < cooldowns.Length; i++)
-            {
-                if (cooldowns[i].SkillId == skillId)
-                {
-                    cooldowns[i] = new SkillCooldown { SkillId = skillId, ReadyTick = readyTick };
-                    return;
-                }
-            }
-
-            cooldowns.Add(new SkillCooldown { SkillId = skillId, ReadyTick = readyTick });
         }
     }
 }

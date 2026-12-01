@@ -27,6 +27,7 @@ namespace Pit.Tests.Support
         private readonly FixedStepSimulationSystemGroup _fixedStep;
         private readonly float _deltaTime;
         private readonly BlobAssetReference<ContentBlob> _content;
+        private readonly SystemHandle _lookupSource;
         private double _elapsedTime;
 
         public SimTestWorld(ContentDefinitions? content = null, uint seed = 1)
@@ -35,6 +36,7 @@ namespace Pit.Tests.Support
             EntityManager = World.EntityManager;
 
             DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(World, FindSystems());
+            _lookupSource = World.CreateSystem<LookupSourceSystem>();
 
             // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
@@ -53,6 +55,7 @@ namespace Pit.Tests.Support
             CreateSingleton(testConfig.CreateMovementRules());
             CreateSingleton(testConfig.CreateCombatRules());
             CreateSingleton(testConfig.CreateEffectRules());
+            CreateSingleton(testConfig.CreateDecisionRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -113,6 +116,28 @@ namespace Pit.Tests.Support
         public float2 ToWorld(string locationKey, float2 localPosition)
         {
             return EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Origin + localPosition;
+        }
+
+        /// <summary>A read-only lookup of the current component data, for test code that uses simulation structs.</summary>
+        public ComponentLookup<T> GetLookup<T>() where T : unmanaged, IComponentData
+        {
+            ref var state = ref World.Unmanaged.ResolveSystemStateRef(_lookupSource);
+            var lookup = state.GetComponentLookup<T>(true);
+            lookup.Update(ref state);
+            return lookup;
+        }
+
+        /// <summary>Stops a system from updating, e.g. an AI system in a test that sets intents itself.</summary>
+        public void DisableSystem<T>() where T : unmanaged, ISystem
+        {
+            World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<T>()).Enabled = false;
+        }
+
+        /// <summary>Moves a unit's body to a point in its location's coordinates, as a test setup step.</summary>
+        public void Teleport(Entity unit, float2 localPosition)
+        {
+            var position = LocationOf(unit).Origin + localPosition;
+            EntityManager.SetComponentData(unit, LocalTransform.FromPosition(new float3(position, 0f)));
         }
 
         /// <summary>Creates an enemy unit (not tied to a spawn point) at a local position and returns it.</summary>

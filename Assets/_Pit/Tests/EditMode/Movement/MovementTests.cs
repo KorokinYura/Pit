@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Units;
@@ -117,6 +118,25 @@ namespace Pit.Tests.Movement
 
             sim.Tick(5);
             Assert.That(math.distance(sim.LocalPosition(hero), start), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void NoPath_NotSearchedAgainBeforeRepathInterval()
+        {
+            var blocked = Cells(Enumerable.Range(6, 3).SelectMany(x => Enumerable.Range(6, 3).Select(y => new int2(x, y))).Where(c => !c.Equals(new int2(7, 7))));
+            using var sim = new SimTestWorld(ArenaWith(blocked));
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(7.5f, 7.5f));
+            sim.Tick();
+            var failed = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(failed.PathFailed, Is.True);
+
+            // AI would re-issue the same unreachable move every tick.
+            sim.OrderMove(hero, new float2(7.5f, 7.5f));
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).RepathTick, Is.EqualTo(failed.RepathTick), "no new search yet");
         }
 
         [Test]

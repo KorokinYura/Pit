@@ -8,5 +8,7 @@ namespace Pit.Sim.Movement
     {
         public uint RepathTick;
         public float2 PlannedTarget;
+        /// <summary>The last search toward <see cref="PlannedTarget"/> found no path; it is not retried before RepathTick.</summary>
+        public bool PathFailed;
     }
 }

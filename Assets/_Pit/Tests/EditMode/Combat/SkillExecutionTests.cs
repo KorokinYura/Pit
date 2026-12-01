@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -15,7 +16,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void Slash_HitsAdjacentEnemy()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
 
@@ -31,7 +32,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void OutOfRange_NoDamage()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(3.0f, 1.5f));
 
@@ -46,7 +47,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void Cooldown_Blocks()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
             sim.OrderSkill(hero, "slash", rat);
@@ -71,7 +72,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void GroupBuff_HitsOwnGroupOnly()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             var c = sim.Hire("c", "warrior");
@@ -89,7 +90,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void DeadTarget_Invalid()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
             sim.EntityManager.SetComponentEnabled<Dead>(rat, true);
@@ -104,7 +105,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void UnknownSkill_Invalid()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
 
             sim.OrderSkill(hero, "fireball", Entity.Null);
@@ -116,7 +117,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void SelfSkill_AffectsUser()
         {
-            using var sim = new SimTestWorld(ContentWithSupportSkills());
+            using var sim = NewSim(ContentWithSupportSkills());
             var hero = Solo(sim);
 
             sim.OrderSkill(hero, "guard", Entity.Null);
@@ -129,7 +130,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void AllySkill_HitsAllyInRangeOrSelf()
         {
-            using var sim = new SimTestWorld(ContentWithSupportSkills());
+            using var sim = NewSim(ContentWithSupportSkills());
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             sim.SendGroup(sim.CreateGroup(a, b), Arena);
@@ -147,7 +148,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void AllySkill_OnEnemy_Invalid()
         {
-            using var sim = new SimTestWorld(ContentWithSupportSkills());
+            using var sim = NewSim(ContentWithSupportSkills());
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
 
@@ -160,7 +161,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void AllyAsEnemyTarget_Invalid()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             sim.SendGroup(sim.CreateGroup(a, b), Arena);
@@ -175,7 +176,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void TargetInAnotherLocation_Invalid()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", "field", new float2(2.5f, 1.5f));
 
@@ -188,7 +189,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void AttackSpeed200_HalvesBasicCooldown()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
             sim.EntityManager.GetBuffer<StatModifier>(hero).Add(new StatModifier { Stat = StatType.AttackSpeed, Percent = 100 });
@@ -204,7 +205,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void AttackSpeed_DoesNotShortenOtherSkills()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             sim.EntityManager.GetBuffer<StatModifier>(hero).Add(new StatModifier { Stat = StatType.AttackSpeed, Percent = 100 });
             sim.EntityManager.SetComponentEnabled<StatsDirty>(hero, true);
@@ -219,7 +220,7 @@ namespace Pit.Tests.Combat
         [Test]
         public void EnemyBasicAttack_UsesAttackSpeed()
         {
-            using var sim = new SimTestWorld();
+            using var sim = NewSim();
             var hero = Solo(sim);
             var rat = sim.SpawnEnemy("rat", Arena, new float2(2.5f, 1.5f));
             sim.EntityManager.GetBuffer<StatModifier>(rat).Add(new StatModifier { Stat = StatType.AttackSpeed, Percent = 100 });
@@ -232,6 +233,14 @@ namespace Pit.Tests.Combat
             Assert.That(Result(sim, rat), Is.EqualTo(SkillUseResult.Used));
             Assert.That(ReadyTick(sim, rat, "bite"), Is.EqualTo(sim.CurrentTick + 6));
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(98), "bite: attack 6 - defense 4");
+        }
+
+        /// <summary>A test world without enemy AI, so intents set by the tests are the only ones.</summary>
+        private SimTestWorld NewSim(ContentDefinitions? content = null)
+        {
+            var sim = new SimTestWorld(content);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            return sim;
         }
 
         /// <summary>Test content plus a Self skill 'guard' and an Ally skill 'bless' (range 1), both giving battle_cry_fx.</summary>
