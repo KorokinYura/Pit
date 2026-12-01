@@ -1,0 +1,260 @@
+# Pit: coding and architecture guidelines on Unity DOTS (ECS)
+
+A document for AI and people writing Pit code. Project foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms, Physics). Source of ideas: the [Cradle](https://github.com/MaximKorokin/Cradle) project (a top-down 2D RPG on classic Unity + VContainer). Anything Cradle wrote by hand that DOTS provides out of the box is taken from DOTS in Pit.
+
+The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in section 3).
+
+Game design: `docs/specs` (in the project's shared folder). This document covers only *how* to write code.
+
+---
+
+## 1. What we take from Cradle and what we don't
+
+Cradle is useful as a domain example (stats, items with traits, status effects, item commands, UI windows) and as a code style reference. Its infrastructure (custom entities, modules, systems, runner, event bus, queries, factories) is **not ported** to Pit: ECS replaces it.
+
+### 1.1 Replacement table
+
+| In Cradle (hand-written) | In Pit (DOTS) |
+|---|---|
+| `Entity` (class with a dictionary of modules), `EntityRepository` | `Entity` + `EntityManager` / `World`. No separate repository. |
+| `IEntityModule`, `EntityModuleBase`, `HealthModule` etc. | `IComponentData` (unmanaged struct), `IBufferElementData`, tag components. A component holds data, no logic. |
+| `RestrictionState` (Dead, Disabled, Stunned as flags in a module) | `IEnableableComponent` tags: `Dead`, `Stunned`, `Feared`… Toggled without structural changes. |
+| `EntityDefinition` (ScriptableObject with `[SerializeReference]` modules) + `EntityFactory` + `I…ModuleFactory` | Prefab with Authoring components + `Baker<T>`. Creation: `EntityManager.Instantiate(prefab)` / `ecb.Instantiate(prefab)`. |
+| `DefinitionCatalogBase` (`Resources.LoadAll`), definition catalogs | ScriptableObjects stay as authoring only. At runtime content lives in a `BlobAsset` (`BlobAssetReference<ItemDatabase>`) on a singleton entity, accessed via `SystemAPI.GetSingleton`. |
+| `SystemBase`/`EntitySystemBase`, `SystemRunner`, `ITickSystem`/`IFixedTickSystem`/`ILateTickSystem`, `DispatcherService` | `ISystem` (Burst) or `SystemBase` (managed), system groups, `[UpdateInGroup]`, `[UpdateBefore/After]`. Fixed tick: `FixedStepSimulationSystemGroup`. |
+| `EntityQuery` with `Type[]` and lambda predicates | `SystemAPI.Query<…>().WithAll/WithNone/WithDisabled/WithChangeFilter`, `EntityQueryBuilder`. Other conditions are checked inside the loop or job. |
+| `IterateMatchingEntities` + `foreach` | `IJobEntity` (`ScheduleParallel`) or `foreach (… in SystemAPI.Query<…>())`. |
+| `EventBusCore`, `GlobalEventBus`, `entity.Publish/Subscribe`, subscriber priorities | No callback events. Instead: request entities, `DynamicBuffer` of events on the target, enableable flags, change filters. Order comes from system order, not subscription priority (section 4.5). |
+| `TrackEntityAdded`, `TrackEntityCreatedEvent`, `MarkCreated` | Initialization: query `WithNone<Initialized>` → a system adds components and `Initialized`. Cleanup: `ICleanupComponentData`. |
+| `SpatialModule` (position, facing) | `LocalTransform` (Unity Transforms) + our own `Facing`. |
+| `KinematicsModule`, `MoveControl2D`, `Rigidbody2D` | Grid movement by our own system (section 3). Unity Physics for queries only. |
+| `EntitySensor`, `UnityWorldQuery` (`Physics2D.Overlap…`), `Collision2DTriggerDetector`, `Trigger2D` | Unity Physics: `CollisionWorld.OverlapAabb / CalculateDistance` with `CollisionFilter` (factions on layers). Triggers: `ITriggerEventsJob`. |
+| `CooldownCounter`, `TimeCounter`, `CoroutinesHandler`, coroutines | Timer fields in components decremented by a system using `SystemAPI.Time.DeltaTime`, or "ready at tick N" (`uint ReadyTick`). No coroutines in the simulation. |
+| `MonoBehaviourDispatcher`, `MonoBehaviourSingleton`, `GameBootstrap` | Systems and singleton components. Bootstrap: subscene + an init system. |
+| `MyMath`, `Mathf`, `Vector2/3` | `Unity.Mathematics` (`float2`, `int2`, `math.*`). |
+| `System.Random`, `UnityEngine.Random` | `Unity.Mathematics.Random` (seed in a component or singleton). |
+| `List<T>`, `Dictionary<K,V>` in state | `DynamicBuffer<T>`, `NativeList`, `NativeHashMap`, `FixedList…`, `FixedString…`. |
+| `PoolService` for game objects | No pool needed for entities (chunks). A pool stays only for GameObject views and UI (section 5). |
+| `GameSaveRepository`, `PersistenceModule`, codecs | Our own saving (DOTS has no versioned save format): a system builds DTOs from components by `PersistentId` → JSON. Don't use `SerializeUtility` for saves. |
+| `StatsController` with `StatChanged` events | `DynamicBuffer<StatModifier>` + a final-stats component; recalculated by a system via change filter or an enableable `StatsDirty` tag. |
+| `IInteractionStep` (Sequence/Parallel/Wait as objects) | A skill is data in a blob (list of effects, timings). Execution state: an `ActionState` component (phase, timer). Effects: request entities `DamageRequest`, `ApplyEffectRequest`. No polymorphic objects in the simulation. |
+| `IControlProvider` (Player/AI/Stun/Fear), `IntentModule` | The idea stays: player input and AI write the same `MoveIntent` / `ActionIntent` component, other systems read only the intent. Stun/fear: enableable tags checked by intent systems. |
+| `ItemCommandHandler` + `IItemCommand` | A command is a request entity (`TransferItemRequest`, `EquipRequest`…), processed and destroyed by `ItemCommandSystem`. UI creates requests via ECB. |
+| `VContainer` (DI) | No DI in the simulation: dependencies are components, singletons, blobs. VContainer is allowed **only** in the UI/presentation layer. |
+
+### 1.2 What we take from Cradle nearly as is
+
+- **UI windows** (`Documentation/WindowArchitecture.md` in Cradle): WindowManager → window controller → view controller → data aggregator → view, `[Window(WindowId…)]`, the "add a window" checklist. DOTS has no UI, so this layer stays managed (uGUI or UI Toolkit) and may use VContainer.
+- **`ObservableData<T>`** as the bridge between an ECS snapshot and a view.
+- **Item traits** as an idea (Equippable, Usable, StatModifiers, Enchantable, Price, Restriction…), but in Pit they are data in the item blob + components on the instance entity.
+- **Code style** (section 7).
+- **Feature doc format**: "Flow → Types and dependencies → Add-a-X checklist" (like `WindowArchitecture.md`).
+
+---
+
+## 2. Project structure
+
+```
+Assets/_Pit/
+  Scripts/
+    Sim/            Pit.Sim.asmdef           simulation components + systems (ISystem, Burst)
+      Common/       shared components (PersistentId, LocationId, tags)
+      Stats/ Combat/ Movement/ Grid/ AI/ Items/ Effects/ Quests/ Economy/ Spawning/ Loot/ ...
+    Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, ScriptableObject content definitions
+    Presentation/   Pit.Presentation.asmdef  managed sync systems, views (GameObject/SpriteRenderer), camera, input
+    UI/             Pit.UI.asmdef            windows, controllers, data aggregators (VContainer)
+    Save/           Pit.Save.asmdef          save DTOs, JSON
+  Tests/
+    EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
+  Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
+  Prefabs/          entity prefabs (with Authoring) and view prefabs
+  Scenes/
+    Main.unity      + SubScenes/ (one subscene per location and a shared Content.subscene)
+```
+
+Assembly dependency rules:
+- `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`, `Unity.Transforms`, `Unity.Physics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
+- `Pit.Authoring` → `Pit.Sim`. Authoring and baking only.
+- `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them.
+- One folder = one feature. Namespace mirrors the path: `Pit.Sim.Combat`, `Pit.UI.Windows`.
+
+---
+
+## 3. What we write ourselves (DOTS doesn't have it)
+
+Only this, and only as Burst systems/jobs:
+
+1. **Isometric location grid**: walkability/occupancy data (`BlobAsset` from Tilemap + an occupancy `NativeArray` in the location singleton), cell ↔ world conversion.
+2. **A\* pathfinding** on the grid: a Burst job. AI Navigation's NavMesh doesn't work with ECS, so we write our own.
+3. **Grid movement**: a system that drives `LocalTransform` along a path. No dynamic physics bodies.
+4. **Autobattle AI**: an action-selection system that writes intents.
+5. **Game rules**: damage, stats, effects, loot, experience, quests, economy, items.
+6. **Saving** (DOTS has no versioned format).
+7. **2D rendering** of layered sprites: Entities Graphics doesn't support `SpriteRenderer`, so the view is a pool of GameObjects (section 5).
+8. **UI**.
+
+Everything else (lifecycle, update order, queries, storage, structural changes, multithreading, spatial queries, transforms, time, random, containers) comes from DOTS.
+
+---
+
+## 4. Simulation (ECS)
+
+### 4.1 Components
+
+- `IComponentData` = `struct`, data only, no methods with logic (pure helper properties like `IsFull` are fine).
+- Only blittable/unmanaged fields: `int`, `float`, `float2`, `Entity`, `FixedString64Bytes`, `BlobAssetReference<T>`. No `string`, `class`, `List`.
+- One component = one idea. `Health { Current, Max }`, not a 20-field "creature module". Split when fields are read by different systems.
+- Frequently toggled state flags: `IEnableableComponent` (`Dead`, `Stunned`, `AutoBattle`). Adding/removing a component (a structural change) only for rare transitions.
+- Lists on an entity: `DynamicBuffer<T>` with `[InternalBufferCapacity(N)]` (inventory, stat modifiers, active effects, skill bar).
+- Reference to another entity: an `Entity` field. Check `SystemAPI.Exists(e)` / `HasComponent` before use.
+- Stable id for saves and UI: `PersistentId { ulong Value }`. `Entity` itself is not stable across sessions.
+- Content data is not copied into every entity: a component holds a `BlobAssetReference<…>` or a definition index/hash.
+- No aspects (`IAspect`): they are deprecated.
+
+### 4.2 Systems
+
+- Default: `public partial struct XxxSystem : ISystem` with `[BurstCompile]` on `OnUpdate`. `SystemBase` (managed) only where managed code is needed: presentation, UI bridge, saving.
+- No `Entities.ForEach` (deprecated). Loops: `foreach (var (a, b) in SystemAPI.Query<RefRW<A>, RefRO<B>>())` for simple cases, `IJobEntity` + `ScheduleParallel()` for bulk work.
+- In `OnCreate`: `state.RequireForUpdate<…>()` for everything the system is meaningless without (singletons, content).
+- A system does one thing. Name by meaning, verb-first: `ApplyDamageSystem`, `TickStatusEffectsSystem`, `RecalculateStatsSystem`.
+- Structural changes (create/destroy entity, add/remove component) only through an `EntityCommandBuffer` from the ECB system of its group (`EndFixedStepSimulationEntityCommandBufferSystem.Singleton`). In jobs, `ParallelWriter` with `[ChunkIndexInQuery]` as the sortKey.
+- No static mutable state. Global state = a singleton component.
+
+### 4.3 Order and tick
+
+- All gameplay logic lives in `FixedStepSimulationSystemGroup` with a step from config (initially `1/20` s). The step is set once at bootstrap: `World.GetExistingSystemManaged<FixedStepSimulationSystemGroup>().Timestep`.
+- Our own subgroups inside it; order is set by attributes, not registration:
+
+```
+FixedStepSimulationSystemGroup
+  InputGroup         intents from the player and AI
+  ActionGroup        skill selection and execution, grid movement
+  ResolveGroup       damage, healing, effects, death
+  RewardGroup        experience, loot, quests
+  CleanupGroup       destroying requests, despawn
+PresentationSystemGroup
+  view sync, UI bridge
+```
+
+- Time: `SystemAPI.Time.DeltaTime` (inside the fixed group this is the tick step). Tick counter: singleton `SimTick { uint Value }`.
+
+### 4.4 Several locations at once
+
+- One `World`. Every location entity carries `LocationId` (`ISharedComponentData`), so chunks are split by location automatically.
+- Locations are placed in world space with an offset (e.g. location N at X = `N * 10000`), so a single `PhysicsWorld` serves all locations and spatial queries don't touch neighbors.
+- Rules systems run over all locations at once. A location filter (`WithSharedComponentFilter`) is needed only for presentation and for logic that concerns one location.
+- The hub is a location too, just without combat systems (`RequireForUpdate`/tags).
+
+### 4.5 How to replace events
+
+| Need | How |
+|---|---|
+| "Do X" (command, damage, apply effect) | A request entity with an `XxxRequest` component. A handler system reads all requests, applies them and destroys them via ECB in the same group. |
+| "X happened to an entity" and several systems need it (took damage, died) | `DynamicBuffer<DamageTakenEvent>` on the target or an enableable tag (`JustDied`). Systems ordered after it read it; `CleanupGroup` clears it. |
+| "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
+| ECS → UI | A managed system in `PresentationSystemGroup` collects a snapshot and puts it into the UI's `ObservableData`. UI never reaches into ECS. |
+| UI → ECS | UI creates a request entity via `EntityManager`/ECB on the main thread. No direct component writes from UI. |
+
+Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by explicit system order.
+
+### 4.6 Content (definitions)
+
+- Designer data (items, skills, effects, classes, enemies, loot tables, quests) is edited as ScriptableObjects in `Content/`.
+- A baker on `Content.subscene` builds them into blobs (`BlobBuilder` → `AddBlobAsset`) and puts them into a `ContentDatabase` singleton.
+- At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
+- A reference to a definition in state and saves is a stable numeric id (hash of the asset GUID), not an array index.
+- No `Resources.LoadAll`.
+
+### 4.7 Items
+
+- Item definition (fixed stats, slot, traits) = data in a blob.
+- An instance of stackable resources = an inventory buffer entry `{ DefId, Count }`.
+- A gear instance with upgrades = its own entity: `ItemInstance { DefId }`, `Enhancement { Level }`, `DynamicBuffer<Socket>`… New upgrade kinds = new components; existing code is untouched.
+- Inventory, stash, equipment: `DynamicBuffer<ItemSlot>` on the owner. All item operations go through requests and a single `ItemCommandSystem` (like `ItemCommandHandler` in Cradle).
+
+### 4.8 Physics and spatial queries
+
+- Unity Physics is used for "who is near / who is in radius / what did we hit": `PhysicsCollider` on units and loot (kinematic or static, no dynamics), queries via `SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld`.
+- Factions and target types are `CollisionFilter` layers, not iteration with predicates.
+- If a custom spatial hash (`NativeParallelMultiHashMap<int2, Entity>`) turns out simpler and faster for the grid, record that decision with its reason in this document.
+
+---
+
+## 5. Presentation (render only the watched location)
+
+- Entities Graphics doesn't render 2D sprites, so a unit on screen is a pooled GameObject (`SpriteRenderer` layers for body and gear, `Animator`).
+- `PresentationSystemGroup` holds a managed system that, for entities of the watched location (`WithSharedComponentFilter(new LocationId{…})`):
+  - creates a view when one appears (`WithNone<ViewLink>`) and returns it to the pool when it disappears (`ICleanupComponentData`);
+  - copies position with interpolation between ticks (we store `PreviousPosition`), facing, animation parameters, gear.
+- Entity ↔ view link: a managed `ViewLink` component (class `IComponentData`) or a dictionary in the presentation system. Burst systems never touch views.
+- Maps are drawn with a Tilemap in the location's regular scene. The same map is baked into a grid blob for the simulation (single source of truth: the Tilemap prefab/asset).
+- Camera: Cinemachine; the target comes from the selected entity via a presentation system.
+- Input: Input System → managed input system → intents/requests into ECS.
+
+---
+
+## 6. Testing
+
+- Tests run with Unity Test Framework in EditMode from the command line: `Unity -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml`. There is no separate `dotnet test` anymore.
+- System test: create a `World`, the needed systems and entities; set time; call `Update`; check components.
+
+```csharp
+var world = new World("Test");
+var em = world.EntityManager;
+var sys = world.CreateSystem<ApplyDamageSystem>();
+var target = em.CreateEntity(typeof(Health));
+em.SetComponentData(target, new Health { Current = 10, Max = 10 });
+var req = em.CreateEntity(typeof(DamageRequest));
+em.SetComponentData(req, new DamageRequest { Target = target, Amount = 3 });
+sys.Update(world.Unmanaged);
+// if the system writes through the ECB singleton: create and update
+// EndFixedStepSimulationEntityCommandBufferSystem after it
+Assert.AreEqual(7, em.GetComponentData<Health>(target).Current);
+world.Dispose();
+```
+
+- Formulas (damage, debuff chance, experience curve) go into `static` pure Burst-compatible functions and are tested separately without a World.
+- Every rules system is covered by a test. TDD by default.
+
+---
+
+## 7. Code style (from Cradle)
+
+- **English only** in code, comments, identifiers, logs, commit messages and documents.
+- C# with `#nullable enable` in managed assemblies; `Pit.Sim` doesn't need nullable (structs).
+- `PascalCase` for types, methods, properties, public component fields. `_camelCase` for private class fields. `camelCase` for locals and parameters.
+- Classes are `sealed` by default. Event data and contexts are `readonly struct`.
+- Serialized authoring/ScriptableObject fields: `[field: SerializeField] public T Name { get; private set; }` or public fields in Authoring.
+- Enum values in steps of 10 (`None = 0, Action = 10, Item = 30`) to allow insertions; bit flags via `[Flags]` and `1 << n`.
+- Early return instead of nested `if`. The `TryGet…(out …)` pattern.
+- One public type per file, file name = type name. Exception: a small component with its authoring/baker next to it (`HealthAuthoring.cs` holds `HealthAuthoring` and a nested `Baker`).
+- No LINQ and no allocations in simulation systems (Cradle calls `ToArray()` in ticks; we must not).
+- Logging: a thin `PitLog` (like `SLog`) in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
+- Comments explain "why", not "what".
+- Magic numbers go to config (a singleton component from authoring), not code.
+
+---
+
+## 8. Checklist: add a mechanic
+
+- [ ] Data: components (`Sim/<Feature>/…Components.cs`), buffers and enableable tags if needed.
+- [ ] Content: ScriptableObject definition in `Authoring`, fields in the `ContentDatabase` blob, baking.
+- [ ] Authoring: `XxxAuthoring` + `Baker` on the entity prefab.
+- [ ] Systems: `ISystem` + `[BurstCompile]`, the right subgroup and `[UpdateBefore/After]`, `RequireForUpdate`.
+- [ ] Interaction with other mechanics only through components, requests and event buffers (section 4.5).
+- [ ] Saving: fields in the DTO if the state must survive a restart.
+- [ ] Presentation/UI: a managed bridge system and a view if the player sees the mechanic.
+- [ ] EditMode tests for every rules system.
+- [ ] Update this document if a new pattern or an exception appeared.
+
+## 9. Review red flags
+
+- A `class` with logic holding entity state (a Cradle-style module).
+- A custom event bus, `Action`/`event` in the simulation, subscriptions.
+- A custom runner, `Update()` in a MonoBehaviour for game logic.
+- `GetComponent`, `GameObject`, `Transform` inside `Pit.Sim`.
+- Structural changes inside a query loop without an ECB.
+- `List`, `Dictionary`, `string`, LINQ in components or Burst systems.
+- A hand-written timer/random/vectors/entity pool instead of DOTS.
+- `Resources.Load`, MonoBehaviour singletons.
+- Non-English text in code or documents.
