@@ -140,6 +140,7 @@ PresentationSystemGroup
   view sync, UI bridge
 ```
 
+- The step is applied by `SimTimestepSystem` in `Pit.App`, on purpose outside `Pit.Sim`: `SimTestWorld` takes only `Pit.Sim` (and physics/transforms) systems and runs one fixed step per `Tick()` itself.
 - Time: the tick counter is the `SimClock { uint Tick }` singleton; timers store "ready at tick N". The step is `1 / SimConfig.TicksPerSecond` (10 per second).
 - **Decision (2026-12-01, Yura): kill credit for damage over time.** A kill goes to the group the killer is in at the moment of the kill. If the effect's source died in an earlier tick, it has left its group, so that kill gives no gold or XP to anyone. Accepted for now; the alternative, if it is ever needed, is to store the source's group in `ActiveEffect`.
 - Death outcomes happen in the death tick (`SimRewardGroup`): rewards and loot first, then dead enemies are destroyed and dead characters go back to the pool. `UnitDiedEvent.Victim` may therefore be destroyed (enemy) or no longer a unit (character): presentation uses the event's `Position` and `LocationIndex`. Systems that roll random numbers per death take the events through `UnitDiedEventOrder` (victim `PersistentId` order).
@@ -245,6 +246,7 @@ world.Dispose();
 ### 7.1 Quality requirements (Yura, 2026-12-01)
 
 - **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
+- **Composition:** `PitLifetimeScope` is the only class that touches `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`.
 - **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
 - **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons (4.1).
 - **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `float2 targetPosition`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.

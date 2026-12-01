@@ -890,7 +890,7 @@ public sealed class ProjectSmokeTests
 ### Task 18: Composition root and command sender (DI)
 
 **Files:**
-- Create: `App/ISimCommandSender.cs`, `SimCommandSender.cs`, `PitLifetimeScope.cs`, `SimTimestepSystem.cs`
+- Create: `App/ISimCommandSender.cs`, `SimCommandSender.cs`, `SimInstaller.cs` (VContainer `IInstaller` used by the scope and the tests), `PitLifetimeScope.cs`, `SimTimestepSystem.cs`
 - Modify: `Main.unity` — add a `PitLifetimeScope` GameObject
 - Test: `Tests/EditMode/App/CompositionTests.cs`
 
@@ -900,7 +900,7 @@ public sealed class ProjectSmokeTests
   - `interface ISimCommandSender { void Hire(FixedString64Bytes name, ContentId classId); void CreateGroup(IReadOnlyList<Entity> characters); void DisbandGroup(Entity group); void SendGroup(Entity group, ContentId locationId); void RecallGroup(Entity group); void ObserveGroup(Entity group); void OrderMove(Entity character, float2 position); void OrderAttack(Entity character, Entity target); void SetControlMode(Entity character, ControlMode mode); }`
   - `sealed class SimCommandSender : ISimCommandSender { SimCommandSender(World world); }` — each method creates the matching request entity through `world.EntityManager`. UI (Plan 04) depends only on the interface.
   - `sealed class PitLifetimeScope : LifetimeScope` — `Configure`: `builder.RegisterInstance(World.DefaultGameObjectInjectionWorld)`; `builder.Register<ISimCommandSender, SimCommandSender>(Lifetime.Singleton)`. Later plans add their registrations here.
-  - `partial class SimTimestepSystem : SystemBase` — `InitializationSystemGroup`; `RequireForUpdate<SimConfig>`; once: `FixedStepSimulationSystemGroup.Timestep = 1f / SimConfig.TicksPerSecond`, then `Enabled = false`.
+  - `sealed partial class SimTimestepSystem : SystemBase` — `InitializationSystemGroup` after `SceneSystemGroup`; `RequireForUpdate<SimConfig>`; keeps `FixedStepSimulationSystemGroup.Timestep = 1f / SimConfig.TicksPerSecond` (writes only when it differs, so a rebaked config applies).
 
 - [ ] **Step 1: Write failing tests**
 

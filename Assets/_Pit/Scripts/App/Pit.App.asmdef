@@ -4,6 +4,7 @@
   "references": [
     "Pit.Sim",
     "Unity.Entities",
+    "Unity.Scenes",
     "Unity.Collections",
     "Unity.Mathematics",
     "VContainer"
