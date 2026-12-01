@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Physics;
+using Pit.Sim.Roster;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -12,7 +13,8 @@ namespace Pit.Sim.Locations
 {
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn point states, static wall bodies
-    /// (one box per horizontal run of blocked cells plus four boundary boxes) and finally the registry.
+    /// (one box per horizontal run of blocked cells plus four boundary boxes), then the registry and the
+    /// ObservedGroup singleton (hub view).
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -70,6 +72,9 @@ namespace Pit.Sim.Locations
                 CreateWalls(ref commands, ref colliders, ref definition, origin, index);
                 registryEntries.Add(new LocationEntry { Location = location });
             }
+
+            var observed = commands.CreateEntity();
+            commands.AddComponent(observed, new ObservedGroup { Group = Entity.Null });
 
             commands.Playback(state.EntityManager);
             commands.Dispose();

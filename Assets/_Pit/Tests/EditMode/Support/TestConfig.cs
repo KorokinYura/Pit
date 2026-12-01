@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 
 namespace Pit.Tests.Support
@@ -24,6 +25,11 @@ namespace Pit.Tests.Support
         public StatRules CreateStatRules()
         {
             return new StatRules { MinSpeedPercent = 10 };
+        }
+
+        public LevelingRules CreateLevelingRules()
+        {
+            return new LevelingRules { XpBase = 50 };
         }
     }
 }

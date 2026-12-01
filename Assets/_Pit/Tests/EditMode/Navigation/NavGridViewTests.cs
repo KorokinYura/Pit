@@ -1,4 +1,4 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Navigation;
 using Pit.Tests.Support;

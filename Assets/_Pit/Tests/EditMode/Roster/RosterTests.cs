@@ -1,0 +1,215 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Pit.Tests.Roster
+{
+    public sealed class RosterTests
+    {
+        [Test]
+        public void Hire_CreatesLevelOneCharacterInPool()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            Assert.That(sim.EntityManager.GetComponentData<Character>(hero).Level, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(hero).Length, Is.EqualTo(20));
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            Assert.That(bar.Length, Is.EqualTo(8));
+            Assert.That(bar[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
+            Assert.That(bar[0].IsLooped, Is.True);
+            Assert.That(bar[1].SkillId.IsNone, Is.True);
+        }
+
+        [Test]
+        public void Hire_UnknownClass_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "wizard");
+            Assert.That(hero, Is.EqualTo(Entity.Null));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ActiveLimit_Enforced()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = Enumerable.Range(0, 5).Select(i => sim.Hire($"c{i}", "warrior")).ToArray();
+            sim.CreateGroup(heroes.Take(3).ToArray());
+            var rejected = sim.CreateGroup(heroes.Skip(3).ToArray());
+            Assert.That(rejected, Is.EqualTo(Entity.Null));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CharacterInTwoGroups_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var first = sim.CreateGroup(a);
+            var second = sim.CreateGroup(a, b);
+            Assert.That(first, Is.Not.EqualTo(Entity.Null));
+            Assert.That(second, Is.EqualTo(Entity.Null));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(b).Group, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void SendGroup_PlacesMembersNearEntryWithFullHp()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var group = sim.CreateGroup(a, b);
+            sim.SendGroup(group, "arena");
+            AssertNear(LocalPosition(sim, a), new float2(1.5f, 1.5f));
+            AssertNear(LocalPosition(sim, b), new float2(0.7f, 1.5f));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(a).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.GetSharedComponent<LocationId>(a).Index, Is.EqualTo(2));
+            Assert.That(sim.EntityManager.HasComponent<PhysicsVelocity>(a), Is.True);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(a), Is.False);
+        }
+
+        [Test]
+        public void SendGroup_OffsetOnWall_FallsBackToWalkableCell()
+        {
+            var content = new TestContent().Create();
+            content.Locations.Find(l => l.Key == "arena").BlockedCells.Add(new int2(0, 1));
+            using var sim = new SimTestWorld(content);
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var group = sim.CreateGroup(a, b);
+            sim.SendGroup(group, "arena");
+            AssertNear(LocalPosition(sim, b), new float2(0.5f, 0.5f));
+        }
+
+        [Test]
+        public void Recall_RemovesUnitsKeepsGroup()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(a);
+            sim.SendGroup(group, "arena");
+            sim.Recall(group);
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(a), Is.False);
+            Assert.That(sim.EntityManager.HasComponent<LocationId>(a), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Recall_DropsEffectModifiersKeepsPermanentOnes()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(a);
+            sim.SendGroup(group, "arena");
+            var modifiers = sim.EntityManager.GetBuffer<StatModifier>(a);
+            modifiers.Add(new StatModifier { Stat = StatType.Attack, Flat = 5 });
+            modifiers.Add(new StatModifier { Stat = StatType.Attack, Percent = 20, SourceEffectId = new ContentId("battle_cry_fx") });
+            sim.Recall(group);
+            modifiers = sim.EntityManager.GetBuffer<StatModifier>(a);
+            Assert.That(modifiers.Length, Is.EqualTo(1));
+            Assert.That(modifiers[0].Flat, Is.EqualTo(5));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(a).Value.Attack, Is.EqualTo(17));
+        }
+
+        [Test]
+        public void SendGroupAlreadyInLocation_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.SendGroup(group, "arena");
+            sim.SendGroup(group, "field");
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+        }
+
+        [Test]
+        public void SendGroup_UnknownLocation_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.SendGroup(group, "moon");
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void Disband_InLocation_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.SendGroup(group, "arena");
+            sim.Disband(group);
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.Exists(group), Is.True);
+        }
+
+        [Test]
+        public void Disband_InHub_ReturnsMembersToPool()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(a);
+            sim.Disband(group);
+            Assert.That(sim.EntityManager.Exists(group), Is.False);
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(a).Group, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void Observe_SetsObservedGroup()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.Observe(group);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
+            sim.Observe(Entity.Null);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void XpCurve()
+        {
+            var rules = new TestConfig().CreateLevelingRules();
+            Assert.That(rules.CalculateXpToNextLevel(1), Is.EqualTo(100));
+            Assert.That(rules.CalculateXpToNextLevel(2), Is.EqualTo(300));
+        }
+
+        [Test]
+        public void BaseStats_GrowWithLevel()
+        {
+            var warrior = new TestContent().Create().Classes.Find(c => c.Key == "warrior");
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(warrior.BaseStats, warrior.GrowthPerLevel, 3);
+            Assert.That(stats.MaxHp, Is.EqualTo(120));
+            Assert.That(stats.Attack, Is.EqualTo(16));
+            Assert.That(stats.Defense, Is.EqualTo(6));
+        }
+
+        private float2 LocalPosition(SimTestWorld sim, Entity unit)
+        {
+            var location = sim.EntityManager.GetComponentData<Group>(sim.EntityManager.GetComponentData<GroupMember>(unit).Group).Location;
+            var origin = sim.EntityManager.GetComponentData<Location>(location).Origin;
+            return sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy - origin;
+        }
+
+        private void AssertNear(float2 actual, float2 expected)
+        {
+            // Positions are stored in world space far from the origin, so local coordinates lose a few float bits.
+            Assert.That(math.distance(actual, expected), Is.LessThan(1e-3f), $"expected {expected}, got {actual}");
+        }
+    }
+}

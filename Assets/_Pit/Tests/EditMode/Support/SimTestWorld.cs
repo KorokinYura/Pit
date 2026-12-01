@@ -4,6 +4,8 @@ using System.Reflection;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Roster;
+using Unity.Collections;
 using Pit.Sim.Stats;
 using Unity.Core;
 using Unity.Entities;
@@ -45,6 +47,7 @@ namespace Pit.Tests.Support
             CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
             CreateSingleton(config);
             CreateSingleton(testConfig.CreateStatRules());
+            CreateSingleton(testConfig.CreateLevelingRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -90,7 +93,7 @@ namespace Pit.Tests.Support
         {
             var id = new ContentId(key);
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Location>());
-            using var entities = query.ToEntityArray(Unity.Collections.Allocator.Temp);
+            using var entities = query.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {
                 if (EntityManager.GetComponentData<Location>(entity).DefinitionId == id)
@@ -119,10 +122,89 @@ namespace Pit.Tests.Support
             return entity;
         }
 
+        /// <summary>Hires a character and returns it, or Entity.Null when the request was rejected.</summary>
+        public Entity Hire(string name, string classKey)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
+            Tick();
+
+            var fixedName = new FixedString64Bytes(name);
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CharacterName>());
+            using var characters = query.ToEntityArray(Allocator.Temp);
+            foreach (var character in characters)
+            {
+                if (EntityManager.GetComponentData<CharacterName>(character).Value == fixedName)
+                {
+                    return character;
+                }
+            }
+
+            return Entity.Null;
+        }
+
+        /// <summary>Creates a group of the given characters and returns it, or Entity.Null when the request was rejected.</summary>
+        public Entity CreateGroup(params Entity[] characters)
+        {
+            var existing = new HashSet<Entity>(AllGroups());
+            var request = EntityManager.CreateEntity(typeof(CreateGroupRequest));
+            var members = EntityManager.AddBuffer<CreateGroupRequestMember>(request);
+            foreach (var character in characters)
+            {
+                members.Add(new CreateGroupRequestMember { Character = character });
+            }
+
+            Tick();
+            foreach (var group in AllGroups())
+            {
+                if (!existing.Contains(group))
+                {
+                    return group;
+                }
+            }
+
+            return Entity.Null;
+        }
+
+        public void SendGroup(Entity group, string locationKey)
+        {
+            Request(new SendGroupRequest { Group = group, LocationId = new ContentId(locationKey) });
+        }
+
+        public void Recall(Entity group)
+        {
+            Request(new RecallGroupRequest { Group = group });
+        }
+
+        public void Disband(Entity group)
+        {
+            Request(new DisbandGroupRequest { Group = group });
+        }
+
+        public void Observe(Entity group)
+        {
+            Request(new ObserveGroupRequest { Group = group });
+        }
+
         public void Dispose()
         {
             World.Dispose();
             _content.Dispose();
+        }
+
+        /// <summary>Creates a request entity and runs one tick so it is handled.</summary>
+        private void Request<T>(T request) where T : unmanaged, IComponentData
+        {
+            var entity = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(entity, request);
+            Tick();
+        }
+
+        private Entity[] AllGroups()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Group>());
+            using var groups = query.ToEntityArray(Allocator.Temp);
+            return groups.ToArray();
         }
 
         private void CreateSingleton<T>(T value) where T : unmanaged, IComponentData
