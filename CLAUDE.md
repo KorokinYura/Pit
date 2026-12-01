@@ -1,18 +1,18 @@
-# Pit: правила для ИИ
+# Pit: rules for AI
 
-Pit — изометрическая 2D party RPG на Unity. Основа кода: **Unity DOTS (Entities/ECS, Burst, Collections, Mathematics, Transforms, Physics)**.
+Pit is an isometric 2D party RPG in Unity. Code foundation: **Unity DOTS (Entities/ECS, Burst, Collections, Mathematics, Transforms, Physics)**.
 
-Перед любой работой с кодом прочитай `docs/architecture/dots-guidelines.md`. Короткая версия:
+Before any code work, read `docs/architecture/dots-guidelines.md`. Short version:
 
-1. **Не пиши то, что есть в DOTS.** Сущности, системы, порядок обновления, запросы, фиксированный тик, трансформы, пространственные запросы, рандом, математика, контейнеры, многопоточность берутся из DOTS. Своё пишем только: сетку и A*, движение по сетке, ИИ, правила игры, сохранение, 2D-представление, UI.
-2. **Компоненты = данные** (unmanaged `struct`), **системы = логика** (`partial struct : ISystem` + `[BurstCompile]`). Никаких «модулей»-классов с логикой.
-3. **Нет событий-колбэков в симуляции.** Вместо шины событий: сущности-запросы, буферы событий, enableable-теги, change filters, порядок систем.
-4. **Структурные изменения только через `EntityCommandBuffer`.**
-5. **Контент** редактируется в ScriptableObject, в рантайме читается из `BlobAsset` через синглтон.
-6. **Вся игровая логика в `FixedStepSimulationSystemGroup`**, все локации в одном `World`, различаются `LocationId` (shared component).
-7. **Представление и UI managed**, общаются с симуляцией только через снапшоты (ECS → UI) и сущности-запросы (UI → ECS). VContainer разрешён только там.
-8. **Сборки:** `Pit.Sim` не знает о `MonoBehaviour`, `GameObject`, UI.
-9. **Тесты:** EditMode, Unity Test Framework, тестовый `World`. Каждая система правил с тестом.
-10. Нашёл новый паттерн или исключение → обнови `docs/architecture/dots-guidelines.md` в том же PR.
+1. **Don't write what DOTS already provides.** Entities, systems, update order, queries, fixed tick, transforms, spatial queries, random, math, containers and multithreading come from DOTS. We write only: the grid and A*, grid movement, AI, game rules, saving, 2D presentation, UI.
+2. **Components are data** (unmanaged `struct`), **systems are logic** (`partial struct : ISystem` + `[BurstCompile]`). No "module" classes with logic.
+3. **No callback events in the simulation.** Instead of an event bus: request entities, event buffers, enableable tags, change filters, system order.
+4. **Structural changes only through `EntityCommandBuffer`.**
+5. **Content** is edited as ScriptableObjects and read at runtime from a `BlobAsset` through a singleton.
+6. **All gameplay logic runs in `FixedStepSimulationSystemGroup`**; all locations live in one `World`, told apart by `LocationId` (shared component).
+7. **Presentation and UI are managed** and talk to the simulation only through snapshots (ECS → UI) and request entities (UI → ECS). VContainer is allowed only there.
+8. **Assemblies:** `Pit.Sim` knows nothing about `MonoBehaviour`, `GameObject` or UI.
+9. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test.
+10. Found a new pattern or an exception → update `docs/architecture/dots-guidelines.md` in the same PR.
 
-Язык документации проекта: русский. Код и идентификаторы: английский.
+**Language: English only** in code, comments, identifiers, commit messages, PRs and all documents.
