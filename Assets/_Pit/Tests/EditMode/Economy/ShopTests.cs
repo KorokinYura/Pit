@@ -5,7 +5,6 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
-using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 
@@ -114,7 +113,7 @@ namespace Pit.Tests.Economy
             sim.Give(sim.Stash, "iron_sword", 1);
 
             RequestBuy(sim, "rusty_sword", 1);
-            sim.Sell(sim.InventoryOf(sim.Stash), 0);
+            sim.Sell(0, "iron_sword");
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rusty_sword", 1);
@@ -172,7 +171,7 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Give(sim.Stash, "rat_tail", 10);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0);
+            sim.Sell(0, "rat_tail");
 
             Assert.That(sim.Gold, Is.EqualTo(10));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
@@ -184,7 +183,7 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Give(sim.Stash, "rat_tail", 10);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0, 4);
+            sim.Sell(0, "rat_tail", 4);
 
             Assert.That(sim.Gold, Is.EqualTo(4));
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 6);
@@ -196,7 +195,7 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Give(sim.Stash, "rat_tail", 10);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0, 11);
+            sim.Sell(0, "rat_tail", 11);
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Invalid item count."));
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
@@ -209,7 +208,7 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Give(sim.Stash, "rat_tail", 10);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0, -1);
+            sim.Sell(0, "rat_tail", -1);
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Invalid item count."));
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
@@ -223,42 +222,57 @@ namespace Pit.Tests.Economy
             sim.Give(sim.Stash, "rage_potion", 1);
             sim.Give(sim.Stash, "leather_cap", 1);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 1);
+            sim.Sell(1, "rage_potion");
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 2, "leather_cap", 1);
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(3));
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 2);
+            sim.Sell(2, "leather_cap");
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 1);
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(1), "trailing empty slots trimmed");
         }
 
         [Test]
-        public void Sell_FromPoolCharacterInventory()
+        public void Sell_RankedItem_QuarterOfPrice()
         {
             using var sim = StartWithGold(0);
-            var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 3, "iron_sword", 1);
+            sim.Give(sim.Stash, "iron_sword", 1);
 
-            sim.Sell(sim.InventoryOf(hero), 3);
+            sim.Sell(0, "iron_sword");
 
             Assert.That(sim.Gold, Is.EqualTo(375));
-            Assert.That(Get(sim, sim.InventoryOf(hero), 3).IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
         [Test]
-        public void Sell_Equipped_RemovesBonus()
+        public void Sell_SlotNoLongerHoldsItem_Rejected()
         {
             using var sim = StartWithGold(0);
-            var hero = sim.Hire("a", "warrior");
-            sim.Equip(hero, "rusty_sword", 0);
+            sim.Give(sim.Stash, "rat_tail", 10);
+
+            sim.Sell(0, "rage_potion");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be sold."));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
+            Assert.That(sim.Gold, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Sell_SeveralInOneTick_SlotThenCountOrder()
+        {
+            using var sim = StartWithGold(0);
+            sim.Give(sim.Stash, "rat_tail", 10);
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.Give(sim.Stash, "leather_cap", 1);
+
+            RequestSell(sim, 2, "leather_cap", 0);
+            RequestSell(sim, 0, "rat_tail", 4);
+            RequestSell(sim, 0, "rat_tail", 0);
+            RequestSell(sim, 1, "iron_sword", 0);
             sim.Tick();
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
 
-            sim.Sell(sim.EquipmentOf(hero), 0);
-
-            Assert.That(sim.Gold, Is.EqualTo(75));
-            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
+            Assert.That(Rejections(sim), Is.EqualTo(1), "the partial sale after the whole stack");
+            Assert.That(sim.Gold, Is.EqualTo(10 + 375 + 62));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
         [Test]
@@ -267,7 +281,7 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Give(sim.Stash, "copper_ring", 1);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0);
+            sim.Sell(0, "copper_ring");
 
             Assert.That(RejectionReason(sim), Is.EqualTo("This item can't be sold."));
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "copper_ring", 1);
@@ -280,9 +294,9 @@ namespace Pit.Tests.Economy
             using var sim = StartWithGold(0);
             sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10, isLocked: true);
 
-            sim.Sell(sim.InventoryOf(sim.Stash), 0);
+            sim.Sell(0, "rat_tail");
             Assert.That(Rejections(sim), Is.EqualTo(1), "locked");
-            sim.Sell(sim.InventoryOf(sim.Stash), 1);
+            sim.Sell(1, "rat_tail");
             Assert.That(Rejections(sim), Is.EqualTo(1), "empty");
 
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
@@ -290,22 +304,17 @@ namespace Pit.Tests.Economy
         }
 
         [Test]
-        public void Sell_FromCharacterInLocation_Rejected()
+        public void Sell_WhileGroupInLocation_Allowed()
         {
             using var sim = StartWithGold(0);
             var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
-            sim.Equip(hero, "rusty_sword", 0);
             sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.Give(sim.Stash, "rat_tail", 10);
 
-            sim.Sell(sim.InventoryOf(hero), 0);
-            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be sold in the hub."));
-            sim.Sell(sim.EquipmentOf(hero), 0);
-            Assert.That(Rejections(sim), Is.EqualTo(1), "equipment");
+            sim.Sell(0, "rat_tail");
 
-            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 5);
-            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
-            Assert.That(sim.Gold, Is.EqualTo(0));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Gold, Is.EqualTo(10));
         }
 
         [Test]
@@ -366,6 +375,11 @@ namespace Pit.Tests.Economy
             return sim;
         }
 
+        private void RequestSell(SimTestWorld sim, int slot, string itemKey, int count)
+        {
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
+        }
+
         private void RequestBuy(SimTestWorld sim, string itemKey, int count)
         {
             var request = new BuyItemRequest { ShopId = new ContentId("general_store"), ItemId = new ContentId(itemKey), Count = count, Target = sim.InventoryOf(sim.Stash) };
@@ -382,11 +396,6 @@ namespace Pit.Tests.Economy
             var stack = Get(sim, container, slot);
             Assert.That(stack.ItemId, Is.EqualTo(new ContentId(itemKey)), $"item in slot {slot}");
             Assert.That(stack.Count, Is.EqualTo(count), $"count in slot {slot}");
-        }
-
-        private StatBlock Stats(SimTestWorld sim, Entity unit)
-        {
-            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
         }
 
         private int Rejections(SimTestWorld sim)

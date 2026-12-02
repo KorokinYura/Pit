@@ -222,10 +222,10 @@ namespace Pit.Tests.Support
             Request(new BuyItemRequest { ShopId = new ContentId(shopKey), ItemId = new ContentId(itemKey), Count = count, Target = target });
         }
 
-        /// <summary>Requests a sale from a container slot (Count 0 = the whole stack) and runs one tick.</summary>
-        public void Sell(ItemContainerRef source, int slot, int count = 0)
+        /// <summary>Requests a sale of the item in a stash slot (Count 0 = the whole stack) and runs one tick.</summary>
+        public void Sell(int slot, string itemKey, int count = 0)
         {
-            Request(new SellItemRequest { Source = source, Slot = slot, Count = count });
+            Request(new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
         }
 
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>

@@ -11,9 +11,10 @@ using Unity.Entities;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// Sells items from a slot of an inventory, equipment or the stash in the hub for EconomyRules.CalculateSellPrice.
-    /// An empty or locked slot, an item that can't be sold or a count above the stack is rejected. Selling from
-    /// equipment flags the owner's permanent stats. Requests are applied in an order derived from their content.
+    /// Sells items from a slot of the shared stash (Yura: items are sold only from the stash, never from a character's
+    /// inventory or equipment) for EconomyRules.CalculateSellPrice. An empty or locked slot, an item that can't be sold or
+    /// a count above the stack is rejected, and so is a slot that no longer holds the item the request names. Requests are
+    /// applied in slot order, then item, then count (a whole-stack sale first).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(UnloadInventorySystem))]
@@ -29,65 +30,55 @@ namespace Pit.Sim.Economy
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
+            state.RequireForUpdate<SharedStash>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread buffer writes; stat and AI jobs read inventories and equipment.
+            // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var economy = SystemAPI.GetSingleton<EconomyRules>();
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
-            var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
             var containers = new ItemContainers(
                 SystemAPI.GetBufferLookup<InventorySlot>(),
-                SystemAPI.GetBufferLookup<EquipmentSlot>(),
+                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
+            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
+            var requests = OrderRequests();
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i].Request;
-                var source = request.Source;
-                if (!containers.Exists(source) || !containers.IsInHub(source))
+                var slot = containers.Get(stash, request.Slot);
+                if (slot.IsEmpty || slot.IsLocked || slot.ItemId != request.ItemId)
                 {
-                    rejections.Reject("Items can only be sold in the hub.");
+                    rejections.Reject("Only the expected item in an unlocked stash slot can be sold.");
                     continue;
                 }
 
-                var stack = containers.Get(source, request.Slot);
-                if (stack.IsEmpty || stack.IsLocked)
-                {
-                    rejections.Reject("Only a filled, unlocked slot can be sold.");
-                    continue;
-                }
-
-                int itemIndex = content.Value.FindItem(stack.ItemId);
+                int itemIndex = content.Value.FindItem(slot.ItemId);
                 if (itemIndex < 0 || !content.Value.Items[itemIndex].IsSellable)
                 {
                     rejections.Reject("This item can't be sold.");
                     continue;
                 }
 
-                int count = request.Count == 0 ? stack.Count : request.Count;
-                if (count < 1 || count > stack.Count)
+                int count = request.Count == 0 ? slot.Count : request.Count;
+                if (count < 1 || count > slot.Count)
                 {
                     rejections.Reject("Invalid item count.");
                     continue;
                 }
 
-                stack.Count -= count;
-                containers.Set(source, request.Slot, stack.Count > 0 ? stack : default);
+                slot.Count -= count;
+                containers.Set(stash, request.Slot, slot.Count > 0 ? slot : default);
                 wallet.Gold += economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
-                if (source.Kind == ContainerKind.Equipment && statsChanged.HasComponent(source.Owner))
-                {
-                    statsChanged.SetComponentEnabled(source.Owner, true);
-                }
             }
 
             requests.Dispose();
@@ -97,18 +88,13 @@ namespace Pit.Sim.Economy
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
-        private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
+        private NativeArray<OrderedRequest> OrderRequests()
         {
             var requests = _requests.ToComponentDataArray<SellItemRequest>(Allocator.Temp);
             var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                var request = requests[i];
-                ordered[i] = new OrderedRequest
-                {
-                    OwnerId = persistentIds.HasComponent(request.Source.Owner) ? persistentIds[request.Source.Owner].Value : 0,
-                    Request = request,
-                };
+                ordered[i] = new OrderedRequest { Request = requests[i] };
             }
 
             requests.Dispose();
@@ -118,20 +104,14 @@ namespace Pit.Sim.Economy
 
         private struct OrderedRequest : IComparable<OrderedRequest>
         {
-            public ulong OwnerId;
             public SellItemRequest Request;
 
             public int CompareTo(OrderedRequest other)
             {
-                int order = OwnerId.CompareTo(other.OwnerId);
+                int order = Request.Slot.CompareTo(other.Request.Slot);
                 if (order == 0)
                 {
-                    order = ((int)Request.Source.Kind).CompareTo((int)other.Request.Source.Kind);
-                }
-
-                if (order == 0)
-                {
-                    order = Request.Slot.CompareTo(other.Request.Slot);
+                    order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
                 }
 
                 return order != 0 ? order : Request.Count.CompareTo(other.Request.Count);

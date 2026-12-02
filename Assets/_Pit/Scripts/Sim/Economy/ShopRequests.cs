@@ -15,11 +15,14 @@ namespace Pit.Sim.Economy
         public ItemContainerRef Target;
     }
 
-    /// <summary>Sells items from a slot of a container in the hub; Count 0 sells the whole stack.</summary>
+    /// <summary>
+    /// Sells items from a slot of the shared stash, the only place items are sold from; Count 0 sells the whole stack.
+    /// ItemId is the item the player saw there: earlier commands in the tick may refill the slot, and a sale can't be undone.
+    /// </summary>
     public struct SellItemRequest : IComponentData
     {
-        public ItemContainerRef Source;
         public int Slot;
+        public ContentId ItemId;
         public int Count;
     }
 }
