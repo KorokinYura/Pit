@@ -1,0 +1,65 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
+using Pit.Sim.Stats;
+using Unity.Burst;
+using Unity.Entities;
+
+namespace Pit.Sim.Items
+{
+    /// <summary>
+    /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
+    /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing), marks the
+    /// stats dirty and disables the flag. Effect modifiers are left alone.
+    /// </summary>
+    [UpdateInGroup(typeof(SimResolveGroup))]
+    [UpdateAfter(typeof(ApplyEffectSystem))]
+    [UpdateBefore(typeof(RecalculateStatsSystem))]
+    public partial struct ApplyPermanentStatsSystem : ISystem
+    {
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<PermanentStatsChanged>();
+            state.RequireForUpdate<ContentDatabase>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            state.Dependency = new ApplyJob
+            {
+                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+            }.ScheduleParallel(state.Dependency);
+        }
+
+        [BurstCompile]
+        [WithPresent(typeof(StatsDirty))]
+        private partial struct ApplyJob : IJobEntity
+        {
+            public BlobAssetReference<ContentBlob> Content;
+
+            private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
+            {
+                new StatModifierEditor(modifiers).RemovePermanentModifiers();
+                for (int slot = 0; slot < equipment.Length; slot++)
+                {
+                    int itemIndex = equipment[slot].IsEmpty ? -1 : Content.Value.FindItem(equipment[slot].ItemId);
+                    if (itemIndex < 0)
+                    {
+                        continue;
+                    }
+
+                    ref var item = ref Content.Value.Items[itemIndex];
+                    for (int m = 0; m < item.Modifiers.Length; m++)
+                    {
+                        modifiers.Add(item.Modifiers[m]);
+                    }
+                }
+
+                dirty.ValueRW = true;
+                changed.ValueRW = false;
+            }
+        }
+    }
+}

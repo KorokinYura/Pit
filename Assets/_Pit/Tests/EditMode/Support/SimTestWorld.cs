@@ -4,6 +4,7 @@ using System.Reflection;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Physics;
@@ -239,6 +240,20 @@ namespace Pit.Tests.Support
             }
 
             return Entity.Null;
+        }
+
+        /// <summary>
+        /// Puts an item into an equipment slot (a layout index) directly and flags the character's permanent stats as
+        /// changed: a setup shortcut that skips the move rules.
+        /// </summary>
+        public void Equip(Entity character, string itemKey, int slot)
+        {
+            var equipment = EntityManager.GetBuffer<EquipmentSlot>(character);
+            var target = equipment[slot];
+            target.ItemId = new ContentId(itemKey);
+            target.Instance = Entity.Null;
+            equipment[slot] = target;
+            EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
         /// <summary>Creates a group of the given characters and returns it, or Entity.Null when the request was rejected.</summary>

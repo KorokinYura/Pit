@@ -24,6 +24,8 @@ namespace Pit.Sim.Roster
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            // Main-thread buffer writes; the permanent stats and stat recalculation jobs use modifiers.
+            state.CompleteDependency();
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();

@@ -3,7 +3,7 @@ using Unity.Entities;
 
 namespace Pit.Sim.Stats
 {
-    /// <summary>Removes stat modifiers that came from effects, all of them or those of one effect.</summary>
+    /// <summary>Removes stat modifiers by their source: effects (all or one) or permanent sources such as equipment.</summary>
     public struct StatModifierEditor
     {
         private DynamicBuffer<StatModifier> _modifiers;
@@ -13,7 +13,7 @@ namespace Pit.Sim.Stats
             _modifiers = modifiers;
         }
 
-        /// <summary>Drops every modifier an effect added; permanent ones (no source effect) stay.</summary>
+        /// <summary>Drops every modifier an effect added; equipment and untracked ones stay.</summary>
         public void RemoveEffectModifiers()
         {
             for (int i = _modifiers.Length - 1; i >= 0; i--)
@@ -30,6 +30,18 @@ namespace Pit.Sim.Stats
             for (int i = _modifiers.Length - 1; i >= 0; i--)
             {
                 if (_modifiers[i].SourceEffectId == effectId)
+                {
+                    _modifiers.RemoveAt(i);
+                }
+            }
+        }
+
+        /// <summary>Drops every modifier that came from a permanent source (an equipped item); effect ones stay.</summary>
+        public void RemovePermanentModifiers()
+        {
+            for (int i = _modifiers.Length - 1; i >= 0; i--)
+            {
+                if (!_modifiers[i].SourceItemId.IsNone)
                 {
                     _modifiers.RemoveAt(i);
                 }

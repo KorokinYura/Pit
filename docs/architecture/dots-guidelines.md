@@ -271,7 +271,7 @@ world.Dispose();
 - Logging: a thin `PitLog` (like `SLog`) in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
 - Comments explain "why", not "what".
 - Magic numbers go to config (a singleton component from authoring), not code.
-- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`); prefabs + bakers are for authored scene objects (config, content catalog, later presentation).
+- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`); prefabs + bakers are for authored scene objects (config, content catalog, later presentation).
 
 ---
 
