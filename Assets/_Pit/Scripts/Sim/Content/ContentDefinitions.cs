@@ -20,6 +20,7 @@ namespace Pit.Sim.Content
         public List<LootTableDefinition> LootTables = new List<LootTableDefinition>();
         public List<LocationDefinition> Locations = new List<LocationDefinition>();
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
+        public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
     }
 
     public sealed class ClassDefinition
@@ -98,6 +99,21 @@ namespace Pit.Sim.Content
     {
         public string Key = string.Empty;
         public List<string> Items = new List<string>();
+    }
+
+    /// <summary>A crafting or refining recipe: resources and parts from the stash become the result there.</summary>
+    public sealed class RecipeDefinition
+    {
+        public string Key = string.Empty;
+        public List<RecipeIngredientDefinition> Ingredients = new List<RecipeIngredientDefinition>();
+        public string Result = string.Empty;
+        public int ResultCount = 1;
+    }
+
+    public sealed class RecipeIngredientDefinition
+    {
+        public string Item = string.Empty;
+        public int Count = 1;
     }
 
     public sealed class LootEntryDefinition

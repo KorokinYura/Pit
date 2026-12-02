@@ -28,6 +28,7 @@ namespace Pit.Sim.Content
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             CollectIds(definitions.Locations, location => location.Key, "location");
             CollectIds(definitions.Shops, shop => shop.Key, "shop");
+            CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
 
             var builder = new BlobBuilder(Allocator.Temp);
             try
@@ -41,6 +42,7 @@ namespace Pit.Sim.Content
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
+                BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
@@ -242,6 +244,45 @@ namespace Pit.Sim.Content
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', which has no price.");
                     }
+                }
+            }
+        }
+
+        /// <summary>Ingredients are resources or parts (crystals are a resource), each listed once with a positive count.</summary>
+        private void BuildRecipes(ref BlobBuilder builder, ref ContentBlob root, List<RecipeDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, recipe => recipe.Key);
+            var array = builder.Allocate(ref root.Recipes, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.ResultItemId = ResolveRequired(definition.Result, ids.Items, "item", definition.Key);
+                entry.ResultCount = definition.ResultCount;
+                if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");
+                }
+
+                var ingredients = builder.Allocate(ref entry.Ingredients, definition.Ingredients.Count);
+                var listed = new HashSet<ContentId>();
+                for (int n = 0; n < definition.Ingredients.Count; n++)
+                {
+                    var ingredient = definition.Ingredients[n];
+                    var itemId = ResolveRequired(ingredient.Item, ids.Items, "item", definition.Key);
+                    if (!listed.Add(itemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' lists '{ingredient.Item}' twice.");
+                    }
+
+                    var kind = itemDefinitions.Find(candidate => candidate.Key == ingredient.Item).Kind;
+                    if ((kind != ItemKind.Resource && kind != ItemKind.Part) || ingredient.Count < 1)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' takes '{ingredient.Item}': ingredients are resources or parts with Count >= 1.");
+                    }
+
+                    ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
                 }
             }
         }

@@ -4,6 +4,7 @@ using System.Reflection;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
@@ -227,6 +228,12 @@ namespace Pit.Tests.Support
         public void Dismantle(int slot, string itemKey)
         {
             Request(new DismantleItemRequest { Slot = slot, ItemId = new ContentId(itemKey) });
+        }
+
+        /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
+        public void Craft(string recipeKey, int times = 1)
+        {
+            Request(new CraftItemRequest { RecipeId = new ContentId(recipeKey), Times = times });
         }
 
         /// <summary>Requests a purchase from a shop and runs one tick.</summary>

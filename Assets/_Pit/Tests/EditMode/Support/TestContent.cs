@@ -101,6 +101,11 @@ namespace Pit.Tests.Support
             content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
             content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50 });
             content.Items.Add(new ItemDefinition { Key = "crystal", Kind = ItemKind.Resource, MaxStack = 999, Price = 500 });
+            content.Items.Add(new ItemDefinition { Key = "iron_ore", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
+            content.Items.Add(new ItemDefinition { Key = "coal", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
+            content.Items.Add(new ItemDefinition { Key = "leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
+            content.Items.Add(new ItemDefinition { Key = "treated_leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 15 });
+            content.Items.Add(new ItemDefinition { Key = "long_sword_blade", Kind = ItemKind.Part, MaxStack = 99, Price = 50 });
             AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
             AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
@@ -121,6 +126,8 @@ namespace Pit.Tests.Support
                     new LootEntryDefinition { Item = "rusty_sword", ChancePermille = 100, Min = 1, Max = 1 },
                 },
             });
+            content.Recipes.Add(Recipe("treated_leather", "treated_leather", 1, ("leather", 5)));
+            content.Recipes.Add(Recipe("long_sword", "long_sword", 1, ("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 5)));
             content.Shops.Add(new ShopDefinition
             {
                 Key = "general_store",
@@ -130,6 +137,17 @@ namespace Pit.Tests.Support
                     "weapon_scroll", "stable_weapon_scroll", "armor_scroll",
                 },
             });
+        }
+
+        private RecipeDefinition Recipe(string key, string result, int resultCount, params (string Item, int Count)[] ingredients)
+        {
+            var recipe = new RecipeDefinition { Key = key, Result = result, ResultCount = resultCount };
+            foreach (var (item, count) in ingredients)
+            {
+                recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = item, Count = count });
+            }
+
+            return recipe;
         }
 
         private ItemDefinition AddEquipment(ContentDefinitions content, string key, EquipmentType type, int rank, int price, params StatModifier[] modifiers)

@@ -25,7 +25,7 @@
 - **The shared stash is unlimited** (Yura): it grows by appending slots, so nothing is ever rejected for lack of stash room.
 - **Where items may move (Yura):** anything may go into the stash from anywhere, also from a character fighting in a location (unloading). An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) are allowed anywhere. **Equipping (Yura, 2026-12-02):** a character equips only from its own inventory (or rearranges its own equipment); between different containers an item is only ever put into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps, and an equipped item dropped onto an inventory item is simply unequipped. Selling and dismantling use only the stash (Yura, 2026-12-02: never from a character), so they work anytime; enhancing needs the item's container in the hub (the stash always is). Crafting uses only the stash. Quests are taken and claimed from anywhere.
 - **Inventory (Yura):** the player should see what the characters farmed overnight without the game choking on full inventories, yet check them from time to time. So: unloading works anywhere, a full inventory stops picking up loot (Plan 01's rule) while the farming of XP and gold goes on, and a learnable passive skill expands a character's inventory.
-- **Locks (Yura):** an inventory slot can be locked (the lock icon); unloading skips locked slots. Builder's call: a locked item can't be sold or dismantled either. A locked item can be enhanced (Yura, 2026-12-02). The lock moves with its stack inside inventories and is dropped when the item is equipped.
+- **Locks (Yura):** an inventory slot can be locked (the lock icon); unloading skips locked slots. Builder's call: a locked item can't be sold or dismantled either. A locked item can be enhanced (Yura, 2026-12-02). Builder's call, open for Yura: crafting takes locked stash stacks too. The lock moves with its stack inside inventories and is dropped when the item is equipped.
 - **Economy (Yura):** no fast inflation: income grows with level, skills and gear, and there is always something to spend gold on and save for (hiring, shop items, scrolls, skills). The game starts with 0 gold; the first character is hired for free, later ones cost `HireCost` (1000, deliberately high early on). Only starter classes (`ClassDefinition.IsStarter`, self-sufficient solo) can be picked for the first character, which lowers the entry barrier. The tutorial around the first hire is UI (Plan 04).
 - **Prices (Yura):** every item has a base price, also items the shop doesn't sell; starting rank items range from tens to tens of thousands of gold. Selling gives 25% of the base price; some items can't be sold at all (`IsSellable = false`). Items are sold only from the stash, never from a character's inventory or equipment (Yura, 2026-12-02). Normal scrolls are relatively expensive, stable ones much more expensive.
 - **Active characters (Yura):** the number of characters that may be in groups at once starts at `StartingActiveCharacterLimit` and grows with progress, for now through quest rewards (`ActiveCharacterLimit`, saved).
@@ -527,7 +527,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `ItemKind.Part` — a stackable part of one specific item (a long sword blade), obtained from drops; otherwise like a resource.
   - `RecipeDefinition { string Key; List<RecipeIngredientDefinition> Ingredients; string Result; int ResultCount; }`, `RecipeIngredientDefinition { string Item; int Count; }` → `RecipeBlob { ContentId Id; BlobArray<RecipeIngredientBlob> Ingredients; ContentId ResultItemId; int ResultCount; }`, `RecipeIngredientBlob { ContentId ItemId; int Count; }`, `ContentBlob.Recipes` + `FindRecipe`. Builder: unknown items → `KeyNotFoundException`; no ingredients, an ingredient listed twice, an ingredient that is not a `Resource` or `Part` (crystals are a resource), `Count < 1` or `ResultCount < 1` → `ArgumentOutOfRangeException`. `RecipeAsset { List<RecipeIngredientEntry> Ingredients; ItemAsset Result; int ResultCount; }`.
   - `TestContent`: resources `iron_ore`, `coal`, `leather`, `treated_leather` (MaxStack 999, price 2, 1, 2, 15), part `long_sword_blade` (MaxStack 99, price 50); recipes `treated_leather` (leather ×5 → treated_leather ×1) and `long_sword` (long_sword_blade ×1, iron_ore ×3, coal ×2, crystal ×5 → long_sword ×1).
-  - `struct CraftItemRequest : IComponentData { ContentId RecipeId; int Times; }` — `CraftItemSystem`, after `DismantleItemSystem`; ordered by (`RecipeId`, `Times`); rejects an unknown recipe, `Times < 1`, or a stash that lacks `Count * Times` of any ingredient (nothing is taken); otherwise removes the ingredients from the stash and adds `ResultCount * Times` of the result there (fresh items, each equipment piece in its own slot).
+  - `struct CraftItemRequest : IComponentData { ContentId RecipeId; int Times; }` — `CraftItemSystem`, after `DismantleItemSystem`; ordered by (`RecipeId`, `Times`); rejects an unknown recipe, `Times < 1`, a result total above `int.MaxValue`, or a stash that lacks `Count * Times` of any ingredient (nothing is taken); otherwise removes the ingredients from the stash and adds `ResultCount * Times` of the result there (fresh items, each equipment piece in its own slot).
 
 - [ ] **Step 1: Write failing tests**
 
@@ -537,8 +537,17 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Refine_SeveralTimes() { /* leather 12, treated_leather ×2 → treated_leather 2, leather 2 */ }
 [Test] public void Refine_TimesOverIngredients_Rejected() { /* leather 12, ×3 → rejected */ }
 [Test] public void Craft_ResultIsFresh() { /* crafted long_sword has no instance and can be enhanced with weapon_scroll */ }
-[Test] public void Build_RecipeUnknownItem_Throws() { }
-[Test] public void Build_RecipeWithEquipmentIngredient_Throws() { }
+[Test] public void Craft_EquipmentResults_EachInOwnSlot() { }
+[Test] public void Craft_RequestsShareTheStash() { }
+[Test] public void Craft_WhileGroupInLocation_Allowed() { }
+[Test] public void Craft_IngredientsInCharacterInventory_NotUsed() { }
+[Test] public void Craft_UnknownRecipeOrBadTimes_Rejected() { }
+[Test] public void Craft_ResultOverflow_Rejected() { }
+[Test] public void Craft_IngredientOverflow_RejectedNothingUsed() { }
+[Test] public void Build_Recipe() { }
+[Test] public void Build_RecipeUnknownItem_Throws() { /* an unknown ingredient or result */ }
+[Test] public void Build_RecipeWithEquipmentIngredient_Throws() { /* also a scroll */ }
+[Test] public void Build_RecipeBadIngredients_Throws() { /* none, listed twice, Count 0, ResultCount 0 */ }
 // ContentAssetConverterTests
 [Test] public void Convert_RecipeReferencesBecomeKeys() { /* RecipeAsset with ItemAsset ingredients "leather" ×5 and result "treated_leather" */ }
 ```

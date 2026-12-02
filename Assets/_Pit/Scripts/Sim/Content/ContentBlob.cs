@@ -19,6 +19,7 @@ namespace Pit.Sim.Content
         public BlobArray<LootTableBlob> LootTables;
         public BlobArray<LocationBlob> Locations;
         public BlobArray<ShopBlob> Shops;
+        public BlobArray<RecipeBlob> Recipes;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
 
@@ -37,6 +38,8 @@ namespace Pit.Sim.Content
         public int FindLocation(ContentId id) => Find(ref Locations, id);
 
         public int FindShop(ContentId id) => Find(ref Shops, id);
+
+        public int FindRecipe(ContentId id) => Find(ref Recipes, id);
 
         private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
         {
@@ -163,6 +166,22 @@ namespace Pit.Sim.Content
 
             return false;
         }
+    }
+
+    public struct RecipeBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<RecipeIngredientBlob> Ingredients;
+        public ContentId ResultItemId;
+        public int ResultCount;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct RecipeIngredientBlob
+    {
+        public ContentId ItemId;
+        public int Count;
     }
 
     public struct LootEntryBlob

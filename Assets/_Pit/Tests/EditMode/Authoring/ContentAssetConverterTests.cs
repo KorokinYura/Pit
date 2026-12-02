@@ -110,6 +110,25 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_RecipeReferencesBecomeKeys()
+        {
+            var leather = Create<ItemAsset>("leather");
+            var treated = Create<ItemAsset>("treated_leather");
+            var recipe = Create<RecipeAsset>("treat_leather");
+            recipe.Ingredients.Add(new RecipeIngredientEntry { Item = leather, Count = 5 });
+            recipe.Result = treated;
+            recipe.ResultCount = 2;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { leather, treated, recipe });
+
+            Assert.That(content.Recipes[0].Key, Is.EqualTo("treat_leather"));
+            Assert.That(content.Recipes[0].Result, Is.EqualTo("treated_leather"));
+            Assert.That(content.Recipes[0].ResultCount, Is.EqualTo(2));
+            Assert.That(content.Recipes[0].Ingredients[0].Item, Is.EqualTo("leather"));
+            Assert.That(content.Recipes[0].Ingredients[0].Count, Is.EqualTo(5));
+        }
+
+        [Test]
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");

@@ -47,6 +47,9 @@ namespace Pit.Authoring
                     case ShopAsset shop:
                         content.Shops.Add(new ShopDefinition { Key = shop.name, Items = KeysOf(shop.Items) });
                         break;
+                    case RecipeAsset recipe:
+                        content.Recipes.Add(ToDefinition(recipe));
+                        break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
                     default:
@@ -139,6 +142,17 @@ namespace Pit.Authoring
             foreach (var entry in asset.Entries)
             {
                 definition.Entries.Add(new LootEntryDefinition { Item = KeyOf(entry.Item), ChancePermille = entry.ChancePermille, Min = entry.Min, Max = entry.Max });
+            }
+
+            return definition;
+        }
+
+        private RecipeDefinition ToDefinition(RecipeAsset asset)
+        {
+            var definition = new RecipeDefinition { Key = asset.name, Result = KeyOf(asset.Result), ResultCount = asset.ResultCount };
+            foreach (var ingredient in asset.Ingredients)
+            {
+                definition.Ingredients.Add(new RecipeIngredientDefinition { Item = KeyOf(ingredient.Item), Count = ingredient.Count });
             }
 
             return definition;
