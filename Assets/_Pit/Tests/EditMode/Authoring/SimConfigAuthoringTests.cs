@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.Authoring.ContentAssets;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -37,6 +39,34 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(_expected.CreateDecisionRules()));
+        }
+
+        [Test]
+        public void Defaults_Economy()
+        {
+            var economy = _authoring.CreateEconomyRules();
+            Assert.That(economy.StartingGold, Is.EqualTo(0));
+            Assert.That(economy.HireCost, Is.EqualTo(1000));
+            Assert.That(economy.FreeHires, Is.EqualTo(1));
+            Assert.That(economy.SellPricePercent, Is.EqualTo(25));
+            Assert.That(economy.CrystalValue, Is.EqualTo(500));
+            Assert.That(economy.CrystalItemId.IsNone, Is.True, "no crystal asset assigned");
+        }
+
+        [Test]
+        public void Economy_CrystalAssetBecomesId()
+        {
+            var crystal = ScriptableObject.CreateInstance<ItemAsset>();
+            crystal.name = "crystal";
+            _authoring.Crystal = crystal;
+            try
+            {
+                Assert.That(_authoring.CreateEconomyRules().CrystalItemId, Is.EqualTo(new ContentId("crystal")));
+            }
+            finally
+            {
+                Object.DestroyImmediate(crystal);
+            }
         }
 
         [Test]

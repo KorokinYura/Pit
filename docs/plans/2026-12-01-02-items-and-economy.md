@@ -340,6 +340,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Modify: `Sim/Locations/LocationBootstrapSystem.cs` (wallet starts with `StartingGold`; `RequireForUpdate<EconomyRules>`), `Sim/Roster/HireCharacterSystem.cs` (`RequireForUpdate<PlayerWallet>` and `<EconomyRules>`; the wallet exists from the first tick because `LocationBootstrapSystem` runs earlier in the same group)
 - Modify: content model (`ClassDefinition.IsStarter` → `ClassBlob.IsStarter`), `ClassAsset` (+ `IsStarter`), converter; `TestContent` (`warrior` is a starter; new test class `cleric`, a copy of the warrior that is not)
 - Modify: `TestConfig.CreateEconomyRules()`; `SimTestWorld` creates it and gains `void SetSingleton<T>(T value) where T : unmanaged, IComponentData` (replaces a singleton, used before the first tick) and `long Gold { get; set; }` (the wallet)
+- Modify: `Authoring/SimConfigAuthoring.cs` (economy fields with the Global Constraints defaults, `ItemAsset Crystal`, `CreateEconomyRules()`, baked onto the config entity) and the shipped `warrior` asset (`IsStarter`), so the game scene keeps bootstrapping and hiring after this task; Task 19 only assigns the crystal asset
 - Test: `Tests/EditMode/Economy/EconomyTests.cs`
 
 **Interfaces:**
@@ -850,7 +851,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ### Task 19: Config authoring and content assets
 
 **Files:**
-- Modify: `Authoring/SimConfigAuthoring.cs` — fields `StartingActiveCharacterLimit` (renamed in Task 14), `MaxActiveQuests`, `DefaultHealThresholdPercent`, `StartingGold`, `HireCost`, `FreeHires`, `SellPricePercent`, `ItemAsset Crystal`, `CrystalValue`, `int[] EnhanceSuccessChancePermille` (defaults = Global Constraints; `OnValidate` clamps each entry to 0…1000 and the length to the list's capacity); `CreateEconomyRules()`, `CreateEnhancementRules()`; the baker adds both
+- Modify: `Authoring/SimConfigAuthoring.cs` — fields `StartingActiveCharacterLimit` (renamed in Task 14), `MaxActiveQuests`, `DefaultHealThresholdPercent` (the economy fields arrived in Task 6; assign `Crystal`), `int[] EnhanceSuccessChancePermille` (defaults = Global Constraints; `OnValidate` clamps each entry to 0…1000 and the length to the list's capacity); `CreateEconomyRules()`, `CreateEnhancementRules()`; the baker adds both
 - Create/modify: content assets under `Assets/_Pit/Content/` mirroring `TestContent` (starter flags on classes; equipment with types, ranks, modifiers, prices and enhancement fields; `crystal`, resources, `long_sword_blade`, the three scrolls, `rage_potion`, `heal_potion`, their skills and effect, the learnable skills and `whirlwind_book`, shop `general_store`, recipes `treated_leather` and `long_sword`, quests `rat_hunt`, `king_slayer`; `rat_king`'s loot table gets `long_sword_blade` and `whirlwind_book` at low chances and rats drop `leather`); the catalog in `SubScenes/Simulation.unity` lists them
 - Test: `Tests/EditMode/Authoring/SimConfigAuthoringTests.cs`, `ContentAssetConverterTests.cs`
 

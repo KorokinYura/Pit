@@ -27,6 +27,18 @@ namespace Pit.Tests.Support
             content.Classes.Add(new ClassDefinition
             {
                 Key = "warrior",
+                IsStarter = true,
+                BodyRadius = UnitRadius,
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                BasicAttackSkill = "slash",
+                Skills = new List<string> { "slash", "battle_cry" },
+            });
+
+            // A warrior copy that is not a starter class.
+            content.Classes.Add(new ClassDefinition
+            {
+                Key = "cleric",
                 BodyRadius = UnitRadius,
                 BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },

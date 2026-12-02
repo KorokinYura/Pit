@@ -59,6 +59,7 @@ namespace Pit.Authoring
             return new ClassDefinition
             {
                 Key = asset.name,
+                IsStarter = asset.IsStarter,
                 BaseStats = asset.BaseStats,
                 GrowthPerLevel = asset.GrowthPerLevel,
                 BodyRadius = asset.BodyRadius,

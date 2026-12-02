@@ -1,6 +1,8 @@
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
@@ -62,6 +64,20 @@ namespace Pit.Tests.Support
         public CombatRules CreateCombatRules()
         {
             return new CombatRules { MinDamage = 1 };
+        }
+
+        /// <summary>The plan's economy, except that hiring is free so tests hire freely and assert exact gold.</summary>
+        public EconomyRules CreateEconomyRules()
+        {
+            return new EconomyRules
+            {
+                StartingGold = 0,
+                HireCost = 0,
+                FreeHires = 1,
+                SellPricePercent = 25,
+                CrystalItemId = new ContentId("crystal"),
+                CrystalValue = 500,
+            };
         }
     }
 }

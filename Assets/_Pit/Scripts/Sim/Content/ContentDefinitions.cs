@@ -24,6 +24,8 @@ namespace Pit.Sim.Content
     public sealed class ClassDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Self-sufficient solo; only a starter class can be the first character.</summary>
+        public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
         public float BodyRadius;

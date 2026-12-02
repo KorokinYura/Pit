@@ -8,6 +8,8 @@ namespace Pit.Authoring.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Class")]
     public sealed class ClassAsset : ScriptableObject
     {
+        [Tooltip("Self-sufficient solo; only a starter class can be picked for the first character.")]
+        public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
         public float BodyRadius = 0.3f;

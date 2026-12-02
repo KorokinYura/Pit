@@ -71,6 +71,7 @@ namespace Pit.Sim.Content
     public struct ClassBlob : IContentEntry
     {
         public ContentId Id;
+        public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
         public float BodyRadius;

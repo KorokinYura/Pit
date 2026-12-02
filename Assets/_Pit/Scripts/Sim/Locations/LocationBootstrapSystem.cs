@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -15,7 +16,7 @@ namespace Pit.Sim.Locations
     /// <summary>
     /// Creates every location from content once: the location entity, its spawn point states, static wall bodies
     /// (one box per horizontal run of blocked cells plus four boundary boxes), then the registry and the
-    /// ObservedGroup singleton (hub view) and the PlayerWallet.
+    /// ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -28,6 +29,7 @@ namespace Pit.Sim.Locations
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<ColliderLibrary>();
             state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<EconomyRules>();
         }
 
         [BurstCompile]
@@ -78,7 +80,7 @@ namespace Pit.Sim.Locations
             commands.AddComponent(observed, new ObservedGroup { Group = Entity.Null });
 
             var wallet = commands.CreateEntity();
-            commands.AddComponent(wallet, new PlayerWallet { Gold = 0 });
+            commands.AddComponent(wallet, new PlayerWallet { Gold = SystemAPI.GetSingleton<EconomyRules>().StartingGold });
 
             commands.Playback(state.EntityManager);
             commands.Dispose();

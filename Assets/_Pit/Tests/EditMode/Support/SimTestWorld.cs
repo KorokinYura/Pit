@@ -4,10 +4,12 @@ using System.Reflection;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Physics;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -59,6 +61,7 @@ namespace Pit.Tests.Support
             CreateSingleton(testConfig.CreateCombatRules());
             CreateSingleton(testConfig.CreateEffectRules());
             CreateSingleton(testConfig.CreateDecisionRules());
+            CreateSingleton(testConfig.CreateEconomyRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -91,6 +94,20 @@ namespace Pit.Tests.Support
         {
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
             return query.GetSingleton<T>();
+        }
+
+        /// <summary>Replaces a singleton's value, e.g. other economy rules before the first tick.</summary>
+        public void SetSingleton<T>(T value) where T : unmanaged, IComponentData
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<T>());
+            query.SetSingleton(value);
+        }
+
+        /// <summary>The player's wallet; it exists from the first tick.</summary>
+        public long Gold
+        {
+            get => GetSingleton<PlayerWallet>().Gold;
+            set => SetSingleton(new PlayerWallet { Gold = value });
         }
 
         public int CountEntitiesWith<T>()
@@ -296,7 +313,12 @@ namespace Pit.Tests.Support
             var request = EntityManager.CreateEntity();
             EntityManager.AddComponentData(request, new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
             Tick();
+            return FindCharacter(name);
+        }
 
+        /// <summary>The character with this name, or Entity.Null.</summary>
+        public Entity FindCharacter(string name)
+        {
             var fixedName = new FixedString64Bytes(name);
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CharacterName>());
             using var characters = query.ToEntityArray(Allocator.Temp);

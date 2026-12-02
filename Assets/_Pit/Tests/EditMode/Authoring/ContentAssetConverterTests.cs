@@ -30,6 +30,7 @@ namespace Pit.Tests.Authoring
         {
             var slash = Create<SkillAsset>("slash");
             var warrior = Create<ClassAsset>("warrior");
+            warrior.IsStarter = true;
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
 
@@ -37,6 +38,7 @@ namespace Pit.Tests.Authoring
 
             Assert.That(content.Skills[0].Key, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
+            Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
         }
@@ -120,6 +122,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
+                Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));

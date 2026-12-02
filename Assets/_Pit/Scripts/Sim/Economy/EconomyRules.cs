@@ -1,0 +1,37 @@
+using Pit.Sim.Content;
+using Unity.Entities;
+
+namespace Pit.Sim.Economy
+{
+    /// <summary>Gold and crystal balance: starting gold, hiring cost, sell price and crystal value (singleton).</summary>
+    public struct EconomyRules : IComponentData
+    {
+        public long StartingGold;
+        public int HireCost;
+        /// <summary>How many first characters are hired for free.</summary>
+        public int FreeHires;
+        /// <summary>Share of an item's price paid back when it is sold.</summary>
+        public int SellPricePercent;
+        public ContentId CrystalItemId;
+        /// <summary>The gold worth of one crystal; an item yields its price divided by it.</summary>
+        public int CrystalValue;
+
+        /// <summary>The cost of the next character when <paramref name="hiredCount"/> characters are already hired.</summary>
+        public int CalculateHireCost(int hiredCount)
+        {
+            return hiredCount < FreeHires ? 0 : HireCost;
+        }
+
+        /// <summary>What selling <paramref name="count"/> items of the given price pays, rounded down.</summary>
+        public long CalculateSellPrice(int price, int count)
+        {
+            return (long)price * count * SellPricePercent / 100;
+        }
+
+        /// <summary>Crystals from dismantling or breaking an item of the given price, rounded down.</summary>
+        public int CalculateCrystalYield(int price)
+        {
+            return CrystalValue > 0 ? price / CrystalValue : 0;
+        }
+    }
+}

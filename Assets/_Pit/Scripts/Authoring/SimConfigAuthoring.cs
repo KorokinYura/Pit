@@ -1,6 +1,9 @@
+using Pit.Authoring.ContentAssets;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Effects;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
@@ -70,6 +73,21 @@ namespace Pit.Authoring
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
 
+        [Header("Economy")]
+        [Min(0)]
+        public long StartingGold = 0;
+        [Min(0)]
+        public int HireCost = 1000;
+        [Min(0)]
+        [Tooltip("How many first characters are hired for free.")]
+        public int FreeHires = 1;
+        [Range(0, 100)]
+        public int SellPricePercent = 25;
+        [Tooltip("The crystal item that dismantling and broken items yield.")]
+        public ItemAsset? Crystal;
+        [Min(1)]
+        public int CrystalValue = 500;
+
         public SimConfig CreateSimConfig()
         {
             return new SimConfig
@@ -123,6 +141,19 @@ namespace Pit.Authoring
             return new DecisionRules { ReturnHomeDistance = ReturnHomeDistance };
         }
 
+        public EconomyRules CreateEconomyRules()
+        {
+            return new EconomyRules
+            {
+                StartingGold = StartingGold,
+                HireCost = HireCost,
+                FreeHires = FreeHires,
+                SellPricePercent = SellPricePercent,
+                CrystalItemId = Crystal != null ? new ContentId(Crystal.name) : default,
+                CrystalValue = CrystalValue,
+            };
+        }
+
         public SimRandom CreateRandom()
         {
             return new SimRandom { Value = new Unity.Mathematics.Random(math.max(1u, RandomSeed)) };
@@ -149,6 +180,9 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateLevelingRules());
                 AddComponent(entity, authoring.CreateMovementRules());
                 AddComponent(entity, authoring.CreateDecisionRules());
+                // The crystal id comes from the asset's name.
+                DependsOn(authoring.Crystal);
+                AddComponent(entity, authoring.CreateEconomyRules());
                 AddComponent(entity, authoring.CreatePhysicsStep());
                 AddComponent(entity, authoring.CreateRandom());
                 AddComponent(entity, new SimClock());

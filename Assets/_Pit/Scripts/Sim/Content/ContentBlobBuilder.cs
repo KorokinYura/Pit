@@ -55,6 +55,7 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                entry.IsStarter = definition.IsStarter;
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
