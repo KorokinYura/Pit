@@ -39,4 +39,11 @@ namespace Pit.Sim.Items
         public ItemContainerRef ScrollContainer;
         public int ScrollSlot;
     }
+
+    /// <summary>Breaks an item that can be enhanced into crystals for the stash; its container must be in the hub.</summary>
+    public struct DismantleItemRequest : IComponentData
+    {
+        public ItemContainerRef Container;
+        public int Slot;
+    }
 }

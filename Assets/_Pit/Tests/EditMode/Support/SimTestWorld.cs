@@ -223,6 +223,12 @@ namespace Pit.Tests.Support
             Request(new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot });
         }
 
+        /// <summary>Requests dismantling an item into crystals and runs one tick.</summary>
+        public void Dismantle(ItemContainerRef container, int slot)
+        {
+            Request(new DismantleItemRequest { Container = container, Slot = slot });
+        }
+
         /// <summary>Requests a purchase from a shop and runs one tick.</summary>
         public void Buy(string shopKey, string itemKey, int count, ItemContainerRef target)
         {

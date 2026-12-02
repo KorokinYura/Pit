@@ -497,7 +497,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Dismantle_EnhancedItem_SameYield() { /* iron_sword at level 4 in the stash → crystal 3, no ItemInstance entities */ }
 [Test] public void Dismantle_Equipped_RemovesBonus() { /* equipped iron_sword → Attack 12 after the tick */ }
 [Test] public void Dismantle_StartingRankOrNotEquipment_Rejected() { /* rusty_sword (rank 0), copper_ring and rat_tail → rejected, items kept */ }
-[Test] public void Dismantle_Locked_Rejected() { }
+[Test] public void Dismantle_LockedOrEmpty_Rejected() { }
 [Test] public void Dismantle_CharacterInLocation_Rejected() { }
 ```
 

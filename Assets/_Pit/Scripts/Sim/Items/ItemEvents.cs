@@ -23,4 +23,12 @@ namespace Pit.Sim.Items
         /// <summary>Crystals that reached the stash from a destroyed item; 0 otherwise.</summary>
         public int CrystalCount;
     }
+
+    /// <summary>An item broken into crystals (+ SimEvent).</summary>
+    public struct ItemDismantledEvent : IComponentData
+    {
+        public ContentId ItemId;
+        public ContentId CrystalItemId;
+        public int CrystalCount;
+    }
 }
