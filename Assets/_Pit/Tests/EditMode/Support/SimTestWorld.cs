@@ -175,6 +175,12 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>Requests an item move and runs one tick so it is handled.</summary>
+        public void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count = 0)
+        {
+            Request(new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot, Count = count });
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {

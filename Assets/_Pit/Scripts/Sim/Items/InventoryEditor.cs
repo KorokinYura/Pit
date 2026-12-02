@@ -34,6 +34,12 @@ namespace Pit.Sim.Items
             return Add(itemId, count, false);
         }
 
+        /// <summary>Like TryAdd; slots it fills from empty take <paramref name="isLocked"/>, topped-up stacks keep their own lock.</summary>
+        public int TryAdd(ContentId itemId, int count, bool isLocked)
+        {
+            return Add(itemId, count, isLocked);
+        }
+
         /// <summary>
         /// Puts a whole stack in, keeping its instance and lock, or changes nothing and returns false. An instanced or
         /// non-stackable stack takes the first empty slot; a stackable one is added like TryAdd, only when all of it fits.
