@@ -36,7 +36,7 @@ namespace Pit.Authoring
                         content.Enemies.Add(ToDefinition(enemy));
                         break;
                     case ItemAsset item:
-                        content.Items.Add(new ItemDefinition { Key = item.name, Kind = item.Kind, MaxStack = item.MaxStack });
+                        content.Items.Add(ToDefinition(item));
                         break;
                     case LootTableAsset lootTable:
                         content.LootTables.Add(ToDefinition(lootTable));
@@ -83,19 +83,27 @@ namespace Pit.Authoring
 
         private EffectDefinition ToDefinition(EffectAsset asset)
         {
-            var definition = new EffectDefinition
+            return new EffectDefinition
             {
                 Key = asset.name,
                 IsDebuff = asset.IsDebuff,
                 DurationTicks = asset.DurationTicks,
+                Modifiers = ToModifiers(asset.Modifiers),
                 DamagePerSecond = asset.DamagePerSecond,
             };
-            foreach (var modifier in asset.Modifiers)
-            {
-                definition.Modifiers.Add(new StatModifier { Stat = modifier.Stat, Flat = modifier.Flat, Percent = modifier.Percent });
-            }
+        }
 
-            return definition;
+        private ItemDefinition ToDefinition(ItemAsset asset)
+        {
+            return new ItemDefinition
+            {
+                Key = asset.name,
+                Kind = asset.Kind,
+                MaxStack = asset.MaxStack,
+                Equipment = asset.Equipment,
+                Rank = asset.Rank,
+                Modifiers = ToModifiers(asset.Modifiers),
+            };
         }
 
         private EnemyDefinition ToDefinition(EnemyAsset asset)
@@ -142,6 +150,17 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        private List<StatModifier> ToModifiers(List<StatModifierEntry> entries)
+        {
+            var modifiers = new List<StatModifier>(entries.Count);
+            foreach (var entry in entries)
+            {
+                modifiers.Add(new StatModifier { Stat = entry.Stat, Flat = entry.Flat, Percent = entry.Percent });
+            }
+
+            return modifiers;
         }
 
         /// <summary>The referenced asset's key; empty for a missing reference, which the builder reports with its owner.</summary>

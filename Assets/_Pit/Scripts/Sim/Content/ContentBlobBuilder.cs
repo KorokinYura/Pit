@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Pit.Sim.Items;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -102,9 +103,10 @@ namespace Pit.Sim.Content
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {
-                    // Modifiers applied by an effect are tagged with it, so they can be removed when it expires.
+                    // Modifiers applied by an effect are tagged only with it, so they can be removed when it expires.
                     var modifier = definition.Modifiers[m];
                     modifier.SourceEffectId = entry.Id;
+                    modifier.SourceItemId = default;
                     modifiers[m] = modifier;
                 }
             }
@@ -138,12 +140,47 @@ namespace Pit.Sim.Content
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
-                array[i] = new ItemBlob
+                ValidateItem(definition);
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Kind = definition.Kind;
+                entry.MaxStack = definition.MaxStack;
+                entry.Equipment = definition.Equipment;
+                entry.Rank = definition.Rank;
+                var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
+                for (int m = 0; m < definition.Modifiers.Count; m++)
                 {
-                    Id = new ContentId(definition.Key),
-                    Kind = definition.Kind,
-                    MaxStack = definition.MaxStack,
-                };
+                    // Tagged only with the item, so the equipment's modifiers can be rebuilt without touching others.
+                    var modifier = definition.Modifiers[m];
+                    modifier.SourceItemId = entry.Id;
+                    modifier.SourceEffectId = default;
+                    modifiers[m] = modifier;
+                }
+            }
+        }
+
+        private void ValidateItem(ItemDefinition definition)
+        {
+            if (definition.MaxStack < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' needs MaxStack >= 1.");
+            }
+
+            if (definition.Kind == ItemKind.Equipment)
+            {
+                if (definition.Equipment == EquipmentType.None || definition.MaxStack != 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Equipment '{definition.Key}' needs an equipment type and MaxStack 1.");
+                }
+            }
+            else if (definition.Equipment != EquipmentType.None || definition.Modifiers.Count > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
+            }
+
+            if (definition.Rank < 0 || (definition.Rank > 0 && !default(EquipmentFit).IsMain(definition.Equipment)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment ranks above 0.");
             }
         }
 

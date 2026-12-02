@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
 
@@ -10,5 +11,10 @@ namespace Pit.Authoring.ContentAssets
         public ItemKind Kind;
         [Min(1)]
         public int MaxStack = 1;
+        [Header("Equipment")]
+        public EquipmentType Equipment;
+        [Min(0)]
+        public int Rank;
+        public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
     }
 }

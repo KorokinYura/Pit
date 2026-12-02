@@ -14,3 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.ItemAsset
   Kind: 10
   MaxStack: 1
+  Equipment: 10
+  Rank: 0
+  Modifiers:
+  - Stat: 10
+    Flat: 3
+    Percent: 0

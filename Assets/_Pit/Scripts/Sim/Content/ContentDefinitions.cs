@@ -71,6 +71,12 @@ namespace Pit.Sim.Content
         public string Key = string.Empty;
         public ItemKind Kind;
         public int MaxStack;
+        /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>
+        public EquipmentType Equipment;
+        /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment.</summary>
+        public int Rank;
+        /// <summary>Stat changes while the item is equipped.</summary>
+        public List<StatModifier> Modifiers = new List<StatModifier>();
     }
 
     public sealed class LootEntryDefinition

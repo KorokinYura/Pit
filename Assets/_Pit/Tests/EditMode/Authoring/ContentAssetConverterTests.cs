@@ -54,6 +54,24 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_ItemTypeRankAndModifiers()
+        {
+            var cap = Create<ItemAsset>("cap");
+            cap.Kind = ItemKind.Equipment;
+            cap.Equipment = EquipmentType.Helmet;
+            cap.Rank = 1;
+            cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { cap });
+
+            var item = content.Items[0];
+            Assert.That(item.Equipment, Is.EqualTo(EquipmentType.Helmet));
+            Assert.That(item.Rank, Is.EqualTo(1));
+            Assert.That(item.Modifiers[0].Stat, Is.EqualTo(StatType.Defense));
+            Assert.That(item.Modifiers[0].Flat, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
@@ -102,6 +120,9 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
+                ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
+                Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
+                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));
             }
             finally
             {

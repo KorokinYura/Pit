@@ -125,6 +125,10 @@ namespace Pit.Sim.Content
         public ContentId Id;
         public ItemKind Kind;
         public int MaxStack;
+        public EquipmentType Equipment;
+        public int Rank;
+        /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
+        public BlobArray<StatModifier> Modifiers;
 
         ContentId IContentEntry.Id => Id;
     }

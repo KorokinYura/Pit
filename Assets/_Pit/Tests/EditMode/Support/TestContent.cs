@@ -87,7 +87,14 @@ namespace Pit.Tests.Support
         private void AddItems(ContentDefinitions content)
         {
             content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99 });
-            content.Items.Add(new ItemDefinition { Key = "rusty_sword", Kind = ItemKind.Equipment, MaxStack = 1 });
+            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, Flat(StatType.Attack, 3));
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, Flat(StatType.Defense, 2));
+            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
+            AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, Flat(StatType.Attack, 6));
+            AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, Flat(StatType.Defense, 3));
+            AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, Flat(StatType.Attack, 10));
+            AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, Flat(StatType.Attack, 8));
+            AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, new StatModifier { Stat = StatType.Attack, Percent = 10 });
             content.LootTables.Add(new LootTableDefinition
             {
                 Key = "rat_loot",
@@ -97,6 +104,24 @@ namespace Pit.Tests.Support
                     new LootEntryDefinition { Item = "rusty_sword", ChancePermille = 100, Min = 1, Max = 1 },
                 },
             });
+        }
+
+        private void AddEquipment(ContentDefinitions content, string key, EquipmentType type, int rank, params StatModifier[] modifiers)
+        {
+            content.Items.Add(new ItemDefinition
+            {
+                Key = key,
+                Kind = ItemKind.Equipment,
+                MaxStack = 1,
+                Equipment = type,
+                Rank = rank,
+                Modifiers = new List<StatModifier>(modifiers),
+            });
+        }
+
+        private StatModifier Flat(StatType stat, int value)
+        {
+            return new StatModifier { Stat = stat, Flat = value };
         }
 
         private void AddLocations(ContentDefinitions content)
