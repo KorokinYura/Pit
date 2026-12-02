@@ -31,7 +31,7 @@
 - An enhanced item sells for its base price (enhancement is not refunded).
 - **Quests (Yura):** progress is visible live (`ActiveQuest.Progress` of `KillCount`); the reward is given only when the player claims it (`TurnInQuestRequest`); a quest may require another quest to be completed first (chains); a reward may raise the active character limit. Kill credit uses Plan 01's kill reward rule: the killer must be a character in a group at the moment of the kill.
 - **Skill bar consumables (Yura):** a slot that holds an item stays when the item runs out (the UI dims its icon while `InventoryEditor.CountOf` is 0) and is used again automatically as soon as the item is back in the character's inventory.
-- Values (authoring defaults; `TestConfig` uses them too except where noted): `StartingGold = 0`, `HireCost = 1000` (TestConfig: 0), `FreeHires = 1`, `SellPricePercent = 25`, `StartingActiveCharacterLimit = 4` (Plan 01's `MaxActiveCharacters`, renamed), `MaxActiveQuests = 5`, `EnhanceSuccessChancePermille = [1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100]` (index = current level). TestConfig keeps hiring free so Plan 01 tests, which hire freely and assert exact gold, stay valid; economy tests set their own values with `SimTestWorld.SetSingleton`.
+- Values (authoring defaults; `TestConfig` uses them too except where noted): `StartingGold = 0`, `HireCost = 1000` (TestConfig: 0), `FreeHires = 1`, `SellPricePercent = 25`, `StartingActiveCharacterLimit = 3` (Plan 01's `MaxActiveCharacters`, renamed; Yura, 2026-12-02; TestConfig keeps 4 so Plan 01 group tests stay valid), `MaxActiveQuests = 5`, `EnhanceSuccessChancePermille = [1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100]` (index = current level). TestConfig keeps hiring free so Plan 01 tests, which hire freely and assert exact gold, stay valid; economy tests set their own values with `SimTestWorld.SetSingleton`.
 - Item requests are handled in an order derived from their content (owner `PersistentId`, container kind, slot, then the other fields), never by entity index (guidelines 4.2).
 - Saves store `ContentId` values, `PersistentId`s and slot indices, never `Entity`; a save names its format version (`1`).
 
@@ -607,7 +607,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 **Interfaces:**
 - Consumes: `UnitDiedEvent`, `UnitDiedEventOrder`, `LocationLookup`, `ItemContainers`, `InventoryEditor`, `PlayerWallet`.
 - Produces:
-  - `struct ActiveCharacterLimit : IComponentData { int Value; }` — singleton created by `PlayerStateBootstrapSystem` with `SimConfig.StartingActiveCharacterLimit`. `CreateGroupSystem` (`RequireForUpdate<ActiveCharacterLimit>`) rejects when the characters in groups would exceed `Value`; its Plan 01 tests keep passing with the same number.
+  - `struct ActiveCharacterLimit : IComponentData { int Value; }` — singleton created by `PlayerStateBootstrapSystem` with `SimConfig.StartingActiveCharacterLimit`. `CreateGroupSystem` (`RequireForUpdate<ActiveCharacterLimit>`) rejects when the characters in groups would exceed `Value`; its Plan 01 tests keep passing because TestConfig keeps 4.
   - `partial struct QuestProgressSystem : ISystem` — `SimRewardGroup`, `[UpdateAfter(typeof(KillRewardSystem))]`, `[UpdateBefore(typeof(EnemyDeathSystem))]` (the victim entity still exists); deaths in `UnitDiedEventOrder`; a death counts when the victim is an enemy and the killer is a character in a group (as in `KillRewardSystem`); every active quest whose `EnemyId` matches the victim's definition and whose `LocationId` is none or the death location's definition gets `Progress = min(KillCount, Progress + 1)`.
   - `struct TurnInQuestRequest : IComponentData { ContentId QuestId; }` — sent when the player clicks a finished quest; nothing is claimed automatically. `TurnInQuestSystem` — after `AbandonQuestSystem`; rejects a quest that isn't active or isn't finished; otherwise adds every reward item to the stash (unlimited, so it always fits), `Gold += RewardGold`, `ActiveCharacterLimit.Value += RewardActiveCharacterSlots`, removes the active entry and records `CompletedQuest` if it is not there yet.
 
@@ -624,7 +624,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void TurnIn_OneTime_CannotBeTakenAgain() { /* king_slayer claimed → Take rejected */ }
 [Test] public void TurnIn_Unfinished_Rejected() { /* progress 2 of 3 → rejected, nothing given */ }
 // ActiveCharacterLimitTests
-[Test] public void Limit_StartsFromConfig() { /* after 1 tick → 4 */ }
+[Test] public void Limit_StartsFromConfig() { /* after 1 tick → 4 (TestConfig) */ }
 [Test] public void CreateGroup_OverLimit_Rejected() { /* limit 2 (SetSingleton config), group of 3 → rejected */ }
 [Test] public void QuestReward_RaisesLimit() { /* king_slayer claimed → limit 5; a fifth character can join a group */ }
 ```
@@ -788,7 +788,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
-[Test] public void Defaults_EconomyAndEnhancement() { /* new GameObject + SimConfigAuthoring → CreateEconomyRules() == { StartingGold 0, HireCost 1000, FreeHires 1, SellPricePercent 25 }, CreateEnhancementRules() chance table == Global Constraints, CreateSimConfig().MaxActiveQuests 5, StartingActiveCharacterLimit 4 */ }
+[Test] public void Defaults_EconomyAndEnhancement() { /* new GameObject + SimConfigAuthoring → CreateEconomyRules() == { StartingGold 0, HireCost 1000, FreeHires 1, SellPricePercent 25 }, CreateEnhancementRules() chance table == Global Constraints, CreateSimConfig().MaxActiveQuests 5, StartingActiveCharacterLimit 3 */ }
 [Test] public void Convert_ThenBuild_FullTestContentMirror() { /* the converter test's asset set extended with the Plan 02 content → Build finds general_store, weapon_scroll, the long_sword recipe and king_slayer */ }
 ```
 
