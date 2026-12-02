@@ -85,6 +85,7 @@ namespace Pit.Authoring
                 DamagePercent = asset.DamagePercent,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
+                HealPercent = asset.HealPercent,
             };
         }
 
@@ -116,6 +117,8 @@ namespace Pit.Authoring
                 ScrollType = asset.ScrollType,
                 Price = asset.Price,
                 IsSellable = asset.IsSellable,
+                UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
+                UseTrigger = asset.UseTrigger,
             };
         }
 

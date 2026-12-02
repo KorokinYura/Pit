@@ -36,6 +36,9 @@ namespace Pit.Authoring
         public int SkillBarSlotCount = 8;
         [Min(1)]
         public int MaxActiveCharacters = 4;
+        [Range(0, 100)]
+        [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion.")]
+        public int DefaultHealThresholdPercent = 50;
 
         [Header("Loot")]
         [Min(1)]
@@ -101,6 +104,7 @@ namespace Pit.Authoring
                 PickupRadius = PickupRadius,
                 LootScatter = LootScatter,
                 LocationSpacing = LocationSpacing,
+                DefaultHealThresholdPercent = DefaultHealThresholdPercent,
             };
         }
 

@@ -15,5 +15,7 @@ namespace Pit.Sim.Core
         /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
         public float LootScatter;
         public float LocationSpacing;
+        /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
+        public int DefaultHealThresholdPercent;
     }
 }

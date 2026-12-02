@@ -25,6 +25,15 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void Heal_PercentOfMaxHpAtLeastOne()
+        {
+            Assert.That(Combat().CalculateHeal(100, 40), Is.EqualTo(40));
+            Assert.That(Combat().CalculateHeal(99, 40), Is.EqualTo(39));
+            Assert.That(Combat().CalculateHeal(1, 1), Is.EqualTo(1));
+            Assert.That(Combat().CalculateHeal(100, 0), Is.EqualTo(0));
+        }
+
+        [Test]
         public void AttackSpeed_ShortensBasicCooldown()
         {
             Assert.That(Combat().CalculateCooldownTicks(10, true, 200), Is.EqualTo(5));

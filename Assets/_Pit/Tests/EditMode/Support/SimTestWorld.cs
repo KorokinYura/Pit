@@ -230,6 +230,25 @@ namespace Pit.Tests.Support
             Request(new DismantleItemRequest { Slot = slot, ItemId = new ContentId(itemKey) });
         }
 
+        /// <summary>Requests a skill-bar slot change (a skill or an item; both null clear it) and runs one tick.</summary>
+        public void SetSkillBarSlot(Entity character, int slot, string? skillKey, string? itemKey, bool isLooped)
+        {
+            Request(new SetSkillBarSlotRequest
+            {
+                Character = character,
+                Slot = slot,
+                SkillId = skillKey != null ? new ContentId(skillKey) : default,
+                ItemId = itemKey != null ? new ContentId(itemKey) : default,
+                IsLooped = isLooped,
+            });
+        }
+
+        /// <summary>Requests a character's heal threshold and runs one tick.</summary>
+        public void SetHealThreshold(Entity character, int percent)
+        {
+            Request(new SetHealThresholdRequest { Character = character, Percent = percent });
+        }
+
         /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
         public void Craft(string recipeKey, int times = 1)
         {
@@ -307,9 +326,10 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>
-        public void OrderSkill(Entity user, string skillKey, Entity target)
+        public void OrderSkill(Entity user, string skillKey, Entity target, string? itemKey = null)
         {
-            EntityManager.SetComponentData(user, new ActionIntent { SkillId = new ContentId(skillKey), Target = target });
+            var itemId = itemKey != null ? new ContentId(itemKey) : default;
+            EntityManager.SetComponentData(user, new ActionIntent { SkillId = new ContentId(skillKey), Target = target, ItemId = itemId });
             EntityManager.SetComponentEnabled<ActionIntent>(user, true);
         }
 

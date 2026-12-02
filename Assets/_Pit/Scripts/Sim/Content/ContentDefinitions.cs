@@ -45,6 +45,8 @@ namespace Pit.Sim.Content
         public int DamagePercent;
         public string? Effect;
         public int EffectChancePermille = 1000;
+        /// <summary>Percent of each target's MaxHp restored at once (0…100).</summary>
+        public int HealPercent;
     }
 
     public sealed class EffectDefinition
@@ -92,6 +94,10 @@ namespace Pit.Sim.Content
         /// <summary>The base price in gold: what a shop charges; selling pays a share of it.</summary>
         public int Price;
         public bool IsSellable = true;
+        /// <summary>The skill a <see cref="ItemKind.Consumable"/> casts when used; required for consumables only.</summary>
+        public string? UseSkill;
+        /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
+        public ConsumableTrigger UseTrigger;
     }
 
     /// <summary>A shop and the items it sells, listed explicitly.</summary>

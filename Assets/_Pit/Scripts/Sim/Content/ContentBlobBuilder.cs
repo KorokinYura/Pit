@@ -38,7 +38,7 @@ namespace Pit.Sim.Content
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
-                BuildItems(ref builder, ref root, definitions.Items);
+                BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
@@ -85,7 +85,13 @@ namespace Pit.Sim.Content
                     DamagePercent = definition.DamagePercent,
                     EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key),
                     EffectChancePermille = definition.EffectChancePermille,
+                    HealPercent = definition.HealPercent,
                 };
+                bool healsEnemy = definition.HealPercent > 0 && definition.Target == SkillTarget.Enemy;
+                if (definition.HealPercent < 0 || definition.HealPercent > 100 || healsEnemy)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}%; it must be 0…100, and an Enemy skill heals nobody.");
+                }
             }
         }
 
@@ -139,7 +145,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions)
+        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, KnownIds ids)
         {
             var sorted = SortById(definitions, item => item.Key);
             var array = builder.Allocate(ref root.Items, sorted.Count);
@@ -148,6 +154,8 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ValidateItem(definition);
                 ref var entry = ref array[i];
+                entry.UseSkillId = BuildUseSkill(definition, skills, ids);
+                entry.UseTrigger = definition.UseTrigger;
                 entry.Id = new ContentId(definition.Key);
                 entry.Kind = definition.Kind;
                 entry.MaxStack = definition.MaxStack;
@@ -161,6 +169,39 @@ namespace Pit.Sim.Content
                 BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
                 BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
             }
+        }
+
+        /// <summary>
+        /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
+        /// effect, LowHealth one that heals. Other items have none.
+        /// </summary>
+        private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
+        {
+            if (definition.Kind != ItemKind.Consumable)
+            {
+                if (!string.IsNullOrEmpty(definition.UseSkill) || definition.UseTrigger != default)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not a consumable, so it has no use skill or trigger.");
+                }
+
+                return default;
+            }
+
+            var skillId = ResolveRequired(definition.UseSkill!, ids.Skills, "skill", definition.Key);
+            var skill = skills.Find(candidate => candidate.Key == definition.UseSkill);
+            bool isOnUser = skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group;
+            bool fitsTrigger = definition.UseTrigger switch
+            {
+                ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
+                ConsumableTrigger.LowHealth => skill.HealPercent > 0,
+                _ => false,
+            };
+            if (!isOnUser || !fitsTrigger)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing or a heal for LowHealth.");
+            }
+
+            return skillId;
         }
 
         private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)

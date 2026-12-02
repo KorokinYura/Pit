@@ -29,10 +29,15 @@ namespace Pit.Sim.Roster
         public ControlMode Mode;
     }
 
+    /// <summary>
+    /// A skill or a consumable item, never both. An item slot stays when the item runs out and is used again once
+    /// the character's inventory holds it.
+    /// </summary>
     [InternalBufferCapacity(0)]
     public struct SkillBarSlot : IBufferElementData
     {
         public ContentId SkillId;
+        public ContentId ItemId;
         public bool IsLooped;
     }
 

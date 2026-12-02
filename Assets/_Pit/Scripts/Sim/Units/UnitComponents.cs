@@ -52,6 +52,8 @@ namespace Pit.Sim.Units
     {
         public ContentId SkillId;
         public Entity Target;
+        /// <summary>The consumable used up to cast the skill; none for a plain skill.</summary>
+        public ContentId ItemId;
     }
 
     public struct ActiveEffect : IBufferElementData
@@ -75,6 +77,8 @@ namespace Pit.Sim.Units
         OnCooldown = 20,
         OutOfRange = 30,
         InvalidTarget = 40,
+        /// <summary>The intent named an item the user's inventory doesn't hold.</summary>
+        NoItem = 50,
     }
 
     /// <summary>Outcome of the unit's last skill attempt; read by AI and UI.</summary>

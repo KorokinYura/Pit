@@ -96,6 +96,7 @@ namespace Pit.Sim.Content
         public int DamagePercent;
         public ContentId EffectId;
         public int EffectChancePermille;
+        public int HealPercent;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -143,6 +144,8 @@ namespace Pit.Sim.Content
         public ScrollType ScrollType;
         public int Price;
         public bool IsSellable;
+        public ContentId UseSkillId;
+        public ConsumableTrigger UseTrigger;
 
         ContentId IContentEntry.Id => Id;
     }

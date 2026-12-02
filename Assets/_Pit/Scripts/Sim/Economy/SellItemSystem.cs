@@ -17,7 +17,7 @@ namespace Pit.Sim.Economy
     /// applied in slot order, then item, then count (a whole-stack sale first).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(UnloadInventorySystem))]
+    [UpdateAfter(typeof(SetSkillBarSlotSystem))]
     public partial struct SellItemSystem : ISystem
     {
         private EntityQuery _requests;

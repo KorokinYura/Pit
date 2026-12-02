@@ -28,5 +28,10 @@ namespace Pit.Authoring.ContentAssets
         [Header("Scroll")]
         public ScrollCategory ScrollCategory;
         public ScrollType ScrollType;
+        [Header("Consumable")]
+        [Tooltip("The skill the consumable casts on its user.")]
+        public SkillAsset? UseSkill;
+        [Tooltip("When autobattle uses it from a looped skill-bar slot.")]
+        public ConsumableTrigger UseTrigger;
     }
 }

@@ -8,6 +8,8 @@ using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -21,8 +23,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Writes intents for living characters, per location in registry order, then by PersistentId.
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
-    /// autobattle (spec 5.3): looped skill-bar skills first, then ground loot while no enemy is near, then the nearest
-    /// reachable enemy of its location.
+    /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
+    /// the nearest reachable enemy of its location.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
     /// </summary>
@@ -93,11 +95,14 @@ namespace Pit.Sim.AI
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
                 GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
                 Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
+                Healths = SystemAPI.GetComponentLookup<Health>(true),
+                Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
+                HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Candidates = new NativeList<Candidate>(16, Allocator.Temp),
-                            };
+            };
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
@@ -251,8 +256,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The first ready looped skill-bar skill that is worth using now: a Self or Group buff the character lacks,
-        /// an Ally effect for a group member in range that lacks it, or an Enemy skill on the target in range.
+        /// The first looped skill-bar slot that is worth using now: a ready skill (a Self or Group buff the character
+        /// lacks, an Ally effect for a group member in range that lacks it, or an Enemy skill on the target in range) or a
+        /// consumable whose trigger holds (see TryUseConsumable).
         /// </summary>
         private bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -260,8 +266,23 @@ namespace Pit.Sim.AI
             var cooldowns = new SkillCooldownEditor(context.Cooldowns[character]);
             for (int slot = 0; slot < bar.Length; slot++)
             {
+                if (!bar[slot].IsLooped)
+                {
+                    continue;
+                }
+
+                if (!bar[slot].ItemId.IsNone)
+                {
+                    if (TryUseConsumable(character, bar[slot].ItemId, cooldowns, ref context))
+                    {
+                        return true;
+                    }
+
+                    continue;
+                }
+
                 var skillId = bar[slot].SkillId;
-                if (!bar[slot].IsLooped || skillId.IsNone || !cooldowns.IsReady(skillId, context.Tick))
+                if (skillId.IsNone || !cooldowns.IsReady(skillId, context.Tick))
                 {
                     continue;
                 }
@@ -281,6 +302,44 @@ namespace Pit.Sim.AI
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// Uses a consumable the inventory holds when its use skill is ready and its trigger holds: a buff whose effect is
+        /// not active on the character, or a heal while health is below the character's HealThreshold. With none left the
+        /// slot is skipped, and used again as soon as the item is back.
+        /// </summary>
+        private bool TryUseConsumable(Entity character, ContentId itemId, SkillCooldownEditor cooldowns, ref DecisionContext context)
+        {
+            int itemIndex = context.Content.Value.FindItem(itemId);
+            if (itemIndex < 0)
+            {
+                return false;
+            }
+
+            ref var item = ref context.Content.Value.Items[itemIndex];
+            int skillIndex = context.Content.Value.FindSkill(item.UseSkillId);
+            if (skillIndex < 0 || !cooldowns.IsReady(item.UseSkillId, context.Tick))
+            {
+                return false;
+            }
+
+            if (new InventoryEditor(context.Inventories[character], context.Content).CountOf(itemId) <= 0)
+            {
+                return false;
+            }
+
+            ref var skill = ref context.Content.Value.Skills[skillIndex];
+            bool isWanted = item.UseTrigger == ConsumableTrigger.LowHealth
+                ? context.IsBelowHealThreshold(character)
+                : !context.HasEffect(character, skill.EffectId);
+            if (!isWanted)
+            {
+                return false;
+            }
+
+            context.Act(character, item.UseSkillId, character, itemId);
+            return true;
         }
 
         private bool TryChooseSkillTarget(Entity character, Entity target, ref SkillBlob skill, ref DecisionContext context, out Entity skillTarget)
@@ -459,6 +518,9 @@ namespace Pit.Sim.AI
             public ComponentLookup<PhysicsVelocity> Velocities;
             public ComponentLookup<GroundItem> GroundItems;
             public BufferLookup<InventorySlot> Inventories;
+            public ComponentLookup<Health> Healths;
+            public ComponentLookup<FinalStats> Stats;
+            public ComponentLookup<HealThreshold> HealThresholds;
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
@@ -489,9 +551,26 @@ namespace Pit.Sim.AI
                 return false;
             }
 
+            /// <summary>Health * 100 below MaxHp * HealThreshold.Percent; false for a unit without them.</summary>
+            public bool IsBelowHealThreshold(Entity unit)
+            {
+                if (!Healths.HasComponent(unit) || !Stats.HasComponent(unit) || !HealThresholds.HasComponent(unit))
+                {
+                    return false;
+                }
+
+                return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
+            }
+
             public void Act(Entity unit, ContentId skillId, Entity target)
             {
-                ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target };
+                Act(unit, skillId, target, default);
+            }
+
+            /// <summary>An intent that also uses up one <paramref name="itemId"/> (none for a plain skill).</summary>
+            public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
+            {
+                ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId };
                 ActionIntents.SetComponentEnabled(unit, true);
             }
 

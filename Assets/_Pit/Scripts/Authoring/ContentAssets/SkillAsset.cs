@@ -15,5 +15,8 @@ namespace Pit.Authoring.ContentAssets
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
+        [Range(0, 100)]
+        [Tooltip("Percent of each target's MaxHp restored at once.")]
+        public int HealPercent;
     }
 }

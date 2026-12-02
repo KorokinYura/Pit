@@ -10,22 +10,24 @@ using Unity.Mathematics;
 namespace Pit.Sim.Combat
 {
     /// <summary>
-    /// Subtracts requested damage from living targets (never below 0) and remembers who dealt it, so the kill can be
-    /// credited. Requests are handled in a stable order (see OrderRequests); once a target's health reaches 0, later
-    /// requests are ignored, so the killing blow keeps the credit. Amounts below 1 are not damage and are ignored.
-    /// Requests are destroyed.
+    /// Applies the tick's heals, then its damage. Heals restore living targets up to their MaxHp. Damage is subtracted
+    /// from living targets (never below 0) and remembers who dealt it, so the kill can be credited. Each kind is handled
+    /// in a stable order (see OrderRequests); once a target's health reaches 0, later requests are ignored, so the
+    /// killing blow keeps the credit. Amounts below 1 are ignored. Requests are destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(RecalculateStatsSystem))]
     public partial struct ApplyDamageSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityQuery _heals;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
             _requests = SystemAPI.QueryBuilder().WithAll<DamageRequest>().Build();
-            state.RequireForUpdate(_requests);
+            _heals = SystemAPI.QueryBuilder().WithAll<HealRequest>().Build();
+            state.RequireForUpdate(SystemAPI.QueryBuilder().WithAny<DamageRequest, HealRequest>().Build());
         }
 
         [BurstCompile]
@@ -34,26 +36,43 @@ namespace Pit.Sim.Combat
             // RecalculateStatsSystem's job writes Health earlier in this tick.
             state.CompleteDependency();
             var healths = SystemAPI.GetComponentLookup<Health>();
+            var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
             var lastDamagedBy = SystemAPI.GetComponentLookup<LastDamagedBy>();
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
 
-            var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
-            for (int i = 0; i < requests.Length; i++)
+            var heals = OrderHeals(persistentIds);
+            for (int i = 0; i < heals.Length; i++)
             {
-                var request = requests[i].Request;
-                var target = request.Target;
-                if (request.Amount <= 0 || !IsAlive(target, healths, dead) || !lastDamagedBy.HasComponent(target))
+                var heal = heals[i];
+                if (heal.Amount <= 0 || !IsAlive(heal.Target, healths, dead) || !finalStats.HasComponent(heal.Target))
                 {
                     continue;
                 }
 
-                healths[target] = new Health { Current = math.max(0, healths[target].Current - request.Amount) };
-                lastDamagedBy[target] = new LastDamagedBy { Source = request.Source };
+                int current = healths[heal.Target].Current;
+                int maxHp = finalStats[heal.Target].Value.MaxHp;
+                healths[heal.Target] = new Health { Current = math.max(current, math.min(maxHp, current + heal.Amount)) };
             }
 
-            requests.Dispose();
+            var damages = OrderDamage(persistentIds);
+            for (int i = 0; i < damages.Length; i++)
+            {
+                var damage = damages[i];
+                if (damage.Amount <= 0 || !IsAlive(damage.Target, healths, dead) || !lastDamagedBy.HasComponent(damage.Target))
+                {
+                    continue;
+                }
+
+                healths[damage.Target] = new Health { Current = math.max(0, healths[damage.Target].Current - damage.Amount) };
+                lastDamagedBy[damage.Target] = new LastDamagedBy { Source = damage.Source };
+            }
+
+            heals.Dispose();
+            damages.Dispose();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
+            commands.DestroyEntity(_heals, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
@@ -66,23 +85,17 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// Requests in an order that depends only on their content (target, source, amount), never on entity indices,
+        /// Damage in an order that depends only on its content (target, source, amount), never on entity indices,
         /// which are reused and would let unrelated entity churn change who gets the kill. Sources without a PersistentId
         /// (none, or already destroyed) share id 0; their relative order is not defined.
         /// </summary>
-        private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
+        private NativeArray<HealthChange> OrderDamage(ComponentLookup<PersistentId> persistentIds)
         {
             var requests = _requests.ToComponentDataArray<DamageRequest>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
+            var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                var request = requests[i];
-                ordered[i] = new OrderedRequest
-                {
-                    TargetId = persistentIds.HasComponent(request.Target) ? persistentIds[request.Target].Value : 0,
-                    SourceId = persistentIds.HasComponent(request.Source) ? persistentIds[request.Source].Value : 0,
-                    Request = request,
-                };
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, persistentIds);
             }
 
             requests.Dispose();
@@ -90,13 +103,40 @@ namespace Pit.Sim.Combat
             return ordered;
         }
 
-        private struct OrderedRequest : IComparable<OrderedRequest>
+        /// <summary>Heals in the same content-derived order as damage.</summary>
+        private NativeArray<HealthChange> OrderHeals(ComponentLookup<PersistentId> persistentIds)
+        {
+            var requests = _heals.ToComponentDataArray<HealRequest>(Allocator.Temp);
+            var ordered = new NativeArray<HealthChange>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
+            {
+                ordered[i] = new HealthChange(requests[i].Target, requests[i].Source, requests[i].Amount, persistentIds);
+            }
+
+            requests.Dispose();
+            ordered.Sort();
+            return ordered;
+        }
+
+        /// <summary>A damage or heal request with the PersistentIds it is ordered by.</summary>
+        private struct HealthChange : IComparable<HealthChange>
         {
             public ulong TargetId;
             public ulong SourceId;
-            public DamageRequest Request;
+            public Entity Target;
+            public Entity Source;
+            public int Amount;
 
-            public int CompareTo(OrderedRequest other)
+            public HealthChange(Entity target, Entity source, int amount, ComponentLookup<PersistentId> persistentIds)
+            {
+                TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
+                SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : 0;
+                Target = target;
+                Source = source;
+                Amount = amount;
+            }
+
+            public int CompareTo(HealthChange other)
             {
                 int order = TargetId.CompareTo(other.TargetId);
                 if (order == 0)
@@ -104,7 +144,7 @@ namespace Pit.Sim.Combat
                     order = SourceId.CompareTo(other.SourceId);
                 }
 
-                return order != 0 ? order : Request.Amount.CompareTo(other.Request.Amount);
+                return order != 0 ? order : Amount.CompareTo(other.Amount);
             }
         }
     }

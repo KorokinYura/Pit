@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
@@ -9,7 +10,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, a level 1 character in the pool: stats from the given base stats, auto control,
-    /// empty inventory and equipment, and a skill bar with the class skills except the basic attack, looped, from slot 0.
+    /// empty inventory and equipment, the default heal threshold, and a skill bar with the class skills except the basic
+    /// attack, looped, from slot 0.
     /// </summary>
     public struct CharacterFactory
     {
@@ -32,6 +34,7 @@ namespace Pit.Sim.Roster
             _commands.AddComponent<StatsDirty>(character);
             _commands.AddComponent(character, new Control { Mode = ControlMode.Auto });
             _commands.AddComponent(character, new GroupMember { Group = Entity.Null });
+            _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
 
             var inventory = _commands.AddBuffer<InventorySlot>(character);
             inventory.Resize(config.InventorySlotCount, NativeArrayOptions.ClearMemory);

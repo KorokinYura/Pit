@@ -20,6 +20,12 @@ namespace Pit.Sim.Combat
             return math.max(MinDamage, attack * damagePercent / 100 - defense);
         }
 
+        /// <summary>maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
+        public int CalculateHeal(int maxHp, int healPercent)
+        {
+            return healPercent <= 0 ? 0 : math.max(1, maxHp * healPercent / 100);
+        }
+
         /// <summary>
         /// Basic attacks speed up with AttackSpeed (percent, 100 = base, never below StatRules.MinSpeedPercent);
         /// other skills keep their base cooldown.

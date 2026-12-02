@@ -52,6 +52,8 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "slash", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100 });
             content.Skills.Add(new SkillDefinition { Key = "battle_cry", Target = SkillTarget.Group, Range = 0f, CooldownTicks = 150, DamagePercent = 0, Effect = "battle_cry_fx" });
             content.Skills.Add(new SkillDefinition { Key = "bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 12, DamagePercent = 100 });
+            content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });
+            content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });
             content.Skills.Add(new SkillDefinition { Key = "poison_bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 50, DamagePercent = 50, Effect = "poison", EffectChancePermille = 500 });
         }
 
@@ -63,6 +65,13 @@ namespace Pit.Tests.Support
                 IsDebuff = false,
                 DurationTicks = 100,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 20 } },
+            });
+            content.Effects.Add(new EffectDefinition
+            {
+                Key = "rage_fx",
+                IsDebuff = false,
+                DurationTicks = 200,
+                Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 30 } },
             });
             content.Effects.Add(new EffectDefinition { Key = "poison", IsDebuff = true, DurationTicks = 50, DamagePerSecond = 3 });
         }
@@ -99,7 +108,8 @@ namespace Pit.Tests.Support
         private void AddItems(ContentDefinitions content)
         {
             content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
-            content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50 });
+            content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50, UseSkill = "drink_rage", UseTrigger = ConsumableTrigger.EffectMissing });
+            content.Items.Add(new ItemDefinition { Key = "heal_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 40, UseSkill = "drink_heal", UseTrigger = ConsumableTrigger.LowHealth });
             content.Items.Add(new ItemDefinition { Key = "crystal", Kind = ItemKind.Resource, MaxStack = 999, Price = 500 });
             content.Items.Add(new ItemDefinition { Key = "iron_ore", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
             content.Items.Add(new ItemDefinition { Key = "coal", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
