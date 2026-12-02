@@ -146,6 +146,38 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_LearnablePassiveAndRarity()
+        {
+            var slash = Create<SkillAsset>("slash");
+            var toughness = Create<SkillAsset>("toughness");
+            toughness.IsPassive = true;
+            toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
+            toughness.InventorySlotBonus = 5;
+            var book = Create<ItemAsset>("toughness_book");
+            book.Kind = ItemKind.SkillBook;
+            book.Rarity = ItemRarity.Epic;
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.BasicAttack = slash;
+            warrior.Learnable.Add(new LearnableSkillEntry { Skill = toughness, Level = 4, GoldCost = 300, Book = book });
+            warrior.Learnable.Add(new LearnableSkillEntry { Skill = slash });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash, toughness, book, warrior });
+
+            var learnable = content.Classes[0].Learnable;
+            Assert.That(learnable[0].Skill, Is.EqualTo("toughness"));
+            Assert.That(learnable[0].Level, Is.EqualTo(4));
+            Assert.That(learnable[0].GoldCost, Is.EqualTo(300));
+            Assert.That(learnable[0].Book, Is.EqualTo("toughness_book"));
+            Assert.That(learnable[1].Book, Is.Null);
+            var passive = content.Skills.Find(skill => skill.Key == "toughness");
+            Assert.That(passive.IsPassive, Is.True);
+            Assert.That(passive.PassiveModifiers[0].Stat, Is.EqualTo(StatType.MaxHp));
+            Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
+            Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
+            Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
+        }
+
+        [Test]
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");

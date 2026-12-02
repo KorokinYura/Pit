@@ -5,8 +5,9 @@ namespace Pit.Sim.Stats
 {
     /// <summary>
     /// A flat and/or percent change to one stat. The source ids say where it came from: an effect
-    /// (<see cref="SourceEffectId"/>, removed when the effect ends) or an equipped item (<see cref="SourceItemId"/>,
-    /// rebuilt when the equipment changes). Both are none for modifiers with no tracked source.
+    /// (<see cref="SourceEffectId"/>, removed when the effect ends), an equipped item (<see cref="SourceItemId"/>) or a
+    /// known passive skill (<see cref="SourceSkillId"/>); the last two are permanent and rebuilt together when the
+    /// equipment or the known skills change. All are none for modifiers with no tracked source.
     /// </summary>
     public struct StatModifier : IBufferElementData
     {
@@ -15,5 +16,6 @@ namespace Pit.Sim.Stats
         public int Percent;
         public ContentId SourceEffectId;
         public ContentId SourceItemId;
+        public ContentId SourceSkillId;
     }
 }

@@ -83,8 +83,32 @@ namespace Pit.Sim.Content
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         public BlobArray<ContentId> SkillIds;
+        public BlobArray<LearnableSkillBlob> Learnable;
 
         ContentId IContentEntry.Id => Id;
+
+        /// <summary>The index of the skill in <see cref="Learnable"/>, or -1.</summary>
+        public int FindLearnable(ContentId skillId)
+        {
+            for (int i = 0; i < Learnable.Length; i++)
+            {
+                if (Learnable[i].SkillId == skillId)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+    }
+
+    public struct LearnableSkillBlob
+    {
+        public ContentId SkillId;
+        public int Level;
+        public int GoldCost;
+        /// <summary>None when no book is needed.</summary>
+        public ContentId BookItemId;
     }
 
     public struct SkillBlob : IContentEntry
@@ -97,6 +121,10 @@ namespace Pit.Sim.Content
         public ContentId EffectId;
         public int EffectChancePermille;
         public int HealPercent;
+        public bool IsPassive;
+        /// <summary>Tagged with SourceSkillId = <see cref="Id"/>.</summary>
+        public BlobArray<StatModifier> PassiveModifiers;
+        public int InventorySlotBonus;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -146,6 +174,7 @@ namespace Pit.Sim.Content
         public bool IsSellable;
         public ContentId UseSkillId;
         public ConsumableTrigger UseTrigger;
+        public ItemRarity Rarity;
 
         ContentId IContentEntry.Id => Id;
     }

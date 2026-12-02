@@ -113,6 +113,15 @@ namespace Pit.Sim.Items
             return count - remaining;
         }
 
+        /// <summary>Appends empty slots after the existing ones, so filled slots keep their indices.</summary>
+        public void AddSlots(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                _slots.Add(default);
+            }
+        }
+
         /// <summary>
         /// How many more of the item fit: free room in its stacks plus MaxStack per empty slot; int.MaxValue when
         /// unlimited, 0 for an item missing from content.

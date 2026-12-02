@@ -24,6 +24,8 @@ namespace Pit.Sim.Content
                 Enemies = CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
                 Items = CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = CollectIds(definitions.LootTables, table => table.Key, "loot table"),
+                PassiveSkills = new HashSet<ContentId>(definitions.Skills.FindAll(skill => skill.IsPassive).ConvertAll(skill => new ContentId(skill.Key))),
+                SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),
             };
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             CollectIds(definitions.Locations, location => location.Key, "location");
@@ -66,6 +68,37 @@ namespace Pit.Sim.Content
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
                 BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
+                BuildLearnable(ref builder, ref entry, definition, ids);
+            }
+        }
+
+        /// <summary>Learnable skills are not class skills, each listed once, from level 1, at a non-negative cost, with a SkillBook if any.</summary>
+        private void BuildLearnable(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, KnownIds ids)
+        {
+            var known = new HashSet<ContentId>(definition.Skills.ConvertAll(key => new ContentId(key)));
+
+            var learnable = builder.Allocate(ref entry.Learnable, definition.Learnable.Count);
+            for (int l = 0; l < definition.Learnable.Count; l++)
+            {
+                var skill = definition.Learnable[l];
+                var skillId = ResolveRequired(skill.Skill, ids.Skills, "skill", definition.Key);
+                var bookId = ResolveOptional(skill.Book, ids.Items, "item", definition.Key);
+                if (!known.Add(skillId) || skillId == entry.BasicAttackSkillId || skill.Level < 1 || skill.GoldCost < 0 || (!bookId.IsNone && !ids.SkillBooks.Contains(bookId)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' can't learn '{skill.Skill}' this way: it must be a new skill, from level 1, with GoldCost >= 0 and a SkillBook if any.");
+                }
+
+                learnable[l] = new LearnableSkillBlob { SkillId = skillId, Level = skill.Level, GoldCost = skill.GoldCost, BookItemId = bookId };
+            }
+        }
+
+        /// <summary>A passive skill is never used, so it can't be a basic attack or a skill a unit uses.</summary>
+        private void RejectPassive(string basicAttackKey, List<string> skillKeys, KnownIds ids, string ownerKey)
+        {
+            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)) || skillKeys.Exists(key => ids.PassiveSkills.Contains(new ContentId(key))))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skillKeys), $"'{ownerKey}' lists a passive skill as a basic attack or a skill; passive skills are only learned.");
             }
         }
 
@@ -76,17 +109,34 @@ namespace Pit.Sim.Content
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
-                array[i] = new SkillBlob
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Target = definition.Target;
+                entry.Range = definition.Range;
+                entry.CooldownTicks = definition.CooldownTicks;
+                entry.DamagePercent = definition.DamagePercent;
+                entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
+                entry.EffectChancePermille = definition.EffectChancePermille;
+                entry.HealPercent = definition.HealPercent;
+                entry.IsPassive = definition.IsPassive;
+                entry.InventorySlotBonus = definition.InventorySlotBonus;
+                var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
+                for (int m = 0; m < definition.PassiveModifiers.Count; m++)
                 {
-                    Id = new ContentId(definition.Key),
-                    Target = definition.Target,
-                    Range = definition.Range,
-                    CooldownTicks = definition.CooldownTicks,
-                    DamagePercent = definition.DamagePercent,
-                    EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key),
-                    EffectChancePermille = definition.EffectChancePermille,
-                    HealPercent = definition.HealPercent,
-                };
+                    // Tagged only with the skill, so they are rebuilt with the other permanent modifiers.
+                    var modifier = definition.PassiveModifiers[m];
+                    modifier.SourceSkillId = entry.Id;
+                    modifier.SourceItemId = default;
+                    modifier.SourceEffectId = default;
+                    passiveModifiers[m] = modifier;
+                }
+
+                bool hasPassiveData = definition.PassiveModifiers.Count > 0 || definition.InventorySlotBonus != 0;
+                if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers or a non-negative inventory slot bonus.");
+                }
+
                 bool healsEnemy = definition.HealPercent > 0 && definition.Target == SkillTarget.Enemy;
                 if (definition.HealPercent < 0 || definition.HealPercent > 100 || healsEnemy)
                 {
@@ -119,6 +169,7 @@ namespace Pit.Sim.Content
                     var modifier = definition.Modifiers[m];
                     modifier.SourceEffectId = entry.Id;
                     modifier.SourceItemId = default;
+                    modifier.SourceSkillId = default;
                     modifiers[m] = modifier;
                 }
             }
@@ -142,6 +193,7 @@ namespace Pit.Sim.Content
                 entry.LootTableId = ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
                 BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
             }
         }
 
@@ -156,6 +208,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.UseSkillId = BuildUseSkill(definition, skills, ids);
                 entry.UseTrigger = definition.UseTrigger;
+                entry.Rarity = definition.Rarity;
                 entry.Id = new ContentId(definition.Key);
                 entry.Kind = definition.Kind;
                 entry.MaxStack = definition.MaxStack;
@@ -189,7 +242,7 @@ namespace Pit.Sim.Content
 
             var skillId = ResolveRequired(definition.UseSkill!, ids.Skills, "skill", definition.Key);
             var skill = skills.Find(candidate => candidate.Key == definition.UseSkill);
-            bool isOnUser = skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group;
+            bool isOnUser = !skill.IsPassive && (skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group);
             bool fitsTrigger = definition.UseTrigger switch
             {
                 ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
@@ -213,6 +266,7 @@ namespace Pit.Sim.Content
                 var modifier = definitions[m];
                 modifier.SourceItemId = itemId;
                 modifier.SourceEffectId = default;
+                modifier.SourceSkillId = default;
                 modifiers[m] = modifier;
             }
         }
@@ -552,6 +606,9 @@ namespace Pit.Sim.Content
             public HashSet<ContentId> Enemies = new HashSet<ContentId>();
             public HashSet<ContentId> Items = new HashSet<ContentId>();
             public HashSet<ContentId> LootTables = new HashSet<ContentId>();
+            public HashSet<ContentId> PassiveSkills = new HashSet<ContentId>();
+            /// <summary>Items of kind SkillBook.</summary>
+            public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();
         }
     }
 }

@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Unity.Burst;
 using Unity.Collections;
@@ -11,8 +12,9 @@ namespace Pit.Sim.Items
     /// <summary>
     /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
     /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
-    /// enhancement modifiers times the instance's level, marks the stats dirty and disables the flag. Effect modifiers
-    /// are left alone.
+    /// enhancement modifiers times the instance's level, then the passive modifiers of every known skill in learning
+    /// order, marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment
+    /// and a KnownSkill buffer are handled, so characters are always made by CharacterFactory.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -44,7 +46,7 @@ namespace Pit.Sim.Items
             [ReadOnly]
             public ComponentLookup<Enhancement> Enhancements;
 
-            private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
+            private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
             {
                 new StatModifierEditor(modifiers).RemovePermanentModifiers();
                 for (int slot = 0; slot < equipment.Length; slot++)
@@ -69,6 +71,15 @@ namespace Pit.Sim.Items
                         modifier.Flat *= level;
                         modifier.Percent *= level;
                         modifiers.Add(modifier);
+                    }
+                }
+
+                for (int s = 0; s < knownSkills.Length; s++)
+                {
+                    int skillIndex = Content.Value.FindSkill(knownSkills[s].SkillId);
+                    for (int m = 0; skillIndex >= 0 && m < Content.Value.Skills[skillIndex].PassiveModifiers.Length; m++)
+                    {
+                        modifiers.Add(Content.Value.Skills[skillIndex].PassiveModifiers[m]);
                     }
                 }
 

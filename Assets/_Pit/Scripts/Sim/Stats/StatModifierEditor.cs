@@ -36,12 +36,12 @@ namespace Pit.Sim.Stats
             }
         }
 
-        /// <summary>Drops every modifier that came from a permanent source (an equipped item); effect ones stay.</summary>
+        /// <summary>Drops every modifier that came from a permanent source (an equipped item or a passive skill); effect ones stay.</summary>
         public void RemovePermanentModifiers()
         {
             for (int i = _modifiers.Length - 1; i >= 0; i--)
             {
-                if (!_modifiers[i].SourceItemId.IsNone)
+                if (!_modifiers[i].SourceItemId.IsNone || !_modifiers[i].SourceSkillId.IsNone)
                 {
                     _modifiers.RemoveAt(i);
                 }

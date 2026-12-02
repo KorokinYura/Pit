@@ -16,5 +16,7 @@ namespace Pit.Authoring.ContentAssets
         public SkillAsset? BasicAttack;
         [Tooltip("All class skills, the basic attack included.")]
         public List<SkillAsset> Skills = new List<SkillAsset>();
+        [Tooltip("Skills learned later in the hub.")]
+        public List<LearnableSkillEntry> Learnable = new List<LearnableSkillEntry>();
     }
 }

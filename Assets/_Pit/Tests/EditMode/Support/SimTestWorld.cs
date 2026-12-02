@@ -12,6 +12,7 @@ using Pit.Sim.Loot;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -247,6 +248,24 @@ namespace Pit.Tests.Support
         public void SetHealThreshold(Entity character, int percent)
         {
             Request(new SetHealThresholdRequest { Character = character, Percent = percent });
+        }
+
+        /// <summary>Requests learning a skill for a character and runs one tick.</summary>
+        public void Learn(Entity character, string skillKey)
+        {
+            Request(new LearnSkillRequest { Character = character, SkillId = new ContentId(skillKey) });
+        }
+
+        /// <summary>Sets a character's level and its class base stats for that level directly: a setup shortcut that skips XP.</summary>
+        public void SetLevel(Entity character, int level)
+        {
+            var data = EntityManager.GetComponentData<Character>(character);
+            ref var characterClass = ref _content.Value.Classes[_content.Value.FindClass(data.ClassId)];
+            data.Level = level;
+            EntityManager.SetComponentData(character, data);
+            var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
+            EntityManager.SetComponentData(character, new BaseStats { Value = stats });
+            EntityManager.SetComponentEnabled<StatsDirty>(character, true);
         }
 
         /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>

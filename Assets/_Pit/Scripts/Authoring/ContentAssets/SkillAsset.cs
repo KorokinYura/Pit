@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
 
@@ -18,5 +19,11 @@ namespace Pit.Authoring.ContentAssets
         [Range(0, 100)]
         [Tooltip("Percent of each target's MaxHp restored at once.")]
         public int HealPercent;
+        [Header("Passive")]
+        [Tooltip("Never used; it works through its passive data while the character knows it.")]
+        public bool IsPassive;
+        public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
+        [Min(0)]
+        public int InventorySlotBonus;
     }
 }

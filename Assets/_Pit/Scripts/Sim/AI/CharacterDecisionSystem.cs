@@ -257,8 +257,9 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// The first looped skill-bar slot that is worth using now: a ready skill (a Self or Group buff the character
-        /// lacks, an Ally effect for a group member in range that lacks it, or an Enemy skill on the target in range) or a
-        /// consumable whose trigger holds (see TryUseConsumable).
+        /// lacks, a Self heal when the character is below its heal threshold, a Group heal when any member is, an Ally
+        /// effect for a group member in range that lacks it, or an Enemy skill on the target in range) or a consumable
+        /// whose trigger holds (see TryUseConsumable).
         /// </summary>
         private bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -348,9 +349,12 @@ namespace Pit.Sim.AI
             switch (skill.Target)
             {
                 case SkillTarget.Self:
+                    skillTarget = character;
+                    return IsWanted(character, ref skill, ref context);
+
                 case SkillTarget.Group:
                     skillTarget = character;
-                    return !context.HasEffect(character, skill.EffectId);
+                    return IsWanted(character, ref skill, ref context) || (skill.HealPercent > 0 && IsAnyMemberBelowHealThreshold(character, ref context));
 
                 case SkillTarget.Ally:
                     return TryFindAllyWithoutEffect(character, ref skill, ref context, out skillTarget);
@@ -362,6 +366,41 @@ namespace Pit.Sim.AI
                 default:
                     return false;
             }
+        }
+
+        /// <summary>
+        /// Worth using on this unit: its effect is missing, or it heals and the unit is below its heal threshold. A skill
+        /// with neither an effect nor a heal is always worth using.
+        /// </summary>
+        private bool IsWanted(Entity unit, ref SkillBlob skill, ref DecisionContext context)
+        {
+            bool hasEffect = !skill.EffectId.IsNone;
+            bool heals = skill.HealPercent > 0;
+            return (!hasEffect && !heals)
+                || (hasEffect && !context.HasEffect(unit, skill.EffectId))
+                || (heals && context.IsBelowHealThreshold(unit));
+        }
+
+        /// <summary>A living member of the character's group, other than itself, below its heal threshold.</summary>
+        private bool IsAnyMemberBelowHealThreshold(Entity character, ref DecisionContext context)
+        {
+            var group = context.GroupMembers[character].Group;
+            if (!context.GroupEntries.HasBuffer(group))
+            {
+                return false;
+            }
+
+            var members = context.GroupEntries[group];
+            for (int i = 0; i < members.Length; i++)
+            {
+                var member = members[i].Character;
+                if (member != character && context.Transforms.HasComponent(member) && !context.Dead.IsComponentEnabled(member) && context.IsBelowHealThreshold(member))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>The first member of the character's group (itself included) in range, alive here and without the effect.</summary>

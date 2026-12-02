@@ -2,6 +2,7 @@ using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -10,8 +11,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Fills or clears a skill-bar slot, anywhere, also in combat and for an item the character has none of right now.
-    /// A slot out of range, a skill and an item together, a skill that is not a non-basic skill of the character's class,
-    /// or an item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
+    /// A slot out of range, a skill and an item together, a skill the character doesn't know or that is passive, or an
+    /// item that is not a consumable is rejected. The same skill or item in another slot is moved: that slot is
     /// cleared. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -36,6 +37,7 @@ namespace Pit.Sim.Roster
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>();
+            var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -62,7 +64,7 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (!request.SkillId.IsNone && !IsBarSkill(characters[request.Character].ClassId, request.SkillId, content))
+                if (!request.SkillId.IsNone && !IsBarSkill(request.Character, request.SkillId, knownSkills, content))
                 {
                     rejections.Reject("The character can't put this skill on its bar.");
                     continue;
@@ -95,24 +97,22 @@ namespace Pit.Sim.Roster
             commands.Dispose();
         }
 
-        /// <summary>A skill of the class other than its basic attack, which autobattle uses on its own.</summary>
-        private bool IsBarSkill(ContentId classId, ContentId skillId, BlobAssetReference<ContentBlob> content)
+        /// <summary>
+        /// A known skill that can be used: never passive, and never the basic attack, which autobattle uses on its own and
+        /// which is not a known skill.
+        /// </summary>
+        private bool IsBarSkill(Entity character, ContentId skillId, BufferLookup<KnownSkill> knownSkills, BlobAssetReference<ContentBlob> content)
         {
-            int classIndex = content.Value.FindClass(classId);
-            if (classIndex < 0)
+            int skillIndex = content.Value.FindSkill(skillId);
+            if (skillIndex < 0 || content.Value.Skills[skillIndex].IsPassive || !knownSkills.HasBuffer(character))
             {
                 return false;
             }
 
-            ref var characterClass = ref content.Value.Classes[classIndex];
-            if (skillId == characterClass.BasicAttackSkillId)
+            var known = knownSkills[character];
+            for (int s = 0; s < known.Length; s++)
             {
-                return false;
-            }
-
-            for (int s = 0; s < characterClass.SkillIds.Length; s++)
-            {
-                if (characterClass.SkillIds[s] == skillId)
+                if (known[s].SkillId == skillId)
                 {
                     return true;
                 }

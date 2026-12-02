@@ -623,21 +623,32 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `StatModifier` gains `ContentId SourceSkillId`; `RemovePermanentModifiers` also drops modifiers with it set; `ApplyPermanentStatsSystem` appends the `PassiveModifiers` of every known passive skill after the equipment ones.
   - The character's inventory size is `SimConfig.InventorySlotCount` plus the bonuses of its known passive skills (the save loader recomputes it this way).
   - `SetSkillBarSlotSystem` accepts a skill the character knows and that is not passive or its basic attack.
+  - `CharacterDecisionSystem`: a looped Self heal skill is used only when the character is below its `HealThreshold`; a Group heal also when any member is (a skill with an effect is still used when the effect is missing).
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
 [Test] public void Hire_KnowsClassSkills() { /* warrior knows battle_cry only */ }
 [Test] public void Learn_PassiveExpandsInventory() { /* Gold 500, learn pack_mule → 30 slots, Gold 0, known */ }
-[Test] public void Learn_StatPassive_RaisesStats() { /* level 2, Gold 300, learn toughness → MaxHp 110 after the tick; send and recall → still 110 */ }
-[Test] public void StatPassive_StacksWithEquipment() { /* toughness + leather_cap → MaxHp (100 + 5) * 110 / 100 = 115 */ }
+[Test] public void Learn_StatPassive_RaisesStats() { /* level 2 (base MaxHp 110), Gold 300, learn toughness → MaxHp 121 after the tick; send and recall → still 121 */ }
+[Test] public void StatPassive_StacksWithEquipment() { /* level 2, toughness + leather_cap → MaxHp (110 + 5) * 110 / 100 = 126 */ }
 [Test] public void Learn_Free_NeedsOnlyLevel() { /* level 2 → second_wind rejected; level 3 → learned, gold unchanged */ }
 [Test] public void Learn_Book_TakenFromStash() { /* level 5, whirlwind_book ×1 in the stash → learned, no book left; without a book → rejected */ }
 [Test] public void Learn_NotEnoughGold_Rejected() { }
 [Test] public void Learn_AlreadyKnown_Rejected() { }
 [Test] public void Learn_InLocation_Rejected() { }
+[Test] public void Learn_Book_OneTakenEvenFromLockedStack() { }
+[Test] public void Learn_PackMule_KeepsFilledSlots() { }
+[Test] public void Learn_InHubGroup_Allowed() { }
+[Test] public void HealSkill_UsedOnlyBelowThreshold() { /* looped second_wind waits for the heal threshold */ }
+[Test] public void Learn_NotLearnableOrNotCharacter_Rejected() { /* bite, battle_cry, the stash */ }
+[Test] public void Learn_SameTick_OrderedByCharacter() { }
+[Test] public void Learn_ActiveSkill_NotPlacedOnBar() { }
 [Test] public void SetBarSlot_LearnedSkillAllowed_PassiveRejected() { /* second_wind learned → placed; pack_mule → rejected; whirlwind not learned → rejected */ }
 [Test] public void Build_PassiveSkillInClassSkills_Throws() { }
+[Test] public void Build_LearnableData() { }
+[Test] public void Build_BadLearnable_Throws() { }
+[Test] public void Build_BadPassiveData_Throws() { }
 ```
 
 - [ ] **Step 2: Run** `-Filter "Pit.Tests.Skills|Pit.Tests.Content"` — expected: FAIL.

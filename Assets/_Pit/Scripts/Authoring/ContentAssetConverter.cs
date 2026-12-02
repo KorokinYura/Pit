@@ -71,6 +71,13 @@ namespace Pit.Authoring
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
                 Skills = KeysOf(asset.Skills),
+                Learnable = asset.Learnable.ConvertAll(entry => new LearnableSkillDefinition
+                {
+                    Skill = KeyOf(entry.Skill),
+                    Level = entry.Level,
+                    GoldCost = entry.GoldCost,
+                    Book = entry.Book != null ? entry.Book.name : null,
+                }),
             };
         }
 
@@ -86,6 +93,9 @@ namespace Pit.Authoring
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
+                IsPassive = asset.IsPassive,
+                PassiveModifiers = ToModifiers(asset.PassiveModifiers),
+                InventorySlotBonus = asset.InventorySlotBonus,
             };
         }
 
@@ -119,6 +129,7 @@ namespace Pit.Authoring
                 IsSellable = asset.IsSellable,
                 UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
                 UseTrigger = asset.UseTrigger,
+                Rarity = asset.Rarity,
             };
         }
 

@@ -4,8 +4,8 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// One inventory slot. A character's buffer holds exactly SimConfig.InventorySlotCount entries; the shared stash's
-    /// buffer grows as needed (see ItemContainers).
+    /// One inventory slot. A character's buffer holds SimConfig.InventorySlotCount entries plus the InventorySlotBonus of
+    /// its known passive skills; the shared stash's buffer grows as needed (see ItemContainers).
     /// </summary>
     [InternalBufferCapacity(0)]
     public struct InventorySlot : IBufferElementData

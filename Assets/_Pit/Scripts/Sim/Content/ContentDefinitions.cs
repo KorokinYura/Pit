@@ -32,7 +32,20 @@ namespace Pit.Sim.Content
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
+        /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
+        /// <summary>Learned later in the hub; none of them is also in <see cref="Skills"/>.</summary>
+        public List<LearnableSkillDefinition> Learnable = new List<LearnableSkillDefinition>();
+    }
+
+    /// <summary>A skill a class learns in the hub: free when it costs no gold and needs no book.</summary>
+    public sealed class LearnableSkillDefinition
+    {
+        public string Skill = string.Empty;
+        public int Level = 1;
+        public int GoldCost;
+        /// <summary>A SkillBook item taken from the stash; null for none.</summary>
+        public string? Book;
     }
 
     public sealed class SkillDefinition
@@ -47,6 +60,12 @@ namespace Pit.Sim.Content
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100).</summary>
         public int HealPercent;
+        /// <summary>Never used; it works through its passive data while the character knows it.</summary>
+        public bool IsPassive;
+        /// <summary>Only for passive skills: stat changes for as long as the skill is known.</summary>
+        public List<StatModifier> PassiveModifiers = new List<StatModifier>();
+        /// <summary>Only for passive skills: extra inventory slots.</summary>
+        public int InventorySlotBonus;
     }
 
     public sealed class EffectDefinition
@@ -98,6 +117,7 @@ namespace Pit.Sim.Content
         public string? UseSkill;
         /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
         public ConsumableTrigger UseTrigger;
+        public ItemRarity Rarity;
     }
 
     /// <summary>A shop and the items it sells, listed explicitly.</summary>

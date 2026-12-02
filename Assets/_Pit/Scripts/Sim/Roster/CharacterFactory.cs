@@ -10,8 +10,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, a level 1 character in the pool: stats from the given base stats, auto control,
-    /// empty inventory and equipment, the default heal threshold, and a skill bar with the class skills except the basic
-    /// attack, looped, from slot 0.
+    /// empty inventory and equipment, the default heal threshold, the class skills except the basic attack as known
+    /// skills, and a skill bar with them, looped, from slot 0.
     /// </summary>
     public struct CharacterFactory
     {
@@ -40,8 +40,21 @@ namespace Pit.Sim.Roster
             inventory.Resize(config.InventorySlotCount, NativeArrayOptions.ClearMemory);
 
             AddEquipment(character);
+            AddKnownSkills(character, ref characterClass);
             AddSkillBar(character, ref characterClass, config.SkillBarSlotCount);
             return character;
+        }
+
+        private void AddKnownSkills(Entity character, ref ClassBlob characterClass)
+        {
+            var known = _commands.AddBuffer<KnownSkill>(character);
+            for (int s = 0; s < characterClass.SkillIds.Length; s++)
+            {
+                if (characterClass.SkillIds[s] != characterClass.BasicAttackSkillId)
+                {
+                    known.Add(new KnownSkill { SkillId = characterClass.SkillIds[s] });
+                }
+            }
         }
 
         private void AddEquipment(Entity character)
