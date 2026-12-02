@@ -23,7 +23,7 @@
 - Items are fixed templates, no random stats (spec 5.4). Upgrades live on the instance entity; a new upgrade kind is a new component plus its own system, never a new field on `InventorySlot`.
 - Equipment, level, XP and inventory survive death (spec 5.2): nothing in this plan removes items when a character dies or is recalled.
 - **The shared stash is unlimited** (Yura): it grows by appending slots, so nothing is ever rejected for lack of stash room.
-- **Where items may move (Yura):** anything may go into the stash from anywhere, also from a character fighting in a location (unloading). An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) are allowed anywhere. **Equipping (Yura, 2026-12-02):** a character equips only from its own inventory (or rearranges its own equipment); between different containers an item is only ever put into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps, and an equipped item dropped onto an inventory item is simply unequipped. Selling uses only the stash, so it works anytime; enhancing and dismantling need the item's container in the hub (the stash always is). Crafting uses only the stash. Quests are taken and claimed from anywhere.
+- **Where items may move (Yura):** anything may go into the stash from anywhere, also from a character fighting in a location (unloading). An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) are allowed anywhere. **Equipping (Yura, 2026-12-02):** a character equips only from its own inventory (or rearranges its own equipment); between different containers an item is only ever put into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps, and an equipped item dropped onto an inventory item is simply unequipped. Selling and dismantling use only the stash (Yura, 2026-12-02: never from a character), so they work anytime; enhancing needs the item's container in the hub (the stash always is). Crafting uses only the stash. Quests are taken and claimed from anywhere.
 - **Inventory (Yura):** the player should see what the characters farmed overnight without the game choking on full inventories, yet check them from time to time. So: unloading works anywhere, a full inventory stops picking up loot (Plan 01's rule) while the farming of XP and gold goes on, and a learnable passive skill expands a character's inventory.
 - **Locks (Yura):** an inventory slot can be locked (the lock icon); unloading skips locked slots. Builder's call: a locked item can't be sold or dismantled either. A locked item can be enhanced (Yura, 2026-12-02). The lock moves with its stack inside inventories and is dropped when the item is equipped.
 - **Economy (Yura):** no fast inflation: income grows with level, skills and gear, and there is always something to spend gold on and save for (hiring, shop items, scrolls, skills). The game starts with 0 gold; the first character is hired for free, later ones cost `HireCost` (1000, deliberately high early on). Only starter classes (`ClassDefinition.IsStarter`, self-sufficient solo) can be picked for the first character, which lowers the entry barrier. The tutorial around the first hire is UI (Plan 04).
@@ -43,7 +43,7 @@
 
 1. **A two-handed weapon while the off hand is busy and the inventory is full:** the move is rejected and nothing is lost or duplicated; both hands keep their items and stats are unchanged. The same holds for unequipping into a full inventory. → `TwoHanded_OffHandBusy_FullInventory_Rejected`, `Unequip_IntoFullInventory_RejectedNothingLost` in Task 4.
 2. **Unloading in a location:** every unlocked inventory item reaches the stash with its count, instance and stack merges, locked ones and the equipment stay, nothing is duplicated. → `Unload_MovesUnlockedOnly`, `Unload_InLocation_Allowed`, `Unload_KeepsInstances` in Task 5.
-3. **An enhanced item changes hands or breaks:** moving keeps the same instance and level; selling, a failed normal scroll or dismantling destroys the instance, so no orphan instance entities remain. → `Move_KeepsInstanceAndLevel`, `Sell_DestroysInstance`, `NormalScroll_Failure_DestroysItemGivesCrystals` in Task 8; `NoOrphanInstances_AfterLoop` in Task 20.
+3. **An enhanced item changes hands or breaks:** moving keeps the same instance and level; selling, a failed normal scroll or dismantling destroys the instance, so no orphan instance entities remain. → `Move_KeepsInstanceAndLevel`, `Sell_DestroysInstance`, `NormalScroll_Failure_DestroysItemGivesCrystals` in Task 8; `Dismantle_EnhancedItem_SameYield`, `Dismantle_EnhancedThisTick_NoOrphanInstance` in Task 9; `NoOrphanInstances_AfterLoop` in Task 20.
 4. **Buying without the gold, into a full character inventory, or crafting without every ingredient:** rejected with the gold and every container unchanged. → `Buy_NotEnoughGold_Rejected`, `Buy_IntoFullInventory_RejectedGoldKept` in Task 7; `Craft_MissingIngredient_RejectedNothingUsed` in Task 10.
 5. **A save made with content that no longer exists** (a removed class or item): the loader skips those records with warnings and loads everything else without throwing. → `Load_UnknownContent_SkippedWithWarnings` in Task 17.
 6. **Safe enhancement then dismantling** gives no more crystals than dismantling the fresh item. → `Dismantle_EnhancedItem_SameYield` in Task 9.
@@ -481,24 +481,30 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 **Files:**
 - Create: `Sim/Items/DismantleItemSystem.cs`
-- Modify: `Sim/Items/ItemRequests.cs` (+ `DismantleItemRequest`), `ItemEvents.cs` (+ `ItemDismantledEvent`); `SimTestWorld.Dismantle(ItemContainerRef container, int slot)`
+- Modify: `Sim/Items/ItemRequests.cs` (+ `DismantleItemRequest`), `ItemEvents.cs` (+ `ItemDismantledEvent`); `SimTestWorld.Dismantle(int slot, string itemKey)`
 - Test: `Tests/EditMode/Items/DismantleTests.cs`
 
 **Interfaces:**
 - Consumes: `ItemContainers`, `InventoryEditor`, `EconomyRules.CrystalItemId/CalculateCrystalYield` (Task 6), `ItemBlob.Price`.
 - Produces:
-  - `struct DismantleItemRequest : IComponentData { ItemContainerRef Container; int Slot; }`; `struct ItemDismantledEvent : IComponentData { ContentId ItemId; ContentId CrystalItemId; int CrystalCount; }` (+ `SimEvent`).
-  - `partial struct DismantleItemSystem : ISystem` — after `AttachItemInstanceSystem`; rejects a container outside the hub, an empty or locked slot, an item that can't be enhanced (`MaxEnhancementLevel == 0`: the starting rank, jewelry, non-equipment), or a yield of 0; otherwise clears the slot, destroys its instance, adds `CalculateCrystalYield(Price)` crystals to the stash (the enhancement level doesn't change it), emits the event; an equipment container enables `PermanentStatsChanged`.
+  - `struct DismantleItemRequest : IComponentData { int Slot; ContentId ItemId; }` — a stash slot only (Yura: never from a character); `ItemId` is the item the player saw there, so a slot refilled earlier in the tick isn't dismantled by mistake; `struct ItemDismantledEvent : IComponentData { ContentId ItemId; ContentId CrystalItemId; int CrystalCount; }` (+ `SimEvent`).
+  - `partial struct DismantleItemSystem : ISystem` — after `AttachItemInstanceSystem`; ordered by (`Slot`, `ItemId`); rejects an empty or locked stash slot or one that holds another item, an item that can't be enhanced (`MaxEnhancementLevel == 0`: the starting rank, jewelry, non-equipment), a yield of 0, or a crystal item missing from the content; otherwise clears the slot, destroys its instance, adds `CalculateCrystalYield(Price)` crystals to the stash (the enhancement level doesn't change it), emits the event.
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
-[Test] public void Dismantle_GivesCrystalsToStash() { /* iron_sword in a pool hero's inventory → slot empty, stash crystal 3, one ItemDismantledEvent */ }
+[Test] public void Dismantle_GivesCrystalsToStash() { /* iron_sword in stash slot 0 → slot 0 holds crystal 3, one ItemDismantledEvent */ }
 [Test] public void Dismantle_EnhancedItem_SameYield() { /* iron_sword at level 4 in the stash → crystal 3, no ItemInstance entities */ }
-[Test] public void Dismantle_Equipped_RemovesBonus() { /* equipped iron_sword → Attack 12 after the tick */ }
+[Test] public void Dismantle_FromCharacter_Impossible() { /* the request names only a stash slot: a hero's inventory and equipped iron_sword stay */ }
 [Test] public void Dismantle_StartingRankOrNotEquipment_Rejected() { /* rusty_sword (rank 0), copper_ring and rat_tail → rejected, items kept */ }
-[Test] public void Dismantle_LockedOrEmpty_Rejected() { }
-[Test] public void Dismantle_CharacterInLocation_Rejected() { }
+[Test] public void Dismantle_CrystalsMergeIntoStack() { }
+[Test] public void Dismantle_CheapItem_Rejected() { /* a yield of 0 */ }
+[Test] public void Dismantle_NoCrystalItem_Rejected() { }
+[Test] public void Dismantle_WhileGroupInLocation_Allowed() { }
+[Test] public void Dismantle_LockedEmptyOrOtherItem_Rejected() { }
+[Test] public void Dismantle_SeveralInOneTick_AllCrystals() { }
+[Test] public void Dismantle_SameSlotTwiceInOneTick_PaidOnce() { }
+[Test] public void Dismantle_EnhancedThisTick_NoOrphanInstance() { }
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Items.DismantleTests` — expected: FAIL.
@@ -720,7 +726,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 **Interfaces:**
 - Produces (one small interface per feature area, guidelines 7.1):
   - `sealed class SimRequestWriter { SimRequestWriter(World world); void Write<T>(T request) where T : unmanaged, IComponentData; }` — creates one request entity. `SimCommandSender` stays as it is.
-  - `interface IItemCommandSender { void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count); void SetLock(ItemContainerRef container, int slot, bool isLocked); void Unload(Entity character); void EnhanceItem(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot); void DismantleItem(ItemContainerRef container, int slot); }`
+  - `interface IItemCommandSender { void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count); void SetLock(ItemContainerRef container, int slot, bool isLocked); void Unload(Entity character); void EnhanceItem(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot); void DismantleItem(int stashSlot, ContentId itemId); }`
   - `interface IShopCommandSender { void Buy(ContentId shopId, ContentId itemId, int count, ItemContainerRef target); void Sell(int stashSlot, ContentId itemId, int count); }`
   - `interface ICraftCommandSender { void Craft(ContentId recipeId, int times); }`
   - `interface ICharacterCommandSender { void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped); void SetHealThreshold(Entity character, int percent); void LearnSkill(Entity character, ContentId skillId); }`
@@ -900,7 +906,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ```
 
 - [ ] **Step 2: Run** the full suite `tools/run-editmode-tests.ps1` — all PASS, including Plan 01's integration and performance tests. A failure is fixed in the task that owns the code, never by weakening the test.
-- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action), 4.3 (`PlayerStateBootstrapSystem`; enhancement rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
+- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action, stash-slot requests carry the `ItemId` the player saw because earlier commands in the tick may refill the slot), 4.3 (`PlayerStateBootstrapSystem`; enhancement rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
 - [ ] **Step 4: Commit** `test(sim): economy loop, determinism and save after play`
 
 ---
@@ -908,7 +914,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ## Roadmap (after this plan)
 
 - **Plan 03 — presentation:** as in Plan 01's roadmap, plus equipment sprites: `ItemAsset` gets its layered sprites, and the view draws the six main slots (main hand, off hand, helmet, armor, gloves, boots) from each character's `EquipmentSlot` buffer.
-- **Plan 04 — UI and hub:** as in Plan 01's roadmap, using `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender` and `ISaveService`; the first-hire tutorial; the shop grouped by rank, selling only from the stash; the stash with sorting and search (it is unlimited); the inventory's quick unload button and lock icons; the crafting window; the skill learning window; the per-character heal threshold; live quest progress and claiming; dropping a scroll on an item to enhance it; skill bar item icons dimmed while none are left; manual one-shot use of skill-bar slots; autosave when the player returns to the hub view.
+- **Plan 04 — UI and hub:** as in Plan 01's roadmap, using `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender` and `ISaveService`; the first-hire tutorial; the shop grouped by rank, selling and dismantling only from the stash; the stash with sorting and search (it is unlimited); the inventory's quick unload button and lock icons; the crafting window; the skill learning window; the per-character heal threshold; live quest progress and claiming; dropping a scroll on an item to enhance it; skill bar item icons dimmed while none are left; manual one-shot use of skill-bar slots; autosave when the player returns to the hub view.
 - **Skill upgrades (with the class and skill content plan):** passives that change one active skill (extra hits, area damage) need multi-hit and area attacks in `SkillExecutionSystem` first; they become a per-character skill modifier buffer rebuilt on learning, like permanent stats.
 - **Damage types and monster tiers (Yura, 2026-12-02; with the class and skill content plan):** today all damage is of one kind. Skills and basic attacks get a damage type; enemies get per-type modifiers, a vulnerability (e.g. +25% damage taken) or a resistance (e.g. −25%), in grades. Enemies also come in tiers (×2, ×4 and so on) that multiply their HP and the XP they give. Yura's answers: physical damage is split by weapon (a sword, a spear and a hammer deal different physical types), plus elemental types, poison and so on; no grade gives full immunity; a tier also raises gold and loot, its damage at most a little (not multiplied; still open). Tiered enemies appear in ordinary locations for variety (elites), and later hard locations may be built for well-geared characters. XP is not raised much above the HP multiplier for now (Yura). Open: the grade steps.
 - **Second layer (spec 6):** item sets and set bonuses, gem sockets (a `Socket` buffer on the instance plus its own system), recipe unlocks, special items with their own upgrades, new equipment slots with their own upgrade or synthesis methods (appended to the layout), other ways to raise the active character limit.

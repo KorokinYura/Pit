@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Unity.Entities;
 
 namespace Pit.Sim.Items
@@ -40,10 +41,13 @@ namespace Pit.Sim.Items
         public int ScrollSlot;
     }
 
-    /// <summary>Breaks an item that can be enhanced into crystals for the stash; its container must be in the hub.</summary>
+    /// <summary>
+    /// Breaks the item in a stash slot into crystals for the stash (only the stash: Yura). ItemId is the item the player
+    /// saw there, so a slot refilled earlier in the same tick isn't dismantled by mistake.
+    /// </summary>
     public struct DismantleItemRequest : IComponentData
     {
-        public ItemContainerRef Container;
         public int Slot;
+        public ContentId ItemId;
     }
 }
