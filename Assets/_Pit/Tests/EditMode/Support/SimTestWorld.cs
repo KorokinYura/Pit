@@ -130,6 +130,51 @@ namespace Pit.Tests.Support
             return lookup;
         }
 
+        /// <summary>A buffer lookup of the current data, writable from test code between ticks.</summary>
+        public BufferLookup<T> GetBufferLookup<T>() where T : unmanaged, IBufferElementData
+        {
+            ref var state = ref World.Unmanaged.ResolveSystemStateRef(_lookupSource);
+            var lookup = state.GetBufferLookup<T>(false);
+            lookup.Update(ref state);
+            return lookup;
+        }
+
+        /// <summary>The shared stash entity; exists after the first tick.</summary>
+        public Entity Stash
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+                return query.GetSingletonEntity();
+            }
+        }
+
+        public ItemContainerRef InventoryOf(Entity owner)
+        {
+            return new ItemContainerRef { Owner = owner, Kind = ContainerKind.Inventory };
+        }
+
+        public ItemContainerRef EquipmentOf(Entity character)
+        {
+            return new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
+        }
+
+        public ItemContainers CreateItemContainers()
+        {
+            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
+        }
+
+        /// <summary>Adds items to an owner's inventory (unlimited for the stash) as a setup step; all of them must fit.</summary>
+        public void Give(Entity owner, string itemKey, int count)
+        {
+            var inventory = CreateItemContainers().GetInventory(InventoryOf(owner), _content);
+            int added = inventory.TryAdd(new ContentId(itemKey), count);
+            if (added != count)
+            {
+                throw new InvalidOperationException($"Only {added} of {count} '{itemKey}' fit into {owner}.");
+            }
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {

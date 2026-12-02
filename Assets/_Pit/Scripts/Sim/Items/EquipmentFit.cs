@@ -27,5 +27,38 @@ namespace Pit.Sim.Items
                     return false;
             }
         }
+
+        /// <summary>
+        /// One-handed weapons fit either hand, two-handed weapons the main hand, shields the
+        /// off hand; every other type fits the slot kind of the same name.
+        /// </summary>
+        public bool Fits(EquipmentType type, EquipmentSlotKind slot)
+        {
+            switch (type)
+            {
+                case EquipmentType.OneHandedWeapon:
+                    return slot == EquipmentSlotKind.MainHand || slot == EquipmentSlotKind.OffHand;
+                case EquipmentType.TwoHandedWeapon:
+                    return slot == EquipmentSlotKind.MainHand;
+                case EquipmentType.Shield:
+                    return slot == EquipmentSlotKind.OffHand;
+                case EquipmentType.Helmet:
+                    return slot == EquipmentSlotKind.Helmet;
+                case EquipmentType.Armor:
+                    return slot == EquipmentSlotKind.Armor;
+                case EquipmentType.Gloves:
+                    return slot == EquipmentSlotKind.Gloves;
+                case EquipmentType.Boots:
+                    return slot == EquipmentSlotKind.Boots;
+                case EquipmentType.Ring:
+                    return slot == EquipmentSlotKind.Ring;
+                case EquipmentType.Earring:
+                    return slot == EquipmentSlotKind.Earring;
+                case EquipmentType.Necklace:
+                    return slot == EquipmentSlotKind.Necklace;
+                default:
+                    return false;
+            }
+        }
     }
 }
