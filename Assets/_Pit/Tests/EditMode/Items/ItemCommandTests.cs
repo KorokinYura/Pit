@@ -288,18 +288,20 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void EquippedOntoInventoryItem_EquipsThatItem()
+        public void Unequip_OntoInventoryItem_JustUnequips()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
-            Put(sim, sim.InventoryOf(hero), 2, "iron_sword", 1);
+            Put(sim, sim.InventoryOf(hero), 0, "iron_sword", 1);
 
-            sim.MoveItem(sim.EquipmentOf(hero), 0, sim.InventoryOf(hero), 2);
+            sim.MoveItem(sim.EquipmentOf(hero), 0, sim.InventoryOf(hero), 0);
 
-            AssertSlot(sim, sim.EquipmentOf(hero), 0, "iron_sword", 1);
-            AssertSlot(sim, sim.InventoryOf(hero), 2, "rusty_sword", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "iron_sword", 1);
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "rusty_sword", 1);
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
         }
 
         [Test]
@@ -353,7 +355,7 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void SwapWithStash_FromCharacterInLocation_Rejected()
+        public void DropOntoOtherContainersItem_NoSwap_GoesIntoFreeRoom()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -363,9 +365,25 @@ namespace Pit.Tests.Items
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0);
 
-            Assert.That(Rejections(sim), Is.EqualTo(1), "the tail would reach a character in a location");
-            AssertSlot(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True, "nothing comes back to a character in a location");
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rusty_sword", 1);
+        }
+
+        [Test]
+        public void DropOntoOtherInventoryFull_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "leather_cap", 20);
+            sim.Give(sim.Stash, "rusty_sword", 1);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), 3);
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rusty_sword", 1);
+            AssertSlot(sim, sim.InventoryOf(hero), 3, "leather_cap", 1);
         }
 
         [Test]
@@ -383,18 +401,63 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void EquipFromStash_InHub_Allowed()
+        public void DropPartOntoOtherContainersItem_GoesIntoFreeRoom()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
+            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 7);
+            sim.Give(sim.Stash, "rusty_sword", 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0, 3);
+
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 4);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rusty_sword", 1);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 3);
+        }
+
+        [Test]
+        public void DropOntoOtherContainersSameStack_MergesRestIntoFreeRoom()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 10);
+            sim.Give(sim.Stash, "rat_tail", 95);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0);
+
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 6);
+        }
+
+        [Test]
+        public void Unequip_OntoItemOfFullInventory_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "leather_cap", 20);
             sim.Equip(hero, "rusty_sword", 0);
+
+            sim.MoveItem(sim.EquipmentOf(hero), 0, sim.InventoryOf(hero), 4);
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
+            AssertSlot(sim, sim.InventoryOf(hero), 4, "leather_cap", 1);
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void EquipFromStash_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
             sim.Give(sim.Stash, "iron_sword", 1);
 
-            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.EquipmentOf(hero), 0);
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.EquipmentOf(hero), -1);
 
-            AssertSlot(sim, sim.EquipmentOf(hero), 0, "iron_sword", 1);
-            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rusty_sword", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "iron_sword", 1);
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
         }
 
         [Test]
@@ -408,7 +471,8 @@ namespace Pit.Tests.Items
             sim.MoveItem(sim.InventoryOf(hero), 2, sim.InventoryOf(sim.Stash), -1);
             Assert.That(Get(sim, sim.InventoryOf(sim.Stash), 0).Instance, Is.EqualTo(marker));
 
-            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.EquipmentOf(hero), -1);
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), -1);
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
             Assert.That(Get(sim, sim.EquipmentOf(hero), 0).Instance, Is.EqualTo(marker));
         }
 
@@ -460,40 +524,37 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void CrossCharacterEquip_TwoHandedBack_RespectsHands()
+        public void EquipFromOtherCharacter_Rejected()
         {
             using var sim = new SimTestWorld();
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             sim.Equip(a, "rusty_sword", 0);
-            sim.Equip(a, "wooden_shield", 1);
-            sim.Equip(b, "great_axe", 0);
-            sim.Tick();
+            Put(sim, sim.InventoryOf(a), 0, "iron_sword", 1);
 
-            sim.MoveItem(sim.EquipmentOf(a), 0, sim.EquipmentOf(b), 1);
+            sim.MoveItem(sim.EquipmentOf(a), 0, sim.EquipmentOf(b), 0);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "from the other character's equipment");
+            sim.MoveItem(sim.InventoryOf(a), 0, sim.EquipmentOf(b), -1);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "from the other character's inventory");
 
-            Assert.That(Rejections(sim), Is.EqualTo(1));
             AssertSlot(sim, sim.EquipmentOf(a), 0, "rusty_sword", 1);
-            AssertSlot(sim, sim.EquipmentOf(a), 1, "wooden_shield", 1);
-            AssertSlot(sim, sim.EquipmentOf(b), 0, "great_axe", 1);
-            Assert.That(Get(sim, sim.EquipmentOf(b), 1).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(a), 0, "iron_sword", 1);
+            Assert.That(Get(sim, sim.EquipmentOf(b), 0).IsEmpty, Is.True);
         }
 
         [Test]
-        public void CrossCharacterEquip_SwapsWeapons()
+        public void GiveToOtherCharactersInventory_InHub_Allowed()
         {
             using var sim = new SimTestWorld();
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             sim.Equip(a, "rusty_sword", 0);
-            sim.Equip(b, "iron_sword", 0);
 
-            sim.MoveItem(sim.EquipmentOf(a), 0, sim.EquipmentOf(b), 0);
+            sim.MoveItem(sim.EquipmentOf(a), 0, sim.InventoryOf(b), -1);
 
-            AssertSlot(sim, sim.EquipmentOf(a), 0, "iron_sword", 1);
-            AssertSlot(sim, sim.EquipmentOf(b), 0, "rusty_sword", 1);
-            Assert.That(Stats(sim, a).Attack, Is.EqualTo(18));
-            Assert.That(Stats(sim, b).Attack, Is.EqualTo(15));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            AssertSlot(sim, sim.InventoryOf(b), 0, "rusty_sword", 1);
+            Assert.That(Stats(sim, a).Attack, Is.EqualTo(12));
         }
 
         [Test]

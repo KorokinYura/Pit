@@ -12,11 +12,13 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Moves items between inventories, equipment and the stash. An item may enter another owner's container only while
-    /// that container is in the hub (the stash always is). Moving into an inventory slot fills it, merges the same
-    /// stackable item or swaps; equipping takes the whole stack, displaces what the slot holds (and the other hand when
-    /// two-handed rules demand it) back into the source container; dropping an equipped item onto another inventory item
-    /// equips that item the same way. A move that can't be completed, or that would leave a two-handed weapon next to an
-    /// off-hand item, is rejected and leaves every container as it was. Changed equipment flags the owner's permanent stats.
+    /// that container is in the hub (the stash always is). Moving into an inventory slot fills it or merges the same
+    /// stackable item; onto another item it swaps inside one container, while from another container (also from
+    /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. Only a character's own inventory or equipment
+    /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
+    /// demand it) back into the source container. A move that can't be completed, or that would leave a two-handed weapon
+    /// next to an off-hand item, is rejected and leaves every container as it was. Changed equipment flags the owner's
+    /// permanent stats.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ManualCommandSystem))]
@@ -178,7 +180,7 @@ namespace Pit.Sim.Items
 
                 var fromBackup = Backup(from);
                 var toBackup = Backup(to);
-                bool isMoved = TryApply(request, stack, count, isOtherOwner, out reason);
+                bool isMoved = TryApply(request, stack, count, out reason);
                 if (isMoved && (!AreHandsValid(from) || !AreHandsValid(to)))
                 {
                     // Displaced items return to the source by slot fit alone, which can't see the other hand.
@@ -202,11 +204,17 @@ namespace Pit.Sim.Items
                 return isMoved;
             }
 
-            private bool TryApply(in MoveItemRequest request, in ItemStack stack, int count, bool isOtherOwner, out FixedString128Bytes reason)
+            private bool TryApply(in MoveItemRequest request, in ItemStack stack, int count, out FixedString128Bytes reason)
             {
                 reason = default;
                 if (request.To.Kind == ContainerKind.Equipment)
                 {
+                    if (request.From.Owner != request.To.Owner)
+                    {
+                        reason = "Only the character's own items can be equipped.";
+                        return false;
+                    }
+
                     int slot = request.ToSlot >= 0 ? request.ToSlot : FindEquipmentSlot(request.To, stack);
                     if (slot < 0)
                     {
@@ -214,20 +222,21 @@ namespace Pit.Sim.Items
                         return false;
                     }
 
-                    return TryEquip(request.From, request.FromSlot, stack, request.To, slot, isOtherOwner, out reason);
+                    return TryEquip(request.From, request.FromSlot, stack, request.To, slot, out reason);
                 }
 
                 return request.ToSlot < 0
                     ? TryStoreAnywhere(request.From, request.FromSlot, stack, count, request.To, out reason)
-                    : TryStore(request, stack, count, isOtherOwner, out reason);
+                    : TryStore(request, stack, count, out reason);
             }
 
             /// <summary>
             /// Puts the whole stack into an equipment slot. Displaced: the slot's item, the off-hand item for a two-handed
             /// weapon in the main hand, and a two-handed main-hand weapon for anything in the off hand. The first displaced
-            /// item takes the source slot if it fits there; the rest go anywhere into the source container.
+            /// item takes the source slot if it fits there; the rest go anywhere into the source container, which belongs
+            /// to the same character.
             /// </summary>
-            private bool TryEquip(in ItemContainerRef from, int fromSlot, in ItemStack stack, in ItemContainerRef to, int toSlot, bool isOtherOwner, out FixedString128Bytes reason)
+            private bool TryEquip(in ItemContainerRef from, int fromSlot, in ItemStack stack, in ItemContainerRef to, int toSlot, out FixedString128Bytes reason)
             {
                 reason = default;
                 if (!Containers.Accepts(to, toSlot, stack, Content))
@@ -251,12 +260,6 @@ namespace Pit.Sim.Items
                 else if (kind == EquipmentSlotKind.OffHand)
                 {
                     AddDisplaced(ref displacedSlots, to, FindSlot(to, EquipmentSlotKind.MainHand), isSameContainer ? fromSlot : -1, true);
-                }
-
-                if (isOtherOwner && displacedSlots.Length > 0 && !Containers.IsInHub(from))
-                {
-                    reason = "Items can be given only to a character in the hub.";
-                    return false;
                 }
 
                 var displaced = new FixedList128Bytes<ItemStack>();
@@ -290,8 +293,11 @@ namespace Pit.Sim.Items
                 return true;
             }
 
-            /// <summary>Moves into a chosen inventory slot: fill an empty one, merge the same stackable item, or swap.</summary>
-            private bool TryStore(in MoveItemRequest request, in ItemStack stack, int count, bool isOtherOwner, out FixedString128Bytes reason)
+            /// <summary>
+            /// Moves into a chosen inventory slot: fill an empty one or merge the same stackable item. Onto another item it
+            /// swaps inside one container; from another container the item goes into the target's free room instead.
+            /// </summary>
+            private bool TryStore(in MoveItemRequest request, in ItemStack stack, int count, out FixedString128Bytes reason)
             {
                 reason = default;
                 var from = request.From;
@@ -315,34 +321,41 @@ namespace Pit.Sim.Items
 
                 if (target.ItemId == stack.ItemId && target.Instance == Entity.Null && stack.Instance == Entity.Null && MaxStackOf(stack.ItemId) > 1)
                 {
-                    int added = math.min(count, MaxStackOf(stack.ItemId) - target.Count);
-                    if (added <= 0)
+                    int added = math.max(0, math.min(count, MaxStackOf(stack.ItemId) - target.Count));
+                    if (added > 0)
                     {
-                        return true;
+                        target.Count += added;
+                        Containers.Set(to, toSlot, target);
                     }
 
-                    target.Count += added;
-                    Containers.Set(to, toSlot, target);
-                    TakeFrom(from, request.FromSlot, stack, added);
+                    // Inside one container the rest stays put; from another one it goes into the target's free room.
+                    if (!from.Equals(to) && added < count)
+                    {
+                        added += Containers.GetInventory(to, Content).TryAdd(stack.ItemId, count - added, stack.IsLocked);
+                        if (added == 0)
+                        {
+                            reason = "No room for the item.";
+                            return false;
+                        }
+                    }
+
+                    if (added > 0)
+                    {
+                        TakeFrom(from, request.FromSlot, stack, added);
+                    }
+
                     return true;
+                }
+
+                if (!from.Equals(to))
+                {
+                    return TryStoreAnywhere(from, request.FromSlot, stack, count, to, out reason);
                 }
 
                 if (count != stack.Count)
                 {
                     reason = "Only a whole stack can be swapped.";
                     return false;
-                }
-
-                if (isOtherOwner && !Containers.IsInHub(from))
-                {
-                    reason = "Items can be given only to a character in the hub.";
-                    return false;
-                }
-
-                // Dropping an equipped item onto an inventory item equips that item instead, with the hand rules.
-                if (from.Kind == ContainerKind.Equipment)
-                {
-                    return TryEquip(to, toSlot, target, from, request.FromSlot, isOtherOwner, out reason);
                 }
 
                 Containers.Set(to, toSlot, stack);

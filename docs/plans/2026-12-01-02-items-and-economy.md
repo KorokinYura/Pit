@@ -23,7 +23,7 @@
 - Items are fixed templates, no random stats (spec 5.4). Upgrades live on the instance entity; a new upgrade kind is a new component plus its own system, never a new field on `InventorySlot`.
 - Equipment, level, XP and inventory survive death (spec 5.2): nothing in this plan removes items when a character dies or is recalled.
 - **The shared stash is unlimited** (Yura): it grows by appending slots, so nothing is ever rejected for lack of stash room.
-- **Where items may move (Yura):** anything may go into the stash from anywhere, also from a character fighting in a location (unloading). An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) are allowed anywhere. Selling, enhancing and dismantling need the item's container in the hub (the stash always is). Crafting uses only the stash. Quests are taken and claimed from anywhere.
+- **Where items may move (Yura):** anything may go into the stash from anywhere, also from a character fighting in a location (unloading). An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) are allowed anywhere. **Equipping (Yura, 2026-12-02):** a character equips only from its own inventory (or rearranges its own equipment); between different containers an item is only ever put into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps, and an equipped item dropped onto an inventory item is simply unequipped. Selling, enhancing and dismantling need the item's container in the hub (the stash always is). Crafting uses only the stash. Quests are taken and claimed from anywhere.
 - **Inventory (Yura):** the player should see what the characters farmed overnight without the game choking on full inventories, yet check them from time to time. So: unloading works anywhere, a full inventory stops picking up loot (Plan 01's rule) while the farming of XP and gold goes on, and a learnable passive skill expands a character's inventory.
 - **Locks (Yura):** an inventory slot can be locked (the lock icon); unloading skips locked slots. Builder's call: a locked item can't be sold or dismantled either. The lock moves with its stack inside inventories and is dropped when the item is equipped.
 - **Economy (Yura):** no fast inflation: income grows with level, skills and gear, and there is always something to spend gold on and save for (hiring, shop items, scrolls, skills). The game starts with 0 gold; the first character is hired for free, later ones cost `HireCost` (1000, deliberately high early on). Only starter classes (`ClassDefinition.IsStarter`, self-sufficient solo) can be picked for the first character, which lowers the entry barrier. The tutorial around the first hire is UI (Plan 04).
@@ -248,10 +248,10 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `struct MoveItemRequest : IComponentData { ItemContainerRef From; int FromSlot; ItemContainerRef To; int ToSlot /* -1 = automatic */; int Count /* 0 = the whole stack */; }`
   - `partial struct ItemCommandSystem : ISystem` — `SimCommandGroup`, after `ManualCommandSystem`; main thread, Temp ECB; requests ordered by (From owner `PersistentId`, From kind, FromSlot, To owner `PersistentId`, To kind, ToSlot, Count). Rules, the first failing one rejects (reason in the event) and leaves every container as it was:
     1. Both containers exist, `FromSlot` is in range and not empty, `1 <= Count <= stack count` after resolving 0.
-    2. Different owners → the target container `IsInHub` (the stash always is, so anything can be moved into it from a location; Global Constraints).
+    2. Different owners → the target container `IsInHub` (the stash always is, so anything can be moved into it from a location; Global Constraints). An Equipment target needs the source to be the same character's inventory or equipment.
     3. `ToSlot == -1`: Equipment target → the first empty slot the item fits, else the first slot it fits (non-equipment items are rejected); Inventory target → stackables go through `TryAdd` semantics (partial is fine, nothing fitting rejects), equipment goes to the first empty slot.
     4. Same container and slot → nothing happens, no rejection.
-    5. Inventory target: it must `Accepts` the item. Empty → move `Count` (a split leaves the rest; both parts keep the lock). Same stackable item, no instances → merge up to `MaxStack`, the rest stays; the target keeps its own lock. Otherwise → swap, only when the whole stack moves and the source slot `Accepts` the target's item.
+    5. Inventory target: it must `Accepts` the item. Empty → move `Count` (a split leaves the rest; both parts keep the lock). Same stackable item, no instances → merge up to `MaxStack`; the target keeps its own lock; the rest stays inside one container and goes into the target's free room (step 3) from another container. Otherwise → inside one container: swap, only when the whole stack moves; from another container (also from equipment): automatic placement into the target (step 3), never a swap.
     6. Equipment target (the whole stack always moves): the slot must `Accepts` the item. The items it displaces are the slot's current item, plus the off-hand item when a two-handed weapon goes to the main hand, plus the main-hand item when it is a two-handed weapon and something goes to the off hand. The first displaced item takes the source slot if the source `Accepts` it; the rest go to the source container by automatic placement (step 3). If any displaced item has nowhere to go, the move is rejected.
     7. Instances and locks travel with their stack (an equipped item loses its lock). A change to an `Equipment` container enables its owner's `PermanentStatsChanged`.
 
@@ -280,6 +280,15 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void FromStash_ToCharacterInLocation_Rejected() { /* hero in arena, stash tail → hero → rejected; after recall → moved */ }
 [Test] public void EquipInLocation_Allowed() { /* hero in arena equips a sword from its own inventory → equipped */ }
 [Test] public void Move_KeepsInstance() { /* slot with a marker Instance entity moved to the stash → the stash slot has the same Instance */ }
+[Test] public void Unequip_OntoInventoryItem_JustUnequips() { /* sword equipped, dropped onto an iron_sword in inventory slot 0 → sword in the first free slot, nothing equipped */ }
+[Test] public void DropOntoOtherContainersItem_NoSwap_GoesIntoFreeRoom() { /* hero in arena drops a sword onto the stash's tail → sword in the stash's free slot, nothing comes back */ }
+[Test] public void DropPartOntoOtherContainersItem_GoesIntoFreeRoom() { /* 3 of 7 tails dropped onto the stash's sword → 3 tails in a free stash slot, 4 stay */ }
+[Test] public void DropOntoOtherContainersSameStack_MergesRestIntoFreeRoom() { /* 10 tails onto the stash's 95 → 99 + 6 */ }
+[Test] public void DropOntoOtherInventoryFull_Rejected() { }
+[Test] public void Unequip_OntoItemOfFullInventory_Rejected() { }
+[Test] public void GiveToOtherCharactersInventory_InHub_Allowed() { }
+[Test] public void EquipFromStash_Rejected() { }
+[Test] public void EquipFromOtherCharacter_Rejected() { }
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Items.ItemCommandTests` — expected: FAIL.
