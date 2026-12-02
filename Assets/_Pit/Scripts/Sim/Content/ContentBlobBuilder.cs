@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Sim.Items;
+using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -152,15 +153,24 @@ namespace Pit.Sim.Content
                 entry.Rank = definition.Rank;
                 entry.Price = definition.Price;
                 entry.IsSellable = definition.IsSellable;
-                var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
-                for (int m = 0; m < definition.Modifiers.Count; m++)
-                {
-                    // Tagged only with the item, so the equipment's modifiers can be rebuilt without touching others.
-                    var modifier = definition.Modifiers[m];
-                    modifier.SourceItemId = entry.Id;
-                    modifier.SourceEffectId = default;
-                    modifiers[m] = modifier;
-                }
+                entry.MaxEnhancementLevel = definition.MaxEnhancementLevel;
+                entry.ScrollCategory = definition.ScrollCategory;
+                entry.ScrollType = definition.ScrollType;
+                BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
+                BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
+            }
+        }
+
+        private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)
+        {
+            var modifiers = builder.Allocate(ref target, definitions.Count);
+            for (int m = 0; m < definitions.Count; m++)
+            {
+                // Tagged only with the item, so the equipment's modifiers can be rebuilt without touching others.
+                var modifier = definitions[m];
+                modifier.SourceItemId = itemId;
+                modifier.SourceEffectId = default;
+                modifiers[m] = modifier;
             }
         }
 
@@ -183,9 +193,22 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
             }
 
-            if (definition.Rank < 0 || (definition.Rank > 0 && !default(EquipmentFit).IsMain(definition.Equipment)))
+            var fit = default(EquipmentFit);
+            bool isScroll = definition.Kind == ItemKind.Scroll;
+            if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
             {
-                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment ranks above 0.");
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment and scrolls rank above 0.");
+            }
+
+            bool hasEnhancement = definition.MaxEnhancementLevel != 0 || definition.EnhancementModifiers.Count > 0;
+            if (hasEnhancement && (definition.MaxEnhancementLevel < 1 || definition.EnhancementModifiers.Count == 0 || !fit.IsMain(definition.Equipment) || definition.Rank < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' can be enhanced only as main-slot equipment of rank 1 or more, with MaxEnhancementLevel >= 1 and enhancement modifiers.");
+            }
+
+            if (isScroll ? definition.ScrollCategory == ScrollCategory.None || definition.Rank < 1 : definition.ScrollCategory != ScrollCategory.None || definition.ScrollType != ScrollType.Normal)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}': a scroll needs a category and rank 1 or more; other items have no scroll data.");
             }
 
             if (definition.Price < 0)

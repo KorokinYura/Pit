@@ -107,6 +107,10 @@ namespace Pit.Authoring
                 Equipment = asset.Equipment,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),
+                MaxEnhancementLevel = asset.MaxEnhancementLevel,
+                EnhancementModifiers = ToModifiers(asset.EnhancementModifiers),
+                ScrollCategory = asset.ScrollCategory,
+                ScrollType = asset.ScrollType,
                 Price = asset.Price,
                 IsSellable = asset.IsSellable,
             };

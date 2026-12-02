@@ -62,6 +62,7 @@ namespace Pit.Tests.Support
             CreateSingleton(testConfig.CreateEffectRules());
             CreateSingleton(testConfig.CreateDecisionRules());
             CreateSingleton(testConfig.CreateEconomyRules());
+            CreateSingleton(testConfig.CreateEnhancementRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -214,6 +215,12 @@ namespace Pit.Tests.Support
         public void Unload(Entity character)
         {
             Request(new UnloadInventoryRequest { Character = character });
+        }
+
+        /// <summary>Drops a scroll on an item (one enhancement attempt) and runs one tick.</summary>
+        public void Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
+        {
+            Request(new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot });
         }
 
         /// <summary>Requests a purchase from a shop and runs one tick.</summary>

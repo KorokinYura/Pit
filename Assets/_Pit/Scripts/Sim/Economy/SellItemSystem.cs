@@ -78,6 +78,12 @@ namespace Pit.Sim.Economy
 
                 slot.Count -= count;
                 containers.Set(stash, request.Slot, slot.Count > 0 ? slot : default);
+                if (slot.Count == 0 && slot.Instance != Entity.Null)
+                {
+                    // An upgraded item leaves the game with its upgrades.
+                    commands.DestroyEntity(slot.Instance);
+                }
+
                 wallet.Gold += economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
             }
 

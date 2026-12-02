@@ -28,6 +28,25 @@ namespace Pit.Sim.Items
             }
         }
 
+        /// <summary>The scroll category that enhances the type: weapons, or shields and armor pieces; None for jewelry.</summary>
+        public ScrollCategory ScrollCategoryOf(EquipmentType type)
+        {
+            switch (type)
+            {
+                case EquipmentType.OneHandedWeapon:
+                case EquipmentType.TwoHandedWeapon:
+                    return ScrollCategory.Weapon;
+                case EquipmentType.Shield:
+                case EquipmentType.Helmet:
+                case EquipmentType.Armor:
+                case EquipmentType.Gloves:
+                case EquipmentType.Boots:
+                    return ScrollCategory.Armor;
+                default:
+                    return ScrollCategory.None;
+            }
+        }
+
         /// <summary>
         /// One-handed weapons fit either hand, two-handed weapons the main hand, shields the
         /// off hand; every other type fits the slot kind of the same name.

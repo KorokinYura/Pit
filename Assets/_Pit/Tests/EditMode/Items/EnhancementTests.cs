@@ -1,0 +1,532 @@
+using System;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Unity.Entities;
+
+namespace Pit.Tests.Items
+{
+    public sealed class EnhancementTests
+    {
+        private const int MainHand = 0;
+        private const int Helmet = 2;
+
+        /// <summary>A seed whose next rolls are well above the 1 permille chance failure tests use.</summary>
+        private const uint FailingSeed = 0x9E3779B9;
+
+        [Test]
+        public void Rules_ChanceByLevel()
+        {
+            var rules = new TestConfig().CreateEnhancementRules();
+            var expected = new[] { 1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100, 0 };
+            for (int level = 0; level < expected.Length; level++)
+            {
+                Assert.That(rules.CalculateSuccessChancePermille(level), Is.EqualTo(expected[level]), $"level {level}");
+            }
+        }
+
+        [Test]
+        public void ScrollCategoryOf_WeaponsArmorAndJewelry()
+        {
+            var fit = default(EquipmentFit);
+            Assert.That(fit.ScrollCategoryOf(EquipmentType.TwoHandedWeapon), Is.EqualTo(ScrollCategory.Weapon));
+            Assert.That(fit.ScrollCategoryOf(EquipmentType.Shield), Is.EqualTo(ScrollCategory.Armor));
+            Assert.That(fit.ScrollCategoryOf(EquipmentType.Boots), Is.EqualTo(ScrollCategory.Armor));
+            Assert.That(fit.ScrollCategoryOf(EquipmentType.Ring), Is.EqualTo(ScrollCategory.None));
+        }
+
+        [Test]
+        public void Enhance_FreshItem_CreatesInstanceAtLevelOne()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 2);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+            var instance = Get(sim, Stash(sim), 0).Instance;
+            Assert.That(instance, Is.Not.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<ItemInstance>(instance).ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.HasComponent<PendingItemInstance>(instance), Is.False);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That(enhanced.Outcome, Is.EqualTo(EnhanceOutcome.Succeeded));
+            Assert.That(enhanced.Level, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Enhance_Equipped_RaisesAttack()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Give(hero, "weapon_scroll", 2);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(2));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 6 + 2));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True, "both scrolls used");
+        }
+
+        [Test]
+        public void Enhance_SafeLevels_NeverFail()
+        {
+            for (uint seed = 1; seed <= 20; seed++)
+            {
+                using var sim = StashWith("iron_sword", 1, "weapon_scroll", 4, seed);
+                for (int attempt = 0; attempt < 4; attempt++)
+                {
+                    sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+                }
+
+                Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(4), $"seed {seed}");
+            }
+        }
+
+        [Test]
+        public void Enhance_WrongScrollCategory_Rejected()
+        {
+            using var sim = StashWith("iron_sword", 1, "armor_scroll", 1);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("This scroll can't enhance this item."));
+            AssertSlot(sim, Stash(sim), 1, "armor_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Enhance_ArmorScroll_OnHelmet()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_helmet", Helmet);
+            sim.Give(hero, "armor_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), Helmet, sim.InventoryOf(hero), 0);
+
+            Assert.That(LevelAt(sim, sim.EquipmentOf(hero), Helmet), Is.EqualTo(1));
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(7));
+            Assert.That(Stats(sim, hero).MaxHp, Is.EqualTo(105));
+        }
+
+        [Test]
+        public void Enhance_StartingRankOrJewelry_Rejected()
+        {
+            using var sim = StashWith("rusty_sword", 1, "weapon_scroll", 1);
+            sim.Give(sim.Stash, "copper_ring", 1);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("This item can't be enhanced."), "rusty_sword");
+            sim.Enhance(Stash(sim), 2, Stash(sim), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("This item can't be enhanced."), "copper_ring");
+
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+        }
+
+        [Test]
+        public void Enhance_ScrollOfOtherRank_Rejected()
+        {
+            var content = new TestContent().Create();
+            content.Items.Add(new ItemDefinition { Key = "weapon_scroll_2", Kind = ItemKind.Scroll, MaxStack = 99, Rank = 2, ScrollCategory = ScrollCategory.Weapon, Price = 900 });
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.Give(sim.Stash, "weapon_scroll_2", 1);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("This scroll can't enhance this item."));
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll_2", 1);
+        }
+
+        [Test]
+        public void Enhance_AtItemMax_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var instance = CreateInstance(sim, "iron_helmet", 5);
+            sim.Put(Stash(sim), 0, "iron_helmet", 1, instance: instance);
+            sim.Give(sim.Stash, "armor_scroll", 1);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item is at its maximum level."));
+            AssertSlot(sim, Stash(sim), 1, "armor_scroll", 1);
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(5));
+        }
+
+        [Test]
+        public void NormalScroll_Failure_DestroysItemGivesCrystals()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.SetSingleton(Rules(1000, 1));
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Give(hero, "weapon_scroll", 2);
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+            Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(1));
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).IsEmpty, Is.True);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That(enhanced.Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
+            Assert.That(enhanced.ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(enhanced.CrystalCount, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void NormalScroll_TwoHandedFailure_FreesHands()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.SetSingleton(Rules(1));
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "great_axe", MainHand);
+            sim.Give(hero, "weapon_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).IsEmpty, Is.True);
+            AssertSlot(sim, Stash(sim), 0, "crystal", 6);
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
+        }
+
+        [Test]
+        public void NormalScroll_CheapItemFailure_NoCrystals()
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "iron_sword").Price = 499;
+            using var sim = new SimTestWorld(content, FailingSeed);
+            sim.SetSingleton(Rules(1));
+            sim.Tick();
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.Give(sim.Stash, "weapon_scroll", 1);
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().CrystalCount, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Enhance_ZeroChance_RejectedNothingUsed()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+            sim.SetSingleton(Rules(0));
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item can't be enhanced further."));
+            AssertSlot(sim, Stash(sim), 0, "iron_sword", 1);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+        }
+
+        [Test]
+        public void Enhance_EmptySlot_Rejected()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+
+            sim.Enhance(Stash(sim), 5, Stash(sim), 1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("No item in this slot."));
+        }
+
+        [Test]
+        public void Enhance_ScrollBeforeItemInStash_ItemKeepsSlot()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            sim.Give(sim.Stash, "weapon_scroll", 1);
+            sim.Give(sim.Stash, "iron_sword", 1);
+
+            sim.Enhance(Stash(sim), 1, Stash(sim), 0);
+
+            Assert.That(Get(sim, Stash(sim), 0).IsEmpty, Is.True);
+            Assert.That(LevelAt(sim, Stash(sim), 1), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Attach_OrphanInstances_Destroyed()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var enhanced = CreateInstance(sim, "iron_sword", 1);
+            sim.Put(Stash(sim), 0, "iron_sword", 1, instance: enhanced);
+            sim.Give(sim.Stash, "leather_cap", 1);
+            var onInstancedSlot = CreatePending(sim, "iron_sword", Stash(sim), 0);
+            var onOtherItem = CreatePending(sim, "iron_sword", Stash(sim), 1);
+            var onMissingOwner = CreatePending(sim, "iron_sword", sim.InventoryOf(Entity.Null), 0);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(onInstancedSlot), Is.False);
+            Assert.That(sim.EntityManager.Exists(onOtherItem), Is.False);
+            Assert.That(sim.EntityManager.Exists(onMissingOwner), Is.False);
+            Assert.That(Get(sim, Stash(sim), 0).Instance, Is.EqualTo(enhanced));
+            Assert.That(Get(sim, Stash(sim), 1).Instance, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void NormalScroll_FreshItemFailure_Destroyed()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1, FailingSeed);
+            sim.SetSingleton(Rules(1));
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(1), "the used scroll's slot is trimmed");
+        }
+
+        [Test]
+        public void StableScroll_Failure_KeepsItemAndLevel()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1, FailingSeed);
+            sim.SetSingleton(Rules(1000, 1));
+            sim.Give(sim.Stash, "stable_weapon_scroll", 2);
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+            var instance = Get(sim, Stash(sim), 0).Instance;
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 2);
+
+            Assert.That(Get(sim, Stash(sim), 0).Instance, Is.EqualTo(instance));
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(1));
+            AssertSlot(sim, Stash(sim), 2, "stable_weapon_scroll", 1);
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Failed));
+        }
+
+        [Test]
+        public void Enhance_CharacterInLocation_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "iron_sword", 1);
+            sim.Give(hero, "weapon_scroll", 1);
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+
+            sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be enhanced in the hub."));
+            sim.Enhance(Stash(sim), 0, sim.InventoryOf(hero), 1);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "scroll in a location");
+
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Enhance_SameFreshItemTwiceInOneTick_OneInstance()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 2);
+
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(1));
+            Assert.That(RejectionReason(sim), Is.EqualTo("This item is already being enhanced."));
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+        }
+
+        [Test]
+        public void Enhance_EnhancedItemTwiceInOneTick_TwoLevels()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 3);
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            sim.Tick();
+
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(3));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Move_KeepsInstanceAndLevel()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.Give(sim.Stash, "weapon_scroll", 1);
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+            var instance = Get(sim, Stash(sim), 0).Instance;
+
+            sim.MoveItem(Stash(sim), 0, sim.InventoryOf(hero), -1);
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), MainHand);
+
+            Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).Instance, Is.EqualTo(instance));
+            Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(1));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(19));
+        }
+
+        [Test]
+        public void Sell_DestroysInstance()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+
+            sim.Sell(0, "iron_sword");
+
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+            Assert.That(sim.Gold, Is.EqualTo(375));
+        }
+
+        [Test]
+        public void Build_EnhancementOnStartingRank_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var sword = definitions.Items.Find(item => item.Key == "rusty_sword");
+            sword.MaxEnhancementLevel = 5;
+            sword.EnhancementModifiers.Add(new StatModifier { Stat = StatType.Attack, Flat = 1 });
+
+            AssertBuildThrows(definitions, "rusty_sword");
+        }
+
+        [Test]
+        public void Build_EnhancementWithoutModifiers_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "iron_sword").EnhancementModifiers.Clear();
+
+            AssertBuildThrows(definitions, "iron_sword");
+        }
+
+        [Test]
+        public void Build_ScrollWithoutCategoryOrRank_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "weapon_scroll").ScrollCategory = ScrollCategory.None;
+            AssertBuildThrows(definitions, "weapon_scroll");
+
+            definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "armor_scroll").Rank = 0;
+            AssertBuildThrows(definitions, "armor_scroll");
+        }
+
+        [Test]
+        public void Build_ScrollDataOnOtherItem_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Find(item => item.Key == "rage_potion").ScrollType = ScrollType.Stable;
+
+            AssertBuildThrows(definitions, "rage_potion");
+        }
+
+        [Test]
+        public void Build_KeepsEnhancementAndScrollData()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("iron_sword"))];
+            Assert.That(sword.MaxEnhancementLevel, Is.EqualTo(10));
+            Assert.That(sword.EnhancementModifiers[0].Flat, Is.EqualTo(1));
+            Assert.That(sword.EnhancementModifiers[0].SourceItemId, Is.EqualTo(new ContentId("iron_sword")));
+            ref var scroll = ref blob.Value.Items[blob.Value.FindItem(new ContentId("stable_weapon_scroll"))];
+            Assert.That(scroll.Kind, Is.EqualTo(ItemKind.Scroll));
+            Assert.That(scroll.Rank, Is.EqualTo(1));
+            Assert.That(scroll.ScrollCategory, Is.EqualTo(ScrollCategory.Weapon));
+            Assert.That(scroll.ScrollType, Is.EqualTo(ScrollType.Stable));
+        }
+
+        /// <summary>A world after its first tick whose stash holds the item in slot 0 and the scrolls in slot 1.</summary>
+        private SimTestWorld StashWith(string itemKey, int itemCount, string scrollKey, int scrollCount, uint seed = 1)
+        {
+            var sim = new SimTestWorld(seed: seed);
+            sim.Tick();
+            sim.Give(sim.Stash, itemKey, itemCount);
+            sim.Give(sim.Stash, scrollKey, scrollCount);
+            return sim;
+        }
+
+        private EnhancementRules Rules(params int[] chances)
+        {
+            var rules = new EnhancementRules();
+            foreach (var chance in chances)
+            {
+                rules.SuccessChancePermille.Add(chance);
+            }
+
+            return rules;
+        }
+
+        private Entity CreateInstance(SimTestWorld sim, string itemKey, int level)
+        {
+            var instance = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(instance, new ItemInstance { ItemId = new ContentId(itemKey) });
+            sim.EntityManager.AddComponentData(instance, new Enhancement { Level = level });
+            return instance;
+        }
+
+        private Entity CreatePending(SimTestWorld sim, string itemKey, ItemContainerRef container, int slot)
+        {
+            var instance = CreateInstance(sim, itemKey, 1);
+            sim.EntityManager.AddComponentData(instance, new PendingItemInstance { Container = container, Slot = slot });
+            return instance;
+        }
+
+        private void RequestEnhance(SimTestWorld sim, ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
+        {
+            var request = new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), request);
+        }
+
+        private ItemContainerRef Stash(SimTestWorld sim)
+        {
+            return sim.InventoryOf(sim.Stash);
+        }
+
+        private ItemStack Get(SimTestWorld sim, ItemContainerRef container, int slot)
+        {
+            return sim.CreateItemContainers().Get(container, slot);
+        }
+
+        private int LevelAt(SimTestWorld sim, ItemContainerRef container, int slot)
+        {
+            var instance = Get(sim, container, slot).Instance;
+            return instance == Entity.Null ? 0 : sim.EntityManager.GetComponentData<Enhancement>(instance).Level;
+        }
+
+        private void AssertSlot(SimTestWorld sim, ItemContainerRef container, int slot, string itemKey, int count)
+        {
+            var stack = Get(sim, container, slot);
+            Assert.That(stack.ItemId, Is.EqualTo(new ContentId(itemKey)), $"item in slot {slot}");
+            Assert.That(stack.Count, Is.EqualTo(count), $"count in slot {slot}");
+        }
+
+        private void AssertBuildThrows(ContentDefinitions definitions, string key)
+        {
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(key));
+        }
+
+        private StatBlock Stats(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<FinalStats>(unit).Value;
+        }
+
+        private int Rejections(SimTestWorld sim)
+        {
+            return sim.CountEntitiesWith<CommandRejectedEvent>();
+        }
+
+        /// <summary>The reason of this tick's only rejection.</summary>
+        private string RejectionReason(SimTestWorld sim)
+        {
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            return sim.GetSingleton<CommandRejectedEvent>().Reason.ToString();
+        }
+    }
+}

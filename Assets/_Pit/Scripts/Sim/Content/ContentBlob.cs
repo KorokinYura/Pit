@@ -133,6 +133,11 @@ namespace Pit.Sim.Content
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> Modifiers;
+        public int MaxEnhancementLevel;
+        /// <summary>Per enhancement level; tagged like <see cref="Modifiers"/>.</summary>
+        public BlobArray<StatModifier> EnhancementModifiers;
+        public ScrollCategory ScrollCategory;
+        public ScrollType ScrollType;
         public int Price;
         public bool IsSellable;
 

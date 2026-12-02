@@ -76,10 +76,18 @@ namespace Pit.Sim.Content
         public int MaxStack;
         /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>
         public EquipmentType Equipment;
-        /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment.</summary>
+        /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
         public int Rank;
         /// <summary>Stat changes while the item is equipped.</summary>
         public List<StatModifier> Modifiers = new List<StatModifier>();
+        /// <summary>0 = can't be enhanced; only main-slot equipment above the starting rank can.</summary>
+        public int MaxEnhancementLevel;
+        /// <summary>Added once per enhancement level while the item is equipped.</summary>
+        public List<StatModifier> EnhancementModifiers = new List<StatModifier>();
+        /// <summary>Only for <see cref="ItemKind.Scroll"/>.</summary>
+        public ScrollCategory ScrollCategory;
+        /// <summary>Only for <see cref="ItemKind.Scroll"/>.</summary>
+        public ScrollType ScrollType;
         /// <summary>The base price in gold: what a shop charges; selling pays a share of it.</summary>
         public int Price;
         public bool IsSellable = true;

@@ -5,5 +5,6 @@ namespace Pit.Sim.Content
         Resource = 0,
         Equipment = 10,
         Consumable = 20,
+        Scroll = 30,
     }
 }

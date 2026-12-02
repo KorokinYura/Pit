@@ -100,13 +100,17 @@ namespace Pit.Tests.Support
         {
             content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
             content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50 });
+            content.Items.Add(new ItemDefinition { Key = "crystal", Kind = ItemKind.Resource, MaxStack = 999, Price = 500 });
+            AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
+            AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
+            AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
             AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3));
             AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2));
             AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
-            AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6));
-            AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3));
-            AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10));
-            AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8));
+            Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6)), 10, Flat(StatType.Attack, 1));
+            Enhanceable(AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3)), 5, Flat(StatType.MaxHp, 5));
+            Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10)), 10, Flat(StatType.Attack, 2));
+            Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8)), 10, Flat(StatType.Attack, 2));
             AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, 800, new StatModifier { Stat = StatType.Attack, Percent = 10 }).IsSellable = false;
             content.LootTables.Add(new LootTableDefinition
             {
@@ -120,7 +124,11 @@ namespace Pit.Tests.Support
             content.Shops.Add(new ShopDefinition
             {
                 Key = "general_store",
-                Items = new List<string> { "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion" },
+                Items = new List<string>
+                {
+                    "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion",
+                    "weapon_scroll", "stable_weapon_scroll", "armor_scroll",
+                },
             });
         }
 
@@ -138,6 +146,17 @@ namespace Pit.Tests.Support
             };
             content.Items.Add(item);
             return item;
+        }
+
+        private void Enhanceable(ItemDefinition item, int maxLevel, params StatModifier[] perLevel)
+        {
+            item.MaxEnhancementLevel = maxLevel;
+            item.EnhancementModifiers = new List<StatModifier>(perLevel);
+        }
+
+        private void AddScroll(ContentDefinitions content, string key, ScrollCategory category, ScrollType type, int price)
+        {
+            content.Items.Add(new ItemDefinition { Key = key, Kind = ItemKind.Scroll, MaxStack = 99, Rank = 1, ScrollCategory = category, ScrollType = type, Price = price });
         }
 
         private StatModifier Flat(StatType stat, int value)

@@ -74,6 +74,25 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_EnhancementAndScroll()
+        {
+            var sword = Create<ItemAsset>("sword");
+            sword.MaxEnhancementLevel = 10;
+            sword.EnhancementModifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 2 });
+            var scroll = Create<ItemAsset>("scroll");
+            scroll.Kind = ItemKind.Scroll;
+            scroll.ScrollCategory = ScrollCategory.Armor;
+            scroll.ScrollType = ScrollType.Stable;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { sword, scroll });
+
+            Assert.That(content.Items[0].MaxEnhancementLevel, Is.EqualTo(10));
+            Assert.That(content.Items[0].EnhancementModifiers[0].Flat, Is.EqualTo(2));
+            Assert.That(content.Items[1].ScrollCategory, Is.EqualTo(ScrollCategory.Armor));
+            Assert.That(content.Items[1].ScrollType, Is.EqualTo(ScrollType.Stable));
+        }
+
+        [Test]
         public void Convert_ItemPriceAndShop()
         {
             var ring = Create<ItemAsset>("ring");

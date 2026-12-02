@@ -20,5 +20,13 @@ namespace Pit.Authoring.ContentAssets
         [Min(0)]
         public int Rank;
         public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
+        [Min(0)]
+        [Tooltip("0 = can't be enhanced; only main-slot equipment above the starting rank can.")]
+        public int MaxEnhancementLevel;
+        [Tooltip("Added once per enhancement level while equipped.")]
+        public List<StatModifierEntry> EnhancementModifiers = new List<StatModifierEntry>();
+        [Header("Scroll")]
+        public ScrollCategory ScrollCategory;
+        public ScrollType ScrollType;
     }
 }

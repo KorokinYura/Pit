@@ -30,4 +30,13 @@ namespace Pit.Sim.Items
     {
         public Entity Character;
     }
+
+    /// <summary>A scroll dropped on an item: one enhancement attempt, both containers in the hub.</summary>
+    public struct EnhanceItemRequest : IComponentData
+    {
+        public ItemContainerRef Container;
+        public int Slot;
+        public ItemContainerRef ScrollContainer;
+        public int ScrollSlot;
+    }
 }

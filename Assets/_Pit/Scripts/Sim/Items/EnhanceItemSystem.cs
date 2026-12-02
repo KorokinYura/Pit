@@ -1,0 +1,251 @@
+using System;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Economy;
+using Pit.Sim.Roster;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.Items
+{
+    /// <summary>
+    /// One scroll enhancement attempt per request: a scroll of the item's rank and category, both containers in the hub,
+    /// the item below its maximum level with a chance above 0. The scroll is used up and the roll follows EnhancementRules: success raises the
+    /// level (a fresh item gets an instance at level 1, linked to its slot by AttachItemInstanceSystem); a failed stable
+    /// scroll changes nothing else; a failed normal scroll destroys the item and puts its crystals into the stash. A fresh
+    /// item already enhanced earlier this tick is rejected, since its instance is still pending. Requests are applied in
+    /// an order derived from their content.
+    /// </summary>
+    [UpdateInGroup(typeof(SimCommandGroup))]
+    [UpdateAfter(typeof(BuyItemSystem))]
+    public partial struct EnhanceItemSystem : ISystem
+    {
+        private EntityQuery _requests;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _requests = SystemAPI.QueryBuilder().WithAll<EnhanceItemRequest>().Build();
+            state.RequireForUpdate(_requests);
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<EnhancementRules>();
+            state.RequireForUpdate<EconomyRules>();
+            state.RequireForUpdate<SimRandom>();
+            state.RequireForUpdate<PersistentIdAllocator>();
+            state.RequireForUpdate<SharedStash>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            // Main-thread buffer writes; stat and AI jobs read inventories and equipment.
+            state.CompleteDependency();
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var rules = SystemAPI.GetSingleton<EnhancementRules>();
+            var economy = SystemAPI.GetSingleton<EconomyRules>();
+            ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
+            ref var ids = ref SystemAPI.GetSingletonRW<PersistentIdAllocator>().ValueRW;
+            var containers = new ItemContainers(
+                SystemAPI.GetBufferLookup<InventorySlot>(),
+                SystemAPI.GetBufferLookup<EquipmentSlot>(),
+                SystemAPI.GetComponentLookup<SharedStash>(true),
+                SystemAPI.GetComponentLookup<GroupMember>(true),
+                SystemAPI.GetComponentLookup<Group>(true));
+            var enhancements = SystemAPI.GetComponentLookup<Enhancement>();
+            var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
+            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            var rejections = new CommandRejections(commands);
+            var instances = new ItemInstanceFactory(commands);
+            var pending = new NativeList<PendingItemInstance>(Allocator.Temp);
+
+            var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var request = requests[i].Request;
+                var container = request.Container;
+                var scrollContainer = request.ScrollContainer;
+                if (!containers.Exists(container) || !containers.Exists(scrollContainer) || !containers.IsInHub(container) || !containers.IsInHub(scrollContainer))
+                {
+                    rejections.Reject("Items can only be enhanced in the hub.");
+                    continue;
+                }
+
+                var stack = containers.Get(container, request.Slot);
+                if (stack.IsEmpty)
+                {
+                    rejections.Reject("No item in this slot.");
+                    continue;
+                }
+
+                int itemIndex = content.Value.FindItem(stack.ItemId);
+                if (itemIndex < 0 || content.Value.Items[itemIndex].MaxEnhancementLevel <= 0)
+                {
+                    rejections.Reject("This item can't be enhanced.");
+                    continue;
+                }
+
+                ref var item = ref content.Value.Items[itemIndex];
+                if (stack.Instance == Entity.Null && IsPending(pending, container, request.Slot))
+                {
+                    rejections.Reject("This item is already being enhanced.");
+                    continue;
+                }
+
+                int level = enhancements.TryGetComponent(stack.Instance, out var enhancement) ? enhancement.Level : 0;
+                if (level >= item.MaxEnhancementLevel)
+                {
+                    rejections.Reject("The item is at its maximum level.");
+                    continue;
+                }
+
+                // A certain failure would only burn the scroll (and the item, with a normal one).
+                int chance = rules.CalculateSuccessChancePermille(level);
+                if (chance <= 0)
+                {
+                    rejections.Reject("The item can't be enhanced further.");
+                    continue;
+                }
+
+                var scroll = containers.Get(scrollContainer, request.ScrollSlot);
+                int scrollIndex = scroll.IsEmpty ? -1 : content.Value.FindItem(scroll.ItemId);
+                if (scrollIndex < 0
+                    || content.Value.Items[scrollIndex].Kind != ItemKind.Scroll
+                    || content.Value.Items[scrollIndex].Rank != item.Rank
+                    || content.Value.Items[scrollIndex].ScrollCategory != default(EquipmentFit).ScrollCategoryOf(item.Equipment))
+                {
+                    rejections.Reject("This scroll can't enhance this item.");
+                    continue;
+                }
+
+                var scrollType = content.Value.Items[scrollIndex].ScrollType;
+                scroll.Count--;
+                containers.Set(scrollContainer, request.ScrollSlot, scroll.Count > 0 ? scroll : default);
+
+                var outcome = EnhanceOutcome.Succeeded;
+                int crystals = 0;
+                if (random.RollPermille(chance))
+                {
+                    level++;
+                    if (stack.Instance == Entity.Null)
+                    {
+                        var instance = instances.Create(stack.ItemId, ids.Allocate(), level);
+                        var link = new PendingItemInstance { Container = container, Slot = request.Slot };
+                        commands.AddComponent(instance, link);
+                        pending.Add(link);
+                    }
+                    else if (enhancements.HasComponent(stack.Instance))
+                    {
+                        enhancements[stack.Instance] = new Enhancement { Level = level };
+                    }
+                    else
+                    {
+                        commands.AddComponent(stack.Instance, new Enhancement { Level = level });
+                    }
+                }
+                else if (scrollType == ScrollType.Stable)
+                {
+                    outcome = EnhanceOutcome.Failed;
+                }
+                else
+                {
+                    outcome = EnhanceOutcome.Destroyed;
+                    containers.Set(container, request.Slot, default);
+                    if (stack.Instance != Entity.Null)
+                    {
+                        commands.DestroyEntity(stack.Instance);
+                    }
+
+                    crystals = economy.CalculateCrystalYield(item.Price);
+                    if (crystals > 0)
+                    {
+                        crystals = containers.GetInventory(stash, content).TryAdd(economy.CrystalItemId, crystals);
+                    }
+                }
+
+                if (outcome != EnhanceOutcome.Failed && container.Kind == ContainerKind.Equipment && statsChanged.HasComponent(container.Owner))
+                {
+                    statsChanged.SetComponentEnabled(container.Owner, true);
+                }
+
+                var message = commands.CreateEntity();
+                commands.AddComponent(message, new ItemEnhancedEvent { Container = container, Slot = request.Slot, ItemId = stack.ItemId, Level = level, Outcome = outcome, CrystalCount = crystals });
+                commands.AddComponent<SimEvent>(message);
+            }
+
+            pending.Dispose();
+            requests.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
+            commands.Playback(state.EntityManager);
+            commands.Dispose();
+        }
+
+        private bool IsPending(NativeList<PendingItemInstance> pending, in ItemContainerRef container, int slot)
+        {
+            for (int i = 0; i < pending.Length; i++)
+            {
+                if (pending[i].Container.Equals(container) && pending[i].Slot == slot)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
+        private NativeArray<OrderedRequest> OrderRequests(ComponentLookup<PersistentId> persistentIds)
+        {
+            var requests = _requests.ToComponentDataArray<EnhanceItemRequest>(Allocator.Temp);
+            var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var request = requests[i];
+                ordered[i] = new OrderedRequest
+                {
+                    OwnerId = persistentIds.HasComponent(request.Container.Owner) ? persistentIds[request.Container.Owner].Value : 0,
+                    ScrollOwnerId = persistentIds.HasComponent(request.ScrollContainer.Owner) ? persistentIds[request.ScrollContainer.Owner].Value : 0,
+                    Request = request,
+                };
+            }
+
+            requests.Dispose();
+            ordered.Sort();
+            return ordered;
+        }
+
+        private struct OrderedRequest : IComparable<OrderedRequest>
+        {
+            public ulong OwnerId;
+            public ulong ScrollOwnerId;
+            public EnhanceItemRequest Request;
+
+            public int CompareTo(OrderedRequest other)
+            {
+                int order = OwnerId.CompareTo(other.OwnerId);
+                if (order == 0)
+                {
+                    order = ((int)Request.Container.Kind).CompareTo((int)other.Request.Container.Kind);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.Slot.CompareTo(other.Request.Slot);
+                }
+
+                if (order == 0)
+                {
+                    order = ScrollOwnerId.CompareTo(other.ScrollOwnerId);
+                }
+
+                if (order == 0)
+                {
+                    order = ((int)Request.ScrollContainer.Kind).CompareTo((int)other.Request.ScrollContainer.Kind);
+                }
+
+                return order != 0 ? order : Request.ScrollSlot.CompareTo(other.Request.ScrollSlot);
+            }
+        }
+    }
+}

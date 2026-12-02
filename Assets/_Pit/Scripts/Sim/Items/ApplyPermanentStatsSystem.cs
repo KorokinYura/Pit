@@ -3,14 +3,16 @@ using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Stats;
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Sim.Items
 {
     /// <summary>
     /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
-    /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing), marks the
-    /// stats dirty and disables the flag. Effect modifiers are left alone.
+    /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
+    /// enhancement modifiers times the instance's level, marks the stats dirty and disables the flag. Effect modifiers
+    /// are left alone.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(ApplyEffectSystem))]
@@ -30,6 +32,7 @@ namespace Pit.Sim.Items
             state.Dependency = new ApplyJob
             {
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Enhancements = SystemAPI.GetComponentLookup<Enhancement>(true),
             }.ScheduleParallel(state.Dependency);
         }
 
@@ -38,6 +41,8 @@ namespace Pit.Sim.Items
         private partial struct ApplyJob : IJobEntity
         {
             public BlobAssetReference<ContentBlob> Content;
+            [ReadOnly]
+            public ComponentLookup<Enhancement> Enhancements;
 
             private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
             {
@@ -54,6 +59,16 @@ namespace Pit.Sim.Items
                     for (int m = 0; m < item.Modifiers.Length; m++)
                     {
                         modifiers.Add(item.Modifiers[m]);
+                    }
+
+                    // A fresh item has no instance, so level 0.
+                    int level = Enhancements.TryGetComponent(equipment[slot].Instance, out var enhancement) ? enhancement.Level : 0;
+                    for (int m = 0; level > 0 && m < item.EnhancementModifiers.Length; m++)
+                    {
+                        var modifier = item.EnhancementModifiers[m];
+                        modifier.Flat *= level;
+                        modifier.Percent *= level;
+                        modifiers.Add(modifier);
                     }
                 }
 

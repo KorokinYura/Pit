@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
+using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -64,6 +65,18 @@ namespace Pit.Tests.Support
         public CombatRules CreateCombatRules()
         {
             return new CombatRules { MinDamage = 1 };
+        }
+
+        /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>
+        public EnhancementRules CreateEnhancementRules()
+        {
+            var rules = new EnhancementRules();
+            foreach (var chance in new[] { 1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100 })
+            {
+                rules.SuccessChancePermille.Add(chance);
+            }
+
+            return rules;
         }
 
         /// <summary>The plan's economy, except that hiring is free so tests hire freely and assert exact gold.</summary>
