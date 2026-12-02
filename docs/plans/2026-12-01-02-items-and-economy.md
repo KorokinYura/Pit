@@ -14,9 +14,9 @@
 
 ## Global Constraints
 
-- **No hardcoded balance (Yura):** every number and list a designer may want to change (prices, stats, chances, costs, limits, the slot layout, shop stock, recipes, quests, learnable skills) lives in content assets or the config object and reaches systems through the content blob or rules singletons. Code holds only rules (formulas and the hand rules of `EquipmentFit`); tests set their own values through `TestContent`, `TestConfig` and `SimTestWorld.SetSingleton`.
+- **No hardcoded balance (Yura):** every number and list a designer may want to change (prices, stats, chances, costs, limits, shop stock, recipes, quests, learnable skills) lives in content assets or the config object and reaches systems through the content blob or rules singletons. Code holds only rules (formulas, the hand rules of `EquipmentFit`, the equipment slot layout); tests set their own values through `TestContent`, `TestConfig` and `SimTestWorld.SetSingleton`.
 - Everything in Plan 01's Global Constraints still holds (English only, DI, `static` only when required, naming, SOLID, integer rules math, randomness only through `SimRandom`, determinism by `PersistentId`, tests through `tools/run-editmode-tests.ps1`).
-- **Equipment slots (Yura), first version:** drawn on the character (from Plan 03): main hand, off hand, helmet, armor, gloves, boots; stats only: 2 rings, 2 earrings, a necklace. 11 slots in this layout order: `MainHand, OffHand, Helmet, Armor, Gloves, Boots, Ring, Ring, Earring, Earring, Necklace`. The layout is content (`ContentDefinitions.EquipmentLayout`, authored on the content catalog), not code. More slots come later: the layout only ever grows by appending, so a slot's index never changes and old saves stay valid.
+- **Equipment slots (Yura), first version:** drawn on the character (from Plan 03): main hand, off hand, helmet, armor, gloves, boots; stats only: 2 rings, 2 earrings, a necklace. 11 slots in this layout order: `MainHand, OffHand, Helmet, Armor, Gloves, Boots, Ring, Ring, Earring, Earring, Necklace`. The layout is a fixed table in code (`EquipmentLayout`), on purpose: a new slot always comes with code of its own (its upgrade method, its drawing), and a table that only code review can change can't be reordered by accident, which would break saves. More slots come later: the layout only ever grows by appending, so a slot's index never changes and old saves stay valid.
 - **Main slots** are the drawn ones: weapons, shields and the four armor pieces (`EquipmentFit.IsMain`). Ranks and scroll enhancement apply only to them; jewelry has no rank and no enhancement (future slots get their own upgrade methods).
 - **Hands:** a one-handed weapon fits either hand (two one-handed weapons = dual wield); a shield fits only the off hand; a two-handed weapon goes to the main hand and needs the off hand empty.
 - **Ranks (Yura):** main-slot equipment has a `Rank` (0 = the starting rank). Each rank has several items of each type, from weaker to stronger; that grading is only content (stats and price), there is no grade field. The shop sells every item of the starting rank and the weakest items of the next rank; better items come from rare drops and crafting.
@@ -100,7 +100,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 **Files:**
 - Create: `Sim/Content/EquipmentSlotKind.cs`, `EquipmentType.cs`; `Sim/Items/EquipmentFit.cs`
 - Modify: `Sim/Content/ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs`; `Sim/Stats/StatModifier.cs`
-- Modify: `Authoring/ContentAssets/ItemAsset.cs`, `Authoring/ContentAssetConverter.cs`, `Authoring/ContentCatalogAuthoring.cs` (+ `List<EquipmentSlotKind> EquipmentLayout`, default = the 11-slot layout of Global Constraints)
+- Modify: `Authoring/ContentAssets/ItemAsset.cs`, `Authoring/ContentAssetConverter.cs`
 - Modify: `Tests/EditMode/Support/TestContent.cs`; `Tests/EditMode/Authoring/ContentAssetConverterTests.cs` (the sword asset gets `Equipment = OneHandedWeapon`)
 - Test: `Tests/EditMode/Content/ItemContentTests.cs`
 
@@ -108,7 +108,6 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Produces:
   - `enum EquipmentSlotKind { None = 0, MainHand = 10, OffHand = 20, Helmet = 30, Armor = 40, Gloves = 50, Boots = 60, Ring = 70, Earring = 80, Necklace = 90 }` — a place on the character.
   - `enum EquipmentType { None = 0, OneHandedWeapon = 10, TwoHandedWeapon = 20, Shield = 30, Helmet = 40, Armor = 50, Gloves = 60, Boots = 70, Ring = 80, Earring = 90, Necklace = 100 }` — what an item is; Task 3 maps types to slot kinds.
-  - `ContentDefinitions.EquipmentLayout` (`List<EquipmentSlotKind>`) → `ContentBlob.EquipmentLayout` (`BlobArray<EquipmentSlotKind>`); the builder rejects an empty layout or a `None` entry (`ArgumentOutOfRangeException`). `TestContent` uses the 11-slot layout.
   - `StatModifier` gains `ContentId SourceItemId` (none except on modifiers that come from an item).
   - `ItemDefinition` gains `EquipmentType Equipment; int Rank; List<StatModifier> Modifiers`. `ItemBlob` gains `EquipmentType Equipment; int Rank; BlobArray<StatModifier> Modifiers` (built with `SourceItemId` = the item's id, like effect modifiers get `SourceEffectId`).
   - Builder validation (`ArgumentOutOfRangeException`, message contains the key): an `Equipment` item needs `Equipment != None` and `MaxStack == 1`; any other kind needs `Equipment == None` and no modifiers; `MaxStack >= 1` for all; `Rank >= 0`, and `Rank > 0` only on main-slot equipment.
@@ -132,8 +131,6 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Build_EquipmentWithoutType_Throws() { /* rusty_sword.Equipment = None → ArgumentOutOfRangeException containing "rusty_sword" */ }
 [Test] public void Build_ResourceWithType_Throws() { /* rat_tail.Equipment = Ring → throws containing "rat_tail" */ }
 [Test] public void Build_StackedEquipment_Throws() { /* leather_cap.MaxStack = 2 → throws containing "leather_cap" */ }
-[Test] public void Build_EquipmentLayoutKept() { /* 11 entries in Global Constraints order */ }
-[Test] public void Build_LayoutWithNone_Throws() { }
 [Test] public void Build_RankedJewelry_Throws() { /* copper_ring.Rank = 1 → throws containing "copper_ring" */ }
 [Test] public void EquipmentFit_IsMain() { /* weapons, shield, helmet, armor, gloves, boots yes; ring, earring, necklace no */ }
 // ContentAssetConverterTests
@@ -160,7 +157,8 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Produces:
   - `struct EquipmentSlot : IBufferElementData { EquipmentSlotKind Kind; ContentId ItemId; Entity Instance; bool IsEmpty => ItemId.IsNone; }` — `[InternalBufferCapacity(0)]`; one element per layout entry (Global Constraints), so the element index is the slot index and two elements may share a kind (rings, earrings).
   - `struct PermanentStatsChanged : IComponentData, IEnableableComponent {}` — enabled by anything that changes a character's permanent stat sources: its equipment, an equipped item's upgrades, and from Task 12 its passive skills.
-  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (one empty slot per entry of `ContentBlob.EquipmentLayout`) and `PermanentStatsChanged` (disabled). Reused by the save loader (Task 17).
+  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (one empty slot per entry of `EquipmentLayout`) and `PermanentStatsChanged` (disabled). Reused by the save loader (Task 17).
+  - `struct EquipmentLayout { int Count; EquipmentSlotKind KindAt(int index); }` — the 11-slot table of Global Constraints (a `switch`, Burst-friendly, no static data); `default(EquipmentLayout)` is enough to call it. Appending is the only allowed change.
   - `StatModifierEditor.RemovePermanentModifiers()` — drops modifiers with `SourceItemId` set (Task 12 adds `SourceSkillId`). `RemoveEffectModifiers` is unchanged and keeps these modifiers (their `SourceEffectId` is none), so recall and death keep equipment and passive bonuses.
   - `partial struct ApplyPermanentStatsSystem : ISystem` — `SimResolveGroup`, `[UpdateAfter(typeof(ApplyEffectSystem))]`, `[UpdateBefore(typeof(RecalculateStatsSystem))]`; `IJobEntity` + `ScheduleParallel` over characters with enabled `PermanentStatsChanged`: `RemovePermanentModifiers`, then append the blob modifiers of every non-empty slot's item (slot order; an item missing from content adds nothing), enable `StatsDirty`, disable `PermanentStatsChanged`.
 
