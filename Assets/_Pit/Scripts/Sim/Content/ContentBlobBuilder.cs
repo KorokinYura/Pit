@@ -26,6 +26,7 @@ namespace Pit.Sim.Content
             };
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
             CollectIds(definitions.Locations, location => location.Key, "location");
+            CollectIds(definitions.Shops, shop => shop.Key, "shop");
 
             var builder = new BlobBuilder(Allocator.Temp);
             try
@@ -38,6 +39,7 @@ namespace Pit.Sim.Content
                 BuildItems(ref builder, ref root, definitions.Items);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
+                BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
@@ -148,6 +150,8 @@ namespace Pit.Sim.Content
                 entry.MaxStack = definition.MaxStack;
                 entry.Equipment = definition.Equipment;
                 entry.Rank = definition.Rank;
+                entry.Price = definition.Price;
+                entry.IsSellable = definition.IsSellable;
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {
@@ -182,6 +186,40 @@ namespace Pit.Sim.Content
             if (definition.Rank < 0 || (definition.Rank > 0 && !default(EquipmentFit).IsMain(definition.Equipment)))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment ranks above 0.");
+            }
+
+            if (definition.Price < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has a negative price.");
+            }
+        }
+
+        /// <summary>A shop sells only priced items: a free one would let a single request fill the unlimited stash without end.</summary>
+        private void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, shop => shop.Key);
+            var array = builder.Allocate(ref root.Shops, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                var items = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                var listed = new HashSet<ContentId>();
+                for (int item = 0; item < definition.Items.Count; item++)
+                {
+                    items[item] = ResolveRequired(definition.Items[item], ids.Items, "item", definition.Key);
+                    if (!listed.Add(items[item]))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' lists '{definition.Items[item]}' twice.");
+                    }
+
+                    var key = definition.Items[item];
+                    if (itemDefinitions.Find(candidate => candidate.Key == key).Price <= 0)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', which has no price.");
+                    }
+                }
             }
         }
 

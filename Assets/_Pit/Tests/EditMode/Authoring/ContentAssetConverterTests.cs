@@ -74,6 +74,23 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_ItemPriceAndShop()
+        {
+            var ring = Create<ItemAsset>("ring");
+            ring.Price = 800;
+            ring.IsSellable = false;
+            var store = Create<ShopAsset>("store");
+            store.Items.Add(ring);
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { ring, store });
+
+            Assert.That(content.Items[0].Price, Is.EqualTo(800));
+            Assert.That(content.Items[0].IsSellable, Is.False);
+            Assert.That(content.Shops[0].Key, Is.EqualTo("store"));
+            Assert.That(content.Shops[0].Items, Is.EqualTo(new[] { "ring" }));
+        }
+
+        [Test]
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
@@ -126,6 +143,8 @@ namespace Pit.Tests.Authoring
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));
+                Assert.That(sword.Price, Is.EqualTo(300));
+                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
             }
             finally
             {

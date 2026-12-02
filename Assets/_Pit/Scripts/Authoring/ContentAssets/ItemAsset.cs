@@ -11,6 +11,10 @@ namespace Pit.Authoring.ContentAssets
         public ItemKind Kind;
         [Min(1)]
         public int MaxStack = 1;
+        [Min(0)]
+        [Tooltip("The base price in gold: what a shop charges; selling pays a share of it.")]
+        public int Price;
+        public bool IsSellable = true;
         [Header("Equipment")]
         public EquipmentType Equipment;
         [Min(0)]

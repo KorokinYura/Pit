@@ -98,15 +98,16 @@ namespace Pit.Tests.Support
 
         private void AddItems(ContentDefinitions content)
         {
-            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99 });
-            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, Flat(StatType.Attack, 3));
-            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, Flat(StatType.Defense, 2));
-            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
-            AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, Flat(StatType.Attack, 6));
-            AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, Flat(StatType.Defense, 3));
-            AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, Flat(StatType.Attack, 10));
-            AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, Flat(StatType.Attack, 8));
-            AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, new StatModifier { Stat = StatType.Attack, Percent = 10 });
+            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
+            content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50 });
+            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3));
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2));
+            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
+            AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6));
+            AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3));
+            AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10));
+            AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8));
+            AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, 800, new StatModifier { Stat = StatType.Attack, Percent = 10 }).IsSellable = false;
             content.LootTables.Add(new LootTableDefinition
             {
                 Key = "rat_loot",
@@ -116,19 +117,27 @@ namespace Pit.Tests.Support
                     new LootEntryDefinition { Item = "rusty_sword", ChancePermille = 100, Min = 1, Max = 1 },
                 },
             });
+            content.Shops.Add(new ShopDefinition
+            {
+                Key = "general_store",
+                Items = new List<string> { "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion" },
+            });
         }
 
-        private void AddEquipment(ContentDefinitions content, string key, EquipmentType type, int rank, params StatModifier[] modifiers)
+        private ItemDefinition AddEquipment(ContentDefinitions content, string key, EquipmentType type, int rank, int price, params StatModifier[] modifiers)
         {
-            content.Items.Add(new ItemDefinition
+            var item = new ItemDefinition
             {
                 Key = key,
                 Kind = ItemKind.Equipment,
                 MaxStack = 1,
                 Equipment = type,
                 Rank = rank,
+                Price = price,
                 Modifiers = new List<StatModifier>(modifiers),
-            });
+            };
+            content.Items.Add(item);
+            return item;
         }
 
         private StatModifier Flat(StatType stat, int value)

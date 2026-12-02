@@ -18,6 +18,7 @@ namespace Pit.Sim.Content
         public BlobArray<ItemBlob> Items;
         public BlobArray<LootTableBlob> LootTables;
         public BlobArray<LocationBlob> Locations;
+        public BlobArray<ShopBlob> Shops;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
 
@@ -34,6 +35,8 @@ namespace Pit.Sim.Content
         public int FindLootTable(ContentId id) => Find(ref LootTables, id);
 
         public int FindLocation(ContentId id) => Find(ref Locations, id);
+
+        public int FindShop(ContentId id) => Find(ref Shops, id);
 
         private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
         {
@@ -130,8 +133,31 @@ namespace Pit.Sim.Content
         public int Rank;
         /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> Modifiers;
+        public int Price;
+        public bool IsSellable;
 
         ContentId IContentEntry.Id => Id;
+    }
+
+    public struct ShopBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<ContentId> ItemIds;
+
+        ContentId IContentEntry.Id => Id;
+
+        public bool Sells(ContentId itemId)
+        {
+            for (int i = 0; i < ItemIds.Length; i++)
+            {
+                if (ItemIds[i] == itemId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 
     public struct LootEntryBlob

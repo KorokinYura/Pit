@@ -216,6 +216,18 @@ namespace Pit.Tests.Support
             Request(new UnloadInventoryRequest { Character = character });
         }
 
+        /// <summary>Requests a purchase from a shop and runs one tick.</summary>
+        public void Buy(string shopKey, string itemKey, int count, ItemContainerRef target)
+        {
+            Request(new BuyItemRequest { ShopId = new ContentId(shopKey), ItemId = new ContentId(itemKey), Count = count, Target = target });
+        }
+
+        /// <summary>Requests a sale from a container slot (Count 0 = the whole stack) and runs one tick.</summary>
+        public void Sell(ItemContainerRef source, int slot, int count = 0)
+        {
+            Request(new SellItemRequest { Source = source, Slot = slot, Count = count });
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {

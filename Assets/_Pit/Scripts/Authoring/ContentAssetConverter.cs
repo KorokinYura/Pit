@@ -44,6 +44,9 @@ namespace Pit.Authoring
                     case LocationAsset location:
                         content.Locations.Add(ToDefinition(location));
                         break;
+                    case ShopAsset shop:
+                        content.Shops.Add(new ShopDefinition { Key = shop.name, Items = KeysOf(shop.Items) });
+                        break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
                     default:
@@ -104,6 +107,8 @@ namespace Pit.Authoring
                 Equipment = asset.Equipment,
                 Rank = asset.Rank,
                 Modifiers = ToModifiers(asset.Modifiers),
+                Price = asset.Price,
+                IsSellable = asset.IsSellable,
             };
         }
 

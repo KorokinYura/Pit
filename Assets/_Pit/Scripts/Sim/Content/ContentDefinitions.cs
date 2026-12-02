@@ -19,6 +19,7 @@ namespace Pit.Sim.Content
         public List<ItemDefinition> Items = new List<ItemDefinition>();
         public List<LootTableDefinition> LootTables = new List<LootTableDefinition>();
         public List<LocationDefinition> Locations = new List<LocationDefinition>();
+        public List<ShopDefinition> Shops = new List<ShopDefinition>();
     }
 
     public sealed class ClassDefinition
@@ -79,6 +80,16 @@ namespace Pit.Sim.Content
         public int Rank;
         /// <summary>Stat changes while the item is equipped.</summary>
         public List<StatModifier> Modifiers = new List<StatModifier>();
+        /// <summary>The base price in gold: what a shop charges; selling pays a share of it.</summary>
+        public int Price;
+        public bool IsSellable = true;
+    }
+
+    /// <summary>A shop and the items it sells, listed explicitly.</summary>
+    public sealed class ShopDefinition
+    {
+        public string Key = string.Empty;
+        public List<string> Items = new List<string>();
     }
 
     public sealed class LootEntryDefinition
