@@ -15,7 +15,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 4);
 
@@ -29,7 +29,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 5, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5, isLocked: true);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 4, 2);
 
@@ -44,8 +44,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 98);
-            Put(sim, sim.InventoryOf(hero), 1, "rat_tail", 5, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 98);
+            sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 5, isLocked: true);
 
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
 
@@ -59,8 +59,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
-            Put(sim, sim.InventoryOf(hero), 1, "rat_tail", 7);
+            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 7);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
 
@@ -73,8 +73,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 7);
-            Put(sim, sim.InventoryOf(hero), 1, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 7);
+            sim.Put(sim.InventoryOf(hero), 1, "rusty_sword", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1, 3);
 
@@ -88,7 +88,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 5, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5, isLocked: true);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 4);
 
@@ -100,7 +100,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
 
             sim.MoveItem(sim.InventoryOf(hero), 3, sim.InventoryOf(hero), 4);
             Assert.That(Rejections(sim), Is.EqualTo(1), "empty source slot");
@@ -117,7 +117,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 3, "rusty_sword", 1, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 3, "rusty_sword", 1, isLocked: true);
 
             sim.MoveItem(sim.InventoryOf(hero), 3, sim.EquipmentOf(hero), -1);
 
@@ -132,8 +132,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
-            Put(sim, sim.InventoryOf(hero), 1, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "rusty_sword", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.EquipmentOf(hero), -1);
@@ -148,8 +148,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "copper_ring", 1);
-            Put(sim, sim.InventoryOf(hero), 1, "copper_ring", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "copper_ring", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "copper_ring", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.EquipmentOf(hero), -1);
@@ -165,7 +165,7 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "leather_cap", 2);
-            Put(sim, sim.InventoryOf(hero), 4, "iron_helmet", 1);
+            sim.Put(sim.InventoryOf(hero), 4, "iron_helmet", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 4, sim.EquipmentOf(hero), -1);
 
@@ -178,7 +178,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "wooden_shield", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "wooden_shield", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 0);
 
@@ -192,7 +192,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 3);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 3);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
 
@@ -207,7 +207,7 @@ namespace Pit.Tests.Items
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
             sim.Equip(hero, "wooden_shield", 1);
-            Put(sim, sim.InventoryOf(hero), 5, "great_axe", 1);
+            sim.Put(sim.InventoryOf(hero), 5, "great_axe", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 5, sim.EquipmentOf(hero), 0);
 
@@ -225,7 +225,7 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "great_axe", 0);
-            Put(sim, sim.InventoryOf(hero), 7, "wooden_shield", 1);
+            sim.Put(sim.InventoryOf(hero), 7, "wooden_shield", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 7, sim.EquipmentOf(hero), 1);
 
@@ -243,7 +243,7 @@ namespace Pit.Tests.Items
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
             sim.Equip(hero, "wooden_shield", 1);
-            Put(sim, sim.InventoryOf(hero), 0, "great_axe", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "great_axe", 1);
             sim.Give(hero, "leather_cap", 19);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), 0);
@@ -293,7 +293,7 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Equip(hero, "rusty_sword", 0);
-            Put(sim, sim.InventoryOf(hero), 0, "iron_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "iron_sword", 1);
 
             sim.MoveItem(sim.EquipmentOf(hero), 0, sim.InventoryOf(hero), 0);
 
@@ -324,7 +324,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
             sim.SendGroup(sim.CreateGroup(hero), "arena");
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), -1);
@@ -359,7 +359,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
             sim.Give(sim.Stash, "rat_tail", 5);
             sim.SendGroup(sim.CreateGroup(hero), "arena");
 
@@ -391,7 +391,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
             sim.SendGroup(sim.CreateGroup(hero), "arena");
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
@@ -405,7 +405,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 7);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 7);
             sim.Give(sim.Stash, "rusty_sword", 1);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0, 3);
@@ -420,7 +420,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 10);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
             sim.Give(sim.Stash, "rat_tail", 95);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0);
@@ -466,7 +466,7 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             var marker = sim.EntityManager.CreateEntity();
-            Put(sim, sim.InventoryOf(hero), 2, "iron_sword", 1, instance: marker);
+            sim.Put(sim.InventoryOf(hero), 2, "iron_sword", 1, instance: marker);
 
             sim.MoveItem(sim.InventoryOf(hero), 2, sim.InventoryOf(sim.Stash), -1);
             Assert.That(Get(sim, sim.InventoryOf(sim.Stash), 0).Instance, Is.EqualTo(marker));
@@ -481,7 +481,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 3, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 3, "rat_tail", 5);
 
             sim.MoveItem(sim.InventoryOf(hero), 3, sim.InventoryOf(hero), 3);
             sim.MoveItem(sim.InventoryOf(hero), 3, sim.InventoryOf(hero), -1);
@@ -495,8 +495,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 0, "rat_tail", 99);
-            Put(sim, sim.InventoryOf(hero), 1, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 99);
+            sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 5);
 
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
 
@@ -530,7 +530,7 @@ namespace Pit.Tests.Items
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             sim.Equip(a, "rusty_sword", 0);
-            Put(sim, sim.InventoryOf(a), 0, "iron_sword", 1);
+            sim.Put(sim.InventoryOf(a), 0, "iron_sword", 1);
 
             sim.MoveItem(sim.EquipmentOf(a), 0, sim.EquipmentOf(b), 0);
             Assert.That(Rejections(sim), Is.EqualTo(1), "from the other character's equipment");
@@ -562,8 +562,8 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            Put(sim, sim.InventoryOf(hero), 5, "rusty_sword", 1);
-            Put(sim, sim.InventoryOf(hero), 2, "leather_cap", 1);
+            sim.Put(sim.InventoryOf(hero), 5, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 2, "leather_cap", 1);
             CreateMove(sim, sim.InventoryOf(hero), 5, sim.InventoryOf(hero), 9);
             CreateMove(sim, sim.InventoryOf(hero), 2, sim.InventoryOf(hero), 9);
 
@@ -578,11 +578,6 @@ namespace Pit.Tests.Items
         {
             var request = sim.EntityManager.CreateEntity();
             sim.EntityManager.AddComponentData(request, new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot });
-        }
-
-        private void Put(SimTestWorld sim, ItemContainerRef container, int slot, string itemKey, int count, bool isLocked = false, Entity instance = default)
-        {
-            sim.CreateItemContainers().Set(container, slot, new ItemStack { ItemId = new ContentId(itemKey), Count = count, IsLocked = isLocked, Instance = instance });
         }
 
         private ItemStack Get(SimTestWorld sim, ItemContainerRef container, int slot)

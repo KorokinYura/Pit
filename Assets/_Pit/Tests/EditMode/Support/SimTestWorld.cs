@@ -175,10 +175,28 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>Writes a stack straight into a container slot as a setup step, bypassing the rules.</summary>
+        public void Put(ItemContainerRef container, int slot, string itemKey, int count, bool isLocked = false, Entity instance = default)
+        {
+            CreateItemContainers().Set(container, slot, new ItemStack { ItemId = new ContentId(itemKey), Count = count, IsLocked = isLocked, Instance = instance });
+        }
+
         /// <summary>Requests an item move and runs one tick so it is handled.</summary>
         public void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count = 0)
         {
             Request(new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot, Count = count });
+        }
+
+        /// <summary>Requests a lock change of an inventory slot and runs one tick.</summary>
+        public void SetItemLock(ItemContainerRef container, int slot, bool isLocked)
+        {
+            Request(new SetItemLockRequest { Container = container, Slot = slot, IsLocked = isLocked });
+        }
+
+        /// <summary>Presses the quick unload button for a character and runs one tick.</summary>
+        public void Unload(Entity character)
+        {
+            Request(new UnloadInventoryRequest { Character = character });
         }
 
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>

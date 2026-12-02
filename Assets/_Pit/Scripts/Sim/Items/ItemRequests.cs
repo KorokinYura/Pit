@@ -16,4 +16,18 @@ namespace Pit.Sim.Items
         public int ToSlot;
         public int Count;
     }
+
+    /// <summary>Locks or unlocks a slot of an inventory (a character's or the stash); allowed anywhere.</summary>
+    public struct SetItemLockRequest : IComponentData
+    {
+        public ItemContainerRef Container;
+        public int Slot;
+        public bool IsLocked;
+    }
+
+    /// <summary>The quick unload button: every unlocked inventory item of the character goes to the stash.</summary>
+    public struct UnloadInventoryRequest : IComponentData
+    {
+        public Entity Character;
+    }
 }
