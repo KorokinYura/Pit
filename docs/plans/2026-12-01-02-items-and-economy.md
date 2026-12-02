@@ -4,7 +4,7 @@
 
 **Goal:** Characters wear equipment that changes their stats (one-handed, two-handed, dual wield or weapon and shield), items move between inventories, equipment and an unlimited shared stash, a character's inventory is unloaded to the stash at any time except for locked items, gold flows through hiring, the shop and kill quest chains, ranked main-slot gear is enhanced with scrolls of its rank (normal scrolls can destroy the item, stable ones cannot), equipment is dismantled into crystals and crafted from resources, parts and crystals, characters learn skills for their level, gold or skill books (an inventory expansion among them), buff and healing consumables sit on the skill bar and are used by autobattle when needed, quests can raise the number of active characters, and the whole player state is saved to JSON and loaded back. Everything is covered by EditMode tests and built on Plan 01's code without rewriting it.
 
-**Architecture:** Every item operation is a request entity handled by one system in `SimCommandGroup` (moves by `ItemCommandSystem`; locking, unloading, buying, selling, enhancing, dismantling, crafting and quests by their own systems); invalid requests become `CommandRejectedEvent`s. A container is addressed by `ItemContainerRef { Owner, Kind }`: a character's or the stash's `InventorySlot` buffer, or a character's `EquipmentSlot` buffer; the stash grows instead of filling up. Item templates live in the content blob; an equipment piece gets its own instance entity (`ItemInstance`, `Enhancement`, `PersistentId`) only when it is first upgraded, until then its slot's `Instance` is `Entity.Null` and it is a fresh copy of its template. Equipment stats are stat modifiers tagged with `SourceItemId`, rebuilt by `ApplyEquipmentStatsSystem` whenever a character's `EquipmentChanged` tag is enabled. Saving is managed code in a new `Pit.Save` assembly: a writer builds records keyed by `PersistentId`, Newtonsoft JSON stores them, a loader recreates the state through the same factories the simulation uses.
+**Architecture:** Every item operation is a request entity handled by one system in `SimCommandGroup` (moves by `ItemCommandSystem`; locking, unloading, buying, selling, enhancing, dismantling, crafting and quests by their own systems); invalid requests become `CommandRejectedEvent`s. A container is addressed by `ItemContainerRef { Owner, Kind }`: a character's or the stash's `InventorySlot` buffer, or a character's `EquipmentSlot` buffer; the stash grows instead of filling up. Item templates live in the content blob; an equipment piece gets its own instance entity (`ItemInstance`, `Enhancement`, `PersistentId`) only when it is first upgraded, until then its slot's `Instance` is `Entity.Null` and it is a fresh copy of its template. Equipment stats are stat modifiers tagged with `SourceItemId`, rebuilt by `ApplyPermanentStatsSystem` whenever a character's `PermanentStatsChanged` tag is enabled. Saving is managed code in a new `Pit.Save` assembly: a writer builds records keyed by `PersistentId`, Newtonsoft JSON stores them, a loader recreates the state through the same factories the simulation uses.
 
 **Tech Stack:** Unity 6 LTS, Entities 6.6, Burst, Collections, Mathematics, Unity Physics, Unity Test Framework (EditMode), VContainer, `com.unity.nuget.newtonsoft-json`.
 
@@ -29,11 +29,11 @@
 - **Prices (Yura):** every item has a base price, also items the shop doesn't sell; starting rank items range from tens to tens of thousands of gold. Selling gives 25% of the base price; some items can't be sold at all (`IsSellable = false`). Normal scrolls are relatively expensive, stable ones much more expensive.
 - **Active characters (Yura):** the number of characters that may be in groups at once starts at `StartingActiveCharacterLimit` and grows with progress, for now through quest rewards (`ActiveCharacterLimit`, saved).
 - **Enhancement (Yura):** only main-slot items above the starting rank with `MaxEnhancementLevel > 0` (+10 at most for the current content). One attempt costs one scroll bought in the shop; a scroll has a rank and a category: weapon scrolls enhance weapons, armor scrolls enhance shields and armor pieces (builder's call: shields count as armor), and the scroll's rank must equal the item's rank. Success chance by the current level, the same for both scroll types: +0…+4 is safe (100%), +4→+6 60%, +6→+8 40%, +8→+10 10%. A **normal** scroll is cheap; on failure the item is destroyed and crystals go to the stash. A **stable** scroll is expensive; on failure the item and its level stay untouched.
-- **Crystals, dismantling and crafting (Yura):** crystals are a required, but not the only, crafting ingredient. A crystal's value is tied to base prices: one crystal is worth `CrystalValue` (500) gold, and dismantling equipment yields `Price / CrystalValue` crystals (rounded down; cheaper equipment can't be dismantled, sell it instead). The same yield comes from an item broken by a normal scroll. Builder's call: enhancement levels don't add crystals, otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals. Selling crystals gives the same 25% as selling the item, so there is no gold loop. Crafting takes resources (`ItemKind.Resource`, e.g. iron ore, coal, leather), parts of a specific item (`ItemKind.Part`, e.g. a long sword blade) and crystals from the stash and puts the result there. Refining resources into better ones (5 leather → treated leather) is the same recipe mechanism.
+- **Crystals, dismantling and crafting (Yura):** crystals are a required, but not the only, crafting ingredient. A crystal's value is tied to base prices: one crystal is worth `CrystalValue` (500) gold, and only equipment above the starting rank (the items that can be enhanced) can be dismantled, and it yields `Price / CrystalValue` crystals (rounded down). The same yield comes from an item broken by a normal scroll. Builder's call: enhancement levels don't add crystals, otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals. Selling crystals gives the same 25% as selling the item, so there is no gold loop. Crafting takes resources (`ItemKind.Resource`, e.g. iron ore, coal, leather), parts of a specific item (`ItemKind.Part`, e.g. a long sword blade) and crystals from the stash and puts the result there. Refining resources into better ones (5 leather → treated leather) is the same recipe mechanism.
 - An enhanced item sells for its base price (enhancement is not refunded).
 - **Quests (Yura):** progress is visible live (`ActiveQuest.Progress` of `KillCount`); the reward is given only when the player claims it (`TurnInQuestRequest`); a quest may require another quest to be completed first (chains); a reward may raise the active character limit. Kill credit uses Plan 01's kill reward rule: the killer must be a character in a group at the moment of the kill.
 - **Skill bar consumables (Yura):** a slot that holds an item stays when the item runs out (the UI dims its icon while `InventoryEditor.CountOf` is 0) and is used again automatically as soon as the item is back in the character's inventory. Autobattle uses a buff consumable (potion or buff scroll) when its effect has ended on the character, and a healing potion when health falls below the character's own threshold (`HealThreshold`, set per character).
-- **Skills (Yura):** the class's skills are known from the hire; other skills of the class are learned in the hub, some free (only a level requirement), some for gold (e.g. the inventory expansion), some for a skill book (`ItemKind.SkillBook`, found in various ways, of varying rarity).
+- **Skills (Yura):** active skills (attacks, heals, buffs, …) and passive skills: a few stats, utility (e.g. the inventory expansion), or an upgrade of one active skill (e.g. two hits instead of one, or area damage; that kind comes with a later plan, see Roadmap). The class's skills are known from the hire; other skills of the class are learned in the hub, some free (only a level requirement), some for gold, some for a skill book (`ItemKind.SkillBook`). Books have a rarity (`ItemRarity`, the UI colors items by it) and are bought in the shop for a lot of gold or dropped by bosses.
 - Values (authoring defaults; `TestConfig` uses them too except where noted): `StartingGold = 0`, `HireCost = 1000` (TestConfig: 0), `FreeHires = 1`, `SellPricePercent = 25`, `StartingActiveCharacterLimit = 3` (Plan 01's `MaxActiveCharacters`, renamed; Yura, 2026-12-02; TestConfig keeps 4 so Plan 01 group tests stay valid), `MaxActiveQuests = 5`, `CrystalValue = 500`, `DefaultHealThresholdPercent = 50`, `EnhanceSuccessChancePermille = [1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100]` (index = current level). TestConfig keeps hiring free so Plan 01 tests, which hire freely and assert exact gold, stay valid; economy tests set their own values with `SimTestWorld.SetSingleton`.
 - Item requests are handled in an order derived from their content (owner `PersistentId`, container kind, slot, then the other fields), never by entity index (guidelines 4.2).
 - Saves store `ContentId` values, `PersistentId`s and slot indices, never `Entity`; a save names its format version (`1`).
@@ -59,7 +59,7 @@ Assets/_Pit/Scripts/Sim/
                ContentDefinitions.cs, ContentBlob.cs, ContentBlobBuilder.cs (extended per task)
   Core/        SimConfig.cs (renamed field), PlayerStateBootstrapSystem.cs
   Stats/       StatModifier.cs, StatModifierEditor.cs (extended)
-  Items/       EquipmentComponents.cs, EquipmentFit.cs, ApplyEquipmentStatsSystem.cs, SharedStash.cs, ContainerKind.cs,
+  Items/       EquipmentComponents.cs, EquipmentFit.cs, ApplyPermanentStatsSystem.cs, SharedStash.cs, ContainerKind.cs,
                ItemContainerRef.cs, ItemStack.cs, ItemContainers.cs, ItemRequests.cs, ItemCommandSystem.cs,
                SetItemLockSystem.cs, UnloadInventorySystem.cs, ItemInstanceComponents.cs, ItemInstanceFactory.cs,
                EnhancementRules.cs, EnhanceItemSystem.cs, AttachItemInstanceSystem.cs, DismantleItemSystem.cs, ItemEvents.cs
@@ -86,7 +86,7 @@ SimCommandGroup   SimClockSystem, LocationBootstrapSystem, **PlayerStateBootstra
                   SetHealThresholdSystem, LearnSkillSystem, TakeQuestSystem, AbandonQuestSystem, TurnInQuestSystem**
 SimInputGroup     unchanged
 SimActionGroup    unchanged (SkillExecutionSystem consumes items from Task 11)
-SimResolveGroup   ApplyEffectSystem, **ApplyEquipmentStatsSystem**, RecalculateStatsSystem, ApplyDamageSystem (+ heals), DeathSystem
+SimResolveGroup   ApplyEffectSystem, **ApplyPermanentStatsSystem**, RecalculateStatsSystem, ApplyDamageSystem (+ heals), DeathSystem
 SimRewardGroup    KillRewardSystem, **QuestProgressSystem** (before EnemyDeathSystem), LootDropSystem, EnemyDeathSystem, ...
 ```
 
@@ -146,24 +146,24 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ### Task 2: Character equipment and equipment stats
 
 **Files:**
-- Create: `Sim/Items/EquipmentComponents.cs`, `Sim/Items/ApplyEquipmentStatsSystem.cs`, `Sim/Roster/CharacterFactory.cs`
+- Create: `Sim/Items/EquipmentComponents.cs`, `Sim/Items/ApplyPermanentStatsSystem.cs`, `Sim/Roster/CharacterFactory.cs`
 - Modify: `Sim/Roster/HireCharacterSystem.cs` (creates characters through `CharacterFactory`), `Sim/Stats/StatModifierEditor.cs`
-- Modify: `SimTestWorld` — `void Equip(Entity character, string itemKey, int slot)` (writes the `EquipmentSlot` at that layout index directly and enables `EquipmentChanged`; a setup shortcut, Task 4 adds real moves)
+- Modify: `SimTestWorld` — `void Equip(Entity character, string itemKey, int slot)` (writes the `EquipmentSlot` at that layout index directly and enables `PermanentStatsChanged`; a setup shortcut, Task 4 adds real moves)
 - Test: `Tests/EditMode/Items/EquipmentTests.cs`
 
 **Interfaces:**
 - Consumes: `ItemBlob.Modifiers`, `StatModifier.SourceItemId` (Task 1); `StatsDirty`, `RecalculateStatsSystem` (Plan 01).
 - Produces:
   - `struct EquipmentSlot : IBufferElementData { EquipmentSlotKind Kind; ContentId ItemId; Entity Instance; bool IsEmpty => ItemId.IsNone; }` — `[InternalBufferCapacity(0)]`; one element per layout entry (Global Constraints), so the element index is the slot index and two elements may share a kind (rings, earrings).
-  - `struct EquipmentChanged : IComponentData, IEnableableComponent {}` — enabled by anything that changes a character's equipment or an equipped item's upgrades.
-  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (the 11-slot layout, a `const`-style table inside the factory, all empty) and `EquipmentChanged` (disabled). Reused by the save loader (Task 17).
-  - `StatModifierEditor.RemoveItemModifiers()` — drops modifiers with `SourceItemId` set. `RemoveEffectModifiers` is unchanged and keeps item modifiers (their `SourceEffectId` is none), so recall and death keep equipment bonuses.
-  - `partial struct ApplyEquipmentStatsSystem : ISystem` — `SimResolveGroup`, `[UpdateAfter(typeof(ApplyEffectSystem))]`, `[UpdateBefore(typeof(RecalculateStatsSystem))]`; `IJobEntity` + `ScheduleParallel` over characters with enabled `EquipmentChanged`: `RemoveItemModifiers`, then append the blob modifiers of every non-empty slot's item (slot order; an item missing from content adds nothing), enable `StatsDirty`, disable `EquipmentChanged`.
+  - `struct PermanentStatsChanged : IComponentData, IEnableableComponent {}` — enabled by anything that changes a character's permanent stat sources: its equipment, an equipped item's upgrades, and from Task 12 its passive skills.
+  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (the 11-slot layout, a `const`-style table inside the factory, all empty) and `PermanentStatsChanged` (disabled). Reused by the save loader (Task 17).
+  - `StatModifierEditor.RemovePermanentModifiers()` — drops modifiers with `SourceItemId` set (Task 12 adds `SourceSkillId`). `RemoveEffectModifiers` is unchanged and keeps these modifiers (their `SourceEffectId` is none), so recall and death keep equipment and passive bonuses.
+  - `partial struct ApplyPermanentStatsSystem : ISystem` — `SimResolveGroup`, `[UpdateAfter(typeof(ApplyEffectSystem))]`, `[UpdateBefore(typeof(RecalculateStatsSystem))]`; `IJobEntity` + `ScheduleParallel` over characters with enabled `PermanentStatsChanged`: `RemovePermanentModifiers`, then append the blob modifiers of every non-empty slot's item (slot order; an item missing from content adds nothing), enable `StatsDirty`, disable `PermanentStatsChanged`.
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
-[Test] public void Hire_HasElevenEmptySlotsInLayoutOrder() { /* kinds == MainHand, OffHand, Helmet, Armor, Gloves, Boots, Ring, Ring, Earring, Earring, Necklace; all empty; EquipmentChanged disabled */ }
+[Test] public void Hire_HasElevenEmptySlotsInLayoutOrder() { /* kinds == MainHand, OffHand, Helmet, Armor, Gloves, Boots, Ring, Ring, Earring, Earring, Necklace; all empty; PermanentStatsChanged disabled */ }
 [Test] public void EquipSword_AddsAttack()
 {
     using var sim = new SimTestWorld();
@@ -171,12 +171,12 @@ Each new command system is `[UpdateAfter]` the one listed before it.
     sim.Equip(hero, "rusty_sword", 0);
     sim.Tick();
     Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(15));
-    Assert.That(sim.EntityManager.IsComponentEnabled<EquipmentChanged>(hero), Is.False);
+    Assert.That(sim.EntityManager.IsComponentEnabled<PermanentStatsChanged>(hero), Is.False);
 }
 [Test] public void PercentRing_Applies() { /* copper_ring in slot 6 → Attack 12 * 110 / 100 = 13 */ }
 [Test] public void TwoRings_StackPercent() { /* copper_ring in slots 6 and 7 → Attack 12 * 120 / 100 = 14 */ }
 [Test] public void SwordAndCap_StackModifiers() { /* → Attack 15, Defense 5, MaxHp 105 */ }
-[Test] public void Unequip_RestoresBaseStats() { /* equip sword, tick, clear slot 0 + enable EquipmentChanged, tick → Attack 12 */ }
+[Test] public void Unequip_RestoresBaseStats() { /* equip sword, tick, clear slot 0 + enable PermanentStatsChanged, tick → Attack 12 */ }
 [Test] public void Recall_KeepsEquipmentBonus() { /* equip, send to arena, recall → Attack 15 */ }
 [Test] public void EquipmentChange_KeepsActiveEffect() { /* in arena with battle_cry_fx active, equip sword → Attack (12 + 3) * 120 / 100 = 18 */ }
 ```
@@ -241,7 +241,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Test: `Tests/EditMode/Items/ItemCommandTests.cs`
 
 **Interfaces:**
-- Consumes: `ItemContainers`, `EquipmentFit`, `InventoryEditor` (Task 3), `EquipmentChanged` (Task 2), `CommandRejections` (Plan 01).
+- Consumes: `ItemContainers`, `EquipmentFit`, `InventoryEditor` (Task 3), `PermanentStatsChanged` (Task 2), `CommandRejections` (Plan 01).
 - Produces:
   - `struct MoveItemRequest : IComponentData { ItemContainerRef From; int FromSlot; ItemContainerRef To; int ToSlot /* -1 = automatic */; int Count /* 0 = the whole stack */; }`
   - `partial struct ItemCommandSystem : ISystem` — `SimCommandGroup`, after `ManualCommandSystem`; main thread, Temp ECB; requests ordered by (From owner `PersistentId`, From kind, FromSlot, To owner `PersistentId`, To kind, ToSlot, Count). Rules, the first failing one rejects (reason in the event) and leaves every container as it was:
@@ -251,7 +251,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
     4. Same container and slot → nothing happens, no rejection.
     5. Inventory target: it must `Accepts` the item. Empty → move `Count` (a split leaves the rest; both parts keep the lock). Same stackable item, no instances → merge up to `MaxStack`, the rest stays; the target keeps its own lock. Otherwise → swap, only when the whole stack moves and the source slot `Accepts` the target's item.
     6. Equipment target (the whole stack always moves): the slot must `Accepts` the item. The items it displaces are the slot's current item, plus the off-hand item when a two-handed weapon goes to the main hand, plus the main-hand item when it is a two-handed weapon and something goes to the off hand. The first displaced item takes the source slot if the source `Accepts` it; the rest go to the source container by automatic placement (step 3). If any displaced item has nowhere to go, the move is rejected.
-    7. Instances and locks travel with their stack (an equipped item loses its lock). A change to an `Equipment` container enables its owner's `EquipmentChanged`.
+    7. Instances and locks travel with their stack (an equipped item loses its lock). A change to an `Equipment` container enables its owner's `PermanentStatsChanged`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -370,7 +370,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `ItemDefinition.Price` / `ItemBlob.Price` (`int >= 0`, the base price, set for every item) and `ItemDefinition.IsSellable` / `ItemBlob.IsSellable` (default `true`). `ShopDefinition { string Key; List<string> Items; }` → `ShopBlob { ContentId Id; BlobArray<ContentId> ItemIds; bool Sells(ContentId itemId); }`, `ContentBlob.Shops` + `FindShop`; unknown item keys throw `KeyNotFoundException`, a negative price throws `ArgumentOutOfRangeException`. `ShopAsset { List<ItemAsset> Items; }`. The shop lists its goods explicitly; the UI groups them by rank.
   - `TestContent` prices: `rat_tail` 4, `rusty_sword` 300, `wooden_shield` 250, `leather_cap` 250, `iron_sword` 1500, `iron_helmet` 1200, `great_axe` 3000, `long_sword` 4000, `copper_ring` 800 (not sellable); new item `rage_potion` (Consumable, MaxStack 20, price 50; its use skill arrives in Task 11); shop `general_store` sells the starting rank (`rusty_sword`, `wooden_shield`, `leather_cap`), the weakest rank 1 items (`iron_sword`, `iron_helmet`) and `rage_potion`. `great_axe`, `long_sword` and `copper_ring` are not sold.
   - `struct BuyItemRequest : IComponentData { ContentId ShopId; ContentId ItemId; int Count; ItemContainerRef Target; }`, `struct SellItemRequest : IComponentData { ItemContainerRef Source; int Slot; int Count /* 0 = whole stack */; }`
-  - `partial struct SellItemSystem : ISystem` — after `SetSkillBarSlotSystem` (Task 11; until then after `UnloadInventorySystem`); source in the hub, slot not empty and not locked, the item `IsSellable`, valid count → remove, `Gold += CalculateSellPrice(Price, count)`; an equipment source enables `EquipmentChanged`.
+  - `partial struct SellItemSystem : ISystem` — after `SetSkillBarSlotSystem` (Task 11; until then after `UnloadInventorySystem`); source in the hub, slot not empty and not locked, the item `IsSellable`, valid count → remove, `Gold += CalculateSellPrice(Price, count)`; an equipment source enables `PermanentStatsChanged`.
   - `partial struct BuyItemSystem : ISystem` — after `SellItemSystem`; known shop that `Sells` the item, `Count >= 1`, target is an `Inventory` container in the hub, `Gold >= Price * Count`, `CalculateCapacity >= Count` (always true for the stash) → subtract gold, `TryAdd`. Any failure rejects with gold and containers untouched.
 
 - [ ] **Step 1: Write failing tests**
@@ -402,7 +402,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 **Files:**
 - Create: `Sim/Content/ScrollCategory.cs`, `ScrollType.cs`; `Sim/Items/ItemInstanceComponents.cs`, `ItemInstanceFactory.cs`, `EnhancementRules.cs`, `EnhanceItemSystem.cs`, `AttachItemInstanceSystem.cs`, `ItemEvents.cs`
-- Modify: `Sim/Content/ItemKind.cs` (+ `Scroll = 30`), `EquipmentFit` (+ `ScrollCategoryOf`), content model, `ItemAsset`, converter, `TestContent`; `Sim/Items/ItemRequests.cs` (+ `EnhanceItemRequest`), `ApplyEquipmentStatsSystem` (enhancement bonus), `Sim/Economy/SellItemSystem.cs` (destroys the sold instance); `TestConfig.CreateEnhancementRules()` + `SimTestWorld` singleton and helper `Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)`
+- Modify: `Sim/Content/ItemKind.cs` (+ `Scroll = 30`), `EquipmentFit` (+ `ScrollCategoryOf`), content model, `ItemAsset`, converter, `TestContent`; `Sim/Items/ItemRequests.cs` (+ `EnhanceItemRequest`), `ApplyPermanentStatsSystem` (enhancement bonus), `Sim/Economy/SellItemSystem.cs` (destroys the sold instance); `TestConfig.CreateEnhancementRules()` + `SimTestWorld` singleton and helper `Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)`
 - Test: `Tests/EditMode/Items/EnhancementTests.cs`
 
 **Interfaces:**
@@ -419,9 +419,9 @@ Each new command system is `[UpdateAfter]` the one listed before it.
     - success: an existing instance's `Enhancement.Level++`; a fresh item gets `ItemInstanceFactory.Create(itemId, allocator.Allocate(), 1)` plus `PendingItemInstance { Container, Slot }`.
     - failure with a stable scroll: nothing else changes.
     - failure with a normal scroll: the slot is cleared, its instance (if any) destroyed, `EconomyRules.CalculateCrystalYield(Price)` crystals added to the stash (none for a cheap item).
-    - emits `ItemEnhancedEvent`; an equipment container enables `EquipmentChanged`.
+    - emits `ItemEnhancedEvent`; an equipment container enables `PermanentStatsChanged`.
   - `partial struct AttachItemInstanceSystem : ISystem` — right after `EnhanceItemSystem`; for each `PendingItemInstance`: if the slot still holds that item with no instance → set `Instance`, else destroy the orphan; remove `PendingItemInstance`. (A command buffer entity is only real after playback, so the slot is filled one system later; guidelines 4.3.)
-  - `ApplyEquipmentStatsSystem` adds `EnhancementModifiers` × `Enhancement.Level` (Flat and Percent multiplied; `ComponentLookup<Enhancement>.TryGetComponent` gives 0 for a fresh item).
+  - `ApplyPermanentStatsSystem` adds `EnhancementModifiers` × `Enhancement.Level` (Flat and Percent multiplied; `ComponentLookup<Enhancement>.TryGetComponent` gives 0 for a fresh item).
   - `SellItemSystem` destroys the sold stack's instance.
 
 - [ ] **Step 1: Write failing tests**
@@ -470,7 +470,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Consumes: `ItemContainers`, `InventoryEditor`, `EconomyRules.CrystalItemId/CalculateCrystalYield` (Task 6), `ItemBlob.Price`.
 - Produces:
   - `struct DismantleItemRequest : IComponentData { ItemContainerRef Container; int Slot; }`; `struct ItemDismantledEvent : IComponentData { ContentId ItemId; ContentId CrystalItemId; int CrystalCount; }` (+ `SimEvent`).
-  - `partial struct DismantleItemSystem : ISystem` — after `AttachItemInstanceSystem`; rejects a container outside the hub, an empty or locked slot, an item that isn't equipment, or a yield of 0; otherwise clears the slot, destroys its instance, adds `CalculateCrystalYield(Price)` crystals to the stash (the enhancement level doesn't change it), emits the event; an equipment container enables `EquipmentChanged`.
+  - `partial struct DismantleItemSystem : ISystem` — after `AttachItemInstanceSystem`; rejects a container outside the hub, an empty or locked slot, an item that can't be enhanced (`MaxEnhancementLevel == 0`: the starting rank, jewelry, non-equipment), or a yield of 0; otherwise clears the slot, destroys its instance, adds `CalculateCrystalYield(Price)` crystals to the stash (the enhancement level doesn't change it), emits the event; an equipment container enables `PermanentStatsChanged`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -478,7 +478,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Dismantle_GivesCrystalsToStash() { /* iron_sword in a pool hero's inventory → slot empty, stash crystal 3, one ItemDismantledEvent */ }
 [Test] public void Dismantle_EnhancedItem_SameYield() { /* iron_sword at level 4 in the stash → crystal 3, no ItemInstance entities */ }
 [Test] public void Dismantle_Equipped_RemovesBonus() { /* equipped iron_sword → Attack 12 after the tick */ }
-[Test] public void Dismantle_NoCrystalYield_Rejected() { /* rusty_sword (300 < 500) and rat_tail → rejected, items kept */ }
+[Test] public void Dismantle_StartingRankOrNotEquipment_Rejected() { /* rusty_sword (rank 0), copper_ring and rat_tail → rejected, items kept */ }
 [Test] public void Dismantle_Locked_Rejected() { }
 [Test] public void Dismantle_CharacterInLocation_Rejected() { }
 ```
@@ -573,20 +573,21 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 12: Learning skills and the inventory expansion
+### Task 12: Learning skills, passive skills and skill books
 
 **Files:**
-- Create: `Sim/Skills/KnownSkill.cs`, `LearnSkillRequest.cs`, `LearnSkillSystem.cs`; `Authoring/ContentAssets/LearnableSkillEntry.cs`
-- Modify: `Sim/Content/ItemKind.cs` (+ `SkillBook = 50`), content model (`ClassDefinition.Learnable`, `SkillDefinition.IsPassive`, `InventorySlotBonus`), `ClassAsset`, `SkillAsset`, converter, `TestContent`; `CharacterFactory` (fills `KnownSkill` from the class skills); `SetSkillBarSlotSystem` (known, non-passive skills); `SimTestWorld.Learn(Entity character, string skillKey)`, `SetLevel(Entity character, int level)` (writes `Character.Level` and `BaseStats`)
+- Create: `Sim/Skills/KnownSkill.cs`, `LearnSkillRequest.cs`, `LearnSkillSystem.cs`; `Sim/Content/ItemRarity.cs`; `Authoring/ContentAssets/LearnableSkillEntry.cs`
+- Modify: `Sim/Content/ItemKind.cs` (+ `SkillBook = 50`), content model (`ItemDefinition.Rarity`, `ClassDefinition.Learnable`, `SkillDefinition.IsPassive`, `PassiveModifiers`, `InventorySlotBonus`), `ItemAsset`, `ClassAsset`, `SkillAsset`, converter, `TestContent`; `Sim/Stats/StatModifier.cs` (+ `SourceSkillId`), `StatModifierEditor`, `ApplyPermanentStatsSystem` (passive modifiers); `CharacterFactory` (fills `KnownSkill` from the class skills); `SetSkillBarSlotSystem` (known, non-passive skills); `SimTestWorld.Learn(Entity character, string skillKey)`, `SetLevel(Entity character, int level)` (writes `Character.Level` and `BaseStats`)
 - Test: `Tests/EditMode/Skills/LearnSkillTests.cs`
 
 **Interfaces:**
 - Consumes: `PlayerWallet`, `SharedStash`, `InventoryEditor`, `ItemContainers.IsInHub`, `Character.Level` (Plan 01).
 - Produces:
-  - Content: `LearnableSkillDefinition { string Skill; int Level; int GoldCost; string? Book; }`; `ClassDefinition.Learnable` (list) → `ClassBlob.Learnable` of `LearnableSkillBlob { ContentId SkillId; int Level; int GoldCost; ContentId BookItemId; }`. A learnable skill is free when `GoldCost == 0` and `Book` is null. `SkillDefinition.IsPassive` and `InventorySlotBonus` (only on passive skills) → `SkillBlob`. Builder: unknown skill or book → `KeyNotFoundException`; a learnable skill that is also in `Skills` or listed twice, `Level < 1`, `GoldCost < 0`, a book that is not a `SkillBook`, a passive skill in `Skills` or as a basic attack, `InventorySlotBonus < 0` → `ArgumentOutOfRangeException`.
-  - `TestContent`: warrior learnable `pack_mule` (passive, +10 inventory slots, level 1, 500 gold), `whirlwind` (Enemy, Range 0.5, Cooldown 100, 150%, level 5, book `whirlwind_book`), `second_wind` (Self, Cooldown 300, HealPercent 30, level 3, free); item `whirlwind_book` (SkillBook, MaxStack 99, price 2000).
+  - Content: `LearnableSkillDefinition { string Skill; int Level; int GoldCost; string? Book; }`; `ClassDefinition.Learnable` (list) → `ClassBlob.Learnable` of `LearnableSkillBlob { ContentId SkillId; int Level; int GoldCost; ContentId BookItemId; }`. A learnable skill is free when `GoldCost == 0` and `Book` is null. `SkillDefinition.IsPassive`, `PassiveModifiers` (stat modifiers, built with `SourceSkillId` = the skill's id) and `InventorySlotBonus` (both only on passive skills) → `SkillBlob`. `enum ItemRarity { Common = 0, Uncommon = 10, Rare = 20, Epic = 30, Legendary = 40 }`, `ItemDefinition.Rarity` (any item, default `Common`) → `ItemBlob.Rarity`; colors are presentation (Plan 04). Builder: unknown skill or book → `KeyNotFoundException`; a learnable skill that is also in `Skills` or listed twice, `Level < 1`, `GoldCost < 0`, a book that is not a `SkillBook`, a passive skill in `Skills` or as a basic attack, `InventorySlotBonus < 0`, passive data on an active skill → `ArgumentOutOfRangeException`.
+  - `TestContent`: warrior learnable `pack_mule` (passive, +10 inventory slots, level 1, 500 gold), `toughness` (passive, MaxHp +10 percent, level 2, 300 gold), `whirlwind` (Enemy, Range 0.5, Cooldown 100, 150%, level 5, book `whirlwind_book`), `second_wind` (Self, Cooldown 300, HealPercent 30, level 3, free); item `whirlwind_book` (SkillBook, Rare, MaxStack 99, price 20000), sold by `general_store` (TestContent loot tables stay as they are, so Plan 01's random sequences don't change; the boss drop is set in the content assets, Task 19).
   - `struct KnownSkill : IBufferElementData { ContentId SkillId; }` on every character: the class skills from the hire, then every learned skill.
-  - `struct LearnSkillRequest : IComponentData { Entity Character; ContentId SkillId; }` — `LearnSkillSystem`, after `SetHealThresholdSystem`; ordered by (character `PersistentId`, `SkillId`). Rejects a non-character, a character outside the hub, a skill not learnable by its class, a known skill, a level below the requirement, gold below the cost, or a book missing from the stash; otherwise pays, takes one book from the stash, appends `KnownSkill`, and for a passive skill with `InventorySlotBonus` appends that many empty slots to the character's inventory. A learned active skill is not placed on the bar.
+  - `struct LearnSkillRequest : IComponentData { Entity Character; ContentId SkillId; }` — `LearnSkillSystem`, after `SetHealThresholdSystem`; ordered by (character `PersistentId`, `SkillId`). Rejects a non-character, a character outside the hub, a skill not learnable by its class, a known skill, a level below the requirement, gold below the cost, or a book missing from the stash; otherwise pays, takes one book from the stash, appends `KnownSkill`; a passive skill with `InventorySlotBonus` appends that many empty slots to the character's inventory, one with `PassiveModifiers` enables `PermanentStatsChanged`. A learned active skill is not placed on the bar.
+  - `StatModifier` gains `ContentId SourceSkillId`; `RemovePermanentModifiers` also drops modifiers with it set; `ApplyPermanentStatsSystem` appends the `PassiveModifiers` of every known passive skill after the equipment ones.
   - The character's inventory size is `SimConfig.InventorySlotCount` plus the bonuses of its known passive skills (the save loader recomputes it this way).
   - `SetSkillBarSlotSystem` accepts a skill the character knows and that is not passive or its basic attack.
 
@@ -595,6 +596,8 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ```csharp
 [Test] public void Hire_KnowsClassSkills() { /* warrior knows battle_cry only */ }
 [Test] public void Learn_PassiveExpandsInventory() { /* Gold 500, learn pack_mule → 30 slots, Gold 0, known */ }
+[Test] public void Learn_StatPassive_RaisesStats() { /* level 2, Gold 300, learn toughness → MaxHp 110 after the tick; send and recall → still 110 */ }
+[Test] public void StatPassive_StacksWithEquipment() { /* toughness + leather_cap → MaxHp (100 + 5) * 110 / 100 = 115 */ }
 [Test] public void Learn_Free_NeedsOnlyLevel() { /* level 2 → second_wind rejected; level 3 → learned, gold unchanged */ }
 [Test] public void Learn_Book_TakenFromStash() { /* level 5, whirlwind_book ×1 in the stash → learned, no book left; without a book → rejected */ }
 [Test] public void Learn_NotEnoughGold_Rejected() { }
@@ -607,7 +610,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - [ ] **Step 2: Run** `-Filter "Pit.Tests.Skills|Pit.Tests.Content"` — expected: FAIL.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** `-Filter Pit.Tests` — expected: PASS.
-- [ ] **Step 5: Commit** `feat(sim): learning skills and the inventory expansion`
+- [ ] **Step 5: Commit** `feat(sim): learning skills, passive skills and skill books`
 
 ---
 
@@ -774,7 +777,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Consumes: `CharacterFactory` (Task 2), `ItemInstanceFactory` (Task 8), `LevelingRules`, `ContentDatabase`, `SharedStash`, `QuestLog`, `PlayerWallet`, `ActiveCharacterLimit`.
 - Produces:
   - `sealed class SaveLoadReport { IReadOnlyList<string> Warnings; }`
-  - `sealed class SaveLoader { SaveLoadReport Load(World world, SaveGame save); }` — preconditions (else `InvalidOperationException`): the bootstrap ran (stash, quest log, active character limit and wallet exist) and no `Character` exists. One `EntityCommandBuffer` played back at the end; `SetBuffer` for buffers that hold instance entities so deferred entities are remapped (guidelines 4.3). Order: clock tick, random state, gold, active character limit (never below the config's starting value); instances with their saved `PersistentId` (unknown item → warning, skipped); characters through `CharacterFactory` with saved id, then level, XP, `BaseStats = CalculateBaseStats(class, level)`, control mode, heal threshold, learned skills (unknown → warning) and the inventory size they give, inventory with locks, equipment by layout index, skill bar, `StatsDirty` and `EquipmentChanged` enabled (unknown class → character skipped with a warning; unknown item or skill → that slot left empty with a warning; an item that no longer fits its equipment slot → moved to the stash with a warning; inventory or layout indices past the current size → item moved to the stash with a warning); stash slots at their saved indices; quests (unknown → warning); groups with their saved id and the surviving members (none left → skipped); a group with a location gets a `SendGroupRequest` so it re-enters on the next tick at the entry point with full health; `NextPersistentId = max(saved, highest loaded id + 1)`.
+  - `sealed class SaveLoader { SaveLoadReport Load(World world, SaveGame save); }` — preconditions (else `InvalidOperationException`): the bootstrap ran (stash, quest log, active character limit and wallet exist) and no `Character` exists. One `EntityCommandBuffer` played back at the end; `SetBuffer` for buffers that hold instance entities so deferred entities are remapped (guidelines 4.3). Order: clock tick, random state, gold, active character limit (never below the config's starting value); instances with their saved `PersistentId` (unknown item → warning, skipped); characters through `CharacterFactory` with saved id, then level, XP, `BaseStats = CalculateBaseStats(class, level)`, control mode, heal threshold, learned skills (unknown → warning) and the inventory size they give, inventory with locks, equipment by layout index, skill bar, `StatsDirty` and `PermanentStatsChanged` enabled (unknown class → character skipped with a warning; unknown item or skill → that slot left empty with a warning; an item that no longer fits its equipment slot → moved to the stash with a warning; inventory or layout indices past the current size → item moved to the stash with a warning); stash slots at their saved indices; quests (unknown → warning); groups with their saved id and the surviving members (none left → skipped); a group with a location gets a `SendGroupRequest` so it re-enters on the next tick at the entry point with full health; `NextPersistentId = max(saved, highest loaded id + 1)`.
   - Not restored by design: positions, health, effects, cooldowns, enemies, ground items, the observed group (the game resumes in the hub view).
 
 - [ ] **Step 1: Write failing tests**
@@ -837,7 +840,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 **Files:**
 - Modify: `Authoring/SimConfigAuthoring.cs` — fields `StartingActiveCharacterLimit` (renamed in Task 14), `MaxActiveQuests`, `DefaultHealThresholdPercent`, `StartingGold`, `HireCost`, `FreeHires`, `SellPricePercent`, `ItemAsset Crystal`, `CrystalValue`, `int[] EnhanceSuccessChancePermille` (defaults = Global Constraints; `OnValidate` clamps each entry to 0…1000 and the length to the list's capacity); `CreateEconomyRules()`, `CreateEnhancementRules()`; the baker adds both
-- Create/modify: content assets under `Assets/_Pit/Content/` mirroring `TestContent` (starter flags on classes; equipment with types, ranks, modifiers, prices and enhancement fields; `crystal`, resources, `long_sword_blade`, the three scrolls, `rage_potion`, `heal_potion`, their skills and effect, the learnable skills and `whirlwind_book`, shop `general_store`, recipes `treated_leather` and `long_sword`, quests `rat_hunt`, `king_slayer`; `rat_king`'s loot table gets `long_sword_blade` at a low chance and rats drop `leather`); the catalog in `SubScenes/Simulation.unity` lists them
+- Create/modify: content assets under `Assets/_Pit/Content/` mirroring `TestContent` (starter flags on classes; equipment with types, ranks, modifiers, prices and enhancement fields; `crystal`, resources, `long_sword_blade`, the three scrolls, `rage_potion`, `heal_potion`, their skills and effect, the learnable skills and `whirlwind_book`, shop `general_store`, recipes `treated_leather` and `long_sword`, quests `rat_hunt`, `king_slayer`; `rat_king`'s loot table gets `long_sword_blade` and `whirlwind_book` at low chances and rats drop `leather`); the catalog in `SubScenes/Simulation.unity` lists them
 - Test: `Tests/EditMode/Authoring/SimConfigAuthoringTests.cs`, `ContentAssetConverterTests.cs`
 
 - [ ] **Step 1: Write failing tests**
@@ -887,4 +890,5 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 - **Plan 03 — presentation:** as in Plan 01's roadmap, plus equipment sprites: `ItemAsset` gets its layered sprites, and the view draws the six main slots (main hand, off hand, helmet, armor, gloves, boots) from each character's `EquipmentSlot` buffer.
 - **Plan 04 — UI and hub:** as in Plan 01's roadmap, using `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender` and `ISaveService`; the first-hire tutorial; the shop grouped by rank; the stash with sorting and search (it is unlimited); the inventory's quick unload button and lock icons; the crafting window; the skill learning window; the per-character heal threshold; live quest progress and claiming; dropping a scroll on an item to enhance it; skill bar item icons dimmed while none are left; manual one-shot use of skill-bar slots; autosave when the player returns to the hub view.
-- **Second layer (spec 6):** passive skills with stat bonuses, item sets and set bonuses, gem sockets (a `Socket` buffer on the instance plus its own system), recipe unlocks, special items with their own upgrades, new equipment slots with their own upgrade or synthesis methods (appended to the layout), other ways to raise the active character limit.
+- **Skill upgrades (with the class and skill content plan):** passives that change one active skill (extra hits, area damage) need multi-hit and area attacks in `SkillExecutionSystem` first; they become a per-character skill modifier buffer rebuilt on learning, like permanent stats.
+- **Second layer (spec 6):** item sets and set bonuses, gem sockets (a `Socket` buffer on the instance plus its own system), recipe unlocks, special items with their own upgrades, new equipment slots with their own upgrade or synthesis methods (appended to the layout), other ways to raise the active character limit.
