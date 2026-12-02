@@ -108,12 +108,30 @@ namespace Pit.Tests.Skills
             sim.Learn(hero, "whirlwind");
             Assert.That(RejectionReason(sim), Is.EqualTo("The skill book is missing from the stash."));
 
-            sim.Give(sim.Stash, "whirlwind_book", 1);
+            sim.Give(sim.Stash, "rare_spellbook", 1);
             sim.Learn(hero, "whirlwind");
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(Known(sim, hero), Does.Contain(new ContentId("whirlwind")));
-            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().Any(slot => slot.ItemId == new ContentId("whirlwind_book")), Is.False);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().Any(slot => slot.ItemId == new ContentId("rare_spellbook")), Is.False);
+        }
+
+        [Test]
+        public void Learn_SameBook_ServesSkillsOfDifferentClasses()
+        {
+            using var sim = new SimTestWorld();
+            var warrior = sim.Hire("a", "warrior");
+            var cleric = sim.Hire("b", "cleric");
+            sim.SetLevel(warrior, 5);
+            sim.Give(sim.Stash, "rare_spellbook", 2);
+
+            sim.Learn(warrior, "whirlwind");
+            sim.Learn(cleric, "second_wind");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Known(sim, warrior), Does.Contain(new ContentId("whirlwind")));
+            Assert.That(Known(sim, cleric), Does.Contain(new ContentId("second_wind")));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().Any(slot => slot.ItemId == new ContentId("rare_spellbook")), Is.False);
         }
 
         [Test]
@@ -122,7 +140,7 @@ namespace Pit.Tests.Skills
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.SetLevel(hero, 5);
-            sim.Put(sim.InventoryOf(sim.Stash), 0, "whirlwind_book", 2, isLocked: true);
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rare_spellbook", 2, isLocked: true);
 
             sim.Learn(hero, "whirlwind");
 
@@ -310,13 +328,13 @@ namespace Pit.Tests.Skills
             Assert.That(warrior.Learnable.Length, Is.EqualTo(4));
             Assert.That(whirlwind.Level, Is.EqualTo(5));
             Assert.That(whirlwind.GoldCost, Is.EqualTo(0));
-            Assert.That(whirlwind.BookItemId, Is.EqualTo(new ContentId("whirlwind_book")));
+            Assert.That(whirlwind.BookItemId, Is.EqualTo(new ContentId("rare_spellbook")));
             Assert.That(warrior.FindLearnable(new ContentId("battle_cry")), Is.EqualTo(-1));
             Assert.That(toughness.IsPassive, Is.True);
             Assert.That(toughness.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(toughness.PassiveModifiers[0].SourceSkillId, Is.EqualTo(new ContentId("toughness")));
             Assert.That(packMule.InventorySlotBonus, Is.EqualTo(10));
-            Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("whirlwind_book"))].Rarity, Is.EqualTo(ItemRarity.Rare));
+            Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rare_spellbook"))].Rarity, Is.EqualTo(ItemRarity.Rare));
             Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Rarity, Is.EqualTo(ItemRarity.Common));
         }
 

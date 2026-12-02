@@ -37,12 +37,12 @@ namespace Pit.Tests.Support
                 {
                     new LearnableSkillDefinition { Skill = "pack_mule", Level = 1, GoldCost = 500 },
                     new LearnableSkillDefinition { Skill = "toughness", Level = 2, GoldCost = 300 },
-                    new LearnableSkillDefinition { Skill = "whirlwind", Level = 5, Book = "whirlwind_book" },
+                    new LearnableSkillDefinition { Skill = "whirlwind", Level = 5, Book = "rare_spellbook" },
                     new LearnableSkillDefinition { Skill = "second_wind", Level = 3 },
                 },
             });
 
-            // A warrior copy that is not a starter class.
+            // A warrior copy that is not a starter class; it learns second_wind with the same book as the warrior's whirlwind.
             content.Classes.Add(new ClassDefinition
             {
                 Key = "cleric",
@@ -51,6 +51,10 @@ namespace Pit.Tests.Support
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
+                Learnable = new List<LearnableSkillDefinition>
+                {
+                    new LearnableSkillDefinition { Skill = "second_wind", Level = 1, Book = "rare_spellbook" },
+                },
             });
         }
 
@@ -131,7 +135,7 @@ namespace Pit.Tests.Support
             content.Items.Add(new ItemDefinition { Key = "coal", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
             content.Items.Add(new ItemDefinition { Key = "leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
             content.Items.Add(new ItemDefinition { Key = "treated_leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 15 });
-            content.Items.Add(new ItemDefinition { Key = "whirlwind_book", Kind = ItemKind.SkillBook, Rarity = ItemRarity.Rare, MaxStack = 99, Price = 20000 });
+            content.Items.Add(new ItemDefinition { Key = "rare_spellbook", Kind = ItemKind.SkillBook, Rarity = ItemRarity.Rare, MaxStack = 99, Price = 20000 });
             content.Items.Add(new ItemDefinition { Key = "long_sword_blade", Kind = ItemKind.Part, MaxStack = 99, Price = 50 });
             AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
             AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
@@ -161,7 +165,7 @@ namespace Pit.Tests.Support
                 Items = new List<string>
                 {
                     "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion",
-                    "weapon_scroll", "stable_weapon_scroll", "armor_scroll", "whirlwind_book",
+                    "weapon_scroll", "stable_weapon_scroll", "armor_scroll", "rare_spellbook",
                 },
             });
         }
