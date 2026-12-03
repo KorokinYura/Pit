@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Characters wear equipment that changes their stats (one-handed, two-handed, dual wield or weapon and shield), items move between inventories, equipment and an unlimited shared stash, a character's inventory is unloaded to the stash at any time except for locked items, gold flows through hiring, the shop (with buyback of recent sales) and quest chains (kill, bring items, reach a level), ranked main-slot gear is enhanced with scrolls of its rank (normal scrolls can destroy the item, stable ones cannot), equipment is dismantled into crystals and crafted from resources, parts and crystals, characters learn skills for their level, gold or skill books (an inventory expansion among them), buff and healing consumables sit on the skill bar and are used by autobattle when needed, quests can raise the number of active characters, and the whole player state is saved to JSON and loaded back. Everything is covered by EditMode tests and built on Plan 01's code without rewriting it.
+**Goal:** Characters wear equipment that changes their stats (one-handed, two-handed, dual wield or weapon and shield), items move between inventories, equipment and an unlimited shared stash, a character's inventory is unloaded to the stash at any time except for locked items, gold flows through hiring, the shop (with buyback of recent sales) and quest chains (kill, bring items, reach a level), ranked main-slot gear is enhanced with scrolls of its rank (normal scrolls can destroy the item, stable ones cannot), equipment is dismantled into crystals and crafted from resources, parts and crystals, characters learn skills for their level, gold or skill books (an inventory expansion among them), buff and healing consumables sit on the skill bar and are used by autobattle when needed, hits can be critical (separate chance and power for basic attacks, physical and magic skills), heals restore a percent, a flat amount or both, quests can raise the number of active characters, and the whole player state is saved to JSON and loaded back. Everything is covered by EditMode tests and built on Plan 01's code without rewriting it.
 
 **Architecture:** Every item operation is a request entity handled by one system in `SimCommandGroup` (moves by `ItemCommandSystem`; locking, unloading, buying, selling, buying back, enhancing, dismantling, crafting and quests by their own systems); invalid requests become `CommandRejectedEvent`s. A container is addressed by `ItemContainerRef { Owner, Kind }`: a character's or the stash's `InventorySlot` buffer, or a character's `EquipmentSlot` buffer; the stash grows instead of filling up. Item templates live in the content blob; an equipment piece gets its own instance entity (`ItemInstance`, `Enhancement`, `PersistentId`) only when it is first upgraded, until then its slot's `Instance` is `Entity.Null` and it is a fresh copy of its template. Equipment stats are stat modifiers tagged with `SourceItemId`, rebuilt by `ApplyPermanentStatsSystem` whenever a character's `PermanentStatsChanged` tag is enabled. Saving is managed code in a new `Pit.Save` assembly: a writer builds records keyed by `PersistentId`, Newtonsoft JSON stores them, a loader recreates the state through the same factories the simulation uses.
 
@@ -37,6 +37,8 @@
 - **Skill bar consumables (Yura):** a slot that holds an item stays when the item runs out (the UI dims its icon while `InventoryEditor.CountOf` is 0) and is used again automatically as soon as the item is back in the character's inventory. Autobattle uses a buff consumable (potion or buff scroll) when its effect has ended on the character, and a healing potion when health falls below the character's own threshold (`HealThreshold`, set per character).
 - **Skills (Yura):** active skills (attacks, heals, buffs, …) and passive skills: a few stats, utility (e.g. the inventory expansion), or an upgrade of one active skill (e.g. two hits instead of one, or area damage; that kind comes with a later plan, see Roadmap). The class's skills are known from the hire; other skills of the class are learned in the hub, some free (only a level requirement), some for gold, some for a skill book (`ItemKind.SkillBook`). Books are generic, not tied to one skill: one book (e.g. a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes (Yura). Books have a rarity (`ItemRarity`, the UI colors items by it) and are bought in the shop for a lot of gold or dropped by bosses.
 - Values (authoring defaults; `TestConfig` uses them too except where noted): `StartingGold = 0`, `HireCost = 1000` (TestConfig: 0), `FreeHires = 1`, `SellPricePercent = 25`, `StartingActiveCharacterLimit = 3` (Plan 01's `MaxActiveCharacters`, renamed; Yura, 2026-12-02; TestConfig keeps 4 so Plan 01 group tests stay valid), `MaxActiveQuests = 5`, `CrystalValue = 500`, `BuybackCapacity = 10`, `DefaultHealThresholdPercent = 50`, `EnhanceSuccessChancePermille = [1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100]` (index = current level). TestConfig keeps hiring free so Plan 01 tests, which hire freely and assert exact gold, stay valid; economy tests set their own values with `SimTestWorld.SetSingleton`.
+- **Critical hits (Yura, 2026-12-03):** crit chance and crit power exist separately for basic attacks, physical skills and magic skills (six stats). Every character starts with 5% and 200% in all three (class content defaults); equipment, passives and effects change them like any stat. Builder's calls: enemies have no crit chance unless content gives one; heals and damage over time never crit; magic skills use `Attack` until a magic attack stat is planned.
+- **Heals (Yura, 2026-12-03):** a heal restores a percent of max HP, a flat amount, or both added up. Heals used automatically keep today's rule: a looped skill-bar slot is used below the character's heal threshold.
 - Item requests are handled in an order derived from their content (owner `PersistentId`, container kind, slot, then the other fields), never by entity index (guidelines 4.2).
 - Saves store `ContentId` values, `PersistentId`s and slot indices, never `Entity`; a save names its format version (`1`).
 
@@ -44,23 +46,25 @@
 
 1. **A two-handed weapon while the off hand is busy and the inventory is full:** the move is rejected and nothing is lost or duplicated; both hands keep their items and stats are unchanged. The same holds for unequipping into a full inventory. → `TwoHanded_OffHandBusy_FullInventory_Rejected`, `Unequip_IntoFullInventory_RejectedNothingLost` in Task 4.
 2. **Unloading in a location:** every unlocked inventory item reaches the stash with its count, instance and stack merges, locked ones and the equipment stay, nothing is duplicated. → `Unload_MovesUnlockedOnly`, `Unload_InLocation_Allowed`, `Unload_KeepsInstances` in Task 5.
-3. **An enhanced item changes hands or breaks:** moving keeps the same instance and level; a failed normal scroll or dismantling destroys the instance, selling hands it to the buyback list until a newer sale pushes it out, so no orphan instance entities remain. → `Move_KeepsInstanceAndLevel`, `NormalScroll_Failure_DestroysItemGivesCrystals` in Task 8; `Buyback_EnhancedItem_KeepsLevel`, `Buyback_PushedOut_DestroysInstance` in Task 13; `Dismantle_EnhancedItem_SameYield`, `Dismantle_EnhancedThisTick_NoOrphanInstance` in Task 9; `NoOrphanInstances_AfterLoop` in Task 21.
+3. **An enhanced item changes hands or breaks:** moving keeps the same instance and level; a failed normal scroll or dismantling destroys the instance, selling hands it to the buyback list until a newer sale pushes it out, so no orphan instance entities remain. → `Move_KeepsInstanceAndLevel`, `NormalScroll_Failure_DestroysItemGivesCrystals` in Task 8; `Buyback_EnhancedItem_KeepsLevel`, `Buyback_PushedOut_DestroysInstance` in Task 13; `Dismantle_EnhancedItem_SameYield`, `Dismantle_EnhancedThisTick_NoOrphanInstance` in Task 9; `NoOrphanInstances_AfterLoop` in Task 23.
 4. **Buying without the gold, into a full character inventory, or crafting without every ingredient:** rejected with the gold and every container unchanged. → `Buy_NotEnoughGold_Rejected`, `Buy_IntoFullInventory_RejectedGoldKept` in Task 7; `Craft_MissingIngredient_RejectedNothingUsed` in Task 10.
-5. **A save made with content that no longer exists** (a removed class or item): the loader skips those records with warnings and loads everything else without throwing. → `Load_UnknownContent_SkippedWithWarnings` in Task 18.
+5. **A save made with content that no longer exists** (a removed class or item): the loader skips those records with warnings and loads everything else without throwing. → `Load_UnknownContent_SkippedWithWarnings` in Task 20.
 6. **Safe enhancement then dismantling** gives no more crystals than dismantling the fresh item. → `Dismantle_EnhancedItem_SameYield` in Task 9.
 7. **A looped consumable with none left:** autobattle skips that slot every tick and keeps attacking, and uses the item again once it is back. → `LoopedPotion_NoneLeft_AttacksContinue`, `LoopedPotion_Restocked_UsedAgain` in Task 11.
+8. **Critical hits stay deterministic:** the same seed and requests give the same damage series, and content with no crit chance draws no random numbers, so loot, effects and enhancement rolls are unchanged. → `Crit_SameSeed_SameDamageSeries`, `Crit_ChanceZero_NeverCrits_DrawsNoRandom` in Task 17.
 
 ---
 
 ## File structure
 
 ```
-Packages/manifest.json                     + com.unity.nuget.newtonsoft-json (Task 17)
+Packages/manifest.json                     + com.unity.nuget.newtonsoft-json (Task 19)
 Assets/_Pit/Scripts/Sim/
-  Content/     EquipmentSlotKind.cs, EquipmentType.cs, ScrollCategory.cs, ScrollType.cs (+ ItemKind.Scroll, ItemKind.Part);
+  Content/     EquipmentSlotKind.cs, EquipmentType.cs, ScrollCategory.cs, ScrollType.cs, SkillDamageKind.cs (+ ItemKind.Scroll, ItemKind.Part);
                ContentDefinitions.cs, ContentBlob.cs, ContentBlobBuilder.cs (extended per task)
   Core/        SimConfig.cs (renamed field), PlayerStateBootstrapSystem.cs
-  Stats/       StatModifier.cs, StatModifierEditor.cs (extended)
+  Stats/       StatModifier.cs, StatModifierEditor.cs, StatType.cs, StatBlock.cs, StatRules.cs (extended; crit stats in Task 17)
+  Combat/      CombatRules.cs, SkillExecutionSystem.cs (crits in Task 17, flat heals in Task 18)
   Items/       EquipmentComponents.cs, EquipmentFit.cs, ApplyPermanentStatsSystem.cs, SharedStash.cs, ContainerKind.cs,
                ItemContainerRef.cs, ItemStack.cs, ItemContainers.cs, ItemRequests.cs, ItemCommandSystem.cs,
                SetItemLockSystem.cs, UnloadInventorySystem.cs, ItemInstanceComponents.cs, ItemInstanceFactory.cs,
@@ -158,7 +162,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Produces:
   - `struct EquipmentSlot : IBufferElementData { EquipmentSlotKind Kind; ContentId ItemId; Entity Instance; bool IsEmpty => ItemId.IsNone; }` — `[InternalBufferCapacity(0)]`; one element per layout entry (Global Constraints), so the element index is the slot index and two elements may share a kind (rings, earrings).
   - `struct PermanentStatsChanged : IComponentData, IEnableableComponent {}` — enabled by anything that changes a character's permanent stat sources: its equipment, an equipped item's upgrades, and from Task 12 its passive skills.
-  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (one empty slot per entry of `EquipmentLayout`) and `PermanentStatsChanged` (disabled). Reused by the save loader (Task 18).
+  - `struct CharacterFactory { CharacterFactory(EntityCommandBuffer commands); Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config); }` — records exactly what `HireCharacterSystem` created in Plan 01 (level 1, pool, empty inventory, skill bar from class skills) plus the `EquipmentSlot` buffer (one empty slot per entry of `EquipmentLayout`) and `PermanentStatsChanged` (disabled). Reused by the save loader (Task 20).
   - `struct EquipmentLayout { int Count; EquipmentSlotKind KindAt(int index); }` — the 11-slot table of Global Constraints (a `switch`, Burst-friendly, no static data); `default(EquipmentLayout)` is enough to call it. Appending is the only allowed change.
   - `StatModifierEditor.RemovePermanentModifiers()` — drops modifiers with `SourceItemId` set (Task 12 adds `SourceSkillId`). `RemoveEffectModifiers` is unchanged and keeps these modifiers (their `SourceEffectId` is none), so recall and death keep equipment and passive bonuses.
   - `partial struct ApplyPermanentStatsSystem : ISystem` — `SimResolveGroup`, `[UpdateAfter(typeof(ApplyEffectSystem))]`, `[UpdateBefore(typeof(RecalculateStatsSystem))]`; `IJobEntity` + `ScheduleParallel` over characters with enabled `PermanentStatsChanged`: `RemovePermanentModifiers`, then append the blob modifiers of every non-empty slot's item (slot order; an item missing from content adds nothing), enable `StatsDirty`, disable `PermanentStatsChanged`.
@@ -341,7 +345,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Modify: `Sim/Locations/LocationBootstrapSystem.cs` (wallet starts with `StartingGold`; `RequireForUpdate<EconomyRules>`), `Sim/Roster/HireCharacterSystem.cs` (`RequireForUpdate<PlayerWallet>` and `<EconomyRules>`; the wallet exists from the first tick because `LocationBootstrapSystem` runs earlier in the same group)
 - Modify: content model (`ClassDefinition.IsStarter` → `ClassBlob.IsStarter`), `ClassAsset` (+ `IsStarter`), converter; `TestContent` (`warrior` is a starter; new test class `cleric`, a copy of the warrior that is not)
 - Modify: `TestConfig.CreateEconomyRules()`; `SimTestWorld` creates it and gains `void SetSingleton<T>(T value) where T : unmanaged, IComponentData` (replaces a singleton, used before the first tick) and `long Gold { get; set; }` (the wallet)
-- Modify: `Authoring/SimConfigAuthoring.cs` (economy fields with the Global Constraints defaults, `ItemAsset Crystal`, `CreateEconomyRules()`, baked onto the config entity) and the shipped `warrior` asset (`IsStarter`), so the game scene keeps bootstrapping and hiring after this task; Task 20 only assigns the crystal asset
+- Modify: `Authoring/SimConfigAuthoring.cs` (economy fields with the Global Constraints defaults, `ItemAsset Crystal`, `CreateEconomyRules()`, baked onto the config entity) and the shipped `warrior` asset (`IsStarter`), so the game scene keeps bootstrapping and hiring after this task; Task 22 only assigns the crystal asset
 - Test: `Tests/EditMode/Economy/EconomyTests.cs`
 
 **Interfaces:**
@@ -618,7 +622,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Consumes: `PlayerWallet`, `SharedStash`, `InventoryEditor`, `ItemContainers.IsInHub`, `Character.Level` (Plan 01).
 - Produces:
   - Content: `LearnableSkillDefinition { string Skill; int Level; int GoldCost; string? Book; }`; `ClassDefinition.Learnable` (list) → `ClassBlob.Learnable` of `LearnableSkillBlob { ContentId SkillId; int Level; int GoldCost; ContentId BookItemId; }`. A learnable skill is free when `GoldCost == 0` and `Book` is null. `SkillDefinition.IsPassive`, `PassiveModifiers` (stat modifiers, built with `SourceSkillId` = the skill's id) and `InventorySlotBonus` (both only on passive skills) → `SkillBlob`. `enum ItemRarity { Common = 0, Uncommon = 10, Rare = 20, Epic = 30, Legendary = 40 }`, `ItemDefinition.Rarity` (any item, default `Common`) → `ItemBlob.Rarity`; colors are presentation (Plan 04). Builder: unknown skill or book → `KeyNotFoundException`; a learnable skill that is also in `Skills` or listed twice, `Level < 1`, `GoldCost < 0`, a book that is not a `SkillBook`, a passive skill in `Skills` or as a basic attack, `InventorySlotBonus < 0`, passive data on an active skill → `ArgumentOutOfRangeException`.
-  - `TestContent`: warrior learnable `pack_mule` (passive, +10 inventory slots, level 1, 500 gold), `toughness` (passive, MaxHp +10 percent, level 2, 300 gold), `whirlwind` (Enemy, Range 0.5, Cooldown 100, 150%, level 5, book `rare_spellbook`), `second_wind` (Self, Cooldown 300, HealPercent 30, level 3, free); cleric learnable `second_wind` (level 1, book `rare_spellbook`), so one book serves skills of two classes; item `rare_spellbook` (SkillBook, Rare, MaxStack 99, price 20000), sold by `general_store` (TestContent loot tables stay as they are, so Plan 01's random sequences don't change; the boss drop is set in the content assets, Task 20).
+  - `TestContent`: warrior learnable `pack_mule` (passive, +10 inventory slots, level 1, 500 gold), `toughness` (passive, MaxHp +10 percent, level 2, 300 gold), `whirlwind` (Enemy, Range 0.5, Cooldown 100, 150%, level 5, book `rare_spellbook`), `second_wind` (Self, Cooldown 300, HealPercent 30, level 3, free); cleric learnable `second_wind` (level 1, book `rare_spellbook`), so one book serves skills of two classes; item `rare_spellbook` (SkillBook, Rare, MaxStack 99, price 20000), sold by `general_store` (TestContent loot tables stay as they are, so Plan 01's random sequences don't change; the boss drop is set in the content assets, Task 22).
   - `struct KnownSkill : IBufferElementData { ContentId SkillId; }` on every character: the class skills from the hire, then every learned skill.
   - `struct LearnSkillRequest : IComponentData { Entity Character; ContentId SkillId; }` — `LearnSkillSystem`, after `SetHealThresholdSystem`; ordered by (character `PersistentId`, `SkillId`). Rejects a non-character, a character outside the hub, a skill not learnable by its class, a known skill, a level below the requirement, gold below the cost, or a book missing from the stash; otherwise pays, takes one book from the stash, appends `KnownSkill`; a passive skill with `InventorySlotBonus` appends that many empty slots to the character's inventory, one with `PassiveModifiers` enables `PermanentStatsChanged`. A learned active skill is not placed on the bar.
   - `StatModifier` gains `ContentId SourceSkillId`; `RemovePermanentModifiers` also drops modifiers with it set; `ApplyPermanentStatsSystem` appends the `PassiveModifiers` of every known passive skill after the equipment ones.
@@ -830,7 +834,81 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 17: Save model, writer and JSON
+### Task 17: Critical hits
+
+**Files:**
+- Create: `Sim/Content/SkillDamageKind.cs`
+- Modify: `Sim/Stats/StatType.cs`, `StatBlock.cs`, `StatRules.cs`; `Sim/Progression/LevelingRules.cs`; `Sim/Combat/CombatRules.cs`, `SkillExecutionSystem.cs`; content model (`SkillDefinition.DamageKind`, `SkillBlob.DamageKind`), `ContentBlobBuilder` (crit stat checks for classes and enemies); `Authoring/ContentAssets/SkillAsset.cs`, `ClassAsset.cs`, `EnemyAsset.cs`, converter; `TestContent` (one magic skill)
+- Test: `Tests/EditMode/Combat/CriticalHitTests.cs`; `Tests/EditMode/Stats/` (final stats), `Content/`, `Authoring/` (defaults, converter)
+
+**Interfaces:**
+- Consumes: `SimRandom`, `FinalStats`, `PersistentId` order of `SkillExecutionSystem` (Plan 01), the class/enemy basic attack skill.
+- Produces:
+  - `enum SkillDamageKind { Physical = 0, Magic = 10 }`; `SkillDefinition.DamageKind` → `SkillBlob.DamageKind` (default Physical). Magic skills hit with the same `Attack` stat for now (a magic attack stat may come with the class and skill content plan, see Roadmap).
+  - `StatType` gains `BasicCritChance = 60, BasicCritPower = 70, PhysicalCritChance = 80, PhysicalCritPower = 90, MagicCritChance = 100, MagicCritPower = 110` with the same fields on `StatBlock` (`Get`/`Set`, growth in `LevelingRules.CalculateBaseStats`). Chance is in permille (50 = 5%), power in percent of the normal damage (200 = double). Final stats use the usual formula; chances are clamped to 0…1000, powers never go below 100. Equipment, passive skills and effects change them through ordinary `StatModifier`s.
+  - Which pair applies: the user's basic attack (class or enemy) uses the Basic pair whatever its kind; any other skill uses the Physical or Magic pair by its `DamageKind`.
+  - `CombatRules.ApplyCrit(int damage, int critPower)` → `damage * critPower / 100`. `SkillExecutionSystem` rolls once per target hit by a damaging skill (`DamagePercent > 0`), in its existing `PersistentId` order, with `SimRandom`: a roll is drawn only when the chance is between 1 and 999 (0 never crits, 1000 always crits, neither draws), so content without crits keeps every other random sequence unchanged. The crit multiplies the final hit after defense. Heals, damage over time and effect chances never crit.
+  - Content defaults: `ClassAsset.BaseStats` starts with every crit chance 50 and every crit power 200 (Yura: every character has 5% and 200% in all three categories); `EnemyAsset.Stats` starts with chance 0 and power 200 (builder's call: enemies crit only when content gives them a chance). `TestContent` classes and enemies keep chance 0, so Plan 01 and earlier tests with exact damage stay valid; crit tests set stats themselves.
+  - Builder: a class's base or an enemy's crit chance outside 0…1000 or crit power below 100 → `ArgumentOutOfRangeException`.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void FinalStats_CritStats_FlatAndPercent() { /* PhysicalCritChance base 50 + modifier +30 flat → 80; chance 990 + 50 → clamped 1000; power 200 −150 flat → 100 */ }
+[Test] public void Crit_ChanceZero_NeverCrits_DrawsNoRandom() { /* 50 basic attacks → every hit normal; SimRandom state unchanged */ }
+[Test] public void Crit_ChanceFull_DamageTimesPower() { /* BasicCritChance 1000, power 250 → damage = normal * 250 / 100 */ }
+[Test] public void Crit_UsesThePairOfTheAttack() { /* only MagicCritChance 1000: the basic attack and a physical skill hit normally, the magic skill crits */ }
+[Test] public void Crit_BasicAttackUsesBasicPairWhateverItsKind() { }
+[Test] public void Crit_HealsNeverCrit() { }
+[Test] public void Crit_SameSeed_SameDamageSeries() { /* chance 500, two worlds with one seed → the same damage per hit */ }
+[Test] public void LevelGrowth_IncludesCritStats() { }
+[Test] public void Build_BadCritStats_Throws() { /* class chance 1001, class power 99, enemy chance −1 */ }
+[Test] public void ClassAsset_DefaultsTo5PercentAnd200() { }
+[Test] public void Convert_SkillDamageKind() { }
+```
+
+- [ ] **Step 2: Run** `-Filter "Pit.Tests.Combat|Pit.Tests.Stats|Pit.Tests.Content|Pit.Tests.Authoring"` — expected: FAIL.
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `-Filter Pit.Tests` — expected: PASS.
+- [ ] **Step 5: Commit** `feat(sim): critical hits for basic attacks, physical and magic skills`
+
+---
+
+### Task 18: Flat heals
+
+**Files:**
+- Modify: content model (`SkillDefinition.HealAmount`, `SkillBlob.HealAmount`, `SkillBlob.Heals`), `ContentBlobBuilder`; `Sim/Combat/CombatRules.cs` (`CalculateHeal`), `SkillExecutionSystem.cs`; `Sim/AI/CharacterDecisionSystem.cs`; `Authoring/ContentAssets/SkillAsset.cs`, converter; `TestContent`
+- Test: `Tests/EditMode/Combat/HealTests.cs`; `Content/`, `Authoring/` (converter)
+
+**Interfaces:**
+- Produces:
+  - `SkillDefinition.HealAmount` (HP restored at once, ≥ 0) next to `HealPercent`; both may be set and add up. `SkillBlob.Heals` is true when either is above 0, and replaces every `HealPercent > 0` check (decision AI for Self and Group heals, the `LowHealth` consumable trigger and the "an Enemy skill heals nobody" builder rule).
+  - `CombatRules.CalculateHeal(int maxHp, int healPercent, int healAmount)` → `healAmount + maxHp * healPercent / 100`, at least 1 for a skill that heals, 0 for one that doesn't.
+  - Auto-use stays as it is (Yura, 2026-12-03): a heal potion or heal skill in a looped skill-bar slot is used when HP is below the character's `HealThreshold`, whatever kind of heal it is.
+  - Builder: `HealAmount < 0` → `ArgumentOutOfRangeException`.
+  - `TestContent`: skill `drink_bandage` (Self, Cooldown 30, HealAmount 30) and consumable `bandage` (Price 15, `UseTrigger = LowHealth`).
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void FlatHeal_RestoresAmount() { /* hero at 20 HP of 100 uses bandage → 50 */ }
+[Test] public void FlatAndPercent_AddUp() { /* HealAmount 30 + HealPercent 10 on MaxHp 100 → +40 */ }
+[Test] public void FlatHealPotion_UsedBelowThreshold() { /* looped bandage slot: not used above the threshold, used below it */ }
+[Test] public void FlatGroupHeal_UsedWhenAMemberIsLow() { }
+[Test] public void Build_NegativeHealAmount_Throws() { }
+[Test] public void Build_FlatHealOnEnemySkill_Throws() { }
+[Test] public void Build_LowHealthConsumableWithFlatHeal_Valid() { }
+[Test] public void Convert_HealAmount() { }
+```
+
+- [ ] **Step 2: Run** `-Filter "Pit.Tests.Combat|Pit.Tests.AI|Pit.Tests.Items|Pit.Tests.Content|Pit.Tests.Authoring"` — expected: FAIL.
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run** `-Filter Pit.Tests` — expected: PASS.
+- [ ] **Step 5: Commit** `feat(sim): flat heals`
+
+---
+
+### Task 19: Save model, writer and JSON
 
 **Files:**
 - Modify: `Packages/manifest.json` (+ `com.unity.nuget.newtonsoft-json`, latest compatible version)
@@ -870,7 +948,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 18: Save loader
+### Task 20: Save loader
 
 **Files:**
 - Create: `Save/SaveLoader.cs`, `Save/SaveLoadReport.cs`
@@ -888,7 +966,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ```csharp
 [Test] public void RoundTrip_HubState_SameRecords()
 {
-    // world A: the state of Task 17's Write_CapturesRosterAndItems (groups in the hub) → SaveWriter → JSON
+    // world A: the state of Task 19's Write_CapturesRosterAndItems (groups in the hub) → SaveWriter → JSON
     // world B: Tick once (bootstrap), Load(Deserialize(json)) → SaveWriter on B serializes to the same JSON
 }
 [Test] public void Load_AppliesEquipmentStats() { /* iron_sword level 2 in MainHand → after one tick Attack 12 + 6 + 2 = 20 */ }
@@ -909,7 +987,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 19: Save service and composition
+### Task 21: Save service and composition
 
 **Files:**
 - Create: `Save/ISaveStore.cs`, `FileSaveStore.cs`, `ISaveService.cs`, `SaveService.cs`; `App/SaveInstaller.cs`, `App/SaveSession.cs`
@@ -939,12 +1017,12 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 20: Config authoring and content assets
+### Task 22: Config authoring and content assets
 
 **Files:**
 - Modify: `Authoring/SimConfigAuthoring.cs` — fields `StartingActiveCharacterLimit` (renamed in Task 15), `MaxActiveQuests` (the economy fields arrived in Task 6, `BuybackCapacity` in Task 13 and `DefaultHealThresholdPercent` in Task 11; assign `Crystal`), `int[] EnhanceSuccessChancePermille` (defaults = Global Constraints; `OnValidate` clamps each entry to 0…1000 and the length to the list's capacity); `CreateEconomyRules()`, `CreateEnhancementRules()`; the baker adds both
 - Authoring checks (Task 8 review): `Crystal` must be assigned while `CrystalValue > 0` (the baker logs an error otherwise, since broken items would silently yield nothing), and a test checks that the shipped crystal item exists and that no item's `MaxEnhancementLevel` exceeds the chance table's length.
-- Create/modify: content assets under `Assets/_Pit/Content/` mirroring `TestContent` (starter flags on classes; equipment with types, ranks, modifiers, prices and enhancement fields; `crystal`, resources, `long_sword_blade`, the three scrolls, `rage_potion`, `heal_potion`, their skills and effect, the learnable skills and `rare_spellbook`, shop `general_store`, recipes `treated_leather` and `long_sword`, quests `rat_hunt`, `king_slayer`, `tail_collector`, `veteran`; `rat_king`'s loot table gets `long_sword_blade` and `rare_spellbook` at low chances and rats drop `leather`); the catalog in `SubScenes/Simulation.unity` lists them; re-save `SubScenes/Simulation.unity` so the stale `MaxActiveCharacters` key (renamed in Task 15) is gone and `StartingActiveCharacterLimit` shows 3
+- Create/modify: content assets under `Assets/_Pit/Content/` mirroring `TestContent` (starter flags on classes; equipment with types, ranks, modifiers, prices and enhancement fields; `crystal`, resources, `long_sword_blade`, the three scrolls, `rage_potion`, `heal_potion`, `bandage` (flat heal, Task 18), their skills and effect, every skill's `DamageKind` (Task 17), the classes' crit stats at 5% and 200% (the `ClassAsset` defaults), the learnable skills and `rare_spellbook`, shop `general_store`, recipes `treated_leather` and `long_sword`, quests `rat_hunt`, `king_slayer`, `tail_collector`, `veteran`; `rat_king`'s loot table gets `long_sword_blade` and `rare_spellbook` at low chances and rats drop `leather`); the catalog in `SubScenes/Simulation.unity` lists them; re-save `SubScenes/Simulation.unity` so the stale `MaxActiveCharacters` key (renamed in Task 15) is gone and `StartingActiveCharacterLimit` shows 3
 - Test: `Tests/EditMode/Authoring/SimConfigAuthoringTests.cs`, `ContentAssetConverterTests.cs`
 
 - [ ] **Step 1: Write failing tests**
@@ -961,7 +1039,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ---
 
-### Task 21: Economy loop, determinism and docs
+### Task 23: Economy loop, determinism and docs
 
 **Files:**
 - Modify: `Tests/EditMode/Support/SimStateHasher.cs` — adds the stash, every character's equipment, locks, known skills and heal threshold, item instances (id, item, level), the buyback list, the quest log (with progress per objective), the active character limit
@@ -985,7 +1063,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ```
 
 - [ ] **Step 2: Run** the full suite `tools/run-editmode-tests.ps1` — all PASS, including Plan 01's integration and performance tests. A failure is fixed in the task that owns the code, never by weakening the test.
-- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action, stash-slot requests carry the `ItemId` the player saw because earlier commands in the tick may refill the slot), 4.3 (`PlayerStateBootstrapSystem`; enhancement rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
+- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action, stash-slot requests carry the `ItemId` the player saw because earlier commands in the tick may refill the slot), 4.3 (`PlayerStateBootstrapSystem`; enhancement and crit rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run; a 0% or 100% chance draws nothing), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
 - [ ] **Step 4: Commit** `test(sim): economy loop, determinism and save after play`
 
 ---
@@ -994,6 +1072,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 - **Plan 03 — presentation:** as in Plan 01's roadmap, plus equipment sprites: `ItemAsset` gets its layered sprites, and the view draws the six main slots (main hand, off hand, helmet, armor, gloves, boots) from each character's `EquipmentSlot` buffer.
 - **Plan 04 — UI and hub:** as in Plan 01's roadmap, using `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender` and `ISaveService`; the first-hire tutorial; the shop grouped by rank, selling and dismantling only from the stash, the buyback list; the stash with sorting and search (it is unlimited); the inventory's quick unload button and lock icons; the crafting window; the skill learning window; the per-character heal threshold; live quest progress per objective and claiming; dropping a scroll on an item to enhance it; skill bar item icons dimmed while none are left; manual one-shot use of skill-bar slots; autosave when the player returns to the hub view.
+- **Critical hits in the view (Plan 03):** a crit shows as a bigger damage number; that needs a hit event carrying an `IsCritical` flag from `SkillExecutionSystem` (today `DamageRequest` has no such flag, Task 17 adds none).
 - **Skill upgrades (with the class and skill content plan):** passives that change one active skill (extra hits, area damage) need multi-hit and area attacks in `SkillExecutionSystem` first; they become a per-character skill modifier buffer rebuilt on learning, like permanent stats.
-- **Damage types and monster tiers (Yura, 2026-12-02; with the class and skill content plan):** today all damage is of one kind. Skills and basic attacks get a damage type; enemies get per-type modifiers, a vulnerability (e.g. +25% damage taken) or a resistance (e.g. −25%), in grades. Enemies also come in tiers (×2, ×4 and so on) that multiply their HP and the XP they give. Yura's answers: physical damage is split by weapon (a sword, a spear and a hammer deal different physical types), plus elemental types, poison and so on; no grade gives full immunity; a tier also raises gold and loot, its damage at most a little (not multiplied; still open). Tiered enemies appear in ordinary locations for variety (elites), and later hard locations may be built for well-geared characters. XP is not raised much above the HP multiplier for now (Yura). Open: the grade steps.
+- **Damage types and monster tiers (Yura, 2026-12-02; with the class and skill content plan):** today damage is only Physical or Magic (`SkillDamageKind`, Task 17, used for crit stats). Skills and basic attacks get a finer damage type, and magic may get its own attack stat; enemies get per-type modifiers, a vulnerability (e.g. +25% damage taken) or a resistance (e.g. −25%), in grades. Enemies also come in tiers (×2, ×4 and so on) that multiply their HP and the XP they give. Yura's answers: physical damage is split by weapon (a sword, a spear and a hammer deal different physical types), plus elemental types, poison and so on; no grade gives full immunity; a tier also raises gold and loot, its damage at most a little (not multiplied; still open). Tiered enemies appear in ordinary locations for variety (elites), and later hard locations may be built for well-geared characters. XP is not raised much above the HP multiplier for now (Yura). Open: the grade steps.
 - **Second layer (spec 6):** item sets and set bonuses, gem sockets (a `Socket` buffer on the instance plus its own system), recipe unlocks, special items with their own upgrades, new equipment slots with their own upgrade or synthesis methods (appended to the layout), other ways to raise the active character limit.
