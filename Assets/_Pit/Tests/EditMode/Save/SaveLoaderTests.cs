@@ -1,0 +1,310 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Save;
+using Pit.Save.Records;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Save
+{
+    public sealed class SaveLoaderTests
+    {
+        private readonly SaveWriter _writer = new SaveWriter();
+        private readonly SaveSerializer _serializer = new SaveSerializer();
+        private readonly SaveLoader _loader = new SaveLoader();
+        private readonly SaveStates _states = new SaveStates();
+
+        [Test]
+        public void RoundTrip_HubState_SameRecords()
+        {
+            string json;
+            using (var original = _states.CreateFullState(out _, out _, out _, out _))
+            {
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var saved = _serializer.Deserialize(json);
+            var reloaded = _writer.Write(sim.World);
+            Assert.That(reloaded.NextPersistentId, Is.GreaterThanOrEqualTo(saved.NextPersistentId), "enemies of the first tick get ids after the loaded ones");
+            reloaded.NextPersistentId = saved.NextPersistentId;
+            Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
+        }
+
+        [Test]
+        public void Load_AppliesEquipmentStats()
+        {
+            string json;
+            using (var original = new SimTestWorld())
+            {
+                var hero = original.Hire("a", "warrior");
+                original.Put(original.EquipmentOf(hero), 0, "iron_sword", 1, instance: _states.CreateInstance(original, "iron_sword", 2));
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out _);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value.Attack, Is.EqualTo(12 + 6 + 2));
+        }
+
+        [Test]
+        public void Load_GroupInLocation_ReentersWithFullHealth()
+        {
+            string json;
+            using (var original = new SimTestWorld())
+            {
+                var hero = original.Hire("a", "warrior");
+                original.Equip(hero, "leather_cap", 2);
+                original.SendGroup(original.CreateGroup(hero), "field");
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out _);
+            var loaded = sim.FindCharacter("a");
+            var group = sim.EntityManager.GetComponentData<GroupMember>(loaded).Group;
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "the group waits one tick for its stats");
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(loaded).Current, Is.EqualTo(105), "100 + the cap's 5");
+            Assert.That(math.distance(sim.LocalPosition(loaded), new float2(1.5f, 1.5f)), Is.LessThan(0.5f));
+        }
+
+        [Test]
+        public void Load_AllocatorContinuesAfterLoadedIds()
+        {
+            string json;
+            using (var original = _states.CreateFullState(out _, out _, out _, out _))
+            {
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out _);
+            var hired = sim.Hire("c", "warrior");
+
+            var ids = AllPersistentIds(sim);
+            Assert.That(ids, Is.Unique);
+            Assert.That(sim.EntityManager.GetComponentData<PersistentId>(hired).Value, Is.EqualTo(ids.Max()));
+        }
+
+        [Test]
+        public void Load_UnknownContent_SkippedWithWarnings()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = 999, Count = 1 });
+            save.Characters.Add(new CharacterRecord { Id = 500, Name = "ghost", ClassId = 999, Level = 1 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.FindCharacter("a"))[0].IsEmpty, Is.True);
+            Assert.That(report.Warnings.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Load_ItemsThatLostTheirSlot_MovedToStash()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var hero = save.Characters[0];
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = new ContentId("iron_sword").Value });
+            hero.Inventory.Add(new ItemSlotRecord { Slot = 99, ItemId = new ContentId("rat_tail").Value, Count = 3, IsLocked = true });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray();
+            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, false) }));
+            Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[2].IsEmpty, Is.True);
+            Assert.That(report.Warnings.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Load_OversizeStack_RestMovedToStash()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("heal_potion"), Count = 50 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.FindCharacter("a"))[0].Count, Is.EqualTo(20));
+            Assert.That(StashCounts(sim), Is.EqualTo(new[] { 20, 10 }));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_TwoHandedWeapon_FreesOffHand()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("great_axe") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("great_axe")));
+            Assert.That(equipment[1].IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("wooden_shield")));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_SkillBarEntriesTheBarRejects_Cleared()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var skillBar = save.Characters[0].SkillBar;
+            skillBar.Add(new SkillBarSlotRecord { Slot = 1, SkillId = Id("pack_mule") });
+            skillBar.Add(new SkillBarSlotRecord { Slot = 2, ItemId = Id("rat_tail") });
+            skillBar.Add(new SkillBarSlotRecord { Slot = 3, SkillId = Id("battle_cry") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(sim.FindCharacter("a")).AsNativeArray().ToArray();
+            Assert.That(bar.Count(slot => !slot.SkillId.IsNone || !slot.ItemId.IsNone), Is.EqualTo(1));
+            Assert.That(bar[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
+            Assert.That(report.Warnings.Count, Is.EqualTo(3));
+        }
+
+        [Test]
+        public void Load_HugeStashIndex_GoesToFirstFreeSlot()
+        {
+            var save = SaveOf(world => world.Tick());
+            save.Stash.Add(new ItemSlotRecord { Slot = int.MaxValue, ItemId = Id("crystal"), Count = 2 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(StashCounts(sim), Is.EqualTo(new[] { 2 }));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_OneInstanceInTwoSlots_SecondIsFresh()
+        {
+            var save = SaveOf(world => world.Tick());
+            save.Instances.Add(new ItemInstanceRecord { Id = 900, ItemId = Id("iron_sword"), EnhancementLevel = 3 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("iron_sword"), Count = 1, InstanceId = 900 });
+            save.Stash.Add(new ItemSlotRecord { Slot = 1, ItemId = Id("iron_sword"), Count = 1, InstanceId = 900 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash);
+            Assert.That(sim.EntityManager.GetComponentData<Enhancement>(stash[0].Instance).Level, Is.EqualTo(3));
+            Assert.That(stash[1].Instance, Is.EqualTo(Entity.Null));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_GroupOverActiveLimit_ExtraStaysInPool()
+        {
+            var save = SaveOf(world =>
+            {
+                foreach (string name in new[] { "a", "b", "c", "d", "e" })
+                {
+                    world.Hire(name, "warrior");
+                }
+            });
+            save.ActiveCharacterLimit = 4;
+            save.Groups.Add(new GroupRecord { Id = 900, Members = save.Characters.Select(character => character.Id).ToList() });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("e")).Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter("d")).Group, Is.Not.EqualTo(Entity.Null));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_LongBuybackList_KeepsTheNewestSales()
+        {
+            var save = SaveOf(world => world.Tick());
+            for (int sale = 1; sale <= 12; sale++)
+            {
+                save.Buyback.Add(new BuybackRecord { ItemId = Id("rat_tail"), Count = sale, Price = sale });
+            }
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(Enumerable.Range(3, 10)));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_IntoWorldWithCharacters_Throws()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            using var sim = new SimTestWorld();
+            sim.Hire("b", "warrior");
+
+            Assert.Throws<InvalidOperationException>(() => _loader.Load(sim.World, save));
+        }
+
+        [Test]
+        public void Load_BeforeBootstrap_Throws()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            using var sim = new SimTestWorld();
+
+            Assert.Throws<InvalidOperationException>(() => _loader.Load(sim.World, save));
+        }
+
+        [Test]
+        public void Load_ZeroRandomState_KeepsCurrentWithWarning()
+        {
+            var save = SaveOf(world => world.Tick());
+            save.RandomState = 0;
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            uint state = sim.GetSingleton<SimRandom>().Value.state;
+
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(state));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        /// <summary>A fresh world after its bootstrap tick with the save loaded into it.</summary>
+        private SimTestWorld LoadedWorld(string json, out SaveLoadReport report)
+        {
+            var sim = new SimTestWorld();
+            sim.Tick();
+            report = _loader.Load(sim.World, _serializer.Deserialize(json));
+            return sim;
+        }
+
+        private int[] StashCounts(SimTestWorld sim)
+        {
+            return sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray().Select(slot => slot.Count).ToArray();
+        }
+
+        private int Id(string key)
+        {
+            return new ContentId(key).Value;
+        }
+
+        private SaveGame SaveOf(Action<SimTestWorld> setup)
+        {
+            using var sim = new SimTestWorld();
+            setup(sim);
+            return _writer.Write(sim.World);
+        }
+
+        private ulong[] AllPersistentIds(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<PersistentId>());
+            using var ids = query.ToComponentDataArray<PersistentId>(Allocator.Temp);
+            return ids.ToArray().Select(id => id.Value).ToArray();
+        }
+    }
+}

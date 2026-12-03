@@ -70,7 +70,7 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (!request.ItemId.IsNone && !IsConsumable(request.ItemId, content))
+                if (!request.ItemId.IsNone && !default(SkillBarFit).CanHoldItem(content, request.ItemId))
                 {
                     rejections.Reject("Only a consumable can go on the skill bar.");
                     continue;
@@ -103,8 +103,7 @@ namespace Pit.Sim.Roster
         /// </summary>
         private bool IsBarSkill(Entity character, ContentId skillId, BufferLookup<KnownSkill> knownSkills, BlobAssetReference<ContentBlob> content)
         {
-            int skillIndex = content.Value.FindSkill(skillId);
-            if (skillIndex < 0 || content.Value.Skills[skillIndex].IsPassive || !knownSkills.HasBuffer(character))
+            if (!default(SkillBarFit).CanHoldSkill(content, skillId) || !knownSkills.HasBuffer(character))
             {
                 return false;
             }
@@ -119,12 +118,6 @@ namespace Pit.Sim.Roster
             }
 
             return false;
-        }
-
-        private bool IsConsumable(ContentId itemId, BlobAssetReference<ContentBlob> content)
-        {
-            int itemIndex = content.Value.FindItem(itemId);
-            return itemIndex >= 0 && content.Value.Items[itemIndex].Kind == ItemKind.Consumable;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

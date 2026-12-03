@@ -73,7 +73,7 @@ Assets/_Pit/Scripts/Sim/
   Skills/      KnownSkill.cs, LearnSkillRequest.cs, LearnSkillSystem.cs, HealThreshold.cs, SetHealThresholdSystem.cs
   Economy/     EconomyRules.cs, ShopRequests.cs, BuyItemSystem.cs, SellItemSystem.cs, BuybackEntry.cs, BuybackItemSystem.cs
   Quests/      QuestObjectiveKind.cs, QuestComponents.cs, QuestRequests.cs, TakeQuestSystem.cs, AbandonQuestSystem.cs, QuestProgressSystem.cs, TurnInQuestSystem.cs
-  Roster/      CharacterFactory.cs, ActiveCharacterLimit.cs, SetSkillBarSlotSystem.cs (+ HireCharacterSystem, CreateGroupSystem, RosterRequests extended)
+  Roster/      CharacterFactory.cs, ActiveCharacterLimit.cs, SetSkillBarSlotSystem.cs, SkillBarFit.cs, ReenterLocation.cs, ReenterLocationSystem.cs (+ HireCharacterSystem, CreateGroupSystem, RosterRequests extended)
 Assets/_Pit/Scripts/Save/Pit.Save.asmdef   Records/*.cs, SaveWriter.cs, SaveLoader.cs, SaveLoadReport.cs, SaveSerializer.cs,
                                            ISaveStore.cs, FileSaveStore.cs, ISaveService.cs, SaveService.cs
 Assets/_Pit/Scripts/App/                   SimRequestWriter.cs, I/ItemCommandSender.cs, I/ShopCommandSender.cs, I/CraftCommandSender.cs,
@@ -93,7 +93,8 @@ SimCommandGroup   SimClockSystem, LocationBootstrapSystem, **PlayerStateBootstra
 SimInputGroup     unchanged
 SimActionGroup    unchanged (SkillExecutionSystem consumes items from Task 11)
 SimResolveGroup   ApplyEffectSystem, **ApplyPermanentStatsSystem**, RecalculateStatsSystem, ApplyDamageSystem (+ heals), DeathSystem
-SimRewardGroup    KillRewardSystem, **QuestProgressSystem** (before EnemyDeathSystem), LootDropSystem, EnemyDeathSystem, ...
+SimRewardGroup    KillRewardSystem, **QuestProgressSystem** (before EnemyDeathSystem), LootDropSystem, EnemyDeathSystem, ...,
+                  **ReenterLocationSystem** (Task 20; any order in the group)
 ```
 
 Each new command system is `[UpdateAfter]` the one listed before it.
@@ -954,14 +955,14 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ### Task 20: Save loader
 
 **Files:**
-- Create: `Save/SaveLoader.cs`, `Save/SaveLoadReport.cs`
-- Test: `Tests/EditMode/Save/SaveLoaderTests.cs`
+- Create: `Save/SaveLoader.cs`, `Save/SaveLoadReport.cs`; `Sim/Roster/ReenterLocation.cs`, `Sim/Roster/ReenterLocationSystem.cs`
+- Test: `Tests/EditMode/Save/SaveLoaderTests.cs`, `Tests/EditMode/Save/SaveStates.cs` (Task 19's full state, shared)
 
 **Interfaces:**
 - Consumes: `CharacterFactory` (Task 2), `ItemInstanceFactory` (Task 8), `LevelingRules`, `ContentDatabase`, `SharedStash`, `QuestLog`, `PlayerWallet`, `ActiveCharacterLimit`.
 - Produces:
   - `sealed class SaveLoadReport { IReadOnlyList<string> Warnings; }`
-  - `sealed class SaveLoader { SaveLoadReport Load(World world, SaveGame save); }` — preconditions (else `InvalidOperationException`): the bootstrap ran (stash, quest log, active character limit and wallet exist) and no `Character` exists. One `EntityCommandBuffer` played back at the end; `SetBuffer` for buffers that hold instance entities so deferred entities are remapped (guidelines 4.3). A `null` record in any list is skipped with a warning. Order: clock tick, random state (0 is invalid for `Random` → warning, the current state is kept), gold, active character limit (never below the config's starting value); instances with their saved `PersistentId` (unknown item → warning, skipped; an instance that no slot or buyback entry points at is dropped); characters through `CharacterFactory` with saved id, then level, XP, `BaseStats = CalculateBaseStats(class, level)`, control mode, heal threshold, learned skills (unknown → warning) and the inventory size they give, inventory with locks, equipment by layout index, skill bar, `StatsDirty` and `PermanentStatsChanged` enabled (unknown class → character skipped with a warning; unknown item or skill → that slot left empty with a warning; an item that no longer fits its equipment slot → moved to the stash with a warning; inventory or layout indices past the current size → item moved to the stash with a warning); stash slots at their saved indices; the buyback list in order (unknown item → entry skipped with a warning; its instance is loaded like any other); quests with their progress per objective (unknown quest → warning; progress past the quest's current objectives dropped); groups with their saved id and the surviving members (none left → skipped); a group with a location gets a `SendGroupRequest` so it re-enters on the next tick at the entry point with full health; `NextPersistentId = max(saved, highest loaded id + 1)`.
+  - `sealed class SaveLoader { SaveLoadReport Load(World world, SaveGame save); }` — preconditions (else `InvalidOperationException`): the bootstrap ran (stash, quest log, active character limit and wallet exist) and no `Character` exists. One `EntityCommandBuffer` played back at the end; `SetBuffer` for buffers that hold instance entities so deferred entities are remapped (guidelines 4.3). A `null` record in any list is skipped with a warning. Order: clock tick, random state (0 is invalid for `Random` → warning, the current state is kept), gold, active character limit (never below the config's starting value); instances with their saved `PersistentId` (unknown item → warning, skipped; an instance that no slot or buyback entry points at is dropped); characters through `CharacterFactory` with saved id, then level, XP, `BaseStats = CalculateBaseStats(class, level)`, control mode, heal threshold, learned skills (unknown → warning) and the inventory size they give, inventory with locks, equipment by layout index, skill bar, `StatsDirty` and `PermanentStatsChanged` enabled (unknown class → character skipped with a warning; unknown item or skill → that slot left empty with a warning; an item that no longer fits its equipment slot → moved to the stash with a warning; inventory or layout indices past the current size → item moved to the stash with a warning); stash slots at their saved indices; the buyback list in order (unknown item → entry skipped with a warning; its instance is loaded like any other); quests with their progress per objective (unknown quest → warning; progress past the quest's current objectives dropped); groups with their saved id and the surviving members (none left → skipped); a group with a location gets `ReenterLocation` (unknown location → warning, it stays in the hub); `NextPersistentId = max(saved, highest loaded id + 1)`, and the entities the world made before the load (the first tick's enemies) get fresh ids after it, so no id is shared. Builder's call: a `SendGroupRequest` straight from the loader would be handled on the next tick before the stats are recalculated, so the members would enter with their base `MaxHp`, not the one their equipment gives. `ReenterLocationSystem` (SimRewardGroup) turns `ReenterLocation` into the request at the end of the first tick, so the group enters on the second tick with its real full health. Review additions: a stack above the item's current `MaxStack` keeps `MaxStack` and the rest goes to the stash; skill bar slots follow `SkillBarFit` (shared with `SetSkillBarSlotSystem`: active known skills and consumables only, no repeats); members past the active character limit stay in the pool; a stash index at or above 100 000 is corrupt and goes to the first free slot; saved character ids are reserved first, so an id clash costs an item its upgrades, never a character. An enum name the build doesn't know (e.g. a removed `ControlMode`) fails the whole save in `SaveSerializer`: enum values are never removed or renamed.
   - Not restored by design: positions, health, effects, cooldowns, enemies, ground items, the observed group (the game resumes in the hub view).
 
 - [ ] **Step 1: Write failing tests**
@@ -973,14 +974,24 @@ Each new command system is `[UpdateAfter]` the one listed before it.
     // world B: Tick once (bootstrap), Load(Deserialize(json)) → SaveWriter on B serializes to the same JSON
 }
 [Test] public void Load_AppliesEquipmentStats() { /* iron_sword level 2 in MainHand → after one tick Attack 12 + 6 + 2 = 20 */ }
-[Test] public void Load_GroupInLocation_ReentersNextTick() { /* saved in field → after one tick members are units in field near the entry with full HP */ }
+[Test] public void Load_GroupInLocation_ReentersWithFullHealth() { /* saved in field wearing a leather cap → after one tick still in the hub, after two members are units in field near the entry with 105 HP */ }
 [Test] public void Load_AllocatorContinuesAfterLoadedIds() { /* next hired character gets a PersistentId above every loaded one */ }
 [Test] public void Load_UnknownContent_SkippedWithWarnings()
 {
     // JSON with a character of class 999 and a known character holding item 999 in slot 0
     // → one character loaded, its slot 0 empty, two warnings, no exception
 }
+[Test] public void Load_ItemsThatLostTheirSlot_MovedToStash() { /* iron_sword saved in the helmet slot, rat tails in inventory slot 99 → both in the stash, two warnings */ }
+[Test] public void Load_OversizeStack_RestMovedToStash() { }
+[Test] public void Load_TwoHandedWeapon_FreesOffHand() { }
+[Test] public void Load_SkillBarEntriesTheBarRejects_Cleared() { }
+[Test] public void Load_HugeStashIndex_GoesToFirstFreeSlot() { }
+[Test] public void Load_OneInstanceInTwoSlots_SecondIsFresh() { }
+[Test] public void Load_GroupOverActiveLimit_ExtraStaysInPool() { }
+[Test] public void Load_LongBuybackList_KeepsTheNewestSales() { }
 [Test] public void Load_IntoWorldWithCharacters_Throws() { }
+[Test] public void Load_BeforeBootstrap_Throws() { }
+[Test] public void Load_ZeroRandomState_KeepsCurrentWithWarning() { }
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Save` — expected: FAIL.
