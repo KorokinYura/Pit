@@ -39,7 +39,7 @@ Cradle is useful as a domain example (stats, items with traits, status effects, 
 | `StatsController` with `StatChanged` events | `DynamicBuffer<StatModifier>` + a final-stats component; recalculated by a system via change filter or an enableable `StatsDirty` tag. |
 | `IInteractionStep` (Sequence/Parallel/Wait as objects) | A skill is data in a blob (list of effects, timings). Execution state: an `ActionState` component (phase, timer). Effects: request entities `DamageRequest`, `ApplyEffectRequest`. No polymorphic objects in the simulation. |
 | `IControlProvider` (Player/AI/Stun/Fear), `IntentModule` | The idea stays: player input and AI write the same `MoveIntent` / `ActionIntent` component, other systems read only the intent. Stun/fear: enableable tags checked by intent systems. |
-| `ItemCommandHandler` + `IItemCommand` | A command is a request entity (`TransferItemRequest`, `EquipRequest`…), processed and destroyed by `ItemCommandSystem`. UI creates requests via ECB. |
+| `ItemCommandHandler` + `IItemCommand` | A command is a request entity: moves (`MoveItemRequest`) are handled by `ItemCommandSystem`, every other item action by its own system (section 4.7). An invalid request changes nothing and becomes a `CommandRejectedEvent` (section 4.5). UI creates requests through the command senders. |
 | `VContainer` (DI) | DI stays (section 7.1). Managed code: VContainer constructor injection. ECS systems: dependencies are injected by the World as singleton components, blobs and lookups. |
 
 ### 1.2 What we take from Cradle nearly as is
@@ -63,7 +63,8 @@ Assets/_Pit/
     Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, ScriptableObject content definitions
     Presentation/   Pit.Presentation.asmdef  managed sync systems, views (GameObject/SpriteRenderer), camera, input
     UI/             Pit.UI.asmdef            windows, controllers, data aggregators (VContainer)
-    Save/           Pit.Save.asmdef          save DTOs, JSON
+    Save/           Pit.Save.asmdef          save records, writer, loader, JSON (Newtonsoft), file store
+    App/            Pit.App.asmdef           composition root (VContainer), command senders, save session
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
@@ -76,6 +77,8 @@ Assembly dependency rules:
 - `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
 - `Pit.Authoring` → `Pit.Sim`. Authoring and baking only.
 - `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them.
+- `Pit.App` (the composition root) → `Pit.Sim`, `Pit.Save`, VContainer; it wires command senders and the save session into the `LifetimeScope`.
+- `Pit.Save` serializes with Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`): records are plain classes with public fields, enums are written as names (numbers are rejected on load), `Version` is required. It reads and writes a `World` on the main thread between ticks; `link.xml` keeps the assembly from being stripped.
 - One folder = one feature. Namespace mirrors the path: `Pit.Sim.Combat`, `Pit.UI.Windows`.
 
 ---
@@ -105,7 +108,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - Only blittable/unmanaged fields: `int`, `float`, `float2`, `Entity`, `FixedString64Bytes`, `BlobAssetReference<T>`. No `string`, `class`, `List`.
 - One component = one idea. `Health { Current, Max }`, not a 20-field "creature module". Split when fields are read by different systems.
 - Frequently toggled state flags: `IEnableableComponent` (`Dead`, `Stunned`, `AutoBattle`). Adding/removing a component (a structural change) only for rare transitions.
-- Lists on an entity: `DynamicBuffer<T>` with `[InternalBufferCapacity(N)]` (inventory, stat modifiers, active effects, skill bar).
+- Lists on an entity: `DynamicBuffer<T>` (inventory, stat modifiers, active effects, skill bar). Buffers that can grow large or vary a lot (inventories, the stash, equipment, quest and buyback lists) use `[InternalBufferCapacity(0)]`, so the chunk keeps only a header.
 - Reference to another entity: an `Entity` field. Check `SystemAPI.Exists(e)` / `HasComponent` before use.
 - Stable id for saves and UI: `PersistentId { ulong Value }`. `Entity` itself is not stable across sessions.
 - Content data is not copied into every entity: a component holds a `BlobAssetReference<…>` or a definition index/hash.
@@ -131,12 +134,14 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ```
 FixedStepSimulationSystemGroup
-  SimCommandGroup    clock, location bootstrap, roster/group commands, manual orders
+  SimCommandGroup    clock, location and player state bootstrap, roster/group commands, manual orders,
+                     item moves, locks, unload, enhance (+ instance attach), dismantle, shop, buyback, craft,
+                     skill learning, heal threshold, skill bar, quests (take, abandon, turn in)
   SimInputGroup      enemy spawn, intents from AI and manual orders
   SimActionGroup     movement (velocities), skill execution, effect ticks, loot pickup
   PhysicsSystemGroup Unity Physics step
-  SimResolveGroup    applying effects, stat recalculation, damage, death
-  SimRewardGroup     rewards, loot drops, despawn, death outcomes, level-ups
+  SimResolveGroup    applying effects, permanent stats (equipment, passives), stat recalculation, damage, death
+  SimRewardGroup     kill rewards, quest progress, loot drops, death outcomes, level-ups, reentering a location, despawn
 PresentationSystemGroup
   view sync, UI bridge
 ```
@@ -146,8 +151,10 @@ PresentationSystemGroup
 - **Decision (2026-12-01, Yura): kill credit for damage over time.** A kill goes to the group the killer is in at the moment of the kill. If the effect's source died in an earlier tick, it has left its group, so that kill gives no gold or XP to anyone. Accepted for now; the alternative, if it is ever needed, is to store the source's group in `ActiveEffect`.
 - Death outcomes happen in the death tick (`SimRewardGroup`): rewards and loot first, then dead enemies are destroyed and dead characters go back to the pool. `UnitDiedEvent.Victim` may therefore be destroyed (enemy) or no longer a unit (character): presentation uses the event's `Position` and `LocationIndex`. Systems that roll random numbers per death take the events through `UnitDiedEventOrder` (victim `PersistentId` order).
 - Death: `ApplyDamageSystem` stops applying requests to a target once its health is 0, so the killing blow (in request order) keeps `LastDamagedBy`; `DeathSystem` marks it `Dead` in the same tick and emits `UnitDiedEvent`, the only death signal for `SimRewardGroup`. A system that enables a component its own query filters on collects the entities first and flips the bits after iterating.
-- To store an entity created in a command buffer inside a buffer of another entity (a spawn point's `AliveEnemy`), rewrite that buffer with `commands.SetBuffer<T>` in the same command buffer: playback replaces deferred entities in buffer elements with the real ones.
+- To store an entity created in a command buffer inside a buffer of another entity (a spawn point's `AliveEnemy`), rewrite that buffer with `commands.SetBuffer<T>` in the same command buffer: playback replaces deferred entities in buffer elements with the real ones. `SetBuffer` snapshots the whole buffer at record time, so it can't be used when the system also writes that buffer directly afterwards; then link the entity in a later system (section 4.7, `PendingItemInstance`).
 - A request that needs this tick's recalculated stats (a loaded group going back into its location) is marked with a component (`ReenterLocation`) and turned into the real request in `SimRewardGroup`, so it is handled on the next tick after `SimResolveGroup` has run.
+- `PlayerStateBootstrapSystem` creates the player's shared state on the first tick: the stash, the buyback list, the quest log and the active character limit; the wallet with `EconomyRules.StartingGold` comes from `LocationBootstrapSystem` on the same tick. Command systems that read them are ordered after the bootstrap in the same tick; `SaveLoader`, which runs outside the systems, needs that first tick to be over.
+- Enhancement, loot, gold, debuff landing and crit rolls all draw from the one `SimRandom`, in system order, so reproducing a run needs the same seed and the same requests in the same ticks. A crit chance of 0 or 1000 permille draws nothing (content without crits leaves every other sequence unchanged); every other roll, including a 1000-permille enhancement, always draws.
 - Request entities are destroyed by the system that consumes them. Event entities carry the `SimEvent` tag and are destroyed by `SimClockSystem` at the start of the next tick, so presentation can read them between ticks.
 
 ### 4.4 Several locations at once
@@ -166,6 +173,7 @@ PresentationSystemGroup
 | "X happened to an entity" and several systems need it (took damage, died) | `DynamicBuffer<DamageTakenEvent>` on the target or an enableable tag (`JustDied`). Systems ordered after it read it; `CleanupGroup` clears it. |
 | "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
 | ECS → UI | A managed system in `PresentationSystemGroup` collects a snapshot and puts it into the UI's `ObservableData`. UI never reaches into ECS. |
+| "The request was invalid" | The handling system changes nothing and records a `CommandRejectedEvent { Reason }` (an event entity, through `CommandRejections`), so the UI can tell the player why. |
 | UI → ECS | UI calls a command sender (`ISimCommandSender` and the feature senders such as `IShopCommandSender`), which creates a request entity on the main thread. No direct component writes from UI. |
 
 Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by explicit system order.
@@ -176,16 +184,20 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - `ContentCatalogAuthoring` in `SubScenes/Simulation.unity` lists the assets; its baker converts them (`ContentAssetConverter` → `ContentBlobBuilder`), calls `AddBlobAsset` and puts the blob into the `ContentDatabase` singleton. `SimConfigAuthoring` on the same GameObject bakes the config, rules and starting state singletons onto the same entity.
 - An authoring that turns fields into components exposes `Create…` methods for them, so EditMode tests check its values without baking.
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
-- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: saves (Plan 02+) must map old keys or forbid renames of shipped content.
+- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
 - The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
 - No `Resources.LoadAll`.
 
 ### 4.7 Items
 
-- Item definition (fixed stats, slot, traits) = data in a blob.
-- An instance of stackable resources = an inventory buffer entry `{ DefId, Count }`.
-- A gear instance with upgrades = its own entity: `ItemInstance { DefId }`, `Enhancement { Level }`, `DynamicBuffer<Socket>`… New upgrade kinds = new components; existing code is untouched.
-- Inventory, stash, equipment: `DynamicBuffer<ItemSlot>` on the owner. All item operations go through requests and a single `ItemCommandSystem` (like `ItemCommandHandler` in Cradle).
+- Item definition (kind, equipment type, rank, modifiers, price, enhancement fields) = data in the content blob.
+- An inventory slot holds `{ ItemId, Count, Instance, IsLocked }`; an equipment slot `{ Kind, ItemId, Instance }`. A fresh item is just its template id; an instance entity (`ItemInstance { ItemId }`, `Enhancement { Level }`, later `Socket` buffers…) is created lazily on its first upgrade. A command buffer can't remap a deferred entity inside a buffer it also writes directly, so the new instance carries `PendingItemInstance { Container, Slot }` and `AttachItemInstanceSystem`, ordered right after `EnhanceItemSystem`, links it in the same tick once the command buffer has played back (or destroys it if the slot changed). New upgrade kinds are new components on the instance; existing code is untouched.
+- Containers: a character's `InventorySlot` and `EquipmentSlot` buffers and the `SharedStash` singleton's `InventorySlot` buffer, which is unlimited (it grows) and always in the hub. Requests address a container with `ItemContainerRef { Owner, Kind }`; `ItemContainers` wraps the lookups.
+- Where items may move: into another owner's container only while it is in the hub; equipping only from the character's own inventory or equipment; the quick unload sends a character's unlocked slots to the stash from anywhere. Selling, dismantling and crafting work only with the stash. A lock guards selling, dismantling and unloading, not enhancing or using; crafting and learning also take from locked stash stacks (still open with Yura).
+- Equipment layout: `EquipmentLayout` is a fixed table of 11 slots, append-only because saves store slot indices. Ranks exist only for main-slot items (weapons and armor pieces); only items above the starting rank can be enhanced and dismantled.
+- Every instance is referenced by exactly one place: a container slot, or a `BuybackEntry` after its item was sold. A buyback entry owns its instance until a newer sale pushes it out of the list, which destroys it; breaking an item on a failed scroll and dismantling destroy the instance too.
+- Equipment modifiers are copied into the character's `StatModifier` buffer tagged with `SourceItemId` (passive skills with `SourceSkillId`); `ApplyPermanentStatsSystem` drops and rebuilds all permanent modifiers when `PermanentStatsChanged` is enabled.
+- Item operations: `ItemCommandSystem` handles moves only; every other action (lock, unload, enhance, dismantle, sell, buy, buyback, craft) has its own system and request. A request on a stash slot names the `ItemId` the player saw, because earlier commands in the same tick may have refilled that slot; a mismatch is rejected.
 
 ### 4.8 Movement, physics and spatial queries
 
@@ -241,7 +253,7 @@ world.Dispose();
   - Physics in tests needs a `PhysicsStep` singleton (`Gravity = 0`); `SimTestWorld.Tick` calls `CompleteAllTrackedJobs()` so tests can read `PhysicsWorldSingleton` right away.
 - `EntityManager` has no `GetComponentLookup` in Entities 6.6: test code that needs lookups (for example to build a `UnitSensor`) takes them from `SimTestWorld.GetLookup<T>()`, backed by the never-updating `LookupSourceSystem`.
 - Tests that set intents or requests themselves call `SimTestWorld.DisableDecisions()` (character and enemy AI off); tests that inspect a dead unit also disable `CharacterDeathSystem`/`EnemyDeathSystem`, since death outcomes remove the unit in its death tick.
-- Determinism is checked with `SimStateHasher` (tick, gold, random state, id allocator, characters, enemies with effects and cooldowns, spawn timers, ground items; positions bit for bit): same seed → same hash, switching the observed group or manual control of an unobserved character while another group is observed → same hash, different seed → different hash (`Tests/EditMode/Integration`).
+- Determinism is checked with `SimStateHasher` (tick, gold, random state, id allocator, active character limit, stash, characters with inventory locks, equipment, known skills and heal threshold, item instances, buyback list, quest log, enemies with effects and cooldowns, spawn timers, ground items; positions bit for bit): same seed → same hash, switching the observed group or manual control of an unobserved character while another group is observed → same hash, different seed → different hash, and the full economy loop (farm, unload, claim, sell, buy back, learn, buy, enhance, craft) twice → same hash; after that loop no item instance is orphaned and a save, loaded into a fresh world, writes the same records (except the id allocator, which moves past the first tick's enemies) (`Tests/EditMode/Integration`).
 - Performance baseline (Plan 01): 4 locations × 26 rats with a sturdy hero fighting in each, physics included, measured in a batchmode EditMode test run (editor Burst settings, safety checks on); the test (`[Category("Performance")]`) fails above 5 ms per tick. Measured: about 0.8 ms per tick.
 - Editor-side checks that need the Editor (creating scenes, a Play Mode smoke run) run as a throwaway editor script through `-executeMethod` in batchmode and are deleted afterwards.
 - Every rules system is covered by a test. TDD by default.
@@ -284,7 +296,7 @@ world.Dispose();
 - [ ] Authoring: `XxxAuthoring` + `Baker` on the entity prefab.
 - [ ] Systems: `ISystem` + `[BurstCompile]`, the right subgroup and `[UpdateBefore/After]`, `RequireForUpdate`.
 - [ ] Interaction with other mechanics only through components, requests and event buffers (section 4.5).
-- [ ] Saving: fields in the DTO if the state must survive a restart.
+- [ ] Saving: fields in the `Pit.Save` records, `SaveWriter` and `SaveLoader` if the state must survive a restart.
 - [ ] Presentation/UI: a managed bridge system and a view if the player sees the mechanic.
 - [ ] EditMode tests for every rules system.
 - [ ] Update this document if a new pattern or an exception appeared.

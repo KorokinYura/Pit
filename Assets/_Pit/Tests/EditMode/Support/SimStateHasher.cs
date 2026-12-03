@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Loot;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -15,9 +18,11 @@ using Unity.Transforms;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, every character (level, xp, inventory, health, position) and
-    /// every enemy (location, health, position, effects, cooldowns), spawn point timers, every ground item, the random
-    /// state and the id allocator; entities ordered by PersistentId. Positions are compared bit for bit.
+    /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
+    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, health, position), every item instance
+    /// (item, enhancement level), the buyback list, the quest log with progress per objective, every enemy (location,
+    /// health, position, effects, cooldowns), spawn point timers, every ground item, the random state and the id
+    /// allocator; entities ordered by PersistentId, slots by index. Positions are compared bit for bit.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -34,18 +39,37 @@ namespace Pit.Tests.Support
             Add(sim.GetSingleton<PlayerWallet>().Gold);
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
+            AddPlayerState(sim);
             foreach (var character in SortedByPersistentId<Character>(sim))
             {
                 var data = sim.EntityManager.GetComponentData<Character>(character);
                 Add(data.Level);
                 Add((ulong)data.Xp);
-                foreach (var slot in sim.EntityManager.GetBuffer<InventorySlot>(character))
+                AddInventory(sim, character);
+                var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(character);
+                Add(equipment.Length);
+                foreach (var slot in equipment)
                 {
                     Add(slot.ItemId.Value);
-                    Add(slot.Count);
+                    Add(InstanceId(sim, slot.Instance));
                 }
 
+                var skills = sim.EntityManager.GetBuffer<KnownSkill>(character);
+                Add(skills.Length);
+                foreach (var skill in skills)
+                {
+                    Add(skill.SkillId.Value);
+                }
+
+                Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
                 AddUnitState(sim, character);
+            }
+
+            foreach (var instance in SortedByPersistentId<ItemInstance>(sim))
+            {
+                Add(InstanceId(sim, instance));
+                Add(sim.EntityManager.GetComponentData<ItemInstance>(instance).ItemId.Value);
+                Add(sim.EntityManager.HasComponent<Enhancement>(instance) ? sim.EntityManager.GetComponentData<Enhancement>(instance).Level : 0);
             }
 
             foreach (var enemy in SortedByPersistentId<EnemyUnit>(sim))
@@ -75,6 +99,85 @@ namespace Pit.Tests.Support
             }
 
             return _hash;
+        }
+
+        /// <summary>
+        /// The player's state outside characters: the active character limit, the stash, the buyback list and the quest
+        /// log; each is skipped until the first tick creates it. Buffer lengths are hashed too, so an element can't shift
+        /// from one list into the next unnoticed.
+        /// </summary>
+        private void AddPlayerState(SimTestWorld sim)
+        {
+            var entities = sim.EntityManager;
+            if (TryGetSingletonEntity<ActiveCharacterLimit>(sim, out var limit))
+            {
+                Add(entities.GetComponentData<ActiveCharacterLimit>(limit).Value);
+            }
+
+            if (TryGetSingletonEntity<SharedStash>(sim, out var stash))
+            {
+                AddInventory(sim, stash);
+            }
+
+            if (TryGetSingletonEntity<BuybackList>(sim, out var buyback))
+            {
+                var entries = entities.GetBuffer<BuybackEntry>(buyback);
+                Add(entries.Length);
+                foreach (var entry in entries)
+                {
+                    Add(entry.ItemId.Value);
+                    Add(entry.Count);
+                    Add(InstanceId(sim, entry.Instance));
+                    Add(entry.Price);
+                }
+            }
+
+            if (TryGetSingletonEntity<QuestLog>(sim, out var questLog))
+            {
+                var active = entities.GetBuffer<ActiveQuest>(questLog);
+                Add(active.Length);
+                foreach (var quest in active)
+                {
+                    Add(quest.QuestId.Value);
+                    for (int objective = 0; objective < ActiveQuest.MaxObjectives; objective++)
+                    {
+                        Add(quest.Progress[objective]);
+                    }
+                }
+
+                var completed = entities.GetBuffer<CompletedQuest>(questLog);
+                Add(completed.Length);
+                foreach (var quest in completed)
+                {
+                    Add(quest.QuestId.Value);
+                }
+            }
+        }
+
+        /// <summary>Every inventory slot of an owner (a character or the stash) with its lock and instance.</summary>
+        private void AddInventory(SimTestWorld sim, Entity owner)
+        {
+            var slots = sim.EntityManager.GetBuffer<InventorySlot>(owner);
+            Add(slots.Length);
+            foreach (var slot in slots)
+            {
+                Add(slot.ItemId.Value);
+                Add(slot.Count);
+                Add(slot.IsLocked ? 1 : 0);
+                Add(InstanceId(sim, slot.Instance));
+            }
+        }
+
+        /// <summary>An instance's PersistentId, 0 for a plain item; entity indices never enter the hash.</summary>
+        private ulong InstanceId(SimTestWorld sim, Entity instance)
+        {
+            return instance == Entity.Null ? 0 : sim.EntityManager.GetComponentData<PersistentId>(instance).Value;
+        }
+
+        private bool TryGetSingletonEntity<T>(SimTestWorld sim, out Entity entity) where T : unmanaged, IComponentData
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
+            return query.TryGetSingletonEntity<T>(out entity);
         }
 
         /// <summary>
