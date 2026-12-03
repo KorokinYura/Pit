@@ -1,0 +1,91 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.Items
+{
+    /// <summary>
+    /// Rebuilds the permanent stat modifiers of characters whose PermanentStatsChanged is enabled: drops the old ones,
+    /// adds the modifiers of every equipped item in slot order (an item missing from content adds nothing) and its
+    /// enhancement modifiers times the instance's level, then the passive modifiers of every known skill in learning
+    /// order, marks the stats dirty and disables the flag. Effect modifiers are left alone. Only entities with equipment
+    /// and a KnownSkill buffer are handled, so characters are always made by CharacterFactory.
+    /// </summary>
+    [UpdateInGroup(typeof(SimResolveGroup))]
+    [UpdateAfter(typeof(ApplyEffectSystem))]
+    [UpdateBefore(typeof(RecalculateStatsSystem))]
+    public partial struct ApplyPermanentStatsSystem : ISystem
+    {
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<PermanentStatsChanged>();
+            state.RequireForUpdate<ContentDatabase>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            state.Dependency = new ApplyJob
+            {
+                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Enhancements = SystemAPI.GetComponentLookup<Enhancement>(true),
+            }.ScheduleParallel(state.Dependency);
+        }
+
+        [BurstCompile]
+        [WithPresent(typeof(StatsDirty))]
+        private partial struct ApplyJob : IJobEntity
+        {
+            public BlobAssetReference<ContentBlob> Content;
+            [ReadOnly]
+            public ComponentLookup<Enhancement> Enhancements;
+
+            private void Execute(DynamicBuffer<StatModifier> modifiers, in DynamicBuffer<EquipmentSlot> equipment, in DynamicBuffer<KnownSkill> knownSkills, EnabledRefRW<PermanentStatsChanged> changed, EnabledRefRW<StatsDirty> dirty)
+            {
+                new StatModifierEditor(modifiers).RemovePermanentModifiers();
+                for (int slot = 0; slot < equipment.Length; slot++)
+                {
+                    int itemIndex = equipment[slot].IsEmpty ? -1 : Content.Value.FindItem(equipment[slot].ItemId);
+                    if (itemIndex < 0)
+                    {
+                        continue;
+                    }
+
+                    ref var item = ref Content.Value.Items[itemIndex];
+                    for (int m = 0; m < item.Modifiers.Length; m++)
+                    {
+                        modifiers.Add(item.Modifiers[m]);
+                    }
+
+                    // A fresh item has no instance, so level 0.
+                    int level = Enhancements.TryGetComponent(equipment[slot].Instance, out var enhancement) ? enhancement.Level : 0;
+                    for (int m = 0; level > 0 && m < item.EnhancementModifiers.Length; m++)
+                    {
+                        var modifier = item.EnhancementModifiers[m];
+                        modifier.Flat *= level;
+                        modifier.Percent *= level;
+                        modifiers.Add(modifier);
+                    }
+                }
+
+                for (int s = 0; s < knownSkills.Length; s++)
+                {
+                    int skillIndex = Content.Value.FindSkill(knownSkills[s].SkillId);
+                    for (int m = 0; skillIndex >= 0 && m < Content.Value.Skills[skillIndex].PassiveModifiers.Length; m++)
+                    {
+                        modifiers.Add(Content.Value.Skills[skillIndex].PassiveModifiers[m]);
+                    }
+                }
+
+                dirty.ValueRW = true;
+                changed.ValueRW = false;
+            }
+        }
+    }
+}

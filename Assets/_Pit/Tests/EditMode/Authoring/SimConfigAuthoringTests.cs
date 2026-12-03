@@ -1,5 +1,8 @@
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.Authoring.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -30,13 +33,56 @@ namespace Pit.Tests.Authoring
         [Test]
         public void Defaults_MatchTestConfig()
         {
-            Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(_expected.CreateSimConfig()));
+            // TestConfig keeps 4 active characters so Plan 01's group tests stay valid; the game starts with 3 (Yura).
+            var expectedConfig = _expected.CreateSimConfig();
+            expectedConfig.StartingActiveCharacterLimit = 3;
+            Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(expectedConfig));
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()));
             Assert.That(_authoring.CreateCombatRules(), Is.EqualTo(_expected.CreateCombatRules()));
             Assert.That(_authoring.CreateEffectRules(), Is.EqualTo(_expected.CreateEffectRules()));
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(_expected.CreateDecisionRules()));
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(ChancesOf(_expected.CreateEnhancementRules())));
+        }
+
+        [Test]
+        public void Enhancement_ChancesClampedToTheTable()
+        {
+            _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(new[] { 1000, 0, 500 }));
+
+            _authoring.EnhanceSuccessChancePermille = new int[100];
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()).Length, Is.EqualTo(new EnhancementRules().SuccessChancePermille.Capacity));
+        }
+
+        [Test]
+        public void Defaults_Economy()
+        {
+            var economy = _authoring.CreateEconomyRules();
+            Assert.That(economy.StartingGold, Is.EqualTo(0));
+            Assert.That(economy.HireCost, Is.EqualTo(1000));
+            Assert.That(economy.FreeHires, Is.EqualTo(1));
+            Assert.That(economy.SellPricePercent, Is.EqualTo(25));
+            Assert.That(economy.CrystalValue, Is.EqualTo(500));
+            Assert.That(economy.BuybackCapacity, Is.EqualTo(10));
+            Assert.That(economy.CrystalItemId.IsNone, Is.True, "no crystal asset assigned");
+        }
+
+        [Test]
+        public void Economy_CrystalAssetBecomesId()
+        {
+            var crystal = ScriptableObject.CreateInstance<ItemAsset>();
+            crystal.name = "crystal";
+            _authoring.Crystal = crystal;
+            try
+            {
+                Assert.That(_authoring.CreateEconomyRules().CrystalItemId, Is.EqualTo(new ContentId("crystal")));
+            }
+            finally
+            {
+                Object.DestroyImmediate(crystal);
+            }
         }
 
         [Test]
@@ -52,6 +98,17 @@ namespace Pit.Tests.Authoring
         {
             _authoring.RandomSeed = 0;
             Assert.That(_authoring.CreateRandom().Value.state, Is.Not.EqualTo(0u));
+        }
+
+        private int[] ChancesOf(EnhancementRules rules)
+        {
+            var chances = new int[rules.SuccessChancePermille.Length];
+            for (int level = 0; level < chances.Length; level++)
+            {
+                chances[level] = rules.SuccessChancePermille[level];
+            }
+
+            return chances;
         }
     }
 }

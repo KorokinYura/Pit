@@ -210,6 +210,38 @@ namespace Pit.Tests.Roster
             Assert.That(stats.Defense, Is.EqualTo(6));
         }
 
+        [Test]
+        public void ReenterLocation_SendsHubGroupOnTheNextTick()
+        {
+            using var sim = new SimTestWorld();
+            var a = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(a);
+            sim.EntityManager.AddComponentData(group, new ReenterLocation { LocationId = new ContentId("arena") });
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.HasComponent<ReenterLocation>(group), Is.False);
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            AssertNear(sim.LocalPosition(a), new float2(1.5f, 1.5f));
+        }
+
+        [Test]
+        public void ReenterLocation_GroupAlreadySent_Dropped()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.EntityManager.AddComponentData(group, new ReenterLocation { LocationId = new ContentId("field") });
+
+            sim.SendGroup(group, "arena");
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.HasComponent<ReenterLocation>(group), Is.False);
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+        }
+
         private void AssertNear(float2 actual, float2 expected)
         {
             // Positions are stored in world space far from the origin, so local coordinates lose a few float bits.

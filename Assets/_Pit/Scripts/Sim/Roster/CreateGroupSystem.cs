@@ -7,7 +7,7 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Creates a group in the hub from pool characters. Rejected when a character is missing or already in a
-    /// group, or when the characters in groups would exceed SimConfig.MaxActiveCharacters.
+    /// group, or when the characters in groups would exceed the ActiveCharacterLimit.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(HireCharacterSystem))]
@@ -18,13 +18,13 @@ namespace Pit.Sim.Roster
         {
             state.RequireForUpdate<CreateGroupRequest>();
             state.RequireForUpdate<PersistentIdAllocator>();
-            state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<ActiveCharacterLimit>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            var config = SystemAPI.GetSingleton<SimConfig>();
+            int limit = SystemAPI.GetSingleton<ActiveCharacterLimit>().Value;
             var ids = SystemAPI.GetSingletonRW<PersistentIdAllocator>();
             var members = SystemAPI.GetComponentLookup<GroupMember>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -50,7 +50,7 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (activeCount + requested.Length > config.MaxActiveCharacters)
+                if (activeCount + requested.Length > limit)
                 {
                     rejections.Reject("Too many active characters.");
                     continue;

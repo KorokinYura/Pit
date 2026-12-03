@@ -1,0 +1,83 @@
+using Pit.Sim.Content;
+
+namespace Pit.Sim.Items
+{
+    /// <summary>
+    /// Rules that tie equipment types to slots. <c>default(EquipmentFit)</c> is enough to call them.
+    /// </summary>
+    public struct EquipmentFit
+    {
+        /// <summary>
+        /// Main slots are the ones drawn on the character: weapons, shields and armor pieces. Only they have ranks
+        /// and scroll enhancement; jewelry only adds stats.
+        /// </summary>
+        public bool IsMain(EquipmentType type)
+        {
+            switch (type)
+            {
+                case EquipmentType.OneHandedWeapon:
+                case EquipmentType.TwoHandedWeapon:
+                case EquipmentType.Shield:
+                case EquipmentType.Helmet:
+                case EquipmentType.Armor:
+                case EquipmentType.Gloves:
+                case EquipmentType.Boots:
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>The scroll category that enhances the type: weapons, or shields and armor pieces; None for jewelry.</summary>
+        public ScrollCategory ScrollCategoryOf(EquipmentType type)
+        {
+            switch (type)
+            {
+                case EquipmentType.OneHandedWeapon:
+                case EquipmentType.TwoHandedWeapon:
+                    return ScrollCategory.Weapon;
+                case EquipmentType.Shield:
+                case EquipmentType.Helmet:
+                case EquipmentType.Armor:
+                case EquipmentType.Gloves:
+                case EquipmentType.Boots:
+                    return ScrollCategory.Armor;
+                default:
+                    return ScrollCategory.None;
+            }
+        }
+
+        /// <summary>
+        /// One-handed weapons fit either hand, two-handed weapons the main hand, shields the
+        /// off hand; every other type fits the slot kind of the same name.
+        /// </summary>
+        public bool Fits(EquipmentType type, EquipmentSlotKind slot)
+        {
+            switch (type)
+            {
+                case EquipmentType.OneHandedWeapon:
+                    return slot == EquipmentSlotKind.MainHand || slot == EquipmentSlotKind.OffHand;
+                case EquipmentType.TwoHandedWeapon:
+                    return slot == EquipmentSlotKind.MainHand;
+                case EquipmentType.Shield:
+                    return slot == EquipmentSlotKind.OffHand;
+                case EquipmentType.Helmet:
+                    return slot == EquipmentSlotKind.Helmet;
+                case EquipmentType.Armor:
+                    return slot == EquipmentSlotKind.Armor;
+                case EquipmentType.Gloves:
+                    return slot == EquipmentSlotKind.Gloves;
+                case EquipmentType.Boots:
+                    return slot == EquipmentSlotKind.Boots;
+                case EquipmentType.Ring:
+                    return slot == EquipmentSlotKind.Ring;
+                case EquipmentType.Earring:
+                    return slot == EquipmentSlotKind.Earring;
+                case EquipmentType.Necklace:
+                    return slot == EquipmentSlotKind.Necklace;
+                default:
+                    return false;
+            }
+        }
+    }
+}

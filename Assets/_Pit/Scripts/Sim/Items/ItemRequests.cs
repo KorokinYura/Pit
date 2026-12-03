@@ -1,0 +1,53 @@
+using Pit.Sim.Content;
+using Unity.Entities;
+
+namespace Pit.Sim.Items
+{
+    // Each request lives on its own entity and is destroyed by the system that handles it.
+
+    /// <summary>
+    /// Moves a stack between slots of any containers (drag and drop, equip, unequip). ToSlot -1 picks a slot
+    /// automatically; Count 0 moves the whole stack.
+    /// </summary>
+    public struct MoveItemRequest : IComponentData
+    {
+        public ItemContainerRef From;
+        public int FromSlot;
+        public ItemContainerRef To;
+        public int ToSlot;
+        public int Count;
+    }
+
+    /// <summary>Locks or unlocks a slot of an inventory (a character's or the stash); allowed anywhere.</summary>
+    public struct SetItemLockRequest : IComponentData
+    {
+        public ItemContainerRef Container;
+        public int Slot;
+        public bool IsLocked;
+    }
+
+    /// <summary>The quick unload button: every unlocked inventory item of the character goes to the stash.</summary>
+    public struct UnloadInventoryRequest : IComponentData
+    {
+        public Entity Character;
+    }
+
+    /// <summary>A scroll dropped on an item: one enhancement attempt, both containers in the hub.</summary>
+    public struct EnhanceItemRequest : IComponentData
+    {
+        public ItemContainerRef Container;
+        public int Slot;
+        public ItemContainerRef ScrollContainer;
+        public int ScrollSlot;
+    }
+
+    /// <summary>
+    /// Breaks the item in a stash slot into crystals for the stash (only the stash: Yura). ItemId is the item the player
+    /// saw there, so a slot refilled earlier in the same tick isn't dismantled by mistake.
+    /// </summary>
+    public struct DismantleItemRequest : IComponentData
+    {
+        public int Slot;
+        public ContentId ItemId;
+    }
+}

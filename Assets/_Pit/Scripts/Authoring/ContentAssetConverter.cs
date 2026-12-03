@@ -36,13 +36,22 @@ namespace Pit.Authoring
                         content.Enemies.Add(ToDefinition(enemy));
                         break;
                     case ItemAsset item:
-                        content.Items.Add(new ItemDefinition { Key = item.name, Kind = item.Kind, MaxStack = item.MaxStack });
+                        content.Items.Add(ToDefinition(item));
                         break;
                     case LootTableAsset lootTable:
                         content.LootTables.Add(ToDefinition(lootTable));
                         break;
                     case LocationAsset location:
                         content.Locations.Add(ToDefinition(location));
+                        break;
+                    case ShopAsset shop:
+                        content.Shops.Add(new ShopDefinition { Key = shop.name, Items = KeysOf(shop.Items) });
+                        break;
+                    case RecipeAsset recipe:
+                        content.Recipes.Add(ToDefinition(recipe));
+                        break;
+                    case QuestAsset quest:
+                        content.Quests.Add(ToDefinition(quest));
                         break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
@@ -59,11 +68,19 @@ namespace Pit.Authoring
             return new ClassDefinition
             {
                 Key = asset.name,
+                IsStarter = asset.IsStarter,
                 BaseStats = asset.BaseStats,
                 GrowthPerLevel = asset.GrowthPerLevel,
                 BodyRadius = asset.BodyRadius,
                 BasicAttackSkill = KeyOf(asset.BasicAttack),
                 Skills = KeysOf(asset.Skills),
+                Learnable = asset.Learnable.ConvertAll(entry => new LearnableSkillDefinition
+                {
+                    Skill = KeyOf(entry.Skill),
+                    Level = entry.Level,
+                    GoldCost = entry.GoldCost,
+                    Book = entry.Book != null ? entry.Book.name : null,
+                }),
             };
         }
 
@@ -76,26 +93,49 @@ namespace Pit.Authoring
                 Range = asset.Range,
                 CooldownTicks = asset.CooldownTicks,
                 DamagePercent = asset.DamagePercent,
+                DamageKind = asset.DamageKind,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
+                HealPercent = asset.HealPercent,
+                HealAmount = asset.HealAmount,
+                IsPassive = asset.IsPassive,
+                PassiveModifiers = ToModifiers(asset.PassiveModifiers),
+                InventorySlotBonus = asset.InventorySlotBonus,
             };
         }
 
         private EffectDefinition ToDefinition(EffectAsset asset)
         {
-            var definition = new EffectDefinition
+            return new EffectDefinition
             {
                 Key = asset.name,
                 IsDebuff = asset.IsDebuff,
                 DurationTicks = asset.DurationTicks,
+                Modifiers = ToModifiers(asset.Modifiers),
                 DamagePerSecond = asset.DamagePerSecond,
             };
-            foreach (var modifier in asset.Modifiers)
-            {
-                definition.Modifiers.Add(new StatModifier { Stat = modifier.Stat, Flat = modifier.Flat, Percent = modifier.Percent });
-            }
+        }
 
-            return definition;
+        private ItemDefinition ToDefinition(ItemAsset asset)
+        {
+            return new ItemDefinition
+            {
+                Key = asset.name,
+                Kind = asset.Kind,
+                MaxStack = asset.MaxStack,
+                Equipment = asset.Equipment,
+                Rank = asset.Rank,
+                Modifiers = ToModifiers(asset.Modifiers),
+                MaxEnhancementLevel = asset.MaxEnhancementLevel,
+                EnhancementModifiers = ToModifiers(asset.EnhancementModifiers),
+                ScrollCategory = asset.ScrollCategory,
+                ScrollType = asset.ScrollType,
+                Price = asset.Price,
+                IsSellable = asset.IsSellable,
+                UseSkill = asset.UseSkill != null ? asset.UseSkill.name : null,
+                UseTrigger = asset.UseTrigger,
+                Rarity = asset.Rarity,
+            };
         }
 
         private EnemyDefinition ToDefinition(EnemyAsset asset)
@@ -126,6 +166,47 @@ namespace Pit.Authoring
             return definition;
         }
 
+        private RecipeDefinition ToDefinition(RecipeAsset asset)
+        {
+            var definition = new RecipeDefinition { Key = asset.name, Result = KeyOf(asset.Result), ResultCount = asset.ResultCount };
+            foreach (var ingredient in asset.Ingredients)
+            {
+                definition.Ingredients.Add(new RecipeIngredientDefinition { Item = KeyOf(ingredient.Item), Count = ingredient.Count });
+            }
+
+            return definition;
+        }
+
+        private QuestDefinition ToDefinition(QuestAsset asset)
+        {
+            var definition = new QuestDefinition
+            {
+                Key = asset.name,
+                Requires = asset.Requires != null ? asset.Requires.name : null,
+                IsRepeatable = asset.IsRepeatable,
+                RewardGold = asset.RewardGold,
+                RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+            };
+            foreach (var objective in asset.Objectives)
+            {
+                definition.Objectives.Add(new QuestObjectiveDefinition
+                {
+                    Kind = objective.Kind,
+                    Enemy = objective.Enemy != null ? objective.Enemy.name : null,
+                    Location = objective.Location != null ? objective.Location.name : null,
+                    Item = objective.Item != null ? objective.Item.name : null,
+                    Count = objective.Count,
+                });
+            }
+
+            foreach (var reward in asset.RewardItems)
+            {
+                definition.RewardItems.Add(new QuestRewardDefinition { Item = KeyOf(reward.Item), Count = reward.Count });
+            }
+
+            return definition;
+        }
+
         private LocationDefinition ToDefinition(LocationAsset asset)
         {
             var definition = new LocationDefinition
@@ -142,6 +223,17 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        private List<StatModifier> ToModifiers(List<StatModifierEntry> entries)
+        {
+            var modifiers = new List<StatModifier>(entries.Count);
+            foreach (var entry in entries)
+            {
+                modifiers.Add(new StatModifier { Stat = entry.Stat, Flat = entry.Flat, Percent = entry.Percent });
+            }
+
+            return modifiers;
         }
 
         /// <summary>The referenced asset's key; empty for a missing reference, which the builder reports with its owner.</summary>

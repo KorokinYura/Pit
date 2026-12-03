@@ -159,6 +159,7 @@ namespace Pit.Tests.Integration
             content.Classes.Add(new ClassDefinition
             {
                 Key = "tank",
+                IsStarter = true,
                 BodyRadius = 0.3f,
                 BaseStats = new StatBlock { MaxHp = 100000, Attack = 40, Defense = 4, AttackSpeed = 100, MoveSpeed = 100 },
                 BasicAttackSkill = "slash",

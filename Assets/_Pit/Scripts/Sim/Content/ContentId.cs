@@ -21,6 +21,12 @@ namespace Pit.Sim.Content
             Value = (int)xxHash3.Hash64(new FixedString64Bytes(key)).x;
         }
 
+        /// <summary>An id from its stored value, as read back from a save.</summary>
+        public ContentId(int value)
+        {
+            Value = value;
+        }
+
         public bool IsNone => Value == 0;
 
         public bool Equals(ContentId other)

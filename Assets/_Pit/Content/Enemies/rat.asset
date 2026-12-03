@@ -19,6 +19,12 @@ MonoBehaviour:
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
   BodyRadius: 0.3
   BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
   Skills: []

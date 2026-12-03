@@ -1,6 +1,9 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using Pit.Sim.Items;
+using Pit.Sim.Quests;
+using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -22,9 +25,14 @@ namespace Pit.Sim.Content
                 Enemies = CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
                 Items = CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = CollectIds(definitions.LootTables, table => table.Key, "loot table"),
+                Locations = CollectIds(definitions.Locations, location => location.Key, "location"),
+                Quests = CollectIds(definitions.Quests, quest => quest.Key, "quest"),
+                PassiveSkills = new HashSet<ContentId>(definitions.Skills.FindAll(skill => skill.IsPassive).ConvertAll(skill => new ContentId(skill.Key))),
+                SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),
             };
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
-            CollectIds(definitions.Locations, location => location.Key, "location");
+            CollectIds(definitions.Shops, shop => shop.Key, "shop");
+            CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
 
             var builder = new BlobBuilder(Allocator.Temp);
             try
@@ -34,9 +42,12 @@ namespace Pit.Sim.Content
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
-                BuildItems(ref builder, ref root, definitions.Items);
+                BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
+                BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
+                BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
+                BuildQuests(ref builder, ref root, definitions.Quests, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
@@ -54,11 +65,44 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                entry.IsStarter = definition.IsStarter;
+                RejectBadCritStats(definition.BaseStats, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
                 BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
+                BuildLearnable(ref builder, ref entry, definition, ids);
+            }
+        }
+
+        /// <summary>Learnable skills are not class skills, each listed once, from level 1, at a non-negative cost, with a SkillBook if any.</summary>
+        private void BuildLearnable(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, KnownIds ids)
+        {
+            var known = new HashSet<ContentId>(definition.Skills.ConvertAll(key => new ContentId(key)));
+
+            var learnable = builder.Allocate(ref entry.Learnable, definition.Learnable.Count);
+            for (int l = 0; l < definition.Learnable.Count; l++)
+            {
+                var skill = definition.Learnable[l];
+                var skillId = ResolveRequired(skill.Skill, ids.Skills, "skill", definition.Key);
+                var bookId = ResolveOptional(skill.Book, ids.Items, "item", definition.Key);
+                if (!known.Add(skillId) || skillId == entry.BasicAttackSkillId || skill.Level < 1 || skill.GoldCost < 0 || (!bookId.IsNone && !ids.SkillBooks.Contains(bookId)))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' can't learn '{skill.Skill}' this way: it must be a new skill, from level 1, with GoldCost >= 0 and a SkillBook if any.");
+                }
+
+                learnable[l] = new LearnableSkillBlob { SkillId = skillId, Level = skill.Level, GoldCost = skill.GoldCost, BookItemId = bookId };
+            }
+        }
+
+        /// <summary>A passive skill is never used, so it can't be a basic attack or a skill a unit uses.</summary>
+        private void RejectPassive(string basicAttackKey, List<string> skillKeys, KnownIds ids, string ownerKey)
+        {
+            if (ids.PassiveSkills.Contains(new ContentId(basicAttackKey)) || skillKeys.Exists(key => ids.PassiveSkills.Contains(new ContentId(key))))
+            {
+                throw new ArgumentOutOfRangeException(nameof(skillKeys), $"'{ownerKey}' lists a passive skill as a basic attack or a skill; passive skills are only learned.");
             }
         }
 
@@ -69,16 +113,41 @@ namespace Pit.Sim.Content
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
-                array[i] = new SkillBlob
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.Target = definition.Target;
+                entry.Range = definition.Range;
+                entry.CooldownTicks = definition.CooldownTicks;
+                entry.DamagePercent = definition.DamagePercent;
+                entry.DamageKind = definition.DamageKind;
+                entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
+                entry.EffectChancePermille = definition.EffectChancePermille;
+                entry.HealPercent = definition.HealPercent;
+                entry.HealAmount = definition.HealAmount;
+                entry.IsPassive = definition.IsPassive;
+                entry.InventorySlotBonus = definition.InventorySlotBonus;
+                var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
+                for (int m = 0; m < definition.PassiveModifiers.Count; m++)
                 {
-                    Id = new ContentId(definition.Key),
-                    Target = definition.Target,
-                    Range = definition.Range,
-                    CooldownTicks = definition.CooldownTicks,
-                    DamagePercent = definition.DamagePercent,
-                    EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key),
-                    EffectChancePermille = definition.EffectChancePermille,
-                };
+                    // Tagged only with the skill, so they are rebuilt with the other permanent modifiers.
+                    var modifier = definition.PassiveModifiers[m];
+                    modifier.SourceSkillId = entry.Id;
+                    modifier.SourceItemId = default;
+                    modifier.SourceEffectId = default;
+                    passiveModifiers[m] = modifier;
+                }
+
+                bool hasPassiveData = definition.PassiveModifiers.Count > 0 || definition.InventorySlotBonus != 0;
+                if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers or a non-negative inventory slot bonus.");
+                }
+
+                bool healsEnemy = definition.Heals && definition.Target == SkillTarget.Enemy;
+                if (definition.HealPercent < 0 || definition.HealPercent > 100 || definition.HealAmount < 0 || healsEnemy)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}; the percent must be 0…100, the amount ≥ 0, and an Enemy skill heals nobody.");
+                }
             }
         }
 
@@ -102,9 +171,11 @@ namespace Pit.Sim.Content
                 var modifiers = builder.Allocate(ref entry.Modifiers, definition.Modifiers.Count);
                 for (int m = 0; m < definition.Modifiers.Count; m++)
                 {
-                    // Modifiers applied by an effect are tagged with it, so they can be removed when it expires.
+                    // Modifiers applied by an effect are tagged only with it, so they can be removed when it expires.
                     var modifier = definition.Modifiers[m];
                     modifier.SourceEffectId = entry.Id;
+                    modifier.SourceItemId = default;
+                    modifier.SourceSkillId = default;
                     modifiers[m] = modifier;
                 }
             }
@@ -119,6 +190,7 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                RejectBadCritStats(definition.Stats, definition.Key);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -128,22 +200,312 @@ namespace Pit.Sim.Content
                 entry.LootTableId = ResolveOptional(definition.LootTable, ids.LootTables, "loot table", definition.Key);
                 entry.AggroRange = definition.AggroRange;
                 BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
+                RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
             }
         }
 
-        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions)
+        private void BuildItems(ref BlobBuilder builder, ref ContentBlob root, List<ItemDefinition> definitions, List<SkillDefinition> skills, KnownIds ids)
         {
             var sorted = SortById(definitions, item => item.Key);
             var array = builder.Allocate(ref root.Items, sorted.Count);
             for (int i = 0; i < sorted.Count; i++)
             {
                 var definition = sorted[i];
-                array[i] = new ItemBlob
+                ValidateItem(definition);
+                ref var entry = ref array[i];
+                entry.UseSkillId = BuildUseSkill(definition, skills, ids);
+                entry.UseTrigger = definition.UseTrigger;
+                entry.Rarity = definition.Rarity;
+                entry.Id = new ContentId(definition.Key);
+                entry.Kind = definition.Kind;
+                entry.MaxStack = definition.MaxStack;
+                entry.Equipment = definition.Equipment;
+                entry.Rank = definition.Rank;
+                entry.Price = definition.Price;
+                entry.IsSellable = definition.IsSellable;
+                entry.MaxEnhancementLevel = definition.MaxEnhancementLevel;
+                entry.ScrollCategory = definition.ScrollCategory;
+                entry.ScrollType = definition.ScrollType;
+                BuildItemModifiers(ref builder, ref entry.Modifiers, definition.Modifiers, entry.Id);
+                BuildItemModifiers(ref builder, ref entry.EnhancementModifiers, definition.EnhancementModifiers, entry.Id);
+            }
+        }
+
+        /// <summary>
+        /// A consumable needs a use skill on its user (Self or Group) that fits its trigger: EffectMissing one with an
+        /// effect, LowHealth one that heals. Other items have none.
+        /// </summary>
+        private ContentId BuildUseSkill(ItemDefinition definition, List<SkillDefinition> skills, KnownIds ids)
+        {
+            if (definition.Kind != ItemKind.Consumable)
+            {
+                if (!string.IsNullOrEmpty(definition.UseSkill) || definition.UseTrigger != default)
                 {
-                    Id = new ContentId(definition.Key),
-                    Kind = definition.Kind,
-                    MaxStack = definition.MaxStack,
-                };
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not a consumable, so it has no use skill or trigger.");
+                }
+
+                return default;
+            }
+
+            var skillId = ResolveRequired(definition.UseSkill!, ids.Skills, "skill", definition.Key);
+            var skill = skills.Find(candidate => candidate.Key == definition.UseSkill);
+            bool isOnUser = !skill.IsPassive && (skill.Target == SkillTarget.Self || skill.Target == SkillTarget.Group);
+            bool fitsTrigger = definition.UseTrigger switch
+            {
+                ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
+                ConsumableTrigger.LowHealth => skill.Heals,
+                _ => false,
+            };
+            if (!isOnUser || !fitsTrigger)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Consumable '{definition.Key}' needs a Self or Group use skill with an effect for EffectMissing or a heal for LowHealth.");
+            }
+
+            return skillId;
+        }
+
+        private void BuildItemModifiers(ref BlobBuilder builder, ref BlobArray<StatModifier> target, List<StatModifier> definitions, ContentId itemId)
+        {
+            var modifiers = builder.Allocate(ref target, definitions.Count);
+            for (int m = 0; m < definitions.Count; m++)
+            {
+                // Tagged only with the item, so the equipment's modifiers can be rebuilt without touching others.
+                var modifier = definitions[m];
+                modifier.SourceItemId = itemId;
+                modifier.SourceEffectId = default;
+                modifier.SourceSkillId = default;
+                modifiers[m] = modifier;
+            }
+        }
+
+        private void ValidateItem(ItemDefinition definition)
+        {
+            if (definition.MaxStack < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' needs MaxStack >= 1.");
+            }
+
+            if (definition.Kind == ItemKind.Equipment)
+            {
+                if (definition.Equipment == EquipmentType.None || definition.MaxStack != 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Equipment '{definition.Key}' needs an equipment type and MaxStack 1.");
+                }
+            }
+            else if (definition.Equipment != EquipmentType.None || definition.Modifiers.Count > 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is not equipment, so it has no equipment type or modifiers.");
+            }
+
+            var fit = default(EquipmentFit);
+            bool isScroll = definition.Kind == ItemKind.Scroll;
+            if (definition.Rank < 0 || (definition.Rank > 0 && !fit.IsMain(definition.Equipment) && !isScroll))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has rank {definition.Rank}; only main-slot equipment and scrolls rank above 0.");
+            }
+
+            bool hasEnhancement = definition.MaxEnhancementLevel != 0 || definition.EnhancementModifiers.Count > 0;
+            if (hasEnhancement && (definition.MaxEnhancementLevel < 1 || definition.EnhancementModifiers.Count == 0 || !fit.IsMain(definition.Equipment) || definition.Rank < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' can be enhanced only as main-slot equipment of rank 1 or more, with MaxEnhancementLevel >= 1 and enhancement modifiers.");
+            }
+
+            if (isScroll ? definition.ScrollCategory == ScrollCategory.None || definition.Rank < 1 : definition.ScrollCategory != ScrollCategory.None || definition.ScrollType != ScrollType.Normal)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}': a scroll needs a category and rank 1 or more; other items have no scroll data.");
+            }
+
+            if (definition.Price < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has a negative price.");
+            }
+        }
+
+        /// <summary>A shop sells only priced items: a free one would let a single request fill the unlimited stash without end.</summary>
+        private void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, shop => shop.Key);
+            var array = builder.Allocate(ref root.Shops, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                var items = builder.Allocate(ref entry.ItemIds, definition.Items.Count);
+                var listed = new HashSet<ContentId>();
+                for (int item = 0; item < definition.Items.Count; item++)
+                {
+                    items[item] = ResolveRequired(definition.Items[item], ids.Items, "item", definition.Key);
+                    if (!listed.Add(items[item]))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' lists '{definition.Items[item]}' twice.");
+                    }
+
+                    var key = definition.Items[item];
+                    if (itemDefinitions.Find(candidate => candidate.Key == key).Price <= 0)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', which has no price.");
+                    }
+                }
+            }
+        }
+
+        /// <summary>Ingredients are resources or parts (crystals are a resource), each listed once with a positive count.</summary>
+        private void BuildRecipes(ref BlobBuilder builder, ref ContentBlob root, List<RecipeDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var sorted = SortById(definitions, recipe => recipe.Key);
+            var array = builder.Allocate(ref root.Recipes, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.ResultItemId = ResolveRequired(definition.Result, ids.Items, "item", definition.Key);
+                entry.ResultCount = definition.ResultCount;
+                if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");
+                }
+
+                var ingredients = builder.Allocate(ref entry.Ingredients, definition.Ingredients.Count);
+                var listed = new HashSet<ContentId>();
+                for (int n = 0; n < definition.Ingredients.Count; n++)
+                {
+                    var ingredient = definition.Ingredients[n];
+                    var itemId = ResolveRequired(ingredient.Item, ids.Items, "item", definition.Key);
+                    if (!listed.Add(itemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' lists '{ingredient.Item}' twice.");
+                    }
+
+                    var kind = itemDefinitions.Find(candidate => candidate.Key == ingredient.Item).Kind;
+                    if ((kind != ItemKind.Resource && kind != ItemKind.Part) || ingredient.Count < 1)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' takes '{ingredient.Item}': ingredients are resources or parts with Count >= 1.");
+                    }
+
+                    ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
+                }
+            }
+        }
+
+        private void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, KnownIds ids)
+        {
+            RejectChainLoops(definitions);
+            var sorted = SortById(definitions, quest => quest.Key);
+            var array = builder.Allocate(ref root.Quests, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.RequiredQuestId = ResolveOptional(definition.Requires, ids.Quests, "quest", definition.Key);
+                entry.IsRepeatable = definition.IsRepeatable;
+                entry.RewardGold = definition.RewardGold;
+                entry.RewardActiveCharacterSlots = definition.RewardActiveCharacterSlots;
+                bool hasBadRewards = definition.RewardGold < 0 || definition.RewardActiveCharacterSlots < 0
+                    || (definition.IsRepeatable && definition.RewardActiveCharacterSlots > 0);
+                if (definition.Objectives.Count == 0 || definition.Objectives.Count > ActiveQuest.MaxObjectives || hasBadRewards)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' needs 1…{ActiveQuest.MaxObjectives} objectives, non-negative rewards and no character slots if repeatable.");
+                }
+
+                var objectives = builder.Allocate(ref entry.Objectives, definition.Objectives.Count);
+                var broughtItems = new HashSet<ContentId>();
+                for (int o = 0; o < definition.Objectives.Count; o++)
+                {
+                    objectives[o] = BuildObjective(definition.Objectives[o], ids, definition.Key);
+                    // Each BringItems objective is checked against the whole stash, so two for one item would share it.
+                    if (objectives[o].Kind == QuestObjectiveKind.BringItems && !broughtItems.Add(objectives[o].ItemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' asks to bring '{definition.Objectives[o].Item}' in two objectives.");
+                    }
+                }
+
+                var rewards = builder.Allocate(ref entry.RewardItems, definition.RewardItems.Count);
+                for (int r = 0; r < definition.RewardItems.Count; r++)
+                {
+                    var reward = definition.RewardItems[r];
+                    var itemId = ResolveRequired(reward.Item, ids.Items, "item", definition.Key);
+                    if (reward.Count < 1)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' rewards '{reward.Item}' with Count < 1.");
+                    }
+
+                    rewards[r] = new QuestRewardBlob { ItemId = itemId, Count = reward.Count };
+                }
+            }
+        }
+
+        /// <summary>
+        /// Crit chances are permille (0…1000); a pair with a chance needs a power of at least 100, since an enemy hits
+        /// with its raw stats on the tick it spawns. A pair without a chance may leave its power at 0.
+        /// </summary>
+        private void RejectBadCritStats(in StatBlock stats, string key)
+        {
+            bool isValid = IsCritPair(stats.BasicCritChance, stats.BasicCritPower)
+                && IsCritPair(stats.PhysicalCritChance, stats.PhysicalCritPower)
+                && IsCritPair(stats.MagicCritChance, stats.MagicCritPower);
+            if (!isValid)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a crit chance outside 0…{StatRules.MaxCritChance}, a negative crit power, or a crit chance with a power below {StatRules.MinCritPower}.");
+            }
+        }
+
+        private bool IsCritPair(int chance, int power)
+        {
+            bool isChance = chance >= 0 && chance <= StatRules.MaxCritChance;
+            return isChance && power >= 0 && (chance == 0 || power >= StatRules.MinCritPower);
+        }
+
+        /// <summary>
+        /// Kill names an enemy (and maybe a location), BringItems an item, ReachLevel neither; each needs Count >= 1,
+        /// a level at least 2 since every character starts at level 1.
+        /// </summary>
+        private QuestObjectiveBlob BuildObjective(QuestObjectiveDefinition definition, KnownIds ids, string questKey)
+        {
+            var objective = new QuestObjectiveBlob
+            {
+                Kind = definition.Kind,
+                EnemyId = ResolveOptional(definition.Enemy, ids.Enemies, "enemy", questKey),
+                LocationId = ResolveOptional(definition.Location, ids.Locations, "location", questKey),
+                ItemId = ResolveOptional(definition.Item, ids.Items, "item", questKey),
+                Count = definition.Count,
+            };
+            bool isValid = definition.Kind switch
+            {
+                QuestObjectiveKind.Kill => !objective.EnemyId.IsNone && objective.ItemId.IsNone && objective.Count >= 1,
+                QuestObjectiveKind.BringItems => !objective.ItemId.IsNone && objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.Count >= 1,
+                QuestObjectiveKind.ReachLevel => objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.ItemId.IsNone && objective.Count >= 2,
+                _ => false,
+            };
+            if (!isValid)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Quest '{questKey}' has a {definition.Kind} objective with the wrong references or count.");
+            }
+
+            return objective;
+        }
+
+        /// <summary>A quest can't require itself, directly or through a chain of required quests.</summary>
+        private void RejectChainLoops(List<QuestDefinition> definitions)
+        {
+            var required = new Dictionary<string, string?>();
+            foreach (var definition in definitions)
+            {
+                required[definition.Key] = definition.Requires;
+            }
+
+            foreach (var definition in definitions)
+            {
+                var visited = new HashSet<string> { definition.Key };
+                for (var next = definition.Requires; !string.IsNullOrEmpty(next) && required.TryGetValue(next!, out var after); next = after)
+                {
+                    if (!visited.Add(next!))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' leads into a chain of required quests that loops back on '{next}'.");
+                    }
+                }
             }
         }
 
@@ -371,6 +733,11 @@ namespace Pit.Sim.Content
             public HashSet<ContentId> Enemies = new HashSet<ContentId>();
             public HashSet<ContentId> Items = new HashSet<ContentId>();
             public HashSet<ContentId> LootTables = new HashSet<ContentId>();
+            public HashSet<ContentId> Locations = new HashSet<ContentId>();
+            public HashSet<ContentId> Quests = new HashSet<ContentId>();
+            public HashSet<ContentId> PassiveSkills = new HashSet<ContentId>();
+            /// <summary>Items of kind SkillBook.</summary>
+            public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();
         }
     }
 }

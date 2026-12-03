@@ -1,7 +1,11 @@
+using Pit.Authoring.ContentAssets;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Effects;
+using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -32,7 +36,14 @@ namespace Pit.Authoring
         [Min(1)]
         public int SkillBarSlotCount = 8;
         [Min(1)]
-        public int MaxActiveCharacters = 4;
+        [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
+        public int StartingActiveCharacterLimit = 3;
+        [Range(0, 100)]
+        [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion.")]
+        public int DefaultHealThresholdPercent = 50;
+        [Min(1)]
+        [Tooltip("How many quests the quest log holds at once.")]
+        public int MaxActiveQuests = 5;
 
         [Header("Loot")]
         [Min(1)]
@@ -70,6 +81,43 @@ namespace Pit.Authoring
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
 
+        [Header("Economy")]
+        [Min(0)]
+        public long StartingGold = 0;
+        [Min(0)]
+        public int HireCost = 1000;
+        [Min(0)]
+        [Tooltip("How many first characters are hired for free.")]
+        public int FreeHires = 1;
+        [Range(0, 100)]
+        public int SellPricePercent = 25;
+        [Tooltip("The crystal item that dismantling and broken items yield.")]
+        public ItemAsset? Crystal;
+        [Min(1)]
+        public int CrystalValue = 500;
+        [Tooltip("How many recent sales the shop keeps for buyback; 0 turns buyback off.")]
+        [Min(0)]
+        public int BuybackCapacity = 10;
+
+        [Header("Enhancement")]
+        [Tooltip("Success chance in permille of a scroll on an item of each level: entry 0 is +0 → +1. Past the table an item can't be enhanced.")]
+        public int[] EnhanceSuccessChancePermille = { 1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100 };
+
+        /// <summary>Keeps the chance table within 0…1000 per entry and within what EnhancementRules can hold, so the inspector shows what will be baked; CreateEnhancementRules clamps again for values set from code.</summary>
+        private void OnValidate()
+        {
+            int capacity = new EnhancementRules().SuccessChancePermille.Capacity;
+            if (EnhanceSuccessChancePermille.Length > capacity)
+            {
+                System.Array.Resize(ref EnhanceSuccessChancePermille, capacity);
+            }
+
+            for (int level = 0; level < EnhanceSuccessChancePermille.Length; level++)
+            {
+                EnhanceSuccessChancePermille[level] = math.clamp(EnhanceSuccessChancePermille[level], 0, 1000);
+            }
+        }
+
         public SimConfig CreateSimConfig()
         {
             return new SimConfig
@@ -78,11 +126,13 @@ namespace Pit.Authoring
                 GroundItemDespawnTicks = GroundItemDespawnTicks,
                 InventorySlotCount = InventorySlotCount,
                 SkillBarSlotCount = SkillBarSlotCount,
-                MaxActiveCharacters = MaxActiveCharacters,
+                StartingActiveCharacterLimit = StartingActiveCharacterLimit,
                 LootSafeRadius = LootSafeRadius,
                 PickupRadius = PickupRadius,
                 LootScatter = LootScatter,
                 LocationSpacing = LocationSpacing,
+                DefaultHealThresholdPercent = DefaultHealThresholdPercent,
+                MaxActiveQuests = MaxActiveQuests,
             };
         }
 
@@ -123,6 +173,36 @@ namespace Pit.Authoring
             return new DecisionRules { ReturnHomeDistance = ReturnHomeDistance };
         }
 
+        public EconomyRules CreateEconomyRules()
+        {
+            return new EconomyRules
+            {
+                StartingGold = StartingGold,
+                HireCost = HireCost,
+                FreeHires = FreeHires,
+                SellPricePercent = SellPricePercent,
+                CrystalItemId = Crystal != null ? new ContentId(Crystal.name) : default,
+                CrystalValue = CrystalValue,
+                BuybackCapacity = BuybackCapacity,
+            };
+        }
+
+        public EnhancementRules CreateEnhancementRules()
+        {
+            var rules = new EnhancementRules();
+            foreach (int chance in EnhanceSuccessChancePermille)
+            {
+                if (rules.SuccessChancePermille.Length == rules.SuccessChancePermille.Capacity)
+                {
+                    break;
+                }
+
+                rules.SuccessChancePermille.Add(math.clamp(chance, 0, 1000));
+            }
+
+            return rules;
+        }
+
         public SimRandom CreateRandom()
         {
             return new SimRandom { Value = new Unity.Mathematics.Random(math.max(1u, RandomSeed)) };
@@ -149,6 +229,15 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateLevelingRules());
                 AddComponent(entity, authoring.CreateMovementRules());
                 AddComponent(entity, authoring.CreateDecisionRules());
+                // The crystal id comes from the asset's name.
+                DependsOn(authoring.Crystal);
+                if (authoring.Crystal == null && authoring.CrystalValue > 0)
+                {
+                    Debug.LogError("SimConfigAuthoring: assign the Crystal item; without it dismantled and broken items yield nothing.", authoring);
+                }
+
+                AddComponent(entity, authoring.CreateEconomyRules());
+                AddComponent(entity, authoring.CreateEnhancementRules());
                 AddComponent(entity, authoring.CreatePhysicsStep());
                 AddComponent(entity, authoring.CreateRandom());
                 AddComponent(entity, new SimClock());

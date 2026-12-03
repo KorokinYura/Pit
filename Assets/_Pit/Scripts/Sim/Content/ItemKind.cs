@@ -5,5 +5,10 @@ namespace Pit.Sim.Content
         Resource = 0,
         Equipment = 10,
         Consumable = 20,
+        Scroll = 30,
+        /// <summary>A stackable part of one specific item (a long sword blade), obtained from drops; a crafting ingredient.</summary>
+        Part = 40,
+        /// <summary>Teaches a learnable skill; one is used up when the skill is learned.</summary>
+        SkillBook = 50,
     }
 }

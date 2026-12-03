@@ -1,7 +1,10 @@
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Effects;
+using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -19,11 +22,13 @@ namespace Pit.Tests.Support
                 GroundItemDespawnTicks = 600,
                 InventorySlotCount = 20,
                 SkillBarSlotCount = 8,
-                MaxActiveCharacters = 4,
+                StartingActiveCharacterLimit = 4,
                 LootSafeRadius = 5f,
                 PickupRadius = 0.3f,
                 LootScatter = 0.3f,
                 LocationSpacing = 1000f,
+                DefaultHealThresholdPercent = 50,
+                MaxActiveQuests = 5,
             };
         }
 
@@ -62,6 +67,33 @@ namespace Pit.Tests.Support
         public CombatRules CreateCombatRules()
         {
             return new CombatRules { MinDamage = 1 };
+        }
+
+        /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>
+        public EnhancementRules CreateEnhancementRules()
+        {
+            var rules = new EnhancementRules();
+            foreach (var chance in new[] { 1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100 })
+            {
+                rules.SuccessChancePermille.Add(chance);
+            }
+
+            return rules;
+        }
+
+        /// <summary>The plan's economy, except that hiring is free so tests hire freely and assert exact gold.</summary>
+        public EconomyRules CreateEconomyRules()
+        {
+            return new EconomyRules
+            {
+                StartingGold = 0,
+                HireCost = 0,
+                FreeHires = 1,
+                SellPricePercent = 25,
+                CrystalItemId = new ContentId("crystal"),
+                CrystalValue = 500,
+                BuybackCapacity = 10,
+            };
         }
     }
 }

@@ -66,4 +66,24 @@ namespace Pit.Sim.Roster
         public Entity Character;
         public Entity Target;
     }
+
+    /// <summary>
+    /// Puts a non-basic class skill or a consumable item (never both) into a skill-bar slot, anywhere; both none clear
+    /// it. The same skill or item in another slot moves here.
+    /// </summary>
+    public struct SetSkillBarSlotRequest : IComponentData
+    {
+        public Entity Character;
+        public int Slot;
+        public ContentId SkillId;
+        public ContentId ItemId;
+        public bool IsLooped;
+    }
+
+    /// <summary>Sets a character's HealThreshold (0…100), anywhere.</summary>
+    public struct SetHealThresholdRequest : IComponentData
+    {
+        public Entity Character;
+        public int Percent;
+    }
 }

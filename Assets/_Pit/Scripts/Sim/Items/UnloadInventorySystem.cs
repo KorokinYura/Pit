@@ -1,0 +1,121 @@
+using System;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Roster;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.Items
+{
+    /// <summary>
+    /// The quick unload: moves every filled, unlocked inventory slot of a character to the stash in slot order (stackables
+    /// merge into stash stacks, instanced and equipment items take the first empty stash slot) and clears it. Allowed
+    /// anywhere, also in a location; equipment and locked slots stay. Characters are handled in PersistentId order.
+    /// </summary>
+    [UpdateInGroup(typeof(SimCommandGroup))]
+    [UpdateAfter(typeof(SetItemLockSystem))]
+    public partial struct UnloadInventorySystem : ISystem
+    {
+        private EntityQuery _requests;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _requests = SystemAPI.QueryBuilder().WithAll<UnloadInventoryRequest>().Build();
+            state.RequireForUpdate(_requests);
+            state.RequireForUpdate<SharedStash>();
+            state.RequireForUpdate<ContentDatabase>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            // Main-thread buffer writes; AI jobs read inventories.
+            state.CompleteDependency();
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
+            var characters = SystemAPI.GetComponentLookup<Character>(true);
+            var containers = new ItemContainers(
+                inventories,
+                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
+                SystemAPI.GetComponentLookup<SharedStash>(true),
+                SystemAPI.GetComponentLookup<GroupMember>(true),
+                SystemAPI.GetComponentLookup<Group>(true));
+            var stashInventory = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var stash = containers.GetInventory(stashInventory, content);
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            var rejections = new CommandRejections(commands);
+
+            var requests = OrderRequests(SystemAPI.GetComponentLookup<PersistentId>(true));
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var character = requests[i];
+                if (!characters.HasComponent(character) || !inventories.HasBuffer(character))
+                {
+                    rejections.Reject("Only a character can unload its inventory.");
+                    continue;
+                }
+
+                var inventory = inventories[character];
+                for (int slot = 0; slot < inventory.Length; slot++)
+                {
+                    var held = inventory[slot];
+                    if (held.IsEmpty || held.IsLocked)
+                    {
+                        continue;
+                    }
+
+                    // Only an item missing from content fails to fit the unlimited stash; it stays where it is.
+                    if (stash.TryPlace(new ItemStack { ItemId = held.ItemId, Count = held.Count, Instance = held.Instance }))
+                    {
+                        inventory[slot] = default;
+                    }
+                }
+            }
+
+            requests.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
+            commands.Playback(state.EntityManager);
+            commands.Dispose();
+        }
+
+        /// <summary>The requested characters in PersistentId order (unknown entities first), so stash slots are deterministic.</summary>
+        private NativeArray<Entity> OrderRequests(ComponentLookup<PersistentId> persistentIds)
+        {
+            var requests = _requests.ToComponentDataArray<UnloadInventoryRequest>(Allocator.Temp);
+            var ordered = new NativeArray<OrderedCharacter>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var character = requests[i].Character;
+                ordered[i] = new OrderedCharacter
+                {
+                    PersistentId = persistentIds.HasComponent(character) ? persistentIds[character].Value : 0,
+                    Character = character,
+                };
+            }
+
+            requests.Dispose();
+            ordered.Sort();
+            var characters = new NativeArray<Entity>(ordered.Length, Allocator.Temp);
+            for (int i = 0; i < ordered.Length; i++)
+            {
+                characters[i] = ordered[i].Character;
+            }
+
+            ordered.Dispose();
+            return characters;
+        }
+
+        private struct OrderedCharacter : IComparable<OrderedCharacter>
+        {
+            public ulong PersistentId;
+            public Entity Character;
+
+            public int CompareTo(OrderedCharacter other)
+            {
+                return PersistentId.CompareTo(other.PersistentId);
+            }
+        }
+    }
+}

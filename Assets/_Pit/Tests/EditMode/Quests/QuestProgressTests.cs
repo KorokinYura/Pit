@@ -1,0 +1,391 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
+using Pit.Sim.Quests;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Quests
+{
+    public sealed class QuestProgressTests
+    {
+        [Test]
+        public void KillInQuestLocation_Progresses()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+
+            Kill(sim, hero, "rat", "field");
+
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void KillElsewhere_NotCounted()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "arena");
+            sim.TakeQuest("rat_hunt");
+
+            Kill(sim, hero, "rat", "arena");
+
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AnyLocationQuest_CountsEverywhere()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "arena");
+            sim.TakeQuest("tail_collector");
+
+            Kill(sim, hero, "rat", "arena");
+
+            Assert.That(Progress(sim, "tail_collector").x, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AnyLocationChainQuest_CountsInArena()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "arena");
+            sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            sim.TakeQuest("king_slayer");
+
+            Kill(sim, hero, "rat_king", "arena");
+
+            Assert.That(Progress(sim, "king_slayer").x, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OtherEnemy_NotCounted()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+
+            Kill(sim, hero, "rat_king", "field");
+
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Progress_CapsAtKillCount()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+
+            Kill(sim, hero, "rat", "field", 4);
+
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(3));
+            Assert.That(sim.ActiveQuests.Length, Is.EqualTo(1), "nothing is claimed automatically");
+        }
+
+        [Test]
+        public void KillByCharacterOutsideAGroup_NotCounted()
+        {
+            using var sim = Started();
+            SendHero(sim, "field");
+            var loner = sim.Hire("loner", "warrior");
+            sim.TakeQuest("rat_hunt");
+
+            Kill(sim, loner, "rat", "field");
+            Kill(sim, Entity.Null, "rat", "field");
+
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void BringItems_ProgressFollowsStash()
+        {
+            using var sim = Started();
+            sim.TakeQuest("tail_collector");
+
+            sim.Give(sim.Stash, "rat_tail", 2);
+            sim.Tick();
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
+
+            sim.Give(sim.Stash, "rat_tail", 5);
+            sim.Tick();
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(3), "capped at the objective's count");
+
+            sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Clear();
+            sim.Tick();
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void BringItems_CharacterInventoryNotCounted()
+        {
+            using var sim = Started();
+            var hero = sim.Hire("hero", "warrior");
+            sim.TakeQuest("tail_collector");
+
+            sim.Give(hero, "rat_tail", 3);
+            sim.Tick();
+
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ReachLevel_ProgressIsHighestLevel()
+        {
+            using var sim = Started();
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            sim.TakeQuest("veteran");
+
+            sim.SetLevel(b, 2);
+            sim.Tick();
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(2));
+
+            sim.SetLevel(a, 5);
+            sim.Tick();
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(3), "capped at the objective's level");
+        }
+
+        [Test]
+        public void TurnIn_MultiObjective_NeedsAll()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("tail_collector");
+            Kill(sim, hero, "rat", "field", 2);
+            sim.Give(sim.Stash, "rat_tail", 2);
+
+            sim.TurnInQuest("tail_collector");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not finished."), "two tails of three");
+
+            sim.Give(sim.Stash, "rat_tail", 2);
+            long gold = sim.Gold;
+            sim.TurnInQuest("tail_collector");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Gold, Is.EqualTo(gold + 40));
+            Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(1), "three tails taken, the rest stays");
+            Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
+        [Test]
+        public void TurnIn_BringItems_ChecksStashNow()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("tail_collector");
+            Kill(sim, hero, "rat", "field", 2);
+            sim.Give(sim.Stash, "rat_tail", 3);
+            sim.Tick();
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(3));
+
+            // The tails are sold earlier in the same tick as the claim, so the stored progress is stale.
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = 0, ItemId = new ContentId("rat_tail"), Count = 3 });
+            sim.TurnInQuest("tail_collector");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not finished."));
+            Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(0));
+            Assert.That(sim.ActiveQuests.Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TurnIn_TakesLockedStashItems()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("tail_collector");
+            Kill(sim, hero, "rat", "field", 2);
+            sim.Give(sim.Stash, "rat_tail", 3);
+            var slots = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash);
+            slots[0] = new InventorySlot { ItemId = slots[0].ItemId, Count = slots[0].Count, IsLocked = true };
+
+            sim.TurnInQuest("tail_collector");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(0), "locked stacks are taken, as crafting does");
+        }
+
+        [Test]
+        public void TurnIn_GivesGoldAndItemsToStash()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+            Kill(sim, hero, "rat", "field", 3);
+            long gold = sim.Gold;
+
+            sim.TurnInQuest("rat_hunt");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Gold, Is.EqualTo(gold + 30));
+            Assert.That(CountInStash(sim, "rage_potion"), Is.EqualTo(1));
+            Assert.That(sim.ActiveQuests, Is.Empty);
+            Assert.That(sim.CompletedQuests, Is.EqualTo(new[] { new ContentId("rat_hunt") }));
+            sim.TakeQuest("rat_hunt");
+            Assert.That(Rejections(sim), Is.EqualTo(0), "repeatable");
+        }
+
+        [Test]
+        public void TurnIn_Repeatable_CanBeTakenAgainFromZero()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+            Kill(sim, hero, "rat", "field", 3);
+            sim.TurnInQuest("rat_hunt");
+
+            sim.TakeQuest("rat_hunt");
+            Kill(sim, hero, "rat", "field", 3);
+            sim.TurnInQuest("rat_hunt");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.CompletedQuests, Is.EqualTo(new[] { new ContentId("rat_hunt") }), "recorded once");
+            Assert.That(CountInStash(sim, "rage_potion"), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void TurnIn_UnlocksChain()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("king_slayer");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest needs another quest completed first."));
+
+            sim.TakeQuest("rat_hunt");
+            Kill(sim, hero, "rat", "field", 3);
+            sim.TurnInQuest("rat_hunt");
+            sim.TakeQuest("king_slayer");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.ActiveQuests.Select(quest => quest.QuestId), Is.EqualTo(new[] { new ContentId("king_slayer") }));
+        }
+
+        [Test]
+        public void TurnIn_OneTime_CannotBeTakenAgain()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 3);
+            sim.TakeQuest("veteran");
+
+            sim.TurnInQuest("veteran");
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Gold, Is.EqualTo(200));
+
+            sim.TakeQuest("veteran");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is already completed."));
+        }
+
+        [Test]
+        public void TurnIn_Unfinished_Rejected()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.TakeQuest("rat_hunt");
+            Kill(sim, hero, "rat", "field", 2);
+
+            sim.TurnInQuest("rat_hunt");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not finished."));
+            Assert.That(Progress(sim, "rat_hunt").x, Is.EqualTo(2), "progress is kept");
+            Assert.That(sim.CompletedQuests, Is.Empty);
+        }
+
+        [Test]
+        public void TurnIn_NotTaken_Rejected()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 3);
+
+            sim.TurnInQuest("veteran");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not taken."));
+            Assert.That(sim.Gold, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void TurnIn_TwiceInOneTick_PaysOnce()
+        {
+            using var sim = Started();
+            sim.SetLevel(sim.Hire("hero", "warrior"), 3);
+            sim.TakeQuest("veteran");
+
+            for (int i = 0; i < 2; i++)
+            {
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new TurnInQuestRequest { QuestId = new ContentId("veteran") });
+            }
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not taken."));
+            Assert.That(sim.Gold, Is.EqualTo(200));
+        }
+
+        [Test]
+        public void TurnIn_QuestRemovedFromContent_RejectedButCanBeAbandoned()
+        {
+            using var sim = Started();
+            sim.EntityManager.GetBuffer<ActiveQuest>(sim.QuestLogEntity).Add(new ActiveQuest { QuestId = new ContentId("removed_quest") });
+
+            sim.TurnInQuest("removed_quest");
+            Assert.That(RejectionReason(sim), Is.EqualTo("Unknown quest."));
+
+            sim.AbandonQuest("removed_quest");
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.ActiveQuests, Is.Empty);
+        }
+
+        private SimTestWorld Started()
+        {
+            var sim = new SimTestWorld();
+            sim.Tick();
+            sim.DisableDecisions();
+            return sim;
+        }
+
+        private Entity SendHero(SimTestWorld sim, string locationKey)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), locationKey);
+            return hero;
+        }
+
+        /// <summary>Spawns <paramref name="count"/> enemies in the location and kills them all in one tick, credited to <paramref name="killer"/>.</summary>
+        private void Kill(SimTestWorld sim, Entity killer, string enemyKey, string locationKey, int count = 1)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                var enemy = sim.SpawnEnemy(enemyKey, locationKey, new float2(3.5f + i, 5.5f));
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = enemy, Source = killer, Amount = 10000 });
+            }
+
+            sim.Tick();
+        }
+
+        private int4 Progress(SimTestWorld sim, string questKey)
+        {
+            return sim.ActiveQuests.Single(quest => quest.QuestId == new ContentId(questKey)).Progress;
+        }
+
+        private int CountInStash(SimTestWorld sim, string itemKey)
+        {
+            return sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray().Where(slot => slot.ItemId == new ContentId(itemKey)).Sum(slot => slot.Count);
+        }
+
+        private int Rejections(SimTestWorld sim)
+        {
+            return sim.CountEntitiesWith<CommandRejectedEvent>();
+        }
+
+        /// <summary>The reason of this tick's only rejection.</summary>
+        private string RejectionReason(SimTestWorld sim)
+        {
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            return sim.GetSingleton<CommandRejectedEvent>().Reason.ToString();
+        }
+    }
+}

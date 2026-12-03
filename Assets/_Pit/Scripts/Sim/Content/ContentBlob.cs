@@ -1,3 +1,4 @@
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -18,6 +19,9 @@ namespace Pit.Sim.Content
         public BlobArray<ItemBlob> Items;
         public BlobArray<LootTableBlob> LootTables;
         public BlobArray<LocationBlob> Locations;
+        public BlobArray<ShopBlob> Shops;
+        public BlobArray<RecipeBlob> Recipes;
+        public BlobArray<QuestBlob> Quests;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
 
@@ -34,6 +38,12 @@ namespace Pit.Sim.Content
         public int FindLootTable(ContentId id) => Find(ref LootTables, id);
 
         public int FindLocation(ContentId id) => Find(ref Locations, id);
+
+        public int FindShop(ContentId id) => Find(ref Shops, id);
+
+        public int FindRecipe(ContentId id) => Find(ref Recipes, id);
+
+        public int FindQuest(ContentId id) => Find(ref Quests, id);
 
         private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
         {
@@ -71,13 +81,38 @@ namespace Pit.Sim.Content
     public struct ClassBlob : IContentEntry
     {
         public ContentId Id;
+        public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
         public BlobArray<ContentId> SkillIds;
+        public BlobArray<LearnableSkillBlob> Learnable;
 
         ContentId IContentEntry.Id => Id;
+
+        /// <summary>The index of the skill in <see cref="Learnable"/>, or -1.</summary>
+        public int FindLearnable(ContentId skillId)
+        {
+            for (int i = 0; i < Learnable.Length; i++)
+            {
+                if (Learnable[i].SkillId == skillId)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+    }
+
+    public struct LearnableSkillBlob
+    {
+        public ContentId SkillId;
+        public int Level;
+        public int GoldCost;
+        /// <summary>None when no book is needed.</summary>
+        public ContentId BookItemId;
     }
 
     public struct SkillBlob : IContentEntry
@@ -87,8 +122,18 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
+        public SkillDamageKind DamageKind;
         public ContentId EffectId;
         public int EffectChancePermille;
+        public int HealPercent;
+        public int HealAmount;
+        public bool IsPassive;
+        /// <summary>Tagged with SourceSkillId = <see cref="Id"/>.</summary>
+        public BlobArray<StatModifier> PassiveModifiers;
+        public int InventorySlotBonus;
+
+        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0;
 
         ContentId IContentEntry.Id => Id;
     }
@@ -125,8 +170,89 @@ namespace Pit.Sim.Content
         public ContentId Id;
         public ItemKind Kind;
         public int MaxStack;
+        public EquipmentType Equipment;
+        public int Rank;
+        /// <summary>Tagged with <see cref="StatModifier.SourceItemId"/> = <see cref="Id"/>.</summary>
+        public BlobArray<StatModifier> Modifiers;
+        public int MaxEnhancementLevel;
+        /// <summary>Per enhancement level; tagged like <see cref="Modifiers"/>.</summary>
+        public BlobArray<StatModifier> EnhancementModifiers;
+        public ScrollCategory ScrollCategory;
+        public ScrollType ScrollType;
+        public int Price;
+        public bool IsSellable;
+        public ContentId UseSkillId;
+        public ConsumableTrigger UseTrigger;
+        public ItemRarity Rarity;
 
         ContentId IContentEntry.Id => Id;
+    }
+
+    public struct ShopBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<ContentId> ItemIds;
+
+        ContentId IContentEntry.Id => Id;
+
+        public bool Sells(ContentId itemId)
+        {
+            for (int i = 0; i < ItemIds.Length; i++)
+            {
+                if (ItemIds[i] == itemId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    public struct RecipeBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<RecipeIngredientBlob> Ingredients;
+        public ContentId ResultItemId;
+        public int ResultCount;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct RecipeIngredientBlob
+    {
+        public ContentId ItemId;
+        public int Count;
+    }
+
+    public struct QuestBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<QuestObjectiveBlob> Objectives;
+        /// <summary>None when the quest needs no other quest first.</summary>
+        public ContentId RequiredQuestId;
+        public bool IsRepeatable;
+        public int RewardGold;
+        public int RewardActiveCharacterSlots;
+        public BlobArray<QuestRewardBlob> RewardItems;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct QuestObjectiveBlob
+    {
+        public QuestObjectiveKind Kind;
+        public ContentId EnemyId;
+        /// <summary>None for any location.</summary>
+        public ContentId LocationId;
+        public ContentId ItemId;
+        public int Count;
+    }
+
+    public struct QuestRewardBlob
+    {
+        public ContentId ItemId;
+        public int Count;
     }
 
     public struct LootEntryBlob

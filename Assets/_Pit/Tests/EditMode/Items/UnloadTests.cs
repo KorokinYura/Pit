@@ -1,0 +1,224 @@
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Unity.Entities;
+
+namespace Pit.Tests.Items
+{
+    public sealed class UnloadTests
+    {
+        [Test]
+        public void Lock_SetsAndClears()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 2, "rat_tail", 4);
+
+            sim.SetItemLock(sim.InventoryOf(hero), 2, true);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 2).IsLocked, Is.True);
+
+            sim.SetItemLock(sim.InventoryOf(hero), 2, false);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 2).IsLocked, Is.False);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 2).Count, Is.EqualTo(4));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Lock_StashSlot()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            sim.Give(sim.Stash, "rat_tail", 4);
+
+            sim.SetItemLock(sim.InventoryOf(sim.Stash), 0, true);
+
+            Assert.That(Get(sim, sim.InventoryOf(sim.Stash), 0).IsLocked, Is.True);
+        }
+
+        [Test]
+        public void Lock_InLocation_Allowed()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 4);
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+
+            sim.SetItemLock(sim.InventoryOf(hero), 0, true);
+
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsLocked, Is.True);
+        }
+
+        [Test]
+        public void Lock_EmptyOrEquipmentSlot_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", 0);
+
+            sim.SetItemLock(sim.InventoryOf(hero), 5, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "empty slot");
+            sim.SetItemLock(sim.EquipmentOf(hero), 0, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "equipment");
+            sim.SetItemLock(sim.InventoryOf(hero), 20, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "out of range");
+
+            sim.SetItemLock(sim.InventoryOf(Entity.Null), 0, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "missing container");
+
+            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
+        }
+
+        [Test]
+        public void Unload_MovesUnlockedOnly()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(hero), 1, "rusty_sword", 1, isLocked: true);
+            sim.Put(sim.InventoryOf(hero), 3, "leather_cap", 1);
+            sim.Give(sim.Stash, "rat_tail", 10);
+
+            sim.Unload(hero);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 15);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "leather_cap", 1);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(2));
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "rusty_sword", 1);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 1).IsLocked, Is.True);
+            for (int slot = 0; slot < sim.EntityManager.GetBuffer<InventorySlot>(hero).Length; slot++)
+            {
+                if (slot != 1)
+                {
+                    Assert.That(Get(sim, sim.InventoryOf(hero), slot).IsEmpty, Is.True, $"slot {slot}");
+                }
+            }
+        }
+
+        [Test]
+        public void Unload_InLocation_Allowed()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "arena");
+
+            sim.Unload(hero);
+
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+        }
+
+        [Test]
+        public void Unload_KeepsEquipment()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", 0);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 5);
+
+            sim.Unload(hero);
+
+            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Attack, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void Unload_KeepsInstances()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var marker = sim.EntityManager.CreateEntity();
+            sim.Put(sim.InventoryOf(hero), 4, "iron_sword", 1, instance: marker);
+            sim.Give(sim.Stash, "leather_cap", 1);
+
+            sim.Unload(hero);
+
+            Assert.That(Get(sim, sim.InventoryOf(sim.Stash), 1).Instance, Is.EqualTo(marker));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 4).IsEmpty, Is.True);
+        }
+
+        [Test]
+        public void Unload_InstanceFillsStashHole()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var marker = sim.EntityManager.CreateEntity();
+            sim.Put(sim.InventoryOf(hero), 0, "iron_sword", 1, instance: marker);
+            sim.Give(sim.Stash, "leather_cap", 1);
+            sim.Give(sim.Stash, "leather_cap", 1);
+            sim.CreateItemContainers().Set(sim.InventoryOf(sim.Stash), 0, default);
+
+            sim.Unload(hero);
+
+            Assert.That(Get(sim, sim.InventoryOf(sim.Stash), 0).Instance, Is.EqualTo(marker));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "leather_cap", 1);
+        }
+
+        [Test]
+        public void Unload_TwoCharacters_StashInPersistentIdOrder()
+        {
+            using var sim = new SimTestWorld();
+            var first = sim.Hire("a", "warrior");
+            var second = sim.Hire("b", "warrior");
+            sim.Put(sim.InventoryOf(first), 0, "leather_cap", 1);
+            sim.Put(sim.InventoryOf(second), 0, "rusty_sword", 1);
+            Assert.That(sim.EntityManager.GetComponentData<PersistentId>(first).Value, Is.LessThan(sim.EntityManager.GetComponentData<PersistentId>(second).Value));
+
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new UnloadInventoryRequest { Character = second });
+            sim.Unload(first);
+
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "leather_cap", 1);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rusty_sword", 1);
+        }
+
+        [Test]
+        public void Unload_UnknownItem_StaysInInventory()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "no_such_item", 2);
+
+            sim.Unload(hero);
+
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "no_such_item", 2);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Unload_NonCharacter_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            sim.Give(sim.Stash, "rat_tail", 3);
+
+            sim.Unload(sim.Stash);
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
+        }
+
+        private ItemStack Get(SimTestWorld sim, ItemContainerRef container, int slot)
+        {
+            return sim.CreateItemContainers().Get(container, slot);
+        }
+
+        private void AssertSlot(SimTestWorld sim, ItemContainerRef container, int slot, string itemKey, int count)
+        {
+            var stack = Get(sim, container, slot);
+            Assert.That(stack.ItemId, Is.EqualTo(new ContentId(itemKey)), $"item in slot {slot}");
+            Assert.That(stack.Count, Is.EqualTo(count), $"count in slot {slot}");
+        }
+
+        private int Rejections(SimTestWorld sim)
+        {
+            return sim.CountEntitiesWith<CommandRejectedEvent>();
+        }
+    }
+}

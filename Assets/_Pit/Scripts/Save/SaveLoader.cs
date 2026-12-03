@@ -1,0 +1,665 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pit.Save.Records;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
+using Pit.Sim.Progression;
+using Pit.Sim.Quests;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Random = Unity.Mathematics.Random;
+
+namespace Pit.Save
+{
+    /// <summary>
+    /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
+    /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
+    /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects,
+    /// cooldowns, enemies, ground items and the observed group; a group saved in a location goes back in through
+    /// ReenterLocation.
+    /// </summary>
+    public sealed class SaveLoader
+    {
+        /// <exception cref="InvalidOperationException">The bootstrap has not run yet, or the world already has characters.</exception>
+        public SaveLoadReport Load(World world, SaveGame save)
+        {
+            var entities = world.EntityManager;
+            entities.CompleteAllTrackedJobs();
+            using (var bootstrap = new EntityQueryBuilder(Allocator.Temp).WithAll<SharedStash>().Build(entities))
+            {
+                if (bootstrap.IsEmpty)
+                {
+                    throw new InvalidOperationException("A save is loaded after the simulation's first tick, which creates the player state.");
+                }
+            }
+
+            using (var characters = new EntityQueryBuilder(Allocator.Temp).WithAll<Character>().Build(entities))
+            {
+                if (!characters.IsEmpty)
+                {
+                    throw new InvalidOperationException("A save is loaded only into a world without characters.");
+                }
+            }
+
+            var warnings = new List<string>();
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            try
+            {
+                new LoadPass(entities, commands, warnings).Run(save);
+                commands.Playback(entities);
+            }
+            finally
+            {
+                commands.Dispose();
+            }
+
+            return new SaveLoadReport(warnings);
+        }
+
+        /// <summary>The state of one load: what is already loaded and where the items that lost their place go.</summary>
+        private sealed class LoadPass
+        {
+            /// <summary>A stash slot index at or above this is corrupt: its item goes to the first free stash slot instead.</summary>
+            private const int MaxStashSlot = 100_000;
+
+            private readonly EntityManager _entities;
+            private readonly EntityCommandBuffer _commands;
+            private readonly List<string> _warnings;
+            private readonly BlobAssetReference<ContentBlob> _content;
+            private readonly SimConfig _config;
+            private readonly Dictionary<ulong, ItemInstanceRecord> _instances = new Dictionary<ulong, ItemInstanceRecord>();
+            private readonly HashSet<ulong> _usedInstances = new HashSet<ulong>();
+            /// <summary>PersistentIds of every loaded character, group and item instance.</summary>
+            private readonly HashSet<ulong> _loadedIds = new HashSet<ulong>();
+            /// <summary>Ids of the saved characters, reserved first: an id clash costs an item its upgrades, never a character.</summary>
+            private readonly HashSet<ulong> _characterIds = new HashSet<ulong>();
+            private readonly Dictionary<ulong, Entity> _characters = new Dictionary<ulong, Entity>();
+            /// <summary>Character items that no longer fit their slot; they go to the stash after its own slots.</summary>
+            private readonly List<ItemStack> _toStash = new List<ItemStack>();
+            private int _activeCharacterLimit;
+            private int _activeCharacters;
+
+            public LoadPass(EntityManager entities, EntityCommandBuffer commands, List<string> warnings)
+            {
+                _entities = entities;
+                _commands = commands;
+                _warnings = warnings;
+                _content = GetSingleton<ContentDatabase>().Blob;
+                _config = GetSingleton<SimConfig>();
+            }
+
+            public void Run(SaveGame save)
+            {
+                RestorePlayer(save);
+                IndexInstances(save.Instances);
+                foreach (var character in save.Characters)
+                {
+                    if (character != null && character.Id != 0)
+                    {
+                        _characterIds.Add(character.Id);
+                    }
+                }
+
+                foreach (var character in save.Characters)
+                {
+                    RestoreCharacter(character);
+                }
+
+                RestoreStash(save.Stash);
+                RestoreBuyback(save.Buyback);
+                RestoreQuests(save);
+                foreach (var group in save.Groups)
+                {
+                    RestoreGroup(group);
+                }
+
+                RestorePersistentIds(save.NextPersistentId);
+            }
+
+            private void RestorePlayer(SaveGame save)
+            {
+                _commands.SetComponent(GetSingletonEntity<SimClock>(), new SimClock { Tick = save.Tick });
+                if (save.RandomState == 0)
+                {
+                    Warn("The saved random state is invalid; the current one is kept.");
+                }
+                else
+                {
+                    _commands.SetComponent(GetSingletonEntity<SimRandom>(), new SimRandom { Value = new Random { state = save.RandomState } });
+                }
+
+                if (save.Gold < 0)
+                {
+                    Warn($"The saved gold {save.Gold} is negative; it is loaded as 0.");
+                }
+
+                _commands.SetComponent(GetSingletonEntity<PlayerWallet>(), new PlayerWallet { Gold = Math.Max(0, save.Gold) });
+                _activeCharacterLimit = Math.Max(save.ActiveCharacterLimit, _config.StartingActiveCharacterLimit);
+                _commands.SetComponent(GetSingletonEntity<ActiveCharacterLimit>(), new ActiveCharacterLimit { Value = _activeCharacterLimit });
+            }
+
+            private void IndexInstances(List<ItemInstanceRecord> records)
+            {
+                foreach (var record in records)
+                {
+                    if (record == null || record.Id == 0 || _instances.ContainsKey(record.Id))
+                    {
+                        Warn($"An item upgrade record is empty or repeats id {record?.Id}; it is skipped.");
+                        continue;
+                    }
+
+                    _instances.Add(record.Id, record);
+                }
+            }
+
+            private void RestoreCharacter(CharacterRecord? record)
+            {
+                if (record == null)
+                {
+                    Warn("An empty character record is skipped.");
+                    return;
+                }
+
+                int classIndex = _content.Value.FindClass(new ContentId(record.ClassId));
+                if (classIndex < 0)
+                {
+                    Warn($"Character '{record.Name}' has an unknown class {record.ClassId}; it is not loaded.");
+                    return;
+                }
+
+                if (!TryMarkLoaded(record.Id))
+                {
+                    Warn($"Character '{record.Name}' has the id {record.Id} that is empty or already taken; it is not loaded.");
+                    return;
+                }
+
+                ref var characterClass = ref _content.Value.Classes[classIndex];
+                int level = Math.Max(1, record.Level);
+                if (level != record.Level)
+                {
+                    Warn($"Character '{record.Name}' has level {record.Level}; it is loaded at level 1.");
+                }
+
+                var name = new FixedString64Bytes();
+                name.CopyFromTruncated(record.Name ?? string.Empty);
+                var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
+                var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, _config);
+                _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
+                _commands.SetComponent(character, new Control { Mode = record.Control });
+                _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
+
+                var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
+                RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
+                RestoreEquipment(character, record);
+                RestoreSkillBar(character, record, knownSkills);
+                _commands.SetComponentEnabled<StatsDirty>(character, true);
+                _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
+                _characters.Add(record.Id, character);
+            }
+
+            private int HealThresholdOf(CharacterRecord record)
+            {
+                int percent = Math.Clamp(record.HealThresholdPercent, 0, 100);
+                if (percent != record.HealThresholdPercent)
+                {
+                    Warn($"Character '{record.Name}' has a heal threshold of {record.HealThresholdPercent}%; it is loaded as {percent}%.");
+                }
+
+                return percent;
+            }
+
+            /// <summary>
+            /// Appends the learned skills that still exist to the class skills the factory added, and returns every skill
+            /// the character knows (the basic attack aside) and the inventory slots the learned passives give.
+            /// </summary>
+            private HashSet<int> RestoreLearnedSkills(Entity character, ref ClassBlob characterClass, CharacterRecord record, out int slotBonus)
+            {
+                var known = new HashSet<int>();
+                for (int s = 0; s < characterClass.SkillIds.Length; s++)
+                {
+                    if (characterClass.SkillIds[s] != characterClass.BasicAttackSkillId)
+                    {
+                        known.Add(characterClass.SkillIds[s].Value);
+                    }
+                }
+
+                slotBonus = 0;
+                foreach (int skillId in record.LearnedSkills)
+                {
+                    int skillIndex = _content.Value.FindSkill(new ContentId(skillId));
+                    if (skillIndex < 0)
+                    {
+                        Warn($"Character '{record.Name}' knew an unknown skill {skillId}; it is forgotten.");
+                        continue;
+                    }
+
+                    if (skillId == characterClass.BasicAttackSkillId.Value || !known.Add(skillId))
+                    {
+                        continue;
+                    }
+
+                    _commands.AppendToBuffer(character, new KnownSkill { SkillId = new ContentId(skillId) });
+                    slotBonus += _content.Value.Skills[skillIndex].InventorySlotBonus;
+                }
+
+                return known;
+            }
+
+            private void RestoreInventory(Entity character, CharacterRecord record, int size)
+            {
+                var inventory = _commands.SetBuffer<InventorySlot>(character);
+                inventory.Resize(size, NativeArrayOptions.ClearMemory);
+                foreach (var slot in record.Inventory)
+                {
+                    string place = $"Character '{record.Name}' inventory slot {slot?.Slot}";
+                    if (!TryReadStack(slot, place, out var stack))
+                    {
+                        continue;
+                    }
+
+                    if (slot!.Slot < 0 || slot.Slot >= size || !inventory[slot.Slot].IsEmpty)
+                    {
+                        MoveToStash(stack, $"{place} no longer exists or is taken");
+                        continue;
+                    }
+
+                    inventory[slot.Slot] = new InventorySlot { ItemId = stack.ItemId, Count = stack.Count, Instance = stack.Instance, IsLocked = stack.IsLocked };
+                }
+            }
+
+            private void RestoreEquipment(Entity character, CharacterRecord record)
+            {
+                var layout = default(EquipmentLayout);
+                var fit = default(EquipmentFit);
+                var equipment = _commands.SetBuffer<EquipmentSlot>(character);
+                equipment.Resize(layout.Count, NativeArrayOptions.ClearMemory);
+                for (int slot = 0; slot < layout.Count; slot++)
+                {
+                    equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot) };
+                }
+
+                foreach (var slot in record.Equipment)
+                {
+                    string place = $"Character '{record.Name}' equipment slot {slot?.Slot}";
+                    var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId };
+                    if (!TryReadStack(asStack, place, out var stack))
+                    {
+                        continue;
+                    }
+
+                    ref var item = ref _content.Value.Items[_content.Value.FindItem(stack.ItemId)];
+                    bool fits = slot!.Slot >= 0 && slot.Slot < layout.Count && equipment[slot.Slot].IsEmpty
+                        && item.Kind == ItemKind.Equipment && fit.Fits(item.Equipment, layout.KindAt(slot.Slot));
+                    if (!fits)
+                    {
+                        MoveToStash(stack, $"{place} no longer fits its item");
+                        continue;
+                    }
+
+                    equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance };
+                }
+
+                FreeOffHandForTwoHanded(equipment, layout, record.Name);
+            }
+
+            /// <summary>A two-handed weapon needs the off hand empty; content may have made a weapon two-handed since the save.</summary>
+            private void FreeOffHandForTwoHanded(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName)
+            {
+                int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
+                int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
+                if (equipment[mainHand].IsEmpty || equipment[offHand].IsEmpty)
+                {
+                    return;
+                }
+
+                ref var weapon = ref _content.Value.Items[_content.Value.FindItem(equipment[mainHand].ItemId)];
+                if (weapon.Equipment == EquipmentType.TwoHandedWeapon)
+                {
+                    var offHandItem = equipment[offHand];
+                    MoveToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance }, $"Character '{characterName}' holds a two-handed weapon, so its off hand");
+                    equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+                }
+            }
+
+            private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)
+            {
+                for (int slot = 0; slot < layout.Count; slot++)
+                {
+                    if (layout.KindAt(slot) == kind)
+                    {
+                        return slot;
+                    }
+                }
+
+                throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
+            }
+
+            private void RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)
+            {
+                var skillBar = _commands.SetBuffer<SkillBarSlot>(character);
+                skillBar.Resize(_config.SkillBarSlotCount, NativeArrayOptions.ClearMemory);
+                foreach (var slot in record.SkillBar)
+                {
+                    string place = $"Character '{record.Name}' skill bar slot {slot?.Slot}";
+                    if (slot == null || slot.Slot < 0 || slot.Slot >= skillBar.Length || slot.SkillId != 0 && slot.ItemId != 0)
+                    {
+                        Warn($"{place} is empty, out of range or holds both a skill and an item; it is cleared.");
+                        continue;
+                    }
+
+                    var fit = default(SkillBarFit);
+                    bool isValid = slot.SkillId != 0
+                        ? knownSkills.Contains(slot.SkillId) && fit.CanHoldSkill(_content, new ContentId(slot.SkillId))
+                        : fit.CanHoldItem(_content, new ContentId(slot.ItemId));
+                    if (!isValid || !skillBar[slot.Slot].SkillId.IsNone || !skillBar[slot.Slot].ItemId.IsNone || HoldsAlready(skillBar, slot))
+                    {
+                        Warn($"{place} holds a skill or item the bar can't hold, or repeats a slot, skill or item; it is cleared.");
+                        continue;
+                    }
+
+                    skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = slot.IsLooped };
+                }
+            }
+
+            private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)
+            {
+                for (int i = 0; i < skillBar.Length; i++)
+                {
+                    if ((slot.SkillId != 0 && skillBar[i].SkillId.Value == slot.SkillId) || (slot.ItemId != 0 && skillBar[i].ItemId.Value == slot.ItemId))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            private void RestoreStash(List<ItemSlotRecord> records)
+            {
+                var stash = _commands.SetBuffer<InventorySlot>(GetSingletonEntity<SharedStash>());
+                int size = records.Where(slot => slot != null && slot.Slot >= 0 && slot.Slot < MaxStashSlot).Select(slot => slot.Slot + 1).DefaultIfEmpty(0).Max();
+                stash.Resize(size, NativeArrayOptions.ClearMemory);
+                foreach (var slot in records)
+                {
+                    string place = $"Stash slot {slot?.Slot}";
+                    if (!TryReadStack(slot, place, out var stack))
+                    {
+                        continue;
+                    }
+
+                    if (slot!.Slot < 0 || slot.Slot >= size || !stash[slot.Slot].IsEmpty)
+                    {
+                        MoveToStash(stack, $"{place} is out of range or taken");
+                        continue;
+                    }
+
+                    stash[slot.Slot] = new InventorySlot { ItemId = stack.ItemId, Count = stack.Count, Instance = stack.Instance, IsLocked = stack.IsLocked };
+                }
+
+                foreach (var stack in _toStash)
+                {
+                    PlaceInStash(stash, stack);
+                }
+
+                while (stash.Length > 0 && stash[stash.Length - 1].IsEmpty)
+                {
+                    stash.RemoveAt(stash.Length - 1);
+                }
+            }
+
+            private void PlaceInStash(DynamicBuffer<InventorySlot> stash, ItemStack stack)
+            {
+                var slot = new InventorySlot { ItemId = stack.ItemId, Count = stack.Count, Instance = stack.Instance, IsLocked = stack.IsLocked };
+                for (int i = 0; i < stash.Length; i++)
+                {
+                    if (stash[i].IsEmpty)
+                    {
+                        stash[i] = slot;
+                        return;
+                    }
+                }
+
+                stash.Add(slot);
+            }
+
+            private void RestoreBuyback(List<BuybackRecord> records)
+            {
+                int capacity = GetSingleton<EconomyRules>().BuybackCapacity;
+                var valid = records.Where(entry => entry != null && entry.Count > 0 && entry.Price >= 0 && _content.Value.FindItem(new ContentId(entry.ItemId)) >= 0).ToList();
+                if (valid.Count != records.Count)
+                {
+                    Warn($"{records.Count - valid.Count} recent sales hold an unknown item or invalid numbers; they can't be bought back.");
+                }
+
+                if (valid.Count > capacity)
+                {
+                    Warn($"Only the last {capacity} of {valid.Count} recent sales are kept.");
+                    valid = valid.Skip(valid.Count - capacity).ToList();
+                }
+
+                var buyback = _commands.SetBuffer<BuybackEntry>(GetSingletonEntity<BuybackList>());
+                foreach (var entry in valid)
+                {
+                    var itemId = new ContentId(entry.ItemId);
+                    var instance = ResolveInstance(entry.InstanceId, itemId, "A recent sale");
+                    buyback.Add(new BuybackEntry { ItemId = itemId, Count = entry.Count, Instance = instance, Price = entry.Price });
+                }
+            }
+
+            private void RestoreQuests(SaveGame save)
+            {
+                var questLog = GetSingletonEntity<QuestLog>();
+                var active = _commands.SetBuffer<ActiveQuest>(questLog);
+                var taken = new HashSet<int>();
+                foreach (var record in save.ActiveQuests)
+                {
+                    int questIndex = record == null ? -1 : _content.Value.FindQuest(new ContentId(record.QuestId));
+                    if (questIndex < 0 || !taken.Add(record!.QuestId))
+                    {
+                        Warn($"A taken quest {record?.QuestId} is unknown or repeated; it is dropped.");
+                        continue;
+                    }
+
+                    if (active.Length >= _config.MaxActiveQuests)
+                    {
+                        Warn($"Only {_config.MaxActiveQuests} quests can be taken at once; quest {record.QuestId} is dropped.");
+                        continue;
+                    }
+
+                    var progress = default(int4);
+                    int objectives = Math.Min(_content.Value.Quests[questIndex].Objectives.Length, record.Progress.Count);
+                    for (int o = 0; o < objectives; o++)
+                    {
+                        progress[o] = Math.Max(0, record.Progress[o]);
+                    }
+
+                    active.Add(new ActiveQuest { QuestId = new ContentId(record.QuestId), Progress = progress });
+                }
+
+                var completed = _commands.SetBuffer<CompletedQuest>(questLog);
+                var done = new HashSet<int>();
+                foreach (int questId in save.CompletedQuests)
+                {
+                    if (_content.Value.FindQuest(new ContentId(questId)) < 0)
+                    {
+                        Warn($"A completed quest {questId} is unknown; it is dropped.");
+                        continue;
+                    }
+
+                    if (done.Add(questId))
+                    {
+                        completed.Add(new CompletedQuest { QuestId = new ContentId(questId) });
+                    }
+                }
+            }
+
+            private void RestoreGroup(GroupRecord? record)
+            {
+                if (record == null || !TryMarkLoaded(record.Id))
+                {
+                    Warn($"A group record is empty or has the id {record?.Id} that is empty or already taken; it is skipped.");
+                    return;
+                }
+
+                var members = new List<Entity>();
+                foreach (ulong memberId in record.Members)
+                {
+                    if (!_characters.TryGetValue(memberId, out var character) || members.Contains(character))
+                    {
+                        Warn($"Group {record.Id} lists character {memberId}, which was not loaded or is listed twice; the group goes on without it.");
+                        continue;
+                    }
+
+                    if (_activeCharacters >= _activeCharacterLimit)
+                    {
+                        Warn($"Group {record.Id} would exceed the active character limit of {_activeCharacterLimit}; character {memberId} stays in the pool.");
+                        continue;
+                    }
+
+                    members.Add(character);
+                    _activeCharacters++;
+                    _characters.Remove(memberId);
+                }
+
+                if (members.Count == 0)
+                {
+                    Warn($"Group {record.Id} has no members left; it is skipped.");
+                    return;
+                }
+
+                var group = _commands.CreateEntity();
+                _commands.AddComponent(group, new PersistentId { Value = record.Id });
+                _commands.AddComponent(group, new Group { Location = Entity.Null });
+                var entries = _commands.AddBuffer<GroupMemberEntry>(group);
+                foreach (var character in members)
+                {
+                    entries.Add(new GroupMemberEntry { Character = character });
+                    _commands.SetComponent(character, new GroupMember { Group = group });
+                }
+
+                if (record.LocationId == 0)
+                {
+                    return;
+                }
+
+                var locationId = new ContentId(record.LocationId);
+                if (_content.Value.FindLocation(locationId) < 0)
+                {
+                    Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.");
+                    return;
+                }
+
+                _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
+            }
+
+            /// <summary>
+            /// Continues the allocator after every loaded id and gives the entities the world made before the load (the
+            /// enemies of its first tick) fresh ids after them, so no two entities share one.
+            /// </summary>
+            private void RestorePersistentIds(ulong savedNextId)
+            {
+                ulong next = Math.Max(Math.Max(savedNextId, 1UL), _loadedIds.Count == 0 ? 1UL : _loadedIds.Max() + 1);
+                using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<PersistentId>().Build(_entities);
+                using var existing = query.ToEntityArray(Allocator.Temp);
+                using var existingIds = query.ToComponentDataArray<PersistentId>(Allocator.Temp);
+                foreach (int index in Enumerable.Range(0, existing.Length).OrderBy(i => existingIds[i].Value))
+                {
+                    _commands.SetComponent(existing[index], new PersistentId { Value = next++ });
+                }
+
+                _commands.SetComponent(GetSingletonEntity<PersistentIdAllocator>(), new PersistentIdAllocator { NextValue = next });
+            }
+
+            /// <summary>Checks a saved stack against the content and loads its upgrades; false (with a warning) when it can't be loaded.</summary>
+            private bool TryReadStack(ItemSlotRecord? slot, string place, out ItemStack stack)
+            {
+                stack = default;
+                if (slot == null || slot.Count < 1)
+                {
+                    Warn($"{place} is empty or holds no items; it is cleared.");
+                    return false;
+                }
+
+                var itemId = new ContentId(slot.ItemId);
+                if (_content.Value.FindItem(itemId) < 0)
+                {
+                    Warn($"{place} holds an unknown item {slot.ItemId}; it is cleared.");
+                    return false;
+                }
+
+                int maxStack = _content.Value.Items[_content.Value.FindItem(itemId)].MaxStack;
+                int count = Math.Min(slot.Count, maxStack);
+                if (count < slot.Count)
+                {
+                    Warn($"{place} holds {slot.Count} items, but a stack now takes {maxStack}; the rest is moved to the stash.");
+                    for (int rest = slot.Count - count; rest > 0; rest -= maxStack)
+                    {
+                        _toStash.Add(new ItemStack { ItemId = itemId, Count = Math.Min(rest, maxStack), IsLocked = slot.IsLocked });
+                    }
+                }
+
+                stack = new ItemStack { ItemId = itemId, Count = count, Instance = ResolveInstance(slot.InstanceId, itemId, place), IsLocked = slot.IsLocked };
+                return true;
+            }
+
+            /// <summary>Creates the saved upgrades of an item the first time a slot points at them; Entity.Null for a fresh item.</summary>
+            private Entity ResolveInstance(ulong instanceId, ContentId itemId, string place)
+            {
+                if (instanceId == 0)
+                {
+                    return Entity.Null;
+                }
+
+                if (!_instances.TryGetValue(instanceId, out var record) || record.ItemId != itemId.Value || !_usedInstances.Add(instanceId) || _characterIds.Contains(instanceId) || !TryMarkLoaded(instanceId))
+                {
+                    Warn($"{place}: the item's upgrades {instanceId} are missing, belong to another item or are already used; it is loaded without them.");
+                    return Entity.Null;
+                }
+
+                int maxLevel = _content.Value.Items[_content.Value.FindItem(itemId)].MaxEnhancementLevel;
+                int level = Math.Clamp(record.EnhancementLevel, 0, maxLevel);
+                if (level != record.EnhancementLevel)
+                {
+                    Warn($"{place}: enhancement +{record.EnhancementLevel} is out of range; it is loaded as +{level}.");
+                }
+
+                return new ItemInstanceFactory(_commands).Create(itemId, instanceId, level);
+            }
+
+            private void MoveToStash(ItemStack stack, string reason)
+            {
+                Warn($"{reason}; the item is moved to the stash.");
+                _toStash.Add(stack);
+            }
+
+            private bool TryMarkLoaded(ulong id)
+            {
+                return id != 0 && _loadedIds.Add(id);
+            }
+
+            private void Warn(string warning)
+            {
+                _warnings.Add(warning);
+            }
+
+            private T GetSingleton<T>() where T : unmanaged, IComponentData
+            {
+                using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<T>().Build(_entities);
+                return query.GetSingleton<T>();
+            }
+
+            private Entity GetSingletonEntity<T>() where T : unmanaged, IComponentData
+            {
+                using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<T>().Build(_entities);
+                return query.GetSingletonEntity();
+            }
+        }
+    }
+}

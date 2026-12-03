@@ -1,13 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Crafting;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Physics;
+using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -58,6 +65,8 @@ namespace Pit.Tests.Support
             CreateSingleton(testConfig.CreateCombatRules());
             CreateSingleton(testConfig.CreateEffectRules());
             CreateSingleton(testConfig.CreateDecisionRules());
+            CreateSingleton(testConfig.CreateEconomyRules());
+            CreateSingleton(testConfig.CreateEnhancementRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -90,6 +99,20 @@ namespace Pit.Tests.Support
         {
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
             return query.GetSingleton<T>();
+        }
+
+        /// <summary>Replaces a singleton's value, e.g. other economy rules before the first tick.</summary>
+        public void SetSingleton<T>(T value) where T : unmanaged, IComponentData
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadWrite<T>());
+            query.SetSingleton(value);
+        }
+
+        /// <summary>The player's wallet; it exists from the first tick.</summary>
+        public long Gold
+        {
+            get => GetSingleton<PlayerWallet>().Gold;
+            set => SetSingleton(new PlayerWallet { Gold = value });
         }
 
         public int CountEntitiesWith<T>()
@@ -127,6 +150,199 @@ namespace Pit.Tests.Support
             var lookup = state.GetComponentLookup<T>(true);
             lookup.Update(ref state);
             return lookup;
+        }
+
+        /// <summary>A buffer lookup of the current data, writable from test code between ticks.</summary>
+        public BufferLookup<T> GetBufferLookup<T>() where T : unmanaged, IBufferElementData
+        {
+            ref var state = ref World.Unmanaged.ResolveSystemStateRef(_lookupSource);
+            var lookup = state.GetBufferLookup<T>(false);
+            lookup.Update(ref state);
+            return lookup;
+        }
+
+        /// <summary>The shared stash entity; exists after the first tick.</summary>
+        public Entity Stash
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+                return query.GetSingletonEntity();
+            }
+        }
+
+        public ItemContainerRef InventoryOf(Entity owner)
+        {
+            return new ItemContainerRef { Owner = owner, Kind = ContainerKind.Inventory };
+        }
+
+        public ItemContainerRef EquipmentOf(Entity character)
+        {
+            return new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
+        }
+
+        public ItemContainers CreateItemContainers()
+        {
+            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
+        }
+
+        /// <summary>Adds items to an owner's inventory (unlimited for the stash) as a setup step; all of them must fit.</summary>
+        public void Give(Entity owner, string itemKey, int count)
+        {
+            var inventory = CreateItemContainers().GetInventory(InventoryOf(owner), _content);
+            int added = inventory.TryAdd(new ContentId(itemKey), count);
+            if (added != count)
+            {
+                throw new InvalidOperationException($"Only {added} of {count} '{itemKey}' fit into {owner}.");
+            }
+        }
+
+        /// <summary>Writes a stack straight into a container slot as a setup step, bypassing the rules.</summary>
+        public void Put(ItemContainerRef container, int slot, string itemKey, int count, bool isLocked = false, Entity instance = default)
+        {
+            CreateItemContainers().Set(container, slot, new ItemStack { ItemId = new ContentId(itemKey), Count = count, IsLocked = isLocked, Instance = instance });
+        }
+
+        /// <summary>Requests an item move and runs one tick so it is handled.</summary>
+        public void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count = 0)
+        {
+            Request(new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot, Count = count });
+        }
+
+        /// <summary>Requests a lock change of an inventory slot and runs one tick.</summary>
+        public void SetItemLock(ItemContainerRef container, int slot, bool isLocked)
+        {
+            Request(new SetItemLockRequest { Container = container, Slot = slot, IsLocked = isLocked });
+        }
+
+        /// <summary>Presses the quick unload button for a character and runs one tick.</summary>
+        public void Unload(Entity character)
+        {
+            Request(new UnloadInventoryRequest { Character = character });
+        }
+
+        /// <summary>Drops a scroll on an item (one enhancement attempt) and runs one tick.</summary>
+        public void Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
+        {
+            Request(new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot });
+        }
+
+        /// <summary>Requests dismantling the item in a stash slot into crystals and runs one tick.</summary>
+        public void Dismantle(int slot, string itemKey)
+        {
+            Request(new DismantleItemRequest { Slot = slot, ItemId = new ContentId(itemKey) });
+        }
+
+        /// <summary>Requests a skill-bar slot change (a skill or an item; both null clear it) and runs one tick.</summary>
+        public void SetSkillBarSlot(Entity character, int slot, string? skillKey, string? itemKey, bool isLooped)
+        {
+            Request(new SetSkillBarSlotRequest
+            {
+                Character = character,
+                Slot = slot,
+                SkillId = skillKey != null ? new ContentId(skillKey) : default,
+                ItemId = itemKey != null ? new ContentId(itemKey) : default,
+                IsLooped = isLooped,
+            });
+        }
+
+        /// <summary>Requests a character's heal threshold and runs one tick.</summary>
+        public void SetHealThreshold(Entity character, int percent)
+        {
+            Request(new SetHealThresholdRequest { Character = character, Percent = percent });
+        }
+
+        /// <summary>Requests learning a skill for a character and runs one tick.</summary>
+        public void Learn(Entity character, string skillKey)
+        {
+            Request(new LearnSkillRequest { Character = character, SkillId = new ContentId(skillKey) });
+        }
+
+        /// <summary>Sets a character's level and its class base stats for that level directly: a setup shortcut that skips XP.</summary>
+        public void SetLevel(Entity character, int level)
+        {
+            var data = EntityManager.GetComponentData<Character>(character);
+            ref var characterClass = ref _content.Value.Classes[_content.Value.FindClass(data.ClassId)];
+            data.Level = level;
+            EntityManager.SetComponentData(character, data);
+            var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
+            EntityManager.SetComponentData(character, new BaseStats { Value = stats });
+            EntityManager.SetComponentEnabled<StatsDirty>(character, true);
+        }
+
+        /// <summary>Requests running a recipe with stash ingredients and runs one tick.</summary>
+        public void Craft(string recipeKey, int times = 1)
+        {
+            Request(new CraftItemRequest { RecipeId = new ContentId(recipeKey), Times = times });
+        }
+
+        /// <summary>Requests a purchase from a shop and runs one tick.</summary>
+        public void Buy(string shopKey, string itemKey, int count, ItemContainerRef target)
+        {
+            Request(new BuyItemRequest { ShopId = new ContentId(shopKey), ItemId = new ContentId(itemKey), Count = count, Target = target });
+        }
+
+        /// <summary>Requests a sale of the item in a stash slot (Count 0 = the whole stack) and runs one tick.</summary>
+        public void Sell(int slot, string itemKey, int count = 0)
+        {
+            Request(new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
+        }
+
+        /// <summary>Requests buying back the recent sale at an index of the buyback list and runs one tick.</summary>
+        public void Buyback(int index, string itemKey)
+        {
+            Request(new BuybackItemRequest { Index = index, ItemId = new ContentId(itemKey) });
+        }
+
+        /// <summary>The recent sales that can be bought back, oldest first; exists after the first tick.</summary>
+        public BuybackEntry[] BuybackList
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>());
+                return EntityManager.GetBuffer<BuybackEntry>(query.GetSingletonEntity()).AsNativeArray().ToArray();
+            }
+        }
+
+        /// <summary>Requests taking a quest and runs one tick.</summary>
+        public void TakeQuest(string questKey)
+        {
+            Request(new TakeQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>Requests abandoning a quest and runs one tick.</summary>
+        public void AbandonQuest(string questKey)
+        {
+            Request(new AbandonQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>Requests claiming a quest and runs one tick.</summary>
+        public void TurnInQuest(string questKey)
+        {
+            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>How many characters may be in groups at once; exists after the first tick.</summary>
+        public int ActiveCharacterLimit
+        {
+            get => GetSingleton<Sim.Roster.ActiveCharacterLimit>().Value;
+            set => SetSingleton(new Sim.Roster.ActiveCharacterLimit { Value = value });
+        }
+
+        /// <summary>The quest log's active quests in taking order; exists after the first tick.</summary>
+        public ActiveQuest[] ActiveQuests => EntityManager.GetBuffer<ActiveQuest>(QuestLogEntity).AsNativeArray().ToArray();
+
+        /// <summary>Every quest completed at least once; exists after the first tick.</summary>
+        public ContentId[] CompletedQuests => EntityManager.GetBuffer<CompletedQuest>(QuestLogEntity).AsNativeArray().ToArray().Select(quest => quest.QuestId).ToArray();
+
+        /// <summary>The quest log singleton entity.</summary>
+        public Entity QuestLogEntity
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+                return query.GetSingletonEntity();
+            }
         }
 
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
@@ -188,9 +404,10 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>
-        public void OrderSkill(Entity user, string skillKey, Entity target)
+        public void OrderSkill(Entity user, string skillKey, Entity target, string? itemKey = null)
         {
-            EntityManager.SetComponentData(user, new ActionIntent { SkillId = new ContentId(skillKey), Target = target });
+            var itemId = itemKey != null ? new ContentId(itemKey) : default;
+            EntityManager.SetComponentData(user, new ActionIntent { SkillId = new ContentId(skillKey), Target = target, ItemId = itemId });
             EntityManager.SetComponentEnabled<ActionIntent>(user, true);
         }
 
@@ -226,7 +443,12 @@ namespace Pit.Tests.Support
             var request = EntityManager.CreateEntity();
             EntityManager.AddComponentData(request, new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey) });
             Tick();
+            return FindCharacter(name);
+        }
 
+        /// <summary>The character with this name, or Entity.Null.</summary>
+        public Entity FindCharacter(string name)
+        {
             var fixedName = new FixedString64Bytes(name);
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CharacterName>());
             using var characters = query.ToEntityArray(Allocator.Temp);
@@ -239,6 +461,20 @@ namespace Pit.Tests.Support
             }
 
             return Entity.Null;
+        }
+
+        /// <summary>
+        /// Puts an item into an equipment slot (a layout index) directly and flags the character's permanent stats as
+        /// changed: a setup shortcut that skips the move rules.
+        /// </summary>
+        public void Equip(Entity character, string itemKey, int slot)
+        {
+            var equipment = EntityManager.GetBuffer<EquipmentSlot>(character);
+            var target = equipment[slot];
+            target.ItemId = new ContentId(itemKey);
+            target.Instance = Entity.Null;
+            equipment[slot] = target;
+            EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
         /// <summary>Creates a group of the given characters and returns it, or Entity.Null when the request was rejected.</summary>

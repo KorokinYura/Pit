@@ -9,11 +9,16 @@ namespace Pit.Sim.Core
         public int GroundItemDespawnTicks;
         public int InventorySlotCount;
         public int SkillBarSlotCount;
-        public int MaxActiveCharacters;
+        /// <summary>The active character limit at the start of a game; quest rewards raise it (ActiveCharacterLimit).</summary>
+        public int StartingActiveCharacterLimit;
         public float LootSafeRadius;
         public float PickupRadius;
         /// <summary>Largest offset of a dropped item from the victim's position, on each axis.</summary>
         public float LootScatter;
         public float LocationSpacing;
+        /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
+        public int DefaultHealThresholdPercent;
+        /// <summary>How many quests the quest log holds at once.</summary>
+        public int MaxActiveQuests;
     }
 }

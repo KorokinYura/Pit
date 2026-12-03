@@ -1,0 +1,35 @@
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Pit.Save.Records
+{
+    /// <summary>
+    /// The whole player state in a save file. Holds content ids, PersistentIds and slot indices, never entities. Not
+    /// saved by design: positions, health, effects, cooldowns, enemies, ground items and the observed group.
+    /// </summary>
+    public sealed class SaveGame
+    {
+        /// <summary>The save format version this build writes.</summary>
+        public const int CurrentVersion = 1;
+
+        /// <summary>Required in the JSON, so an unrelated JSON object is never read as an empty save.</summary>
+        [JsonProperty(Required = Required.Always)]
+        public int Version = CurrentVersion;
+        public uint Tick;
+        public ulong NextPersistentId;
+        public uint RandomState;
+        public long Gold;
+        public int ActiveCharacterLimit;
+        /// <summary>Ordered by PersistentId.</summary>
+        public List<CharacterRecord> Characters = new List<CharacterRecord>();
+        /// <summary>Ordered by PersistentId.</summary>
+        public List<GroupRecord> Groups = new List<GroupRecord>();
+        public List<ItemSlotRecord> Stash = new List<ItemSlotRecord>();
+        /// <summary>Every upgraded item, wherever it lies (a slot or the buyback list); ordered by PersistentId.</summary>
+        public List<ItemInstanceRecord> Instances = new List<ItemInstanceRecord>();
+        /// <summary>The recent sales, oldest first.</summary>
+        public List<BuybackRecord> Buyback = new List<BuybackRecord>();
+        public List<QuestRecord> ActiveQuests = new List<QuestRecord>();
+        public List<int> CompletedQuests = new List<int>();
+    }
+}

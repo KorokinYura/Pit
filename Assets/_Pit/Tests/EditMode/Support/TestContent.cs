@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 
@@ -19,6 +20,7 @@ namespace Pit.Tests.Support
             AddEnemies(content);
             AddItems(content);
             AddLocations(content);
+            AddQuests(content);
             return content;
         }
 
@@ -27,11 +29,34 @@ namespace Pit.Tests.Support
             content.Classes.Add(new ClassDefinition
             {
                 Key = "warrior",
+                IsStarter = true,
                 BodyRadius = UnitRadius,
                 BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
+                Learnable = new List<LearnableSkillDefinition>
+                {
+                    new LearnableSkillDefinition { Skill = "pack_mule", Level = 1, GoldCost = 500 },
+                    new LearnableSkillDefinition { Skill = "toughness", Level = 2, GoldCost = 300 },
+                    new LearnableSkillDefinition { Skill = "whirlwind", Level = 5, Book = "rare_spellbook" },
+                    new LearnableSkillDefinition { Skill = "second_wind", Level = 3 },
+                },
+            });
+
+            // A warrior copy that is not a starter class; it learns second_wind with the same book as the warrior's whirlwind.
+            content.Classes.Add(new ClassDefinition
+            {
+                Key = "cleric",
+                BodyRadius = UnitRadius,
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
+                GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
+                BasicAttackSkill = "slash",
+                Skills = new List<string> { "slash", "battle_cry" },
+                Learnable = new List<LearnableSkillDefinition>
+                {
+                    new LearnableSkillDefinition { Skill = "second_wind", Level = 1, Book = "rare_spellbook" },
+                },
             });
         }
 
@@ -40,6 +65,19 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "slash", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100 });
             content.Skills.Add(new SkillDefinition { Key = "battle_cry", Target = SkillTarget.Group, Range = 0f, CooldownTicks = 150, DamagePercent = 0, Effect = "battle_cry_fx" });
             content.Skills.Add(new SkillDefinition { Key = "bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 12, DamagePercent = 100 });
+            content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });
+            content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });
+            content.Skills.Add(new SkillDefinition { Key = "drink_bandage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, HealAmount = 30 });
+            content.Skills.Add(new SkillDefinition { Key = "whirlwind", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 });
+            content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, DamageKind = SkillDamageKind.Magic });
+            content.Skills.Add(new SkillDefinition { Key = "second_wind", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 300, DamagePercent = 0, HealPercent = 30 });
+            content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "toughness",
+                IsPassive = true,
+                PassiveModifiers = new List<StatModifier> { new StatModifier { Stat = StatType.MaxHp, Percent = 10 } },
+            });
             content.Skills.Add(new SkillDefinition { Key = "poison_bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 50, DamagePercent = 50, Effect = "poison", EffectChancePermille = 500 });
         }
 
@@ -51,6 +89,13 @@ namespace Pit.Tests.Support
                 IsDebuff = false,
                 DurationTicks = 100,
                 Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 20 } },
+            });
+            content.Effects.Add(new EffectDefinition
+            {
+                Key = "rage_fx",
+                IsDebuff = false,
+                DurationTicks = 200,
+                Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Attack, Percent = 30 } },
             });
             content.Effects.Add(new EffectDefinition { Key = "poison", IsDebuff = true, DurationTicks = 50, DamagePerSecond = 3 });
         }
@@ -86,8 +131,28 @@ namespace Pit.Tests.Support
 
         private void AddItems(ContentDefinitions content)
         {
-            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99 });
-            content.Items.Add(new ItemDefinition { Key = "rusty_sword", Kind = ItemKind.Equipment, MaxStack = 1 });
+            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
+            content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50, UseSkill = "drink_rage", UseTrigger = ConsumableTrigger.EffectMissing });
+            content.Items.Add(new ItemDefinition { Key = "heal_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 40, UseSkill = "drink_heal", UseTrigger = ConsumableTrigger.LowHealth });
+            content.Items.Add(new ItemDefinition { Key = "bandage", Kind = ItemKind.Consumable, MaxStack = 20, Price = 15, UseSkill = "drink_bandage", UseTrigger = ConsumableTrigger.LowHealth });
+            content.Items.Add(new ItemDefinition { Key = "crystal", Kind = ItemKind.Resource, MaxStack = 999, Price = 500 });
+            content.Items.Add(new ItemDefinition { Key = "iron_ore", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
+            content.Items.Add(new ItemDefinition { Key = "coal", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
+            content.Items.Add(new ItemDefinition { Key = "leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 2 });
+            content.Items.Add(new ItemDefinition { Key = "treated_leather", Kind = ItemKind.Resource, MaxStack = 999, Price = 15 });
+            content.Items.Add(new ItemDefinition { Key = "rare_spellbook", Kind = ItemKind.SkillBook, Rarity = ItemRarity.Rare, MaxStack = 99, Price = 20000 });
+            content.Items.Add(new ItemDefinition { Key = "long_sword_blade", Kind = ItemKind.Part, MaxStack = 99, Price = 50 });
+            AddScroll(content, "weapon_scroll", ScrollCategory.Weapon, ScrollType.Normal, 300);
+            AddScroll(content, "stable_weapon_scroll", ScrollCategory.Weapon, ScrollType.Stable, 3000);
+            AddScroll(content, "armor_scroll", ScrollCategory.Armor, ScrollType.Normal, 250);
+            AddEquipment(content, "rusty_sword", EquipmentType.OneHandedWeapon, 0, 300, Flat(StatType.Attack, 3));
+            AddEquipment(content, "wooden_shield", EquipmentType.Shield, 0, 250, Flat(StatType.Defense, 2));
+            AddEquipment(content, "leather_cap", EquipmentType.Helmet, 0, 250, Flat(StatType.Defense, 1), Flat(StatType.MaxHp, 5));
+            Enhanceable(AddEquipment(content, "iron_sword", EquipmentType.OneHandedWeapon, 1, 1500, Flat(StatType.Attack, 6)), 10, Flat(StatType.Attack, 1));
+            Enhanceable(AddEquipment(content, "iron_helmet", EquipmentType.Helmet, 1, 1200, Flat(StatType.Defense, 3)), 5, Flat(StatType.MaxHp, 5));
+            Enhanceable(AddEquipment(content, "great_axe", EquipmentType.TwoHandedWeapon, 1, 3000, Flat(StatType.Attack, 10)), 10, Flat(StatType.Attack, 2));
+            Enhanceable(AddEquipment(content, "long_sword", EquipmentType.OneHandedWeapon, 1, 4000, Flat(StatType.Attack, 8)), 10, Flat(StatType.Attack, 2));
+            AddEquipment(content, "copper_ring", EquipmentType.Ring, 0, 800, new StatModifier { Stat = StatType.Attack, Percent = 10 }).IsSellable = false;
             content.LootTables.Add(new LootTableDefinition
             {
                 Key = "rat_loot",
@@ -97,6 +162,103 @@ namespace Pit.Tests.Support
                     new LootEntryDefinition { Item = "rusty_sword", ChancePermille = 100, Min = 1, Max = 1 },
                 },
             });
+            content.Recipes.Add(Recipe("treated_leather", "treated_leather", 1, ("leather", 5)));
+            content.Recipes.Add(Recipe("long_sword", "long_sword", 1, ("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 5)));
+            content.Shops.Add(new ShopDefinition
+            {
+                Key = "general_store",
+                Items = new List<string>
+                {
+                    "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion",
+                    "weapon_scroll", "stable_weapon_scroll", "armor_scroll", "rare_spellbook",
+                },
+            });
+        }
+
+        private RecipeDefinition Recipe(string key, string result, int resultCount, params (string Item, int Count)[] ingredients)
+        {
+            var recipe = new RecipeDefinition { Key = key, Result = result, ResultCount = resultCount };
+            foreach (var (item, count) in ingredients)
+            {
+                recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = item, Count = count });
+            }
+
+            return recipe;
+        }
+
+        private ItemDefinition AddEquipment(ContentDefinitions content, string key, EquipmentType type, int rank, int price, params StatModifier[] modifiers)
+        {
+            var item = new ItemDefinition
+            {
+                Key = key,
+                Kind = ItemKind.Equipment,
+                MaxStack = 1,
+                Equipment = type,
+                Rank = rank,
+                Price = price,
+                Modifiers = new List<StatModifier>(modifiers),
+            };
+            content.Items.Add(item);
+            return item;
+        }
+
+        private void Enhanceable(ItemDefinition item, int maxLevel, params StatModifier[] perLevel)
+        {
+            item.MaxEnhancementLevel = maxLevel;
+            item.EnhancementModifiers = new List<StatModifier>(perLevel);
+        }
+
+        private void AddScroll(ContentDefinitions content, string key, ScrollCategory category, ScrollType type, int price)
+        {
+            content.Items.Add(new ItemDefinition { Key = key, Kind = ItemKind.Scroll, MaxStack = 99, Rank = 1, ScrollCategory = category, ScrollType = type, Price = price });
+        }
+
+        private StatModifier Flat(StatType stat, int value)
+        {
+            return new StatModifier { Stat = stat, Flat = value };
+        }
+
+        private void AddQuests(ContentDefinitions content)
+        {
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "rat_hunt",
+                Objectives = new List<QuestObjectiveDefinition> { Kill("rat", 3, "field") },
+                IsRepeatable = true,
+                RewardGold = 30,
+                RewardItems = new List<QuestRewardDefinition> { new QuestRewardDefinition { Item = "rage_potion", Count = 1 } },
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "king_slayer",
+                Objectives = new List<QuestObjectiveDefinition> { Kill("rat_king", 1) },
+                Requires = "rat_hunt",
+                RewardGold = 100,
+                RewardActiveCharacterSlots = 1,
+                RewardItems = new List<QuestRewardDefinition> { new QuestRewardDefinition { Item = "long_sword_blade", Count = 1 } },
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "tail_collector",
+                Objectives = new List<QuestObjectiveDefinition>
+                {
+                    Kill("rat", 2),
+                    new QuestObjectiveDefinition { Kind = QuestObjectiveKind.BringItems, Item = "rat_tail", Count = 3 },
+                },
+                IsRepeatable = true,
+                RewardGold = 40,
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "veteran",
+                Objectives = new List<QuestObjectiveDefinition> { new QuestObjectiveDefinition { Kind = QuestObjectiveKind.ReachLevel, Count = 3 } },
+                RewardGold = 200,
+            });
+        }
+
+        private QuestObjectiveDefinition Kill(string enemy, int count, string? location = null)
+        {
+            return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Kill, Enemy = enemy, Location = location, Count = count };
         }
 
         private void AddLocations(ContentDefinitions content)

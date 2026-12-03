@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
   m_Name: warrior
   m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.ClassAsset
+  IsStarter: 1
   BaseStats:
     MaxHp: 100
     Attack: 12
@@ -19,6 +20,12 @@ MonoBehaviour:
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
+    BasicCritChance: 50
+    BasicCritPower: 200
+    PhysicalCritChance: 50
+    PhysicalCritPower: 200
+    MagicCritChance: 50
+    MagicCritPower: 200
   GrowthPerLevel:
     MaxHp: 10
     Attack: 2
@@ -26,8 +33,31 @@ MonoBehaviour:
     DebuffResist: 0
     AttackSpeed: 0
     MoveSpeed: 0
+    BasicCritChance: 0
+    BasicCritPower: 0
+    PhysicalCritChance: 0
+    PhysicalCritPower: 0
+    MagicCritChance: 0
+    MagicCritPower: 0
   BodyRadius: 0.3
   BasicAttack: {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   Skills:
   - {fileID: 11400000, guid: 1f3ea201c18a24344aa2ee47c2ce9184, type: 2}
   - {fileID: 11400000, guid: 2ea3b097437491c4aa01dcc59953b951, type: 2}
+  Learnable:
+  - Skill: {fileID: 11400000, guid: 520b5f57173edf24caf8e92a4ae46a79, type: 2}
+    Level: 1
+    GoldCost: 500
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: a63b97c694b9ba34eac22f05c06d266c, type: 2}
+    Level: 2
+    GoldCost: 300
+    Book: {fileID: 0}
+  - Skill: {fileID: 11400000, guid: 3ce1d7fd050e2e5449eed1b7f5c6c051, type: 2}
+    Level: 5
+    GoldCost: 0
+    Book: {fileID: 11400000, guid: 8f49a41e9d59895449f8fb259e3da040, type: 2}
+  - Skill: {fileID: 11400000, guid: db9d98f71f66ee44286592387a02c21e, type: 2}
+    Level: 3
+    GoldCost: 0
+    Book: {fileID: 0}

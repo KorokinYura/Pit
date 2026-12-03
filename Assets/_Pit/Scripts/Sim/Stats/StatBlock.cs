@@ -12,6 +12,14 @@ namespace Pit.Sim.Stats
         public int DebuffResist;
         public int AttackSpeed;
         public int MoveSpeed;
+        /// <summary>Permille; see <see cref="StatType.BasicCritChance"/>.</summary>
+        public int BasicCritChance;
+        /// <summary>Percent of a normal hit; see <see cref="StatType.BasicCritPower"/>.</summary>
+        public int BasicCritPower;
+        public int PhysicalCritChance;
+        public int PhysicalCritPower;
+        public int MagicCritChance;
+        public int MagicCritPower;
 
         public int Get(StatType stat)
         {
@@ -23,6 +31,12 @@ namespace Pit.Sim.Stats
                 case StatType.DebuffResist: return DebuffResist;
                 case StatType.AttackSpeed: return AttackSpeed;
                 case StatType.MoveSpeed: return MoveSpeed;
+                case StatType.BasicCritChance: return BasicCritChance;
+                case StatType.BasicCritPower: return BasicCritPower;
+                case StatType.PhysicalCritChance: return PhysicalCritChance;
+                case StatType.PhysicalCritPower: return PhysicalCritPower;
+                case StatType.MagicCritChance: return MagicCritChance;
+                case StatType.MagicCritPower: return MagicCritPower;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -37,6 +51,12 @@ namespace Pit.Sim.Stats
                 case StatType.DebuffResist: DebuffResist = value; break;
                 case StatType.AttackSpeed: AttackSpeed = value; break;
                 case StatType.MoveSpeed: MoveSpeed = value; break;
+                case StatType.BasicCritChance: BasicCritChance = value; break;
+                case StatType.BasicCritPower: BasicCritPower = value; break;
+                case StatType.PhysicalCritChance: PhysicalCritChance = value; break;
+                case StatType.PhysicalCritPower: PhysicalCritPower = value; break;
+                case StatType.MagicCritChance: MagicCritChance = value; break;
+                case StatType.MagicCritPower: MagicCritPower = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }

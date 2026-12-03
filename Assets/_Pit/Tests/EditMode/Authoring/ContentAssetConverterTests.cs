@@ -3,15 +3,20 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Authoring.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Pit.Tests.Authoring
 {
     public sealed class ContentAssetConverterTests
     {
+        private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
+
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
 
         [TearDown]
@@ -30,6 +35,7 @@ namespace Pit.Tests.Authoring
         {
             var slash = Create<SkillAsset>("slash");
             var warrior = Create<ClassAsset>("warrior");
+            warrior.IsStarter = true;
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
 
@@ -37,8 +43,32 @@ namespace Pit.Tests.Authoring
 
             Assert.That(content.Skills[0].Key, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
+            Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
+        }
+
+        [Test]
+        public void ClassAsset_DefaultsTo5PercentAnd200()
+        {
+            var stats = Create<ClassAsset>("warrior").BaseStats;
+
+            Assert.That((stats.BasicCritChance, stats.PhysicalCritChance, stats.MagicCritChance), Is.EqualTo((50, 50, 50)));
+            Assert.That((stats.BasicCritPower, stats.PhysicalCritPower, stats.MagicCritPower), Is.EqualTo((200, 200, 200)));
+            var enemy = Create<EnemyAsset>("rat").Stats;
+            Assert.That((enemy.BasicCritChance, enemy.PhysicalCritChance, enemy.MagicCritChance), Is.EqualTo((0, 0, 0)));
+            Assert.That((enemy.BasicCritPower, enemy.PhysicalCritPower, enemy.MagicCritPower), Is.EqualTo((200, 200, 200)));
+        }
+
+        [Test]
+        public void Convert_SkillDamageKind()
+        {
+            var spark = Create<SkillAsset>("spark");
+            spark.DamageKind = SkillDamageKind.Magic;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { spark });
+
+            Assert.That(content.Skills[0].DamageKind, Is.EqualTo(SkillDamageKind.Magic));
         }
 
         [Test]
@@ -51,6 +81,163 @@ namespace Pit.Tests.Authoring
             var content = new ContentAssetConverter().Convert(new ScriptableObject[] { poison, bite });
 
             Assert.That(content.Skills[0].Effect, Is.EqualTo("poison"));
+        }
+
+        [Test]
+        public void Convert_ItemTypeRankAndModifiers()
+        {
+            var cap = Create<ItemAsset>("cap");
+            cap.Kind = ItemKind.Equipment;
+            cap.Equipment = EquipmentType.Helmet;
+            cap.Rank = 1;
+            cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { cap });
+
+            var item = content.Items[0];
+            Assert.That(item.Equipment, Is.EqualTo(EquipmentType.Helmet));
+            Assert.That(item.Rank, Is.EqualTo(1));
+            Assert.That(item.Modifiers[0].Stat, Is.EqualTo(StatType.Defense));
+            Assert.That(item.Modifiers[0].Flat, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Convert_EnhancementAndScroll()
+        {
+            var sword = Create<ItemAsset>("sword");
+            sword.MaxEnhancementLevel = 10;
+            sword.EnhancementModifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Flat = 2 });
+            var scroll = Create<ItemAsset>("scroll");
+            scroll.Kind = ItemKind.Scroll;
+            scroll.ScrollCategory = ScrollCategory.Armor;
+            scroll.ScrollType = ScrollType.Stable;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { sword, scroll });
+
+            Assert.That(content.Items[0].MaxEnhancementLevel, Is.EqualTo(10));
+            Assert.That(content.Items[0].EnhancementModifiers[0].Flat, Is.EqualTo(2));
+            Assert.That(content.Items[1].ScrollCategory, Is.EqualTo(ScrollCategory.Armor));
+            Assert.That(content.Items[1].ScrollType, Is.EqualTo(ScrollType.Stable));
+        }
+
+        [Test]
+        public void Convert_ItemPriceAndShop()
+        {
+            var ring = Create<ItemAsset>("ring");
+            ring.Price = 800;
+            ring.IsSellable = false;
+            var store = Create<ShopAsset>("store");
+            store.Items.Add(ring);
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { ring, store });
+
+            Assert.That(content.Items[0].Price, Is.EqualTo(800));
+            Assert.That(content.Items[0].IsSellable, Is.False);
+            Assert.That(content.Shops[0].Key, Is.EqualTo("store"));
+            Assert.That(content.Shops[0].Items, Is.EqualTo(new[] { "ring" }));
+        }
+
+        [Test]
+        public void Convert_ConsumableUseSkillAndHealAmounts()
+        {
+            var drink = Create<SkillAsset>("drink_heal");
+            drink.HealPercent = 40;
+            drink.HealAmount = 15;
+            var potion = Create<ItemAsset>("heal_potion");
+            potion.Kind = ItemKind.Consumable;
+            potion.UseSkill = drink;
+            potion.UseTrigger = ConsumableTrigger.LowHealth;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { drink, potion });
+
+            Assert.That(content.Skills[0].HealPercent, Is.EqualTo(40));
+            Assert.That(content.Skills[0].HealAmount, Is.EqualTo(15));
+            Assert.That(content.Items[0].UseSkill, Is.EqualTo("drink_heal"));
+            Assert.That(content.Items[0].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
+        }
+
+        [Test]
+        public void Convert_RecipeReferencesBecomeKeys()
+        {
+            var leather = Create<ItemAsset>("leather");
+            var treated = Create<ItemAsset>("treated_leather");
+            var recipe = Create<RecipeAsset>("treat_leather");
+            recipe.Ingredients.Add(new RecipeIngredientEntry { Item = leather, Count = 5 });
+            recipe.Result = treated;
+            recipe.ResultCount = 2;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { leather, treated, recipe });
+
+            Assert.That(content.Recipes[0].Key, Is.EqualTo("treat_leather"));
+            Assert.That(content.Recipes[0].Result, Is.EqualTo("treated_leather"));
+            Assert.That(content.Recipes[0].ResultCount, Is.EqualTo(2));
+            Assert.That(content.Recipes[0].Ingredients[0].Item, Is.EqualTo("leather"));
+            Assert.That(content.Recipes[0].Ingredients[0].Count, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void Convert_LearnablePassiveAndRarity()
+        {
+            var slash = Create<SkillAsset>("slash");
+            var toughness = Create<SkillAsset>("toughness");
+            toughness.IsPassive = true;
+            toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
+            toughness.InventorySlotBonus = 5;
+            var book = Create<ItemAsset>("toughness_book");
+            book.Kind = ItemKind.SkillBook;
+            book.Rarity = ItemRarity.Epic;
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.BasicAttack = slash;
+            warrior.Learnable.Add(new LearnableSkillEntry { Skill = toughness, Level = 4, GoldCost = 300, Book = book });
+            warrior.Learnable.Add(new LearnableSkillEntry { Skill = slash });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash, toughness, book, warrior });
+
+            var learnable = content.Classes[0].Learnable;
+            Assert.That(learnable[0].Skill, Is.EqualTo("toughness"));
+            Assert.That(learnable[0].Level, Is.EqualTo(4));
+            Assert.That(learnable[0].GoldCost, Is.EqualTo(300));
+            Assert.That(learnable[0].Book, Is.EqualTo("toughness_book"));
+            Assert.That(learnable[1].Book, Is.Null);
+            var passive = content.Skills.Find(skill => skill.Key == "toughness");
+            Assert.That(passive.IsPassive, Is.True);
+            Assert.That(passive.PassiveModifiers[0].Stat, Is.EqualTo(StatType.MaxHp));
+            Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
+            Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
+            Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
+        }
+
+        [Test]
+        public void Convert_QuestReferencesBecomeKeys()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var field = Create<LocationAsset>("field");
+            var tail = Create<ItemAsset>("rat_tail");
+            var first = Create<QuestAsset>("first");
+            var quest = Create<QuestAsset>("rat_quest");
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.Kill, Enemy = rat, Location = field, Count = 3 });
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.BringItems, Item = tail, Count = 2 });
+            quest.Requires = first;
+            quest.RewardGold = 30;
+            quest.RewardActiveCharacterSlots = 1;
+            quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { rat, field, tail, first, quest });
+
+            var definition = content.Quests.Find(candidate => candidate.Key == "rat_quest");
+            Assert.That(definition.Requires, Is.EqualTo("first"));
+            Assert.That(definition.Objectives[0].Kind, Is.EqualTo(QuestObjectiveKind.Kill));
+            Assert.That(definition.Objectives[0].Enemy, Is.EqualTo("rat"));
+            Assert.That(definition.Objectives[0].Location, Is.EqualTo("field"));
+            Assert.That(definition.Objectives[0].Item, Is.Null);
+            Assert.That(definition.Objectives[0].Count, Is.EqualTo(3));
+            Assert.That(definition.Objectives[1].Item, Is.EqualTo("rat_tail"));
+            Assert.That(definition.Objectives[1].Enemy, Is.Null);
+            Assert.That(definition.RewardGold, Is.EqualTo(30));
+            Assert.That(definition.RewardActiveCharacterSlots, Is.EqualTo(1));
+            Assert.That(definition.RewardItems[0].Item, Is.EqualTo("rat_tail"));
+            Assert.That(definition.RewardItems[0].Count, Is.EqualTo(2));
+            Assert.That(content.Quests.Find(candidate => candidate.Key == "first").Requires, Is.Null);
         }
 
         [Test]
@@ -102,11 +289,93 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
+                Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
+                Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.BasicCritChance, Is.EqualTo(50), "assets saved before the crit stats take the defaults");
+                Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats.BasicCritPower, Is.EqualTo(200));
+                ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
+                Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
+                Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));
+                Assert.That(sword.Price, Is.EqualTo(300));
+                Assert.That(blob.Value.Items[blob.Value.FindItem(new ContentId("rat_tail"))].Price, Is.EqualTo(4));
             }
             finally
             {
                 blob.Dispose();
             }
+        }
+
+        [Test]
+        public void ShippedSubscene_ListsAllContentWithItemsEconomyAndQuests()
+        {
+            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            var defaultsObject = new GameObject("defaults");
+            try
+            {
+                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
+                var config = FindInScene<SimConfigAuthoring>(scene);
+                Assert.That(config.Crystal, Is.Not.Null);
+                Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
+                Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
+                foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    Assert.That(catalog, Does.Contain(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)), path + " is in the catalog");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(defaultsObject);
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void ShippedContentAssets_HaveItemsEconomyAndQuests()
+        {
+            var assets = new List<ScriptableObject>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
+            {
+                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            var configObject = new GameObject("config");
+            try
+            {
+                ref var content = ref blob.Value;
+                Assert.That(content.FindItem(new ContentId("crystal")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindShop(new ContentId("general_store")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindItem(new ContentId("weapon_scroll")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
+                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(4));
+                int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
+                for (int i = 0; i < content.Items.Length; i++)
+                {
+                    Assert.That(content.Items[i].MaxEnhancementLevel, Is.LessThanOrEqualTo(chanceTableLength), "every level needs a chance");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(configObject);
+                blob.Dispose();
+            }
+        }
+
+        private static T FindInScene<T>(Scene scene) where T : Component
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var component = root.GetComponentInChildren<T>(true);
+                if (component != null)
+                {
+                    return component;
+                }
+            }
+
+            Assert.Fail(typeof(T).Name + " is missing from " + scene.path);
+            return null;
         }
 
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>

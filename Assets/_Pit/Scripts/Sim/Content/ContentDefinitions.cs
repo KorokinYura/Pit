@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 
@@ -19,16 +20,34 @@ namespace Pit.Sim.Content
         public List<ItemDefinition> Items = new List<ItemDefinition>();
         public List<LootTableDefinition> LootTables = new List<LootTableDefinition>();
         public List<LocationDefinition> Locations = new List<LocationDefinition>();
+        public List<ShopDefinition> Shops = new List<ShopDefinition>();
+        public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
+        public List<QuestDefinition> Quests = new List<QuestDefinition>();
     }
 
     public sealed class ClassDefinition
     {
         public string Key = string.Empty;
+        /// <summary>Self-sufficient solo; only a starter class can be the first character.</summary>
+        public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
         public float BodyRadius;
         public string BasicAttackSkill = string.Empty;
+        /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
+        /// <summary>Learned later in the hub; none of them is also in <see cref="Skills"/>.</summary>
+        public List<LearnableSkillDefinition> Learnable = new List<LearnableSkillDefinition>();
+    }
+
+    /// <summary>A skill a class learns in the hub: free when it costs no gold and needs no book.</summary>
+    public sealed class LearnableSkillDefinition
+    {
+        public string Skill = string.Empty;
+        public int Level = 1;
+        public int GoldCost;
+        /// <summary>A SkillBook item taken from the stash; null for none.</summary>
+        public string? Book;
     }
 
     public sealed class SkillDefinition
@@ -39,8 +58,23 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
+        /// <summary>Which crit stats the skill uses unless it is the user's basic attack.</summary>
+        public SkillDamageKind DamageKind;
         public string? Effect;
         public int EffectChancePermille = 1000;
+        /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
+        public int HealPercent;
+        /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/>.</summary>
+        public int HealAmount;
+        /// <summary>Never used; it works through its passive data while the character knows it.</summary>
+        public bool IsPassive;
+        /// <summary>Only for passive skills: stat changes for as long as the skill is known.</summary>
+        public List<StatModifier> PassiveModifiers = new List<StatModifier>();
+        /// <summary>Only for passive skills: extra inventory slots.</summary>
+        public int InventorySlotBonus;
+
+        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0;
     }
 
     public sealed class EffectDefinition
@@ -71,6 +105,82 @@ namespace Pit.Sim.Content
         public string Key = string.Empty;
         public ItemKind Kind;
         public int MaxStack;
+        /// <summary>None for anything that is not <see cref="ItemKind.Equipment"/>.</summary>
+        public EquipmentType Equipment;
+        /// <summary>0 is the starting rank; higher ranks exist only for main-slot equipment and scrolls.</summary>
+        public int Rank;
+        /// <summary>Stat changes while the item is equipped.</summary>
+        public List<StatModifier> Modifiers = new List<StatModifier>();
+        /// <summary>0 = can't be enhanced; only main-slot equipment above the starting rank can.</summary>
+        public int MaxEnhancementLevel;
+        /// <summary>Added once per enhancement level while the item is equipped.</summary>
+        public List<StatModifier> EnhancementModifiers = new List<StatModifier>();
+        /// <summary>Only for <see cref="ItemKind.Scroll"/>.</summary>
+        public ScrollCategory ScrollCategory;
+        /// <summary>Only for <see cref="ItemKind.Scroll"/>.</summary>
+        public ScrollType ScrollType;
+        /// <summary>The base price in gold: what a shop charges; selling pays a share of it.</summary>
+        public int Price;
+        public bool IsSellable = true;
+        /// <summary>The skill a <see cref="ItemKind.Consumable"/> casts when used; required for consumables only.</summary>
+        public string? UseSkill;
+        /// <summary>Only for <see cref="ItemKind.Consumable"/>: when autobattle uses it from a looped slot.</summary>
+        public ConsumableTrigger UseTrigger;
+        public ItemRarity Rarity;
+    }
+
+    /// <summary>A shop and the items it sells, listed explicitly.</summary>
+    public sealed class ShopDefinition
+    {
+        public string Key = string.Empty;
+        public List<string> Items = new List<string>();
+    }
+
+    /// <summary>A crafting or refining recipe: resources and parts from the stash become the result there.</summary>
+    public sealed class RecipeDefinition
+    {
+        public string Key = string.Empty;
+        public List<RecipeIngredientDefinition> Ingredients = new List<RecipeIngredientDefinition>();
+        public string Result = string.Empty;
+        public int ResultCount = 1;
+    }
+
+    public sealed class RecipeIngredientDefinition
+    {
+        public string Item = string.Empty;
+        public int Count = 1;
+    }
+
+    /// <summary>A quest: every objective must be met before the player claims the rewards.</summary>
+    public sealed class QuestDefinition
+    {
+        public string Key = string.Empty;
+        public List<QuestObjectiveDefinition> Objectives = new List<QuestObjectiveDefinition>();
+        /// <summary>A quest that must be completed first; null for none.</summary>
+        public string? Requires;
+        public bool IsRepeatable;
+        public int RewardGold;
+        public int RewardActiveCharacterSlots;
+        public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
+    }
+
+    public sealed class QuestObjectiveDefinition
+    {
+        public QuestObjectiveKind Kind;
+        /// <summary>Kill only.</summary>
+        public string? Enemy;
+        /// <summary>Kill only; null = any location.</summary>
+        public string? Location;
+        /// <summary>BringItems only.</summary>
+        public string? Item;
+        /// <summary>Kills, items, or the level to reach.</summary>
+        public int Count = 1;
+    }
+
+    public sealed class QuestRewardDefinition
+    {
+        public string Item = string.Empty;
+        public int Count = 1;
     }
 
     public sealed class LootEntryDefinition
