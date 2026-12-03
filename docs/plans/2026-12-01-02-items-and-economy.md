@@ -849,7 +849,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - Which pair applies: the user's basic attack (class or enemy) uses the Basic pair whatever its kind; any other skill uses the Physical or Magic pair by its `DamageKind`.
   - `CombatRules.ApplyCrit(int damage, int critPower)` → `damage * critPower / 100`. `SkillExecutionSystem` rolls once per target hit by a damaging skill (`DamagePercent > 0`), in its existing `PersistentId` order, with `SimRandom`: a roll is drawn only when the chance is between 1 and 999 (0 never crits, 1000 always crits, neither draws), so content without crits keeps every other random sequence unchanged. The crit multiplies the final hit after defense. Heals, damage over time and effect chances never crit.
   - Content defaults: `ClassAsset.BaseStats` starts with every crit chance 50 and every crit power 200 (Yura: every character has 5% and 200% in all three categories); `EnemyAsset.Stats` starts with chance 0 and power 200 (builder's call: enemies crit only when content gives them a chance). `TestContent` classes and enemies keep chance 0, so Plan 01 and earlier tests with exact damage stay valid; crit tests set stats themselves.
-  - Builder: a class's base or an enemy's crit chance outside 0…1000 or crit power below 100 → `ArgumentOutOfRangeException`.
+  - Builder: a class's base or an enemy's crit chance outside 0…1000, a negative crit power, or a chance above 0 with a power below 100 (an enemy hits with its raw stats on the tick it spawns) → `ArgumentOutOfRangeException`; a pair without a chance may leave its power at 0, as `TestContent` does.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -862,7 +862,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Crit_HealsNeverCrit() { }
 [Test] public void Crit_SameSeed_SameDamageSeries() { /* chance 500, two worlds with one seed → the same damage per hit */ }
 [Test] public void LevelGrowth_IncludesCritStats() { }
-[Test] public void Build_BadCritStats_Throws() { /* class chance 1001, class power 99, enemy chance −1 */ }
+[Test] public void Build_BadCritStats_Throws() { /* class chance 1001, class power −1, enemy chance −1 */ }
 [Test] public void ClassAsset_DefaultsTo5PercentAnd200() { }
 [Test] public void Convert_SkillDamageKind() { }
 ```
@@ -1063,7 +1063,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 ```
 
 - [ ] **Step 2: Run** the full suite `tools/run-editmode-tests.ps1` — all PASS, including Plan 01's integration and performance tests. A failure is fixed in the task that owns the code, never by weakening the test.
-- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action, stash-slot requests carry the `ItemId` the player saw because earlier commands in the tick may refill the slot), 4.3 (`PlayerStateBootstrapSystem`; enhancement and crit rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run; a 0% or 100% chance draws nothing), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
+- [ ] **Step 3: Update docs** — `dots-guidelines.md`: 4.7 (lazy item instances and `PendingItemInstance`, `ItemContainerRef`, the unlimited stash, where items may move, locks, the append-only equipment layout, main slots and ranks, equipment modifiers tagged with `SourceItemId`, item ops split into `ItemCommandSystem` for moves and one system per action, stash-slot requests carry the `ItemId` the player saw because earlier commands in the tick may refill the slot), 4.3 (`PlayerStateBootstrapSystem`; enhancement and crit rolls share `SimRandom` with combat, so the same requests are needed to reproduce a run; a crit chance of 0% or 100% draws nothing, unlike other rolls), section 2 (`Pit.Save` uses Newtonsoft JSON), anything else this plan decided.
 - [ ] **Step 4: Commit** `test(sim): economy loop, determinism and save after play`
 
 ---

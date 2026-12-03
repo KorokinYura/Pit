@@ -11,6 +11,7 @@ using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Transforms;
 
 namespace Pit.Sim.Combat
@@ -19,7 +20,9 @@ namespace Pit.Sim.Combat
     /// Executes each living unit's ActionIntent once: checks the cooldown and, for an intent with an item, that the
     /// skill is the item's use skill (else InvalidTarget) and the user's inventory holds one (else NoItem); resolves the skill's targets (self, an enemy or ally in range, or the
     /// user's group in its location), then requests damage, heals and effects for every target, starts the cooldown and
-    /// uses up one item. The outcome goes to LastSkillResult; the intent is always disabled.
+    /// uses up one item. A damaging hit may crit, rolled per target with the user's crit stats for the attack (the basic
+    /// attack pair for its basic attack, else the pair of the skill's DamageKind); heals and effects never crit.
+    /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
     /// (AI and orders only issue the user's own skills); Group skills ignore Range and reach only the user for a unit
@@ -58,6 +61,7 @@ namespace Pit.Sim.Combat
             state.RequireForUpdate<CombatRules>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<SimRandom>();
 
             _persistentIds = state.GetComponentLookup<PersistentId>(true);
             _teams = state.GetComponentLookup<Team>(true);
@@ -84,6 +88,7 @@ namespace Pit.Sim.Combat
             var rules = SystemAPI.GetSingleton<CombatRules>();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            ref var random = ref SystemAPI.GetSingletonRW<SimRandom>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
@@ -93,7 +98,7 @@ namespace Pit.Sim.Combat
             {
                 var user = users[i];
                 var intent = _actionIntents[user];
-                var result = Use(ref state, user, intent, content, rules, tick, ref targets, ref commands);
+                var result = Use(ref state, user, intent, content, rules, tick, ref random, ref targets, ref commands);
                 _lastResults[user] = new LastSkillResult { Value = result, SkillId = intent.SkillId };
                 _actionIntents.SetComponentEnabled(user, false);
             }
@@ -122,7 +127,7 @@ namespace Pit.Sim.Combat
             _inventories.Update(ref state);
         }
 
-        private SkillUseResult Use(ref SystemState state, Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, uint tick, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
+        private SkillUseResult Use(ref SystemState state, Entity user, in ActionIntent intent, BlobAssetReference<ContentBlob> content, in CombatRules rules, uint tick, ref SimRandom random, ref NativeList<Entity> targets, ref EntityCommandBuffer commands)
         {
             int skillIndex = content.Value.FindSkill(intent.SkillId);
             if (skillIndex < 0)
@@ -160,12 +165,19 @@ namespace Pit.Sim.Combat
             }
 
             var userStats = _finalStats[user].Value;
+            bool isBasicAttack = skill.Id == BasicAttackOf(user, content);
+            var crit = CritOf(userStats, isBasicAttack, skill.DamageKind);
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
                 if (skill.DamagePercent > 0)
                 {
                     int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, _finalStats[target].Value.Defense);
+                    if (rules.RollCrit(ref random, crit.x))
+                    {
+                        amount = rules.ApplyCrit(amount, crit.y);
+                    }
+
                     var damage = commands.CreateEntity();
                     commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount });
                 }
@@ -184,7 +196,6 @@ namespace Pit.Sim.Combat
                 }
             }
 
-            bool isBasicAttack = skill.Id == BasicAttackOf(user, content);
             int cooldownTicks = rules.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, userStats.AttackSpeed);
             cooldowns.SetReadyTick(skill.Id, tick + (uint)cooldownTicks);
             if (usesItem)
@@ -271,6 +282,19 @@ namespace Pit.Sim.Combat
         private UnitBody Body(Entity unit)
         {
             return new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
+        }
+
+        /// <summary>The crit chance (x) and power (y) of an attack: the basic attack pair, else the skill kind's pair.</summary>
+        private int2 CritOf(in StatBlock stats, bool isBasicAttack, SkillDamageKind kind)
+        {
+            if (isBasicAttack)
+            {
+                return new int2(stats.BasicCritChance, stats.BasicCritPower);
+            }
+
+            return kind == SkillDamageKind.Magic
+                ? new int2(stats.MagicCritChance, stats.MagicCritPower)
+                : new int2(stats.PhysicalCritChance, stats.PhysicalCritPower);
         }
 
         /// <summary>The class basic attack of a character or the definition basic attack of an enemy; none otherwise.</summary>

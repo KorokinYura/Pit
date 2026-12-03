@@ -26,6 +26,12 @@ namespace Pit.Sim.Progression
                 DebuffResist = baseStats.DebuffResist + growthPerLevel.DebuffResist * levelsGained,
                 AttackSpeed = baseStats.AttackSpeed + growthPerLevel.AttackSpeed * levelsGained,
                 MoveSpeed = baseStats.MoveSpeed + growthPerLevel.MoveSpeed * levelsGained,
+                BasicCritChance = baseStats.BasicCritChance + growthPerLevel.BasicCritChance * levelsGained,
+                BasicCritPower = baseStats.BasicCritPower + growthPerLevel.BasicCritPower * levelsGained,
+                PhysicalCritChance = baseStats.PhysicalCritChance + growthPerLevel.PhysicalCritChance * levelsGained,
+                PhysicalCritPower = baseStats.PhysicalCritPower + growthPerLevel.PhysicalCritPower * levelsGained,
+                MagicCritChance = baseStats.MagicCritChance + growthPerLevel.MagicCritChance * levelsGained,
+                MagicCritPower = baseStats.MagicCritPower + growthPerLevel.MagicCritPower * levelsGained,
             };
         }
     }

@@ -60,6 +60,39 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_BadCritStats_Throws()
+        {
+            var tooLikely = new TestContent().Create();
+            tooLikely.Classes.Find(c => c.Key == "warrior").BaseStats.MagicCritChance = 1001;
+            var negativePower = new TestContent().Create();
+            negativePower.Classes.Find(c => c.Key == "warrior").BaseStats.BasicCritPower = -1;
+            var negativeEnemyChance = new TestContent().Create();
+            negativeEnemyChance.Enemies.Find(e => e.Key == "rat").Stats.PhysicalCritChance = -1;
+            var chanceWithoutPower = new TestContent().Create();
+            chanceWithoutPower.Enemies.Find(e => e.Key == "rat").Stats.BasicCritChance = 100;
+
+            foreach (var (definitions, key) in new[] { (tooLikely, "warrior"), (negativePower, "warrior"), (negativeEnemyChance, "rat"), (chanceWithoutPower, "rat") })
+            {
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains(key), key);
+            }
+        }
+
+        [Test]
+        public void Build_CritStatsAndDamageKind_Copied()
+        {
+            var definitions = new TestContent().Create();
+            var warriorDefinition = definitions.Classes.Find(c => c.Key == "warrior");
+            warriorDefinition.BaseStats.MagicCritChance = 1000;
+            warriorDefinition.BaseStats.MagicCritPower = 200;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            ref var warrior = ref content.Value.Classes[content.Value.FindClass(new ContentId("warrior"))];
+            Assert.That(warrior.BaseStats.MagicCritChance, Is.EqualTo(1000));
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))].DamageKind, Is.EqualTo(SkillDamageKind.Magic));
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))].DamageKind, Is.EqualTo(SkillDamageKind.Physical));
+        }
+
+        [Test]
         public void Build_LootEntryWithMinAboveMax_Throws()
         {
             var definitions = new TestContent().Create();

@@ -1,3 +1,5 @@
+using Pit.Sim.Core;
+using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -24,6 +26,26 @@ namespace Pit.Sim.Combat
         public int CalculateHeal(int maxHp, int healPercent)
         {
             return healPercent <= 0 ? 0 : math.max(1, maxHp * healPercent / 100);
+        }
+
+        /// <summary>
+        /// Whether a hit crits, for a chance in permille. 0 never crits and 1000 always does without drawing from
+        /// <paramref name="random"/>, so content without crit chances leaves every other random sequence unchanged.
+        /// </summary>
+        public bool RollCrit(ref SimRandom random, int critChance)
+        {
+            if (critChance <= 0)
+            {
+                return false;
+            }
+
+            return critChance >= StatRules.MaxCritChance || random.RollPermille(critChance);
+        }
+
+        /// <summary>A crit's damage: the final hit (after defense) times critPower / 100.</summary>
+        public int ApplyCrit(int damage, int critPower)
+        {
+            return damage * critPower / 100;
         }
 
         /// <summary>

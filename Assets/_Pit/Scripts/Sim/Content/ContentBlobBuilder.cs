@@ -66,6 +66,7 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 entry.IsStarter = definition.IsStarter;
+                RejectBadCritStats(definition.BaseStats, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
@@ -118,6 +119,7 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.CooldownTicks = definition.CooldownTicks;
                 entry.DamagePercent = definition.DamagePercent;
+                entry.DamageKind = definition.DamageKind;
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.HealPercent = definition.HealPercent;
@@ -187,6 +189,7 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                RejectBadCritStats(definition.Stats, definition.Key);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -431,6 +434,27 @@ namespace Pit.Sim.Content
                     rewards[r] = new QuestRewardBlob { ItemId = itemId, Count = reward.Count };
                 }
             }
+        }
+
+        /// <summary>
+        /// Crit chances are permille (0…1000); a pair with a chance needs a power of at least 100, since an enemy hits
+        /// with its raw stats on the tick it spawns. A pair without a chance may leave its power at 0.
+        /// </summary>
+        private void RejectBadCritStats(in StatBlock stats, string key)
+        {
+            bool isValid = IsCritPair(stats.BasicCritChance, stats.BasicCritPower)
+                && IsCritPair(stats.PhysicalCritChance, stats.PhysicalCritPower)
+                && IsCritPair(stats.MagicCritChance, stats.MagicCritPower);
+            if (!isValid)
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' has a crit chance outside 0…{StatRules.MaxCritChance}, a negative crit power, or a crit chance with a power below {StatRules.MinCritPower}.");
+            }
+        }
+
+        private bool IsCritPair(int chance, int power)
+        {
+            bool isChance = chance >= 0 && chance <= StatRules.MaxCritChance;
+            return isChance && power >= 0 && (chance == 0 || power >= StatRules.MinCritPower);
         }
 
         /// <summary>

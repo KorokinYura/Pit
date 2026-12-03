@@ -13,6 +13,8 @@ namespace Pit.Authoring.ContentAssets
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
+        [Tooltip("Which crit stats the skill uses, unless it is the user's basic attack.")]
+        public SkillDamageKind DamageKind;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

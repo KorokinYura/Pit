@@ -33,7 +33,26 @@ namespace Pit.Tests.Stats
             Assert.That(stats.Defense, Is.EqualTo(10));
         }
 
+        [Test]
+        public void CritStats_FlatPercentAndBounds()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, PhysicalCritChance = 50, MagicCritChance = 990, BasicCritPower = 200, MagicCritPower = 200 };
+
+            var stats = Calc(baseStats, (StatType.PhysicalCritChance, 30, 0), (StatType.MagicCritChance, 50, 0), (StatType.BasicCritPower, -150, 0), (StatType.MagicCritPower, 0, 25));
+
+            Assert.That(stats.PhysicalCritChance, Is.EqualTo(80));
+            Assert.That(stats.MagicCritChance, Is.EqualTo(1000), "chances stop at 1000 permille");
+            Assert.That(stats.BasicCritPower, Is.EqualTo(100), "a crit never hits weaker than a normal hit");
+            Assert.That(stats.PhysicalCritPower, Is.EqualTo(100), "a power left at 0 is raised to 100 as well");
+            Assert.That(stats.MagicCritPower, Is.EqualTo(250), "200 + 25%");
+        }
+
         private StatBlock Calc(int attack, params (StatType stat, int flat, int percent)[] modifiers)
+        {
+            return Calc(new StatBlock { MaxHp = 100, Attack = attack, AttackSpeed = 100, MoveSpeed = 100 }, modifiers);
+        }
+
+        private StatBlock Calc(StatBlock baseStats, params (StatType stat, int flat, int percent)[] modifiers)
         {
             // CalculateFinalStats reads a DynamicBuffer, so the modifiers live on an entity in a throwaway world.
             using var world = new World("StatRulesTest");
@@ -44,7 +63,6 @@ namespace Pit.Tests.Stats
                 buffer.Add(new StatModifier { Stat = stat, Flat = flat, Percent = percent });
             }
 
-            var baseStats = new StatBlock { MaxHp = 100, Attack = attack, AttackSpeed = 100, MoveSpeed = 100 };
             return new TestConfig().CreateStatRules().CalculateFinalStats(baseStats, buffer);
         }
     }

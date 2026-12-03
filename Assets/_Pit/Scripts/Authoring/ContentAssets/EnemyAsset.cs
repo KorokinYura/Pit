@@ -8,7 +8,8 @@ namespace Pit.Authoring.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Enemy")]
     public sealed class EnemyAsset : ScriptableObject
     {
-        public StatBlock Stats;
+        [Tooltip("Enemies crit only when given a crit chance (permille); powers are percent of a normal hit.")]
+        public StatBlock Stats = new StatBlock { BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         public float BodyRadius = 0.3f;
         public SkillAsset? BasicAttack;
         public List<SkillAsset> Skills = new List<SkillAsset>();

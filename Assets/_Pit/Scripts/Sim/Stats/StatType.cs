@@ -8,5 +8,13 @@ namespace Pit.Sim.Stats
         DebuffResist = 30,
         AttackSpeed = 40,
         MoveSpeed = 50,
+        /// <summary>Crit chance of the basic attack, in permille (50 = 5%).</summary>
+        BasicCritChance = 60,
+        /// <summary>Damage of a basic attack crit, in percent of a normal hit (200 = double).</summary>
+        BasicCritPower = 70,
+        PhysicalCritChance = 80,
+        PhysicalCritPower = 90,
+        MagicCritChance = 100,
+        MagicCritPower = 110,
     }
 }

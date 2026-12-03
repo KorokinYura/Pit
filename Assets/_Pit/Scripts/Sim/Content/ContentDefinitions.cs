@@ -58,6 +58,8 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
+        /// <summary>Which crit stats the skill uses unless it is the user's basic attack.</summary>
+        public SkillDamageKind DamageKind;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100).</summary>

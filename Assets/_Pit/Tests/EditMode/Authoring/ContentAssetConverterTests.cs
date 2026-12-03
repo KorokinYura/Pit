@@ -45,6 +45,29 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void ClassAsset_DefaultsTo5PercentAnd200()
+        {
+            var stats = Create<ClassAsset>("warrior").BaseStats;
+
+            Assert.That((stats.BasicCritChance, stats.PhysicalCritChance, stats.MagicCritChance), Is.EqualTo((50, 50, 50)));
+            Assert.That((stats.BasicCritPower, stats.PhysicalCritPower, stats.MagicCritPower), Is.EqualTo((200, 200, 200)));
+            var enemy = Create<EnemyAsset>("rat").Stats;
+            Assert.That((enemy.BasicCritChance, enemy.PhysicalCritChance, enemy.MagicCritChance), Is.EqualTo((0, 0, 0)));
+            Assert.That((enemy.BasicCritPower, enemy.PhysicalCritPower, enemy.MagicCritPower), Is.EqualTo((200, 200, 200)));
+        }
+
+        [Test]
+        public void Convert_SkillDamageKind()
+        {
+            var spark = Create<SkillAsset>("spark");
+            spark.DamageKind = SkillDamageKind.Magic;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { spark });
+
+            Assert.That(content.Skills[0].DamageKind, Is.EqualTo(SkillDamageKind.Magic));
+        }
+
+        [Test]
         public void Convert_EffectReferenceBecomesKey()
         {
             var poison = Create<EffectAsset>("poison");
@@ -261,6 +284,8 @@ namespace Pit.Tests.Authoring
                 Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].XpReward, Is.EqualTo(20));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.MaxHp, Is.EqualTo(100));
                 Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].IsStarter, Is.True, "the first hire needs a starter class");
+                Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].BaseStats.BasicCritChance, Is.EqualTo(50), "assets saved before the crit stats take the defaults");
+                Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].Stats.BasicCritPower, Is.EqualTo(200));
                 ref var sword = ref blob.Value.Items[blob.Value.FindItem(new ContentId("rusty_sword"))];
                 Assert.That(sword.Equipment, Is.EqualTo(EquipmentType.OneHandedWeapon));
                 Assert.That(sword.Modifiers[0].Flat, Is.EqualTo(3));

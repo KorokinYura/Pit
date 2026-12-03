@@ -68,6 +68,7 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });
             content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });
             content.Skills.Add(new SkillDefinition { Key = "whirlwind", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 });
+            content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, DamageKind = SkillDamageKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "second_wind", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 300, DamagePercent = 0, HealPercent = 30 });
             content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
             content.Skills.Add(new SkillDefinition
