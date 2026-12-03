@@ -5,6 +5,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Effects;
+using Pit.Sim.Items;
 using Pit.Sim.Movement;
 using Pit.Sim.Progression;
 using Pit.Sim.Stats;
@@ -98,6 +99,25 @@ namespace Pit.Authoring
         [Min(0)]
         public int BuybackCapacity = 10;
 
+        [Header("Enhancement")]
+        [Tooltip("Success chance in permille of a scroll on an item of each level: entry 0 is +0 → +1. Past the table an item can't be enhanced.")]
+        public int[] EnhanceSuccessChancePermille = { 1000, 1000, 1000, 1000, 600, 600, 400, 400, 100, 100 };
+
+        /// <summary>Keeps the chance table within 0…1000 per entry and within what EnhancementRules can hold, so the inspector shows what will be baked; CreateEnhancementRules clamps again for values set from code.</summary>
+        private void OnValidate()
+        {
+            int capacity = new EnhancementRules().SuccessChancePermille.Capacity;
+            if (EnhanceSuccessChancePermille.Length > capacity)
+            {
+                System.Array.Resize(ref EnhanceSuccessChancePermille, capacity);
+            }
+
+            for (int level = 0; level < EnhanceSuccessChancePermille.Length; level++)
+            {
+                EnhanceSuccessChancePermille[level] = math.clamp(EnhanceSuccessChancePermille[level], 0, 1000);
+            }
+        }
+
         public SimConfig CreateSimConfig()
         {
             return new SimConfig
@@ -167,6 +187,22 @@ namespace Pit.Authoring
             };
         }
 
+        public EnhancementRules CreateEnhancementRules()
+        {
+            var rules = new EnhancementRules();
+            foreach (int chance in EnhanceSuccessChancePermille)
+            {
+                if (rules.SuccessChancePermille.Length == rules.SuccessChancePermille.Capacity)
+                {
+                    break;
+                }
+
+                rules.SuccessChancePermille.Add(math.clamp(chance, 0, 1000));
+            }
+
+            return rules;
+        }
+
         public SimRandom CreateRandom()
         {
             return new SimRandom { Value = new Unity.Mathematics.Random(math.max(1u, RandomSeed)) };
@@ -195,7 +231,13 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateDecisionRules());
                 // The crystal id comes from the asset's name.
                 DependsOn(authoring.Crystal);
+                if (authoring.Crystal == null && authoring.CrystalValue > 0)
+                {
+                    Debug.LogError("SimConfigAuthoring: assign the Crystal item; without it dismantled and broken items yield nothing.", authoring);
+                }
+
                 AddComponent(entity, authoring.CreateEconomyRules());
+                AddComponent(entity, authoring.CreateEnhancementRules());
                 AddComponent(entity, authoring.CreatePhysicsStep());
                 AddComponent(entity, authoring.CreateRandom());
                 AddComponent(entity, new SimClock());

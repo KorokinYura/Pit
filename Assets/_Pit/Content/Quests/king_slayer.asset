@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
+  m_Name: king_slayer
+  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.QuestAsset
+  Objectives:
+  - Kind: 0
+    Enemy: {fileID: 11400000, guid: 0d1672623cd773b4ab6c062b2f41eeca, type: 2}
+    Location: {fileID: 0}
+    Item: {fileID: 0}
+    Count: 1
+  Requires: {fileID: 11400000, guid: c660ba4fe05a7fe4babedbaf04938282, type: 2}
+  IsRepeatable: 0
+  RewardGold: 100
+  RewardActiveCharacterSlots: 1
+  RewardItems:
+  - Item: {fileID: 11400000, guid: 5bd007f53ef2d6743a871e6f965dbca5, type: 2}
+    Count: 1

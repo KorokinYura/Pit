@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: iron_sword
+  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.ItemAsset
+  Kind: 10
+  MaxStack: 1
+  Price: 1500
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 10
+  Rank: 1
+  Modifiers:
+  - Stat: 10
+    Flat: 6
+    Percent: 0
+  MaxEnhancementLevel: 10
+  EnhancementModifiers:
+  - Stat: 10
+    Flat: 1
+    Percent: 0
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0

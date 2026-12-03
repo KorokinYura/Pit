@@ -16,3 +16,13 @@ MonoBehaviour:
   MaxStack: 99
   Price: 4
   IsSellable: 1
+  Rarity: 0
+  Equipment: 0
+  Rank: 0
+  Modifiers: []
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0

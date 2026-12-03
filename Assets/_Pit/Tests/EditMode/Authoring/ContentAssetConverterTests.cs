@@ -7,12 +7,16 @@ using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Pit.Tests.Authoring
 {
     public sealed class ContentAssetConverterTests
     {
+        private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
+
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
 
         [TearDown]
@@ -298,6 +302,80 @@ namespace Pit.Tests.Authoring
             {
                 blob.Dispose();
             }
+        }
+
+        [Test]
+        public void ShippedSubscene_ListsAllContentWithItemsEconomyAndQuests()
+        {
+            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            var defaultsObject = new GameObject("defaults");
+            try
+            {
+                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
+                var config = FindInScene<SimConfigAuthoring>(scene);
+                Assert.That(config.Crystal, Is.Not.Null);
+                Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
+                Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
+                foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
+                {
+                    var path = AssetDatabase.GUIDToAssetPath(guid);
+                    Assert.That(catalog, Does.Contain(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)), path + " is in the catalog");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(defaultsObject);
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
+        public void ShippedContentAssets_HaveItemsEconomyAndQuests()
+        {
+            var assets = new List<ScriptableObject>();
+            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
+            {
+                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
+            }
+
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            var configObject = new GameObject("config");
+            try
+            {
+                ref var content = ref blob.Value;
+                Assert.That(content.FindItem(new ContentId("crystal")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindShop(new ContentId("general_store")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindItem(new ContentId("weapon_scroll")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
+                Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(4));
+                int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
+                for (int i = 0; i < content.Items.Length; i++)
+                {
+                    Assert.That(content.Items[i].MaxEnhancementLevel, Is.LessThanOrEqualTo(chanceTableLength), "every level needs a chance");
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(configObject);
+                blob.Dispose();
+            }
+        }
+
+        private static T FindInScene<T>(Scene scene) where T : Component
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                var component = root.GetComponentInChildren<T>(true);
+                if (component != null)
+                {
+                    return component;
+                }
+            }
+
+            Assert.Fail(typeof(T).Name + " is missing from " + scene.path);
+            return null;
         }
 
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>

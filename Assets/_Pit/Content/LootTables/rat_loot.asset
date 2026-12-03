@@ -21,3 +21,7 @@ MonoBehaviour:
     ChancePermille: 100
     Min: 1
     Max: 1
+  - Item: {fileID: 11400000, guid: 42c4788ff2da5654f8d2235f77bcabe3, type: 2}
+    ChancePermille: 300
+    Min: 1
+    Max: 2

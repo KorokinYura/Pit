@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Authoring.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -42,6 +43,17 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(_expected.CreateDecisionRules()));
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(ChancesOf(_expected.CreateEnhancementRules())));
+        }
+
+        [Test]
+        public void Enhancement_ChancesClampedToTheTable()
+        {
+            _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(new[] { 1000, 0, 500 }));
+
+            _authoring.EnhanceSuccessChancePermille = new int[100];
+            Assert.That(ChancesOf(_authoring.CreateEnhancementRules()).Length, Is.EqualTo(new EnhancementRules().SuccessChancePermille.Capacity));
         }
 
         [Test]
@@ -86,6 +98,17 @@ namespace Pit.Tests.Authoring
         {
             _authoring.RandomSeed = 0;
             Assert.That(_authoring.CreateRandom().Value.state, Is.Not.EqualTo(0u));
+        }
+
+        private int[] ChancesOf(EnhancementRules rules)
+        {
+            var chances = new int[rules.SuccessChancePermille.Length];
+            for (int level = 0; level < chances.Length; level++)
+            {
+                chances[level] = rules.SuccessChancePermille[level];
+            }
+
+            return chances;
         }
     }
 }
