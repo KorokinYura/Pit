@@ -39,6 +39,9 @@ namespace Pit.Authoring
         [Range(0, 100)]
         [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion.")]
         public int DefaultHealThresholdPercent = 50;
+        [Min(1)]
+        [Tooltip("How many quests the quest log holds at once.")]
+        public int MaxActiveQuests = 5;
 
         [Header("Loot")]
         [Min(1)]
@@ -108,6 +111,7 @@ namespace Pit.Authoring
                 LootScatter = LootScatter,
                 LocationSpacing = LocationSpacing,
                 DefaultHealThresholdPercent = DefaultHealThresholdPercent,
+                MaxActiveQuests = MaxActiveQuests,
             };
         }
 

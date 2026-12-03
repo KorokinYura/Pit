@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
@@ -11,6 +12,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Loot;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -299,6 +301,34 @@ namespace Pit.Tests.Support
             {
                 using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>());
                 return EntityManager.GetBuffer<BuybackEntry>(query.GetSingletonEntity()).AsNativeArray().ToArray();
+            }
+        }
+
+        /// <summary>Requests taking a quest and runs one tick.</summary>
+        public void TakeQuest(string questKey)
+        {
+            Request(new TakeQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>Requests abandoning a quest and runs one tick.</summary>
+        public void AbandonQuest(string questKey)
+        {
+            Request(new AbandonQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>The quest log's active quests in taking order; exists after the first tick.</summary>
+        public ActiveQuest[] ActiveQuests => EntityManager.GetBuffer<ActiveQuest>(QuestLogEntity).AsNativeArray().ToArray();
+
+        /// <summary>Every quest completed at least once; exists after the first tick.</summary>
+        public ContentId[] CompletedQuests => EntityManager.GetBuffer<CompletedQuest>(QuestLogEntity).AsNativeArray().ToArray().Select(quest => quest.QuestId).ToArray();
+
+        /// <summary>The quest log singleton entity.</summary>
+        public Entity QuestLogEntity
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+                return query.GetSingletonEntity();
             }
         }
 

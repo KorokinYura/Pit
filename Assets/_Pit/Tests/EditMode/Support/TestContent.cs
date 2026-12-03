@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 
@@ -19,6 +20,7 @@ namespace Pit.Tests.Support
             AddEnemies(content);
             AddItems(content);
             AddLocations(content);
+            AddQuests(content);
             return content;
         }
 
@@ -211,6 +213,49 @@ namespace Pit.Tests.Support
         private StatModifier Flat(StatType stat, int value)
         {
             return new StatModifier { Stat = stat, Flat = value };
+        }
+
+        private void AddQuests(ContentDefinitions content)
+        {
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "rat_hunt",
+                Objectives = new List<QuestObjectiveDefinition> { Kill("rat", 3, "field") },
+                IsRepeatable = true,
+                RewardGold = 30,
+                RewardItems = new List<QuestRewardDefinition> { new QuestRewardDefinition { Item = "rage_potion", Count = 1 } },
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "king_slayer",
+                Objectives = new List<QuestObjectiveDefinition> { Kill("rat_king", 1) },
+                Requires = "rat_hunt",
+                RewardGold = 100,
+                RewardActiveCharacterSlots = 1,
+                RewardItems = new List<QuestRewardDefinition> { new QuestRewardDefinition { Item = "long_sword_blade", Count = 1 } },
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "tail_collector",
+                Objectives = new List<QuestObjectiveDefinition>
+                {
+                    Kill("rat", 2),
+                    new QuestObjectiveDefinition { Kind = QuestObjectiveKind.BringItems, Item = "rat_tail", Count = 3 },
+                },
+                IsRepeatable = true,
+                RewardGold = 40,
+            });
+            content.Quests.Add(new QuestDefinition
+            {
+                Key = "veteran",
+                Objectives = new List<QuestObjectiveDefinition> { new QuestObjectiveDefinition { Kind = QuestObjectiveKind.ReachLevel, Count = 3 } },
+                RewardGold = 200,
+            });
+        }
+
+        private QuestObjectiveDefinition Kill(string enemy, int count, string? location = null)
+        {
+            return new QuestObjectiveDefinition { Kind = QuestObjectiveKind.Kill, Enemy = enemy, Location = location, Count = count };
         }
 
         private void AddLocations(ContentDefinitions content)

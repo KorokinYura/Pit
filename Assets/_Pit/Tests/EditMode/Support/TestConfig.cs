@@ -28,6 +28,7 @@ namespace Pit.Tests.Support
                 LootScatter = 0.3f,
                 LocationSpacing = 1000f,
                 DefaultHealThresholdPercent = 50,
+                MaxActiveQuests = 5,
             };
         }
 

@@ -712,7 +712,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `enum QuestObjectiveKind { Kill = 0, BringItems = 10, ReachLevel = 20 }`.
   - `QuestObjectiveDefinition { QuestObjectiveKind Kind; string? Enemy; string? Location /* Kill only; null = any location */; string? Item; int Count /* kills, items or the level */; }` → `QuestObjectiveBlob { QuestObjectiveKind Kind; ContentId EnemyId; ContentId LocationId; ContentId ItemId; int Count; }`.
   - `QuestDefinition { string Key; List<QuestObjectiveDefinition> Objectives; string? Requires /* a quest that must be completed first */; bool IsRepeatable; int RewardGold; int RewardActiveCharacterSlots; List<QuestRewardDefinition> RewardItems; }`, `QuestRewardDefinition { string Item; int Count; }` → `QuestBlob { ContentId Id; BlobArray<QuestObjectiveBlob> Objectives; ContentId RequiredQuestId; bool IsRepeatable; int RewardGold; int RewardActiveCharacterSlots; BlobArray<QuestRewardBlob> RewardItems; }`, `QuestRewardBlob { ContentId ItemId; int Count; }`, `ContentBlob.Quests` + `FindQuest`.
-  - Builder: unknown enemy/location/item/required quest → `KeyNotFoundException`; no objectives or more than `ActiveQuest.MaxObjectives`; a Kill objective without an enemy or with an item; a BringItems objective without an item or with an enemy or location; a ReachLevel objective with an enemy, location or item; `Count < 1` (ReachLevel: `< 2`, every character starts at level 1); reward `Count < 1`; `RewardActiveCharacterSlots < 0`; character slots on a repeatable quest; a chain that loops back to itself → `ArgumentOutOfRangeException`.
+  - Builder: unknown enemy/location/item/required quest → `KeyNotFoundException`; no objectives or more than `ActiveQuest.MaxObjectives`; a Kill objective without an enemy or with an item; a BringItems objective without an item or with an enemy or location; a ReachLevel objective with an enemy, location or item; `Count < 1` (ReachLevel: `< 2`, every character starts at level 1); reward `Count < 1`; `RewardGold < 0`, `RewardActiveCharacterSlots < 0`; character slots on a repeatable quest; a chain that loops back to itself → `ArgumentOutOfRangeException`.
   - `TestContent`: `rat_hunt` (Kill rat ×3 in `field`; repeatable; 30 gold, `rage_potion` ×1); `king_slayer` (Kill rat_king ×1, any location; requires `rat_hunt`; one-time; 100 gold, +1 active character slot, `long_sword_blade` ×1); `tail_collector` (Kill rat ×2, any location, and BringItems rat_tail ×3; repeatable; 40 gold); `veteran` (ReachLevel 3; one-time; 200 gold).
   - `struct QuestLog : IComponentData {}` (singleton tag) with buffers `ActiveQuest : IBufferElementData { const int MaxObjectives = 4; ContentId QuestId; int4 Progress /* per objective, in order */; }` (UI shows `Progress[i] / Count` live) and `CompletedQuest : IBufferElementData { ContentId QuestId; }` (every quest completed at least once, repeatable or not; chains and one-time quests read it). Four objectives fit one `int4` without a second buffer; the builder enforces the limit.
   - `struct TakeQuestRequest : IComponentData { ContentId QuestId; }`, `struct AbandonQuestRequest : IComponentData { ContentId QuestId; }`.
@@ -727,9 +727,16 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Take_ChainUnlocked_Allowed() { /* CompletedQuest rat_hunt added by the test → king_slayer taken */ }
 [Test] public void Take_CompletedOneTime_Rejected() { /* CompletedQuest rat_hunt and king_slayer → king_slayer rejected, rat_hunt (repeatable) allowed */ }
 [Test] public void Take_OverLimit_Rejected() { /* MaxActiveQuests 1 → second quest rejected */ }
+[Test] public void Take_FromLocation_Allowed() { }
+[Test] public void Take_Unknown_Rejected() { }
+[Test] public void Take_SeveralInOneTick_QuestIdOrder() { }
+[Test] public void Take_SameQuestTwiceInOneTick_OneTaken() { }
+[Test] public void TakeAndAbandon_InOneTick_TakeFirst() { }
 [Test] public void Abandon_RemovesQuest() { }
+[Test] public void Abandon_ThenTakeAgain_StartsFromZero() { }
+[Test] public void Abandon_NotActive_Rejected() { }
 [Test] public void Build_QuestObjectives() { /* tail_collector → two objectives in order; veteran → ReachLevel 3 */ }
-[Test] public void Build_QuestUnknownEnemy_Throws() { }
+[Test] public void Build_QuestUnknownReference_Throws() { /* enemy, location, reward item, required quest */ }
 [Test] public void Build_BadObjectives_Throws() { /* none, five, Kill with an item, BringItems with an enemy, ReachLevel 1, Count 0 */ }
 [Test] public void Build_QuestChainLoop_Throws() { /* rat_hunt.Requires = "king_slayer" → throws */ }
 [Test] public void Build_RepeatableQuestWithCharacterSlots_Throws() { }

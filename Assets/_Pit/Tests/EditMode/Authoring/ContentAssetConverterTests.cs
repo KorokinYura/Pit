@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Authoring.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 using UnityEditor;
@@ -175,6 +176,39 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
+        }
+
+        [Test]
+        public void Convert_QuestReferencesBecomeKeys()
+        {
+            var rat = Create<EnemyAsset>("rat");
+            var field = Create<LocationAsset>("field");
+            var tail = Create<ItemAsset>("rat_tail");
+            var first = Create<QuestAsset>("first");
+            var quest = Create<QuestAsset>("rat_quest");
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.Kill, Enemy = rat, Location = field, Count = 3 });
+            quest.Objectives.Add(new QuestObjectiveEntry { Kind = QuestObjectiveKind.BringItems, Item = tail, Count = 2 });
+            quest.Requires = first;
+            quest.RewardGold = 30;
+            quest.RewardActiveCharacterSlots = 1;
+            quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { rat, field, tail, first, quest });
+
+            var definition = content.Quests.Find(candidate => candidate.Key == "rat_quest");
+            Assert.That(definition.Requires, Is.EqualTo("first"));
+            Assert.That(definition.Objectives[0].Kind, Is.EqualTo(QuestObjectiveKind.Kill));
+            Assert.That(definition.Objectives[0].Enemy, Is.EqualTo("rat"));
+            Assert.That(definition.Objectives[0].Location, Is.EqualTo("field"));
+            Assert.That(definition.Objectives[0].Item, Is.Null);
+            Assert.That(definition.Objectives[0].Count, Is.EqualTo(3));
+            Assert.That(definition.Objectives[1].Item, Is.EqualTo("rat_tail"));
+            Assert.That(definition.Objectives[1].Enemy, Is.Null);
+            Assert.That(definition.RewardGold, Is.EqualTo(30));
+            Assert.That(definition.RewardActiveCharacterSlots, Is.EqualTo(1));
+            Assert.That(definition.RewardItems[0].Item, Is.EqualTo("rat_tail"));
+            Assert.That(definition.RewardItems[0].Count, Is.EqualTo(2));
+            Assert.That(content.Quests.Find(candidate => candidate.Key == "first").Requires, Is.Null);
         }
 
         [Test]

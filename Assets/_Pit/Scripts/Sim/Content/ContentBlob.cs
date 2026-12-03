@@ -1,3 +1,4 @@
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -20,6 +21,7 @@ namespace Pit.Sim.Content
         public BlobArray<LocationBlob> Locations;
         public BlobArray<ShopBlob> Shops;
         public BlobArray<RecipeBlob> Recipes;
+        public BlobArray<QuestBlob> Quests;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
 
@@ -40,6 +42,8 @@ namespace Pit.Sim.Content
         public int FindShop(ContentId id) => Find(ref Shops, id);
 
         public int FindRecipe(ContentId id) => Find(ref Recipes, id);
+
+        public int FindQuest(ContentId id) => Find(ref Quests, id);
 
         private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
         {
@@ -211,6 +215,36 @@ namespace Pit.Sim.Content
     }
 
     public struct RecipeIngredientBlob
+    {
+        public ContentId ItemId;
+        public int Count;
+    }
+
+    public struct QuestBlob : IContentEntry
+    {
+        public ContentId Id;
+        public BlobArray<QuestObjectiveBlob> Objectives;
+        /// <summary>None when the quest needs no other quest first.</summary>
+        public ContentId RequiredQuestId;
+        public bool IsRepeatable;
+        public int RewardGold;
+        public int RewardActiveCharacterSlots;
+        public BlobArray<QuestRewardBlob> RewardItems;
+
+        ContentId IContentEntry.Id => Id;
+    }
+
+    public struct QuestObjectiveBlob
+    {
+        public QuestObjectiveKind Kind;
+        public ContentId EnemyId;
+        /// <summary>None for any location.</summary>
+        public ContentId LocationId;
+        public ContentId ItemId;
+        public int Count;
+    }
+
+    public struct QuestRewardBlob
     {
         public ContentId ItemId;
         public int Count;

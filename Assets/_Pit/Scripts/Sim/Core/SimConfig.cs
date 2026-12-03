@@ -17,5 +17,7 @@ namespace Pit.Sim.Core
         public float LocationSpacing;
         /// <summary>A new character's HealThreshold: below this percent of MaxHp autobattle drinks a healing potion.</summary>
         public int DefaultHealThresholdPercent;
+        /// <summary>How many quests the quest log holds at once.</summary>
+        public int MaxActiveQuests;
     }
 }

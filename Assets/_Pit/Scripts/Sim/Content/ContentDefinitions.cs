@@ -1,5 +1,6 @@
 #nullable enable
 using System.Collections.Generic;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 
@@ -21,6 +22,7 @@ namespace Pit.Sim.Content
         public List<LocationDefinition> Locations = new List<LocationDefinition>();
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
         public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
+        public List<QuestDefinition> Quests = new List<QuestDefinition>();
     }
 
     public sealed class ClassDefinition
@@ -137,6 +139,38 @@ namespace Pit.Sim.Content
     }
 
     public sealed class RecipeIngredientDefinition
+    {
+        public string Item = string.Empty;
+        public int Count = 1;
+    }
+
+    /// <summary>A quest: every objective must be met before the player claims the rewards.</summary>
+    public sealed class QuestDefinition
+    {
+        public string Key = string.Empty;
+        public List<QuestObjectiveDefinition> Objectives = new List<QuestObjectiveDefinition>();
+        /// <summary>A quest that must be completed first; null for none.</summary>
+        public string? Requires;
+        public bool IsRepeatable;
+        public int RewardGold;
+        public int RewardActiveCharacterSlots;
+        public List<QuestRewardDefinition> RewardItems = new List<QuestRewardDefinition>();
+    }
+
+    public sealed class QuestObjectiveDefinition
+    {
+        public QuestObjectiveKind Kind;
+        /// <summary>Kill only.</summary>
+        public string? Enemy;
+        /// <summary>Kill only; null = any location.</summary>
+        public string? Location;
+        /// <summary>BringItems only.</summary>
+        public string? Item;
+        /// <summary>Kills, items, or the level to reach.</summary>
+        public int Count = 1;
+    }
+
+    public sealed class QuestRewardDefinition
     {
         public string Item = string.Empty;
         public int Count = 1;

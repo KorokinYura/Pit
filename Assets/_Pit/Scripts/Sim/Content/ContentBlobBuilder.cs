@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Sim.Items;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
@@ -24,11 +25,12 @@ namespace Pit.Sim.Content
                 Enemies = CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
                 Items = CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = CollectIds(definitions.LootTables, table => table.Key, "loot table"),
+                Locations = CollectIds(definitions.Locations, location => location.Key, "location"),
+                Quests = CollectIds(definitions.Quests, quest => quest.Key, "quest"),
                 PassiveSkills = new HashSet<ContentId>(definitions.Skills.FindAll(skill => skill.IsPassive).ConvertAll(skill => new ContentId(skill.Key))),
                 SkillBooks = new HashSet<ContentId>(definitions.Items.FindAll(item => item.Kind == ItemKind.SkillBook).ConvertAll(item => new ContentId(item.Key))),
             };
             CollectIds(definitions.Classes, characterClass => characterClass.Key, "class");
-            CollectIds(definitions.Locations, location => location.Key, "location");
             CollectIds(definitions.Shops, shop => shop.Key, "shop");
             CollectIds(definitions.Recipes, recipe => recipe.Key, "recipe");
 
@@ -45,6 +47,7 @@ namespace Pit.Sim.Content
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
+                BuildQuests(ref builder, ref root, definitions.Quests, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
@@ -382,6 +385,99 @@ namespace Pit.Sim.Content
             }
         }
 
+        private void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, KnownIds ids)
+        {
+            RejectChainLoops(definitions);
+            var sorted = SortById(definitions, quest => quest.Key);
+            var array = builder.Allocate(ref root.Quests, sorted.Count);
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var definition = sorted[i];
+                ref var entry = ref array[i];
+                entry.Id = new ContentId(definition.Key);
+                entry.RequiredQuestId = ResolveOptional(definition.Requires, ids.Quests, "quest", definition.Key);
+                entry.IsRepeatable = definition.IsRepeatable;
+                entry.RewardGold = definition.RewardGold;
+                entry.RewardActiveCharacterSlots = definition.RewardActiveCharacterSlots;
+                bool hasBadRewards = definition.RewardGold < 0 || definition.RewardActiveCharacterSlots < 0
+                    || (definition.IsRepeatable && definition.RewardActiveCharacterSlots > 0);
+                if (definition.Objectives.Count == 0 || definition.Objectives.Count > ActiveQuest.MaxObjectives || hasBadRewards)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' needs 1…{ActiveQuest.MaxObjectives} objectives, non-negative rewards and no character slots if repeatable.");
+                }
+
+                var objectives = builder.Allocate(ref entry.Objectives, definition.Objectives.Count);
+                for (int o = 0; o < definition.Objectives.Count; o++)
+                {
+                    objectives[o] = BuildObjective(definition.Objectives[o], ids, definition.Key);
+                }
+
+                var rewards = builder.Allocate(ref entry.RewardItems, definition.RewardItems.Count);
+                for (int r = 0; r < definition.RewardItems.Count; r++)
+                {
+                    var reward = definition.RewardItems[r];
+                    var itemId = ResolveRequired(reward.Item, ids.Items, "item", definition.Key);
+                    if (reward.Count < 1)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' rewards '{reward.Item}' with Count < 1.");
+                    }
+
+                    rewards[r] = new QuestRewardBlob { ItemId = itemId, Count = reward.Count };
+                }
+            }
+        }
+
+        /// <summary>
+        /// Kill names an enemy (and maybe a location), BringItems an item, ReachLevel neither; each needs Count >= 1,
+        /// a level at least 2 since every character starts at level 1.
+        /// </summary>
+        private QuestObjectiveBlob BuildObjective(QuestObjectiveDefinition definition, KnownIds ids, string questKey)
+        {
+            var objective = new QuestObjectiveBlob
+            {
+                Kind = definition.Kind,
+                EnemyId = ResolveOptional(definition.Enemy, ids.Enemies, "enemy", questKey),
+                LocationId = ResolveOptional(definition.Location, ids.Locations, "location", questKey),
+                ItemId = ResolveOptional(definition.Item, ids.Items, "item", questKey),
+                Count = definition.Count,
+            };
+            bool isValid = definition.Kind switch
+            {
+                QuestObjectiveKind.Kill => !objective.EnemyId.IsNone && objective.ItemId.IsNone && objective.Count >= 1,
+                QuestObjectiveKind.BringItems => !objective.ItemId.IsNone && objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.Count >= 1,
+                QuestObjectiveKind.ReachLevel => objective.EnemyId.IsNone && objective.LocationId.IsNone && objective.ItemId.IsNone && objective.Count >= 2,
+                _ => false,
+            };
+            if (!isValid)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Quest '{questKey}' has a {definition.Kind} objective with the wrong references or count.");
+            }
+
+            return objective;
+        }
+
+        /// <summary>A quest can't require itself, directly or through a chain of required quests.</summary>
+        private void RejectChainLoops(List<QuestDefinition> definitions)
+        {
+            var required = new Dictionary<string, string?>();
+            foreach (var definition in definitions)
+            {
+                required[definition.Key] = definition.Requires;
+            }
+
+            foreach (var definition in definitions)
+            {
+                var visited = new HashSet<string> { definition.Key };
+                for (var next = definition.Requires; !string.IsNullOrEmpty(next) && required.TryGetValue(next!, out var after); next = after)
+                {
+                    if (!visited.Add(next!))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' leads into a chain of required quests that loops back on '{next}'.");
+                    }
+                }
+            }
+        }
+
         private void BuildLootTables(ref BlobBuilder builder, ref ContentBlob root, List<LootTableDefinition> definitions, KnownIds ids)
         {
             var sorted = SortById(definitions, table => table.Key);
@@ -606,6 +702,8 @@ namespace Pit.Sim.Content
             public HashSet<ContentId> Enemies = new HashSet<ContentId>();
             public HashSet<ContentId> Items = new HashSet<ContentId>();
             public HashSet<ContentId> LootTables = new HashSet<ContentId>();
+            public HashSet<ContentId> Locations = new HashSet<ContentId>();
+            public HashSet<ContentId> Quests = new HashSet<ContentId>();
             public HashSet<ContentId> PassiveSkills = new HashSet<ContentId>();
             /// <summary>Items of kind SkillBook.</summary>
             public HashSet<ContentId> SkillBooks = new HashSet<ContentId>();

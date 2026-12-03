@@ -50,6 +50,9 @@ namespace Pit.Authoring
                     case RecipeAsset recipe:
                         content.Recipes.Add(ToDefinition(recipe));
                         break;
+                    case QuestAsset quest:
+                        content.Quests.Add(ToDefinition(quest));
+                        break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
                     default:
@@ -167,6 +170,36 @@ namespace Pit.Authoring
             foreach (var ingredient in asset.Ingredients)
             {
                 definition.Ingredients.Add(new RecipeIngredientDefinition { Item = KeyOf(ingredient.Item), Count = ingredient.Count });
+            }
+
+            return definition;
+        }
+
+        private QuestDefinition ToDefinition(QuestAsset asset)
+        {
+            var definition = new QuestDefinition
+            {
+                Key = asset.name,
+                Requires = asset.Requires != null ? asset.Requires.name : null,
+                IsRepeatable = asset.IsRepeatable,
+                RewardGold = asset.RewardGold,
+                RewardActiveCharacterSlots = asset.RewardActiveCharacterSlots,
+            };
+            foreach (var objective in asset.Objectives)
+            {
+                definition.Objectives.Add(new QuestObjectiveDefinition
+                {
+                    Kind = objective.Kind,
+                    Enemy = objective.Enemy != null ? objective.Enemy.name : null,
+                    Location = objective.Location != null ? objective.Location.name : null,
+                    Item = objective.Item != null ? objective.Item.name : null,
+                    Count = objective.Count,
+                });
+            }
+
+            foreach (var reward in asset.RewardItems)
+            {
+                definition.RewardItems.Add(new QuestRewardDefinition { Item = KeyOf(reward.Item), Count = reward.Count });
             }
 
             return definition;

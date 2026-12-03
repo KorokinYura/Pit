@@ -1,6 +1,7 @@
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Unity.Burst;
 using Unity.Collections;
@@ -9,8 +10,8 @@ using Unity.Entities;
 namespace Pit.Sim.Core
 {
     /// <summary>
-    /// Creates the player's shared state once: the shared stash with an empty, growing inventory, and the empty buyback
-    /// list.
+    /// Creates the player's shared state once: the shared stash with an empty, growing inventory, the empty buyback list
+    /// and the empty quest log.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -32,6 +33,10 @@ namespace Pit.Sim.Core
             var buyback = commands.CreateEntity();
             commands.AddComponent<BuybackList>(buyback);
             commands.AddBuffer<BuybackEntry>(buyback);
+            var questLog = commands.CreateEntity();
+            commands.AddComponent<QuestLog>(questLog);
+            commands.AddBuffer<ActiveQuest>(questLog);
+            commands.AddBuffer<CompletedQuest>(questLog);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
