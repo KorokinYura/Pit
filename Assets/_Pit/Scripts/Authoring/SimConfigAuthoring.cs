@@ -90,6 +90,9 @@ namespace Pit.Authoring
         public ItemAsset? Crystal;
         [Min(1)]
         public int CrystalValue = 500;
+        [Tooltip("How many recent sales the shop keeps for buyback; 0 turns buyback off.")]
+        [Min(0)]
+        public int BuybackCapacity = 10;
 
         public SimConfig CreateSimConfig()
         {
@@ -155,6 +158,7 @@ namespace Pit.Authoring
                 SellPricePercent = SellPricePercent,
                 CrystalItemId = Crystal != null ? new ContentId(Crystal.name) : default,
                 CrystalValue = CrystalValue,
+                BuybackCapacity = BuybackCapacity,
             };
         }
 

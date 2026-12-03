@@ -50,6 +50,7 @@ namespace Pit.Tests.Authoring
             Assert.That(economy.FreeHires, Is.EqualTo(1));
             Assert.That(economy.SellPricePercent, Is.EqualTo(25));
             Assert.That(economy.CrystalValue, Is.EqualTo(500));
+            Assert.That(economy.BuybackCapacity, Is.EqualTo(10));
             Assert.That(economy.CrystalItemId.IsNone, Is.True, "no crystal asset assigned");
         }
 

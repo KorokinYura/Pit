@@ -15,6 +15,10 @@ namespace Pit.Sim.Economy
         public ContentId CrystalItemId;
         /// <summary>The gold worth of one crystal; an item yields its price divided by it.</summary>
         public int CrystalValue;
+        /// <summary>
+        /// How many recent sales can be bought back; 0 turns buyback off. A lowered value trims the list at the next sale.
+        /// </summary>
+        public int BuybackCapacity;
 
         /// <summary>The cost of the next character when <paramref name="hiredCount"/> characters are already hired.</summary>
         public int CalculateHireCost(int hiredCount)

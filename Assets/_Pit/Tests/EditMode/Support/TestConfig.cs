@@ -91,6 +91,7 @@ namespace Pit.Tests.Support
                 SellPricePercent = 25,
                 CrystalItemId = new ContentId("crystal"),
                 CrystalValue = 500,
+                BuybackCapacity = 10,
             };
         }
     }

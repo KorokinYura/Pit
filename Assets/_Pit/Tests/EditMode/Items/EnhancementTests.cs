@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -374,15 +375,16 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void Sell_DestroysInstance()
+        public void Sell_KeepsInstanceForBuyback()
         {
             using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
             sim.Enhance(Stash(sim), 0, Stash(sim), 1);
-            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+            var instance = Get(sim, Stash(sim), 0).Instance;
 
             sim.Sell(0, "iron_sword");
 
-            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+            Assert.That(sim.BuybackList.Single().Instance, Is.EqualTo(instance));
             Assert.That(sim.Gold, Is.EqualTo(375));
         }
 

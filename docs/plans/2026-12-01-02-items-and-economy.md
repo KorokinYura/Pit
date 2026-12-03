@@ -673,7 +673,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
   - `EconomyRules.BuybackCapacity` (`int >= 0`; 0 turns buyback off).
   - `struct BuybackList : IComponentData {}` — singleton tag created by `PlayerStateBootstrapSystem` with the buffer `[InternalBufferCapacity(0)] struct BuybackEntry : IBufferElementData { ContentId ItemId; int Count; Entity Instance; long Price /* the gold the sale paid */; }`, oldest first.
   - `SellItemSystem` appends `{ ItemId, Count sold, Instance (only when the whole stack is sold), Price paid }` after each sale instead of destroying the instance; when the list is longer than `BuybackCapacity`, the oldest entries are removed and their instances destroyed.
-  - `struct BuybackItemRequest : IComponentData { int Index; ContentId ItemId /* the item the player saw at that index */; }` — `BuybackItemSystem`, after `LearnSkillSystem`; rejects an index out of range, an entry that doesn't hold `ItemId` (earlier requests in the tick may have shifted the list) or `Gold < Price`; otherwise `Gold -= Price`, the stack (instance and all) is placed into the stash with `TryPlace` (the stash is unlimited, so it always fits) and the entry is removed. Requests are applied from the highest index down, so removing one entry never shifts the index of a later request; equal indices by `ItemId`.
+  - `struct BuybackItemRequest : IComponentData { int Index; ContentId ItemId /* the item the player saw at that index */; }` — `BuybackItemSystem`, after `LearnSkillSystem`; rejects an index out of range, an entry that doesn't hold `ItemId` (earlier requests in the tick may have shifted the list) or `Gold < Price`; otherwise `Gold -= Price`, the stack (instance and all) is placed into the stash with `TryPlace` (the stash is unlimited, so it always fits) and the entry is removed. Requests are applied from the highest index down, so removing one entry never shifts the index of a later request; equal indices by `ItemId`. Once an entry is bought, a later request for the same or a higher index is rejected (it would land on a newer entry the player never picked).
   - Buying back is a new purchase, not an undo: nothing else that happened since the sale is rolled back.
 
 - [ ] **Step 1: Write failing tests**
@@ -686,6 +686,9 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void Buyback_NotEnoughGold_Rejected() { /* sold for 375, Gold set to 374 → rejected, entry kept */ }
 [Test] public void Buyback_WrongIndexOrItem_Rejected() { }
 [Test] public void Buyback_TwoInOneTick_BothReturned() { /* indices 0 and 1 in one tick → both items back, list empty */ }
+[Test] public void Buyback_SameIndexTwice_OnlyOneReturned() { }
+[Test] public void Sell_SeveralIntoFullList_DropsOldestInOrder() { }
+[Test] public void Buyback_ItemRemovedFromContent_Rejected() { }
 [Test] public void Buyback_CapacityZero_KeepsNothing() { /* BuybackCapacity 0 → selling an enhanced item destroys its instance, list empty */ }
 [Test] public void Buyback_WhileGroupInLocation_Allowed() { }
 ```

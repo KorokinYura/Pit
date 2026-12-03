@@ -286,6 +286,22 @@ namespace Pit.Tests.Support
             Request(new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
         }
 
+        /// <summary>Requests buying back the recent sale at an index of the buyback list and runs one tick.</summary>
+        public void Buyback(int index, string itemKey)
+        {
+            Request(new BuybackItemRequest { Index = index, ItemId = new ContentId(itemKey) });
+        }
+
+        /// <summary>The recent sales that can be bought back, oldest first; exists after the first tick.</summary>
+        public BuybackEntry[] BuybackList
+        {
+            get
+            {
+                using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>());
+                return EntityManager.GetBuffer<BuybackEntry>(query.GetSingletonEntity()).AsNativeArray().ToArray();
+            }
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {

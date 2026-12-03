@@ -7,14 +7,17 @@ using Pit.Sim.Roster;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.Economy
 {
     /// <summary>
     /// Sells items from a slot of the shared stash (Yura: items are sold only from the stash, never from a character's
     /// inventory or equipment) for EconomyRules.CalculateSellPrice. An empty or locked slot, an item that can't be sold or
-    /// a count above the stack is rejected, and so is a slot that no longer holds the item the request names. Requests are
-    /// applied in slot order, then item, then count (a whole-stack sale first).
+    /// a count above the stack is rejected, and so is a slot that no longer holds the item the request names. Each sale is
+    /// appended to the buyback list with the gold it paid and, when the whole stack goes, its instance; entries beyond
+    /// EconomyRules.BuybackCapacity drop out oldest first and take their instances with them. Requests are applied in slot
+    /// order, then item, then count (a whole-stack sale first).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SetSkillBarSlotSystem))]
@@ -31,6 +34,7 @@ namespace Pit.Sim.Economy
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
             state.RequireForUpdate<SharedStash>();
+            state.RequireForUpdate<BuybackList>();
         }
 
         [BurstCompile]
@@ -47,6 +51,7 @@ namespace Pit.Sim.Economy
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
+            var buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>();
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -78,19 +83,38 @@ namespace Pit.Sim.Economy
 
                 slot.Count -= count;
                 containers.Set(stash, request.Slot, slot.Count > 0 ? slot : default);
-                if (slot.Count == 0 && slot.Instance != Entity.Null)
-                {
-                    // An upgraded item leaves the game with its upgrades.
-                    commands.DestroyEntity(slot.Instance);
-                }
-
-                wallet.Gold += economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
+                long price = economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
+                wallet.Gold += price;
+                buyback.Add(new BuybackEntry { ItemId = request.ItemId, Count = count, Instance = slot.Count == 0 ? slot.Instance : Entity.Null, Price = price });
             }
+
+            DropOldest(buyback, economy.BuybackCapacity, commands);
 
             requests.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>
+        /// Keeps the newest <paramref name="capacity"/> entries; an upgraded item pushed out leaves the game with its
+        /// upgrades.
+        /// </summary>
+        private void DropOldest(DynamicBuffer<BuybackEntry> buyback, int capacity, EntityCommandBuffer commands)
+        {
+            int excess = buyback.Length - math.max(0, capacity);
+            for (int i = 0; i < excess; i++)
+            {
+                if (buyback[i].Instance != Entity.Null)
+                {
+                    commands.DestroyEntity(buyback[i].Instance);
+                }
+            }
+
+            if (excess > 0)
+            {
+                buyback.RemoveRange(0, excess);
+            }
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

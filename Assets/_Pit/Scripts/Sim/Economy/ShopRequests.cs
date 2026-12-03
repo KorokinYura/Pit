@@ -25,4 +25,14 @@ namespace Pit.Sim.Economy
         public ContentId ItemId;
         public int Count;
     }
+
+    /// <summary>
+    /// Buys back the recent sale at Index of the buyback list into the stash. ItemId is the item the player saw there:
+    /// sales and buybacks earlier in the tick may have shifted the list, and a shifted entry of another item is rejected.
+    /// </summary>
+    public struct BuybackItemRequest : IComponentData
+    {
+        public int Index;
+        public ContentId ItemId;
+    }
 }
