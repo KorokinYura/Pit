@@ -35,7 +35,8 @@ namespace Pit.Authoring
         [Min(1)]
         public int SkillBarSlotCount = 8;
         [Min(1)]
-        public int MaxActiveCharacters = 4;
+        [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
+        public int StartingActiveCharacterLimit = 3;
         [Range(0, 100)]
         [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion.")]
         public int DefaultHealThresholdPercent = 50;
@@ -105,7 +106,7 @@ namespace Pit.Authoring
                 GroundItemDespawnTicks = GroundItemDespawnTicks,
                 InventorySlotCount = InventorySlotCount,
                 SkillBarSlotCount = SkillBarSlotCount,
-                MaxActiveCharacters = MaxActiveCharacters,
+                StartingActiveCharacterLimit = StartingActiveCharacterLimit,
                 LootSafeRadius = LootSafeRadius,
                 PickupRadius = PickupRadius,
                 LootScatter = LootScatter,

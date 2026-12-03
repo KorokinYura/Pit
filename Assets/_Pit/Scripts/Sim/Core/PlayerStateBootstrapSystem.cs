@@ -10,14 +10,20 @@ using Unity.Entities;
 namespace Pit.Sim.Core
 {
     /// <summary>
-    /// Creates the player's shared state once: the shared stash with an empty, growing inventory, the empty buyback list
-    /// and the empty quest log.
+    /// Creates the player's shared state once: the shared stash with an empty, growing inventory, the empty buyback list,
+    /// the empty quest log and the active character limit from SimConfig.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
     [UpdateBefore(typeof(HireCharacterSystem))]
     public partial struct PlayerStateBootstrapSystem : ISystem
     {
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            state.RequireForUpdate<SimConfig>();
+        }
+
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
@@ -37,6 +43,8 @@ namespace Pit.Sim.Core
             commands.AddComponent<QuestLog>(questLog);
             commands.AddBuffer<ActiveQuest>(questLog);
             commands.AddBuffer<CompletedQuest>(questLog);
+            var limit = commands.CreateEntity();
+            commands.AddComponent(limit, new ActiveCharacterLimit { Value = SystemAPI.GetSingleton<SimConfig>().StartingActiveCharacterLimit });
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }

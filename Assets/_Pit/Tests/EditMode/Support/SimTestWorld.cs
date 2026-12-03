@@ -316,6 +316,19 @@ namespace Pit.Tests.Support
             Request(new AbandonQuestRequest { QuestId = new ContentId(questKey) });
         }
 
+        /// <summary>Requests claiming a quest and runs one tick.</summary>
+        public void TurnInQuest(string questKey)
+        {
+            Request(new TurnInQuestRequest { QuestId = new ContentId(questKey) });
+        }
+
+        /// <summary>How many characters may be in groups at once; exists after the first tick.</summary>
+        public int ActiveCharacterLimit
+        {
+            get => GetSingleton<Sim.Roster.ActiveCharacterLimit>().Value;
+            set => SetSingleton(new Sim.Roster.ActiveCharacterLimit { Value = value });
+        }
+
         /// <summary>The quest log's active quests in taking order; exists after the first tick.</summary>
         public ActiveQuest[] ActiveQuests => EntityManager.GetBuffer<ActiveQuest>(QuestLogEntity).AsNativeArray().ToArray();
 

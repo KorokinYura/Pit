@@ -43,6 +43,7 @@ namespace Pit.Sim.Progression
             var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
+            var credit = new KillCredit(enemies, groupMembers, groupEntries);
             var characters = SystemAPI.GetComponentLookup<Character>();
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var receivers = new NativeList<Receiver>(8, Allocator.Temp);
@@ -51,7 +52,7 @@ namespace Pit.Sim.Progression
             for (int i = 0; i < deaths.Length; i++)
             {
                 var death = deaths[i];
-                if (!enemies.HasComponent(death.Victim) || !groupMembers.HasComponent(death.Killer) || !groupEntries.HasBuffer(groupMembers[death.Killer].Group))
+                if (!credit.IsCredited(death))
                 {
                     continue;
                 }

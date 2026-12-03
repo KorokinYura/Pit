@@ -407,9 +407,15 @@ namespace Pit.Sim.Content
                 }
 
                 var objectives = builder.Allocate(ref entry.Objectives, definition.Objectives.Count);
+                var broughtItems = new HashSet<ContentId>();
                 for (int o = 0; o < definition.Objectives.Count; o++)
                 {
                     objectives[o] = BuildObjective(definition.Objectives[o], ids, definition.Key);
+                    // Each BringItems objective is checked against the whole stash, so two for one item would share it.
+                    if (objectives[o].Kind == QuestObjectiveKind.BringItems && !broughtItems.Add(objectives[o].ItemId))
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' asks to bring '{definition.Objectives[o].Item}' in two objectives.");
+                    }
                 }
 
                 var rewards = builder.Allocate(ref entry.RewardItems, definition.RewardItems.Count);

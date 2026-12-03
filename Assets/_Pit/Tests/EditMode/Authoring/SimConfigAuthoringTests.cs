@@ -32,7 +32,10 @@ namespace Pit.Tests.Authoring
         [Test]
         public void Defaults_MatchTestConfig()
         {
-            Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(_expected.CreateSimConfig()));
+            // TestConfig keeps 4 active characters so Plan 01's group tests stay valid; the game starts with 3 (Yura).
+            var expectedConfig = _expected.CreateSimConfig();
+            expectedConfig.StartingActiveCharacterLimit = 3;
+            Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(expectedConfig));
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()));
             Assert.That(_authoring.CreateCombatRules(), Is.EqualTo(_expected.CreateCombatRules()));
             Assert.That(_authoring.CreateEffectRules(), Is.EqualTo(_expected.CreateEffectRules()));

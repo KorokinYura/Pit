@@ -16,4 +16,10 @@ namespace Pit.Sim.Quests
     {
         public ContentId QuestId;
     }
+
+    /// <summary>Claims a finished active quest: takes its brought items from the stash and hands out its rewards.</summary>
+    public struct TurnInQuestRequest : IComponentData
+    {
+        public ContentId QuestId;
+    }
 }

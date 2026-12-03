@@ -1,0 +1,138 @@
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Sim.Quests
+{
+    /// <summary>
+    /// Keeps the live progress of every active quest objective, capped at its Count. Kill: each enemy death this tick
+    /// credited to the player (KillCredit, the same rule as KillRewardSystem) adds one to the objectives naming that
+    /// enemy, anywhere or in the death's location; the victim still exists until EnemyDeathSystem. BringItems and
+    /// ReachLevel are refreshed every tick (ObjectiveProgress). Levels gained this tick show on the next one, since
+    /// LevelUpSystem runs later in the group; claiming checks the live level, so nothing waits on it.
+    /// </summary>
+    [UpdateInGroup(typeof(SimRewardGroup))]
+    [UpdateAfter(typeof(KillRewardSystem))]
+    [UpdateBefore(typeof(EnemyDeathSystem))]
+    public partial struct QuestProgressSystem : ISystem
+    {
+        private EntityQuery _deaths;
+        private EntityQuery _characters;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _deaths = SystemAPI.QueryBuilder().WithAll<UnitDiedEvent>().Build();
+            _characters = SystemAPI.QueryBuilder().WithAll<Character>().Build();
+            state.RequireForUpdate<QuestLog>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<SharedStash>();
+            state.RequireForUpdate<LocationRegistry>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            // Main-thread buffer writes; earlier jobs write inventories and levels.
+            state.CompleteDependency();
+            var active = SystemAPI.GetBuffer<ActiveQuest>(SystemAPI.GetSingletonEntity<QuestLog>());
+            if (active.Length == 0)
+            {
+                return;
+            }
+
+            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var stash = new InventoryEditor(SystemAPI.GetBuffer<InventorySlot>(SystemAPI.GetSingletonEntity<SharedStash>()), content, true);
+            var progress = new ObjectiveProgress(stash, _characters);
+            var kills = CollectKills(ref state);
+
+            for (int q = 0; q < active.Length; q++)
+            {
+                int questIndex = content.Value.FindQuest(active[q].QuestId);
+                if (questIndex < 0)
+                {
+                    continue;
+                }
+
+                ref var objectives = ref content.Value.Quests[questIndex].Objectives;
+                var quest = active[q];
+                for (int o = 0; o < objectives.Length && o < ActiveQuest.MaxObjectives; o++)
+                {
+                    ref var objective = ref objectives[o];
+                    int killed = objective.Kind == QuestObjectiveKind.Kill ? quest.Progress[o] + CountKills(kills, objective.EnemyId, objective.LocationId) : 0;
+                    quest.Progress[o] = math.min(objective.Count, progress.Calculate(ref objective, killed));
+                }
+
+                active[q] = quest;
+            }
+
+            kills.Dispose();
+        }
+
+        /// <summary>
+        /// This tick's credited enemy kills: the victim's definition and the death location's definition. Counting
+        /// doesn't depend on order; the deaths are still read in UnitDiedEventOrder, as every death consumer does.
+        /// </summary>
+        private NativeList<Kill> CollectKills(ref SystemState state)
+        {
+            var kills = new NativeList<Kill>(4, Allocator.Temp);
+            if (_deaths.IsEmpty)
+            {
+                return kills;
+            }
+
+            var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
+            var credit = new KillCredit(enemies, SystemAPI.GetComponentLookup<GroupMember>(true), SystemAPI.GetBufferLookup<GroupMemberEntry>(true));
+            var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var deaths = new UnitDiedEventOrder(SystemAPI.GetComponentLookup<PersistentId>(true)).ToOrderedArray(_deaths, Allocator.Temp);
+            for (int i = 0; i < deaths.Length; i++)
+            {
+                var death = deaths[i];
+                if (!credit.IsCredited(death))
+                {
+                    continue;
+                }
+
+                var location = death.LocationIndex >= 0 && death.LocationIndex < registry.Count ? registry.GetLocation(death.LocationIndex) : Entity.Null;
+                kills.Add(new Kill
+                {
+                    EnemyId = enemies[death.Victim].DefinitionId,
+                    LocationId = locations.HasComponent(location) ? locations[location].DefinitionId : default,
+                });
+            }
+
+            deaths.Dispose();
+            return kills;
+        }
+
+        private int CountKills(NativeList<Kill> kills, ContentId enemyId, ContentId locationId)
+        {
+            int count = 0;
+            for (int i = 0; i < kills.Length; i++)
+            {
+                if (kills[i].EnemyId == enemyId && (locationId.IsNone || kills[i].LocationId == locationId))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private struct Kill
+        {
+            public ContentId EnemyId;
+            public ContentId LocationId;
+        }
+    }
+}

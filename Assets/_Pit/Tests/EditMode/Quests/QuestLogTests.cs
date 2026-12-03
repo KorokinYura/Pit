@@ -281,6 +281,8 @@ namespace Pit.Tests.Quests
             Quest(zeroReward, "rat_hunt").RewardItems[0].Count = 0;
             var negativeGold = new TestContent().Create();
             Quest(negativeGold, "rat_hunt").RewardGold = -1;
+            var bringTwice = new TestContent().Create();
+            Quest(bringTwice, "tail_collector").Objectives.Add(new QuestObjectiveDefinition { Kind = QuestObjectiveKind.BringItems, Item = "rat_tail", Count = 2 });
 
             var cases = new[]
             {
@@ -288,6 +290,7 @@ namespace Pit.Tests.Quests
                 (bringWithEnemy, "tail_collector"), (bringWithLocation, "tail_collector"), (levelOne, "veteran"),
                 (levelWithItem, "veteran"), (zeroKills, "rat_hunt"), (zeroReward, "rat_hunt"), (negativeGold, "rat_hunt"),
                 (bringWithoutItem, "tail_collector"), (levelWithEnemy, "veteran"), (levelWithLocation, "veteran"), (negativeSlots, "king_slayer"),
+                (bringTwice, "tail_collector"),
             };
             foreach (var (definitions, key) in cases)
             {
@@ -323,7 +326,7 @@ namespace Pit.Tests.Quests
             return sim;
         }
 
-        /// <summary>Records a quest as completed, as claiming it does (Task 15).</summary>
+        /// <summary>Records a quest as completed, as claiming it does.</summary>
         private void Complete(SimTestWorld sim, string questKey)
         {
             sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId(questKey) });
