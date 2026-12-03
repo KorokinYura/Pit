@@ -1,0 +1,4 @@
+<linker>
+  <!-- Newtonsoft fills the save records through reflection, so code stripping must keep their fields. -->
+  <assembly fullname="Pit.Save" preserve="all" />
+</linker>

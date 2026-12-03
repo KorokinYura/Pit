@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using Pit.Sim.Roster;
+
+namespace Pit.Save.Records
+{
+    /// <summary>A hired character. Its stats are not saved: they follow from the class, the level and the equipment.</summary>
+    public sealed class CharacterRecord
+    {
+        public ulong Id;
+        public string Name = string.Empty;
+        public int ClassId;
+        public int Level;
+        public long Xp;
+        public ControlMode Control;
+        public int HealThresholdPercent;
+        /// <summary>
+        /// Known skills that are not the class's own skills; those come back from the class itself. A skill later removed
+        /// from the class's skills is therefore saved as learned and stays known.
+        /// </summary>
+        public List<int> LearnedSkills = new List<int>();
+        /// <summary>Only the slots that hold an item.</summary>
+        public List<ItemSlotRecord> Inventory = new List<ItemSlotRecord>();
+        /// <summary>Only the slots that hold an item.</summary>
+        public List<EquipmentSlotRecord> Equipment = new List<EquipmentSlotRecord>();
+        /// <summary>Only the slots that hold a skill or an item.</summary>
+        public List<SkillBarSlotRecord> SkillBar = new List<SkillBarSlotRecord>();
+    }
+}

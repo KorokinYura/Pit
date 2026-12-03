@@ -21,6 +21,12 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void ContentId_FromStoredValue_EqualsKeyId()
+        {
+            Assert.That(new ContentId(new ContentId("rat").Value), Is.EqualTo(new ContentId("rat")));
+        }
+
+        [Test]
         public void Build_FindEnemyByKey()
         {
             using var blob = new ContentBlobBuilder().Build(new TestContent().Create());

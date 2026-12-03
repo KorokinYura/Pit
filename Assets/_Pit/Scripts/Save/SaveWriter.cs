@@ -1,0 +1,253 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Pit.Save.Records;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
+using Pit.Sim.Locations;
+using Pit.Sim.Progression;
+using Pit.Sim.Quests;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Save
+{
+    /// <summary>
+    /// Reads the player state of a world into a <see cref="SaveGame"/>: only non-empty slots, characters, groups and
+    /// item instances ordered by PersistentId, entities replaced by their PersistentIds. A group left without members
+    /// (all of them died) holds no state and is not written.
+    /// </summary>
+    public sealed class SaveWriter
+    {
+        public SaveGame Write(World world)
+        {
+            var entities = world.EntityManager;
+            entities.CompleteAllTrackedJobs();
+            var save = new SaveGame
+            {
+                Tick = GetSingleton<SimClock>(entities).Tick,
+                NextPersistentId = GetSingleton<PersistentIdAllocator>(entities).NextValue,
+                RandomState = GetSingleton<SimRandom>(entities).Value.state,
+                Gold = GetSingleton<PlayerWallet>(entities).Gold,
+                ActiveCharacterLimit = GetSingleton<ActiveCharacterLimit>(entities).Value,
+            };
+            var contentBlob = GetSingleton<ContentDatabase>(entities).Blob;
+            ref var content = ref contentBlob.Value;
+            WriteCharacters(entities, ref content, save.Characters);
+            WriteGroups(entities, save.Groups);
+            WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(GetSingletonEntity<SharedStash>(entities), true), save.Stash);
+            WriteInstances(entities, save.Instances);
+            WriteBuyback(entities, save.Buyback);
+            WriteQuests(entities, ref content, save);
+            return save;
+        }
+
+        private void WriteCharacters(EntityManager entities, ref ContentBlob content, List<CharacterRecord> records)
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Character, PersistentId>().Build(entities);
+            foreach (var character in SortByPersistentId(entities, query))
+            {
+                var data = entities.GetComponentData<Character>(character);
+                var record = new CharacterRecord
+                {
+                    Id = entities.GetComponentData<PersistentId>(character).Value,
+                    Name = entities.GetComponentData<CharacterName>(character).Value.ToString(),
+                    ClassId = data.ClassId.Value,
+                    Level = data.Level,
+                    Xp = data.Xp,
+                    Control = entities.GetComponentData<Control>(character).Mode,
+                    HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
+                };
+                WriteLearnedSkills(entities, character, ref content, data.ClassId, record.LearnedSkills);
+                WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(character, true), record.Inventory);
+                WriteEquipment(entities, entities.GetBuffer<EquipmentSlot>(character, true), record.Equipment);
+                WriteSkillBar(entities.GetBuffer<SkillBarSlot>(character, true), record.SkillBar);
+                records.Add(record);
+            }
+        }
+
+        private void WriteLearnedSkills(EntityManager entities, Entity character, ref ContentBlob content, ContentId classId, List<int> records)
+        {
+            int classIndex = content.FindClass(classId);
+            foreach (var known in entities.GetBuffer<KnownSkill>(character, true))
+            {
+                if (classIndex < 0 || !IsClassSkill(ref content.Classes[classIndex], known.SkillId))
+                {
+                    records.Add(known.SkillId.Value);
+                }
+            }
+        }
+
+        private bool IsClassSkill(ref ClassBlob characterClass, ContentId skillId)
+        {
+            for (int s = 0; s < characterClass.SkillIds.Length; s++)
+            {
+                if (characterClass.SkillIds[s] == skillId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void WriteItemSlots(EntityManager entities, DynamicBuffer<InventorySlot> slots, List<ItemSlotRecord> records)
+        {
+            for (int slot = 0; slot < slots.Length; slot++)
+            {
+                var stack = slots[slot];
+                if (!stack.IsEmpty)
+                {
+                    records.Add(new ItemSlotRecord
+                    {
+                        Slot = slot,
+                        ItemId = stack.ItemId.Value,
+                        Count = stack.Count,
+                        InstanceId = InstanceIdOf(entities, stack.Instance),
+                        IsLocked = stack.IsLocked,
+                    });
+                }
+            }
+        }
+
+        private void WriteEquipment(EntityManager entities, DynamicBuffer<EquipmentSlot> slots, List<EquipmentSlotRecord> records)
+        {
+            for (int slot = 0; slot < slots.Length; slot++)
+            {
+                var equipped = slots[slot];
+                if (!equipped.IsEmpty)
+                {
+                    records.Add(new EquipmentSlotRecord { Slot = slot, ItemId = equipped.ItemId.Value, InstanceId = InstanceIdOf(entities, equipped.Instance) });
+                }
+            }
+        }
+
+        private void WriteSkillBar(DynamicBuffer<SkillBarSlot> slots, List<SkillBarSlotRecord> records)
+        {
+            for (int slot = 0; slot < slots.Length; slot++)
+            {
+                var entry = slots[slot];
+                if (!entry.SkillId.IsNone || !entry.ItemId.IsNone)
+                {
+                    records.Add(new SkillBarSlotRecord { Slot = slot, SkillId = entry.SkillId.Value, ItemId = entry.ItemId.Value, IsLooped = entry.IsLooped });
+                }
+            }
+        }
+
+        private void WriteGroups(EntityManager entities, List<GroupRecord> records)
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Group, PersistentId>().Build(entities);
+            foreach (var group in SortByPersistentId(entities, query))
+            {
+                var members = entities.GetBuffer<GroupMemberEntry>(group, true);
+                if (members.Length == 0)
+                {
+                    continue;
+                }
+
+                var location = entities.GetComponentData<Group>(group).Location;
+                var record = new GroupRecord
+                {
+                    Id = entities.GetComponentData<PersistentId>(group).Value,
+                    LocationId = location == Entity.Null ? 0 : entities.GetComponentData<Location>(location).DefinitionId.Value,
+                };
+                foreach (var member in members)
+                {
+                    record.Members.Add(entities.GetComponentData<PersistentId>(member.Character).Value);
+                }
+
+                records.Add(record);
+            }
+        }
+
+        private void WriteInstances(EntityManager entities, List<ItemInstanceRecord> records)
+        {
+            // A pending instance is not linked to its slot yet; the system that links it runs within the same tick.
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<ItemInstance, Enhancement, PersistentId>().WithNone<PendingItemInstance>().Build(entities);
+            foreach (var instance in SortByPersistentId(entities, query))
+            {
+                records.Add(new ItemInstanceRecord
+                {
+                    Id = entities.GetComponentData<PersistentId>(instance).Value,
+                    ItemId = entities.GetComponentData<ItemInstance>(instance).ItemId.Value,
+                    EnhancementLevel = entities.GetComponentData<Enhancement>(instance).Level,
+                });
+            }
+        }
+
+        private void WriteBuyback(EntityManager entities, List<BuybackRecord> records)
+        {
+            foreach (var entry in entities.GetBuffer<BuybackEntry>(GetSingletonEntity<BuybackList>(entities), true))
+            {
+                records.Add(new BuybackRecord { ItemId = entry.ItemId.Value, Count = entry.Count, InstanceId = InstanceIdOf(entities, entry.Instance), Price = entry.Price });
+            }
+        }
+
+        private void WriteQuests(EntityManager entities, ref ContentBlob content, SaveGame save)
+        {
+            var questLog = GetSingletonEntity<QuestLog>(entities);
+            foreach (var active in entities.GetBuffer<ActiveQuest>(questLog, true))
+            {
+                int questIndex = content.FindQuest(active.QuestId);
+                int objectives = questIndex < 0 ? ActiveQuest.MaxObjectives : content.Quests[questIndex].Objectives.Length;
+                var record = new QuestRecord { QuestId = active.QuestId.Value };
+                for (int o = 0; o < objectives; o++)
+                {
+                    record.Progress.Add(active.Progress[o]);
+                }
+
+                save.ActiveQuests.Add(record);
+            }
+
+            foreach (var completed in entities.GetBuffer<CompletedQuest>(questLog, true))
+            {
+                save.CompletedQuests.Add(completed.QuestId.Value);
+            }
+        }
+
+        private ulong InstanceIdOf(EntityManager entities, Entity instance)
+        {
+            if (instance == Entity.Null)
+            {
+                return 0;
+            }
+
+            if (!entities.Exists(instance) || !entities.HasComponent<PersistentId>(instance))
+            {
+                throw new InvalidOperationException($"A slot points at {instance}, which is not a live item instance with a PersistentId.");
+            }
+
+            return entities.GetComponentData<PersistentId>(instance).Value;
+        }
+
+        private List<Entity> SortByPersistentId(EntityManager entities, EntityQuery query)
+        {
+            using var found = query.ToEntityArray(Allocator.Temp);
+            using var ids = query.ToComponentDataArray<PersistentId>(Allocator.Temp);
+            var order = new (ulong Id, Entity Entity)[found.Length];
+            for (int i = 0; i < found.Length; i++)
+            {
+                order[i] = (ids[i].Value, found[i]);
+            }
+
+            Array.Sort(order, (left, right) => left.Id.CompareTo(right.Id));
+            return order.Select(entry => entry.Entity).ToList();
+        }
+
+        private T GetSingleton<T>(EntityManager entities) where T : unmanaged, IComponentData
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<T>().Build(entities);
+            return query.GetSingleton<T>();
+        }
+
+        private Entity GetSingletonEntity<T>(EntityManager entities) where T : unmanaged, IComponentData
+        {
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<T>().Build(entities);
+            return query.GetSingletonEntity();
+        }
+    }
+}
