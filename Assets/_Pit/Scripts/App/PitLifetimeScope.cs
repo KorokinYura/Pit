@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using Unity.Entities;
+using UnityEngine;
 using VContainer;
 using VContainer.Unity;
 
@@ -14,6 +16,7 @@ namespace Pit.App
             var world = World.DefaultGameObjectInjectionWorld
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
             new SimInstaller(world).Install(builder);
+            new SaveInstaller(Path.Combine(Application.persistentDataPath, "save.json")).Install(builder);
         }
     }
 }

@@ -1012,7 +1012,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 - Produces:
   - `interface ISaveStore { void Write(string json); bool TryRead(out string json); }`; `sealed class FileSaveStore : ISaveStore { FileSaveStore(string path); }` — writes to `path + ".tmp"` then replaces the file, so a crash never leaves half a save.
   - `interface ISaveService { void Save(); SaveLoadReport? Load(); }` (`null` = no save exists); `sealed class SaveService : ISaveService { SaveService(World world, ISaveStore store, SaveSerializer serializer, SaveWriter writer, SaveLoader loader); }`.
-  - `sealed class SaveSession : ITickable, IInitializable, IDisposable { SaveSession(World world, ISaveService saves); }` — loads once, on the first tick where the stash exists (the bootstrap ran), logging the report's warnings through `Debug.LogWarning`; saves on `Application.quitting`. Saving from the hub UI comes with Plan 04.
+  - `sealed class SaveSession : ITickable, IInitializable, IDisposable { SaveSession(World world, ISaveService saves); }` — loads once, on the first tick where the stash exists (the bootstrap ran), logging the report's warnings through `Debug.LogWarning`; saves on `Application.quitting` through `SaveIfLoaded()`, only after a successful load: a save that can't be read (broken or newer) is logged and never overwritten, so that session's progress is not kept (builder's call; Plan 04 can move the broken file aside and show it in the UI). Saving from the hub UI, and on pause for mobile, comes with Plan 04.
   - `sealed class SaveInstaller : IInstaller { SaveInstaller(string savePath); }` — registers store, serializer, writer, loader, service and `RegisterEntryPoint<SaveSession>()`.
 
 - [ ] **Step 1: Write failing tests**
@@ -1022,6 +1022,8 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void FileStore_MissingFile_ReadsNothing() { }
 [Test] public void Service_SaveThenLoadIntoFreshWorld() { /* in-memory ISaveStore; hire + gold in world A, Save; world B ticked once, Load → same character name and gold */ }
 [Test] public void Session_LoadsOnceAfterBootstrap() { /* fake ISaveService counting Load calls: session.Tick() before the simulation's first tick → 0 loads; after sim.Tick() → 1; session.Tick() again → still 1 */ }
+[Test] public void Session_UnreadableSave_LoggedNotRetried() { /* failed load → logged once, SaveIfLoaded writes nothing */ }
+[Test] public void Session_SavesOnlyAfterLoading() { }
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Save` — expected: FAIL.
