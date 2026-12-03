@@ -18,6 +18,12 @@ namespace Pit.App
         {
             builder.RegisterInstance(_world);
             builder.Register<ISimCommandSender, SimCommandSender>(Lifetime.Singleton);
+            builder.Register<SimRequestWriter>(Lifetime.Singleton);
+            builder.Register<IItemCommandSender, ItemCommandSender>(Lifetime.Singleton);
+            builder.Register<IShopCommandSender, ShopCommandSender>(Lifetime.Singleton);
+            builder.Register<ICraftCommandSender, CraftCommandSender>(Lifetime.Singleton);
+            builder.Register<ICharacterCommandSender, CharacterCommandSender>(Lifetime.Singleton);
+            builder.Register<IQuestCommandSender, QuestCommandSender>(Lifetime.Singleton);
         }
     }
 }

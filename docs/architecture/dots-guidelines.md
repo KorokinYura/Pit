@@ -165,7 +165,7 @@ PresentationSystemGroup
 | "X happened to an entity" and several systems need it (took damage, died) | `DynamicBuffer<DamageTakenEvent>` on the target or an enableable tag (`JustDied`). Systems ordered after it read it; `CleanupGroup` clears it. |
 | "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
 | ECS → UI | A managed system in `PresentationSystemGroup` collects a snapshot and puts it into the UI's `ObservableData`. UI never reaches into ECS. |
-| UI → ECS | UI creates a request entity via `EntityManager`/ECB on the main thread. No direct component writes from UI. |
+| UI → ECS | UI calls a command sender (`ISimCommandSender` and the feature senders such as `IShopCommandSender`), which creates a request entity on the main thread. No direct component writes from UI. |
 
 Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by explicit system order.
 
@@ -252,7 +252,7 @@ world.Dispose();
 ### 7.1 Quality requirements (Yura, 2026-12-01)
 
 - **Final code.** Write code meant to stay; later work extends it, it doesn't rewrite it. Plans are split into small tasks so code is written in small pieces.
-- **Composition:** `PitLifetimeScope` is the only class that touches `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`.
+- **Composition:** `PitLifetimeScope` is the only class that touches `World.DefaultGameObjectInjectionWorld`; registrations live in VContainer `IInstaller`s (`SimInstaller`) so tests build the same container. Each feature area gets its own small command interface instead of growing `ISimCommandSender`; feature senders depend on the shared `SimRequestWriter` (one request entity per call), and `ISimCommandSender` stays frozen.
 - **Dependency injection is required.** Managed classes get dependencies through constructor injection registered in VContainer (`PitLifetimeScope`) and depend on interfaces (`ISimCommandSender`), never on concrete singletons or service locators. ECS systems get dependencies from the World: singleton components, blobs, `ComponentLookup`/`BufferLookup`. Nothing reaches for global state.
 - **`static` only when strictly necessary:** framework requirements (Unity entry points, `[BurstCompile]` static methods when Burst demands them), compile-time constants (`const`). No static classes for logic, no static mutable state, no extension-method grab bags. Formulas live on rules singletons (4.1).
 - **Naming: short and informative, not bulky.** Methods are verb phrases that say what they do (`CalculateDamage`, `TryAdd`, `FindPath`). Parameters and locals name their role (`Location currentLocation`, `float2 targetPosition`, `Entity killer`). No vague words (`Manager`, `Helper`, `Util`, `Data`, `Info`, `Handle`), no type names repeated in variable names, no abbreviations except `id`.
