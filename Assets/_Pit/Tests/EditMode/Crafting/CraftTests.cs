@@ -25,6 +25,29 @@ namespace Pit.Tests.Crafting
             Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(1));
             Assert.That(CountInStash(sim, "long_sword_blade"), Is.EqualTo(0));
             Assert.That(CountInStash(sim, "coal"), Is.EqualTo(0));
+            var crafted = sim.GetSingleton<ItemCraftedEvent>();
+            Assert.That(crafted.RecipeId, Is.EqualTo(new ContentId("long_sword")));
+            Assert.That(crafted.ItemId, Is.EqualTo(new ContentId("long_sword")));
+            Assert.That(crafted.Count, Is.EqualTo(1));
+            Assert.That(crafted.Times, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Craft_EventCountsResultsAndLivesOneTick()
+        {
+            var content = new TestContent().Create();
+            content.Recipes.Find(recipe => recipe.Key == "treated_leather").ResultCount = 2;
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            sim.Give(sim.Stash, "leather", 12);
+
+            sim.Craft("treated_leather", 2);
+            var crafted = sim.GetSingleton<ItemCraftedEvent>();
+            Assert.That(crafted.Count, Is.EqualTo(4), "ResultCount × Times");
+            Assert.That(crafted.Times, Is.EqualTo(2));
+
+            sim.Tick();
+            Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.EqualTo(0));
         }
 
         [Test]
@@ -35,6 +58,7 @@ namespace Pit.Tests.Crafting
             sim.Craft("long_sword");
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough ingredients in the stash."));
+            Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.EqualTo(0), "a rejected craft emits no event");
             Assert.That(CountInStash(sim, "long_sword_blade"), Is.EqualTo(1));
             Assert.That(CountInStash(sim, "iron_ore"), Is.EqualTo(4));
             Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(6));
@@ -101,6 +125,7 @@ namespace Pit.Tests.Crafting
             sim.Tick();
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough ingredients in the stash."));
+            Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.EqualTo(1), "one event per run request");
             Assert.That(CountInStash(sim, "treated_leather"), Is.EqualTo(2));
             Assert.That(CountInStash(sim, "leather"), Is.EqualTo(2));
         }

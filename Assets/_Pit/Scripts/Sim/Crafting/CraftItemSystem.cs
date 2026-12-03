@@ -12,7 +12,8 @@ namespace Pit.Sim.Crafting
     /// Crafts and refines with the shared stash only, so it works anytime: a request takes Count * Times of every
     /// ingredient from the stash's plain stacks and adds ResultCount * Times of the result there (fresh items, each
     /// equipment piece in its own slot). An unknown recipe, Times below 1, a total that doesn't fit an int, or a stash
-    /// short of any ingredient is rejected and nothing is taken. Requests are applied in recipe order, then by Times.
+    /// short of any ingredient is rejected and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
+    /// tell a craft from other stash changes. Requests are applied in recipe order, then by Times.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(DismantleItemSystem))]
@@ -69,7 +70,10 @@ namespace Pit.Sim.Crafting
                     stash.TryRemove(recipe.Ingredients[n].ItemId, recipe.Ingredients[n].Count * request.Times);
                 }
 
-                stash.TryAdd(recipe.ResultItemId, recipe.ResultCount * request.Times);
+                int crafted = stash.TryAdd(recipe.ResultItemId, recipe.ResultCount * request.Times);
+                var message = commands.CreateEntity();
+                commands.AddComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = crafted, Times = request.Times });
+                commands.AddComponent<SimEvent>(message);
             }
 
             requests.Dispose();

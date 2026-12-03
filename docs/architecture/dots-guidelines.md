@@ -173,6 +173,7 @@ PresentationSystemGroup
 | "X happened to an entity" and several systems need it (took damage, died) | `DynamicBuffer<DamageTakenEvent>` on the target or an enableable tag (`JustDied`). Systems ordered after it read it; `CleanupGroup` clears it. |
 | "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
 | ECS → UI | A managed system in `PresentationSystemGroup` collects a snapshot and puts it into the UI's `ObservableData`. UI never reaches into ECS. |
+| "A fact happened that UI or later rules need" (an item crafted, enhanced, dismantled; a unit died) | An event entity with an `XxxEvent` component and the `SimEvent` tag, created through the system's command buffer; it lives until the next tick starts. |
 | "The request was invalid" | The handling system changes nothing and records a `CommandRejectedEvent { Reason }` (an event entity, through `CommandRejections`), so the UI can tell the player why. |
 | UI → ECS | UI calls a command sender (`ISimCommandSender` and the feature senders such as `IShopCommandSender`), which creates a request entity on the main thread. No direct component writes from UI. |
 
