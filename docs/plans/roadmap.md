@@ -24,7 +24,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
 - Group panel (HP bars, "in combat" icon, click to watch).
 - Critical hits as bigger damage numbers: needs a hit event carrying an `IsCritical` flag from skill execution (today `DamageRequest` has none).
-- First-version content: 2 classes, 2 combat locations of different difficulty, a strong enemy with a debuff.
+- First-version content left for the view: sprites for the shipped classes, enemies and items. (Two combat locations of different difficulty and a strong enemy with a debuff, `rat_king` with `poison_bite`, already ship; the second class comes with the class and skill content plan.)
 
 ## Plan 05 — UI and hub
 
@@ -37,7 +37,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 
 ## Class and skill content
 
-- A second class, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
+- The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
 - Skill upgrades (passives that change one active skill): multi-hit and area attacks first.
 - Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
 - Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).

@@ -10,7 +10,7 @@
 ## Critical hits **[Yura, 2026-12-03]**
 
 - Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `DamageKind`.
-- Every character starts with the class's crit stats (shipped classes: 5% chance, 200% power for all three); equipment, passive skills and effects change them like any other stat.
+- Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
 - A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
 - A crit shows as a bigger damage number (planned, with the presentation plan).
@@ -30,11 +30,11 @@
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range: it uses its first ready skill in range, otherwise walks up to basic attack range; without a target it walks back to its spawn point. **[builder]**
+- An enemy attacks the nearest living character within its aggro range: it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
 
 ## Autobattle
 
-- A character on autobattle, in order: uses looped skill-bar skills and consumables when they are ready and needed (a buff when its effect has ended, a heal when health is below the heal threshold); picks up loot while no enemy is near; otherwise attacks the nearest reachable enemy of its location. **[builder]**
+- A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when health (its own, or an ally's for an ally heal) is below the heal threshold; picks up loot while no enemy is near; otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
 - A full inventory stops picking up new items, but the character keeps farming experience and gold. **[Yura]**
 
 ## Planned: damage types and monster tiers **[Yura, 2026-12-02]**
@@ -42,7 +42,7 @@
 - Today damage is only physical or magic. Skills and basic attacks get a finer **damage type**: physical damage is split by weapon (a sword, a spear and a hammer deal different physical types), plus elemental types, poison and so on.
 - Enemies get per-type modifiers in grades: a vulnerability (for example +25% damage taken) or a resistance (for example −25%). No grade gives full immunity.
 - Enemies come in **tiers** (×2, ×4 and so on) that multiply their HP and the experience they give, and also raise gold and loot. Experience is not raised much above the HP multiplier for now. Tiered enemies appear in ordinary locations for variety (elites); later, hard locations may be built for well-geared characters.
-- Open: whether a tier raises damage a little or not at all (not multiplied either way), and the grade steps.
+- A tier's damage is not multiplied (how much it rises, if at all, is in the open questions).
 
 ## Planned: bows and ranged attacks **[Yura, 2026-12-03]**
 

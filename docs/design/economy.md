@@ -3,7 +3,7 @@
 ## Intent **[Yura]**
 
 - No fast inflation: income grows with level, skills and gear, and there is always something to spend gold on and save up for (hiring, shop items, scrolls, skills, books).
-- The game starts with `StartingGold` (config; 0 today). Gold is shared by the whole roster (one wallet).
+- The game starts with `StartingGold` (config). Gold is shared by the whole roster (one wallet).
 
 ## Gold in and out
 

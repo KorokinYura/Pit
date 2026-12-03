@@ -16,6 +16,8 @@
 
 - Everything in Plan 01's and Plan 02's Global Constraints still holds (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance, determinism, tests through `tools/run-editmode-tests.ps1`).
 - **Presentation and the debug tools never write ECS components and never create entities themselves.** They read the world on the main thread after the simulation step and act only through `ISimCommandSender` and the feature senders (guidelines 4.5). Watching, drawing or clicking must not change the simulation's outcome: the state hash with presentation running equals the hash without it.
+- Presentation queries are built with `ComponentType.ReadOnly` for every component, so reading never bumps the change versions that simulation change filters look at.
+- **Yura's save is never touched by an agent's run.** `SaveLocation` (Task 1) picks the save directory: `-pitSaveDir <dir>` on the command line wins, otherwise `Application.persistentDataPath`. Every editor or player run an agent starts passes `-pitSaveDir "<project>/TestResults/save"`; looking at the game in the editor's Play mode is Yura's (the report asks for it) and plays on Yura's own save as any session does.
 - Presentation draws only the watched location (`ObservedGroup` → `Group.Location`). The hub view (no watched group, or a watched group in the hub) draws no map and no units.
 - **No hardcoded look-and-feel values:** sprites, colors, sizes, sorting layers, zoom range and step, interpolation snap distance, arrow-key step, debug panel refresh rate live in `PresentationConfig` / `DevToolsConfig` assets. Code holds only rules (the projection, the order of drawing).
 - **Controls (design: interface-and-graphics, builder's call for the slice):** a left click on a character of the watched group selects it; a left click on the ground walks the selected character there, on an enemy attacks it; arrow keys walk the selected character in screen directions; any of these orders first switches an autobattle character to manual control (both requests go out together; `ManualCommandSystem` applies the mode first); `Space` toggles the selected character between autobattle and manual; the mouse wheel zooms. Clicks over the debug panel never reach the world.
@@ -50,26 +52,25 @@ Assets/_Pit/Scripts/
   Sim/Content/ContentBlob.cs, ContentBlobBuilder.cs   + Key on class, item, enemy and location blobs (Task 1)
   Sim/Core/ISimSettings.cs                  (Task 10)
   Authoring/SimConfigAuthoring.cs           implements ISimSettings (Task 10)
-  Authoring/Balance/BalanceScenarioSet.cs   (Task 10)
   Presentation/ Pit.Presentation.asmdef, csc.rsp
     PresentationScene.cs, PresentationConfig.cs, PresentationInstaller.cs, PresentationLoop.cs   (Task 2, extended per task)
     Map/       IsoProjection.cs, WatchedLocation.cs, MapView.cs                      (Task 2)
     Units/     TickClock.cs, UnitView.cs, UnitViewFactory.cs, UnitViews.cs, VisibleUnit.cs   (Task 3)
     Loot/      LootView.cs, LootViews.cs                                             (Task 4)
     Camera/    Selection.cs, CameraRig.cs                                            (Task 5)
-    Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs,
+    Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
                WorldPointer.cs, PointerHit.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
   DevTools/  Pit.DevTools.asmdef, csc.rsp                                            (Task 7)
     DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsConfig.cs, ContentKeys.cs,
-    DebugSnapshot.cs, DebugSnapshotReader.cs, QuickStart.cs, DebugPanel.cs
-  App/       PitLifetimeScope.cs (+ presentation fields), SimInstaller.cs (registers types from Pit.Commands)
+    DebugSnapshot.cs, DebugSnapshotReader.cs, GroupDraft.cs, QuickStart.cs, PanelPointer.cs, DebugPanel.cs
+  App/       SaveLocation.cs (Task 1), PitLifetimeScope.cs (+ save directory, presentation fields), SimInstaller.cs (registers types from Pit.Commands)
 Assets/_Pit/Art/Placeholders/               unit.png, floor.png, wall.png, loot.png, bar.png, floor_tile.asset, wall_tile.asset (Task 2)
 Assets/_Pit/Presentation/PresentationConfig.asset (Task 2), DevToolsConfig.asset (Task 7)
 Assets/_Pit/Balance/BalanceScenarios.asset  (Task 10)
 Assets/_Pit/Scenes/Main.unity               Grid, Tilemaps, view root, camera target, Cinemachine camera, EventSystem (Tasks 2, 5, 6)
 Assets/_Pit/Scenes/DevTools.unity           DevToolsLifetimeScope, UIDocument (Task 7)
 Assets/_Pit/Content/Locations/field.asset   walls and more spawn points (Task 2)
-Assets/_Pit/Tests/EditMode/                 Commands/, Presentation/, DevTools/, Performance/, Balance/ (+ Support: PresentationRig.cs,
+Assets/_Pit/Tests/EditMode/                 Presentation/, DevTools/, Performance/, Balance/ (with BalanceScenarioSet.cs) (+ Support: PresentationRig.cs,
                                             CrowdedContent.cs, XpTotals.cs)
 Assets/_Pit/Tests/PlayMode/                 Pit.Tests.PlayMode.asmdef, SliceSmokeTests.cs (Task 8)
 tools/run-editmode-tests.ps1                (+ -Platform), tools/run-balance-report.ps1 (Task 10)
@@ -95,13 +96,15 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 - Create: `Scripts/Commands/Pit.Commands.asmdef` (references `Pit.Sim`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`), `csc.rsp` (`-nullable:enable`)
 - Modify: `Scripts/App/Pit.App.asmdef` (+ `Pit.Commands`), `SimInstaller.cs` (`using Pit.Commands`); `Tests/EditMode/Pit.Tests.EditMode.asmdef` (+ `Pit.Commands`); tests that `using Pit.App` for senders
 - Modify: `Sim/Content/ContentBlob.cs`, `ContentBlobBuilder.cs`
+- Create: `Scripts/App/SaveLocation.cs`; modify `PitLifetimeScope.cs` (uses it), `SaveSession.cs` (its comment points to Plan 05, the UI plan, after the renumbering), `Scripts/Save/FileSaveStore.cs` (`string Path { get; }`)
 - Modify: `docs/architecture/dots-guidelines.md` section 2 (the `Pit.Commands` assembly and its dependency rules)
 - Test: `Tests/EditMode/Content/ContentBlobTests.cs`, `Tests/EditMode/App/CompositionTests.cs`
 
 **Interfaces:**
 - Produces:
   - Assembly `Pit.Commands`, namespace `Pit.Commands`: every sender type above, unchanged in signature. `SimInstaller` (still in `Pit.App`) keeps registering them. `Pit.Presentation` and `Pit.DevTools` reference `Pit.Commands`, never `Pit.App`.
-  - `ClassBlob`, `ItemBlob`, `EnemyBlob`, `LocationBlob` gain `FixedString64Bytes Key` (the definition key; `ContentId` is its hash). The builder copies it. For display and debugging only: no rule reads it, saves keep `ContentId`.
+  - `ClassBlob`, `ItemBlob`, `EnemyBlob`, `LocationBlob` gain `FixedString64Bytes Key` (the definition key; `ContentId` is its hash). The builder copies it and rejects a key longer than 61 UTF-8 bytes with `ArgumentOutOfRangeException` naming the key. For display and debugging only: no rule reads it, saves keep `ContentId`.
+  - `sealed class SaveLocation` (namespace `Pit.App`): `string ChooseDirectory(IReadOnlyList<string> commandLine, string defaultDirectory)` — the argument after `-pitSaveDir`, else the default. `PitLifetimeScope` calls it with `Environment.GetCommandLineArgs()` and `Application.persistentDataPath` and passes `Path.Combine(directory, "save.json")` to `SaveInstaller`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -118,12 +121,15 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 }
 // CompositionTests (existing tests keep passing with the new namespace)
 [Test] public void CommandSenders_LiveInCommandsAssembly() { /* typeof(ISimCommandSender).Assembly.GetName().Name == "Pit.Commands"; same for IItemCommandSender */ }
+[Test] public void SaveLocation_CommandLineOverride() { /* { "Unity.exe", "-pitSaveDir", "X:/tmp" } → "X:/tmp"; no flag, or the flag last with no value → the default */ }
+// ContentBlobTests
+[Test] public void Build_KeyTooLong_Throws() { /* an item key of 62 ASCII characters → ArgumentOutOfRangeException containing its first 20 characters */ }
 ```
 
 - [ ] **Step 2: Run** `-Filter "Pit.Tests.Content|Pit.Tests.App"` — expected: FAIL (compile).
 - [ ] **Step 3: Implement** the move and the keys; update the guidelines' assembly list (`Pit.Commands` → `Pit.Sim`; `Pit.App`, `Pit.Presentation`, `Pit.DevTools` → `Pit.Commands`).
 - [ ] **Step 4: Run** the full suite `tools/run-editmode-tests.ps1` (the move touches many files) — expected: PASS.
-- [ ] **Step 5: Commit** `refactor(commands): command senders in Pit.Commands, content keys in the blob`
+- [ ] **Step 5: Commit** `refactor(commands): command senders in Pit.Commands, content keys in the blob, save directory override`
 
 ---
 
@@ -170,8 +176,8 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Presentation` — expected: FAIL (compile).
 - [ ] **Step 3: Implement** the Interfaces; generate the art and wire the scene with a throwaway editor script; delete the script.
-- [ ] **Step 4: Run** `-Filter "Pit.Tests.Presentation|Pit.Tests.App|Pit.Tests.Authoring"` — expected: PASS. Press Play in `Main.unity` with an existing save that has a group in the field, or watch nothing: no errors in the console.
-- [ ] **Step 5: Update docs:** `dots-guidelines.md` section 5 is rewritten: presentation is plain classes with constructor injection driven by `PresentationLoop` (a managed system can't take constructor parameters, and the presentation needs no system ordering beyond "after the simulation"); views are keyed by `Entity` in dictionaries (no `ViewLink` component); the map is drawn from the location blob until the Tilemap import (Plan 04); the projection is the isometric `Grid`.
+- [ ] **Step 4: Run** `-Filter "Pit.Tests.Presentation|Pit.Tests.App|Pit.Tests.Authoring"` — expected: PASS. The report asks Yura to press Play in `Main.unity` (on a save with a group in the field the map shows; otherwise nothing) and to say whether the console is clean.
+- [ ] **Step 5: Update docs:** `CLAUDE.md` rule 8 and the "ECS → UI" row of the guidelines' 4.5 table: presentation and debug tools read the world directly with read-only queries on the main thread after the simulation (the read is the snapshot); UI windows (Plan 05) keep the `ObservableData` snapshots. `dots-guidelines.md` section 5 is rewritten: presentation is plain classes with constructor injection driven by `PresentationLoop` (a managed system can't take constructor parameters, and the presentation needs no system ordering beyond "after the simulation"); views are keyed by `Entity` in dictionaries (no `ViewLink` component); the map is drawn from the location blob until the Tilemap import (Plan 04); the projection is the isometric `Grid`.
 - [ ] **Step 6: Commit** `feat(presentation): presentation assembly, placeholder art and the isometric map`
 
 ---
@@ -186,11 +192,11 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 **Interfaces:**
 - Consumes: `WatchedLocation`, `IsoProjection`, `PresentationScene.ViewRoot`, `PresentationConfig` (Task 2).
 - Produces:
-  - `sealed class TickClock` (ctor `World world`): `void Observe(float now)` reads `SimClock.Tick` and `SimConfig.TicksPerSecond`; remembers `now` as the moment the newest tick was first seen. `uint Tick`, `bool IsNewTick` (true for one `Observe` after the tick changed), `float Alpha(float now)` = clamp((now − seenAt) × TicksPerSecond, 0, 1).
+  - `sealed class TickClock` (ctor `World world`): `now` is always the scaled `Time.time` (the simulation follows scaled time, so a sped-up test stays smooth). `void Observe(float now)` reads `SimClock.Tick` and `SimConfig.TicksPerSecond`; remembers `now` as the moment the newest tick was first seen. `uint Tick`, `bool IsNewTick` (true for one `Observe` after the tick changed), `float Alpha(float now)` = clamp((now − seenAt) × TicksPerSecond, 0, 1).
   - `readonly struct VisibleUnit { Entity Entity; float2 LocalPosition; float Radius; TeamKind Team; bool IsCharacter; }` — the latest tick's state, for picking (Task 6) and the camera (Task 5).
   - `sealed class UnitView` — `GameObject Root`, `SpriteRenderer Body`, `Transform HealthFill`, `float2 Previous`, `float2 Current`, `uint Tick`. Plain data holder, no `MonoBehaviour`.
   - `sealed class UnitViewFactory` (ctor `PresentationScene scene, PresentationConfig config`): `UnitView Create()` builds the GameObject under `ViewRoot` (body on `UnitLayer`, bar back and fill on `OverlayLayer`); `void Apply(UnitView view, TeamKind team, float radius)` sets color and size (sprite width = 2 × radius tiles).
-  - `sealed class UnitViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory`): `void Sync(float now)`; `IReadOnlyList<VisibleUnit> Visible`; `bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)`. One query: `LocalTransform`, `Team`, `BodyRadius`, `Health`, `FinalStats`, `LocationId` filtered to `watched.Index`, `WithNone<Dead>` (an enableable component: matches while it is disabled). Views live in `Dictionary<Entity, UnitView>` and come from `UnityEngine.Pool.ObjectPool<UnitView>`; a unit not in this frame's query is released. On `clock.IsNewTick`, `Previous = Current; Current = newest local position`; a new view, or a jump longer than `SnapDistance`, sets both to the newest position. Drawn position = `ToView(lerp(Previous, Current, clock.Alpha(now)))`. HP bar: fill scale x = `Health.Current / FinalStats.MaxHp` (0 when MaxHp is 0), placed `HealthBarOffset` above the body.
+  - `sealed class UnitViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory`): `void Sync(float now)`; `IReadOnlyList<VisibleUnit> Visible`; `bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)`. One query: `LocalTransform`, `Team`, `BodyRadius`, `Health`, `FinalStats`, `LocationId` filtered to `watched.Index`, `WithNone<Dead>` (an enableable component: matches while it is disabled). Views live in `Dictionary<Entity, UnitView>` and come from `UnityEngine.Pool.ObjectPool<UnitView>`; a unit not in this frame's query is released. On `clock.IsNewTick`, `Previous = Current; Current = newest local position`; a new view, or a jump longer than `SnapDistance`, sets both to the newest position. Drawn position = `ToView(lerp(Previous, Current, clock.Alpha(now)))`. HP bar: fill scale x = `Health.Current / FinalStats.Value.MaxHp` (0 when it is 0), placed `HealthBarOffset` above the body.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -209,7 +215,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 [Test] public void SwitchWatchedGroup_ReleasesOldViewsAndRedrawsMap() { /* two groups in field and cellar; observe field, Sync; observe cellar, Tick, Refresh + Sync → only cellar units have views; map shows cellar size */ }
 [Test] public void WatchedGroupRecalled_ClearsViewsAndMap() { /* Recall the observed group, Tick, Sync → no active views, empty tilemaps */ }
 [Test] public void WatchedGroupWipedOut_ClearsViews() { /* set the hero's Health to 0 via a damage request, Tick until it is back in the pool; Sync → no views, no exception */ }
-[Test] public void ViewSync_DoesNotChangeSimulation() { /* run 600 ticks twice with seed 3, once with Refresh + Sync after every tick → equal SimStateHasher hashes */ }
+[Test] public void ViewSync_DoesNotChangeSimulation() { /* run 600 ticks twice with seed 3, once with Refresh + Sync after every tick → equal SimStateHasher hashes (Task 7 widens this to every reader) */ }
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Presentation` — expected: FAIL.
@@ -288,19 +294,19 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 **Files:**
 - Create: `Presentation/Input/PitControls.inputactions` (map `World`: `Click` button = `<Mouse>/leftButton`, `Point` value = `<Pointer>/position`, `Steer` 2D vector = arrow keys, `ToggleAuto` = `<Keyboard>/space`, `Zoom` axis = `<Mouse>/scroll/y`; "Generate C# Class" on → `PitControls.cs`, namespace `Pit.Presentation.Input`)
-- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerHit.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
+- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerBlockers.cs`, `PointerHit.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
 - Modify: `Pit.Presentation.asmdef` (+ `Unity.InputSystem`, `UnityEngine.UI` for the EventSystem), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `Main.unity` (an `EventSystem` with `InputSystemUIInputModule`)
 - Test: `Tests/EditMode/Presentation/WorldPointerTests.cs`, `CharacterOrdersTests.cs`, `PlayerOrdersTests.cs`
 
 **Interfaces:**
 - Consumes: `IsoProjection`, `WatchedLocation` (Task 2), `UnitViews.Visible` (Task 3), `Selection`, `CameraRig.Zoom` (Task 5), `ISimCommandSender` (Task 1).
 - Produces:
-  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current` over any UI, uGUI or UI Toolkit; false without an EventSystem).
+  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets; a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
   - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }`.
   - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint` → `ToLocal`; the unit whose body (radius around its latest local position) holds the point, nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map or in the hub view: `None`; otherwise `Ground`.
   - `sealed class CharacterOrders` (ctor `World world, ISimCommandSender commands, WatchedLocation watched`): `void MoveTo(Entity character, float2 localPosition)` and `void Attack(Entity character, Entity target)` — send `SetControlMode(Manual)` first when the character's `Control.Mode` is `Auto`, then `OrderMove(character, watched.Origin + localPosition)` / `OrderAttack`; `void ToggleAuto(Entity character)` sends the other mode.
   - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, PresentationConfig config`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (while the direction is non-zero, on each new tick: move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; when it becomes zero: one move to the latest position, which stops it); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(sign(scroll))`.
-  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): owns a `PitControls`, enables the `World` map on start, forwards `Click` (performed) with `Point`, `Steer` every frame, `ToggleAuto` (performed), `Zoom` (non-zero), disposes the actions. No logic beyond forwarding.
+  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): owns a `PitControls`, enables the `World` map on start, polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame, `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero; disposes the actions. No logic beyond forwarding.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -316,6 +322,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 [Test] public void ToggleAuto_FlipsMode() { }
 // PlayerOrdersTests (fake IPointerOverUi; a recording ISimCommandSender)
 [Test] public void PointerOverUi_NoRequest() { }
+[Test] public void PointerBlockers_AnyBlockerBlocks() { /* no EventSystem, one added blocker returning true → true; none → false */ }
 [Test] public void HubView_ClickSendsNothing() { }
 [Test] public void NoSelection_GroundClickSendsNothing() { }
 [Test] public void ClickOwnCharacter_SelectsWithoutRequests() { }
@@ -326,7 +333,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Presentation` — expected: FAIL.
 - [ ] **Step 3: Implement**; config `SteerDistance` 1.5 tiles; register `WorldInput` as an entry point and `EventSystemPointer` as `IPointerOverUi`.
-- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. Then press Play with a saved group in the field: click to walk and attack, arrows, `Space`, wheel.
+- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. The report asks Yura to try the controls in Play mode on a save with a group in the field: click to walk and attack, arrows, `Space`, wheel.
 - [ ] **Step 5: Commit** `feat(presentation): click, arrow keys, autobattle toggle and zoom`
 
 ---
@@ -335,20 +342,22 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 **Files:**
 - Create: `Scripts/DevTools/Pit.DevTools.asmdef` (references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `VContainer`; `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`), `csc.rsp`
-- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `DebugSnapshotReader.cs`, `QuickStart.cs`, `DebugPanel.cs`
+- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `DebugSnapshotReader.cs`, `GroupDraft.cs`, `QuickStart.cs`, `PanelPointer.cs`, `DebugPanel.cs`
 - Create: `Assets/_Pit/Scenes/DevTools.unity` (`DevToolsLifetimeScope` with parent `PitLifetimeScope`, a `UIDocument` with a `PanelSettings` asset), `Assets/_Pit/Presentation/DevToolsConfig.asset`, `PanelSettings.asset`; `EditorBuildSettings`: `Main.unity` first, `DevTools.unity` second
 - Modify: `Tests/EditMode` asmdef (+ `Pit.DevTools`)
-- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `QuickStartTests.cs`
+- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `GroupDraftTests.cs`, `QuickStartTests.cs`, `Tests/EditMode/Presentation/ReadOnlyPresentationTests.cs`
 
 **Interfaces:**
-- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character.
+- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character; `PointerBlockers` (Task 6).
 - Produces:
   - `static class DevToolsBootstrap` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Load()` → `SceneManager.LoadScene("DevTools", LoadSceneMode.Additive)` when the scene is in the build settings (the one static entry point: a Unity framework requirement).
   - `sealed class ContentKeys` (ctor `World world`): `string Of(ContentId id)` — the key from the item, class, enemy or location blobs (cached in a dictionary on first use), `"?"` for unknown.
   - `sealed class DebugSnapshot`: `uint Tick`, `long Gold`, `int ActiveCharacterLimit`, `IReadOnlyList<CharacterRow> Characters`, `IReadOnlyList<GroupRow> Groups`, `IReadOnlyList<string> LocationKeys` (non-hub), `IReadOnlyList<string> ClassKeys` (starter classes first), `IReadOnlyList<string> Rejections` (newest first, at most `DevToolsConfig.RejectionCount`). `CharacterRow`: `Entity Entity`, `string Name`, `string ClassKey`, `int Level`, `long Xp`, `long XpToNext`, `int Health`, `int MaxHealth` (0 in the hub), `Entity Group`, `string Place` (`"pool"`, `"hub"` or the location key), `ControlMode Mode`, `IReadOnlyList<string> Inventory` (`"rat_tail ×12"`, `" (locked)"` suffix). `GroupRow`: `Entity Entity`, `IReadOnlyList<string> MemberNames`, `string Place`, `bool IsWatched`. Rows sorted by `PersistentId`.
-  - `sealed class DebugSnapshotReader` (ctor `World world, ContentKeys keys, DevToolsConfig config`): `DebugSnapshot Read()`; it collects `CommandRejectedEvent`s once per new tick (they live one tick; a frame with several ticks shows only the last one's, which is fine for a debug tool).
+  - `sealed class DebugSnapshotReader` (ctor `World world, ContentKeys keys, DevToolsConfig config`): `void CollectRejections()` — called every frame, unthrottled: once per new tick it appends that tick's `CommandRejectedEvent`s (they live one tick; a frame with several ticks sees only the last one's, acceptable for a debug tool); `DebugSnapshot Read()` — the throttled full read, rejections from the collected list.
+  - `sealed class GroupDraft`: the pool characters ticked for a new group. `void Toggle(Entity character)`, `bool Contains(Entity character)`, `void Sync(DebugSnapshot snapshot)` (drops characters that left the pool), `IReadOnlyList<Entity> Take()` (returns them in `PersistentId` order of the snapshot and clears).
+  - `sealed class PanelPointer : IPointerOverUi` (ctor `UIDocument document`): true when `document.rootVisualElement.panel.Pick` at the pointer (converted with `RuntimePanelUtils.ScreenToPanel`) hits an element of the panel other than its root. `DebugPanel.Start` adds it to `PointerBlockers`.
   - `sealed class QuickStart` (ctor `World world, ISimCommandSender commands`): `bool IsRunning`; `void Start()`; `void Advance()` called each frame — one step per new tick: hire a `Hero N` of the first starter class when the pool is empty → group the first pool character → send it to the first non-hub location → watch it; done when the watched group is in a location. Rejections stop it.
-  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, QuickStart quickStart, ISimCommandSender commands, IItemCommandSender items, Selection selection, DevToolsConfig config`): builds the UI Toolkit tree in code once (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle, Select, Unload and its inventory; one row per group with Send (location dropdown), Recall, Disband, Watch; Watch hub; the rejections list); refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`).
+  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, ISimCommandSender commands, IItemCommandSender items, Selection selection, PointerBlockers blockers, DevToolsConfig config`): builds the UI Toolkit tree in code once (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle, Select, Unload, its inventory and, while in the pool, a "for new group" checkbox (`GroupDraft`); a Create group button (`CreateGroup(draft.Take())`, disabled while the draft is empty); one row per group with Send (location dropdown), Recall, Disband, Watch; Watch hub; the rejections list); calls `CollectRejections` and `QuickStart.Advance` every frame, refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`).
   - `sealed class DevToolsLifetimeScope : LifetimeScope` registers the above; `DevToolsConfig` (`RefreshPerSecond` 4, `RejectionCount` 10) is a serialized field.
 
 - [ ] **Step 1: Write failing tests**
@@ -365,11 +374,17 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 [Test] public void QuickStart_EmptyRoster_HiresGroupsSendsWatches() { /* Start, then Advance + Tick up to 10 times → IsRunning false, the watched group in field with one member */ }
 [Test] public void QuickStart_PoolCharacterExists_NoNewHire() { /* one character in the pool → no hire, gold unchanged */ }
 [Test] public void QuickStart_Rejected_Stops() { /* active character limit 0 → IsRunning false after the rejection, nothing watched */ }
+// GroupDraftTests (SimTestWorld)
+[Test] public void Take_ReturnsTickedPoolCharactersInOrderAndClears() { }
+[Test] public void Sync_DropsCharactersThatLeftThePool() { /* toggle a, then a joins a group through the sender, Tick, Sync → draft empty */ }
+[Test] public void DraftedGroup_CanBeSent() { /* Take → sender.CreateGroup, Tick → a group with both members in the hub */ }
+// ReadOnlyPresentationTests (SimTestWorld + PresentationRig; the whole PresentationLoop, the input-free classes and the reader)
+[Test] public void PresentationAndDebugReads_DoNotChangeSimulation() { /* 600 ticks with seed 3 twice, once with PresentationLoop.LateTick, CollectRejections and Read after every tick → equal SimStateHasher hashes */ }
 ```
 
-- [ ] **Step 2: Run** `-Filter Pit.Tests.DevTools` — expected: FAIL.
-- [ ] **Step 3: Implement** the Interfaces and the scene; check that a click on the panel moves no character (the `EventSystem` sees UI Toolkit panels; if it doesn't on this Unity version, `DevTools` registers its own `IPointerOverUi` that asks the panel with `IPanel.Pick` and the guidelines note it).
-- [ ] **Step 4: Run** `-Filter "Pit.Tests.DevTools|Pit.Tests.Presentation"` — expected: PASS. Press Play: Quick start, then the field is drawn, the hero fights on autobattle, loot appears and disappears, the panel's gold and XP grow.
+- [ ] **Step 2: Run** `-Filter "Pit.Tests.DevTools|Pit.Tests.Presentation"` — expected: FAIL.
+- [ ] **Step 3: Implement** the Interfaces and the scene.
+- [ ] **Step 4: Run** `-Filter "Pit.Tests.DevTools|Pit.Tests.Presentation"` — expected: PASS. The report asks Yura to press Play: Quick start, then the field is drawn, the hero fights on autobattle, loot appears and disappears, the panel's gold and XP grow, a click on the panel moves nobody.
 - [ ] **Step 5: Update docs:** guidelines section 2 (`Pit.DevTools`: editor and development builds only, referenced by nothing but tests, its own additive scene and child scope) and section 5 (the debug panel reads like presentation and writes only through senders).
 - [ ] **Step 6: Commit** `feat(devtools): debug panel with quick start, roster, groups and inventories`
 
@@ -379,26 +394,22 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 **Files:**
 - Create: `Assets/_Pit/Tests/PlayMode/Pit.Tests.PlayMode.asmdef` (PlayMode, references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Pit.DevTools`, `Unity.Entities`, `VContainer`, test assemblies), `SliceSmokeTests.cs`
-- Modify: `tools/run-editmode-tests.ps1` → parameter `-Platform` (`EditMode` default, `PlayMode`); for PlayMode it drops `-nographics` (so the screenshot renders) and passes `-pitSaveDir "<project>/TestResults/save"`
-- Modify: `Scripts/App/PitLifetimeScope.cs` — the save directory is `Application.persistentDataPath` unless the command line holds `-pitSaveDir <dir>`; `Scripts/Save/FileSaveStore.cs` — `string Path { get; }`
+- Modify: `tools/run-editmode-tests.ps1` → parameter `-Platform` (`EditMode` default, `PlayMode`); for PlayMode it drops `-nographics` (so the screenshot renders), empties `TestResults/save` and passes `-pitSaveDir "<project>/TestResults/save"`
 - Modify: `README.md` — how to play the slice (open `Main.unity`, Play, Quick start, the controls)
-- Test: `Tests/EditMode/App/CompositionTests.cs`
 
 **Interfaces:**
 - Consumes: everything above; `QuickStart` (Task 7).
-- Produces: `PitLifetimeScope` picks the save directory as above (one private method reading `Environment.GetCommandLineArgs()`), so a test run can never overwrite Yura's real save: the scene saves on leaving play mode, which in a test run happens after every test has finished.
+- Consumes: `SaveLocation` (Task 1): the scene saves on leaving play mode, which in a test run happens after every test has finished, so the save directory must be the scratch one from the very first frame.
 
 - [ ] **Step 1: Write the tests**
 
 ```csharp
-// CompositionTests
-[Test] public void SaveDirectory_CommandLineOverride() { /* the directory chooser with args { "-pitSaveDir", "X:/tmp" } → "X:/tmp"; without it → Application.persistentDataPath */ }
-
 // SliceSmokeTests (PlayMode)
 [UnityTest] public IEnumerator QuickStart_FieldDrawnHeroFightsNoErrors()
 {
-    // Resolve ISaveStore: a FileSaveStore whose Path is under Application.persistentDataPath means the run was started
-    //   without -pitSaveDir → Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode") before any order.
+    // Before loading anything: new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), persistentDataPath)
+    //   equal to persistentDataPath means the run was started without -pitSaveDir
+    //   → Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode"); Main.unity is never loaded.
     // Load Main.unity (EditorSceneManager.LoadSceneInPlayMode), wait until SimConfig and the DevTools scope exist (≤ 10 s).
     // Resolve QuickStart from the DevTools scope, Start it, run 60 s of game time at Time.timeScale = 4.
     // → the floor tilemap has tiles; one unit view per living unit of the field; the hero's XP > 0;
@@ -407,8 +418,8 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 }
 ```
 
-- [ ] **Step 2: Run** `-Filter Pit.Tests.App`, then `tools/run-editmode-tests.ps1 -Platform PlayMode` — expected: PASS and the PNG exists (an all-black PNG under batchmode is noted in the report, not a failure). Yura's save file has the same modification time as before the run.
-- [ ] **Step 3: First play by Yura** (the report asks for it): Play, Quick start, walk, attack, zoom, toggle autobattle, hire a second hero after farming the hire cost, send both, recall. Anything Yura finds becomes a fix in this task or a line in the roadmap.
+- [ ] **Step 2: Run** `tools/run-editmode-tests.ps1 -Platform PlayMode` — expected: PASS and the PNG exists (an all-black PNG under batchmode is noted in the report, not a failure). Yura's save file has the same modification time as before the run.
+- [ ] **Step 3: First play by Yura** (the report asks for it): Play, Quick start, walk, attack, zoom, toggle autobattle, hire a second hero after farming the hire cost, tick both for a new group, create it, send it, recall. Anything Yura finds becomes a fix in this task or a line in the roadmap.
 - [ ] **Step 4: Commit** `test(slice): play mode smoke test and how to play`
 
 ---
@@ -446,18 +457,19 @@ private const double ViewSyncCeilingMs = 2.0;
 ### Task 10: Headless balance report
 
 **Files:**
-- Create: `Sim/Core/ISimSettings.cs`; `Authoring/Balance/BalanceScenarioSet.cs`; `Assets/_Pit/Balance/BalanceScenarios.asset`
+- Create: `Sim/Core/ISimSettings.cs`; `Tests/EditMode/Balance/BalanceScenarioSet.cs` (a test-only asset type: nothing in the game needs it); `Assets/_Pit/Balance/BalanceScenarios.asset`
 - Modify: `Authoring/SimConfigAuthoring.cs` (implements `ISimSettings`), `Tests/EditMode/Support/TestConfig.cs` (implements it), `SimTestWorld.cs` (optional `ISimSettings settings` parameter, default `new TestConfig()`)
-- Create: `Tests/EditMode/Balance/BalanceRun.cs`, `BalanceMetrics.cs`, `BalanceReportWriter.cs`, `BalanceRunTests.cs`, `BalanceReport.cs`
+- Create: `Tests/EditMode/Balance/BalanceSetup.cs`, `BalanceRun.cs`, `BalanceMetrics.cs`, `BalanceReportWriter.cs`, `BalanceRunTests.cs`, `BalanceReport.cs`
 - Create: `tools/run-balance-report.ps1`; modify `.gitignore` (+ `BalanceReports/`)
 
 **Interfaces:**
 - Produces:
   - `interface ISimSettings` (namespace `Pit.Sim.Core`): `SimConfig CreateSimConfig(); StatRules CreateStatRules(); LevelingRules CreateLevelingRules(); MovementRules CreateMovementRules(); CombatRules CreateCombatRules(); EffectRules CreateEffectRules(); DecisionRules CreateDecisionRules(); EconomyRules CreateEconomyRules(); EnhancementRules CreateEnhancementRules();` — the methods both classes already have. `SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null)`.
-  - `sealed class BalanceScenarioSet : ScriptableObject` (`[CreateAssetMenu(menuName = "Pit/Balance Scenarios")]`): `float Hours` (2), `List<int> Seeds` ({1, 2, 3}), `int UnloadEveryMinutes` (10), `List<BalanceScenario> Scenarios`; `[Serializable] sealed class BalanceScenario`: `string Name`, `LocationAsset Location`, `ClassAsset Class`, `int Characters` (1), `int Level` (1), `List<ItemAsset> Gear`.
+  - `sealed class BalanceScenarioSet : ScriptableObject` (`[CreateAssetMenu(menuName = "Pit/Balance Scenarios")]`): `float Hours` (2), `List<int> Seeds` ({1, 2, 3}), `int UnloadEveryMinutes` (10), `List<BalanceScenario> Scenarios`; `[Serializable] sealed class BalanceScenario`: `string Name`, `LocationAsset Location`, `ClassAsset Class`, `int Characters` (1), `int Level` (1), `List<ItemAsset> Gear`; `BalanceSetup ToSetup()` (keys = the assets' names).
+  - `sealed class BalanceSetup`: `string Name`, `string LocationKey`, `string ClassKey`, `int Characters`, `int Level`, `IReadOnlyList<string> GearKeys` — what a run needs, by content key, so tests build it from `TestContent` keys without assets.
   - `readonly struct BalanceMetrics`: `double GoldPerHour`, `double XpPerHour`, `double KillsPerHour`, `double LootValuePerHour` (sell value of every item that reached the stash, `EconomyRules.CalculateSellPrice`), `double DeathsPerHour`, `double EndLevel` (mean over characters), `double TickMs`.
-  - `sealed class BalanceRun` (ctor `ContentDefinitions content, ISimSettings settings`): `BalanceMetrics Run(BalanceScenario scenario, int seed, float hours, int unloadEveryMinutes)` — a fresh `SimTestWorld`; hires `Characters` of the class (the wallet is set to the hire cost before each hire and to 0 after the last, so gold is measured from 0), sets `Level`, equips each gear item into the first layout slot it fits (`EquipmentLayout`, `EquipmentFit.Fits`) and that is still empty, groups and sends them; ticks `hours × 3600 × TicksPerSecond`; every `unloadEveryMinutes` unloads every character (so full inventories never cap the loot); counts `UnitDiedEvent`s after each tick (a victim that is one of the run's characters is a death, any other a kill); when the group is empty it is re-created from the pool and re-sent in the same tick; XP through `XpTotals`.
-  - `sealed class BalanceReportWriter`: `string Write(IReadOnlyList<(BalanceScenario scenario, BalanceMetrics mean)> rows, float hours, IReadOnlyList<int> seeds)` — a Markdown table (scenario, location, class, level, gear count, the metrics rounded to whole numbers, `TickMs` to 0.01) with a header line naming the date, hours and seeds; numbers with the invariant culture.
+  - `sealed class BalanceRun` (ctor `ContentDefinitions content, ISimSettings settings`): `BalanceMetrics Run(BalanceSetup setup, int seed, float hours, int unloadEveryMinutes)` — a fresh `SimTestWorld`; hires `Characters` of the class (the wallet is set to the hire cost before each hire and to 0 after the last, so gold is measured from 0), sets `Level`, equips each gear item into the first empty layout slot it fits (`EquipmentLayout`, `EquipmentFit.Fits`) under the hand rules (a two-handed weapon needs the off hand empty and then keeps it empty; nothing goes into the off hand next to one), throwing `ArgumentException` naming an item that can't be placed, groups and sends them; ticks `hours × 3600 × TicksPerSecond`; every `unloadEveryMinutes` unloads every character (so full inventories never cap the loot); counts `UnitDiedEvent`s after each tick (a victim that is one of the run's characters is a death, any other a kill); when the group is empty it is re-created from the pool and re-sent in the same tick; XP through `XpTotals`.
+  - `sealed class BalanceReportWriter`: `string Write(IReadOnlyList<(BalanceSetup setup, BalanceMetrics mean)> rows, float hours, IReadOnlyList<int> seeds)` — a Markdown table (scenario, location, class, level, gear count, the metrics rounded to whole numbers, `TickMs` to 0.01) with a header line naming the date, hours and seeds; numbers with the invariant culture.
   - `BalanceReport` test fixture: `[Category("Balance")]`, `[Explicit("Run with tools/run-balance-report.ps1")]` — `Write_ShippedScenarios()` loads the shipped content (catalog in `SubScenes/Simulation.unity` → `ContentAssetConverter`) and the shipped `SimConfigAuthoring` from the same scene, runs every scenario × seed, averages per scenario, writes `BalanceReports/balance-<yyyy-MM-dd-HHmm>.md` and prints it.
   - Shipped scenarios: `field` and `cellar` × warrior level 1 with no gear, with the rank-0 set (`rusty_sword`, `wooden_shield`, `leather_cap`), and level 5 with the rank-1 pieces (`iron_sword`, `iron_helmet`, `wooden_shield`); 6 scenarios.
   - `tools/run-balance-report.ps1`: like the test script with `-testFilter Pit.Tests.Balance.BalanceReport` (and `-testCategory Balance`), prints the report path.
@@ -469,7 +481,8 @@ private const double ViewSyncCeilingMs = 2.0;
 [Test] public void ShortRun_FieldWarrior_EarnsGoldXpAndKills() { /* all metrics > 0 except DeathsPerHour; EndLevel ≥ 1 */ }
 [Test] public void SameSeed_SameMetrics() { /* two runs, seed 4 → every metric equal except TickMs */ }
 [Test] public void GroupWipedOut_ResentAndCounted() { /* a level 1 warrior against a content variant where rats hit for 1000: DeathsPerHour > 0 and kills keep coming after the first death (KillsPerHour > 0) */ }
-[Test] public void Gear_EquippedIntoFreeFittingSlots() { /* two rusty_swords → main hand and off hand; a third → not equipped, the run says so (throws ArgumentException naming the item) */ }
+[Test] public void Gear_EquippedIntoFreeFittingSlots() { /* two rusty_swords → main hand and off hand; a third → ArgumentException naming it */ }
+[Test] public void Gear_TwoHandedBlocksOffHand() { /* great_axe then wooden_shield → ArgumentException naming wooden_shield; wooden_shield then great_axe → naming great_axe */ }
 [Test] public void Writer_TableHasEveryScenarioRow() { /* two rows → header + separator + 2 lines, names present, invariant decimals */ }
 [Test] public void ShippedSettings_ImplementISimSettings() { /* new GameObject().AddComponent<SimConfigAuthoring>() as ISimSettings != null; its CreateSimConfig() == the authoring defaults */ }
 ```
@@ -488,7 +501,7 @@ private const double ViewSyncCeilingMs = 2.0;
 - Modify: `docs/plans/roadmap.md` (the slice is done; anything Yura found in the first play that is not fixed goes under the right plan), `docs/design/` (only if a rule changed during the slice, for example a control Yura wanted differently)
 
 - [ ] **Step 1: Run** the full EditMode suite and the PlayMode smoke test — all PASS. A failure is fixed in the task that owns the code, never by weakening a test.
-- [ ] **Step 2: Check** that nothing outside the tests references `Pit.DevTools` (search the asmdefs) and that a development build compiles with and a release build without it (`-executeMethod` throwaway build script, deleted afterwards).
+- [ ] **Step 2: Check** that nothing outside the tests references `Pit.DevTools` (search the asmdefs) and that a development build compiles with it and a release build without it (`-executeMethod` throwaway build script, deleted afterwards; the release build lists only `Main.unity`, so no scene with missing scripts ships).
 - [ ] **Step 3: Update** the roadmap and the design doc as above.
 - [ ] **Step 4: Commit** `docs: playable slice done`
 - [ ] **Step 5:** the whole-codebase review of `main` once the PR is merged (`CLAUDE.md`, Process).

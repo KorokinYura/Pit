@@ -70,7 +70,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
   Prefabs/          entity prefabs (with Authoring) and view prefabs
   Scenes/
-    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 03
+    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 04 (presentation)
 ```
 
 Assembly dependency rules:
