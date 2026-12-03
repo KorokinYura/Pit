@@ -22,10 +22,12 @@ namespace Pit.Sim.Combat
             return math.max(MinDamage, attack * damagePercent / 100 - defense);
         }
 
-        /// <summary>maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
-        public int CalculateHeal(int maxHp, int healPercent)
+        /// <summary>healAmount + maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
+        public int CalculateHeal(int maxHp, int healPercent, int healAmount)
         {
-            return healPercent <= 0 ? 0 : math.max(1, maxHp * healPercent / 100);
+            bool heals = healPercent > 0 || healAmount > 0;
+            long amount = healAmount + (long)maxHp * healPercent / 100;
+            return heals ? (int)math.clamp(amount, 1L, int.MaxValue) : 0;
         }
 
         /// <summary>

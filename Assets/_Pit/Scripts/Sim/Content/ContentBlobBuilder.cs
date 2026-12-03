@@ -123,6 +123,7 @@ namespace Pit.Sim.Content
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.HealPercent = definition.HealPercent;
+                entry.HealAmount = definition.HealAmount;
                 entry.IsPassive = definition.IsPassive;
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
                 var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
@@ -142,10 +143,10 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers or a non-negative inventory slot bonus.");
                 }
 
-                bool healsEnemy = definition.HealPercent > 0 && definition.Target == SkillTarget.Enemy;
-                if (definition.HealPercent < 0 || definition.HealPercent > 100 || healsEnemy)
+                bool healsEnemy = definition.Heals && definition.Target == SkillTarget.Enemy;
+                if (definition.HealPercent < 0 || definition.HealPercent > 100 || definition.HealAmount < 0 || healsEnemy)
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}%; it must be 0…100, and an Enemy skill heals nobody.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}; the percent must be 0…100, the amount ≥ 0, and an Enemy skill heals nobody.");
                 }
             }
         }
@@ -252,7 +253,7 @@ namespace Pit.Sim.Content
             bool fitsTrigger = definition.UseTrigger switch
             {
                 ConsumableTrigger.EffectMissing => !string.IsNullOrEmpty(skill.Effect),
-                ConsumableTrigger.LowHealth => skill.HealPercent > 0,
+                ConsumableTrigger.LowHealth => skill.Heals,
                 _ => false,
             };
             if (!isOnUser || !fitsTrigger)

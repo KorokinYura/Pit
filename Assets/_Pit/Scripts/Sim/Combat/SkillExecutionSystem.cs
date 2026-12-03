@@ -182,9 +182,9 @@ namespace Pit.Sim.Combat
                     commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount });
                 }
 
-                if (skill.HealPercent > 0)
+                if (skill.Heals)
                 {
-                    int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent);
+                    int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent, skill.HealAmount);
                     var heal = commands.CreateEntity();
                     commands.AddComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
                 }

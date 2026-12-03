@@ -19,8 +19,11 @@ namespace Pit.Authoring.ContentAssets
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;
         [Range(0, 100)]
-        [Tooltip("Percent of each target's MaxHp restored at once.")]
+        [Tooltip("Percent of each target's MaxHp restored at once; adds to Heal Amount.")]
         public int HealPercent;
+        [Min(0)]
+        [Tooltip("HP restored to each target at once; adds to Heal Percent.")]
+        public int HealAmount;
         [Header("Passive")]
         [Tooltip("Never used; it works through its passive data while the character knows it.")]
         public bool IsPassive;

@@ -134,10 +134,11 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void Convert_ConsumableUseSkillAndHeal()
+        public void Convert_ConsumableUseSkillAndHealAmounts()
         {
             var drink = Create<SkillAsset>("drink_heal");
             drink.HealPercent = 40;
+            drink.HealAmount = 15;
             var potion = Create<ItemAsset>("heal_potion");
             potion.Kind = ItemKind.Consumable;
             potion.UseSkill = drink;
@@ -146,6 +147,7 @@ namespace Pit.Tests.Authoring
             var content = new ContentAssetConverter().Convert(new ScriptableObject[] { drink, potion });
 
             Assert.That(content.Skills[0].HealPercent, Is.EqualTo(40));
+            Assert.That(content.Skills[0].HealAmount, Is.EqualTo(15));
             Assert.That(content.Items[0].UseSkill, Is.EqualTo("drink_heal"));
             Assert.That(content.Items[0].UseTrigger, Is.EqualTo(ConsumableTrigger.LowHealth));
         }

@@ -354,10 +354,10 @@ namespace Pit.Sim.AI
 
                 case SkillTarget.Group:
                     skillTarget = character;
-                    return IsWanted(character, ref skill, ref context) || (skill.HealPercent > 0 && IsAnyMemberBelowHealThreshold(character, ref context));
+                    return IsWanted(character, ref skill, ref context) || (skill.Heals && IsAnyMemberBelowHealThreshold(character, ref context));
 
                 case SkillTarget.Ally:
-                    return TryFindAllyWithoutEffect(character, ref skill, ref context, out skillTarget);
+                    return TryFindAllyInNeed(character, ref skill, ref context, out skillTarget);
 
                 case SkillTarget.Enemy:
                     skillTarget = target;
@@ -375,7 +375,7 @@ namespace Pit.Sim.AI
         private bool IsWanted(Entity unit, ref SkillBlob skill, ref DecisionContext context)
         {
             bool hasEffect = !skill.EffectId.IsNone;
-            bool heals = skill.HealPercent > 0;
+            bool heals = skill.Heals;
             return (!hasEffect && !heals)
                 || (hasEffect && !context.HasEffect(unit, skill.EffectId))
                 || (heals && context.IsBelowHealThreshold(unit));
@@ -403,8 +403,11 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>The first member of the character's group (itself included) in range, alive here and without the effect.</summary>
-        private bool TryFindAllyWithoutEffect(Entity character, ref SkillBlob skill, ref DecisionContext context, out Entity ally)
+        /// <summary>
+        /// The first member of the character's group (itself included) in range and alive here that the skill is worth
+        /// using on: its effect is missing, or it heals and the member is below its heal threshold.
+        /// </summary>
+        private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, ref DecisionContext context, out Entity ally)
         {
             ally = Entity.Null;
             var group = context.GroupMembers[character].Group;
@@ -418,7 +421,7 @@ namespace Pit.Sim.AI
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (!context.Transforms.HasComponent(member) || context.Dead.IsComponentEnabled(member) || context.HasEffect(member, skill.EffectId))
+                if (!context.Transforms.HasComponent(member) || context.Dead.IsComponentEnabled(member) || !IsWanted(member, ref skill, ref context))
                 {
                     continue;
                 }

@@ -97,6 +97,7 @@ namespace Pit.Authoring
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,
+                HealAmount = asset.HealAmount,
                 IsPassive = asset.IsPassive,
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,

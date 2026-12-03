@@ -126,10 +126,14 @@ namespace Pit.Sim.Content
         public ContentId EffectId;
         public int EffectChancePermille;
         public int HealPercent;
+        public int HealAmount;
         public bool IsPassive;
         /// <summary>Tagged with SourceSkillId = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> PassiveModifiers;
         public int InventorySlotBonus;
+
+        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0;
 
         ContentId IContentEntry.Id => Id;
     }

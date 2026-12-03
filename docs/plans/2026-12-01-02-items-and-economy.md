@@ -882,7 +882,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 **Interfaces:**
 - Produces:
-  - `SkillDefinition.HealAmount` (HP restored at once, ≥ 0) next to `HealPercent`; both may be set and add up. `SkillBlob.Heals` is true when either is above 0, and replaces every `HealPercent > 0` check (decision AI for Self and Group heals, the `LowHealth` consumable trigger and the "an Enemy skill heals nobody" builder rule).
+  - `SkillDefinition.HealAmount` (HP restored at once, ≥ 0) next to `HealPercent`; both may be set and add up. `SkillBlob.Heals` is true when either is above 0, and replaces every `HealPercent > 0` check (decision AI for Self and Group heals, the `LowHealth` consumable trigger and the "an Enemy skill heals nobody" builder rule). An Ally skill now goes to the first group member in range it is worth using on (its effect missing, or a heal and the member below its threshold), so an Ally heal waits like the others (Task 18 review).
   - `CombatRules.CalculateHeal(int maxHp, int healPercent, int healAmount)` → `healAmount + maxHp * healPercent / 100`, at least 1 for a skill that heals, 0 for one that doesn't.
   - Auto-use stays as it is (Yura, 2026-12-03): a heal potion or heal skill in a looped skill-bar slot is used when HP is below the character's `HealThreshold`, whatever kind of heal it is.
   - Builder: `HealAmount < 0` → `ArgumentOutOfRangeException`.
@@ -895,6 +895,7 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 [Test] public void FlatAndPercent_AddUp() { /* HealAmount 30 + HealPercent 10 on MaxHp 100 → +40 */ }
 [Test] public void FlatHealPotion_UsedBelowThreshold() { /* looped bandage slot: not used above the threshold, used below it */ }
 [Test] public void FlatGroupHeal_UsedWhenAMemberIsLow() { }
+[Test] public void FlatAllyHeal_GoesToTheMemberBelowThreshold() { }
 [Test] public void Build_NegativeHealAmount_Throws() { }
 [Test] public void Build_FlatHealOnEnemySkill_Throws() { }
 [Test] public void Build_LowHealthConsumableWithFlatHeal_Valid() { }

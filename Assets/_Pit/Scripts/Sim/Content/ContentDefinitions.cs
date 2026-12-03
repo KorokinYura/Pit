@@ -62,14 +62,19 @@ namespace Pit.Sim.Content
         public SkillDamageKind DamageKind;
         public string? Effect;
         public int EffectChancePermille = 1000;
-        /// <summary>Percent of each target's MaxHp restored at once (0…100).</summary>
+        /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>
         public int HealPercent;
+        /// <summary>HP restored to each target at once (≥ 0); adds to <see cref="HealPercent"/>.</summary>
+        public int HealAmount;
         /// <summary>Never used; it works through its passive data while the character knows it.</summary>
         public bool IsPassive;
         /// <summary>Only for passive skills: stat changes for as long as the skill is known.</summary>
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();
         /// <summary>Only for passive skills: extra inventory slots.</summary>
         public int InventorySlotBonus;
+
+        /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
+        public bool Heals => HealPercent > 0 || HealAmount > 0;
     }
 
     public sealed class EffectDefinition
