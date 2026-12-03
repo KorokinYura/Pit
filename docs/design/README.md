@@ -1,0 +1,89 @@
+# Pit: game design
+
+The living design of Pit, split by system. It says what the game's rules **are now** and what Yura has already decided for later. It is not a plan: how and when things get built is in `docs/plans/` (the order of the plans is in `docs/plans/roadmap.md`); how code is written is in `docs/architecture/dots-guidelines.md`.
+
+**How to keep it alive (rule in `CLAUDE.md`):** a pull request that changes a game rule updates the matching file here in the same PR. A decision Yura makes in a discussion goes here, not only into a plan, since plans are not reread once they are done.
+
+**Numbers are not copied here.** Balance values live in content assets (`Assets/_Pit/Content/`) and in the simulation config (`SimConfigAuthoring` on the config object in `Assets/_Pit/Scenes/SubScenes/Simulation.unity`). This document names the field or the asset instead, so it never goes stale when a value is tuned.
+
+**Who decided:** **[Yura]** — Yura said or chose it (with the date when known). **[builder]** — the builder decided and Yura can change it. Untagged rules were proposed in the design discussion and accepted. **Planned** marks a decided rule that is not built yet.
+
+Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-design.md`) on 2026-12-03 and brought up to date with every decision recorded in Plans 01 and 02.
+
+## Systems
+
+| File | What it covers |
+|---|---|
+| [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel |
+| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes |
+| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned damage types, tiers, bows |
+| [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, skill upgrades |
+| [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting |
+| [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals |
+| [quests.md](quests.md) | Objectives, chains, rewards, claiming |
+| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, windows, character graphics, saving |
+
+## 1. Concept
+
+A 2D isometric party RPG for Windows. The player controls not one hero but a roster of hired characters. Characters are split freely into groups (one big group, several small ones, solo characters, any combination) and sent to different locations at the same time. **[Yura]**
+
+The game is effectively endless, measured and unhurried. The core feeling is steady, gradual progress. It is a game about growing your own squad, not about finishing a story. Combat matters first of all as a source of progress: experience, gold, resources, items. **[Yura]**
+
+Core loop: take a quest in the hub → send a group to a location → the group fights (manually or on autobattle) → loot and experience → back in the hub: turn in quests, put the loot into the shared stash, buy, enhance and craft gear → send groups to harder locations.
+
+Pit is Yura's personal game, made for Yura alone; there is no deadline or market. The design grows gradually: rules are expected to change after they are built and played. **[Yura, 2026-12-03]**
+
+## 2. Goals, non-goals, anti-goals
+
+**Goals**
+- Both playstyles are viable: one or a few characters with every resource poured into them, or a big evenly geared roster. **[Yura]**
+- Several groups really act at the same time in different locations.
+- Progress is felt constantly, in small steps.
+- Gear is visible on the character.
+
+**Non-goals**
+- An open world. **[Yura]**
+- Progress while the game is closed (offline progress): when the game is closed, nothing happens. **[Yura]**
+- Multiplayer, a story campaign.
+
+**Anti-goals (a failure even if everything "works")**
+- A fast, fussy pace.
+- More characters always being better, so playing with one hero is a guaranteed loss.
+- Combat results depending on which group the camera watches.
+
+## 3. Constraints
+
+- Platform: Windows (x64). Engine: Unity. **[Yura]**
+- Fully 2D sprite graphics; a character is assembled from body sprites with the sprites of equipped items layered on top. **[Yura]**
+- Code foundation: Unity DOTS (Entities, Burst, Collections, Mathematics, Transforms, Physics); anything DOTS provides is taken from DOTS. **[Yura, 2026-12-01]** Logic is separate from visuals: every location is simulated by the same rules on a fixed tick, only the watched one is rendered. Rules for code: `CLAUDE.md` and `docs/architecture/dots-guidelines.md`.
+- Code and documents are in English only. **[Yura, 2026-12-01]**
+- Code is written mostly by AI, so as much logic as possible is covered by automated tests. **[Yura]**
+- No hardcoded balance: every number or list a designer may want to change lives in content assets or the config. Code holds only rules (formulas, the hand rules, the equipment slot layout). **[Yura]**
+
+## 4. First version (agreed 2026-11-30)
+
+- The hub as an isometric location with clickable buildings: stash, tavern with hiring and a simple character editor, quest board, one shop.
+- 2 classes, 2 combat locations of different difficulty, 3–4 active characters.
+- Inventory with slots and stacks, automatic loot pickup, items disappearing from the ground.
+- Buffs and debuffs: each class has at least one buff skill, at least one strong enemy has a debuff, the shop sells at least one buff consumable. **[builder]**
+- Manual control, autobattle, the skill bar with looping.
+- Drag & drop inventory, the equipment slots (11, see items), enhancement, crafting.
+- Placeholder sprites.
+
+**Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
+
+**State on 2026-12-03:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. Nothing is drawn yet; the playable slice (Plan 03) is next.
+
+## 5. Saving
+
+- The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
+- The game saves on exit; saving in the hub and on pause comes with the UI. A save that can't be loaded (broken or from a newer version) is never overwritten: it is renamed to `save.json.broken`, the player is told, and the game then saves as usual. **[Yura, 2026-12-03]** (Planned: today the save is only left untouched.)
+- Saved state that names content that no longer exists (a removed class or item) is skipped with a warning; everything else loads. Shipped content is therefore never renamed. **[builder]**
+
+## 6. Open questions
+
+Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
+
+- Do crafting and learning a skill take ingredients and books from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
+- Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
+- Which character of a group the camera follows and how manual control works with several characters in a group: the playable slice decides it (see interface) for Yura to try.

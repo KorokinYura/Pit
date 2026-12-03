@@ -1,0 +1,66 @@
+# Items and enhancement
+
+## Item model
+
+- Items are fixed templates: no random stats. Variety comes from upgrades: almost any item can be upgraded in different ways (enhancement now; gem sockets and others later). **[Yura]** An item is a template plus the upgrade state of one specific piece.
+- Every item has a **rarity** (common … legendary) that the UI colors it by; it changes no rules. Skill books use it today.
+- Kinds: equipment, resource, part (of a specific item, for example a long sword blade), consumable, scroll, skill book.
+- Every item has a base price, also the ones no shop sells (see economy).
+- Content: `Assets/_Pit/Content/Items/`.
+
+## Equipment slots **[Yura, 2026-12-02]**
+
+- 11 slots: main hand, off hand, helmet, armor, gloves, boots, 2 rings, 2 earrings, a necklace.
+- The **main slots** are the six drawn on the character: main hand, off hand, helmet, armor, gloves, boots. Rings, earrings and the necklace give stats only. **[Yura]**
+- More slots come later (for example a belt), each with its own upgrade method. Slots are only ever added at the end, so old saves stay valid; the slot table is fixed in code on purpose. **[builder]**
+- **Hands:** a one-handed weapon fits either hand (two of them = dual wield); a shield fits only the off hand; a two-handed weapon goes to the main hand and needs the off hand empty. **[Yura]**
+- Gear is equipped by right click or drag & drop. **[Yura]**
+
+## Ranks **[Yura]**
+
+- Main-slot equipment has a rank (0 = the starting rank). Each rank has several items of each type, from weaker to stronger; that grading is only content (stats and price).
+- The shop sells every item of the starting rank and the weakest items of the next rank; better items come from rare drops and crafting.
+- Jewelry has no rank and no enhancement; future slots get their own upgrade methods.
+
+## Inventory, stash and loot
+
+- A character's inventory is limited by slot count, no weight. Resources of one kind stack in one slot; each piece of gear takes its own slot. **[Yura]** Size: `InventorySlotCount` (config), plus passive skills that add slots.
+- The **shared stash** in the hub is unlimited: it grows, so nothing is ever refused for lack of stash room. **[Yura]**
+- Loot is picked up automatically. A full inventory still tops up stacks it already has, but stops picking up items that have nowhere to go. **[builder]** Items left on the ground disappear after `GroundItemDespawnTicks` (config). **[Yura]**
+- Equipment, inventory and picked-up loot survive death.
+- The player should see what the characters farmed overnight without inventories choking, yet still check them from time to time; hence unloading from anywhere and the inventory-expanding passive. **[Yura]**
+
+## Moving items **[Yura, 2026-12-02]**
+
+- Anything may go into the stash from anywhere, also from a character fighting in a location (**unloading**).
+- An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) work anywhere.
+- A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
+- A move that can't be completed is refused and nothing changes.
+- **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.
+- **Locks:** an inventory slot can be locked (the lock icon). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
+
+## Enhancement **[Yura]**
+
+- Only main-slot items above the starting rank with a maximum enhancement level above 0 can be enhanced. Each level adds the item's enhancement modifiers once more.
+- One attempt costs one scroll, bought in the shop. A scroll has a rank and a category: weapon scrolls enhance weapons, armor scrolls enhance shields and armor pieces **[builder]**; the scroll's rank must equal the item's rank. Enhancing needs the item's container in the hub (the stash always is).
+- The success chance depends only on the current level, the same for both scroll types: the first levels are safe, the last ones are rare. Values: `EnhanceSuccessChancePermille` (config, one entry per current level).
+- A **normal** scroll is relatively cheap; on failure the item is destroyed and its crystals go to the stash. A **stable** scroll is much more expensive; on failure the item and its level stay untouched.
+- An enhanced item keeps its level when moved, sold and bought back.
+
+## Dismantling and crystals **[Yura]**
+
+- Crystals are a required, but not the only, crafting ingredient. One crystal is worth `CrystalValue` gold (config).
+- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash. It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
+- **[builder]** Enhancement levels add no crystals; otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals.
+
+## Crafting **[Yura]**
+
+- A recipe takes resources (for example iron ore, coal, leather), parts of a specific item and crystals from the stash, and puts the result into the stash. Refining resources into better ones (5 leather → treated leather) is the same mechanism.
+- Crafting works only with the stash, so it works anytime. Content: `Assets/_Pit/Content/Recipes/`.
+
+## Second layer (planned)
+
+- Item sets and set bonuses. **[Yura]**
+- Gem sockets and other upgrade kinds; recipe unlocks. **[Yura]**
+- Special items with their own unique upgrade systems; which ones is not defined. **[Yura]**
+- New equipment slots with their own upgrade or synthesis methods.

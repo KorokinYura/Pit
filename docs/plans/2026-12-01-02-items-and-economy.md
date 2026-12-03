@@ -1089,6 +1089,8 @@ Each new command system is `[UpdateAfter]` the one listed before it.
 
 ## Roadmap (after this plan)
 
+> Superseded on 2026-12-03 by `docs/plans/roadmap.md` (order of plans) and `docs/design/` (the rules decided here). Kept as history.
+
 - **Plan 03 — presentation:** as in Plan 01's roadmap, plus equipment sprites: `ItemAsset` gets its layered sprites, and the view draws the six main slots (main hand, off hand, helmet, armor, gloves, boots) from each character's `EquipmentSlot` buffer.
 - **Plan 04 — UI and hub:** as in Plan 01's roadmap, using `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender` and `ISaveService`; the first-hire tutorial; the shop grouped by rank, selling and dismantling only from the stash, the buyback list; the stash with sorting and search (it is unlimited); the inventory's quick unload button and lock icons; the crafting window; the skill learning window; the per-character heal threshold; live quest progress per objective and claiming; dropping a scroll on an item to enhance it; skill bar item icons dimmed while none are left; manual one-shot use of skill-bar slots; autosave when the player returns to the hub view, and on pause for mobile. A save that can't be loaded (broken or newer) is renamed to `save.json.broken`, the UI says so, and the game then saves as usual (Yura, 2026-12-03; until then `SaveSession` only refuses to overwrite it).
 - **Critical hits in the view (Plan 03):** a crit shows as a bigger damage number; that needs a hit event carrying an `IsCritical` flag from `SkillExecutionSystem` (today `DamageRequest` has no such flag, Task 17 adds none).

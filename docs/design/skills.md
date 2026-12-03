@@ -1,0 +1,35 @@
+# Skills
+
+## Kinds
+
+- **Active skills:** attacks, heals, buffs and debuffs, used by the player or by autobattle. **[Yura]**
+- **Passive skills:** a few stats, a utility (for example more inventory slots), or an upgrade of one active skill (for example two hits instead of one, or area damage; planned, see below). **[Yura]**
+- Content: `Assets/_Pit/Content/Skills/` (target, range, cooldown, damage percent and kind, effect and its chance, heal, passive modifiers, inventory bonus).
+
+## Learning
+
+- A character knows its class's starting skills from the hire. Other skills of the class are learned in the hub: some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset.
+- Books are generic, not tied to one skill: one book (for example a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes. **[Yura]**
+- Books have a rarity, are bought in the shop for a lot of gold or dropped by bosses. **[Yura]**
+- A learned active skill is not put on the skill bar by itself.
+
+## The skill bar
+
+- Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
+- Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**
+- A slot holding an item stays when the item runs out (its icon is dimmed) and is used again automatically as soon as the character's inventory has the item again. **[Yura]**
+- Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the character's own **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config). **[Yura]**
+
+## Planned: mana and toggles **[Yura, 2026-12-03]**
+
+- Every class has mana, and skills cost mana to use. Mana comes back by regeneration, potions and support skills; buffs and items can raise HP and mana regeneration (new stats).
+- A **toggle** skill is switched on and stays on as a buff until it is switched off; it may cost mana per second. Toggles can be mutually exclusive: switching on the second switches off the first.
+- A toggle switches itself off when mana runs out, drains nothing in the hub and switches off on death. Toggles are switched only by the player; the AI never toggles.
+
+## Planned: exclusive buffs **[Yura, 2026-12-03]**
+
+- Buffs can belong to an exclusivity group. A new buff of the group replaces the old one only if its priority (for example its skill level) is equal or higher, whoever cast it. So a support character's stronger targeted attack buff replaces a warrior's own weaker self-buff of the same group, and a weaker buff is simply not applied (it does not wait for the stronger one to end).
+
+## Planned: skill upgrades
+
+- Passives that change one active skill (extra hits, area damage) need multi-hit and area attacks first. **[builder]**

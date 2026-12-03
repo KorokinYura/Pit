@@ -4,7 +4,7 @@ A document for AI and people writing Pit code. Project foundation: Unity DOTS (E
 
 The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in section 3).
 
-Game design: `docs/specs` (in the project's shared folder). This document covers only *how* to write code.
+Game design: `docs/design/` (the rules, kept up to date in the same PR as any rule change). This document covers only *how* to write code.
 
 ---
 
