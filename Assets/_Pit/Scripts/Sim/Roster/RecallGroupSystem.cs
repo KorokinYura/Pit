@@ -9,16 +9,20 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Brings a group back to the hub instantly: members stop being units, lose modifiers from active effects
-    /// (permanent ones stay) and get their stats recalculated. The group itself is kept.
+    /// (permanent ones stay) and get their stats recalculated. The group itself is kept. Requests are handled in group
+    /// PersistentId order; a second request for a group recalled this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SendGroupSystem))]
     public partial struct RecallGroupSystem : ISystem
     {
+        private EntityQuery _requests;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<RecallGroupRequest>();
+            _requests = SystemAPI.QueryBuilder().WithAll<RecallGroupRequest>().Build();
+            state.RequireForUpdate(_requests);
         }
 
         [BurstCompile]
@@ -29,21 +33,31 @@ namespace Pit.Sim.Roster
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var units = new UnitFactory(commands);
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<RecallGroupRequest>>().WithEntityAccess())
+            var requests = _requests.ToComponentDataArray<RecallGroupRequest>(Allocator.Temp);
+            var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var group = request.ValueRO.Group;
+                keys[i] = new GroupRequestKey(requests[i].Group, 0, i, persistentIds);
+            }
+
+            keys.Sort();
+            // The lookups show the state before this tick's recalls play back.
+            var recalled = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var group = requests[keys[k].Index].Group;
                 if (!groups.HasComponent(group))
                 {
                     rejections.Reject("Group does not exist.");
                     continue;
                 }
 
-                if (groups[group].Location == Entity.Null)
+                if (groups[group].Location == Entity.Null || recalled.Contains(group))
                 {
                     rejections.Reject("Group is already in the hub.");
                     continue;
@@ -59,8 +73,13 @@ namespace Pit.Sim.Roster
                 }
 
                 commands.SetComponent(group, new Group { Location = Entity.Null });
+                recalled.Add(group);
             }
 
+            requests.Dispose();
+            keys.Dispose();
+            recalled.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }

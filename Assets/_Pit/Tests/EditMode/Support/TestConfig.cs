@@ -52,6 +52,7 @@ namespace Pit.Tests.Support
                 RetargetDistance = 0.5f,
                 YieldDistance = 0.1f,
                 SensorMargin = 1f,
+                FormationGap = 0.2f,
             };
         }
 

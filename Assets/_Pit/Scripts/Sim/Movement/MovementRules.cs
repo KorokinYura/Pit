@@ -22,6 +22,8 @@ namespace Pit.Sim.Movement
         /// have moved up to about one step's distance since. At least the fastest unit's speed times the tick length.
         /// </summary>
         public float SensorMargin;
+        /// <summary>Gap between neighbouring bodies when a group is placed in formation at a location's entry point.</summary>
+        public float FormationGap;
 
         /// <summary>World units per second for a MoveSpeed stat given in percent.</summary>
         public float CalculateMoveSpeed(int moveSpeedPercent)

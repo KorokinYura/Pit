@@ -1,6 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Stats;
@@ -13,17 +14,23 @@ using Unity.Mathematics;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Sends a group from the hub into a location instantly: each member becomes a unit placed in formation around
-    /// the location's entry point, with full health.
+    /// Sends a group from the hub into a combat location instantly: each member becomes a unit placed in formation
+    /// around the location's entry point, with full health. The hub location is not a destination: a group is in the
+    /// hub while it has no location. Requests are handled in group PersistentId order, then by location id; a second
+    /// request for a group sent this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(DisbandGroupSystem))]
     public partial struct SendGroupSystem : ISystem
     {
+        private EntityQuery _requests;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<SendGroupRequest>();
+            _requests = SystemAPI.QueryBuilder().WithAll<SendGroupRequest>().Build();
+            state.RequireForUpdate(_requests);
+            state.RequireForUpdate<MovementRules>();
             state.RequireForUpdate<LocationRegistry>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<ColliderLibrary>();
@@ -40,21 +47,33 @@ namespace Pit.Sim.Roster
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>(true);
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            float formationGap = SystemAPI.GetSingleton<MovementRules>().FormationGap;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var units = new UnitFactory(commands);
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<SendGroupRequest>>().WithEntityAccess())
+            var requests = _requests.ToComponentDataArray<SendGroupRequest>(Allocator.Temp);
+            var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var group = request.ValueRO.Group;
+                keys[i] = new GroupRequestKey(requests[i].Group, requests[i].LocationId.Value, i, persistentIds);
+            }
+
+            keys.Sort();
+            // The lookups show the state before this tick's sends play back.
+            var sent = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
+            for (int r = 0; r < keys.Length; r++)
+            {
+                var request = requests[keys[r].Index];
+                var group = request.Group;
                 if (!groups.HasComponent(group))
                 {
                     rejections.Reject("Group does not exist.");
                     continue;
                 }
 
-                if (groups[group].Location != Entity.Null)
+                if (groups[group].Location != Entity.Null || sent.Contains(group))
                 {
                     rejections.Reject("Group is already in a location.");
                     continue;
@@ -67,36 +86,62 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (!registry.TryFindLocation(request.ValueRO.LocationId, locations, out var locationEntity))
+                if (!registry.TryFindLocation(request.LocationId, locations, out var locationEntity))
                 {
                     rejections.Reject("Unknown location.");
                     continue;
                 }
 
                 var location = locations[locationEntity];
+                ref var locationDefinition = ref content.Value.Locations[location.ContentIndex];
+                if (locationDefinition.IsHub)
+                {
+                    rejections.Reject("A group can't be sent to the hub; recall it instead.");
+                    continue;
+                }
+
                 var map = new NavGridView(content, location.ContentIndex, location.Origin);
-                var entry = location.Origin + content.Value.Locations[location.ContentIndex].EntryPosition;
+                var entry = location.Origin + locationDefinition.EntryPosition;
                 var members = entries[group];
+                float spacing = 2f * LargestRadius(members, characters, content) + formationGap;
                 for (int k = 0; k < members.Length; k++)
                 {
                     var character = members[k].Character;
                     ref var characterClass = ref content.Value.Classes[content.Value.FindClass(characters[character].ClassId)];
-                    var position = PlaceInFormation(map, entry, k);
+                    var position = PlaceInFormation(map, entry, k, spacing);
                     var collider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
                     units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, finalStats[character].Value.MaxHp);
                 }
 
                 commands.SetComponent(group, new Group { Location = locationEntity });
+                sent.Add(group);
             }
 
+            requests.Dispose();
+            keys.Dispose();
+            sent.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
 
-        /// <summary>Entry point plus the k-th formation offset; an offset on a wall falls back to the nearest walkable cell center.</summary>
-        private float2 PlaceInFormation(in NavGridView map, float2 entry, int memberIndex)
+        /// <summary>The largest body radius among the members' classes, so formation spots never overlap.</summary>
+        private float LargestRadius(DynamicBuffer<GroupMemberEntry> members, ComponentLookup<Character> characters, BlobAssetReference<ContentBlob> content)
         {
-            var position = entry + FormationOffset(memberIndex);
+            float radius = 0f;
+            for (int k = 0; k < members.Length; k++)
+            {
+                int classIndex = content.Value.FindClass(characters[members[k].Character].ClassId);
+                radius = math.max(radius, content.Value.Classes[classIndex].BodyRadius);
+            }
+
+            return radius;
+        }
+
+        /// <summary>Entry point plus the k-th formation offset; an offset on a wall falls back to the nearest walkable cell center.</summary>
+        private float2 PlaceInFormation(in NavGridView map, float2 entry, int memberIndex, float spacing)
+        {
+            var position = entry + FormationOffset(memberIndex) * spacing;
             var cell = map.ToCell(position);
             if (map.IsWalkable(cell))
             {
@@ -106,18 +151,28 @@ namespace Pit.Sim.Roster
             return map.TryFindWalkableCellNear(cell, out var walkableCell) ? map.ToWorld(walkableCell) : entry;
         }
 
+        /// <summary>
+        /// The k-th spot in spacing units: the first member stands on the entry point, the next eight around it, the
+        /// eight after those twice as far out, and so on, so no two members share a spot.
+        /// </summary>
         private float2 FormationOffset(int memberIndex)
         {
-            switch (memberIndex % 8)
+            if (memberIndex == 0)
             {
-                case 0: return new float2(0f, 0f);
-                case 1: return new float2(-0.8f, 0f);
-                case 2: return new float2(0f, -0.8f);
-                case 3: return new float2(-0.8f, -0.8f);
-                case 4: return new float2(0.8f, 0f);
-                case 5: return new float2(0f, 0.8f);
-                case 6: return new float2(0.8f, 0.8f);
-                default: return new float2(-0.8f, 0.8f);
+                return float2.zero;
+            }
+
+            int ring = (memberIndex - 1) / 8 + 1;
+            switch ((memberIndex - 1) % 8)
+            {
+                case 0: return new float2(-1f, 0f) * ring;
+                case 1: return new float2(0f, -1f) * ring;
+                case 2: return new float2(-1f, -1f) * ring;
+                case 3: return new float2(1f, 0f) * ring;
+                case 4: return new float2(0f, 1f) * ring;
+                case 5: return new float2(1f, 1f) * ring;
+                case 6: return new float2(-1f, 1f) * ring;
+                default: return new float2(1f, -1f) * ring;
             }
         }
     }
