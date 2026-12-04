@@ -35,7 +35,7 @@ Cradle is useful as a domain example (stats, items with traits, status effects, 
 | `System.Random`, `UnityEngine.Random` | `Unity.Mathematics.Random` (seed in a component or singleton). |
 | `List<T>`, `Dictionary<K,V>` in state | `DynamicBuffer<T>`, `NativeList`, `NativeHashMap`, `FixedList…`, `FixedString…`. |
 | `PoolService` for game objects | No pool needed for entities (chunks). A pool stays only for GameObject views and UI (section 5). |
-| `GameSaveRepository`, `PersistenceModule`, codecs | Our own saving (DOTS has no versioned save format), managed code in `Pit.Save`: `SaveWriter` builds records keyed by `PersistentId` → Newtonsoft JSON; `SaveLoader` recreates the state with one Temp command buffer and the simulation's own factories (`CharacterFactory`, `ItemInstanceFactory`), rewriting buffers that hold deferred entities with `SetBuffer` (section 4.3). Entities the world made before a load (the first tick's enemies) get fresh ids after the loaded ones, in old-id order. In `Pit.App`, `SaveSession` loads on the first frame where `SharedStash` exists and saves on quit only after the load: an unreadable or newer save is moved aside to `save.json.broken` and its backup is loaded instead (if that is broken too, it goes aside as well and a new save starts); a load with warnings first copies the file to `save.json.before-repair`; copies and set-aside files are numbered (`.broken.2`, …) and never overwritten; when moving or copying fails, or the load fails for another reason, the file is not overwritten that session; a failing quit save is logged and keeps the previous file. `FileSaveStore` writes a flushed `.tmp` file and then replaces the save, keeping the replaced one as `save.json.bak`; a missing save with a `.bak` left (a write cut off between its two renames, or a save just set aside) is read back from the backup. A group with a pending `ReenterLocation` or `SendGroupRequest` is written in that location, so a quit right after a load doesn't bring it home. Corrupt counts are bounded on load: at most 100 overflow stacks per slot reach the stash, a buyback entry keeps at most `MaxStack`. Don't use `SerializeUtility` for saves. |
+| `GameSaveRepository`, `PersistenceModule`, codecs | Our own saving (DOTS has no versioned save format), managed code in `Pit.Save`: `SaveWriter` builds records keyed by `PersistentId` → Newtonsoft JSON; `SaveLoader` recreates the state with one Temp command buffer and the simulation's own factories (`CharacterFactory`, `ItemInstanceFactory`), rewriting buffers that hold deferred entities with `SetBuffer` (section 4.3). Entities the world made before a load (the first tick's enemies) get fresh ids after the loaded ones, in old-id order. In `Pit.App`, `SaveSession` loads on the first frame where `SharedStash` exists and saves on quit only after the load: an unreadable or newer save is moved aside to `save.json.broken` and its backup is loaded instead (if that is broken too, it goes aside as well and a new save starts); a load with warnings first copies the file to `save.json.before-repair`; copies and set-aside files are numbered (`.broken.2`, …) and never overwritten; when moving or copying fails, or the load fails for another reason, the file is not overwritten that session; a failing quit save is logged and keeps the previous file. `FileSaveStore` writes a flushed `.tmp` file and then replaces the save, keeping the replaced one as `save.json.bak`; a missing save with a `.bak` left (a write cut off between its two renames, or a save just set aside) is read back from the backup. A group with a pending `ReenterLocation` or `SendGroupRequest` is written in that location, so a quit right after a load doesn't bring it home. The watched group is saved as `ObservedGroupId` (its `PersistentId`, 0 = none); the loader asks for it with an `ObserveGroupRequest` in its command buffer (without one, the lowest-id group going back into a location), so `ObserveGroupSystem` stays the only code that switches `ObservedGroup`, and the writer writes the group pending observe requests would leave watched. A new record field that reads as its default when missing (as `ObservedGroupId` does in older saves) needs no `Version` bump; a bump is for a change an older reader would misread. Corrupt counts are bounded on load: at most 100 overflow stacks per slot reach the stash, a buyback entry keeps at most `MaxStack`. Don't use `SerializeUtility` for saves. |
 | `StatsController` with `StatChanged` events | `DynamicBuffer<StatModifier>` + a final-stats component; recalculated by a system via change filter or an enableable `StatsDirty` tag. |
 | `IInteractionStep` (Sequence/Parallel/Wait as objects) | A skill is data in a blob (list of effects, timings). Execution state: an `ActionState` component (phase, timer). Effects: request entities `DamageRequest`, `ApplyEffectRequest`. No polymorphic objects in the simulation. |
 | `IControlProvider` (Player/AI/Stun/Fear), `IntentModule` | The idea stays: player input and AI write the same `MoveIntent` / `ActionIntent` component, other systems read only the intent. Stun/fear: enableable tags checked by intent systems. |
@@ -61,23 +61,28 @@ Assets/_Pit/
       Common/       shared components (PersistentId, LocationId, tags)
       Stats/ Combat/ Movement/ Navigation/ Physics/ AI/ Items/ Effects/ Quests/ Economy/ Spawning/ Loot/ ...
     Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, ScriptableObject content definitions
-    Presentation/   Pit.Presentation.asmdef  managed sync systems, views (GameObject/SpriteRenderer), camera, input
+    Presentation/   Pit.Presentation.asmdef  presentation classes driven by PresentationLoop: map, views (GameObject/SpriteRenderer), camera, input
     UI/             Pit.UI.asmdef            windows, controllers, data aggregators (VContainer)
     Save/           Pit.Save.asmdef          save records, writer, loader, JSON (Newtonsoft), file store
-    App/            Pit.App.asmdef           composition root (VContainer), command senders, save session
+    Commands/       Pit.Commands.asmdef      command senders (UI -> ECS request entities), SimRequestWriter
+    App/            Pit.App.asmdef           composition root (VContainer), save session, save location
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
-  Prefabs/          entity prefabs (with Authoring) and view prefabs
+  Art/Placeholders/ generated placeholder sprites and tiles
+  Presentation/     PresentationConfig.asset (every look-and-feel value)
+  Prefabs/          entity prefabs (with Authoring); views are built in code by the factories (`UnitViewFactory`, `LootViewFactory`)
   Scenes/
-    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 04 (presentation)
+    Main.unity      isometric Grid with Floor/Walls tilemaps, view root, camera target, PresentationScene, PitLifetimeScope
+                    + SubScenes/Simulation.unity (content catalog and simulation config); painted location maps come with Plan 04
 ```
 
 Assembly dependency rules:
 - `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
 - `Pit.Authoring` → `Pit.Sim`. Authoring and baking only.
-- `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them.
-- `Pit.App` (the composition root) → `Pit.Sim`, `Pit.Save`, VContainer; it wires command senders and the save session into the `LifetimeScope`.
+- `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them. `Pit.Presentation` also references `Pit.Commands` and VContainer (never `Pit.App`); `Pit.App` installs it.
+- `Pit.Commands` references only `Pit.Sim` and DOTS packages (`Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`). The command senders live here so that `Pit.Presentation`, `Pit.UI` and `Pit.DevTools` (→ `Pit.Commands`) can send commands without referencing `Pit.App`.
+- `Pit.App` (the composition root) → `Pit.Sim`, `Pit.Commands`, `Pit.Save`, VContainer; it wires command senders and the save session into the `LifetimeScope`. `-pitSaveDir <dir>` on the command line moves the save file's directory (`SaveLocation`).
 - `Pit.Save` serializes with Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`): records are plain classes with public fields, enums are written as names (numbers are rejected on load), `Version` is required. It reads and writes a `World` on the main thread between ticks; `link.xml` keeps the assembly from being stripped.
 - One folder = one feature. Namespace mirrors the path: `Pit.Sim.Combat`, `Pit.UI.Windows`.
 
@@ -143,7 +148,7 @@ FixedStepSimulationSystemGroup
   SimResolveGroup    applying effects, permanent stats (equipment, passives), stat recalculation, damage, death
   SimRewardGroup     kill rewards, quest progress, loot drops, death outcomes, level-ups, reentering a location, despawn
 PresentationSystemGroup
-  view sync, UI bridge
+  none of ours: presentation runs in PresentationLoop at PreLateUpdate (section 5)
 ```
 
 - The step is applied by `SimTimestepSystem` in `Pit.App`, on purpose outside `Pit.Sim`: `SimTestWorld` takes only `Pit.Sim` (and physics/transforms) systems and runs one fixed step per `Tick()` itself.
@@ -172,7 +177,8 @@ PresentationSystemGroup
 | "Do X" (command, damage, apply effect) | A request entity with an `XxxRequest` component. A handler system reads all requests, applies them and destroys them via ECB in the same group. |
 | "X happened to an entity" and several systems need it (took damage, died) | `DynamicBuffer<DamageTakenEvent>` on the target or an enableable tag (`JustDied`). Systems ordered after it read it; `CleanupGroup` clears it. |
 | "A value changed" | `WithChangeFilter<T>()` or an enableable `XxxDirty`. |
-| ECS → UI | A managed system in `PresentationSystemGroup` collects a snapshot and puts it into the UI's `ObservableData`. UI never reaches into ECS. |
+| ECS → presentation, debug tools | They read the world directly on the main thread after the simulation step, with queries built from `ComponentType.ReadOnly` only (reading never bumps the change versions simulation change filters look at); that read is the snapshot. They never write components or create entities themselves; their actions go through the command senders (section 5). |
+| ECS → UI | UI windows (Plan 05) get a snapshot collected from the world and put into their `ObservableData`. UI never reaches into ECS. |
 | "A fact happened that UI or later rules need" (an item crafted, enhanced, dismantled; a unit died) | An event entity with an `XxxEvent` component and the `SimEvent` tag, created through the system's command buffer; it lives until the next tick starts. |
 | "The request was invalid" | The handling system changes nothing and records a `CommandRejectedEvent { Reason }` (an event entity, through `CommandRejections`), so the UI can tell the player why. |
 | UI → ECS | UI calls a command sender (`ISimCommandSender` and the feature senders such as `IShopCommandSender`), which creates a request entity on the main thread. No direct component writes from UI. |
@@ -186,7 +192,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - An authoring that turns fields into components exposes `Create…` methods for them, so EditMode tests check its values without baking.
 - `ContentBlobBuilder` rejects content a system can't handle, with the asset key in the message, so a bad value fails the bake instead of the game: unknown references, duplicate keys or a key hashing to 0, out-of-range numbers (a unit's MaxHp, AttackSpeed and MoveSpeed of at least 1, since an enemy acts with its raw stats on its spawn tick; gold `0 ≤ GoldMin ≤ GoldMax`), damage on non-Enemy skills, a skill listed twice, spawn points off walkable cells. A new field that a formula divides by or rolls on gets its check here, with a `Build_…_Throws` test.
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
-- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
+- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Class, item, enemy and location blobs also keep the key itself (`Key`, a `FixedString64Bytes`; the builder rejects one over 61 UTF-8 bytes) for display and debugging: no rule reads it. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
 - The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
 - No `Resources.LoadAll`.
 
@@ -218,14 +224,18 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 
 ## 5. Presentation (render only the watched location)
 
-- Entities Graphics doesn't render 2D sprites, so a unit on screen is a pooled GameObject (`SpriteRenderer` layers for body and gear, `Animator`).
-- `PresentationSystemGroup` holds a managed system that, for entities of the watched location (`WithSharedComponentFilter(new LocationId{…})`):
-  - creates a view when one appears (`WithNone<ViewLink>`) and returns it to the pool when it disappears (`ICleanupComponentData`);
-  - copies position with interpolation between ticks (we store `PreviousPosition`), facing, animation parameters, gear.
-- Entity ↔ view link: a managed `ViewLink` component (class `IComponentData`) or a dictionary in the presentation system. Burst systems never touch views.
-- Maps are drawn with a Tilemap in the location's regular scene. The same map is baked into the nav grid blob for the simulation (single source of truth: the Tilemap prefab/asset).
-- Camera: Cinemachine; the target comes from the selected entity via a presentation system.
-- Input: Input System → managed input system → intents/requests into ECS.
+- `Pit.Presentation` is plain managed classes with VContainer constructor injection (`PresentationInstaller`), driven once per frame by one entry point, `PresentationLoop : ILateTickable`, in a fixed order (Plan 03, "Frame order"): `WatchedLocation.Refresh` → `MapView.Sync` → `TickClock.Observe` → `UnitViews.Sync` → loot views → selection → camera. Not managed systems: a system can't take constructor parameters, and presentation needs no ordering beyond "after the simulation", which `PreLateUpdate` gives (the frame's ticks run in `Update`).
+- It reads the world on the main thread with queries built from `ComponentType.ReadOnly` only, and never writes components or creates entities itself: player actions go through `ISimCommandSender` and the feature senders. Watching or drawing never changes the simulation's outcome.
+- Only the watched location is drawn: `WatchedLocation` follows `ObservedGroup` → `Group.Location` → `Location` and flags a change for one frame. The hub view (nothing observed, or the observed group in the hub) draws no map and no units.
+- The scene objects come in through `PresentationScene`, a reference-only component (grid, tilemaps, view root, camera target, camera); every look-and-feel value (sprites, tiles, colors, sizes, sorting layers) lives in the `PresentationConfig` asset. Code holds only rules: the projection and the order of drawing. Placeholder art is generated in the project (`Assets/_Pit/Art/Placeholders/`).
+- Projection: a simulation position (x, y) local to the location is the continuous cell coordinate of an isometric `Grid` with cell size (1, 0.5, 1), so tile (i, j) has its center at (i + 0.5, j + 0.5) (`IsoProjection`, via `CellToLocalInterpolated` / `LocalToCellInterpolated`). Sorting layers `Default`, `Ground`, `Units`, `Overlay`; the 2D renderer sorts along the custom axis (0, 1, 0), and sprites pivot at their feet, so units, walls (an `Individual`-mode tilemap on `Units`), loot and bars overlap correctly.
+- The map is drawn from the location's content blob (`MapView`: a floor tile on every walkable cell, a wall tile on every blocked one) only when the watched location changes, until location maps are painted as Tilemaps and imported into the blob (Plan 04).
+- Entities Graphics doesn't render 2D sprites, so a unit on screen is a pooled GameObject (`UnityEngine.Pool.ObjectPool`). Views are kept in dictionaries keyed by `Entity` in the presentation classes (no `ViewLink` component): a view is created when its entity appears in the watched location and released when it disappears or the watched location changes. The key is the whole `Entity` (index and version), so an index reused in the same frame gets a fresh view; a released entity is never read again (views read only the current query's arrays).
+- Interpolation: the simulation ticks at `SimConfig.TicksPerSecond` while frames come faster, so a view is drawn between its unit's two newest tick positions, one tick behind. `TickClock.Observe(Time.time)` notes when the newest tick was first seen; `Alpha(now)` goes from 0 there to 1 one tick later and stays at 1 (several ticks in one frame or a long frame never draw past the newest position). Scaled `Time.time`, because the fixed step follows it. A move longer than `PresentationConfig.SnapDistance` between the two newest observed ticks (which can be several simulation ticks apart after a hitch; sent in, respawned, teleported) snaps instead of sliding. When the watched location changes, every view is released first, even of a unit that is in both locations (its tick positions are local to the old origin). Body sprites are as wide on screen as the projected ground footprint (`IsoProjection.ToViewWidth`), so bodies that touch in the simulation touch on screen. Picking uses the newest tick's state (`UnitViews.Visible`); the camera follows the drawn position (`UnitViews.TryGetViewPosition`).
+- Loot: `LootViews` draws one pooled sprite per `GroundItem` of the watched location on the `Ground` layer, tinted by the item's rarity from the content blob (`PresentationConfig.RarityColors`, indexed by rarity value / 10). Ground items don't move, so a view is placed once and there is no interpolation. Loot sorts above the floor tilemap on the same layer (`PresentationConfig.LootOrder`); flat ground items pivot at their center, which is their foot point. The unit and loot views share `EntityViewSet<TView>` (pool, entity-keyed dictionary, drawn/gone tracking, the filter switch and release-all on a location change).
+- A shared-component filter on a presentation query (`LocationId` = the watched index) is set only when the watched index changes; enableable tags like `Dead` go in the query's `None`, which matches while they are disabled.
+- Camera: Cinemachine following a target transform that presentation moves to the selected character's view.
+- Input: Input System polled by a managed class that sends requests through the command senders.
 
 ---
 
@@ -256,9 +266,9 @@ world.Dispose();
   - Physics in tests needs a `PhysicsStep` singleton (`Gravity = 0`); `SimTestWorld.Tick` calls `CompleteAllTrackedJobs()` so tests can read `PhysicsWorldSingleton` right away.
 - `EntityManager` has no `GetComponentLookup` in Entities 6.6: test code that needs lookups (for example to build a `UnitSensor`) takes them from `SimTestWorld.GetLookup<T>()`, backed by the never-updating `LookupSourceSystem`.
 - Tests that set intents or requests themselves call `SimTestWorld.DisableDecisions()` (character and enemy AI off); tests that inspect a dead unit also disable `CharacterDeathSystem`/`EnemyDeathSystem`, since death outcomes remove the unit in its death tick.
-- Determinism is checked with `SimStateHasher` (tick, gold, random state, id allocator, active character limit, stash, characters with inventory locks, equipment, known skills and heal threshold, item instances, buyback list, quest log, enemies with effects and cooldowns, spawn timers, ground items; positions bit for bit): same seed → same hash, switching the observed group or manual control of an unobserved character while another group is observed → same hash, different seed → different hash, and the full economy loop (farm, unload, claim, sell, buy back, learn, buy, enhance, craft) twice → same hash; after that loop no item instance is orphaned and a save, loaded into a fresh world, writes the same records (except the id allocator, which moves past the first tick's enemies) (`Tests/EditMode/Integration`).
+- Determinism is checked with `SimStateHasher` (tick, gold, random state, id allocator, active character limit, stash, characters with inventory locks, equipment, known skills and heal threshold, item instances, buyback list, quest log, enemies with effects and cooldowns, spawn timers, ground items, the watched group; positions bit for bit): same seed → same hash, switching the observed group (and ending in the same view) or manual control of an unobserved character while another group is observed → same hash, different seed → different hash, and the full economy loop (farm, unload, claim, sell, buy back, learn, buy, enhance, craft) twice → same hash; after that loop no item instance is orphaned and a save, loaded into a fresh world, writes the same records (except the id allocator, which moves past the first tick's enemies) (`Tests/EditMode/Integration`).
 - Performance baseline (Plan 01): 4 locations × 26 rats with a sturdy hero fighting in each, physics included, measured in a batchmode EditMode test run (editor Burst settings, safety checks on); the test (`[Category("Performance")]`) fails above 5 ms per tick. Measured: about 0.8 ms per tick.
-- Editor-side checks that need the Editor (creating scenes, a Play Mode smoke run) run as a throwaway editor script through `-executeMethod` in batchmode and are deleted afterwards.
+- Editor-side checks that need the Editor (creating scenes, a Play Mode smoke run) run as a throwaway editor script through `-executeMethod` in batchmode and are deleted afterwards. Opening a scene in such a script unloads assets held only by C# references, so an asset created before `OpenScene` is loaded again by path before it is assigned to a scene object. What they generate is checked by tests (`MainSceneTests`), not by eye.
 - Every rules system is covered by a test. TDD by default.
 
 ---
@@ -300,7 +310,7 @@ world.Dispose();
 - [ ] Systems: `ISystem` + `[BurstCompile]`, the right subgroup and `[UpdateBefore/After]`, `RequireForUpdate`.
 - [ ] Interaction with other mechanics only through components, requests and event buffers (section 4.5).
 - [ ] Saving: fields in the `Pit.Save` records, `SaveWriter` and `SaveLoader` if the state must survive a restart.
-- [ ] Presentation/UI: a managed bridge system and a view if the player sees the mechanic.
+- [ ] Presentation/UI: a presentation class called from `PresentationLoop` (read-only queries) and a view if the player sees the mechanic.
 - [ ] EditMode tests for every rules system.
 - [ ] Update this document if a new pattern or an exception appeared.
 

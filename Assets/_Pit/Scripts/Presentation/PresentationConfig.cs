@@ -1,0 +1,54 @@
+using UnityEngine;
+using UnityEngine.Tilemaps;
+
+namespace Pit.Presentation
+{
+    /// <summary>
+    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes and sorting layers. Two kinds of tile:
+    /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
+    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar and loot sizes).
+    /// </summary>
+    [CreateAssetMenu(menuName = "Pit/Presentation Config")]
+    public sealed class PresentationConfig : ScriptableObject
+    {
+        [Header("Map")]
+        [Tooltip("Drawn on every walkable cell of the watched location.")]
+        public TileBase FloorTile = null!;
+        [Tooltip("Drawn on every blocked cell of the watched location.")]
+        public TileBase WallTile = null!;
+
+        [Header("Units")]
+        [Tooltip("Body of every unit, pivot at its feet; tinted by team and scaled as wide as its ground footprint (BodyRadius) on screen.")]
+        public Sprite UnitSprite = null!;
+        public Color CharacterColor;
+        public Color EnemyColor;
+        [Tooltip("Sorting layer of unit bodies.")]
+        public string UnitLayer = null!;
+        [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
+        public float SnapDistance;
+
+        [Header("Health bars")]
+        [Tooltip("White, pivot at its left middle; stretched to the bar size.")]
+        public Sprite BarSprite = null!;
+        public Color HealthBarBack;
+        public Color HealthBarFill;
+        [Tooltip("Width and height of the full bar, in screen tiles.")]
+        public Vector2 HealthBarSize;
+        [Tooltip("Gap between the top of the body and the bar, in screen tiles.")]
+        public float HealthBarOffset;
+        [Tooltip("Sorting layer of health bars, above the units.")]
+        public string OverlayLayer = null!;
+
+        [Header("Loot")]
+        [Tooltip("A ground item, pivot at its center; tinted by rarity and scaled to the loot size.")]
+        public Sprite LootSprite = null!;
+        [Tooltip("Tint by rarity, indexed by the rarity value divided by 10 (common first); a rarity past the end takes the last color.")]
+        public Color[] RarityColors = null!;
+        [Tooltip("Width of a ground item on screen, in screen tiles.")]
+        public float LootSize;
+        [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
+        public string GroundLayer = null!;
+        [Tooltip("Order of ground items within their layer; above the floor tilemap's order, so no floor tile covers an item.")]
+        public int LootOrder;
+    }
+}

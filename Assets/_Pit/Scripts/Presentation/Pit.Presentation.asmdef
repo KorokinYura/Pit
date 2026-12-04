@@ -1,0 +1,22 @@
+{
+  "name": "Pit.Presentation",
+  "rootNamespace": "Pit.Presentation",
+  "references": [
+    "Pit.Sim",
+    "Pit.Commands",
+    "Unity.Entities",
+    "Unity.Transforms",
+    "Unity.Collections",
+    "Unity.Mathematics",
+    "VContainer"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

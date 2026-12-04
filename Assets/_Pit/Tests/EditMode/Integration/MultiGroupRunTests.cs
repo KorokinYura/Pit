@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -114,6 +115,12 @@ namespace Pit.Tests.Integration
                 if (switchObservedEvery > 0 && tick % switchObservedEvery == 0)
                 {
                     sender.ObserveGroup(groups[tick / switchObservedEvery % groups.Length]);
+                }
+
+                // The hash includes the watched group: the switching run ends in the hub view, as the other one does.
+                if (switchObservedEvery > 0 && tick == 2999)
+                {
+                    sender.ObserveGroup(Entity.Null);
                 }
 
                 sim.Tick();

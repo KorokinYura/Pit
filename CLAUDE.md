@@ -13,7 +13,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 5. **Content** is edited as ScriptableObjects and read at runtime from a `BlobAsset` through a singleton.
 6. **Free movement on Unity Physics:** units are dynamic bodies on the ground plane; systems set velocities, never positions; ranges are edge distances.
 7. **All gameplay logic runs in `FixedStepSimulationSystemGroup`**; all locations live in one `World`, told apart by `LocationId` (shared component).
-8. **Presentation and UI are managed** and talk to the simulation only through snapshots (ECS → UI) and request entities (UI → ECS). They use VContainer constructor injection.
+8. **Presentation and UI are managed** and use VContainer constructor injection. Presentation and debug tools read the world directly with read-only queries on the main thread after the simulation (the read is the snapshot); UI windows get `ObservableData` snapshots. Nothing in presentation, debug tools or UI writes components; their actions go back as request entities through the command senders.
 9. **Assemblies:** `Pit.Sim` knows nothing about `MonoBehaviour`, `GameObject` or UI.
 10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test.
 11. Follow the active plan in `docs/plans/` task by task; one task = one commit with its tests green.

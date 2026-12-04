@@ -43,6 +43,37 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_KeepsKeys()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId("rat_tail"))].Key.ToString(), Is.EqualTo("rat_tail"));
+            Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Key.ToString(), Is.EqualTo("warrior"));
+            Assert.That(content.Enemies[content.FindEnemy(new ContentId("rat"))].Key.ToString(), Is.EqualTo("rat"));
+            Assert.That(content.Locations[content.FindLocation(new ContentId("field"))].Key.ToString(), Is.EqualTo("field"));
+        }
+
+        [Test]
+        public void Build_KeyOfMaxLength_IsCopiedIntact()
+        {
+            var definitions = new TestContent().Create();
+            var key = new string('k', 61);
+            definitions.Items.Add(new ItemDefinition { Key = key, Kind = ItemKind.Resource, MaxStack = 1 });
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            ref var content = ref blob.Value;
+            Assert.That(content.Items[content.FindItem(new ContentId(key))].Key.ToString(), Is.EqualTo(key));
+        }
+
+        [Test]
+        public void Build_KeyTooLong_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var key = new string('k', 62);
+            definitions.Items.Add(new ItemDefinition { Key = key, Kind = ItemKind.Resource, MaxStack = 1 });
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(key.Substring(0, 20)));
+        }
+
+        [Test]
         public void Build_DuplicateKey_Throws()
         {
             var definitions = new TestContent().Create();

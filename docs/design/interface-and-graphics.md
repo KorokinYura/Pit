@@ -4,6 +4,7 @@
 
 - At any moment the player either watches one of the groups or is in the hub. Other groups keep acting in their locations unseen. **[Yura]**
 - The isometric camera follows the selected character. **[Yura]**
+- Reopening the game watches the group watched at exit, wherever it is. Without one (the hub view at exit, a save from before this rule, or a group that is gone), it watches the first group out in a location, by the group's id; with none, the hub view. **[builder]**
 - **Planned:** a group panel on the side: HP bars, an "in combat" icon; clicking a group switches the camera to it.
 - **Planned [builder, playable slice; Yura tries it there]:** watching a group selects its first living character; clicking another character of the watched group selects it. When the selected character dies or leaves, the next living one is selected. The mouse wheel zooms.
 

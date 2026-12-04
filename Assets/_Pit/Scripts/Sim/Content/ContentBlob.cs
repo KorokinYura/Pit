@@ -1,5 +1,6 @@
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -81,6 +82,8 @@ namespace Pit.Sim.Content
     public struct ClassBlob : IContentEntry
     {
         public ContentId Id;
+        /// <summary>The definition key, for display and debugging; no rule reads it and saves keep <see cref="Id"/>.</summary>
+        public FixedString64Bytes Key;
         public bool IsStarter;
         public StatBlock BaseStats;
         public StatBlock GrowthPerLevel;
@@ -152,6 +155,7 @@ namespace Pit.Sim.Content
     public struct EnemyBlob : IContentEntry
     {
         public ContentId Id;
+        public FixedString64Bytes Key;
         public StatBlock Stats;
         public float BodyRadius;
         public ContentId BasicAttackSkillId;
@@ -168,6 +172,7 @@ namespace Pit.Sim.Content
     public struct ItemBlob : IContentEntry
     {
         public ContentId Id;
+        public FixedString64Bytes Key;
         public ItemKind Kind;
         public int MaxStack;
         public EquipmentType Equipment;
@@ -281,6 +286,7 @@ namespace Pit.Sim.Content
     public struct LocationBlob : IContentEntry
     {
         public ContentId Id;
+        public FixedString64Bytes Key;
         public int2 Size;
         /// <summary>Index = y * Size.x + x.</summary>
         public BlobArray<bool> Walkable;

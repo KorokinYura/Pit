@@ -22,7 +22,8 @@ namespace Pit.Tests.Support
     /// (level, xp, inventory with locks, equipment, known skills, heal threshold, health, position), every item instance
     /// (item, enhancement level), the buyback list, the quest log with progress per objective, every enemy (location,
     /// health, position, effects, cooldowns), spawn point timers, every ground item, the random state and the id
-    /// allocator; entities ordered by PersistentId, slots by index. Positions are compared bit for bit.
+    /// allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are compared bit
+    /// for bit.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -39,6 +40,7 @@ namespace Pit.Tests.Support
             Add(sim.GetSingleton<PlayerWallet>().Gold);
             Add((ulong)sim.GetSingleton<SimRandom>().Value.state);
             Add(sim.GetSingleton<PersistentIdAllocator>().NextValue);
+            Add(ObservedGroupId(sim));
             AddPlayerState(sim);
             foreach (var character in SortedByPersistentId<Character>(sim))
             {
@@ -168,6 +170,18 @@ namespace Pit.Tests.Support
                 Add(slot.IsLocked ? 1 : 0);
                 Add(InstanceId(sim, slot.Instance));
             }
+        }
+
+        /// <summary>The PersistentId of the watched group; 0 for the hub view or before the first tick.</summary>
+        private ulong ObservedGroupId(SimTestWorld sim)
+        {
+            if (!TryGetSingletonEntity<ObservedGroup>(sim, out var observed))
+            {
+                return 0;
+            }
+
+            var group = sim.EntityManager.GetComponentData<ObservedGroup>(observed).Group;
+            return sim.EntityManager.HasComponent<PersistentId>(group) ? sim.EntityManager.GetComponentData<PersistentId>(group).Value : 0;
         }
 
         /// <summary>An instance's PersistentId, 0 for a plain item; entity indices never enter the hash.</summary>

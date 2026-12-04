@@ -1,0 +1,85 @@
+using Pit.Presentation.Map;
+using Pit.Sim.Content;
+using Pit.Sim.Locations;
+using Pit.Sim.Loot;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+using UnityEngine;
+
+namespace Pit.Presentation.Loot
+{
+    /// <summary>
+    /// Draws the ground items of the watched location as pooled sprites tinted by rarity. Ground items don't move, so a
+    /// view is placed and tinted once, when it appears. Reads the world only through read-only queries.
+    /// </summary>
+    public sealed class LootViews
+    {
+        private readonly WatchedLocation _watched;
+        private readonly IsoProjection _projection;
+        private readonly PresentationConfig _config;
+        private readonly EntityQuery _query;
+        private readonly EntityQuery _contentQuery;
+        private readonly EntityViewSet<LootView> _views;
+
+        public LootViews(World world, WatchedLocation watched, IsoProjection projection, LootViewFactory factory, PresentationConfig config)
+        {
+            var entityManager = world.EntityManager;
+            _watched = watched;
+            _projection = projection;
+            _config = config;
+            // Owned by the world and disposed with it.
+            _query = entityManager.CreateEntityQuery(
+                ComponentType.ReadOnly<GroundItem>(),
+                ComponentType.ReadOnly<LocalTransform>(),
+                ComponentType.ReadOnly<LocationId>());
+            _contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _views = new EntityViewSet<LootView>(_query, factory.Create, factory.Destroy);
+        }
+
+        /// <summary>Call after <see cref="WatchedLocation.Refresh"/> of the same frame.</summary>
+        public void Sync()
+        {
+            _views.BeginFrame();
+            if (_watched.IsLocation)
+            {
+                Draw();
+            }
+
+            _views.EndFrame();
+        }
+
+        private void Draw()
+        {
+            _views.SelectLocation(_watched.Index);
+
+            using var entities = _query.ToEntityArray(Allocator.Temp);
+            using var items = _query.ToComponentDataArray<GroundItem>(Allocator.Temp);
+            using var transforms = _query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            for (int i = 0; i < entities.Length; i++)
+            {
+                var view = _views.Get(entities[i], out bool isNew);
+                if (isNew)
+                {
+                    view.Icon.color = GetRarityColor(items[i].ItemId);
+                    view.Root.transform.localPosition = _projection.ToView(transforms[i].Position.xy - _watched.Origin);
+                }
+            }
+        }
+
+        /// <summary>The tint of an item's rarity; an item missing from content takes the first color.</summary>
+        private Color GetRarityColor(ContentId itemId)
+        {
+            var content = _contentQuery.GetSingleton<ContentDatabase>().Blob;
+            int itemIndex = content.Value.FindItem(itemId);
+            if (itemIndex < 0)
+            {
+                return _config.RarityColors[0];
+            }
+
+            int colorIndex = (int)content.Value.Items[itemIndex].Rarity / 10;
+            return _config.RarityColors[math.clamp(colorIndex, 0, _config.RarityColors.Length - 1)];
+        }
+    }
+}

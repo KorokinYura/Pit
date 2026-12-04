@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Save;
 using Pit.Save.Records;
@@ -83,6 +84,100 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")));
             Assert.That(sim.EntityManager.GetComponentData<Health>(loaded).Current, Is.EqualTo(105), "100 + the cap's 5");
             Assert.That(math.distance(sim.LocalPosition(loaded), new float2(1.5f, 1.5f)), Is.LessThan(0.5f));
+        }
+
+        /// <summary>
+        /// Two groups in the field, the second watched: it is watched again after a load, and a save written right after
+        /// the load (before the observe request is handled) keeps it.
+        /// </summary>
+        [Test]
+        public void RoundTrip_WatchedGroup_WatchedAgain()
+        {
+            string json;
+            using (var original = new SimTestWorld())
+            {
+                original.SendGroup(original.CreateGroup(original.Hire("a", "warrior")), "field");
+                var watched = original.CreateGroup(original.Hire("b", "warrior"));
+                original.SendGroup(watched, "field");
+                original.Observe(watched);
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            using var sim = LoadedWorld(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var reloaded = _writer.Write(sim.World);
+            reloaded.NextPersistentId = _serializer.Deserialize(json).NextPersistentId;
+            Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
+            sim.Tick();
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(GroupOf(sim, "b")));
+        }
+
+        /// <summary>
+        /// A save from before the watched group was kept: the group with the lowest id among those out in a location is
+        /// watched, whatever the order of the records; a hub group with an even lower id is passed over.
+        /// </summary>
+        [Test]
+        public void Load_OlderSaveWithoutWatchedGroup_WatchesFirstGroupInALocation()
+        {
+            var save = SaveOf(world =>
+            {
+                world.CreateGroup(world.Hire("a", "warrior"));
+                world.SendGroup(world.CreateGroup(world.Hire("b", "warrior")), "field");
+                world.SendGroup(world.CreateGroup(world.Hire("c", "warrior")), "field");
+            });
+            save.Groups.Reverse();
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            Assert.That(olderJson.Remove(nameof(SaveGame.ObservedGroupId)), Is.True);
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+            sim.Tick();
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(GroupOf(sim, "b")));
+        }
+
+        [Test]
+        public void Load_WatchedGroupNotLoaded_WatchesFirstGroupInALocationWithWarning()
+        {
+            var save = SaveOf(world => world.SendGroup(world.CreateGroup(world.Hire("a", "warrior")), "field"));
+            save.ObservedGroupId = 999;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick();
+
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(GroupOf(sim, "a")));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        /// <summary>The watched group is kept wherever it is: a group in the field doesn't take over from a watched hub group.</summary>
+        [Test]
+        public void Load_WatchedGroupInTheHub_StaysWatched()
+        {
+            var save = SaveOf(world =>
+            {
+                world.SendGroup(world.CreateGroup(world.Hire("a", "warrior")), "field");
+                world.Observe(world.CreateGroup(world.Hire("b", "warrior")));
+            });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick();
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(GroupOf(sim, "b")));
+        }
+
+        [Test]
+        public void Load_NoGroupInALocation_WatchesNothing()
+        {
+            var save = SaveOf(world => world.CreateGroup(world.Hire("a", "warrior")));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.CountEntitiesWith<ObserveGroupRequest>(), Is.Zero);
+            sim.Tick();
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(Entity.Null));
         }
 
         [Test]
@@ -320,6 +415,11 @@ namespace Pit.Tests.Save
         private int Id(string key)
         {
             return new ContentId(key).Value;
+        }
+
+        private Entity GroupOf(SimTestWorld sim, string characterName)
+        {
+            return sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter(characterName)).Group;
         }
 
         private SaveGame SaveOf(Action<SimTestWorld> setup)

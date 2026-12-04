@@ -72,6 +72,7 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                entry.Key = ToFixedKey(definition.Key);
                 entry.IsStarter = definition.IsStarter;
                 RejectBadCritStats(definition.BaseStats, definition.Key);
                 RejectBadBody(definition.BaseStats, definition.BodyRadius, definition.Key);
@@ -205,6 +206,7 @@ namespace Pit.Sim.Content
                 var definition = sorted[i];
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
+                entry.Key = ToFixedKey(definition.Key);
                 RejectBadCritStats(definition.Stats, definition.Key);
                 RejectBadBody(definition.Stats, definition.BodyRadius, definition.Key);
                 RejectBadRewards(definition);
@@ -234,6 +236,7 @@ namespace Pit.Sim.Content
                 entry.UseTrigger = definition.UseTrigger;
                 entry.Rarity = definition.Rarity;
                 entry.Id = new ContentId(definition.Key);
+                entry.Key = ToFixedKey(definition.Key);
                 entry.Kind = definition.Kind;
                 entry.MaxStack = definition.MaxStack;
                 entry.Equipment = definition.Equipment;
@@ -600,6 +603,7 @@ namespace Pit.Sim.Content
             }
 
             entry.Id = new ContentId(definition.Key);
+            entry.Key = ToFixedKey(definition.Key);
             entry.Size = definition.Size;
             entry.EntryPosition = definition.EntryPosition;
             entry.IsHub = definition.IsHub;
@@ -733,12 +737,33 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>The blob keeps the key for display, so it must fit a fixed string.</summary>
+        private FixedString64Bytes ToFixedKey(string key)
+        {
+            RejectLongKey(key);
+            return new FixedString64Bytes(key);
+        }
+
+        /// <summary>
+        /// Rejects a key over 61 UTF-8 bytes with its name. The limit applies to every content key (skills, effects and
+        /// recipes too), which costs nothing: <see cref="ContentId"/> hashes a fixed string and rejects them anyway.
+        /// </summary>
+        private void RejectLongKey(string key)
+        {
+            var fixedKey = new FixedString64Bytes();
+            if (fixedKey.CopyFrom(key) != CopyError.None)
+            {
+                throw new ArgumentOutOfRangeException(nameof(key), $"The key '{key}' is longer than {fixedKey.Capacity} UTF-8 bytes.");
+            }
+        }
+
         private HashSet<ContentId> CollectIds<T>(List<T> definitions, Func<T, string> keyOf, string kind)
         {
             var ids = new HashSet<ContentId>();
             foreach (var definition in definitions)
             {
                 var key = keyOf(definition);
+                RejectLongKey(key);
                 var id = new ContentId(key);
                 if (id.IsNone)
                 {

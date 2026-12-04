@@ -1,0 +1,108 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
+    /// view root, a camera target and an orthographic camera) and a config with generated 4×4 sprites and tiles, colors,
+    /// sizes and the project's sorting layers.
+    /// </summary>
+    public sealed class PresentationRig : IDisposable
+    {
+        private readonly List<Object> _created = new List<Object>();
+
+        public PresentationRig()
+        {
+            var grid = CreateObject("Grid").AddComponent<Grid>();
+            grid.cellLayout = GridLayout.CellLayout.Isometric;
+            grid.cellSize = new Vector3(1f, 0.5f, 1f);
+
+            Scene = CreateObject("Presentation").AddComponent<PresentationScene>();
+            Scene.Grid = grid;
+            Scene.FloorTilemap = CreateObject("Floor", grid.transform).AddComponent<Tilemap>();
+            var floorRenderer = Scene.FloorTilemap.gameObject.AddComponent<TilemapRenderer>();
+            floorRenderer.mode = TilemapRenderer.Mode.Chunk;
+            floorRenderer.sortingLayerName = "Ground";
+            Scene.WallTilemap = CreateObject("Walls", grid.transform).AddComponent<Tilemap>();
+            Scene.ViewRoot = CreateObject("Views").transform;
+            Scene.CameraTarget = CreateObject("CameraTarget").transform;
+            Scene.Camera = CreateObject("Camera").AddComponent<Camera>();
+            Scene.Camera.orthographic = true;
+
+            Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
+            Config.FloorTile = CreateTile(Color.green);
+            Config.WallTile = CreateTile(Color.gray);
+            Config.UnitSprite = CreateSprite(Color.white, new Vector2(0.5f, 0f));
+            Config.CharacterColor = Color.blue;
+            Config.EnemyColor = Color.red;
+            Config.UnitLayer = "Units";
+            Config.SnapDistance = 2f;
+            Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
+            Config.HealthBarBack = Color.black;
+            Config.HealthBarFill = Color.green;
+            Config.HealthBarSize = new Vector2(0.8f, 0.08f);
+            Config.HealthBarOffset = 0.15f;
+            Config.OverlayLayer = "Overlay";
+            Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
+            Config.RarityColors = new[] { Color.gray, Color.green, Color.blue, Color.magenta, new Color(1f, 0.5f, 0f) };
+            Config.LootSize = 0.4f;
+            Config.GroundLayer = "Ground";
+            Config.LootOrder = 1;
+        }
+
+        public PresentationScene Scene { get; }
+
+        public PresentationConfig Config { get; }
+
+        /// <summary>A tile with a generated sprite of one color, destroyed with the rig.</summary>
+        public Tile CreateTile(Color color)
+        {
+            var tile = Track(ScriptableObject.CreateInstance<Tile>());
+            tile.sprite = CreateSprite(color, new Vector2(0.5f, 0.5f));
+            return tile;
+        }
+
+        /// <summary>A 4×4 sprite of one color, one unit wide, with a normalized pivot; destroyed with the rig.</summary>
+        public Sprite CreateSprite(Color color, Vector2 pivot)
+        {
+            var texture = Track(new Texture2D(4, 4));
+            var pixels = new Color[16];
+            Array.Fill(pixels, color);
+            texture.SetPixels(pixels);
+            texture.Apply();
+            return Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), pivot, 4f));
+        }
+
+        public void Dispose()
+        {
+            // Children go with their parents; destroying them again would touch destroyed objects.
+            for (int i = _created.Count - 1; i >= 0; i--)
+            {
+                if (_created[i] != null)
+                {
+                    Object.DestroyImmediate(_created[i]);
+                }
+            }
+
+            _created.Clear();
+        }
+
+        private GameObject CreateObject(string name, Transform? parent = null)
+        {
+            var gameObject = Track(new GameObject(name));
+            gameObject.transform.SetParent(parent, false);
+            return gameObject;
+        }
+
+        private T Track<T>(T created) where T : Object
+        {
+            _created.Add(created);
+            return created;
+        }
+    }
+}

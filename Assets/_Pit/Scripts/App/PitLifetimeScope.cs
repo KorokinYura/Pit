@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Pit.Presentation;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -10,13 +11,25 @@ namespace Pit.App
     /// <summary>Composition root. Later plans add their installers here.</summary>
     public sealed class PitLifetimeScope : LifetimeScope
     {
+        [SerializeField]
+        private PresentationScene _presentationScene = null!;
+        [SerializeField]
+        private PresentationConfig _presentationConfig = null!;
+
         protected override void Configure(IContainerBuilder builder)
         {
+            if (_presentationScene == null || _presentationConfig == null)
+            {
+                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene and presentation config set in Main.unity.");
+            }
+
             // The one place that reaches for the default world; everything else gets it injected.
             var world = World.DefaultGameObjectInjectionWorld
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
             new SimInstaller(world).Install(builder);
-            new SaveInstaller(Path.Combine(Application.persistentDataPath, "save.json")).Install(builder);
+            new PresentationInstaller(_presentationScene, _presentationConfig).Install(builder);
+            var saveDirectory = new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), Application.persistentDataPath);
+            new SaveInstaller(Path.Combine(saveDirectory, "save.json")).Install(builder);
         }
     }
 }

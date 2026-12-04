@@ -39,6 +39,7 @@ namespace Pit.Save
             ref var content = ref contentBlob.Value;
             WriteCharacters(entities, ref content, save.Characters);
             WriteGroups(entities, save.Groups);
+            save.ObservedGroupId = ObservedGroupIdOf(entities, save.Groups);
             WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(GetSingletonEntity<SharedStash>(entities), true), save.Stash);
             WriteInstances(entities, save.Instances);
             WriteBuyback(entities, save.Buyback);
@@ -204,6 +205,49 @@ namespace Pit.Save
             }
 
             return sends;
+        }
+
+        /// <summary>The PersistentId of the watched group; 0 for the hub view or a group that is gone or not written (no members left).</summary>
+        private ulong ObservedGroupIdOf(EntityManager entities, List<GroupRecord> groups)
+        {
+            var group = ObservedGroupOf(entities);
+            if (!entities.HasComponent<PersistentId>(group))
+            {
+                return 0;
+            }
+
+            ulong id = entities.GetComponentData<PersistentId>(group).Value;
+            return groups.Any(record => record.Id == id) ? id : 0;
+        }
+
+        /// <summary>
+        /// The group the player watches, or will watch once the observe requests not handled yet are (a load issues one):
+        /// the one ObserveGroupSystem applies last, in the same order and with the same check.
+        /// </summary>
+        private Entity ObservedGroupOf(EntityManager entities)
+        {
+            var observed = GetSingleton<ObservedGroup>(entities).Group;
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<ObserveGroupRequest>().Build(entities);
+            using var requests = query.ToComponentDataArray<ObserveGroupRequest>(Allocator.Temp);
+            var keys = new GroupRequestKey[requests.Length];
+            for (int i = 0; i < requests.Length; i++)
+            {
+                var group = requests[i].Group;
+                ulong groupId = entities.HasComponent<PersistentId>(group) ? entities.GetComponentData<PersistentId>(group).Value : 0;
+                keys[i] = new GroupRequestKey { GroupId = groupId, Index = i };
+            }
+
+            Array.Sort(keys);
+            foreach (var key in keys)
+            {
+                var group = requests[key.Index].Group;
+                if (group == Entity.Null || entities.HasComponent<Group>(group))
+                {
+                    observed = group;
+                }
+            }
+
+            return observed;
         }
 
         private void WriteInstances(EntityManager entities, List<ItemInstanceRecord> records)

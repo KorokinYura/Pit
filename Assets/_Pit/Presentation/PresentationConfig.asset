@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0a4a551bdb745a4c85271f65dba5ede, type: 3}
+  m_Name: PresentationConfig
+  m_EditorClassIdentifier: Pit.Presentation::Pit.Presentation.PresentationConfig
+  FloorTile: {fileID: 11400000, guid: c01f7dc9d900d7642b2b4f108e8eda5c, type: 2}
+  WallTile: {fileID: 11400000, guid: c48f94cddc82db742ae09cecf29b4ebe, type: 2}
+  UnitSprite: {fileID: 21300000, guid: 244b172f30836df42b5f77dc8c41519c, type: 3}
+  CharacterColor: {r: 0.3, g: 0.55, b: 1, a: 1}
+  EnemyColor: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  UnitLayer: Units
+  SnapDistance: 2
+  BarSprite: {fileID: 21300000, guid: 133485d18da21cd4c83d3aecaad955d7, type: 3}
+  HealthBarBack: {r: 0.1, g: 0.1, b: 0.1, a: 0.85}
+  HealthBarFill: {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  HealthBarSize: {x: 0.8, y: 0.08}
+  HealthBarOffset: 0.15
+  OverlayLayer: Overlay
+  LootSprite: {fileID: 21300000, guid: e6dd3fc8df359b945b0ef0f39fef8faa, type: 3}
+  RarityColors:
+  - {r: 0.7, g: 0.7, b: 0.7, a: 1}
+  - {r: 0.3, g: 0.85, b: 0.3, a: 1}
+  - {r: 0.3, g: 0.55, b: 1, a: 1}
+  - {r: 0.7, g: 0.35, b: 0.9, a: 1}
+  - {r: 1, g: 0.6, b: 0.1, a: 1}
+  LootSize: 0.5
+  GroundLayer: Ground
+  LootOrder: 1

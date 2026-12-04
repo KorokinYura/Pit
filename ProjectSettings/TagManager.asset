@@ -41,3 +41,12 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Ground
+    uniqueID: 2164395921
+    locked: 0
+  - name: Units
+    uniqueID: 3507231907
+    locked: 0
+  - name: Overlay
+    uniqueID: 1187623045
+    locked: 0
