@@ -238,7 +238,7 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(Enumerable.Range(3, 10)));
-            Assert.That(sim.BuybackList.Select(entry => entry.SaleId), Is.EqualTo(Enumerable.Range(1, 10).Select(id => (ulong)id)), "sale ids are numbered from 1 again");
+            Assert.That(sim.BuybackList.Select(entry => entry.SaleId), Is.EqualTo(Enumerable.Range(1, 10).Select(id => (ulong)id)), "a fresh world numbers the restored sales from 1");
             Assert.That(sim.GetSingleton<BuybackList>().LastSaleId, Is.EqualTo(10UL));
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
         }

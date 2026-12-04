@@ -21,8 +21,11 @@ namespace Pit.App
         /// <summary>The quick unload button: moves the character's unlocked inventory items to the stash.</summary>
         void Unload(Entity character);
 
-        /// <summary>One enhancement attempt: the scroll in the scroll slot is used on the item.</summary>
-        void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId);
+        /// <summary>
+        /// One enhancement attempt: the scroll in the scroll slot is used on the item. <paramref name="instance"/> is the
+        /// instance of the item the player saw (Entity.Null for a fresh one), since a failed normal scroll destroys it.
+        /// </summary>
+        void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId);
 
         /// <summary>Dismantles the stash item into crystals; <paramref name="itemId"/> is the item the player saw there.</summary>
         void DismantleItem(int stashSlot, ContentId itemId);

@@ -11,11 +11,12 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// One scroll enhancement attempt per request: a scroll of the item's rank and category, both containers in the hub,
-    /// both slots still holding the items the request names, the item below its maximum level with a chance above 0. The scroll is used up and the roll follows EnhancementRules: success raises the
-    /// level (a fresh item gets an instance at level 1, linked to its slot by AttachItemInstanceSystem); a failed stable
-    /// scroll changes nothing else; a failed normal scroll destroys the item and puts its crystals into the stash. A fresh
-    /// item already enhanced earlier this tick is rejected, since its instance is still pending. Requests are applied in
-    /// an order derived from their content.
+    /// both slots still holding what the request names (the item down to its instance, and the scroll), the item below its
+    /// maximum level with a chance above 0. The scroll is used up and the roll follows EnhancementRules: success raises
+    /// the level (a fresh item gets an instance at level 1, linked to its slot by AttachItemInstanceSystem); a failed
+    /// stable scroll changes nothing else; a failed normal scroll destroys the item and puts its crystals into the stash.
+    /// A fresh item already enhanced earlier this tick is rejected, since its instance is still pending. Requests are
+    /// applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuyItemSystem))]
@@ -80,7 +81,7 @@ namespace Pit.Sim.Items
                 }
 
                 var scroll = containers.Get(scrollContainer, request.ScrollSlot);
-                if (stack.ItemId != request.ItemId || scroll.ItemId != request.ScrollItemId)
+                if (stack.ItemId != request.ItemId || stack.Instance != request.Instance || scroll.ItemId != request.ScrollItemId)
                 {
                     rejections.Reject("The slot no longer holds that item.");
                     continue;
@@ -212,6 +213,7 @@ namespace Pit.Sim.Items
                 {
                     OwnerId = persistentIds.HasComponent(request.Container.Owner) ? persistentIds[request.Container.Owner].Value : 0,
                     ScrollOwnerId = persistentIds.HasComponent(request.ScrollContainer.Owner) ? persistentIds[request.ScrollContainer.Owner].Value : 0,
+                    InstanceId = persistentIds.HasComponent(request.Instance) ? persistentIds[request.Instance].Value : 0,
                     Request = request,
                 };
             }
@@ -225,6 +227,7 @@ namespace Pit.Sim.Items
         {
             public ulong OwnerId;
             public ulong ScrollOwnerId;
+            public ulong InstanceId;
             public EnhanceItemRequest Request;
 
             public int CompareTo(OrderedRequest other)
@@ -258,6 +261,11 @@ namespace Pit.Sim.Items
                 if (order == 0)
                 {
                     order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                }
+
+                if (order == 0)
+                {
+                    order = InstanceId.CompareTo(other.InstanceId);
                 }
 
                 return order != 0 ? order : Request.ScrollItemId.Value.CompareTo(other.Request.ScrollItemId.Value);

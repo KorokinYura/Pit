@@ -5,7 +5,7 @@ namespace Pit.Sim.Economy
 {
     /// <summary>
     /// The buyback list singleton; its BuybackEntry buffer holds the last sales, oldest first. LastSaleId is the id of the
-    /// newest sale; ids only name entries within a session, so a load numbers the restored entries from 1 again.
+    /// newest sale; ids are not saved, so a load numbers the restored entries on from the current counter.
     /// </summary>
     public struct BuybackList : IComponentData
     {

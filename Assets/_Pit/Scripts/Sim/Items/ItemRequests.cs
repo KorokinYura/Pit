@@ -37,12 +37,16 @@ namespace Pit.Sim.Items
         public Entity Character;
     }
 
-    /// <summary>A scroll dropped on an item: one enhancement attempt, both containers in the hub.</summary>
+    /// <summary>
+    /// A scroll dropped on an item: one enhancement attempt, both containers in the hub. A failed normal scroll destroys the
+    /// item, so the request also names the exact copy the player saw: its Instance, Entity.Null for a fresh item.
+    /// </summary>
     public struct EnhanceItemRequest : IComponentData
     {
         public ItemContainerRef Container;
         public int Slot;
         public ContentId ItemId;
+        public Entity Instance;
         public ItemContainerRef ScrollContainer;
         public int ScrollSlot;
         public ContentId ScrollItemId;

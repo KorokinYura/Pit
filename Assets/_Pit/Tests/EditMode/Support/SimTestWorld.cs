@@ -186,11 +186,16 @@ namespace Pit.Tests.Support
             return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
         }
 
-        /// <summary>The item a player sees in a slot now (none for an empty slot or a missing container), as item requests name it.</summary>
-        public ContentId SeenItem(ItemContainerRef container, int slot)
+        /// <summary>The stack a player sees in a slot now (empty for an empty slot or a missing container), as item requests name it.</summary>
+        public ItemStack SeenStack(ItemContainerRef container, int slot)
         {
             var containers = CreateItemContainers();
-            return containers.Exists(container) ? containers.Get(container, slot).ItemId : default;
+            return containers.Exists(container) ? containers.Get(container, slot) : default;
+        }
+
+        public ContentId SeenItem(ItemContainerRef container, int slot)
+        {
+            return SeenStack(container, slot).ItemId;
         }
 
         /// <summary>Adds items to an owner's inventory (unlimited for the stash) as a setup step; all of them must fit.</summary>
@@ -231,7 +236,7 @@ namespace Pit.Tests.Support
         /// <summary>Drops a scroll on an item (one enhancement attempt) and runs one tick.</summary>
         public void Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
         {
-            Request(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = SeenItem(scrollContainer, scrollSlot) });
+            Request(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), Instance = SeenStack(container, slot).Instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = SeenItem(scrollContainer, scrollSlot) });
         }
 
         /// <summary>Requests dismantling the item in a stash slot into crystals and runs one tick.</summary>

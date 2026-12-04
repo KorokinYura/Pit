@@ -444,10 +444,11 @@ namespace Pit.Save
                     valid = valid.Skip(valid.Count - capacity).ToList();
                 }
 
-                // Sale ids only name entries within a session, so the restored entries are numbered from 1 again.
+                // Sale ids aren't saved; the restored entries continue this world's counter, so an id seen before the
+                // load can never name one of them.
                 var list = GetSingletonEntity<BuybackList>();
                 var buyback = _commands.SetBuffer<BuybackEntry>(list);
-                ulong saleId = 0;
+                ulong saleId = GetSingleton<BuybackList>().LastSaleId;
                 foreach (var entry in valid)
                 {
                     var itemId = new ContentId(entry.ItemId);

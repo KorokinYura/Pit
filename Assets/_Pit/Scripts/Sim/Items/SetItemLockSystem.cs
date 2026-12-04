@@ -9,7 +9,8 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Sets or clears the lock of a filled inventory slot (a character's or the stash), anywhere; a lock on equipment, an
-    /// empty slot, a slot holding another item than the request names or a missing container is rejected. Requests are applied in an order derived from their content.
+    /// empty slot, a slot holding another item than the request names or a missing container is rejected. Requests are
+    /// applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ItemCommandSystem))]

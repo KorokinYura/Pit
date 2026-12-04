@@ -28,9 +28,9 @@ namespace Pit.App
             _writer.Write(new UnloadInventoryRequest { Character = character });
         }
 
-        public void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId)
+        public void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId)
         {
-            _writer.Write(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = itemId, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = scrollItemId });
+            _writer.Write(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = itemId, Instance = instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = scrollItemId });
         }
 
         public void DismantleItem(int stashSlot, ContentId itemId)
