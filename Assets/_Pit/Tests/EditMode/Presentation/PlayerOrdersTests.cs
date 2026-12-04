@@ -53,6 +53,9 @@ namespace Pit.Tests.Presentation
             _sim.SendGroup(group, "field");
             _sim.Observe(group);
             _sim.Teleport(_b, new float2(4.5f, 1.5f));
+            // Orders reach only characters under manual control; the tests of autobattle switch one back.
+            _sim.SetControlMode(_a, ControlMode.Manual);
+            _sim.SetControlMode(_b, ControlMode.Manual);
             _sim.Tick();
             _rig.Scene.Camera.transform.position = new Vector3(0f, 0f, -10f);
             _rig.Scene.Camera.orthographicSize = 12f;
@@ -68,19 +71,45 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void ClickGround_SwitchesSelectionToManualAndMoves()
+        public void ClickGround_MovesSelection()
         {
             var target = new float2(5.5f, 6.5f);
 
             _orders.Click(GroundOnScreen(target));
 
-            Assert.That(_commands.Sent.Count, Is.EqualTo(2), string.Join("; ", _commands.Sent));
-            Assert.That(_commands.Sent[0].Kind, Is.EqualTo(SentCommandKind.ControlMode));
+            Assert.That(_commands.Sent.Count, Is.EqualTo(1), string.Join("; ", _commands.Sent));
+            Assert.That(_commands.Sent[0].Kind, Is.EqualTo(SentCommandKind.Move));
             Assert.That(_commands.Sent[0].Character, Is.EqualTo(_a));
-            Assert.That(_commands.Sent[0].Mode, Is.EqualTo(ControlMode.Manual));
-            Assert.That(_commands.Sent[1].Kind, Is.EqualTo(SentCommandKind.Move));
-            Assert.That(_commands.Sent[1].Character, Is.EqualTo(_a));
-            Assert.That(math.distance(_commands.Sent[1].Position, _watched.Origin + target), Is.LessThan(1e-3f));
+            Assert.That(math.distance(_commands.Sent[0].Position, _watched.Origin + target), Is.LessThan(1e-3f));
+        }
+
+        [Test]
+        public void AutoCharacter_GroundClickEnemyClickAndArrowsSendNothing()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            Draw();
+
+            _orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
+            _orders.Click(BodyCenterOnScreen(rat));
+            _orders.Steer(Vector2.up, isNewTick: true);
+            _orders.Steer(Vector2.up, isNewTick: true);
+            _orders.Steer(Vector2.zero, isNewTick: true);
+            _orders.Steer(Vector2.zero, isNewTick: true);
+
+            Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
+        }
+
+        [Test]
+        public void AutoCharacter_ClickOwnCharacterSelects()
+        {
+            _sim.SetControlMode(_b, ControlMode.Auto);
+            Draw();
+
+            _orders.Click(BodyCenterOnScreen(_b));
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+            Assert.That(_commands.Sent, Is.Empty);
         }
 
         [Test]
@@ -271,14 +300,52 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Steer_SwitchedToAutoWhileHeld_NoStop()
+        {
+            _orders.Steer(Vector2.up, isNewTick: true);
+            Assert.That(Sent(SentCommandKind.Move).Length, Is.EqualTo(1), "precondition: a steer move");
+
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            Draw();
+            _orders.Steer(Vector2.up, isNewTick: true);
+            _orders.Steer(Vector2.zero, isNewTick: true);
+            _orders.Steer(Vector2.zero, isNewTick: true);
+
+            Assert.That(Sent(SentCommandKind.Move).Length, Is.EqualTo(1), "autobattle owns the character now: " + string.Join("; ", _commands.Sent));
+        }
+
+        [Test]
+        public void Steer_SwitchedToManualWhileHeld_Walks()
+        {
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            Draw();
+            _orders.Steer(Vector2.up, isNewTick: true);
+            Assert.That(_commands.Sent, Is.Empty, "precondition: no steer move on autobattle");
+
+            _sim.SetControlMode(_a, ControlMode.Manual);
+            Draw();
+            _orders.Steer(Vector2.up, isNewTick: true);
+            _orders.Steer(Vector2.zero, isNewTick: true);
+
+            var moves = Sent(SentCommandKind.Move);
+            Assert.That(moves.Length, Is.EqualTo(2), "a steer move, then the stop: " + string.Join("; ", _commands.Sent));
+            Assert.That(moves[0].Character, Is.EqualTo(_a));
+            Assert.That(moves[1].Character, Is.EqualTo(_a));
+        }
+
+        [Test]
         public void ToggleAuto_SendsTheOtherMode()
         {
             _orders.ToggleAuto();
+            _sim.SetControlMode(_a, ControlMode.Auto);
+            _orders.ToggleAuto();
 
-            Assert.That(_commands.Sent.Count, Is.EqualTo(1));
+            Assert.That(_commands.Sent.Count, Is.EqualTo(2));
             Assert.That(_commands.Sent[0].Kind, Is.EqualTo(SentCommandKind.ControlMode));
             Assert.That(_commands.Sent[0].Character, Is.EqualTo(_a));
-            Assert.That(_commands.Sent[0].Mode, Is.EqualTo(ControlMode.Manual));
+            Assert.That(_commands.Sent[0].Mode, Is.EqualTo(ControlMode.Auto), "manual control goes to autobattle");
+            Assert.That(_commands.Sent[1].Kind, Is.EqualTo(SentCommandKind.ControlMode));
+            Assert.That(_commands.Sent[1].Mode, Is.EqualTo(ControlMode.Manual), "autobattle goes to manual control");
         }
 
         [Test]

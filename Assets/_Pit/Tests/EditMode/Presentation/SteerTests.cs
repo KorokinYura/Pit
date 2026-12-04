@@ -5,6 +5,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -65,6 +66,7 @@ namespace Pit.Tests.Presentation
         [TestCase(0f, 1f, TestName = "Release_StopsWhereItWas(screen up)")]
         public void Release_StopsWhereItWas(float x, float y)
         {
+            TakeControl();
             var direction = new Vector2(x, y);
             Frame(direction, isTicking: true);
             Frame(direction, isTicking: false);
@@ -83,10 +85,53 @@ namespace Pit.Tests.Presentation
             Assert.That(walkedOn, Is.LessThan(1.5f * step), $"walked {walkedOn} after the release; one tick's walk is {step}");
         }
 
-        /// <summary>One frame: input (Update, before the simulation), maybe a tick, then the presentation loop.</summary>
-        private void Frame(Vector2 direction, bool isTicking)
+        [Test]
+        public void AutoHero_ArrowsWalkOnlyAfterSpace()
+        {
+            var start = _sim.LocalPosition(_hero);
+            for (int i = 0; i < 5; i++)
+            {
+                Frame(Vector2.up, isTicking: true);
+            }
+
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+            Assert.That(_sim.EntityManager.GetComponentData<ManualOrder>(_hero).Kind, Is.EqualTo(ManualOrderKind.None), "no steer move reached the hero");
+
+            Frame(Vector2.up, isTicking: true, isTogglingAuto: true);
+            for (int i = 0; i < 10; i++)
+            {
+                Frame(Vector2.up, isTicking: true);
+            }
+
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Manual));
+            Assert.That(_sim.EntityManager.GetComponentData<ManualOrder>(_hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+            Assert.That(math.distance(_sim.LocalPosition(_hero), start), Is.GreaterThan(0.5f), $"hero at {_sim.LocalPosition(_hero)}, started at {start}");
+        }
+
+        /// <summary>Switches the hero to manual control, as Space does, and draws the tick that applied it.</summary>
+        private void TakeControl()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            Draw();
+        }
+
+        private ControlMode ModeOf(Entity character)
+        {
+            return _sim.EntityManager.GetComponentData<Control>(character).Mode;
+        }
+
+        /// <summary>
+        /// One frame: input (Update, before the simulation: arrows, then Space, as in WorldInput), maybe a tick, then the
+        /// presentation loop.
+        /// </summary>
+        private void Frame(Vector2 direction, bool isTicking, bool isTogglingAuto = false)
         {
             _orders.Steer(direction, _clock.IsNewTick);
+            if (isTogglingAuto)
+            {
+                _orders.ToggleAuto();
+            }
+
             if (isTicking)
             {
                 _sim.Tick();

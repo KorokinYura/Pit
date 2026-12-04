@@ -38,3 +38,4 @@
 - Each character switches between manual control and autobattle with a UI button. **[Yura]**
 - Manual control works only for the watched group. A manually controlled character that the camera does not watch behaves as on autobattle. **[builder]**
 - Under manual control the player walks a character to a point and orders attacks; see interface for the controls and combat for autobattle.
+- A character on autobattle takes no orders from the player; it has to be switched to manual control first. **[Yura, 2026-12-04]**

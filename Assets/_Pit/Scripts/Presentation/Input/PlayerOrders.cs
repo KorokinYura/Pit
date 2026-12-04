@@ -38,7 +38,8 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A left click: an own character is selected (and the camera follows it again), the ground walks the selected
-        /// character there, an enemy is attacked by it. Over the UI, off the map or with nothing selected: nothing.
+        /// character there, an enemy is attacked by it, unless it is on autobattle (<see cref="CharacterOrders"/>). Over
+        /// the UI, off the map or with nothing selected: nothing.
         /// </summary>
         public void Click(Vector2 screenPosition)
         {
@@ -81,7 +82,8 @@ namespace Pit.Presentation.Input
         /// stops it. Orders go out only on a frame after a new tick: input runs before the simulation in Update, so the
         /// last steer move has been handled by then and the stop is alone in its tick (of several moves for one character
         /// in one tick, the simulation keeps one by its content, which could be the steer move). A direction held again
-        /// before that tick replaces the pending stop with a new steer move.
+        /// before that tick replaces the pending stop with a new steer move. A character on autobattle is not steered, and
+        /// one switched to autobattle while a key is held gets no stop: autobattle owns it.
         /// </summary>
         public void Steer(Vector2 screenDirection, bool isNewTick)
         {
@@ -92,7 +94,7 @@ namespace Pit.Presentation.Input
 
             var walker = Entity.Null;
             var target = float2.zero;
-            if (screenDirection != Vector2.zero && TryGetPosition(_selection.Selected, out var start))
+            if (screenDirection != Vector2.zero && _orders.TakesOrders(_selection.Selected) && TryGetPosition(_selection.Selected, out var start))
             {
                 walker = _selection.Selected;
                 target = start + _projection.ToLocalDirection(screenDirection) * _config.SteerDistance;

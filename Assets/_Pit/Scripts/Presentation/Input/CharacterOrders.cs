@@ -7,8 +7,9 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player's orders to one character, as requests. An order to a character on autobattle first switches it to
-    /// manual control; both requests are handled in the same tick, the mode first, so the order isn't rejected.
+    /// The player's orders to one character, as requests. Only a character under manual control takes orders: one on
+    /// autobattle gets none (autobattle owns it) until <see cref="ToggleAuto"/> switches it to manual control. The mode is
+    /// read as of the newest tick.
     /// </summary>
     public sealed class CharacterOrders
     {
@@ -26,14 +27,24 @@ namespace Pit.Presentation.Input
         /// <summary>Walks to a point local to the watched location.</summary>
         public void MoveTo(Entity character, float2 localPosition)
         {
-            TakeControl(character);
-            _commands.OrderMove(character, _watched.Origin + localPosition);
+            if (TakesOrders(character))
+            {
+                _commands.OrderMove(character, _watched.Origin + localPosition);
+            }
         }
 
         public void Attack(Entity character, Entity target)
         {
-            TakeControl(character);
-            _commands.OrderAttack(character, target);
+            if (TakesOrders(character))
+            {
+                _commands.OrderAttack(character, target);
+            }
+        }
+
+        /// <summary>Whether the character takes the player's orders: it is under manual control.</summary>
+        public bool TakesOrders(Entity character)
+        {
+            return TryGetMode(character, out var mode) && mode == ControlMode.Manual;
         }
 
         /// <summary>Switches between autobattle and manual control.</summary>
@@ -45,14 +56,6 @@ namespace Pit.Presentation.Input
             }
 
             _commands.SetControlMode(character, mode == ControlMode.Auto ? ControlMode.Manual : ControlMode.Auto);
-        }
-
-        private void TakeControl(Entity character)
-        {
-            if (TryGetMode(character, out var mode) && mode == ControlMode.Auto)
-            {
-                _commands.SetControlMode(character, ControlMode.Manual);
-            }
         }
 
         private bool TryGetMode(Entity character, out ControlMode mode)

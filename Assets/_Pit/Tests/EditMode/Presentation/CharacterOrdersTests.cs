@@ -41,9 +41,35 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void MoveTo_AutoCharacter_SwitchesToManualAndMoves()
+        public void MoveTo_AutoCharacter_SendsNothing()
+        {
+            _orders.MoveTo(_hero, new float2(5.5f, 4.5f));
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualMoveRequest>(), Is.EqualTo(0));
+            _sim.Tick();
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
+        public void Attack_AutoCharacter_SendsNothing()
+        {
+            var rat = _sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+
+            _orders.Attack(_hero, rat);
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualAttackRequest>(), Is.EqualTo(0));
+            _sim.Tick();
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
+        public void ToggleAuto_ThenMoveTo_Moves()
         {
             var target = new float2(5.5f, 4.5f);
+            _orders.ToggleAuto(_hero);
+            _sim.Tick();
 
             _orders.MoveTo(_hero, target);
             _sim.Tick();
@@ -68,14 +94,14 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Attack_SetsAttackOrder()
+        public void Attack_ManualCharacter_SetsAttackOrder()
         {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
             var rat = _sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
 
             _orders.Attack(_hero, rat);
             _sim.Tick();
 
-            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Manual));
             var order = _sim.EntityManager.GetComponentData<ManualOrder>(_hero);
             Assert.That(order.Kind, Is.EqualTo(ManualOrderKind.Attack));
             Assert.That(order.Target, Is.EqualTo(rat));
