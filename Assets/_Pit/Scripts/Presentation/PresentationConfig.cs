@@ -6,7 +6,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes and sorting layers. Two kinds of tile:
     /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
-    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar sizes).
+    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar and loot sizes).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
@@ -38,5 +38,17 @@ namespace Pit.Presentation
         public float HealthBarOffset;
         [Tooltip("Sorting layer of health bars, above the units.")]
         public string OverlayLayer = null!;
+
+        [Header("Loot")]
+        [Tooltip("A ground item, pivot at its center; tinted by rarity and scaled to the loot size.")]
+        public Sprite LootSprite = null!;
+        [Tooltip("Tint by rarity, indexed by the rarity value divided by 10 (common first); a rarity past the end takes the last color.")]
+        public Color[] RarityColors = null!;
+        [Tooltip("Width of a ground item on screen, in screen tiles.")]
+        public float LootSize;
+        [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
+        public string GroundLayer = null!;
+        [Tooltip("Order of ground items within their layer; above the floor tilemap's order, so no floor tile covers an item.")]
+        public int LootOrder;
     }
 }

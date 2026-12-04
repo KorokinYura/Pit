@@ -25,6 +25,9 @@ namespace Pit.Tests.Support
             Scene = CreateObject("Presentation").AddComponent<PresentationScene>();
             Scene.Grid = grid;
             Scene.FloorTilemap = CreateObject("Floor", grid.transform).AddComponent<Tilemap>();
+            var floorRenderer = Scene.FloorTilemap.gameObject.AddComponent<TilemapRenderer>();
+            floorRenderer.mode = TilemapRenderer.Mode.Chunk;
+            floorRenderer.sortingLayerName = "Ground";
             Scene.WallTilemap = CreateObject("Walls", grid.transform).AddComponent<Tilemap>();
             Scene.ViewRoot = CreateObject("Views").transform;
             Scene.CameraTarget = CreateObject("CameraTarget").transform;
@@ -45,6 +48,11 @@ namespace Pit.Tests.Support
             Config.HealthBarSize = new Vector2(0.8f, 0.08f);
             Config.HealthBarOffset = 0.15f;
             Config.OverlayLayer = "Overlay";
+            Config.LootSprite = CreateSprite(Color.white, new Vector2(0.5f, 0.5f));
+            Config.RarityColors = new[] { Color.gray, Color.green, Color.blue, Color.magenta, new Color(1f, 0.5f, 0f) };
+            Config.LootSize = 0.4f;
+            Config.GroundLayer = "Ground";
+            Config.LootOrder = 1;
         }
 
         public PresentationScene Scene { get; }

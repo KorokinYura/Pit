@@ -7,7 +7,7 @@ namespace Pit.Presentation.Units
     /// The drawn objects of one unit and the two tick positions it is drawn between. Plain data: <see cref="UnitViews"/>
     /// moves it, <see cref="UnitViewFactory"/> builds and styles it.
     /// </summary>
-    public sealed class UnitView
+    public sealed class UnitView : IView
     {
         public UnitView(GameObject root, SpriteRenderer body, Transform healthBar, Transform healthFill)
         {

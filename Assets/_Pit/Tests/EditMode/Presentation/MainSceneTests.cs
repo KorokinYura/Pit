@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.App;
@@ -47,6 +48,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(config!.FloorTile, Is.Not.Null);
                 Assert.That(config.WallTile, Is.Not.Null);
                 AssertUnitLook(config);
+                AssertLootLook(config, presentation.FloorTilemap.GetComponent<TilemapRenderer>());
             }
             finally
             {
@@ -140,6 +142,27 @@ namespace Pit.Tests.Presentation
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
+        }
+
+        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above the floor.</summary>
+        private void AssertLootLook(PresentationConfig config, TilemapRenderer floor)
+        {
+            Assert.That(config.LootSprite, Is.Not.Null);
+            Assert.That(config.LootSize, Is.GreaterThan(0f));
+            AssertSortingLayerExists(config.GroundLayer);
+            Assert.That(config.GroundLayer, Is.EqualTo(floor.sortingLayerName), "the loot shares the floor's layer");
+            Assert.That(config.LootOrder, Is.GreaterThan(floor.sortingOrder), "loot sorts above the floor tilemap");
+            Assert.That(config.RarityColors, Is.Not.Empty);
+            foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
+            {
+                Assert.That((int)rarity / 10, Is.LessThan(config.RarityColors.Length), $"a color for {rarity}");
+            }
+
+            Assert.That(config.RarityColors, Is.Unique);
+            foreach (var color in config.RarityColors)
+            {
+                Assert.That(color.a, Is.GreaterThan(0f));
+            }
         }
 
         private void AssertSortingLayerExists(string name)

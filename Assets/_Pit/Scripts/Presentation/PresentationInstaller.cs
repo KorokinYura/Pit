@@ -1,3 +1,4 @@
+using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using VContainer;
@@ -30,6 +31,8 @@ namespace Pit.Presentation
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
+            builder.Register<LootViewFactory>(Lifetime.Singleton);
+            builder.Register<LootViews>(Lifetime.Singleton);
             builder.RegisterEntryPoint<PresentationLoop>();
         }
     }

@@ -10,7 +10,6 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
-using UnityEngine.Pool;
 
 namespace Pit.Presentation.Units
 {
@@ -29,12 +28,8 @@ namespace Pit.Presentation.Units
         private readonly UnitViewFactory _factory;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _query;
-        private readonly ObjectPool<UnitView> _pool;
-        private readonly Dictionary<Entity, UnitView> _views = new Dictionary<Entity, UnitView>();
-        private readonly HashSet<Entity> _present = new HashSet<Entity>();
-        private readonly List<Entity> _gone = new List<Entity>();
+        private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
-        private int _filteredIndex = -1;
 
         public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, PresentationConfig config)
         {
@@ -58,7 +53,7 @@ namespace Pit.Presentation.Units
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
-            _pool = new ObjectPool<UnitView>(_factory.Create, view => view.Root.SetActive(true), view => view.Root.SetActive(false), _factory.Destroy);
+            _views = new EntityViewSet<UnitView>(_query, _factory.Create, _factory.Destroy);
         }
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>
@@ -67,7 +62,7 @@ namespace Pit.Presentation.Units
         /// <summary>Where a unit's view is drawn this frame, in the view root's space (as <see cref="IsoProjection.ToView"/>).</summary>
         public bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)
         {
-            if (_views.TryGetValue(unit, out var view))
+            if (_views.TryGet(unit, out var view))
             {
                 viewPosition = view.Root.transform.localPosition;
                 return true;
@@ -81,26 +76,18 @@ namespace Pit.Presentation.Units
         public void Sync(float now)
         {
             _visible.Clear();
-            _present.Clear();
+            _views.BeginFrame();
             if (_watched.IsLocation)
             {
                 Draw(_clock.Alpha(now));
             }
 
-            ReleaseGone();
+            _views.EndFrame();
         }
 
         private void Draw(float alpha)
         {
-            if (_filteredIndex != _watched.Index)
-            {
-                // Another location: every view goes, even of a unit that is in both (watched in the field, then in the
-                // cellar, the hub frames between never seen). Its tick positions are local to the old origin, so keeping
-                // the view would slide it between two coordinate frames.
-                ReleaseGone();
-                _query.SetSharedComponentFilter(new LocationId { Index = _watched.Index });
-                _filteredIndex = _watched.Index;
-            }
+            _views.SelectLocation(_watched.Index);
 
             using var entities = _query.ToEntityArray(Allocator.Temp);
             using var transforms = _query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
@@ -116,7 +103,6 @@ namespace Pit.Presentation.Units
                 view.Root.transform.localPosition = _projection.ToView(math.lerp(view.Previous, view.Current, alpha));
                 view.HealthFill.localScale = new Vector3(CalculateHealthFraction(healths[i], stats[i]), 1f, 1f);
 
-                _present.Add(entity);
                 bool isCharacter = _entityManager.HasComponent<Character>(entity);
                 _visible.Add(new VisibleUnit(entity, position, radii[i].Value, teams[i].Value, isCharacter));
             }
@@ -130,14 +116,13 @@ namespace Pit.Presentation.Units
         private UnitView Follow(Entity entity, float2 position, TeamKind team, float radius)
         {
             uint tick = _clock.Tick;
-            if (!_views.TryGetValue(entity, out var view))
+            var view = _views.Get(entity, out bool isNew);
+            if (isNew)
             {
-                view = _pool.Get();
                 _factory.Apply(view, team, radius);
                 view.Previous = position;
                 view.Current = position;
                 view.Tick = tick;
-                _views.Add(entity, view);
                 return view;
             }
 
@@ -156,25 +141,6 @@ namespace Pit.Presentation.Units
         {
             int maxHp = stats.Value.MaxHp;
             return maxHp > 0 ? math.saturate((float)health.Current / maxHp) : 0f;
-        }
-
-        /// <summary>Returns the views of units not drawn this frame to the pool; their entities are never read again.</summary>
-        private void ReleaseGone()
-        {
-            _gone.Clear();
-            foreach (var entity in _views.Keys)
-            {
-                if (!_present.Contains(entity))
-                {
-                    _gone.Add(entity);
-                }
-            }
-
-            foreach (var entity in _gone)
-            {
-                _pool.Release(_views[entity]);
-                _views.Remove(entity);
-            }
         }
     }
 }
