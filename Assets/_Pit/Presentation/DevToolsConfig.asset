@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87af7eb987b83b34aae8db7a843ef896, type: 3}
+  m_Name: DevToolsConfig
+  m_EditorClassIdentifier: Pit.DevTools::Pit.DevTools.DevToolsConfig
+  RefreshPerSecond: 4
+  RejectionCount: 10
+  Style: {fileID: 7433441132597879392, guid: 002fde9996655a74390d3487f78a95c6, type: 3}

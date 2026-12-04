@@ -1,0 +1,47 @@
+/* The debug panel's look (DevToolsConfig.Style); the panel adds these classes in code. */
+.pit-debug {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    width: 380px;
+    max-height: 96%;
+    padding: 6px;
+    background-color: rgba(20, 20, 24, 0.85);
+    border-radius: 4px;
+    color: rgb(230, 230, 230);
+    font-size: 12px;
+}
+
+.pit-debug Label {
+    color: rgb(230, 230, 230);
+}
+
+.pit-debug-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.pit-debug-row DropdownField {
+    flex-grow: 1;
+}
+
+.pit-debug-heading {
+    margin-top: 8px;
+    -unity-font-style: bold;
+}
+
+.pit-debug-character {
+    margin-left: 2px;
+}
+
+.pit-debug-group {
+    margin-top: 4px;
+    padding: 2px;
+    border-left-width: 2px;
+    border-color: rgb(90, 90, 100);
+}
+
+.pit-debug-watched {
+    border-color: rgb(120, 200, 120);
+}

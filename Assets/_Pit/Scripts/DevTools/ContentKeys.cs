@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using Pit.Sim.Content;
+using Unity.Entities;
+
+namespace Pit.DevTools
+{
+    /// <summary>
+    /// The definition keys of classes, items, enemies and locations, read from the content blob on first use, once it
+    /// exists; "?" for an id it doesn't know.
+    /// </summary>
+    public sealed class ContentKeys
+    {
+        private const string Unknown = "?";
+
+        private readonly EntityQuery _content;
+        private Dictionary<ContentId, string>? _keys;
+
+        public ContentKeys(World world)
+        {
+            // Owned by the world and disposed with it.
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+        }
+
+        public string Of(ContentId id)
+        {
+            _keys ??= Load();
+            return _keys != null && _keys.TryGetValue(id, out var key) ? key : Unknown;
+        }
+
+        private Dictionary<ContentId, string>? Load()
+        {
+            if (!_content.TryGetSingleton<ContentDatabase>(out var database))
+            {
+                return null;
+            }
+
+            ref var blob = ref database.Blob.Value;
+            var keys = new Dictionary<ContentId, string>();
+            for (int i = 0; i < blob.Classes.Length; i++)
+            {
+                keys[blob.Classes[i].Id] = blob.Classes[i].Key.ToString();
+            }
+
+            for (int i = 0; i < blob.Items.Length; i++)
+            {
+                keys[blob.Items[i].Id] = blob.Items[i].Key.ToString();
+            }
+
+            for (int i = 0; i < blob.Enemies.Length; i++)
+            {
+                keys[blob.Enemies[i].Id] = blob.Enemies[i].Key.ToString();
+            }
+
+            for (int i = 0; i < blob.Locations.Length; i++)
+            {
+                keys[blob.Locations[i].Id] = blob.Locations[i].Key.ToString();
+            }
+
+            return keys;
+        }
+    }
+}

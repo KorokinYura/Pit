@@ -1,0 +1,25 @@
+{
+  "name": "Pit.DevTools",
+  "rootNamespace": "Pit.DevTools",
+  "references": [
+    "Pit.Sim",
+    "Pit.Commands",
+    "Pit.Presentation",
+    "Unity.Entities",
+    "Unity.Collections",
+    "Unity.Mathematics",
+    "Unity.InputSystem",
+    "VContainer"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_EDITOR || DEVELOPMENT_BUILD"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

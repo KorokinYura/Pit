@@ -8,6 +8,7 @@
     "Pit.Commands",
     "Pit.Save",
     "Pit.Presentation",
+    "Pit.DevTools",
     "Unity.Entities",
     "Unity.Entities.Hybrid",
     "Unity.Collections",

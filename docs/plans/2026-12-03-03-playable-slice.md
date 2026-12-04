@@ -70,11 +70,12 @@ Assets/_Pit/Scripts/
     Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
                WorldPointer.cs, PointerHit.cs, PointerHitKind.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
   DevTools/  Pit.DevTools.asmdef, csc.rsp                                            (Task 7)
-    DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsConfig.cs, ContentKeys.cs,
-    DebugSnapshot.cs, DebugSnapshotReader.cs, GroupDraft.cs, QuickStart.cs, PanelPointer.cs, DebugPanel.cs
+    DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsInstaller.cs, DevToolsConfig.cs, ContentKeys.cs,
+    DebugSnapshot.cs, IEntityRow.cs, CharacterRow.cs, GroupRow.cs, DebugSnapshotReader.cs, GroupDraft.cs, Recruiter.cs, QuickStart.cs, PanelPointer.cs,
+    PanelLayout.cs, CharacterView.cs, GroupView.cs, DebugPanel.cs
   App/       SaveLocation.cs (Task 1), PitLifetimeScope.cs (+ save directory, presentation fields), SimInstaller.cs (registers types from Pit.Commands)
 Assets/_Pit/Art/Placeholders/               unit.png, floor.png, wall.png, loot.png, bar.png, floor_tile.asset, wall_tile.asset (Task 2)
-Assets/_Pit/Presentation/PresentationConfig.asset (Task 2), DevToolsConfig.asset (Task 7)
+Assets/_Pit/Presentation/PresentationConfig.asset (Task 2), DevToolsConfig.asset, DebugPanel.uss, PanelSettings.asset, DevToolsTheme.tss (Task 7)
 Assets/_Pit/Balance/BalanceScenarios.asset  (Task 10)
 Assets/_Pit/Scenes/Main.unity               Grid, Tilemaps, view root, camera target, Cinemachine camera, EventSystem (Tasks 2, 5, 6)
 Assets/_Pit/Scenes/DevTools.unity           DevToolsLifetimeScope, UIDocument (Task 7)
@@ -89,11 +90,15 @@ tools/run-editmode-tests.ps1                (+ -Platform), tools/run-balance-rep
 ### Frame order (Pit.Presentation)
 
 ```
-Update            default World: SimulationSystemGroup → FixedStepSimulationSystemGroup (0..n ticks)
-                  WorldInput.Tick (VContainer ITickable): reads actions, sends requests (handled next tick)
+Update            VContainerUpdate (inserted before ScriptRunBehaviourUpdate), so before this frame's ticks:
+                  WorldInput.Tick (ITickable): reads actions, sends requests (handled by the next tick)
+                  DebugPanel.Tick (DevTools, ITickable): collects rejections, advances Quick start, reads and
+                  refreshes RefreshPerSecond times a second; it sees the world as the previous frame's ticks left it
+                  ScriptRunBehaviourUpdate: the EventSystem dispatches UI clicks (the panel's buttons send their requests)
+                  default World: SimulationSystemGroup (appended at the end of Update by Entities) →
+                  FixedStepSimulationSystemGroup (0..n ticks)
 PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView.Sync → TickClock.Observe →
                   UnitViews.Sync → LootViews.Sync → Selection.Sync → CameraRig.Sync
-                  DebugPanel.Tick (DevTools, ITickable, throttled)
 ```
 
 ---
@@ -388,24 +393,26 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 ### Task 7: Debug panel
 
 **Files:**
-- Create: `Scripts/DevTools/Pit.DevTools.asmdef` (references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `VContainer`; `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`), `csc.rsp`
-- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `DebugSnapshotReader.cs`, `GroupDraft.cs`, `QuickStart.cs`, `PanelPointer.cs`, `DebugPanel.cs`
-- Create: `Assets/_Pit/Scenes/DevTools.unity` (`DevToolsLifetimeScope` with parent `PitLifetimeScope`, a `UIDocument` with a `PanelSettings` asset), `Assets/_Pit/Presentation/DevToolsConfig.asset`, `PanelSettings.asset`; `EditorBuildSettings`: `Main.unity` first, `DevTools.unity` second
+- Create: `Scripts/DevTools/Pit.DevTools.asmdef` (references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `Unity.InputSystem` (the pointer position for `PanelPointer`), `VContainer`; `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`; `autoReferenced: false`, so the predefined assemblies don't reference it either), `csc.rsp`
+- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsInstaller.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `IEntityRow.cs`, `CharacterRow.cs`, `GroupRow.cs`, `DebugSnapshotReader.cs`, `GroupDraft.cs`, `Recruiter.cs`, `QuickStart.cs`, `PanelPointer.cs`, `PanelLayout.cs`, `CharacterView.cs`, `GroupView.cs`, `DebugPanel.cs`
+- Create: `Assets/_Pit/Scenes/DevTools.unity` (`DevToolsLifetimeScope` with parent `PitLifetimeScope`, a `UIDocument` with a `PanelSettings` asset), `Assets/_Pit/Presentation/DevToolsConfig.asset`, `DebugPanel.uss` (the panel's look, `DevToolsConfig.Style`), `PanelSettings.asset` with `DevToolsTheme.tss` (the default runtime theme; without a theme the built-in controls are unstyled); `EditorBuildSettings`: `Main.unity` first, `DevTools.unity` second
 - Modify: `Tests/EditMode` asmdef (+ `Pit.DevTools`)
-- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `GroupDraftTests.cs`, `QuickStartTests.cs`, `Tests/EditMode/Presentation/ReadOnlyPresentationTests.cs`
+- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `GroupDraftTests.cs`, `QuickStartTests.cs`, `DebugPanelTests.cs` (the container resolves the panel, the tree builds in edit mode, a double click on Quick start hires once, Select selects a living watched character and follows after a pan and is disabled for a dead or unwatched one, the mode toggle sends the other mode, a destroyed document blocks nothing), `DevToolsSceneTests.cs` (build settings, the scene's wiring, the asmdef rules), `Tests/EditMode/Presentation/ReadOnlyPresentationTests.cs`
 
 **Interfaces:**
-- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character; `PointerBlockers` (Task 6).
+- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character and `CameraRig.Follow` (Task 6) to follow it; `PointerBlockers` (Task 6).
 - Produces:
-  - `static class DevToolsBootstrap` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Load()` → `SceneManager.LoadScene("DevTools", LoadSceneMode.Additive)` when the scene is in the build settings (the one static entry point: a Unity framework requirement).
+  - `static class DevToolsBootstrap` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Load()` → `SceneManager.LoadScene("DevTools", LoadSceneMode.Additive)` when the scene is in the build settings, the active scene is the main one (build index 0, whose `PitLifetimeScope` is the parent; a Play Mode test's start scene loads nothing) and DevTools isn't loaded yet (the one static entry point: a Unity framework requirement).
   - `sealed class ContentKeys` (ctor `World world`): `string Of(ContentId id)` — the key from the item, class, enemy or location blobs (cached in a dictionary on first use), `"?"` for unknown.
   - `sealed class DebugSnapshot`: `uint Tick`, `long Gold`, `int ActiveCharacterLimit`, `IReadOnlyList<CharacterRow> Characters`, `IReadOnlyList<GroupRow> Groups`, `IReadOnlyList<string> LocationKeys` (non-hub), `IReadOnlyList<string> ClassKeys` (starter classes first), `IReadOnlyList<string> Rejections` (newest first, at most `DevToolsConfig.RejectionCount`). `CharacterRow`: `Entity Entity`, `string Name`, `string ClassKey`, `int Level`, `long Xp`, `long XpToNext`, `int Health`, `int MaxHealth` (0 in the hub), `Entity Group`, `string Place` (`"pool"`, `"hub"` or the location key), `ControlMode Mode`, `IReadOnlyList<string> Inventory` (`"rat_tail ×12"`, `" (locked)"` suffix). `GroupRow`: `Entity Entity`, `IReadOnlyList<string> MemberNames`, `string Place`, `bool IsWatched`. Rows sorted by `PersistentId`.
   - `sealed class DebugSnapshotReader` (ctor `World world, ContentKeys keys, DevToolsConfig config`): `void CollectRejections()` — called every frame, unthrottled: once per new tick it appends that tick's `CommandRejectedEvent`s (they live one tick; a frame with several ticks sees only the last one's, acceptable for a debug tool); `DebugSnapshot Read()` — the throttled full read, rejections from the collected list.
-  - `sealed class GroupDraft`: the pool characters ticked for a new group. `void Toggle(Entity character)`, `bool Contains(Entity character)`, `void Sync(DebugSnapshot snapshot)` (drops characters that left the pool), `IReadOnlyList<Entity> Take()` (returns them in `PersistentId` order of the snapshot and clears).
-  - `sealed class PanelPointer : IPointerOverUi` (ctor `UIDocument document`): true when `document.rootVisualElement.panel.Pick` at the pointer (converted with `RuntimePanelUtils.ScreenToPanel`) hits an element of the panel other than its root. `DebugPanel.Start` adds it to `PointerBlockers`.
-  - `sealed class QuickStart` (ctor `World world, ISimCommandSender commands`): `bool IsRunning`; `void Start()`; `void Advance()` called each frame — one step per new tick: hire a `Hero N` of the first starter class when the pool is empty → group the first pool character → send it to the first non-hub location → watch it; done when the watched group is in a location. Rejections stop it.
-  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, ISimCommandSender commands, IItemCommandSender items, Selection selection, PointerBlockers blockers, DevToolsConfig config`): builds the UI Toolkit tree in code once (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle, Select, Unload, its inventory and, while in the pool, a "for new group" checkbox (`GroupDraft`); a Create group button (`CreateGroup(draft.Take())`, disabled while the draft is empty); one row per group with Send (location dropdown), Recall, Disband, Watch; Watch hub; the rejections list); calls `CollectRejections` and `QuickStart.Advance` every frame, refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`).
-  - `sealed class DevToolsLifetimeScope : LifetimeScope` registers the above; `DevToolsConfig` (`RefreshPerSecond` 4, `RejectionCount` 10) is a serialized field.
+  - `sealed class GroupDraft`: the pool characters ticked for a new group. `int Count`, `void Toggle(Entity character)`, `bool Contains(Entity character)`, `void Sync(DebugSnapshot snapshot)` (drops characters that left the pool; `CharacterRow.IsInPool`), `IReadOnlyList<Entity> Take()` (returns them in `PersistentId` order of the snapshot and clears).
+  - `sealed class PanelPointer : IPointerOverUi` (ctor `UIDocument document`): true when `document.rootVisualElement.panel.Pick` at the pointer (converted with `RuntimePanelUtils.ScreenToPanel`) hits an element of the panel other than its root; false while the document has no panel or is destroyed (the blockers keep it for the root scope's life). `DebugPanel.Start` adds it to `PointerBlockers`.
+  - `sealed class Recruiter` (ctor `World world, ISimCommandSender commands`): `void Hire(ContentId classId)` sends a hire named `Hero N` (N = characters so far + 1); the one source of that name for the Hire button and Quick start.
+  - `sealed class QuickStart` (ctor `World world, ISimCommandSender commands, Recruiter recruiter`): `bool IsRunning`; `void Start()` (ignored while running, so a double click hires once; the button is also disabled in its click handler); `void Advance()` called each frame — one step per new tick: hire a `Hero N` of the first starter class when the pool is empty → group the first pool character → send it to the first non-hub location → watch it; done when the watched group is in a location. Rejections stop it, and so does a step whose result isn't there on the next tick (a frame that ran several ticks may miss the rejection itself).
+  - `PanelLayout` (the fixed parts), `CharacterView` and `GroupView` (one row each; `CharacterRow`, `GroupRow` and the views implement `IEntityRow`, so one comparison decides whether a list is rebuilt): elements only, wired by `DebugPanel`.
+  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config`): builds the UI Toolkit tree in code once, on the first `Tick` whose document has a root (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle (`SetControlMode` with the other mode), Select, Unload, its inventory and, while in the pool, a "for new group" checkbox (`GroupDraft`); a Create group button (`CreateGroup(draft.Take())`, disabled while the draft is empty); one row per group with Send (location dropdown), Recall, Disband, Watch; Watch hub; the rejections list); calls `CollectRejections` and `QuickStart.Advance` every frame, refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`). Select (enabled only for a living character of the watched group; others: Watch their group first) sends nothing: it calls `selection.TrySelect(character)` and then `camera.Follow()`, so it also brings the camera back after a free pan (Yura, 2026-12-04: "follow the character selected in the UI").
+  - `sealed class DevToolsLifetimeScope : LifetimeScope` registers the above through `DevToolsInstaller` (ctor `UIDocument document, DevToolsConfig config`, so tests build the same container); the `UIDocument` and `DevToolsConfig` (`RefreshPerSecond` 4, `RejectionCount` 10, `Style` = `DebugPanel.uss`) are serialized fields.
 
 - [ ] **Step 1: Write failing tests**
 
