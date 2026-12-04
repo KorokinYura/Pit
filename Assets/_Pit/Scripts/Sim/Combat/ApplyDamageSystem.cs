@@ -52,7 +52,9 @@ namespace Pit.Sim.Combat
 
                 int current = healths[heal.Target].Current;
                 int maxHp = finalStats[heal.Target].Value.MaxHp;
-                healths[heal.Target] = new Health { Current = math.max(current, math.min(maxHp, current + heal.Amount)) };
+                // In long: a huge heal (CalculateHeal allows up to int.MaxValue) would overflow and heal nothing.
+                long healed = math.min((long)maxHp, (long)current + heal.Amount);
+                healths[heal.Target] = new Health { Current = (int)math.max(current, healed) };
             }
 
             var damages = OrderDamage(persistentIds);

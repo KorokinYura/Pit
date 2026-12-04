@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Sim.Content;
@@ -109,6 +110,90 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_UnitThatCanNotActOrMove_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Rat(d).Stats.AttackSpeed = 0, "rat"),
+                (d => Rat(d).Stats.MoveSpeed = 0, "rat"),
+                (d => Rat(d).Stats.MaxHp = 0, "rat"),
+                (d => Rat(d).BodyRadius = 0f, "rat"),
+                (d => Rat(d).BodyRadius = 0.5f, "rat"),
+                (d => Warrior(d).BaseStats.AttackSpeed = 0, "warrior"),
+                (d => Warrior(d).BaseStats.MaxHp = 0, "warrior"),
+                (d => Warrior(d).BodyRadius = 0.6f, "warrior"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
+        public void Build_BadEnemyRewards_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => { Rat(d).GoldMin = 10; Rat(d).GoldMax = 5; }, "rat"),
+                (d => Rat(d).GoldMin = -1, "rat"),
+                (d => Rat(d).GoldMax = int.MaxValue, "rat"),
+                (d => Rat(d).XpReward = -1, "rat"),
+                (d => Rat(d).AggroRange = -1f, "rat"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
+        public void Build_EnemyWithEqualGoldBounds_Valid()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).GoldMin = 0;
+            Rat(definitions).GoldMax = 0;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].GoldMax, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Build_BadSkillNumbers_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Skill(d, "battle_cry").DamagePercent = 50, "battle_cry"),
+                (d => Skill(d, "drink_rage").DamagePercent = 10, "drink_rage"),
+                (d => Skill(d, "slash").DamagePercent = -10, "slash"),
+                (d => Skill(d, "slash").Range = -1f, "slash"),
+                (d => Skill(d, "slash").CooldownTicks = -1, "slash"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
+        public void Build_SkillListedTwice_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Warrior(definitions).Skills.Add("battle_cry");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'warrior' lists skill 'battle_cry' twice"));
+        }
+
+        [Test]
+        public void Build_BadLocation_Throws()
+        {
+            var cases = new (Action<ContentDefinitions> Break, string Key)[]
+            {
+                (d => Location(d, "arena").Size = new int2(0, 10), "arena"),
+                (d => Location(d, "arena").Size = new int2(-2, -3), "arena"),
+                (d => Location(d, "field").BlockedCells.Add(new int2(10, 10)), "field"),
+                (d => Location(d, "field").SpawnPoints[0].Position = new float2(25f, 3f), "field"),
+                (d => Location(d, "field").SpawnPoints[0].Position = new float2(-0.5f, 3f), "field"),
+                (d => Location(d, "field").SpawnPoints[0].RespawnTicks = 0, "field"),
+            };
+
+            AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
         public void Build_LocationWalkability()
         {
             var definitions = new TestContent().Create();
@@ -117,6 +202,36 @@ namespace Pit.Tests.Content
             ref var arena = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("arena"))];
             Assert.That(arena.Walkable[3 * 10 + 2], Is.False);
             Assert.That(arena.Walkable[0], Is.True);
+        }
+
+        private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception
+        {
+            for (int i = 0; i < cases.Length; i++)
+            {
+                var definitions = new TestContent().Create();
+                cases[i].Break(definitions);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
+            }
+        }
+
+        private EnemyDefinition Rat(ContentDefinitions definitions)
+        {
+            return definitions.Enemies.Find(enemy => enemy.Key == "rat");
+        }
+
+        private ClassDefinition Warrior(ContentDefinitions definitions)
+        {
+            return definitions.Classes.Find(characterClass => characterClass.Key == "warrior");
+        }
+
+        private SkillDefinition Skill(ContentDefinitions definitions, string key)
+        {
+            return definitions.Skills.Find(skill => skill.Key == key);
+        }
+
+        private LocationDefinition Location(ContentDefinitions definitions, string key)
+        {
+            return definitions.Locations.Find(location => location.Key == key);
         }
     }
 }
