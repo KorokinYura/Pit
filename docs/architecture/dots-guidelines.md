@@ -163,7 +163,7 @@ PresentationSystemGroup
 - `LocationId.Index` is an index into the `LocationRegistry` singleton's `LocationEntry` buffer, which maps it to the location entity (origin, nav grid, spawn points).
 - Location `i` has its origin at `(i * LocationSpacing, 0)` (1000 units apart), so one `PhysicsWorld` serves all locations and spatial queries never reach a neighbor. Content positions are local; world = origin + local.
 - Rules systems run over all locations at once. A location filter (`WithSharedComponentFilter`) is needed only for presentation and for logic that concerns one location.
-- The hub is a location too, just without combat systems (`RequireForUpdate`/tags). A group is in the hub while `Group.Location` is null, so the hub is never a `SendGroupRequest` destination; a group returns with a recall. A sent group stands in rings around the entry point, `2 × largest member radius + MovementRules.FormationGap` apart.
+- The hub is a location too, just without combat systems (`RequireForUpdate`/tags). A group is in the hub while `Group.Location` is null, so the hub is never a `SendGroupRequest` destination; a group returns with a recall. A sent group stands in rings around the entry point, `2 × largest member radius + MovementRules.FormationGap` apart; spots on walls are skipped, so members of one group never overlap (two groups sent to the same location share the entry and are pushed apart by physics).
 
 ### 4.5 How to replace events
 

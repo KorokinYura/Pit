@@ -104,11 +104,15 @@ namespace Pit.Sim.Roster
                 var entry = location.Origin + locationDefinition.EntryPosition;
                 var members = entries[group];
                 float spacing = 2f * LargestRadius(members, characters, content) + formationGap;
+                // Spots on walls or off the map are skipped; eight spots per ring and as many rings as members leave
+                // room for everyone unless the entry is boxed in.
+                int lastSpot = 8 * members.Length;
+                int spot = 0;
                 for (int k = 0; k < members.Length; k++)
                 {
                     var character = members[k].Character;
                     ref var characterClass = ref content.Value.Classes[content.Value.FindClass(characters[character].ClassId)];
-                    var position = PlaceInFormation(map, entry, k, spacing);
+                    var position = NextFormationSpot(map, entry, spacing, ref spot, lastSpot);
                     var collider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
                     units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, finalStats[character].Value.MaxHp);
                 }
@@ -138,32 +142,38 @@ namespace Pit.Sim.Roster
             return radius;
         }
 
-        /// <summary>Entry point plus the k-th formation offset; an offset on a wall falls back to the nearest walkable cell center.</summary>
-        private float2 PlaceInFormation(in NavGridView map, float2 entry, int memberIndex, float spacing)
+        /// <summary>
+        /// The first walkable formation spot from <paramref name="spot"/> on, which then moves past it. When no spot up to
+        /// <paramref name="lastSpot"/> is walkable, the walkable cell center nearest the entry (members may then share it).
+        /// </summary>
+        private float2 NextFormationSpot(in NavGridView map, float2 entry, float spacing, ref int spot, int lastSpot)
         {
-            var position = entry + FormationOffset(memberIndex) * spacing;
-            var cell = map.ToCell(position);
-            if (map.IsWalkable(cell))
+            while (spot <= lastSpot)
             {
-                return position;
+                var position = entry + FormationOffset(spot) * spacing;
+                spot++;
+                if (map.IsWalkable(map.ToCell(position)))
+                {
+                    return position;
+                }
             }
 
-            return map.TryFindWalkableCellNear(cell, out var walkableCell) ? map.ToWorld(walkableCell) : entry;
+            return map.TryFindWalkableCellNear(map.ToCell(entry), out var walkableCell) ? map.ToWorld(walkableCell) : entry;
         }
 
         /// <summary>
-        /// The k-th spot in spacing units: the first member stands on the entry point, the next eight around it, the
-        /// eight after those twice as far out, and so on, so no two members share a spot.
+        /// The offset of a formation spot in spacing units: spot 0 is on the entry point, the next eight around it, the
+        /// eight after those twice as far out, and so on; any two spots are at least one spacing apart.
         /// </summary>
-        private float2 FormationOffset(int memberIndex)
+        private float2 FormationOffset(int spot)
         {
-            if (memberIndex == 0)
+            if (spot == 0)
             {
                 return float2.zero;
             }
 
-            int ring = (memberIndex - 1) / 8 + 1;
-            switch ((memberIndex - 1) % 8)
+            int ring = (spot - 1) / 8 + 1;
+            switch ((spot - 1) % 8)
             {
                 case 0: return new float2(-1f, 0f) * ring;
                 case 1: return new float2(0f, -1f) * ring;

@@ -123,20 +123,66 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
-        public void Formation_NineMembersStandApart()
+        public void ManualMoveTwice_SameResultWhateverTheOrder([Values(false, true)] bool reversed)
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.SetControlMode(hero, ControlMode.Manual);
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            var near = sim.ToWorld("arena", new float2(1.5f, 6.5f));
+            var far = sim.ToWorld("arena", new float2(6.5f, 1.5f));
+
+            foreach (var position in reversed ? new[] { far, near } : new[] { near, far })
+            {
+                Queue(sim, new ManualMoveRequest { Character = hero, Position = position });
+            }
+
+            sim.Tick();
+
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(hero);
+            Assert.That(order.Kind, Is.EqualTo(ManualOrderKind.Move));
+            Assert.That(order.Position, Is.EqualTo(far), "requests are applied by content, the larger position last");
+        }
+
+        [Test]
+        public void ObserveTwice_SameResultWhateverTheOrder([Values(false, true)] bool reversed)
+        {
+            using var sim = new SimTestWorld();
+            var first = sim.CreateGroup(sim.Hire("a", "warrior"));
+            var second = sim.CreateGroup(sim.Hire("b", "warrior"));
+
+            foreach (var group in reversed ? new[] { second, first } : new[] { first, second })
+            {
+                Queue(sim, new ObserveGroupRequest { Group = group });
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(second), "the group created later has the larger PersistentId");
+        }
+
+        /// <summary>
+        /// A full formation on open ground, and one at an entry next to the map corner, where spots off the map are
+        /// skipped instead of being moved onto a cell next to a member already standing there.
+        /// </summary>
+        [Test]
+        public void Formation_MembersStandApart([Values("plaza", "arena")] string locationKey)
         {
             var content = new TestContent().Create();
             content.Locations.Add(new LocationDefinition { Key = "plaza", Size = new int2(20, 20), EntryPosition = new float2(10.5f, 10.5f) });
             using var sim = new SimTestWorld(content);
-            sim.ActiveCharacterLimit = 9;
             var heroes = new List<Entity>();
-            for (int i = 0; i < 9; i++)
+            for (int i = 0; i < 12; i++)
             {
                 heroes.Add(sim.Hire($"h{i}", "warrior"));
             }
 
-            sim.SendGroup(sim.CreateGroup(heroes.ToArray()), "plaza");
+            // The limit singleton exists once the first tick has run.
+            sim.ActiveCharacterLimit = heroes.Count;
+            sim.SendGroup(sim.CreateGroup(heroes.ToArray()), locationKey);
 
+            Assert.That(sim.EntityManager.GetComponentData<Group>(sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group).Location, Is.EqualTo(sim.GetLocation(locationKey)));
             for (int i = 0; i < heroes.Count; i++)
             {
                 for (int j = i + 1; j < heroes.Count; j++)
