@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation;
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -9,8 +10,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
-    /// view root, a camera target and an orthographic camera) and a config with generated 4×4 sprites and tiles, colors,
-    /// sizes and the project's sorting layers.
+    /// view root, a camera target, an orthographic camera with a CinemachineBrain and a Cinemachine camera following the target) and a config with
+    /// generated 4×4 sprites and tiles, colors, sizes, the project's sorting layers and a zoom range.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
@@ -33,6 +34,12 @@ namespace Pit.Tests.Support
             Scene.CameraTarget = CreateObject("CameraTarget").transform;
             Scene.Camera = CreateObject("Camera").AddComponent<Camera>();
             Scene.Camera.orthographic = true;
+            // As in Main.unity: the brain applies the follow camera's lens mode, orthographic by default.
+            var brain = Scene.Camera.gameObject.AddComponent<CinemachineBrain>();
+            brain.LensModeOverride = new CinemachineBrain.LensModeOverrideSettings { Enabled = true, DefaultMode = LensSettings.OverrideModes.Orthographic };
+            Scene.FollowCamera = CreateObject("FollowCamera").AddComponent<CinemachineCamera>();
+            Scene.FollowCamera.Follow = Scene.CameraTarget;
+            Scene.FollowCamera.Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
 
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
             Config.FloorTile = CreateTile(Color.green);
@@ -53,6 +60,10 @@ namespace Pit.Tests.Support
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
             Config.LootOrder = 1;
+            Config.DefaultZoom = 6f;
+            Config.MinZoom = 3f;
+            Config.MaxZoom = 12f;
+            Config.ZoomStep = 1f;
         }
 
         public PresentationScene Scene { get; }

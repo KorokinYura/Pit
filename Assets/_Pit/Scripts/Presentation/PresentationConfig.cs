@@ -4,7 +4,7 @@ using UnityEngine.Tilemaps;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes and sorting layers. Two kinds of tile:
+    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes, sorting layers and the zoom range. Two kinds of tile:
     /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
     /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar and loot sizes).
     /// </summary>
@@ -50,5 +50,15 @@ namespace Pit.Presentation
         public string GroundLayer = null!;
         [Tooltip("Order of ground items within their layer; above the floor tilemap's order, so no floor tile covers an item.")]
         public int LootOrder;
+
+        [Header("Camera")]
+        [Tooltip("Orthographic size of the follow camera (half the screen height, in world units) at the start.")]
+        public float DefaultZoom;
+        [Tooltip("Smallest orthographic size: the closest zoom.")]
+        public float MinZoom;
+        [Tooltip("Largest orthographic size: the farthest zoom.")]
+        public float MaxZoom;
+        [Tooltip("Change of the orthographic size per zoom step (one mouse wheel notch).")]
+        public float ZoomStep;
     }
 }

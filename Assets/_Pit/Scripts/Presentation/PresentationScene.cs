@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -14,7 +15,11 @@ namespace Pit.Presentation
         public Tilemap WallTilemap = null!;
         [Tooltip("Parent of unit and loot views; positions are in its space.")]
         public Transform ViewRoot = null!;
+        [Tooltip("World-space point the follow camera tracks; presentation moves it to the selected character's view.")]
         public Transform CameraTarget = null!;
+        [Tooltip("The main camera, driven by a CinemachineBrain.")]
         public Camera Camera = null!;
+        [Tooltip("Orthographic Cinemachine camera that follows CameraTarget; its lens size is the zoom.")]
+        public CinemachineCamera FollowCamera = null!;
     }
 }

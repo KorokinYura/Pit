@@ -8,7 +8,8 @@
     "Unity.Transforms",
     "Unity.Collections",
     "Unity.Mathematics",
-    "VContainer"
+    "VContainer",
+    "Unity.Cinemachine"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

@@ -15,6 +15,7 @@
     "Unity.Transforms",
     "Unity.Physics",
     "VContainer",
+    "Unity.Cinemachine",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

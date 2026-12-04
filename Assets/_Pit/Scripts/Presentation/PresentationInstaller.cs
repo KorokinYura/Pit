@@ -1,3 +1,4 @@
+using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -33,6 +34,8 @@ namespace Pit.Presentation
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
+            builder.Register<Selection>(Lifetime.Singleton);
+            builder.Register<CameraRig>(Lifetime.Singleton);
             builder.RegisterEntryPoint<PresentationLoop>();
         }
     }

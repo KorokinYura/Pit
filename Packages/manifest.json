@@ -9,6 +9,7 @@
     "com.unity.2d.tilemap.extras": "9.0.1",
     "com.unity.2d.tooling": "4.0.1",
     "com.unity.burst": "2.0.0",
+    "com.unity.cinemachine": "6.6.0",
     "com.unity.collections": "6.6.0",
     "com.unity.entities": "6.6.0",
     "com.unity.ide.rider": "3.1.0",

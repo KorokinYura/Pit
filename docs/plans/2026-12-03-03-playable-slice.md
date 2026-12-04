@@ -6,7 +6,7 @@
 
 **Architecture:** A new managed assembly `Pit.Presentation` reads the simulation `World` once per frame, after the simulation, through `EntityQuery`s filtered to the watched location, and keeps pooled `GameObject` views (`UnityEngine.Pool.ObjectPool`) in dictionaries keyed by `Entity`. It never writes components: every player action goes through the command senders, which move from `Pit.App` into a new `Pit.Commands` assembly so presentation and the debug tools can use them without a cycle. All presentation classes are plain classes with VContainer constructor injection, driven in a fixed order by one entry point (`PresentationLoop : ILateTickable`); the scene objects they need come in through a reference-only `PresentationScene` component, and every tunable look-and-feel value lives in a `PresentationConfig` asset. The isometric projection is Unity's own isometric `Grid` (`CellToLocalInterpolated`), the map is two Tilemaps drawn from the location's content blob, the camera is Cinemachine following a target transform. The debug panel is UI Toolkit in `Pit.DevTools`, compiled only in the editor and development builds, loaded as an additive scene with its own child `LifetimeScope`. The stress test and the balance report are EditMode tests on `SimTestWorld`; the balance report runs shipped content with the shipped config and is excluded from normal test runs.
 
-**Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap, Input System 1.20, Cinemachine 3.1 (new), UI Toolkit (runtime), VContainer 1.19, Unity Test Framework (EditMode and one PlayMode smoke test).
+**Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap, Input System 1.20, Cinemachine 6.6 (new; the builtin core package that follows 3.1), UI Toolkit (runtime), VContainer 1.19, Unity Test Framework (EditMode and one PlayMode smoke test).
 
 **Spec:** `docs/design/` (interface-and-graphics.md: camera, controls; world-and-locations.md; characters-and-progression.md: control modes). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (section 5 is rewritten by this plan). Built on Plans 01 and 02 unchanged, and on the fixes of the whole-codebase review of `main` (2026-12-03): start Task 1 only after those fixes are merged.
 
@@ -66,7 +66,7 @@ Assets/_Pit/Scripts/
     Map/       IsoProjection.cs, WatchedLocation.cs, MapView.cs                      (Task 2)
     Units/     TickClock.cs, UnitView.cs, UnitViewFactory.cs, UnitViews.cs, VisibleUnit.cs   (Task 3)
     Loot/      LootView.cs, LootViewFactory.cs, LootViews.cs                                             (Task 4)
-    Camera/    Selection.cs, CameraRig.cs                                            (Task 5)
+    Follow/    Selection.cs, CameraRig.cs (namespace Pit.Presentation.Follow)        (Task 5)
     Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
                WorldPointer.cs, PointerHit.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
   DevTools/  Pit.DevTools.asmdef, csc.rsp                                            (Task 7)
@@ -267,9 +267,9 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 ### Task 5: Selection and the follow camera
 
 **Files:**
-- Modify: `Packages/manifest.json` (+ `com.unity.cinemachine`, the 3.1.x version the Unity 6.6 Package Manager offers), `Pit.Presentation.asmdef` (+ `Unity.Cinemachine`), `Tests/EditMode` asmdef (+ `Unity.Cinemachine`)
-- Create: `Presentation/Camera/Selection.cs`, `CameraRig.cs`
-- Modify: `PresentationScene.cs` (+ `CinemachineCamera FollowCamera`), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `PresentationLoop.cs`, `Main.unity` (`CinemachineBrain` on the main camera; a `CinemachineCamera` following `CameraTarget` with a `CinemachinePositionComposer`, orthographic lens)
+- Modify: `Packages/manifest.json` (+ `com.unity.cinemachine` `6.6.0`, the builtin core package Unity 6.6 ships, successor of 3.1.x), `Pit.Presentation.asmdef` (+ `Unity.Cinemachine`), `Tests/EditMode` asmdef (+ `Unity.Cinemachine`)
+- Create: `Presentation/Follow/Selection.cs`, `CameraRig.cs` (namespace `Pit.Presentation.Follow`: a `Camera` namespace would hide `UnityEngine.Camera`)
+- Modify: `PresentationScene.cs` (+ `CinemachineCamera FollowCamera`), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `PresentationLoop.cs`, `Main.unity` (`CinemachineBrain` on the main camera; a `CinemachineCamera` following `CameraTarget` with a `CinemachinePositionComposer`, orthographic lens; the brain's `LensModeOverride` enabled with default mode Orthographic, so the lens mode applies)
 - Test: `Tests/EditMode/Presentation/SelectionTests.cs`, `CameraRigTests.cs`
 
 **Interfaces:**

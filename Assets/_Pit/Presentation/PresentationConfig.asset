@@ -35,3 +35,7 @@ MonoBehaviour:
   LootSize: 0.5
   GroundLayer: Ground
   LootOrder: 1
+  DefaultZoom: 6
+  MinZoom: 3
+  MaxZoom: 12
+  ZoomStep: 1

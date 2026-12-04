@@ -1,3 +1,4 @@
+using Pit.Presentation.Follow;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -17,14 +18,18 @@ namespace Pit.Presentation
         private readonly TickClock _clock;
         private readonly UnitViews _units;
         private readonly LootViews _loot;
+        private readonly Selection _selection;
+        private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units, LootViews loot)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units, LootViews loot, Selection selection, CameraRig camera)
         {
             _watched = watched;
             _map = map;
             _clock = clock;
             _units = units;
             _loot = loot;
+            _selection = selection;
+            _camera = camera;
         }
 
         public void LateTick()
@@ -36,6 +41,8 @@ namespace Pit.Presentation
             _clock.Observe(now);
             _units.Sync(now);
             _loot.Sync();
+            _selection.Sync();
+            _camera.Sync();
         }
     }
 }

@@ -3,10 +3,12 @@
 ## Watching and the camera
 
 - At any moment the player either watches one of the groups or is in the hub. Other groups keep acting in their locations unseen. **[Yura]**
+- The game keeps simulating while its window is unfocused (Player Settings → Run In Background), so groups keep fighting behind other windows. **[Yura, 2026-12-04]**
 - The isometric camera follows the selected character. **[Yura]**
 - Reopening the game watches the group watched at exit, wherever it is. Without one (the hub view at exit, a save from before this rule, or a group that is gone), it watches the first group out in a location, by the group's id; with none, the hub view. **[builder]**
 - **Planned:** a group panel on the side: HP bars, an "in combat" icon; clicking a group switches the camera to it.
-- **Planned [builder, playable slice; Yura tries it there]:** watching a group selects its first living character; clicking another character of the watched group selects it. When the selected character dies or leaves, the next living one is selected. The mouse wheel zooms.
+- **[builder, playable slice; Yura tries it there]** Watching a group selects its first living character (by id). When the selected character dies or leaves, or its group stops being watched, the first living character of the watched group is selected, or none (the hub view, or a wiped-out group). The camera follows the selected character; with none selected it stays where it is. The zoom range and step are `DefaultZoom`, `MinZoom`, `MaxZoom` and `ZoomStep` in `PresentationConfig`.
+- **Planned [builder, playable slice; Yura tries it there]:** clicking another character of the watched group selects it; the mouse wheel zooms.
 
 ## Controls
 

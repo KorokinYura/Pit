@@ -5,6 +5,7 @@ using Pit.App;
 using Pit.Authoring;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -49,6 +50,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(config.WallTile, Is.Not.Null);
                 AssertUnitLook(config);
                 AssertLootLook(config, presentation.FloorTilemap.GetComponent<TilemapRenderer>());
+                AssertFollowCamera(presentation, config);
             }
             finally
             {
@@ -73,6 +75,13 @@ namespace Pit.Tests.Presentation
             var renderer = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(RendererPath));
             Assert.That(renderer.FindProperty("m_TransparencySortMode").intValue, Is.EqualTo((int)TransparencySortMode.CustomAxis));
             Assert.That(renderer.FindProperty("m_TransparencySortAxis").vector3Value, Is.EqualTo(new Vector3(0f, 1f, 0f)));
+        }
+
+        [Test]
+        public void ProjectSettings_RunInBackground()
+        {
+            // Groups keep fighting while the window is unfocused (design: interface-and-graphics).
+            Assert.That(PlayerSettings.runInBackground, Is.True);
         }
 
         [Test]
@@ -161,6 +170,30 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(color.a, Is.GreaterThan(0f));
             }
+        }
+
+        /// <summary>
+        /// The main camera is driven by Cinemachine: a brain on it that applies lens mode overrides (orthographic by
+        /// default), an orthographic follow camera on the camera target at the shipped default zoom, which lies in a sane
+        /// zoom range.
+        /// </summary>
+        private void AssertFollowCamera(PresentationScene presentation, PresentationConfig config)
+        {
+            var brain = presentation.Camera.GetComponent<CinemachineBrain>();
+            Assert.That(brain, Is.Not.Null, "a CinemachineBrain on the main camera");
+            Assert.That(brain.LensModeOverride.Enabled, Is.True, "the brain lets the follow camera's lens mode override the camera");
+            Assert.That(brain.LensModeOverride.DefaultMode, Is.EqualTo(LensSettings.OverrideModes.Orthographic));
+            var follow = presentation.FollowCamera;
+            Assert.That(follow, Is.Not.Null);
+            Assert.That(follow.Follow, Is.EqualTo(presentation.CameraTarget));
+            Assert.That(follow.GetComponent<CinemachinePositionComposer>(), Is.Not.Null, "a position composer");
+            Assert.That(follow.Lens.ModeOverride, Is.EqualTo(LensSettings.OverrideModes.Orthographic));
+            Assert.That(follow.Lens.OrthographicSize, Is.EqualTo(config.DefaultZoom));
+            Assert.That(Vector3.Angle(follow.transform.forward, Vector3.forward), Is.LessThan(0.01f), "looks along +z, unrotated, as the 2D views expect");
+            Assert.That(config.MinZoom, Is.GreaterThan(0f));
+            Assert.That(config.MinZoom, Is.LessThanOrEqualTo(config.DefaultZoom));
+            Assert.That(config.DefaultZoom, Is.LessThanOrEqualTo(config.MaxZoom));
+            Assert.That(config.ZoomStep, Is.GreaterThan(0f));
         }
 
         private void AssertSortingLayerExists(string name)
