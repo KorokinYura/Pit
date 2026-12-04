@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Presentation.Map;
 using Pit.Sim.Locations;
@@ -19,7 +20,7 @@ namespace Pit.Presentation.Units
     /// moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused entity index
     /// is a new view. Reads the world only: one read-only query, plus each character's group (GroupMember) for picking.
     /// </summary>
-    public sealed class UnitViews
+    public sealed class UnitViews : IDisposable
     {
         private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
@@ -53,7 +54,7 @@ namespace Pit.Presentation.Units
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
-            _views = new EntityViewSet<UnitView>(_query, _factory.Create, _factory.Destroy);
+            _views = new EntityViewSet<UnitView>(_query, _factory.Create);
         }
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>
@@ -83,6 +84,12 @@ namespace Pit.Presentation.Units
             }
 
             _views.EndFrame();
+        }
+
+        /// <summary>Destroys every unit view; the container calls it when the scope goes.</summary>
+        public void Dispose()
+        {
+            _views.Dispose();
         }
 
         private void Draw(float alpha)

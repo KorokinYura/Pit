@@ -14,6 +14,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Pit.Tests.Presentation
 {
@@ -194,6 +195,30 @@ namespace Pit.Tests.Presentation
             Assert.That(VisibleEntities(), Has.No.Member(rat));
             Assert.That(_frame.Units.TryGetViewPosition(rat, out _), Is.False);
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
+        }
+
+        // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
+        [Test]
+        public void Dispose_DestroysDrawnAndPooledViewsWithoutErrors()
+        {
+            DrawHeroAndPooledRat();
+
+            _frame.Units.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Dispose_AfterTheSceneIsGone_LogsNothing()
+        {
+            DrawHeroAndPooledRat();
+            // Leaving play mode destroys the scene, with every view under the view root, before the views are disposed.
+            Object.DestroyImmediate(_rig.Scene.ViewRoot.gameObject);
+
+            _frame.Units.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
         }
 
         [Test]
@@ -437,6 +462,18 @@ namespace Pit.Tests.Presentation
         {
             var request = _sim.EntityManager.CreateEntity();
             _sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>The hero's view drawn and a dead rat's view back in the pool.</summary>
+        private void DrawHeroAndPooledRat()
+        {
+            var rat = TickUntilEnemyIn("field");
+            DrawAtAlpha(1f);
+            RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero's view is drawn");
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.GreaterThan(ActiveViewCount()), "precondition: the rat's view is in the pool");
         }
 
         private List<Entity> VisibleEntities()

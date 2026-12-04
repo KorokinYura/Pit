@@ -1,3 +1,4 @@
+using System;
 using Pit.Presentation.Map;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
@@ -14,7 +15,7 @@ namespace Pit.Presentation.Loot
     /// Draws the ground items of the watched location as pooled sprites tinted by rarity. Ground items don't move, so a
     /// view is placed and tinted once, when it appears. Reads the world only through read-only queries.
     /// </summary>
-    public sealed class LootViews
+    public sealed class LootViews : IDisposable
     {
         private readonly WatchedLocation _watched;
         private readonly IsoProjection _projection;
@@ -35,7 +36,7 @@ namespace Pit.Presentation.Loot
                 ComponentType.ReadOnly<LocalTransform>(),
                 ComponentType.ReadOnly<LocationId>());
             _contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            _views = new EntityViewSet<LootView>(_query, factory.Create, factory.Destroy);
+            _views = new EntityViewSet<LootView>(_query, factory.Create);
         }
 
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> of the same frame.</summary>
@@ -48,6 +49,12 @@ namespace Pit.Presentation.Loot
             }
 
             _views.EndFrame();
+        }
+
+        /// <summary>Destroys every loot view; the container calls it when the scope goes.</summary>
+        public void Dispose()
+        {
+            _views.Dispose();
         }
 
         private void Draw()

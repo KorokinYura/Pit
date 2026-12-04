@@ -33,11 +33,5 @@ namespace Pit.Presentation.Loot
             icon.transform.localScale = new Vector3(scale, scale, 1f);
             return new LootView(root, icon);
         }
-
-        /// <summary>Destroys a view the pool no longer keeps.</summary>
-        public void Destroy(LootView view)
-        {
-            Object.Destroy(view.Root);
-        }
     }
 }
