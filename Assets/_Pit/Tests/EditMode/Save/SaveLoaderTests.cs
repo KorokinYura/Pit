@@ -5,6 +5,7 @@ using Pit.Save;
 using Pit.Save.Records;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
@@ -145,6 +146,32 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Load_CorruptHugeCount_OnlyBoundedStacksReachTheStash()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("heal_potion"), Count = 2_000_000_000 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.FindCharacter("a"))[0].Count, Is.EqualTo(20));
+            Assert.That(StashCounts(sim), Is.EqualTo(Enumerable.Repeat(20, 100)));
+            Assert.That(report.Warnings.Single(), Does.Contain("corrupt"));
+        }
+
+        [Test]
+        public void Load_OversizeBuybackEntry_ClampedToMaxStack()
+        {
+            var save = SaveOf(world => world.Tick());
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("heal_potion"), Count = 50, Price = 100 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.BuybackList.Single().Count, Is.EqualTo(20));
+            Assert.That(sim.BuybackList.Single().Price, Is.EqualTo(40), "the price of the 20 items that are left");
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Load_TwoHandedWeapon_FreesOffHand()
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
@@ -237,6 +264,8 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(Enumerable.Range(3, 10)));
+            Assert.That(sim.BuybackList.Select(entry => entry.SaleId), Is.EqualTo(Enumerable.Range(1, 10).Select(id => (ulong)id)), "a fresh world numbers the restored sales from 1");
+            Assert.That(sim.GetSingleton<BuybackList>().LastSaleId, Is.EqualTo(10UL));
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
         }
 

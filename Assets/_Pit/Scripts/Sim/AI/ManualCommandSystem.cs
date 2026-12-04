@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
@@ -5,19 +6,25 @@ using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Sim.AI
 {
     /// <summary>
     /// Applies the player's control requests: control mode changes always (resetting the manual order), move and attack
     /// orders only for a manually controlled character of the observed group that is in a location; anything else is
-    /// rejected. Mode changes are applied before orders, so both can arrive in the same tick.
+    /// rejected. Mode changes are applied before orders, so both can arrive in the same tick. Each kind is handled in
+    /// character PersistentId order, then by its content, so when one character gets several requests of a kind in one
+    /// tick, the last of them in that order is what stays; entity indices never decide it.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ObserveGroupSystem))]
     public partial struct ManualCommandSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityQuery _modeRequests;
+        private EntityQuery _moveRequests;
+        private EntityQuery _attackRequests;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -25,6 +32,9 @@ namespace Pit.Sim.AI
             _requests = SystemAPI.QueryBuilder()
                 .WithAny<SetControlModeRequest, ManualMoveRequest, ManualAttackRequest>()
                 .Build();
+            _modeRequests = SystemAPI.QueryBuilder().WithAll<SetControlModeRequest>().Build();
+            _moveRequests = SystemAPI.QueryBuilder().WithAll<ManualMoveRequest>().Build();
+            _attackRequests = SystemAPI.QueryBuilder().WithAll<ManualAttackRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ObservedGroup>();
         }
@@ -36,54 +46,81 @@ namespace Pit.Sim.AI
             var rejections = new CommandRejections(commands);
             var observedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group;
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<SetControlModeRequest>>().WithEntityAccess())
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var modes = _modeRequests.ToComponentDataArray<SetControlModeRequest>(Allocator.Temp);
+            var keys = new NativeList<OrderKey>(modes.Length, Allocator.Temp);
+            for (int i = 0; i < modes.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var character = request.ValueRO.Character;
-                if (!SystemAPI.HasComponent<Control>(character))
+                keys.Add(new OrderKey(modes[i].Character, (ulong)modes[i].Mode, default, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = modes[keys[k].Index];
+                if (!SystemAPI.HasComponent<Control>(request.Character))
                 {
                     rejections.Reject("Character does not exist.");
                     continue;
                 }
 
-                SystemAPI.SetComponent(character, new Control { Mode = request.ValueRO.Mode });
-                if (SystemAPI.HasComponent<ManualOrder>(character))
+                SystemAPI.SetComponent(request.Character, new Control { Mode = request.Mode });
+                if (SystemAPI.HasComponent<ManualOrder>(request.Character))
                 {
-                    SystemAPI.SetComponent(character, new ManualOrder());
+                    SystemAPI.SetComponent(request.Character, new ManualOrder());
                 }
             }
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<ManualMoveRequest>>().WithEntityAccess())
+            var moves = _moveRequests.ToComponentDataArray<ManualMoveRequest>(Allocator.Temp);
+            keys.Clear();
+            for (int i = 0; i < moves.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var character = request.ValueRO.Character;
-                if (!CanTakeOrders(ref state, character, observedGroup, ref rejections))
+                keys.Add(new OrderKey(moves[i].Character, 0, moves[i].Position, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = moves[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
                 {
                     continue;
                 }
 
-                SystemAPI.SetComponent(character, new ManualOrder { Kind = ManualOrderKind.Move, Position = request.ValueRO.Position });
+                SystemAPI.SetComponent(request.Character, new ManualOrder { Kind = ManualOrderKind.Move, Position = request.Position });
             }
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<ManualAttackRequest>>().WithEntityAccess())
+            var attacks = _attackRequests.ToComponentDataArray<ManualAttackRequest>(Allocator.Temp);
+            keys.Clear();
+            for (int i = 0; i < attacks.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var character = request.ValueRO.Character;
-                if (!CanTakeOrders(ref state, character, observedGroup, ref rejections))
+                ulong targetId = persistentIds.HasComponent(attacks[i].Target) ? persistentIds[attacks[i].Target].Value : 0;
+                keys.Add(new OrderKey(attacks[i].Character, targetId, default, i, persistentIds));
+            }
+
+            keys.Sort();
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var request = attacks[keys[k].Index];
+                if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections))
                 {
                     continue;
                 }
 
-                var target = request.ValueRO.Target;
-                if (!IsLivingEnemyOf(ref state, character, target))
+                if (!IsLivingEnemyOf(ref state, request.Character, request.Target))
                 {
                     rejections.Reject("Target is not a living enemy in the character's location.");
                     continue;
                 }
 
-                SystemAPI.SetComponent(character, new ManualOrder { Kind = ManualOrderKind.Attack, Target = target });
+                SystemAPI.SetComponent(request.Character, new ManualOrder { Kind = ManualOrderKind.Attack, Target = request.Target });
             }
 
+            modes.Dispose();
+            moves.Dispose();
+            attacks.Dispose();
+            keys.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
@@ -122,6 +159,42 @@ namespace Pit.Sim.AI
 
             var entities = state.EntityManager;
             return entities.GetSharedComponent<LocationId>(target).Index == entities.GetSharedComponent<LocationId>(character).Index;
+        }
+
+        /// <summary>
+        /// Sort key of a control request: the character's PersistentId, then the request's content (mode, target id,
+        /// position). Equal keys mean identical requests.
+        /// </summary>
+        private struct OrderKey : IComparable<OrderKey>
+        {
+            public ulong CharacterId;
+            public ulong Detail;
+            public float2 Position;
+            public int Index;
+
+            public OrderKey(Entity character, ulong detail, float2 position, int index, ComponentLookup<PersistentId> persistentIds)
+            {
+                CharacterId = persistentIds.HasComponent(character) ? persistentIds[character].Value : 0;
+                Detail = detail;
+                Position = position;
+                Index = index;
+            }
+
+            public int CompareTo(OrderKey other)
+            {
+                int order = CharacterId.CompareTo(other.CharacterId);
+                if (order == 0)
+                {
+                    order = Detail.CompareTo(other.Detail);
+                }
+
+                if (order == 0)
+                {
+                    order = Position.x.CompareTo(other.Position.x);
+                }
+
+                return order != 0 ? order : Position.y.CompareTo(other.Position.y);
+            }
         }
     }
 }

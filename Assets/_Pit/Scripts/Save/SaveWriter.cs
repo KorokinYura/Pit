@@ -140,6 +140,7 @@ namespace Pit.Save
 
         private void WriteGroups(EntityManager entities, List<GroupRecord> records)
         {
+            var pendingSends = PendingSends(entities);
             using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Group, PersistentId>().Build(entities);
             foreach (var group in SortByPersistentId(entities, query))
             {
@@ -149,11 +150,10 @@ namespace Pit.Save
                     continue;
                 }
 
-                var location = entities.GetComponentData<Group>(group).Location;
                 var record = new GroupRecord
                 {
                     Id = entities.GetComponentData<PersistentId>(group).Value,
-                    LocationId = location == Entity.Null ? 0 : entities.GetComponentData<Location>(location).DefinitionId.Value,
+                    LocationId = LocationIdOf(entities, group, pendingSends),
                 };
                 foreach (var member in members)
                 {
@@ -162,6 +162,48 @@ namespace Pit.Save
 
                 records.Add(record);
             }
+        }
+
+        /// <summary>
+        /// The location a group is in, or is on its way into (a reentry after a load, or a send request not handled yet), so
+        /// a quit in the ticks right after a load doesn't bring a field group home; 0 for the hub.
+        /// </summary>
+        private int LocationIdOf(EntityManager entities, Entity group, Dictionary<Entity, int> pendingSends)
+        {
+            var location = entities.GetComponentData<Group>(group).Location;
+            if (location != Entity.Null)
+            {
+                return entities.GetComponentData<Location>(location).DefinitionId.Value;
+            }
+
+            if (entities.HasComponent<ReenterLocation>(group))
+            {
+                return entities.GetComponentData<ReenterLocation>(group).LocationId.Value;
+            }
+
+            return pendingSends.TryGetValue(group, out int locationId) ? locationId : 0;
+        }
+
+        /// <summary>
+        /// Send requests not handled yet, by group; of several for one group, the lowest location id, which SendGroupSystem
+        /// tries first. A target it would reject (the hub, an unknown location) is written as is: the loader then warns or
+        /// the reentry is rejected, and the group stays in the hub.
+        /// </summary>
+        private Dictionary<Entity, int> PendingSends(EntityManager entities)
+        {
+            var sends = new Dictionary<Entity, int>();
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<SendGroupRequest>().Build(entities);
+            using var requests = query.ToComponentDataArray<SendGroupRequest>(Allocator.Temp);
+            foreach (var request in requests)
+            {
+                int locationId = request.LocationId.Value;
+                if (!sends.TryGetValue(request.Group, out int earlier) || locationId < earlier)
+                {
+                    sends[request.Group] = locationId;
+                }
+            }
+
+            return sends;
         }
 
         private void WriteInstances(EntityManager entities, List<ItemInstanceRecord> records)

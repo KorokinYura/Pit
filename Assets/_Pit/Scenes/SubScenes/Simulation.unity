@@ -234,6 +234,8 @@ MonoBehaviour:
   WaypointReachDistance: 0.1
   RetargetDistance: 0.5
   YieldDistance: 0.1
+  SensorMargin: 1
+  FormationGap: 0.2
   ReturnHomeDistance: 0.2
   StartingGold: 0
   HireCost: 1000

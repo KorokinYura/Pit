@@ -5,15 +5,21 @@ using Unity.Entities;
 
 namespace Pit.Sim.Roster
 {
-    /// <summary>Disbands a group that is in the hub: members return to the pool and the group is destroyed.</summary>
+    /// <summary>
+    /// Disbands a group that is in the hub: members return to the pool and the group is destroyed. Requests are
+    /// handled in group PersistentId order; a second request for a group disbanded this tick is rejected.
+    /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(CreateGroupSystem))]
     public partial struct DisbandGroupSystem : ISystem
     {
+        private EntityQuery _requests;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            state.RequireForUpdate<DisbandGroupRequest>();
+            _requests = SystemAPI.QueryBuilder().WithAll<DisbandGroupRequest>().Build();
+            state.RequireForUpdate(_requests);
         }
 
         [BurstCompile]
@@ -21,14 +27,24 @@ namespace Pit.Sim.Roster
         {
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            foreach (var (request, requestEntity) in SystemAPI.Query<RefRO<DisbandGroupRequest>>().WithEntityAccess())
+            var requests = _requests.ToComponentDataArray<DisbandGroupRequest>(Allocator.Temp);
+            var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
             {
-                commands.DestroyEntity(requestEntity);
-                var group = request.ValueRO.Group;
-                if (!groups.HasComponent(group))
+                keys[i] = new GroupRequestKey(requests[i].Group, 0, i, persistentIds);
+            }
+
+            keys.Sort();
+            // The lookups show the state before this tick's disbands play back.
+            var disbanded = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var group = requests[keys[k].Index].Group;
+                if (!groups.HasComponent(group) || disbanded.Contains(group))
                 {
                     rejections.Reject("Group does not exist.");
                     continue;
@@ -47,8 +63,13 @@ namespace Pit.Sim.Roster
                 }
 
                 commands.DestroyEntity(group);
+                disbanded.Add(group);
             }
 
+            requests.Dispose();
+            keys.Dispose();
+            disbanded.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }

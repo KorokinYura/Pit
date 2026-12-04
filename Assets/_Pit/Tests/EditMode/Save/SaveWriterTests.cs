@@ -91,6 +91,29 @@ namespace Pit.Tests.Save
             Assert.That(save.Groups.Single().LocationId, Is.EqualTo(Id("field")));
         }
 
+        /// <summary>
+        /// A quit right after a load, before a field group got back in: its reentry (first tick) or its send request
+        /// (second tick) is written as the location, so the group isn't brought home by the save.
+        /// </summary>
+        [Test]
+        public void Write_GroupOnItsWayIn_StoresTheLocation([Values(false, true)] bool sendRequested)
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            if (sendRequested)
+            {
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SendGroupRequest { Group = group, LocationId = new ContentId("field") });
+            }
+            else
+            {
+                sim.EntityManager.AddComponentData(group, new ReenterLocation { LocationId = new ContentId("field") });
+            }
+
+            var save = _writer.Write(sim.World);
+
+            Assert.That(save.Groups.Single().LocationId, Is.EqualTo(Id("field")));
+        }
+
         [Test]
         public void Write_GroupWithoutMembers_Skipped()
         {

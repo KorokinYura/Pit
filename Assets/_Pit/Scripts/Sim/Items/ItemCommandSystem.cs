@@ -122,7 +122,12 @@ namespace Pit.Sim.Items
                     order = Request.ToSlot.CompareTo(other.Request.ToSlot);
                 }
 
-                return order != 0 ? order : Request.Count.CompareTo(other.Request.Count);
+                if (order == 0)
+                {
+                    order = Request.Count.CompareTo(other.Request.Count);
+                }
+
+                return order != 0 ? order : Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
             }
         }
 
@@ -150,6 +155,12 @@ namespace Pit.Sim.Items
                 if (request.FromSlot >= Containers.SlotCount(from) || stack.IsEmpty)
                 {
                     reason = "Nothing to move in that slot.";
+                    return false;
+                }
+
+                if (stack.ItemId != request.ItemId)
+                {
+                    reason = "The slot no longer holds that item.";
                     return false;
                 }
 

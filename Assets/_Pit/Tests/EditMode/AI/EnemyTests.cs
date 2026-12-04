@@ -4,6 +4,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -123,6 +124,94 @@ namespace Pit.Tests.AI
         }
 
         [Test]
+        public void Enemy_IgnoresHeroItCannotReach()
+        {
+            using var sim = new SimTestWorld(FieldWithWall());
+            var hero = Solo(sim, "field");
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}: the hero is in aggro range but behind the wall");
+            }
+
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
+        }
+
+        [Test]
+        public void Enemy_ReturnsHomeWhenTargetEndsUpBehindWall()
+        {
+            using var sim = new SimTestWorld(FieldWithWall());
+            var hero = Solo(sim, "field");
+            sim.Teleport(hero, new float2(10.5f, 14.5f));
+            sim.Tick(15);
+            var rat = SingleEnemy(sim, "rat");
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.GreaterThan(1f), "the rat chased the hero north");
+
+            // Still within aggro range, but on the other side of the wall.
+            sim.Teleport(hero, new float2(7.5f, 13.5f));
+            for (int tick = 0; tick < 60 && math.distance(sim.LocalPosition(rat), _ratHome) > 0.2f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThanOrEqualTo(0.2f));
+        }
+
+        [Test]
+        public void Enemy_HitsHeroBehindWallWithRangedSkill_WithoutMoving()
+        {
+            var content = FieldWithWall();
+            content.Skills.Add(new SkillDefinition { Key = "spit", Target = SkillTarget.Enemy, Range = 4f, CooldownTicks = 50, DamagePercent = 100 });
+            content.Enemies.Find(enemy => enemy.Key == "rat").Skills.Add("spit");
+            using var sim = new SimTestWorld(content);
+            var hero = Solo(sim, "field");
+            sim.Teleport(hero, new float2(6.5f, 10.5f));
+            sim.Tick();
+            var rat = SingleEnemy(sim, "rat");
+
+            for (int tick = 0; tick < 30; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(rat), Is.False, $"tick {tick}: the rat can't walk around the wall");
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100), "spit reaches across the wall");
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
+        }
+
+        [Test]
+        public void Sensor_CollectsNearestFirst()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var near = sim.Hire("near", "warrior");
+            var far = sim.Hire("far", "warrior");
+            sim.SendGroup(sim.CreateGroup(near, far), "arena");
+            sim.Teleport(near, new float2(5.5f, 5.5f));
+            sim.Teleport(far, new float2(3.5f, 5.5f));
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 5.5f));
+            sim.Tick(2);
+
+            var found = new NativeList<SensedUnit>(Allocator.Temp);
+            Sensor(sim).CollectNearestFirst(Body(sim, rat), 5f, CollisionLayers.Player, rat, ref found);
+            var units = new List<Entity>();
+            foreach (var unit in found)
+            {
+                units.Add(unit.Unit);
+            }
+
+            found.Dispose();
+            Assert.That(units, Is.EqualTo(new[] { near, far }));
+        }
+
+        [Test]
         public void Sensor_SkipsDeadAndBreaksTiesByPersistentId()
         {
             using var sim = new SimTestWorld();
@@ -189,6 +278,19 @@ namespace Pit.Tests.AI
             return hero;
         }
 
+        /// <summary>Test content whose field has a wall along column 8, splitting the rat's home (10.5, 10.5) from the entry side.</summary>
+        private ContentDefinitions FieldWithWall()
+        {
+            var content = new TestContent().Create();
+            var field = content.Locations.Find(location => location.Key == "field");
+            for (int y = 0; y < 20; y++)
+            {
+                field.BlockedCells.Add(new int2(8, y));
+            }
+
+            return content;
+        }
+
         private Entity SingleEnemy(SimTestWorld sim, string enemyKey)
         {
             Assert.That(CountEnemies(sim, enemyKey), Is.EqualTo(1));
@@ -227,6 +329,7 @@ namespace Pit.Tests.AI
         {
             return new UnitSensor(
                 sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld,
+                sim.GetSingleton<MovementRules>().SensorMargin,
                 sim.GetLookup<PersistentId>(),
                 sim.GetLookup<Dead>(),
                 sim.GetLookup<BodyRadius>(),

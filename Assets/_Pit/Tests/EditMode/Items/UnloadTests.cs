@@ -28,6 +28,21 @@ namespace Pit.Tests.Items
         }
 
         [Test]
+        public void Lock_SlotHoldsAnotherItem_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 2, "rat_tail", 4);
+
+            var request = new SetItemLockRequest { Container = sim.InventoryOf(hero), Slot = 2, ItemId = new ContentId("leather_cap"), IsLocked = true };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), request);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 2).IsLocked, Is.False);
+        }
+
+        [Test]
         public void Lock_StashSlot()
         {
             using var sim = new SimTestWorld();

@@ -84,7 +84,7 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
-        public void SendGroup_OffsetOnWall_FallsBackToWalkableCell()
+        public void SendGroup_SpotOnWall_TakesNextFormationSpot()
         {
             var content = new TestContent().Create();
             content.Locations.Find(l => l.Key == "arena").BlockedCells.Add(new int2(0, 1));
@@ -93,7 +93,8 @@ namespace Pit.Tests.Roster
             var b = sim.Hire("b", "warrior");
             var group = sim.CreateGroup(a, b);
             sim.SendGroup(group, "arena");
-            AssertNear(sim.LocalPosition(b), new float2(0.5f, 0.5f));
+            // Spot 1 (0.7, 1.5) is on the wall, so b takes spot 2 below the entry.
+            AssertNear(sim.LocalPosition(b), new float2(1.5f, 0.7f));
         }
 
         [Test]

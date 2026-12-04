@@ -23,9 +23,9 @@ namespace Pit.App
             _writer.Write(new SellItemRequest { Slot = stashSlot, ItemId = itemId, Count = count });
         }
 
-        public void Buyback(int index, ContentId itemId)
+        public void Buyback(ulong saleId)
         {
-            _writer.Write(new BuybackItemRequest { Index = index, ItemId = itemId });
+            _writer.Write(new BuybackItemRequest { SaleId = saleId });
         }
     }
 }
