@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
@@ -158,7 +159,7 @@ namespace Pit.Sim.Content
 
                 // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
                 bool damagesFriends = definition.DamagePercent > 0 && definition.Target != SkillTarget.Enemy;
-                if (definition.DamagePercent < 0 || definition.Range < 0f || definition.CooldownTicks < 0 || damagesFriends)
+                if (definition.DamagePercent < 0 || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
                 }
@@ -482,14 +483,14 @@ namespace Pit.Sim.Content
         {
             if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
             {
-                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius}.");
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
             }
         }
 
         /// <summary>The gold roll needs 0 ≤ GoldMin ≤ GoldMax &lt; int.MaxValue (its upper bound is exclusive); experience is never negative.</summary>
         private void RejectBadRewards(EnemyDefinition definition)
         {
-            if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || definition.AggroRange < 0f)
+            if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
             }
@@ -626,7 +627,7 @@ namespace Pit.Sim.Content
             {
                 var spawn = definition.SpawnPoints[s];
                 var cell = (int2)math.floor(spawn.Position);
-                bool isInside = cell.x >= 0 && cell.y >= 0 && cell.x < definition.Size.x && cell.y < definition.Size.y;
+                bool isInside = math.all(math.isfinite(spawn.Position)) && cell.x >= 0 && cell.y >= 0 && cell.x < definition.Size.x && cell.y < definition.Size.y;
                 if (!isInside || !walkable[cell.y * definition.Size.x + cell.x] || spawn.RespawnTicks < 1)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Spawn point {s} of location '{definition.Key}' must stand on a walkable cell and respawn after at least 1 tick.");

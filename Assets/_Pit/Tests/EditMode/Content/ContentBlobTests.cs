@@ -137,6 +137,7 @@ namespace Pit.Tests.Content
                 (d => Rat(d).GoldMax = int.MaxValue, "rat"),
                 (d => Rat(d).XpReward = -1, "rat"),
                 (d => Rat(d).AggroRange = -1f, "rat"),
+                (d => Rat(d).AggroRange = float.NaN, "rat"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
@@ -163,6 +164,7 @@ namespace Pit.Tests.Content
                 (d => Skill(d, "slash").DamagePercent = -10, "slash"),
                 (d => Skill(d, "slash").Range = -1f, "slash"),
                 (d => Skill(d, "slash").CooldownTicks = -1, "slash"),
+                (d => Skill(d, "slash").Range = float.NaN, "slash"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
@@ -188,6 +190,7 @@ namespace Pit.Tests.Content
                 (d => Location(d, "field").SpawnPoints[0].Position = new float2(25f, 3f), "field"),
                 (d => Location(d, "field").SpawnPoints[0].Position = new float2(-0.5f, 3f), "field"),
                 (d => Location(d, "field").SpawnPoints[0].RespawnTicks = 0, "field"),
+                (d => Location(d, "field").SpawnPoints[0].Position = new float2(float.NaN, 3f), "field"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);

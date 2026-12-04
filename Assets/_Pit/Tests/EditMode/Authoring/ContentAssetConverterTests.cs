@@ -246,6 +246,7 @@ namespace Pit.Tests.Authoring
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
+            warrior.BaseStats.MaxHp = 100;
 
             var content = new ContentAssetConverter().Convert(new ScriptableObject[] { warrior });
 
