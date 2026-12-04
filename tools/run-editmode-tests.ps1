@@ -44,11 +44,15 @@ if (-not (Test-Path $resultsPath)) {
 
 [xml]$results = Get-Content $resultsPath
 $run = $results.'test-run'
-Write-Host "Passed: $($run.passed)  Failed: $($run.failed)  Skipped: $($run.skipped)  Total: $($run.total)"
+Write-Host "Passed: $($run.passed)  Failed: $($run.failed)  Skipped: $($run.skipped)  Inconclusive: $($run.inconclusive)  Total: $($run.total)"
 
 foreach ($case in $results.SelectNodes("//test-case[@result='Failed']")) {
     Write-Host "FAILED: $($case.fullname)"
     Write-Host "  $($case.failure.message.InnerText)"
+}
+
+if (([int]$run.failed -gt 0 -or [int]$run.inconclusive -gt 0) -and $exitCode -eq 0) {
+    $exitCode = 1
 }
 
 exit $exitCode

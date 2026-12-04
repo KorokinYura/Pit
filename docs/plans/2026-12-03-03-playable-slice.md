@@ -62,9 +62,10 @@ Assets/_Pit/Scripts/
   Authoring/SimConfigAuthoring.cs           implements ISimSettings (Task 10)
   Presentation/ Pit.Presentation.asmdef, csc.rsp
     PresentationScene.cs, PresentationConfig.cs, PresentationInstaller.cs, PresentationLoop.cs   (Task 2, extended per task)
+    IView.cs, EntityViewSet.cs                                                       (Task 3, shared with Task 4)
     Map/       IsoProjection.cs, WatchedLocation.cs, MapView.cs                      (Task 2)
     Units/     TickClock.cs, UnitView.cs, UnitViewFactory.cs, UnitViews.cs, VisibleUnit.cs   (Task 3)
-    Loot/      LootView.cs, LootViews.cs                                             (Task 4)
+    Loot/      LootView.cs, LootViewFactory.cs, LootViews.cs                                             (Task 4)
     Camera/    Selection.cs, CameraRig.cs                                            (Task 5)
     Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
                WorldPointer.cs, PointerHit.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
@@ -193,7 +194,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 ### Task 3: Unit views with interpolation and HP bars
 
 **Files:**
-- Create: `Presentation/Units/TickClock.cs`, `UnitView.cs`, `UnitViewFactory.cs`, `UnitViews.cs`, `VisibleUnit.cs`
+- Create: `Presentation/IView.cs`, `EntityViewSet.cs` (shared with Task 4), `Presentation/Units/TickClock.cs`, `UnitView.cs`, `UnitViewFactory.cs`, `UnitViews.cs`, `VisibleUnit.cs`
 - Modify: `PresentationConfig.cs`, `PresentationConfig.asset`, `PresentationInstaller.cs`, `PresentationLoop.cs`
 - Test: `Tests/EditMode/Presentation/TickClockTests.cs`, `UnitViewsTests.cs`
 
@@ -202,9 +203,10 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 - Produces:
   - `sealed class TickClock` (ctor `World world`): `now` is always the scaled `Time.time` (the simulation follows scaled time, so a sped-up test stays smooth). `void Observe(float now)` reads `SimClock.Tick` and `SimConfig.TicksPerSecond`; remembers `now` as the moment the newest tick was first seen. `uint Tick`, `bool IsNewTick` (true for one `Observe` after the tick changed), `float Alpha(float now)` = clamp((now − seenAt) × TicksPerSecond, 0, 1).
   - `readonly struct VisibleUnit { Entity Entity; float2 LocalPosition; float Radius; TeamKind Team; bool IsCharacter; }` — the latest tick's state, for picking (Task 6) and the camera (Task 5).
-  - `sealed class UnitView` — `GameObject Root`, `SpriteRenderer Body`, `Transform HealthFill`, `float2 Previous`, `float2 Current`, `uint Tick`. Plain data holder, no `MonoBehaviour`.
-  - `sealed class UnitViewFactory` (ctor `PresentationScene scene, PresentationConfig config`): `UnitView Create()` builds the GameObject under `ViewRoot` (body on `UnitLayer`, bar back and fill on `OverlayLayer`); `void Apply(UnitView view, TeamKind team, float radius)` sets color and size (sprite width = 2 × radius tiles).
-  - `sealed class UnitViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory`): `void Sync(float now)`; `IReadOnlyList<VisibleUnit> Visible`; `bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)`. One query: `LocalTransform`, `Team`, `BodyRadius`, `Health`, `FinalStats`, `LocationId` filtered to `watched.Index`, `WithNone<Dead>` (an enableable component: matches while it is disabled). Views live in `Dictionary<Entity, UnitView>` and come from `UnityEngine.Pool.ObjectPool<UnitView>`; a unit not in this frame's query is released. On `clock.IsNewTick`, `Previous = Current; Current = newest local position`; a new view, or a jump longer than `SnapDistance`, sets both to the newest position. Drawn position = `ToView(lerp(Previous, Current, clock.Alpha(now)))`. HP bar: fill scale x = `Health.Current / FinalStats.Value.MaxHp` (0 when it is 0), placed `HealthBarOffset` above the body.
+  - `interface IView { GameObject Root { get; } }`; `sealed class EntityViewSet<TView> where TView : class, IView` (ctor `EntityQuery query, Func<TView> create, Action<TView> destroy`): the pooled views of the entities one query matches. Per frame: `BeginFrame()`, `SelectLocation(int locationIndex)` (points the query's `LocationId` filter at the location; when the location changed, every view is released), `Get(Entity, out bool isNew)` for every entity the query returns, `EndFrame()` (releases the views not asked for). Views are keyed by the whole `Entity`. `UnitViews` and `LootViews` both use it.
+  - `sealed class UnitView : IView` — `GameObject Root`, `SpriteRenderer Body`, `Transform HealthFill`, `float2 Previous`, `float2 Current`, `uint Tick`. Plain data holder, no `MonoBehaviour`.
+  - `sealed class UnitViewFactory` (ctor `PresentationScene scene, PresentationConfig config, IsoProjection projection`): `UnitView Create()` builds the GameObject under `ViewRoot` (body on `UnitLayer`, bar back and fill on `OverlayLayer`); `void Apply(UnitView view, TeamKind team, float radius)` sets color and size (the body is as wide as the projected ground footprint, `IsoProjection.ToViewWidth(2r)`, not 2 × radius tiles); `void Destroy(UnitView view)`.
+  - `sealed class UnitViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, PresentationConfig config`): `void Sync(float now)`; `IReadOnlyList<VisibleUnit> Visible`; `bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)`. One query: `LocalTransform`, `Team`, `BodyRadius`, `Health`, `FinalStats`, `LocationId` filtered to `watched.Index`, `WithNone<Dead>` (an enableable component: matches while it is disabled). Views live in an `EntityViewSet<UnitView>`; a unit not in this frame's query is released, and when the watched location changes every view is released (positions are local to the old origin). On `clock.IsNewTick`, `Previous = Current; Current = newest local position`; a new view, or a jump longer than `SnapDistance`, sets both to the newest position. Drawn position = `ToView(lerp(Previous, Current, clock.Alpha(now)))`. HP bar: fill scale x = `Health.Current / FinalStats.Value.MaxHp` (0 when it is 0), placed `HealthBarOffset` above the body.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -236,14 +238,15 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 ### Task 4: Loot on the ground
 
 **Files:**
-- Create: `Presentation/Loot/LootView.cs`, `LootViews.cs`
+- Create: `Presentation/Loot/LootView.cs`, `LootViewFactory.cs`, `LootViews.cs`
 - Modify: `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `PresentationLoop.cs`
 - Test: `Tests/EditMode/Presentation/LootViewsTests.cs`
 
 **Interfaces:**
 - Consumes: `WatchedLocation`, `IsoProjection`, `PresentationConfig` (Task 2); the content blob's `ItemBlob.Rarity`.
 - Produces:
-  - `sealed class LootViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, PresentationScene scene, PresentationConfig config`): `void Sync()`. Query: `GroundItem`, `LocalTransform`, `LocationId` = watched. One pooled `LootView` (`GameObject Root`, `SpriteRenderer Icon`) per ground item entity, on `GroundLayer` above the floor, sized `LootSize`, tinted `RarityColors[(int)rarity / 10]` (an item missing from content: the first color). Ground items don't move, so there is no interpolation.
+  - `sealed class LootViewFactory` (ctor `PresentationScene scene, PresentationConfig config`): `LootView Create()` builds the GameObject under `ViewRoot` on `GroundLayer` with sorting order `PresentationConfig.LootOrder` (above the floor); `void Destroy(LootView view)`.
+  - `sealed class LootViews` (ctor `World world, WatchedLocation watched, IsoProjection projection, LootViewFactory factory, PresentationConfig config`): `void Sync()`. Query: `GroundItem`, `LocalTransform`, `LocationId` = watched. One `LootView : IView` (`GameObject Root`, `SpriteRenderer Icon`) per ground item entity from an `EntityViewSet<LootView>` (every view is released when the watched location changes), sized `LootSize`, tinted `RarityColors[(int)rarity / 10]` (an item missing from content: the first color). Ground items don't move, so there is no interpolation.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -274,6 +277,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 - Produces:
   - `sealed class Selection` (ctor `World world, WatchedLocation watched`): `Entity Selected` (`Entity.Null` = none); `bool TrySelect(Entity character)` — only a living character of the watched group; `void Sync()` keeps the rule from Global Constraints (re-picks by `PersistentId` when the selected entity is gone, dead, not a unit, or not in the watched group).
   - `sealed class CameraRig` (ctor `PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units`): `void Sync()` moves `CameraTarget` to the selected view's position (no selection: it stays); `void Zoom(float steps)` changes the follow camera's orthographic size by `steps × ZoomStep`, clamped to `[MinZoom, MaxZoom]` (starts at `DefaultZoom`); `float CurrentZoom`.
+  - Note: `UnitViews.TryGetViewPosition` returns positions in the ViewRoot's space (as `IsoProjection.ToLocal` expects them), and `CameraTarget` is a world-space transform. `CameraRig` converts through `PresentationScene.ViewRoot` (`TransformPoint`) when it moves the target. Today `Views` sits at identity in `Main.unity`, so a missing conversion would not show up until the root moves.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -311,10 +315,11 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 - Produces:
   - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets; a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
   - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }`.
-  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint` → `ToLocal`; the unit whose body (radius around its latest local position) holds the point, nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map or in the hub view: `None`; otherwise `Ground`.
+  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint`, then into the ViewRoot's space (see the notes below) → `ToLocal`; the unit whose drawn body holds the point (hit-tested in view space, see the notes below), nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map or in the hub view: `None`; otherwise `Ground`.
   - `sealed class CharacterOrders` (ctor `World world, ISimCommandSender commands, WatchedLocation watched`): `void MoveTo(Entity character, float2 localPosition)` and `void Attack(Entity character, Entity target)` — send `SetControlMode(Manual)` first when the character's `Control.Mode` is `Auto`, then `OrderMove(character, watched.Origin + localPosition)` / `OrderAttack`; `void ToggleAuto(Entity character)` sends the other mode.
   - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, PresentationConfig config`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (while the direction is non-zero, on each new tick: move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; when it becomes zero: one move to the latest position, which stops it); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(sign(scroll))`.
   - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): owns a `PitControls`, enables the `World` map on start, polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame, `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero; disposes the actions. No logic beyond forwarding.
+  - Note on picking: `WorldPointer.Pick` must hit the drawn body, not the ground circle. The body sprite stands on its feet and is `ToViewWidth(2r)` wide, so hit-test in view space against a circle centred at `ToView(local)` raised by half of `ToViewWidth(2r)`, with radius half of that width. `Pick_OnEnemyBody_Enemy` clicks the body centre. The world point from `ScreenToWorldPoint` is converted with `PresentationScene.ViewRoot.InverseTransformPoint` before `ToLocal` (the same ViewRoot-space rule as in Task 5).
 
 - [ ] **Step 1: Write failing tests**
 

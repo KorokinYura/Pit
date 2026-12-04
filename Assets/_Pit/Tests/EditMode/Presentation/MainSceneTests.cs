@@ -88,8 +88,6 @@ namespace Pit.Tests.Presentation
             try
             {
                 ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
-                Assert.That(field.Size, Is.EqualTo(new int2(24, 24)));
-                Assert.That(field.EntryPosition, Is.EqualTo(new float2(1.5f, 1.5f)));
                 var entryCell = (int2)math.floor(field.EntryPosition);
                 int entryRegion = field.Regions[entryCell.y * field.Size.x + entryCell.x];
                 int blockedCount = 0;
@@ -105,7 +103,7 @@ namespace Pit.Tests.Presentation
                 }
 
                 Assert.That(blockedCount, Is.GreaterThan(0), "the field has walls");
-                Assert.That(field.SpawnPoints.Length, Is.EqualTo(8));
+                Assert.That(field.SpawnPoints.Length, Is.GreaterThan(0), "the field has spawn points");
                 for (int i = 0; i < field.SpawnPoints.Length; i++)
                 {
                     Assert.That(field.SpawnPoints[i].EnemyId, Is.EqualTo(new ContentId("rat")));

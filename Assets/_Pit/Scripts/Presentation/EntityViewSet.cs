@@ -45,7 +45,7 @@ namespace Pit.Presentation
                 return;
             }
 
-            ReleaseGone();
+            ReleaseAll();
             _query.SetSharedComponentFilter(new LocationId { Index = locationIndex });
             _filteredIndex = locationIndex;
         }
@@ -73,6 +73,16 @@ namespace Pit.Presentation
         public void EndFrame()
         {
             ReleaseGone();
+        }
+
+        private void ReleaseAll()
+        {
+            foreach (var view in _views.Values)
+            {
+                _pool.Release(view);
+            }
+
+            _views.Clear();
         }
 
         private void ReleaseGone()

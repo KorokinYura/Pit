@@ -71,7 +71,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
   Art/Placeholders/ generated placeholder sprites and tiles
   Presentation/     PresentationConfig.asset (every look-and-feel value)
-  Prefabs/          entity prefabs (with Authoring) and view prefabs
+  Prefabs/          entity prefabs (with Authoring); views are built in code by the factories (`UnitViewFactory`, `LootViewFactory`)
   Scenes/
     Main.unity      isometric Grid with Floor/Walls tilemaps, view root, camera target, PresentationScene, PitLifetimeScope
                     + SubScenes/Simulation.unity (content catalog and simulation config); painted location maps come with Plan 04

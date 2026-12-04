@@ -109,7 +109,7 @@ namespace Pit.Tests.Presentation
         {
             var tail = _sim.DropItem(Tail, 1, "field", _sim.LocalPosition(_hero));
             Draw();
-            Assume.That(ActiveViews(), Has.Count.EqualTo(1));
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
 
             for (int i = 0; i < 20 && _sim.EntityManager.Exists(tail); i++)
             {
@@ -127,7 +127,7 @@ namespace Pit.Tests.Presentation
         {
             var tail = _sim.DropItem(Tail, 1, "field", new float2(18.5f, 18.5f));
             Draw();
-            Assume.That(ActiveViews(), Has.Count.EqualTo(1));
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
 
             uint despawnTick = _sim.EntityManager.GetComponentData<GroundItem>(tail).DespawnTick;
             while (_sim.CurrentTick <= despawnTick)
@@ -158,7 +158,7 @@ namespace Pit.Tests.Presentation
         {
             _sim.DropItem(Tail, 1, "field", new float2(8.5f, 6.5f));
             Draw();
-            Assume.That(ActiveViews(), Has.Count.EqualTo(1));
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "cellar");
@@ -168,7 +168,7 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             Draw();
 
-            Assert.That(ActiveViews(), Has.Count.EqualTo(1));
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
             Assert.That(ViewAt(new float2(5.5f, 5.5f)).GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[2]));
         }
 
@@ -177,7 +177,7 @@ namespace Pit.Tests.Presentation
         {
             _sim.DropItem(Tail, 1, "field", new float2(8.5f, 6.5f));
             Draw();
-            Assume.That(ActiveViews(), Has.Count.EqualTo(1));
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one loot view");
 
             _sim.Observe(Entity.Null);
             Draw();

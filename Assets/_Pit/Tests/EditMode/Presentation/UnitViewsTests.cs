@@ -84,7 +84,7 @@ namespace Pit.Tests.Presentation
 
             _sim.Tick();
             var after = _sim.LocalPosition(_hero);
-            Assume.That(math.distance(before, after), Is.GreaterThan(0.01f), "the hero moves in one tick");
+            Assert.That(math.distance(before, after), Is.GreaterThan(0.01f), "the hero moves in one tick");
             DrawAtAlpha(0.5f);
 
             AssertViewAt(_hero, math.lerp(before, after, 0.5f));
@@ -100,8 +100,8 @@ namespace Pit.Tests.Presentation
 
             _sim.Tick(3);
             var newest = _sim.LocalPosition(_hero);
-            Assume.That(math.distance(before, newest), Is.GreaterThan(0.01f), "the hero moves");
-            Assume.That(math.distance(before, newest), Is.LessThan(_rig.Config.SnapDistance), "a slide, not a snap");
+            Assert.That(math.distance(before, newest), Is.GreaterThan(0.01f), "the hero moves");
+            Assert.That(math.distance(before, newest), Is.LessThan(_rig.Config.SnapDistance), "a slide, not a snap");
 
             // Halfway through: between the last drawn tick and the newest one.
             _now += 1f;
@@ -202,7 +202,7 @@ namespace Pit.Tests.Presentation
             var rat = TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
 
-            Assume.That(math.distance(_sim.LocalPosition(rat), new float2(3.5f, 15.5f)), Is.GreaterThan(0.1f), "the newcomer stands elsewhere");
+            Assert.That(math.distance(_sim.LocalPosition(rat), new float2(3.5f, 15.5f)), Is.GreaterThan(0.1f), "the newcomer stands elsewhere");
             _sim.EntityManager.DestroyEntity(rat);
             var newcomer = CreateUnitAtIndex(rat.Index, "field", new float2(3.5f, 15.5f));
             Assert.That(newcomer.Index, Is.EqualTo(rat.Index));
@@ -224,7 +224,7 @@ namespace Pit.Tests.Presentation
             _sim.SendGroup(otherGroup, "cellar");
             TickUntilEnemyIn("cellar");
             DrawAtAlpha(1f);
-            Assume.That(VisibleEntities(), Has.Member(_hero));
+            Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero is drawn");
 
             _sim.Observe(otherGroup);
             _sim.Tick();
@@ -254,14 +254,14 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(2.5f, 1.5f));
             _sim.Tick();
             DrawAtAlpha(1f);
-            Assume.That(math.distance(_sim.LocalPosition(_hero), new float2(2.5f, 1.5f)), Is.LessThan(0.01f));
+            Assert.That(math.distance(_sim.LocalPosition(_hero), new float2(2.5f, 1.5f)), Is.LessThan(0.01f), "precondition: the hero is at the cellar entry");
 
             // Recalled and sent to the cellar between two frames: presentation never sees the hub.
             _sim.Recall(_group);
             _sim.SendGroup(_group, "cellar");
             _sim.Tick();
             var cellarPosition = _sim.LocalPosition(_hero);
-            Assume.That(math.distance(cellarPosition, new float2(2.5f, 1.5f)), Is.InRange(0.1f, _rig.Config.SnapDistance), "a slide if the view were kept");
+            Assert.That(math.distance(cellarPosition, new float2(2.5f, 1.5f)), Is.InRange(0.1f, _rig.Config.SnapDistance), "a slide if the view were kept");
             DrawAtAlpha(0f);
 
             Assert.That(_sim.EntityManager.GetSharedComponent<LocationId>(_hero).Index, Is.EqualTo(LocationIndex("cellar")));
@@ -275,7 +275,7 @@ namespace Pit.Tests.Presentation
         {
             TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
-            Assume.That(ActiveViewCount(), Is.GreaterThan(0));
+            Assert.That(ActiveViewCount(), Is.GreaterThan(0), "precondition: views are active");
 
             _sim.Recall(_group);
             _sim.Tick();
@@ -299,7 +299,7 @@ namespace Pit.Tests.Presentation
                 _sim.Tick();
             }
 
-            Assume.That(_sim.EntityManager.GetComponentData<GroupMember>(_hero).Group, Is.EqualTo(Entity.Null), "the hero is back in the pool");
+            Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(_hero).Group, Is.EqualTo(Entity.Null), "the hero is back in the pool");
             Assert.DoesNotThrow(() => DrawAtAlpha(1f));
 
             Assert.That(ActiveViewCount(), Is.EqualTo(0));
@@ -347,7 +347,7 @@ namespace Pit.Tests.Presentation
 
             if (withViews)
             {
-                Assume.That(frame.Units.Visible.Count, Is.GreaterThan(0), "the views drew something");
+                Assert.That(frame.Units.Visible.Count, Is.GreaterThan(0), "the views drew something");
             }
 
             return new SimStateHasher().Hash(sim);
