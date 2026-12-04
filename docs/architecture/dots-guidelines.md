@@ -4,7 +4,7 @@ A document for AI and people writing Pit code. Project foundation: Unity DOTS (E
 
 The main rule: **before writing infrastructure, check whether DOTS already has it.** Only what DOTS lacks may be hand-written (list in section 3).
 
-Game design: `docs/specs` (in the project's shared folder). This document covers only *how* to write code.
+Game design: `docs/design/` (the rules, kept up to date in the same PR as any rule change). This document covers only *how* to write code.
 
 ---
 
@@ -70,7 +70,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
   Prefabs/          entity prefabs (with Authoring) and view prefabs
   Scenes/
-    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 03
+    Main.unity      + SubScenes/Simulation.unity (content catalog and simulation config); location maps come with Plan 04 (presentation)
 ```
 
 Assembly dependency rules:

@@ -2,6 +2,8 @@
 
 Pit is an isometric 2D party RPG in Unity. Code foundation: **Unity DOTS (Entities/ECS, Burst, Collections, Mathematics, Transforms, Physics)**.
 
+Game rules: `docs/design/` (start with its `README.md`). Order of plans: `docs/plans/roadmap.md`.
+
 Before any code work, read `docs/architecture/dots-guidelines.md`. Short version:
 
 1. **Don't write what DOTS already provides.** Entities, systems, update order, queries, fixed tick, transforms, physics (collisions, spatial queries), random, math, containers and multithreading come from DOTS. We write only: the navigation grid, A* and path smoothing, steering (setting velocities), AI, game rules, saving, 2D presentation, UI.
@@ -16,6 +18,14 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test.
 11. Follow the active plan in `docs/plans/` task by task; one task = one commit with its tests green.
 12. Found a new pattern or an exception → update `docs/architecture/dots-guidelines.md` in the same PR.
+13. Changed a game rule (or Yura decided one) → update `docs/design/` in the same PR. Numbers stay in content assets and the config; the design doc names the field instead of copying the value.
+
+## Process (required)
+
+- **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the code it touches). Then a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
+- **Per plan:** after a plan's last task, an independent reviewer reviews the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Its valid findings are fixed in their own PR before the next plan's first task.
+- Disagree with a design or balance decision? Say so openly, with numbers or examples, before or while implementing.
 
 ## Code quality (required)
 

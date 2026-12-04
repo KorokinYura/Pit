@@ -1,0 +1,28 @@
+# Interface and graphics
+
+## Watching and the camera
+
+- At any moment the player either watches one of the groups or is in the hub. Other groups keep acting in their locations unseen. **[Yura]**
+- The isometric camera follows the selected character. **[Yura]**
+- **Planned:** a group panel on the side: HP bars, an "in combat" icon; clicking a group switches the camera to it.
+- **Planned [builder, playable slice; Yura tries it there]:** watching a group selects its first living character; clicking another character of the watched group selects it. When the selected character dies or leaves, the next living one is selected. The mouse wheel zooms.
+
+## Controls
+
+- Arrow keys and a mouse click on the ground walk a character to a point. **[Yura]**
+- Each character switches between manual control and autobattle with a UI button. **[Yura]**
+- **Planned [builder, playable slice; Yura tries it there]:** orders go to the selected character: a left click on the ground walks there, a left click on an enemy attacks it, arrow keys walk in screen directions. An order switches the character to manual control (otherwise the click would be ignored); `Space` or the button switches it back to autobattle. Manual control works only in the watched group (see characters).
+
+## Windows (planned, with the UI plan)
+
+- **Skill bar:** skills and consumables are placed on the bar; right click loops a slot for autobattle. **[Yura]**
+- **Inventory:** items move by drag & drop between slots of one container and between containers (inventory, stash, equipment); right click equips. **[Yura]** Lock icons and the quick unload button on the inventory.
+- Hub windows (opened by clicking buildings): stash with sorting and search, shop (grouped by rank, buyback list), quest board with live progress, tavern with the character editor, crafting, skill learning, per-character heal threshold.
+- Rejected actions tell the player why.
+
+## Character graphics
+
+- Fully 2D. A character is assembled from body sprites with the sprites of equipped main-slot items (weapon, shield, helmet, armor, gloves, boots) layered on top. **[Yura]**
+- 4 diagonal directions; two are drawn, two are mirrored.
+- Starting animations: idle, walk, attack, die.
+- Placeholder sprites in the first version, proper art later.

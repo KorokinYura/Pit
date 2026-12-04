@@ -1,0 +1,49 @@
+# Roadmap
+
+Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
+
+Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by a separate fresh reviewer agent; once per plan an independent review of the whole codebase on `main`.
+
+| Plan | State |
+|---|---|
+| 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
+| 02 — items and economy | done (plan PR #6; code PR #7) |
+| 03 — playable slice | next: `2026-12-03-03-playable-slice.md` |
+| 04 — presentation | after the slice |
+| 05 — UI and hub | after presentation |
+| Class and skill content | after the first playable hub, order with 05 open |
+| Second layer | later |
+
+## Plan 03 — playable slice
+
+One combat location drawn with placeholders, the camera on the selected character, click and arrow-key orders, autobattle, HP bars, visible loot, a debug panel in its own assembly (gold, experience, inventories, hire, send, recall), a stress test with many units against a tick time ceiling, and a headless balance report (gold and experience per hour by location and gear). It builds a first, final part of the presentation plan (the map drawn from content, pooled placeholder views with interpolation, the follow camera, world input), so Plan 04 extends that code instead of starting over.
+
+## Plan 04 — presentation
+
+- Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
+- Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
+- Group panel (HP bars, "in combat" icon, click to watch).
+- Critical hits as bigger damage numbers: needs a hit event carrying an `IsCritical` flag from skill execution (today `DamageRequest` has none).
+- First-version content left for the view: sprites for the shipped classes, enemies and items. (Two combat locations of different difficulty and a strong enemy with a debuff, `rat_king` with `poison_bite`, already ship; the second class comes with the class and skill content plan.)
+
+## Plan 05 — UI and hub
+
+- Window architecture (from Cradle) with VContainer; the hub as an isometric location with clickable buildings.
+- Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor and the first-hire tutorial, crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
+- Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
+- Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
+- Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
+- Saving: autosave when the player returns to the hub view and on pause; a save that can't be loaded is renamed to `save.json.broken` and the UI says so.
+
+## Class and skill content
+
+- The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
+- Skill upgrades (passives that change one active skill): multi-hit and area attacks first.
+- Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
+- Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
+- Bows: a weapon that overrides the basic attack (design: combat).
+
+## Later
+
+- Accuracy and dodge.
+- Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

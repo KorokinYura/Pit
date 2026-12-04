@@ -959,6 +959,8 @@ public sealed class ProjectSmokeTests
 
 ## Roadmap (written after this plan is done)
 
+> Superseded on 2026-12-03 by `docs/plans/roadmap.md` (order of plans) and `docs/design/` (the rules decided here). Kept as history.
+
 - **Plan 02 — items and economy:** equipment slots (~8, visible and stat-only), item instance entities with upgrades (`Enhancement`, later `Socket`), enhancement, moving items between slots and containers (inventory, shared stash, equipment) via `ItemCommandSystem`, shop, buff consumables on the skill bar, hiring cost, quests (one-time and repeatable kill quests), saving and loading (DTO by `PersistentId` → JSON).
 - **Plan 03 — presentation:** Tilemap → `LocationAsset` import, view pool of layered sprites (4 directions, 2 mirrored) synced from the watched location with interpolation, Cinemachine camera on the selected character, Input System → `ISimCommandSender`, group panel, placeholder sprites; first-version content (2 classes, 2 locations of different difficulty, a strong enemy with a debuff).
 - **Plan 04 — UI and hub:** window architecture (from Cradle) with VContainer, hub as an isometric location with clickable buildings, stash/shop/quest board/tavern with a simple character editor, skill bar with RMB looping and the autobattle toggle, drag & drop inventory and right-click equip.
