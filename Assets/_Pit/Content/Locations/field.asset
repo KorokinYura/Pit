@@ -13,13 +13,80 @@ MonoBehaviour:
   m_Name: field
   m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.LocationAsset
   Size:
-    x: 20
-    y: 20
-  BlockedCells: []
+    x: 24
+    y: 24
+  BlockedCells:
+  - x: 6
+    y: 14
+  - x: 6
+    y: 15
+  - x: 6
+    y: 16
+  - x: 6
+    y: 17
+  - x: 6
+    y: 18
+  - x: 7
+    y: 14
+  - x: 8
+    y: 14
+  - x: 9
+    y: 14
+  - x: 14
+    y: 6
+  - x: 15
+    y: 6
+  - x: 16
+    y: 6
+  - x: 17
+    y: 6
+  - x: 16
+    y: 16
+  - x: 17
+    y: 16
+  - x: 16
+    y: 17
+  - x: 17
+    y: 17
   SpawnPoints:
   - Position:
-      x: 10.5
-      y: 10.5
+      x: 8.5
+      y: 4.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 4.5
+      y: 9.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 12.5
+      y: 11.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 20.5
+      y: 3.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 3.5
+      y: 20.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 11.5
+      y: 20.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 20.5
+      y: 12.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 20.5
+      y: 20.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   EntryPosition:

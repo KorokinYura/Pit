@@ -5,6 +5,7 @@
     "Pit.Sim",
     "Pit.Commands",
     "Pit.Save",
+    "Pit.Presentation",
     "Unity.Entities",
     "Unity.Scenes",
     "Unity.Collections",

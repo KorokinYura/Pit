@@ -1,0 +1,58 @@
+using NUnit.Framework;
+using Pit.Presentation.Map;
+using Pit.Tests.Support;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Pit.Tests.Presentation
+{
+    public sealed class IsoProjectionTests
+    {
+        private PresentationRig _rig = null!;
+        private IsoProjection _projection = null!;
+
+        [SetUp]
+        public void CreateRig()
+        {
+            _rig = new PresentationRig();
+            _projection = new IsoProjection(_rig.Scene);
+        }
+
+        [TearDown]
+        public void DestroyRig()
+        {
+            _rig.Dispose();
+        }
+
+        [Test]
+        public void ToView_TileCenter_MatchesTilemapCellCenter()
+        {
+            var view = _projection.ToView(new float2(3.5f, 2.5f));
+            var cellCenter = _rig.Scene.FloorTilemap.GetCellCenterLocal(new Vector3Int(3, 2, 0));
+
+            Assert.That(Vector3.Distance(view, cellCenter), Is.LessThan(1e-4f), $"{view} vs {cellCenter}");
+        }
+
+        [Test]
+        public void ToLocal_InvertsToView()
+        {
+            foreach (var position in new[] { new float2(0f, 0f), new float2(7.25f, 3.5f), new float2(23.9f, 0.1f) })
+            {
+                var local = _projection.ToLocal(_projection.ToView(position));
+
+                Assert.That(math.distance(local, position), Is.LessThan(1e-4f), $"{position} came back as {local}");
+            }
+        }
+
+        [Test]
+        public void ToLocalDirection_ScreenUpAndRight()
+        {
+            var up = _projection.ToLocalDirection(Vector2.up);
+            var right = _projection.ToLocalDirection(Vector2.right);
+
+            Assert.That(math.distance(up, new float2(0.7071f, 0.7071f)), Is.LessThan(1e-3f), up.ToString());
+            Assert.That(math.distance(right, new float2(0.7071f, -0.7071f)), Is.LessThan(1e-3f), right.ToString());
+            Assert.That(_projection.ToLocalDirection(Vector2.zero), Is.EqualTo(float2.zero));
+        }
+    }
+}
