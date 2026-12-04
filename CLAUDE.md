@@ -22,7 +22,8 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 
 ## Process (required)
 
-- **Per task:** implement, run the tests, have a separate independent reviewer agent review the diff, fix valid findings, commit (one task = one commit), then report to Yura and wait for the go before the next task.
+- **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the code it touches). Then a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
 - **Per plan:** after a plan's last task, an independent reviewer reviews the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Its valid findings are fixed in their own PR before the next plan's first task.
 - Disagree with a design or balance decision? Say so openly, with numbers or examples, before or while implementing.
 

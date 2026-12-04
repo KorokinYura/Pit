@@ -77,7 +77,8 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 ## 5. Saving
 
 - The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
-- The game saves on exit; saving in the hub and on pause comes with the UI. A save that can't be loaded (broken or from a newer version) is never overwritten: it is renamed to `save.json.broken`, the player is told, and the game then saves as usual. **[Yura, 2026-12-03]** (Planned: today the save is only left untouched.)
+- The game saves on exit; saving in the hub and on pause comes with the UI. Every save keeps the one it replaces as a backup.
+- A save that can't be loaded (broken or from a newer version) is never overwritten: it is moved aside as `save.json.broken`, its backup is loaded instead (or a new game starts), and the game then saves as usual. **[Yura, 2026-12-03]** A save the load had to repair is copied before it is overwritten. **[builder]** Telling the player in the UI is planned (UI plan); until then it is logged.
 - Saved state that names content that no longer exists (a removed class or item) is skipped with a warning; everything else loads. Shipped content is therefore never renamed. **[builder]**
 
 ## 6. Open questions

@@ -10,7 +10,15 @@
 
 **Spec:** `docs/design/` (interface-and-graphics.md: camera, controls; world-and-locations.md; characters-and-progression.md: control modes). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (section 5 is rewritten by this plan). Built on Plans 01 and 02 unchanged, and on the fixes of the whole-codebase review of `main` (2026-12-03): start Task 1 only after those fixes are merged.
 
-**Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session, one task at a time: implement, run the task's tests, independent reviewer agent on the diff, fix, one commit, short report in Russian (with the smoke screenshot from Task 8 on), wait for Yura's go. After the last task: the whole-codebase review of `main` (`CLAUDE.md`, Process).
+**Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): for each task a fresh implementer subagent reads the task, `docs/design/` and `docs/architecture/dots-guidelines.md`, implements it and runs the task's tests; a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer; the session makes one commit, sends a short report in Russian (with the smoke screenshot from Task 8 on) and waits for Yura's go. After the last task: the whole-codebase review of `main`.
+
+**Milestones (one branch and PR to `main` each, merged when its tests are green and the whole PR is reviewed; a milestone may start in a fresh session that reads this plan, the design doc and the previous milestone's PR):**
+
+| Milestone | Tasks | What Yura sees |
+|---|---|---|
+| M1 — the field comes alive | 1–4 | Press Play on a save with a group in the field: the map, the units walking and fighting with HP bars, loot appearing and disappearing |
+| M2 — playable | 5–8 | Quick start from the debug panel, the camera on the hero, click, arrows, `Space`, zoom; hire, group, send, recall; the first real play |
+| M3 — measured | 9–11 | The stress test numbers against the ceilings and the first balance report table |
 
 ## Global Constraints
 
@@ -96,7 +104,7 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 - Create: `Scripts/Commands/Pit.Commands.asmdef` (references `Pit.Sim`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`), `csc.rsp` (`-nullable:enable`)
 - Modify: `Scripts/App/Pit.App.asmdef` (+ `Pit.Commands`), `SimInstaller.cs` (`using Pit.Commands`); `Tests/EditMode/Pit.Tests.EditMode.asmdef` (+ `Pit.Commands`); tests that `using Pit.App` for senders
 - Modify: `Sim/Content/ContentBlob.cs`, `ContentBlobBuilder.cs`
-- Create: `Scripts/App/SaveLocation.cs`; modify `PitLifetimeScope.cs` (uses it), `SaveSession.cs` (its comment points to Plan 05, the UI plan, after the renumbering), `Scripts/Save/FileSaveStore.cs` (`string Path { get; }`)
+- Create: `Scripts/App/SaveLocation.cs`; modify `PitLifetimeScope.cs` (uses it), `SaveSession.cs` (its comments point to Plan 05, the UI plan, after the renumbering)
 - Modify: `docs/architecture/dots-guidelines.md` section 2 (the `Pit.Commands` assembly and its dependency rules)
 - Test: `Tests/EditMode/Content/ContentBlobTests.cs`, `Tests/EditMode/App/CompositionTests.cs`
 

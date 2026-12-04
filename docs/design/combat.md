@@ -30,7 +30,7 @@
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range: it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
 
 ## Autobattle
 

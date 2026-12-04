@@ -2,7 +2,7 @@
 
 Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
 
-Process (see `CLAUDE.md`): one task at a time with an independent reviewer per task, and once per plan an independent review of the whole codebase on `main`.
+Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by a separate fresh reviewer agent; once per plan an independent review of the whole codebase on `main`.
 
 | Plan | State |
 |---|---|
