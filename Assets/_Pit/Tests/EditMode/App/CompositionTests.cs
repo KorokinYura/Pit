@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
@@ -21,6 +22,25 @@ namespace Pit.Tests.App
             using var container = builder.Build();
 
             Assert.That(container.Resolve<ISimCommandSender>(), Is.TypeOf<SimCommandSender>());
+        }
+
+        [Test]
+        public void CommandSenders_LiveInCommandsAssembly()
+        {
+            Assert.That(typeof(ISimCommandSender).Assembly.GetName().Name, Is.EqualTo("Pit.Commands"));
+            Assert.That(typeof(IItemCommandSender).Assembly.GetName().Name, Is.EqualTo("Pit.Commands"));
+        }
+
+        [Test]
+        public void SaveLocation_CommandLineOverride()
+        {
+            var location = new SaveLocation();
+
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "X:/tmp" }, "default"), Is.EqualTo("X:/tmp"));
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe" }, "default"), Is.EqualTo("default"));
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir" }, "default"), Is.EqualTo("default"));
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "" }, "default"), Is.EqualTo("default"));
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "  " }, "default"), Is.EqualTo("default"));
         }
 
         [Test]

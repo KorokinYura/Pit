@@ -1,7 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     public sealed class QuestCommandSender : IQuestCommandSender
     {

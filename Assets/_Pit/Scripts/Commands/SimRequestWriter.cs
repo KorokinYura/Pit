@@ -1,6 +1,6 @@
 using Unity.Entities;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>
     /// Writes request entities into the simulation world on the main thread, one entity per request; the simulation

@@ -2,7 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Unity.Entities;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>
     /// Item commands from the inventory, equipment and stash windows; invalid ones come back as CommandRejectedEvents. Each

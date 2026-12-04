@@ -64,7 +64,8 @@ Assets/_Pit/
     Presentation/   Pit.Presentation.asmdef  managed sync systems, views (GameObject/SpriteRenderer), camera, input
     UI/             Pit.UI.asmdef            windows, controllers, data aggregators (VContainer)
     Save/           Pit.Save.asmdef          save records, writer, loader, JSON (Newtonsoft), file store
-    App/            Pit.App.asmdef           composition root (VContainer), command senders, save session
+    Commands/       Pit.Commands.asmdef      command senders (UI -> ECS request entities), SimRequestWriter
+    App/            Pit.App.asmdef           composition root (VContainer), save session, save location
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests)
@@ -77,7 +78,8 @@ Assembly dependency rules:
 - `Pit.Sim` references only DOTS packages (`Unity.Entities`, `Unity.Burst`, `Unity.Collections`, `Unity.Mathematics`). No `MonoBehaviour`, `GameObject`, UI, VContainer.
 - `Pit.Authoring` → `Pit.Sim`. Authoring and baking only.
 - `Pit.Presentation`, `Pit.UI`, `Pit.Save` → `Pit.Sim`. The simulation does not know about them.
-- `Pit.App` (the composition root) → `Pit.Sim`, `Pit.Save`, VContainer; it wires command senders and the save session into the `LifetimeScope`.
+- `Pit.Commands` references only `Pit.Sim` and DOTS packages (`Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`). The command senders live here so that `Pit.Presentation`, `Pit.UI` and `Pit.DevTools` (→ `Pit.Commands`) can send commands without referencing `Pit.App`.
+- `Pit.App` (the composition root) → `Pit.Sim`, `Pit.Commands`, `Pit.Save`, VContainer; it wires command senders and the save session into the `LifetimeScope`. `-pitSaveDir <dir>` on the command line moves the save file's directory (`SaveLocation`).
 - `Pit.Save` serializes with Newtonsoft JSON (`com.unity.nuget.newtonsoft-json`): records are plain classes with public fields, enums are written as names (numbers are rejected on load), `Version` is required. It reads and writes a `World` on the main thread between ticks; `link.xml` keeps the assembly from being stripped.
 - One folder = one feature. Namespace mirrors the path: `Pit.Sim.Combat`, `Pit.UI.Windows`.
 
@@ -186,7 +188,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - An authoring that turns fields into components exposes `Create…` methods for them, so EditMode tests check its values without baking.
 - `ContentBlobBuilder` rejects content a system can't handle, with the asset key in the message, so a bad value fails the bake instead of the game: unknown references, duplicate keys or a key hashing to 0, out-of-range numbers (a unit's MaxHp, AttackSpeed and MoveSpeed of at least 1, since an enemy acts with its raw stats on its spawn tick; gold `0 ≤ GoldMin ≤ GoldMax`), damage on non-Enemy skills, a skill listed twice, spawn points off walkable cells. A new field that a formula divides by or rolls on gets its check here, with a `Build_…_Throws` test.
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
-- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
+- A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Class, item, enemy and location blobs also keep the key itself (`Key`, a `FixedString64Bytes`; the builder rejects one over 61 UTF-8 bytes) for display and debugging: no rule reads it. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
 - The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
 - No `Resources.LoadAll`.
 

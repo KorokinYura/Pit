@@ -5,7 +5,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>
     /// The only way managed code (UI, input) gives orders to the simulation: every call becomes a request entity that

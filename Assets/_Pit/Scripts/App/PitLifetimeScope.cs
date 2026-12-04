@@ -16,7 +16,8 @@ namespace Pit.App
             var world = World.DefaultGameObjectInjectionWorld
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
             new SimInstaller(world).Install(builder);
-            new SaveInstaller(Path.Combine(Application.persistentDataPath, "save.json")).Install(builder);
+            var saveDirectory = new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), Application.persistentDataPath);
+            new SaveInstaller(Path.Combine(saveDirectory, "save.json")).Install(builder);
         }
     }
 }

@@ -2,7 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     public sealed class ShopCommandSender : IShopCommandSender
     {

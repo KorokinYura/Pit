@@ -2,7 +2,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Unity.Entities;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     public sealed class ItemCommandSender : IItemCommandSender
     {

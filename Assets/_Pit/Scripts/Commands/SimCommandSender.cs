@@ -5,7 +5,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>
     /// Creates request entities in the simulation world on the main thread. Each call is a structural change and so a

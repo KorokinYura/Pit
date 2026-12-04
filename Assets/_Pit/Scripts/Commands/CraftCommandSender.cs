@@ -1,7 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     public sealed class CraftCommandSender : ICraftCommandSender
     {

@@ -1,7 +1,7 @@
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>Shop commands; invalid ones come back as CommandRejectedEvents.</summary>
     public interface IShopCommandSender

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;

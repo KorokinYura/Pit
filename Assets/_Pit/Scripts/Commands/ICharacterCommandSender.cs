@@ -1,7 +1,7 @@
 using Pit.Sim.Content;
 using Unity.Entities;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>Character setup commands (skill bar, heal threshold, skills); invalid ones come back as CommandRejectedEvents.</summary>
     public interface ICharacterCommandSender

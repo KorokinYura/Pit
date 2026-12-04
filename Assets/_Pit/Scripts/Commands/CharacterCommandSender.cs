@@ -3,7 +3,7 @@ using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Unity.Entities;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     public sealed class CharacterCommandSender : ICharacterCommandSender
     {

@@ -12,13 +12,13 @@ namespace Pit.App
     /// Loads the save once, on the first frame after the simulation's first tick created the player state, and saves when
     /// the application quits.
     /// - A save that can't be read or comes from a newer version is moved aside (save.json.broken) and its backup is
-    ///   loaded instead, or a new save starts (Yura, 2026-12-03); telling the player in the UI comes with Plan 04, until
+    ///   loaded instead, or a new save starts (Yura, 2026-12-03); telling the player in the UI comes with Plan 05, until
     ///   then it is logged.
     /// - A save the load had to repair (warnings) is copied first, since the quit save writes the repaired state over it.
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
     /// Saving only at quit misses crashes and mobile apps killed while suspended: saving from the hub UI, and on pause,
-    /// comes with Plan 04.
+    /// comes with Plan 05.
     /// </summary>
     public sealed class SaveSession : ITickable, IInitializable, IDisposable
     {

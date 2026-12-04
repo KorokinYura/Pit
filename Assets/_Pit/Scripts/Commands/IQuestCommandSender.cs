@@ -1,6 +1,6 @@
 using Pit.Sim.Content;
 
-namespace Pit.App
+namespace Pit.Commands
 {
     /// <summary>Quest log commands; invalid ones come back as CommandRejectedEvents.</summary>
     public interface IQuestCommandSender
