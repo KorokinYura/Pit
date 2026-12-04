@@ -20,6 +20,13 @@ namespace Pit.Tests.Stats
         }
 
         [Test]
+        public void MaxHp_NeverBelowOne()
+        {
+            var stats = Calc(new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100 }, (StatType.MaxHp, 0, -100));
+            Assert.That(stats.MaxHp, Is.EqualTo(1), "modifiers alone never kill a unit");
+        }
+
+        [Test]
         public void SpeedFloor()
         {
             Assert.That(Calc(attack: 1, (StatType.AttackSpeed, 0, -500)).AttackSpeed, Is.EqualTo(10));

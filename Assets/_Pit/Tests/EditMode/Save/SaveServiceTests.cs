@@ -47,16 +47,83 @@ namespace Pit.Tests.Save
         }
 
         [Test]
-        public void FileStore_WriteTwice_ReplacesTheSave()
+        public void FileStore_WriteTwice_ReplacesTheSaveAndKeepsTheOldOneAsBackup()
         {
-            var store = new FileSaveStore(Path.Combine(_directory, "save.json"));
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
 
             store.Write("first");
             store.Write("second");
 
             store.TryRead(out string json);
             Assert.That(json, Is.EqualTo("second"));
-            Assert.That(Directory.GetFiles(_directory).Length, Is.EqualTo(1));
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo("first"));
+            Assert.That(Directory.GetFiles(_directory).Length, Is.EqualTo(2), "no .tmp file left");
+        }
+
+        [Test]
+        public void FileStore_WriteThreeTimes_BackupIsTheSecondToLast()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+
+            store.Write("first");
+            store.Write("second");
+            store.Write("third");
+
+            Assert.That(File.ReadAllText(path), Is.EqualTo("third"));
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo("second"));
+        }
+
+        /// <summary>A write cut off between its two renames leaves only the backup: it is read as the save, not lost.</summary>
+        [Test]
+        public void FileStore_OnlyTheBackupLeft_ReadsItAsTheSave()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+            store.Write("first");
+            store.Write("second");
+            File.Delete(path);
+
+            Assert.That(store.TryRead(out string json), Is.True);
+            Assert.That(json, Is.EqualTo("first"));
+            store.Write("third");
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo("first"), "the last good save is the backup, not overwritten");
+        }
+
+        [Test]
+        public void FileStore_KeepCopy_LeavesTheSaveInPlace()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+            store.Write("old");
+
+            string copyPath = store.KeepCopy("before-repair");
+            string secondCopyPath = store.KeepCopy("before-repair");
+
+            Assert.That(copyPath, Is.EqualTo(path + ".before-repair"));
+            Assert.That(secondCopyPath, Is.EqualTo(path + ".before-repair.2"), "an earlier copy is never overwritten");
+            Assert.That(File.ReadAllText(copyPath), Is.EqualTo("old"));
+            Assert.That(store.TryRead(out string json), Is.True);
+            Assert.That(json, Is.EqualTo("old"));
+        }
+
+        [Test]
+        public void FileStore_SetAside_NeverOverwritesAnEarlierOne()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+            store.Write("first broken");
+            string first = store.SetAside("broken");
+            store.Write("second broken");
+
+            string second = store.SetAside("broken");
+
+            Assert.That(first, Is.EqualTo(path + ".broken"));
+            Assert.That(second, Is.EqualTo(path + ".broken.2"));
+            Assert.That(File.ReadAllText(first), Is.EqualTo("first broken"));
+            Assert.That(File.ReadAllText(second), Is.EqualTo("second broken"));
+            Assert.That(store.TryRead(out _), Is.False, "the next write starts a new save");
         }
 
         [Test]
@@ -115,20 +182,109 @@ namespace Pit.Tests.Save
         }
 
         [Test]
-        public void Session_UnreadableSave_LoggedNotRetried()
+        public void Session_UnreadableOrNewerSave_SetAsideAndSavingGoesOn([Values(false, true)] bool newer)
         {
             using var sim = new SimTestWorld();
             sim.Tick();
-            var saves = new CountingSaves { LoadError = new FormatException("broken") };
+            var saves = new CountingSaves { LoadError = newer ? new NotSupportedException("newer") : new FormatException("broken") };
             var session = new SaveSession(sim.World, saves);
 
-            LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
+            LogAssert.Expect(LogType.Error, new Regex("moved to save.json.broken"));
             session.Tick();
             session.Tick();
             session.SaveIfLoaded();
 
-            Assert.That(saves.Loads, Is.EqualTo(1));
-            Assert.That(saves.Saves, Is.EqualTo(0), "a save that failed to load is never overwritten");
+            Assert.That(saves.Loads, Is.EqualTo(2), "once more after the set-aside, for the backup");
+            Assert.That(saves.SetAsides, Is.EqualTo(1));
+            Assert.That(saves.Saves, Is.EqualTo(1), "a new save starts once the broken one is out of the way");
+        }
+
+        [Test]
+        public void Session_UnreadableSaveThatCannotBeMoved_NeverOverwritten()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") };
+            var session = new SaveSession(sim.World, saves);
+
+            LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(saves.Saves, Is.EqualTo(0));
+        }
+
+        /// <summary>A failure that isn't about the file (a bug, an I/O error) leaves the file alone: it is neither moved nor overwritten.</summary>
+        [Test]
+        public void Session_OtherLoadError_NeitherMovedNorOverwritten()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { LoadError = new IOException("locked") };
+            var session = new SaveSession(sim.World, saves);
+
+            LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(saves.SetAsides, Is.EqualTo(0));
+            Assert.That(saves.Saves, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Session_RepairedLoad_KeepsACopyBeforeSaving()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "Character 'a' has an unknown class; it is skipped." }) };
+            var session = new SaveSession(sim.World, saves);
+
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(saves.Copies, Is.EqualTo(1));
+            Assert.That(saves.Saves, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Session_RepairedLoadWithoutACopy_NeverOverwritten()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") };
+            var session = new SaveSession(sim.World, saves);
+
+            LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(saves.Saves, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Session_CleanLoad_NoCopy()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { Report = new SaveLoadReport(Array.Empty<string>()) };
+            var session = new SaveSession(sim.World, saves);
+
+            session.Tick();
+
+            Assert.That(saves.Copies, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Session_QuitSaveFails_LoggedNotThrown()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var saves = new CountingSaves { SaveError = new IOException("disk full") };
+            var session = new SaveSession(sim.World, saves);
+            session.Tick();
+
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            Assert.DoesNotThrow(session.SaveIfLoaded);
         }
 
         [Test]
@@ -145,6 +301,51 @@ namespace Pit.Tests.Save
             session.Tick();
             session.SaveIfLoaded();
             Assert.That(saves.Saves, Is.EqualTo(1));
+        }
+
+        /// <summary>A garbled save on disk with no backup: it ends up as save.json.broken and the quit writes a new save.</summary>
+        [Test]
+        public void Session_BrokenFileWithoutBackup_SetAsideAndNewSaveWritten()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            Directory.CreateDirectory(_directory);
+            File.WriteAllText(path, "not a save");
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+
+            LogAssert.Expect(LogType.Error, new Regex("moved to"));
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("not a save"));
+            Assert.That(new SaveSerializer().Deserialize(File.ReadAllText(path)), Is.Not.Null, "a new, valid save");
+        }
+
+        /// <summary>A save garbled after a good one was written: the good one comes back from the backup.</summary>
+        [Test]
+        public void Session_BrokenFileWithBackup_LoadsTheBackup()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            using (var original = new SimTestWorld())
+            {
+                original.Tick();
+                original.Gold = 250;
+                var service = CreateService(original.World, new FileSaveStore(path));
+                service.Save();
+                service.Save();
+            }
+
+            File.WriteAllText(path, "garbled");
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+
+            LogAssert.Expect(LogType.Error, new Regex("moved to"));
+            session.Tick();
+
+            Assert.That(sim.Gold, Is.EqualTo(250));
+            Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("garbled"));
         }
 
         [Test]
@@ -179,19 +380,46 @@ namespace Pit.Tests.Save
                 json = _json ?? string.Empty;
                 return _json != null;
             }
+
+            public string KeepCopy(string label)
+            {
+                return label;
+            }
+
+            public string SetAside(string label)
+            {
+                _json = null;
+                return label;
+            }
         }
 
         private sealed class CountingSaves : ISaveService
         {
             public int Loads { get; private set; }
 
+            public int Saves { get; private set; }
+
+            public int Copies { get; private set; }
+
+            public int SetAsides { get; private set; }
+
+            public SaveLoadReport? Report { get; set; }
+
             public Exception? LoadError { get; set; }
 
-            public int Saves { get; private set; }
+            public Exception? SaveError { get; set; }
+
+            public Exception? CopyError { get; set; }
+
+            public Exception? SetAsideError { get; set; }
 
             public void Save()
             {
                 Saves++;
+                if (SaveError != null)
+                {
+                    throw SaveError;
+                }
             }
 
             public SaveLoadReport? Load()
@@ -202,7 +430,31 @@ namespace Pit.Tests.Save
                     throw LoadError;
                 }
 
-                return null;
+                return Report;
+            }
+
+            public string KeepUnrepairedCopy()
+            {
+                Copies++;
+                if (CopyError != null)
+                {
+                    throw CopyError;
+                }
+
+                return "save.json.before-repair";
+            }
+
+            public string SetAsideUnreadable()
+            {
+                SetAsides++;
+                if (SetAsideError != null)
+                {
+                    throw SetAsideError;
+                }
+
+                // Like a file store without a backup: once the broken save is moved, there is no save to load.
+                LoadError = null;
+                return "save.json.broken";
             }
         }
     }

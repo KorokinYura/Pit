@@ -122,9 +122,11 @@ namespace Pit.Tests.Support
             if (TryGetSingletonEntity<BuybackList>(sim, out var buyback))
             {
                 var entries = entities.GetBuffer<BuybackEntry>(buyback);
+                Add(entities.GetComponentData<BuybackList>(buyback).LastSaleId);
                 Add(entries.Length);
                 foreach (var entry in entries)
                 {
+                    Add(entry.SaleId);
                     Add(entry.ItemId.Value);
                     Add(entry.Count);
                     Add(InstanceId(sim, entry.Instance));

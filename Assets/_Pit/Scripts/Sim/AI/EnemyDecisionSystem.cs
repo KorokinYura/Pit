@@ -1,5 +1,8 @@
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Movement;
+using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -12,10 +15,12 @@ using Unity.Transforms;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange. With a target the
-    /// enemy uses the first ready enemy-targeted skill in range (its skills, then the basic attack); if only cooldowns
-    /// stand in the way it waits in place; otherwise it walks until the target is within basic attack range.
-    /// Without a target it walks back home. Enemies are processed by PersistentId, so the result is deterministic.
+    /// Writes intents for living enemies. Target: the nearest living player unit within AggroRange that the enemy can
+    /// either hit from where it stands (within the longest range of its enemy-targeted skills) or walk to (connected on
+    /// the nav grid). With a target the enemy uses the first ready enemy-targeted skill in range (its skills, then the
+    /// basic attack); if only cooldowns stand in the way, or the target can't be walked to, it waits in place; otherwise
+    /// it walks until the target is within basic attack range. Without a target it walks back home. Enemies are
+    /// processed per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
     [UpdateAfter(typeof(EnemySpawnSystem))]
@@ -27,12 +32,14 @@ namespace Pit.Sim.AI
         public void OnCreate(ref SystemState state)
         {
             _enemies = SystemAPI.QueryBuilder()
-                .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown>()
+                .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithDisabled<Dead>()
                 .Build();
             state.RequireForUpdate(_enemies);
             state.RequireForUpdate<DecisionRules>();
+            state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<LocationRegistry>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<PhysicsWorldSingleton>();
@@ -51,30 +58,48 @@ namespace Pit.Sim.AI
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, persistentIds, SystemAPI.GetComponentLookup<Dead>(true), radii, transforms),
+                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, SystemAPI.GetComponentLookup<Dead>(true), radii, transforms),
                 Transforms = transforms,
                 Radii = radii,
                 Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
+                Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
-            var enemies = _enemies.ToEntityArray(Allocator.Temp);
-            enemies.Sort(new PersistentIdComparer(persistentIds));
-            for (int i = 0; i < enemies.Length; i++)
+            var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
+            var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var comparer = new PersistentIdComparer(persistentIds);
+            for (int index = 0; index < registry.Count; index++)
             {
-                var enemy = enemies[i];
-                ref var definition = ref context.Content.Value.Enemies[context.Content.Value.FindEnemy(SystemAPI.GetComponent<EnemyUnit>(enemy).DefinitionId)];
-                Decide(enemy, ref definition, SystemAPI.GetComponent<HomePosition>(enemy).Value, ref context);
+                var location = locations[registry.GetLocation(index)];
+                _enemies.SetSharedComponentFilter(new LocationId { Index = location.Index });
+                if (_enemies.IsEmpty)
+                {
+                    continue;
+                }
+
+                var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
+                var enemies = _enemies.ToEntityArray(Allocator.Temp);
+                enemies.Sort(comparer);
+                for (int i = 0; i < enemies.Length; i++)
+                {
+                    var enemy = enemies[i];
+                    ref var definition = ref context.Content.Value.Enemies[context.Content.Value.FindEnemy(SystemAPI.GetComponent<EnemyUnit>(enemy).DefinitionId)];
+                    Decide(enemy, ref definition, SystemAPI.GetComponent<HomePosition>(enemy).Value, map, ref context);
+                }
+
+                enemies.Dispose();
             }
 
-            enemies.Dispose();
+            _enemies.ResetFilter();
+            context.Sensed.Dispose();
         }
 
-        private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, ref DecisionContext context)
+        private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref DecisionContext context)
         {
             var body = context.Body(enemy);
-            if (!context.Sensor.TryFindNearest(body, definition.AggroRange, CollisionLayers.Player, enemy, out var target))
+            if (!TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo))
             {
                 if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
                 {
@@ -100,15 +125,59 @@ namespace Pit.Sim.AI
             }
 
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
-            if (distance <= basicAttack.Range)
+            if (distance <= basicAttack.Range || !canWalkTo)
             {
-                // In reach, only cooldowns are pending: hold position.
+                // In reach with only cooldowns pending, or a target behind walls that a skill reaches: hold position.
                 context.MoveIntents.SetComponentEnabled(enemy, false);
                 return;
             }
 
             // The stop distance is measured to the target's center, so its radius is added to reach its edge.
             context.Move(enemy, targetBody.Position, basicAttack.Range + targetBody.Radius);
+        }
+
+        /// <summary>
+        /// The nearest player unit within AggroRange that the enemy can hit from here (within its longest enemy-targeted
+        /// skill range) or walk to. A target it can't walk to would make movement search the whole grid on every replan
+        /// and freeze the enemy, so out of skill range it is ignored. <paramref name="canWalkTo"/> tells which case it is.
+        /// </summary>
+        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref DecisionContext context, out Entity target, out bool canWalkTo)
+        {
+            var body = context.Body(enemy);
+            float reach = LongestReach(ref definition, ref context);
+            var startCell = map.ToCell(body.Position);
+            context.Sensor.CollectNearestFirst(body, definition.AggroRange, CollisionLayers.Player, enemy, ref context.Sensed);
+            for (int i = 0; i < context.Sensed.Length; i++)
+            {
+                var candidate = context.Sensed[i];
+                canWalkTo = map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy));
+                if (canWalkTo || candidate.Distance <= reach)
+                {
+                    target = candidate.Unit;
+                    return true;
+                }
+            }
+
+            target = Entity.Null;
+            canWalkTo = false;
+            return false;
+        }
+
+        /// <summary>The longest range among the enemy's enemy-targeted skills, the basic attack included.</summary>
+        private float LongestReach(ref EnemyBlob definition, ref DecisionContext context)
+        {
+            float reach = 0f;
+            for (int i = 0; i <= definition.SkillIds.Length; i++)
+            {
+                var skillId = i < definition.SkillIds.Length ? definition.SkillIds[i] : definition.BasicAttackSkillId;
+                ref var skill = ref context.Content.Value.Skills[context.Content.Value.FindSkill(skillId)];
+                if (skill.Target == SkillTarget.Enemy)
+                {
+                    reach = math.max(reach, skill.Range);
+                }
+            }
+
+            return reach;
         }
 
         /// <summary>The first ready skill aimed at enemies whose range covers <paramref name="distance"/>: own skills in order, then the basic attack.</summary>
@@ -141,6 +210,8 @@ namespace Pit.Sim.AI
             public BufferLookup<SkillCooldown> Cooldowns;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
+            /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
+            public NativeList<SensedUnit> Sensed;
 
             public UnitBody Body(Entity unit)
             {

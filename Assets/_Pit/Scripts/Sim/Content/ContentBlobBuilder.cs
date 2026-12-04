@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
@@ -16,6 +17,12 @@ namespace Pit.Sim.Content
     /// </summary>
     public sealed class ContentBlobBuilder
     {
+        /// <summary>
+        /// A body must be narrower than one nav grid cell (1 unit): pathfinding and region connectivity assume any
+        /// one-cell corridor is passable, so a wider body gets stuck there forever.
+        /// </summary>
+        private const float MaxBodyRadius = 0.5f;
+
         public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions)
         {
             var ids = new KnownIds
@@ -67,6 +74,7 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.IsStarter = definition.IsStarter;
                 RejectBadCritStats(definition.BaseStats, definition.Key);
+                RejectBadBody(definition.BaseStats, definition.BodyRadius, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
@@ -148,6 +156,13 @@ namespace Pit.Sim.Content
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' heals {definition.HealPercent}% + {definition.HealAmount}; the percent must be 0…100, the amount ≥ 0, and an Enemy skill heals nobody.");
                 }
+
+                // Damage is requested for every target, so a Self, Ally or Group skill with damage would hurt friends.
+                bool damagesFriends = definition.DamagePercent > 0 && definition.Target != SkillTarget.Enemy;
+                if (definition.DamagePercent < 0 || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
+                }
             }
         }
 
@@ -191,6 +206,8 @@ namespace Pit.Sim.Content
                 ref var entry = ref array[i];
                 entry.Id = new ContentId(definition.Key);
                 RejectBadCritStats(definition.Stats, definition.Key);
+                RejectBadBody(definition.Stats, definition.BodyRadius, definition.Key);
+                RejectBadRewards(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
                 entry.BasicAttackSkillId = ResolveRequired(definition.BasicAttackSkill, ids.Skills, "skill", definition.Key);
@@ -459,6 +476,27 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
+        /// A unit needs MaxHp, AttackSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
+        /// it spawns, and attack speed divides the cooldown) and a radius that fits a one-cell corridor.
+        /// </summary>
+        private void RejectBadBody(in StatBlock stats, float bodyRadius, string key)
+        {
+            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
+            {
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
+            }
+        }
+
+        /// <summary>The gold roll needs 0 ≤ GoldMin ≤ GoldMax &lt; int.MaxValue (its upper bound is exclusive); experience is never negative.</summary>
+        private void RejectBadRewards(EnemyDefinition definition)
+        {
+            if (definition.GoldMin < 0 || definition.GoldMax < definition.GoldMin || definition.GoldMax == int.MaxValue || definition.XpReward < 0 || !(definition.AggroRange >= 0f))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Enemy '{definition.Key}' needs 0 ≤ GoldMin ≤ GoldMax < {int.MaxValue}, XpReward ≥ 0 and AggroRange ≥ 0.");
+            }
+        }
+
+        /// <summary>
         /// Kill names an enemy (and maybe a location), BringItems an item, ReachLevel neither; each needs Count >= 1,
         /// a level at least 2 since every character starts at level 1.
         /// </summary>
@@ -556,6 +594,11 @@ namespace Pit.Sim.Content
 
         private void BuildLocation(ref BlobBuilder builder, ref LocationBlob entry, LocationDefinition definition, KnownIds ids)
         {
+            if (definition.Size.x < 1 || definition.Size.y < 1)
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Location '{definition.Key}' has size {definition.Size}; both sides must be at least 1.");
+            }
+
             entry.Id = new ContentId(definition.Key);
             entry.Size = definition.Size;
             entry.EntryPosition = definition.EntryPosition;
@@ -583,6 +626,13 @@ namespace Pit.Sim.Content
             for (int s = 0; s < definition.SpawnPoints.Count; s++)
             {
                 var spawn = definition.SpawnPoints[s];
+                var cell = (int2)math.floor(spawn.Position);
+                bool isInside = math.all(math.isfinite(spawn.Position)) && cell.x >= 0 && cell.y >= 0 && cell.x < definition.Size.x && cell.y < definition.Size.y;
+                if (!isInside || !walkable[cell.y * definition.Size.x + cell.x] || spawn.RespawnTicks < 1)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Spawn point {s} of location '{definition.Key}' must stand on a walkable cell and respawn after at least 1 tick.");
+                }
+
                 spawnPoints[s] = new SpawnPointBlob
                 {
                     Position = spawn.Position,
@@ -668,12 +718,18 @@ namespace Pit.Sim.Content
             }
         }
 
+        /// <summary>Each skill once: a repeat would put one skill into two skill bar slots, which the bar never allows.</summary>
         private void BuildSkillIds(ref BlobBuilder builder, ref BlobArray<ContentId> target, List<string> skillKeys, KnownIds ids, string ownerKey)
         {
+            var listed = new HashSet<ContentId>();
             var array = builder.Allocate(ref target, skillKeys.Count);
             for (int s = 0; s < skillKeys.Count; s++)
             {
                 array[s] = ResolveRequired(skillKeys[s], ids.Skills, "skill", ownerKey);
+                if (!listed.Add(array[s]))
+                {
+                    throw new ArgumentException($"'{ownerKey}' lists skill '{skillKeys[s]}' twice.");
+                }
             }
         }
 
@@ -683,7 +739,13 @@ namespace Pit.Sim.Content
             foreach (var definition in definitions)
             {
                 var key = keyOf(definition);
-                if (!ids.Add(new ContentId(key)))
+                var id = new ContentId(key);
+                if (id.IsNone)
+                {
+                    throw new ArgumentException($"The {kind} key '{key}' hashes to 0, which means \"none\"; rename it.");
+                }
+
+                if (!ids.Add(id))
                 {
                     throw new ArgumentException($"Duplicate {kind} id for key '{key}'.");
                 }

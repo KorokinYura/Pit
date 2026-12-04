@@ -4,6 +4,10 @@ namespace Pit.Save
 {
     public sealed class SaveService : ISaveService
     {
+        /// <summary>The copy of a save as it was before a load repaired it.</summary>
+        private const string UnrepairedLabel = "before-repair";
+        private const string UnreadableLabel = "broken";
+
         private readonly World _world;
         private readonly ISaveStore _store;
         private readonly SaveSerializer _serializer;
@@ -27,6 +31,16 @@ namespace Pit.Save
         public SaveLoadReport? Load()
         {
             return _store.TryRead(out string json) ? _loader.Load(_world, _serializer.Deserialize(json)) : null;
+        }
+
+        public string KeepUnrepairedCopy()
+        {
+            return _store.KeepCopy(UnrepairedLabel);
+        }
+
+        public string SetAsideUnreadable()
+        {
+            return _store.SetAside(UnreadableLabel);
         }
     }
 }

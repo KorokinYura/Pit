@@ -46,6 +46,21 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void HugeHeal_FillsToMaxHp()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "drink_bandage").HealAmount = int.MaxValue;
+            using var sim = Started(content);
+            var hero = Solo(sim);
+            SetHealth(sim, hero, 50);
+
+            sim.OrderSkill(hero, "drink_bandage", hero);
+            sim.Tick();
+
+            Assert.That(Health(sim, hero), Is.EqualTo(100), "current + amount must not overflow");
+        }
+
+        [Test]
         public void FlatHealPotion_UsedBelowThreshold()
         {
             using var sim = new SimTestWorld();

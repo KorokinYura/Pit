@@ -43,19 +43,20 @@ namespace Pit.Tests.App
             var inventory = new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory };
             var equipment = new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
 
-            sender.MoveItem(stash, 1, equipment, 2, 3);
-            sender.SetLock(inventory, 4, true);
+            sender.MoveItem(stash, 1, new ContentId("iron_sword"), equipment, 2, 3);
+            sender.SetLock(inventory, 4, new ContentId("rat_tail"), true);
             sender.Unload(character);
-            sender.EnhanceItem(equipment, 5, stash, 6);
+            var instance = entityManager.CreateEntity();
+            sender.EnhanceItem(equipment, 5, new ContentId("iron_sword"), instance, stash, 6, new ContentId("weapon_scroll"));
             sender.DismantleItem(7, new ContentId("iron_sword"));
 
             var move = Request<MoveItemRequest>(entityManager);
-            Assert.That((move.From, move.FromSlot, move.To, move.ToSlot, move.Count), Is.EqualTo((stash, 1, equipment, 2, 3)));
+            Assert.That((move.From, move.FromSlot, move.ItemId, move.To, move.ToSlot, move.Count), Is.EqualTo((stash, 1, new ContentId("iron_sword"), equipment, 2, 3)));
             var itemLock = Request<SetItemLockRequest>(entityManager);
-            Assert.That((itemLock.Container, itemLock.Slot, itemLock.IsLocked), Is.EqualTo((inventory, 4, true)));
+            Assert.That((itemLock.Container, itemLock.Slot, itemLock.ItemId, itemLock.IsLocked), Is.EqualTo((inventory, 4, new ContentId("rat_tail"), true)));
             Assert.That(Request<UnloadInventoryRequest>(entityManager).Character, Is.EqualTo(character));
             var enhance = Request<EnhanceItemRequest>(entityManager);
-            Assert.That((enhance.Container, enhance.Slot, enhance.ScrollContainer, enhance.ScrollSlot), Is.EqualTo((equipment, 5, stash, 6)));
+            Assert.That((enhance.Container, enhance.Slot, enhance.ItemId, enhance.Instance, enhance.ScrollContainer, enhance.ScrollSlot, enhance.ScrollItemId), Is.EqualTo((equipment, 5, new ContentId("iron_sword"), instance, stash, 6, new ContentId("weapon_scroll"))));
             var dismantle = Request<DismantleItemRequest>(entityManager);
             Assert.That((dismantle.Slot, dismantle.ItemId), Is.EqualTo((7, new ContentId("iron_sword"))));
         }
@@ -70,14 +71,14 @@ namespace Pit.Tests.App
 
             sender.Buy(new ContentId("general_store"), new ContentId("rage_potion"), 2, target);
             sender.Sell(3, new ContentId("rat_tail"), 4);
-            sender.Buyback(5, new ContentId("iron_sword"));
+            sender.Buyback(5);
 
             var buy = Request<BuyItemRequest>(entityManager);
             Assert.That((buy.ShopId, buy.ItemId, buy.Count, buy.Target), Is.EqualTo((new ContentId("general_store"), new ContentId("rage_potion"), 2, target)));
             var sell = Request<SellItemRequest>(entityManager);
             Assert.That((sell.Slot, sell.ItemId, sell.Count), Is.EqualTo((3, new ContentId("rat_tail"), 4)));
             var buyback = Request<BuybackItemRequest>(entityManager);
-            Assert.That((buyback.Index, buyback.ItemId), Is.EqualTo((5, new ContentId("iron_sword"))));
+            Assert.That(buyback.SaleId, Is.EqualTo(5UL));
         }
 
         [Test]

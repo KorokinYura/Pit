@@ -17,6 +17,13 @@ namespace Pit.Sim.Movement
         public float RetargetDistance;
         /// <summary>Edge distance at which a moving unit waits for a moving unit ahead of it with a smaller PersistentId.</summary>
         public float YieldDistance;
+        /// <summary>
+        /// Extra reach of unit sensor queries: the collision world is built by the previous physics step, so a unit may
+        /// have moved up to about one step's distance since. At least the fastest unit's speed times the tick length.
+        /// </summary>
+        public float SensorMargin;
+        /// <summary>Gap between neighbouring bodies when a group is placed in formation at a location's entry point.</summary>
+        public float FormationGap;
 
         /// <summary>World units per second for a MoveSpeed stat given in percent.</summary>
         public float CalculateMoveSpeed(int moveSpeedPercent)

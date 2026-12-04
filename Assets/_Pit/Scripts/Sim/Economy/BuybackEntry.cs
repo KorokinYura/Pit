@@ -3,18 +3,24 @@ using Unity.Entities;
 
 namespace Pit.Sim.Economy
 {
-    /// <summary>Tag of the buyback list singleton; its BuybackEntry buffer holds the last sales, oldest first.</summary>
+    /// <summary>
+    /// The buyback list singleton; its BuybackEntry buffer holds the last sales, oldest first. LastSaleId is the id of the
+    /// newest sale; ids are not saved, so a load numbers the restored entries on from the current counter.
+    /// </summary>
     public struct BuybackList : IComponentData
     {
+        public ulong LastSaleId;
     }
 
     /// <summary>
     /// One recent sale that can be bought back for the gold it paid. Instance keeps a sold upgraded item alive (with its
-    /// upgrades) until a newer sale pushes the entry out of the list.
+    /// upgrades) until a newer sale pushes the entry out of the list. SaleId names the entry in a buyback request, so
+    /// sales and buybacks that shift the list in the same tick never make a request land on another entry.
     /// </summary>
     [InternalBufferCapacity(0)]
     public struct BuybackEntry : IBufferElementData
     {
+        public ulong SaleId;
         public ContentId ItemId;
         public int Count;
         public Entity Instance;

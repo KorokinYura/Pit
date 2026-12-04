@@ -55,7 +55,9 @@ namespace Pit.Tests.Authoring
 
             Assert.That((stats.BasicCritChance, stats.PhysicalCritChance, stats.MagicCritChance), Is.EqualTo((50, 50, 50)));
             Assert.That((stats.BasicCritPower, stats.PhysicalCritPower, stats.MagicCritPower), Is.EqualTo((200, 200, 200)));
+            Assert.That((stats.AttackSpeed, stats.MoveSpeed), Is.EqualTo((100, 100)), "a new class can act and move");
             var enemy = Create<EnemyAsset>("rat").Stats;
+            Assert.That((enemy.AttackSpeed, enemy.MoveSpeed), Is.EqualTo((100, 100)), "a new enemy can act and move");
             Assert.That((enemy.BasicCritChance, enemy.PhysicalCritChance, enemy.MagicCritChance), Is.EqualTo((0, 0, 0)));
             Assert.That((enemy.BasicCritPower, enemy.PhysicalCritPower, enemy.MagicCritPower), Is.EqualTo((200, 200, 200)));
         }
@@ -244,6 +246,7 @@ namespace Pit.Tests.Authoring
         public void Convert_MissingReference_ReportedByBuilder()
         {
             var warrior = Create<ClassAsset>("warrior");
+            warrior.BaseStats.MaxHp = 100;
 
             var content = new ContentAssetConverter().Convert(new ScriptableObject[] { warrior });
 

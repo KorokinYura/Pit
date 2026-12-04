@@ -13,10 +13,9 @@ namespace Pit.Sim.Economy
 {
     /// <summary>
     /// Buys recent sales back into the shared stash for the gold they paid, instance and all, and removes them from the
-    /// buyback list. An index out of range, an entry that doesn't hold the expected item, an item missing from content or
-    /// too little gold is rejected. Requests are applied from the highest index down, so removing an entry never shifts
-    /// the index of a later request; equal indices by item id. Once an entry is bought, a later request for the same or a
-    /// higher index is rejected: it would land on a newer entry the player never picked.
+    /// buyback list. A request names its entry by sale id, so earlier sales and buybacks that shift the list never redirect
+    /// it; a sale no longer in the list (bought back or pushed out), an item missing from content or too little gold is
+    /// rejected. Requests are applied in sale id order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LearnSkillSystem))]
@@ -53,18 +52,18 @@ namespace Pit.Sim.Economy
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            int bought = int.MaxValue;
             var requests = OrderRequests();
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i].Request;
-                if (request.Index < 0 || request.Index >= buyback.Length || request.Index >= bought || buyback[request.Index].ItemId != request.ItemId)
+                int index = IndexOf(buyback, request.SaleId);
+                if (index < 0)
                 {
-                    rejections.Reject("Only the expected item in the buyback list can be bought back.");
+                    rejections.Reject("This sale is no longer in the buyback list.");
                     continue;
                 }
 
-                var entry = buyback[request.Index];
+                var entry = buyback[index];
                 if (wallet.Gold < entry.Price)
                 {
                     rejections.Reject("Not enough gold.");
@@ -78,14 +77,26 @@ namespace Pit.Sim.Economy
                 }
 
                 wallet.Gold -= entry.Price;
-                buyback.RemoveAt(request.Index);
-                bought = request.Index;
+                buyback.RemoveAt(index);
             }
 
             requests.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        private int IndexOf(DynamicBuffer<BuybackEntry> buyback, ulong saleId)
+        {
+            for (int i = 0; i < buyback.Length; i++)
+            {
+                if (buyback[i].SaleId == saleId)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
@@ -109,8 +120,7 @@ namespace Pit.Sim.Economy
 
             public int CompareTo(OrderedRequest other)
             {
-                int order = other.Request.Index.CompareTo(Request.Index);
-                return order != 0 ? order : Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                return Request.SaleId.CompareTo(other.Request.SaleId);
             }
         }
     }

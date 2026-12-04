@@ -574,10 +574,30 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.InventoryOf(hero), 2).IsEmpty, Is.True);
         }
 
+        /// <summary>A swap earlier in the tick puts another item into the slot a later move names; that move is rejected.</summary>
+        [Test]
+        public void Move_SlotRefilledEarlierThisTick_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "leather_cap", 1);
+            CreateMove(sim, sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
+            CreateMove(sim, sim.InventoryOf(hero), 1, sim.InventoryOf(sim.Stash), -1);
+
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo("The slot no longer holds that item."));
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "leather_cap", 1);
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "rusty_sword", 1);
+            Assert.That(Count(sim, sim.Stash, "rusty_sword"), Is.EqualTo(0));
+        }
+
         private void CreateMove(SimTestWorld sim, ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot });
+            sim.EntityManager.AddComponentData(request, new MoveItemRequest { From = from, FromSlot = fromSlot, ItemId = sim.SeenItem(from, fromSlot), To = to, ToSlot = toSlot });
         }
 
         private ItemStack Get(SimTestWorld sim, ItemContainerRef container, int slot)

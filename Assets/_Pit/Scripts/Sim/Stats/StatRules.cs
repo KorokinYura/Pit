@@ -16,8 +16,14 @@ namespace Pit.Sim.Stats
         public const int MinCritPower = 100;
 
         /// <summary>
-        /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (speeds: MinSpeedPercent, crit
-        /// powers: MinCritPower); crit chances never above MaxCritChance.
+        /// MaxHp never drops to 0: health is clamped to MaxHp, so a MaxHp of 0 would kill the unit with no damage and
+        /// credit the kill to whoever hit it last.
+        /// </summary>
+        public const int MinMaxHp = 1;
+
+        /// <summary>
+        /// Per stat: (base + sum of flat) * (100 + sum of percent) / 100, never below 0 (MaxHp: 1, so modifiers alone
+        /// never kill; speeds: MinSpeedPercent; crit powers: MinCritPower); crit chances never above MaxCritChance.
         /// </summary>
         public StatBlock CalculateFinalStats(in StatBlock baseStats, DynamicBuffer<StatModifier> modifiers)
         {
@@ -32,7 +38,7 @@ namespace Pit.Sim.Stats
 
             return new StatBlock
             {
-                MaxHp = Apply(baseStats.MaxHp, flat.MaxHp, percent.MaxHp, 0),
+                MaxHp = Apply(baseStats.MaxHp, flat.MaxHp, percent.MaxHp, MinMaxHp),
                 Attack = Apply(baseStats.Attack, flat.Attack, percent.Attack, 0),
                 Defense = Apply(baseStats.Defense, flat.Defense, percent.Defense, 0),
                 DebuffResist = Apply(baseStats.DebuffResist, flat.DebuffResist, percent.DebuffResist, 0),

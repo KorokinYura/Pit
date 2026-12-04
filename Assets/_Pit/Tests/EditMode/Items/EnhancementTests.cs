@@ -444,6 +444,53 @@ namespace Pit.Tests.Items
             Assert.That(scroll.ScrollType, Is.EqualTo(ScrollType.Stable));
         }
 
+        /// <summary>A request naming items the slots no longer hold (refilled earlier in the tick) touches neither of them.</summary>
+        [Test]
+        public void Enhance_SlotHoldsAnotherItem_Rejected([Values(false, true)] bool scrollChanged)
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+            var request = new EnhanceItemRequest
+            {
+                Container = Stash(sim),
+                Slot = 0,
+                ItemId = new ContentId(scrollChanged ? "iron_sword" : "rusty_sword"),
+                ScrollContainer = Stash(sim),
+                ScrollSlot = 1,
+                ScrollItemId = new ContentId(scrollChanged ? "armor_scroll" : "weapon_scroll"),
+            };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), request);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The slot no longer holds that item."));
+            AssertSlot(sim, Stash(sim), 0, "iron_sword", 1);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// The player drops a normal scroll on a fresh sword while a swap in the same tick moves a +2 copy of the same item
+        /// into that slot: the request names the fresh copy, so the +2 one is never put at risk.
+        /// </summary>
+        [Test]
+        public void Enhance_SameItemSwappedInThisTick_Rejected()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+            var enhanced = CreateInstance(sim, "iron_sword", 2);
+            sim.Put(Stash(sim), 2, "iron_sword", 1, instance: enhanced);
+            RequestEnhance(sim, Stash(sim), 0, Stash(sim), 1);
+            var swap = new MoveItemRequest { From = Stash(sim), FromSlot = 2, ItemId = new ContentId("iron_sword"), To = Stash(sim), ToSlot = 0 };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), swap);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The slot no longer holds that item."));
+            Assert.That(Get(sim, Stash(sim), 0).Instance, Is.EqualTo(enhanced));
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(2));
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+        }
+
         /// <summary>A world after its first tick whose stash holds the item in slot 0 and the scrolls in slot 1.</summary>
         private SimTestWorld StashWith(string itemKey, int itemCount, string scrollKey, int scrollCount, uint seed = 1)
         {
@@ -482,7 +529,7 @@ namespace Pit.Tests.Items
 
         private void RequestEnhance(SimTestWorld sim, ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
         {
-            var request = new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot };
+            var request = new EnhanceItemRequest { Container = container, Slot = slot, ItemId = sim.SeenItem(container, slot), Instance = sim.SeenStack(container, slot).Instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = sim.SeenItem(scrollContainer, scrollSlot) };
             sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), request);
         }
 
