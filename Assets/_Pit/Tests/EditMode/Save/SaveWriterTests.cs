@@ -127,6 +127,55 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Write_WatchedGroup_StoresItsId()
+        {
+            using var sim = new SimTestWorld();
+            sim.CreateGroup(sim.Hire("a", "warrior"));
+            var watched = sim.CreateGroup(sim.Hire("b", "warrior"));
+            sim.Observe(watched);
+
+            Assert.That(_writer.Write(sim.World).ObservedGroupId, Is.EqualTo(IdOf(sim, watched)));
+        }
+
+        /// <summary>
+        /// A quit right after a load, before the observe request is handled: the group ObserveGroupSystem leaves watched
+        /// once it handles the pending requests (a gone group, a group, the hub view and another group) is written.
+        /// </summary>
+        [Test]
+        public void Write_WatchRequested_StoresTheGroupThatWouldBeWatched()
+        {
+            using var sim = new SimTestWorld();
+            var first = sim.CreateGroup(sim.Hire("a", "warrior"));
+            var second = sim.CreateGroup(sim.Hire("b", "warrior"));
+            var gone = sim.CreateGroup(sim.Hire("c", "warrior"));
+            sim.Disband(gone);
+            foreach (var group in new[] { gone, second, Entity.Null, first })
+            {
+                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ObserveGroupRequest { Group = group });
+            }
+
+            ulong written = _writer.Write(sim.World).ObservedGroupId;
+            sim.Tick();
+
+            var watched = sim.GetSingleton<ObservedGroup>().Group;
+            Assert.That(watched, Is.Not.EqualTo(Entity.Null), "the case is not the hub view");
+            Assert.That(written, Is.EqualTo(IdOf(sim, watched)));
+        }
+
+        [Test]
+        public void Write_WatchedGroupWithoutMembers_StoresNone()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.Observe(group);
+            sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Clear();
+            sim.EntityManager.SetComponentData(hero, new GroupMember { Group = Entity.Null });
+
+            Assert.That(_writer.Write(sim.World).ObservedGroupId, Is.Zero);
+        }
+
+        [Test]
         public void Write_PendingInstance_Skipped()
         {
             using var sim = new SimTestWorld();

@@ -22,8 +22,8 @@ namespace Pit.Save
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
     /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects,
-    /// cooldowns, enemies, ground items and the observed group; a group saved in a location goes back in through
-    /// ReenterLocation.
+    /// cooldowns, enemies and ground items; a group saved in a location goes back in through ReenterLocation, and the
+    /// watched group is watched again through an ObserveGroupRequest, as the player would ask for it.
     /// </summary>
     public sealed class SaveLoader
     {
@@ -87,6 +87,9 @@ namespace Pit.Save
             /// <summary>Ids of the saved characters, reserved first: an id clash costs an item its upgrades, never a character.</summary>
             private readonly HashSet<ulong> _characterIds = new HashSet<ulong>();
             private readonly Dictionary<ulong, Entity> _characters = new Dictionary<ulong, Entity>();
+            private readonly Dictionary<ulong, Entity> _groups = new Dictionary<ulong, Entity>();
+            /// <summary>PersistentIds of the loaded groups that go back into a location.</summary>
+            private readonly List<ulong> _fieldGroupIds = new List<ulong>();
             /// <summary>Character items that no longer fit their slot; they go to the stash after its own slots.</summary>
             private readonly List<ItemStack> _toStash = new List<ItemStack>();
             private int _activeCharacterLimit;
@@ -126,6 +129,7 @@ namespace Pit.Save
                     RestoreGroup(group);
                 }
 
+                RestoreObservedGroup(save.ObservedGroupId);
                 RestorePersistentIds(save.NextPersistentId);
             }
 
@@ -557,6 +561,7 @@ namespace Pit.Save
                 }
 
                 var group = _commands.CreateEntity();
+                _groups.Add(record.Id, group);
                 _commands.AddComponent(group, new PersistentId { Value = record.Id });
                 _commands.AddComponent(group, new Group { Location = Entity.Null });
                 var entries = _commands.AddBuffer<GroupMemberEntry>(group);
@@ -579,6 +584,34 @@ namespace Pit.Save
                 }
 
                 _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
+                _fieldGroupIds.Add(record.Id);
+            }
+
+            /// <summary>
+            /// Watches the saved group again, wherever it is; when the save names none (the hub view, or an older save) or
+            /// a group that was not loaded, the group with the lowest id among those going back into a location; with
+            /// none, nothing (the world starts in the hub view). Asked for with the request the player's command makes,
+            /// so ObserveGroupSystem stays the one place that switches the watched group.
+            /// </summary>
+            private void RestoreObservedGroup(ulong savedId)
+            {
+                if (savedId != 0 && !_groups.ContainsKey(savedId))
+                {
+                    Warn($"The watched group {savedId} was not loaded; the first group in a location, if any, is watched instead.");
+                }
+
+                if (!_groups.TryGetValue(savedId, out var group))
+                {
+                    if (_fieldGroupIds.Count == 0)
+                    {
+                        return;
+                    }
+
+                    group = _groups[_fieldGroupIds.Min()];
+                }
+
+                var request = _commands.CreateEntity();
+                _commands.AddComponent(request, new ObserveGroupRequest { Group = group });
             }
 
             /// <summary>

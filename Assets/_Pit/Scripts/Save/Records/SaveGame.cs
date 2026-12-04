@@ -5,7 +5,7 @@ namespace Pit.Save.Records
 {
     /// <summary>
     /// The whole player state in a save file. Holds content ids, PersistentIds and slot indices, never entities. Not
-    /// saved by design: positions, health, effects, cooldowns, enemies, ground items and the observed group.
+    /// saved by design: positions, health, effects, cooldowns, enemies and ground items.
     /// </summary>
     public sealed class SaveGame
     {
@@ -24,6 +24,11 @@ namespace Pit.Save.Records
         public List<CharacterRecord> Characters = new List<CharacterRecord>();
         /// <summary>Ordered by PersistentId.</summary>
         public List<GroupRecord> Groups = new List<GroupRecord>();
+        /// <summary>
+        /// PersistentId of the group the player watches, one of <see cref="Groups"/>; 0 = none (the hub view). A save
+        /// written before it was kept has no such field and reads as 0.
+        /// </summary>
+        public ulong ObservedGroupId;
         public List<ItemSlotRecord> Stash = new List<ItemSlotRecord>();
         /// <summary>Every upgraded item, wherever it lies (a slot or the buyback list); ordered by PersistentId.</summary>
         public List<ItemInstanceRecord> Instances = new List<ItemInstanceRecord>();

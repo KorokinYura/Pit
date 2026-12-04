@@ -117,6 +117,12 @@ namespace Pit.Tests.Integration
                     sender.ObserveGroup(groups[tick / switchObservedEvery % groups.Length]);
                 }
 
+                // The hash includes the watched group: the switching run ends in the hub view, as the other one does.
+                if (switchObservedEvery > 0 && tick == 2999)
+                {
+                    sender.ObserveGroup(Entity.Null);
+                }
+
                 sim.Tick();
             }
 
