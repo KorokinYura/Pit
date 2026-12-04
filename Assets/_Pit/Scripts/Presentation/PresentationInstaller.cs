@@ -1,4 +1,5 @@
 using Pit.Presentation.Map;
+using Pit.Presentation.Units;
 using VContainer;
 using VContainer.Unity;
 
@@ -26,6 +27,9 @@ namespace Pit.Presentation
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
+            builder.Register<TickClock>(Lifetime.Singleton);
+            builder.Register<UnitViewFactory>(Lifetime.Singleton);
+            builder.Register<UnitViews>(Lifetime.Singleton);
             builder.RegisterEntryPoint<PresentationLoop>();
         }
     }

@@ -1,4 +1,6 @@
 using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using UnityEngine;
 using VContainer.Unity;
 
 namespace Pit.Presentation
@@ -11,17 +13,25 @@ namespace Pit.Presentation
     {
         private readonly WatchedLocation _watched;
         private readonly MapView _map;
+        private readonly TickClock _clock;
+        private readonly UnitViews _units;
 
-        public PresentationLoop(WatchedLocation watched, MapView map)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units)
         {
             _watched = watched;
             _map = map;
+            _clock = clock;
+            _units = units;
         }
 
         public void LateTick()
         {
+            // Scaled time: the fixed step follows it, so views keep pace with a sped-up or paused simulation.
+            float now = Time.time;
             _watched.Refresh();
             _map.Sync();
+            _clock.Observe(now);
+            _units.Sync(now);
         }
     }
 }

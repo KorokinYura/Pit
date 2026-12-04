@@ -45,6 +45,14 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void ToViewWidth_GroundDiameterOnScreen()
+        {
+            // On a 2:1 isometric grid a ground diameter spans √2/2 of its length on screen.
+            Assert.That(_projection.ToViewWidth(2f), Is.EqualTo(math.SQRT2).Within(1e-4f));
+            Assert.That(_projection.ToViewWidth(0f), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void ToLocalDirection_ScreenUpAndRight()
         {
             var up = _projection.ToLocalDirection(Vector2.up);

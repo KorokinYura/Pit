@@ -9,7 +9,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
-    /// view root, a camera target and an orthographic camera) and a config with generated 4×4 sprites and tiles.
+    /// view root, a camera target and an orthographic camera) and a config with generated 4×4 sprites and tiles, colors,
+    /// sizes and the project's sorting layers.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
@@ -33,6 +34,17 @@ namespace Pit.Tests.Support
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
             Config.FloorTile = CreateTile(Color.green);
             Config.WallTile = CreateTile(Color.gray);
+            Config.UnitSprite = CreateSprite(Color.white, new Vector2(0.5f, 0f));
+            Config.CharacterColor = Color.blue;
+            Config.EnemyColor = Color.red;
+            Config.UnitLayer = "Units";
+            Config.SnapDistance = 2f;
+            Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
+            Config.HealthBarBack = Color.black;
+            Config.HealthBarFill = Color.green;
+            Config.HealthBarSize = new Vector2(0.8f, 0.08f);
+            Config.HealthBarOffset = 0.15f;
+            Config.OverlayLayer = "Overlay";
         }
 
         public PresentationScene Scene { get; }
@@ -42,14 +54,20 @@ namespace Pit.Tests.Support
         /// <summary>A tile with a generated sprite of one color, destroyed with the rig.</summary>
         public Tile CreateTile(Color color)
         {
+            var tile = Track(ScriptableObject.CreateInstance<Tile>());
+            tile.sprite = CreateSprite(color, new Vector2(0.5f, 0.5f));
+            return tile;
+        }
+
+        /// <summary>A 4×4 sprite of one color, one unit wide, with a normalized pivot; destroyed with the rig.</summary>
+        public Sprite CreateSprite(Color color, Vector2 pivot)
+        {
             var texture = Track(new Texture2D(4, 4));
             var pixels = new Color[16];
             Array.Fill(pixels, color);
             texture.SetPixels(pixels);
             texture.Apply();
-            var tile = Track(ScriptableObject.CreateInstance<Tile>());
-            tile.sprite = Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), new Vector2(0.5f, 0.5f), 4f));
-            return tile;
+            return Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), pivot, 4f));
         }
 
         public void Dispose()
