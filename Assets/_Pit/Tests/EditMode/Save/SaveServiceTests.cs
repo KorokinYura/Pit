@@ -62,6 +62,36 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void FileStore_WriteThreeTimes_BackupIsTheSecondToLast()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+
+            store.Write("first");
+            store.Write("second");
+            store.Write("third");
+
+            Assert.That(File.ReadAllText(path), Is.EqualTo("third"));
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo("second"));
+        }
+
+        /// <summary>A write cut off between its two renames leaves only the backup: it is read as the save, not lost.</summary>
+        [Test]
+        public void FileStore_OnlyTheBackupLeft_ReadsItAsTheSave()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            var store = new FileSaveStore(path);
+            store.Write("first");
+            store.Write("second");
+            File.Delete(path);
+
+            Assert.That(store.TryRead(out string json), Is.True);
+            Assert.That(json, Is.EqualTo("first"));
+            store.Write("third");
+            Assert.That(File.ReadAllText(path + ".bak"), Is.EqualTo("first"), "the last good save is the backup, not overwritten");
+        }
+
+        [Test]
         public void FileStore_KeepCopy_LeavesTheSaveInPlace()
         {
             string path = Path.Combine(_directory, "save.json");
@@ -69,8 +99,10 @@ namespace Pit.Tests.Save
             store.Write("old");
 
             string copyPath = store.KeepCopy("before-repair");
+            string secondCopyPath = store.KeepCopy("before-repair");
 
             Assert.That(copyPath, Is.EqualTo(path + ".before-repair"));
+            Assert.That(secondCopyPath, Is.EqualTo(path + ".before-repair.2"), "an earlier copy is never overwritten");
             Assert.That(File.ReadAllText(copyPath), Is.EqualTo("old"));
             Assert.That(store.TryRead(out string json), Is.True);
             Assert.That(json, Is.EqualTo("old"));
@@ -162,7 +194,7 @@ namespace Pit.Tests.Save
             session.Tick();
             session.SaveIfLoaded();
 
-            Assert.That(saves.Loads, Is.EqualTo(1));
+            Assert.That(saves.Loads, Is.EqualTo(2), "once more after the set-aside, for the backup");
             Assert.That(saves.SetAsides, Is.EqualTo(1));
             Assert.That(saves.Saves, Is.EqualTo(1), "a new save starts once the broken one is out of the way");
         }
@@ -271,6 +303,51 @@ namespace Pit.Tests.Save
             Assert.That(saves.Saves, Is.EqualTo(1));
         }
 
+        /// <summary>A garbled save on disk with no backup: it ends up as save.json.broken and the quit writes a new save.</summary>
+        [Test]
+        public void Session_BrokenFileWithoutBackup_SetAsideAndNewSaveWritten()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            Directory.CreateDirectory(_directory);
+            File.WriteAllText(path, "not a save");
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+
+            LogAssert.Expect(LogType.Error, new Regex("moved to"));
+            session.Tick();
+            session.SaveIfLoaded();
+
+            Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("not a save"));
+            Assert.That(new SaveSerializer().Deserialize(File.ReadAllText(path)), Is.Not.Null, "a new, valid save");
+        }
+
+        /// <summary>A save garbled after a good one was written: the good one comes back from the backup.</summary>
+        [Test]
+        public void Session_BrokenFileWithBackup_LoadsTheBackup()
+        {
+            string path = Path.Combine(_directory, "save.json");
+            using (var original = new SimTestWorld())
+            {
+                original.Tick();
+                original.Gold = 250;
+                var service = CreateService(original.World, new FileSaveStore(path));
+                service.Save();
+                service.Save();
+            }
+
+            File.WriteAllText(path, "garbled");
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+
+            LogAssert.Expect(LogType.Error, new Regex("moved to"));
+            session.Tick();
+
+            Assert.That(sim.Gold, Is.EqualTo(250));
+            Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("garbled"));
+        }
+
         [Test]
         public void Container_ResolvesSaveService()
         {
@@ -375,6 +452,8 @@ namespace Pit.Tests.Save
                     throw SetAsideError;
                 }
 
+                // Like a file store without a backup: once the broken save is moved, there is no save to load.
+                LoadError = null;
                 return "save.json.broken";
             }
         }

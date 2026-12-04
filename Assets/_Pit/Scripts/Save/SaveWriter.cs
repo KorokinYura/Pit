@@ -184,7 +184,11 @@ namespace Pit.Save
             return pendingSends.TryGetValue(group, out int locationId) ? locationId : 0;
         }
 
-        /// <summary>Send requests not handled yet, by group; of several for one group, the one SendGroupSystem would apply.</summary>
+        /// <summary>
+        /// Send requests not handled yet, by group; of several for one group, the lowest location id, which SendGroupSystem
+        /// tries first. A target it would reject (the hub, an unknown location) is written as is: the loader then warns or
+        /// the reentry is rejected, and the group stays in the hub.
+        /// </summary>
         private Dictionary<Entity, int> PendingSends(EntityManager entities)
         {
             var sends = new Dictionary<Entity, int>();

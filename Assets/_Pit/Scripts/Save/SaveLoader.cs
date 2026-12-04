@@ -460,14 +460,16 @@ namespace Pit.Save
                     var itemId = new ContentId(entry.ItemId);
                     int maxStack = _content.Value.Items[_content.Value.FindItem(itemId)].MaxStack;
                     int count = entry.Count;
+                    long price = entry.Price;
                     if (count > maxStack)
                     {
-                        Warn($"A recent sale holds {count} items, but a stack now takes {maxStack}; only {maxStack} can be bought back.");
+                        Warn($"A recent sale holds {count} items, but a stack now takes {maxStack}; only {maxStack} can be bought back, for their share of the price.");
+                        price = entry.Price / count * maxStack + entry.Price % count * maxStack / count;
                         count = maxStack;
                     }
 
                     var instance = ResolveInstance(entry.InstanceId, itemId, "A recent sale");
-                    buyback.Add(new BuybackEntry { SaleId = ++saleId, ItemId = itemId, Count = count, Instance = instance, Price = entry.Price });
+                    buyback.Add(new BuybackEntry { SaleId = ++saleId, ItemId = itemId, Count = count, Instance = instance, Price = price });
                 }
 
                 _commands.SetComponent(list, new BuybackList { LastSaleId = saleId });

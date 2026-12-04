@@ -11,8 +11,9 @@ namespace Pit.App
     /// <summary>
     /// Loads the save once, on the first frame after the simulation's first tick created the player state, and saves when
     /// the application quits.
-    /// - A save that can't be read or comes from a newer version is moved aside (save.json.broken) and the session starts
-    ///   a new save (Yura, 2026-12-03); telling the player in the UI comes with Plan 04, until then it is logged.
+    /// - A save that can't be read or comes from a newer version is moved aside (save.json.broken) and its backup is
+    ///   loaded instead, or a new save starts (Yura, 2026-12-03); telling the player in the UI comes with Plan 04, until
+    ///   then it is logged.
     /// - A save the load had to repair (warnings) is copied first, since the quit save writes the repaired state over it.
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
@@ -21,6 +22,15 @@ namespace Pit.App
     /// </summary>
     public sealed class SaveSession : ITickable, IInitializable, IDisposable
     {
+        private enum LoadOutcome
+        {
+            Loaded,
+            /// <summary>The save was unreadable and is moved aside; there may be a backup to load.</summary>
+            SetAside,
+            /// <summary>The save is left where it is and must not be overwritten.</summary>
+            Failed,
+        }
+
         private readonly World _world;
         private readonly ISaveService _saves;
         private bool _hasTriedLoad;
@@ -45,19 +55,17 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
-            SaveLoadReport? report;
-            try
+            var outcome = TryLoad(out var report);
+            if (outcome == LoadOutcome.SetAside)
             {
-                report = _saves.Load();
+                // The backup, if there is one, is the save now.
+                outcome = TryLoad(out report);
             }
-            catch (Exception exception) when (exception is FormatException || exception is NotSupportedException)
+
+            if (outcome != LoadOutcome.Loaded)
             {
-                SetAside(exception);
-                return;
-            }
-            catch (Exception exception)
-            {
-                Debug.LogError($"Save: the save could not be loaded and will not be overwritten this session. {exception}");
+                // Saves set aside leave room for a new save; anything else leaves the file alone.
+                _canSave = outcome == LoadOutcome.SetAside;
                 return;
             }
 
@@ -102,7 +110,7 @@ namespace Pit.App
             }
             catch (Exception exception)
             {
-                Debug.LogError($"Save: saving failed; the previous save is kept. {exception}");
+                Debug.LogError($"Save: saving failed; the last save is still on disk, as the save or its .bak backup. {exception}");
             }
         }
 
@@ -112,17 +120,37 @@ namespace Pit.App
             return !query.IsEmpty;
         }
 
-        private void SetAside(Exception loadError)
+        private LoadOutcome TryLoad(out SaveLoadReport? report)
+        {
+            report = null;
+            try
+            {
+                report = _saves.Load();
+                return LoadOutcome.Loaded;
+            }
+            catch (Exception exception) when (exception is FormatException || exception is NotSupportedException)
+            {
+                return SetAside(exception) ? LoadOutcome.SetAside : LoadOutcome.Failed;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Save: the save could not be loaded and will not be overwritten this session. {exception}");
+                return LoadOutcome.Failed;
+            }
+        }
+
+        private bool SetAside(Exception loadError)
         {
             try
             {
                 string asidePath = _saves.SetAsideUnreadable();
-                Debug.LogError($"Save: the save could not be loaded; it was moved to {asidePath} and a new save starts. {loadError}");
-                _canSave = true;
+                Debug.LogError($"Save: the save could not be loaded; it was moved to {asidePath}, and its backup, if any, is loaded instead. {loadError}");
+                return true;
             }
             catch (Exception exception)
             {
                 Debug.LogError($"Save: the save could not be loaded nor moved aside, so it will not be overwritten this session. {loadError}\n{exception}");
+                return false;
             }
         }
 

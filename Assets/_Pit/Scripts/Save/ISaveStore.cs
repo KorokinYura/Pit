@@ -6,10 +6,10 @@ namespace Pit.Save
         /// <summary>Replaces the save; the replaced one is kept as the backup.</summary>
         void Write(string json);
 
-        /// <summary>False when there is no save yet.</summary>
+        /// <summary>False when there is no save yet. A missing save with a backup left comes back from the backup.</summary>
         bool TryRead(out string json);
 
-        /// <summary>Keeps a copy of the current save under <paramref name="label"/>, replacing an older copy with that label.</summary>
+        /// <summary>Keeps a copy of the current save under <paramref name="label"/>, never over an earlier copy.</summary>
         /// <returns>Where the copy is, for the log.</returns>
         string KeepCopy(string label);
 

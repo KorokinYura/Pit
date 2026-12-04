@@ -162,11 +162,12 @@ namespace Pit.Tests.Save
         public void Load_OversizeBuybackEntry_ClampedToMaxStack()
         {
             var save = SaveOf(world => world.Tick());
-            save.Buyback.Add(new BuybackRecord { ItemId = Id("heal_potion"), Count = 50, Price = 10 });
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("heal_potion"), Count = 50, Price = 100 });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             Assert.That(sim.BuybackList.Single().Count, Is.EqualTo(20));
+            Assert.That(sim.BuybackList.Single().Price, Is.EqualTo(40), "the price of the 20 items that are left");
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
         }
 
