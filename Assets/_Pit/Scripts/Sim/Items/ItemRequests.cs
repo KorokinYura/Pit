@@ -5,6 +5,9 @@ namespace Pit.Sim.Items
 {
     // Each request lives on its own entity and is destroyed by the system that handles it.
 
+    // A request that points at a slot also names the item the player saw there (ItemId): commands earlier in the same
+    // tick may have refilled that slot, and a slot holding another item is rejected (guidelines 4.7).
+
     /// <summary>
     /// Moves a stack between slots of any containers (drag and drop, equip, unequip). ToSlot -1 picks a slot
     /// automatically; Count 0 moves the whole stack.
@@ -13,6 +16,7 @@ namespace Pit.Sim.Items
     {
         public ItemContainerRef From;
         public int FromSlot;
+        public ContentId ItemId;
         public ItemContainerRef To;
         public int ToSlot;
         public int Count;
@@ -23,6 +27,7 @@ namespace Pit.Sim.Items
     {
         public ItemContainerRef Container;
         public int Slot;
+        public ContentId ItemId;
         public bool IsLocked;
     }
 
@@ -37,8 +42,10 @@ namespace Pit.Sim.Items
     {
         public ItemContainerRef Container;
         public int Slot;
+        public ContentId ItemId;
         public ItemContainerRef ScrollContainer;
         public int ScrollSlot;
+        public ContentId ScrollItemId;
     }
 
     /// <summary>

@@ -186,6 +186,13 @@ namespace Pit.Tests.Support
             return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
         }
 
+        /// <summary>The item a player sees in a slot now (none for an empty slot or a missing container), as item requests name it.</summary>
+        public ContentId SeenItem(ItemContainerRef container, int slot)
+        {
+            var containers = CreateItemContainers();
+            return containers.Exists(container) ? containers.Get(container, slot).ItemId : default;
+        }
+
         /// <summary>Adds items to an owner's inventory (unlimited for the stash) as a setup step; all of them must fit.</summary>
         public void Give(Entity owner, string itemKey, int count)
         {
@@ -203,16 +210,16 @@ namespace Pit.Tests.Support
             CreateItemContainers().Set(container, slot, new ItemStack { ItemId = new ContentId(itemKey), Count = count, IsLocked = isLocked, Instance = instance });
         }
 
-        /// <summary>Requests an item move and runs one tick so it is handled.</summary>
+        /// <summary>Requests an item move of the item now in the slot and runs one tick so it is handled.</summary>
         public void MoveItem(ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot, int count = 0)
         {
-            Request(new MoveItemRequest { From = from, FromSlot = fromSlot, To = to, ToSlot = toSlot, Count = count });
+            Request(new MoveItemRequest { From = from, FromSlot = fromSlot, ItemId = SeenItem(from, fromSlot), To = to, ToSlot = toSlot, Count = count });
         }
 
         /// <summary>Requests a lock change of an inventory slot and runs one tick.</summary>
         public void SetItemLock(ItemContainerRef container, int slot, bool isLocked)
         {
-            Request(new SetItemLockRequest { Container = container, Slot = slot, IsLocked = isLocked });
+            Request(new SetItemLockRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), IsLocked = isLocked });
         }
 
         /// <summary>Presses the quick unload button for a character and runs one tick.</summary>
@@ -224,7 +231,7 @@ namespace Pit.Tests.Support
         /// <summary>Drops a scroll on an item (one enhancement attempt) and runs one tick.</summary>
         public void Enhance(ItemContainerRef container, int slot, ItemContainerRef scrollContainer, int scrollSlot)
         {
-            Request(new EnhanceItemRequest { Container = container, Slot = slot, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot });
+            Request(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = SeenItem(scrollContainer, scrollSlot) });
         }
 
         /// <summary>Requests dismantling the item in a stash slot into crystals and runs one tick.</summary>
@@ -288,10 +295,10 @@ namespace Pit.Tests.Support
             Request(new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
         }
 
-        /// <summary>Requests buying back the recent sale at an index of the buyback list and runs one tick.</summary>
-        public void Buyback(int index, string itemKey)
+        /// <summary>Requests buying back the recent sale at an index of the buyback list (oldest first) and runs one tick.</summary>
+        public void Buyback(int index)
         {
-            Request(new BuybackItemRequest { Index = index, ItemId = new ContentId(itemKey) });
+            Request(new BuybackItemRequest { SaleId = BuybackList[index].SaleId });
         }
 
         /// <summary>The recent sales that can be bought back, oldest first; exists after the first tick.</summary>

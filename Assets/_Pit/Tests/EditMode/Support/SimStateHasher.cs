@@ -125,6 +125,7 @@ namespace Pit.Tests.Support
                 Add(entries.Length);
                 foreach (var entry in entries)
                 {
+                    Add(entry.SaleId);
                     Add(entry.ItemId.Value);
                     Add(entry.Count);
                     Add(InstanceId(sim, entry.Instance));

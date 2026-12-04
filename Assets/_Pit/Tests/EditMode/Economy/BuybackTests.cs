@@ -32,7 +32,7 @@ namespace Pit.Tests.Economy
             sim.Sell(0, "iron_sword");
             Assert.That(sim.Gold, Is.EqualTo(375));
 
-            sim.Buyback(0, "iron_sword");
+            sim.Buyback(0);
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(sim.Gold, Is.EqualTo(0));
@@ -47,7 +47,7 @@ namespace Pit.Tests.Economy
             var instance = StashSlot(sim, 0).Instance;
             sim.Sell(0, "iron_sword");
 
-            sim.Buyback(0, "iron_sword");
+            sim.Buyback(0);
 
             var slot = StashSlot(sim, 0);
             Assert.That(slot.ItemId, Is.EqualTo(new ContentId("iron_sword")));
@@ -58,23 +58,59 @@ namespace Pit.Tests.Economy
         }
 
         [Test]
-        public void Buyback_SameIndexTwice_OnlyOneReturned()
+        public void Sell_GivesEachSaleANewId()
+        {
+            using var sim = StashWith("rat_tail", 10);
+
+            sim.Sell(0, "rat_tail", 1);
+            sim.Sell(0, "rat_tail", 1);
+            sim.Buyback(0);
+            sim.Sell(0, "rat_tail", 1);
+
+            Assert.That(sim.BuybackList.Select(entry => entry.SaleId), Is.EqualTo(new ulong[] { 2, 3 }));
+        }
+
+        [Test]
+        public void Buyback_SameSaleTwice_OnlyOneReturned()
         {
             using var sim = StashWith("rat_tail", 10);
             sim.Sell(0, "rat_tail", 4);
             sim.Sell(0, "rat_tail", 2);
+            ulong first = sim.BuybackList[0].SaleId;
 
             for (int i = 0; i < 2; i++)
             {
-                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new BuybackItemRequest { Index = 0, ItemId = new ContentId("rat_tail") });
+                RequestBuyback(sim, first);
             }
 
             sim.Tick();
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in the buyback list can be bought back."));
+            Assert.That(RejectionReason(sim), Is.EqualTo("This sale is no longer in the buyback list."));
             Assert.That(sim.BuybackList.Single().Count, Is.EqualTo(2), "the newer sale stays");
             Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(8));
             Assert.That(sim.Gold, Is.EqualTo(2));
+        }
+
+        /// <summary>
+        /// A sale in the same tick pushes the oldest entry out and shifts the list; the buyback still gets the sale the
+        /// player picked, not the entry that moved into its index.
+        /// </summary>
+        [Test]
+        public void Buyback_WhileASaleShiftsTheList_GetsThePickedSale()
+        {
+            using var sim = StashWith("rat_tail", 10);
+            SetCapacity(sim, 2);
+            sim.Sell(0, "rat_tail", 1);
+            sim.Sell(0, "rat_tail", 2);
+            ulong picked = sim.BuybackList[1].SaleId;
+
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = 0, ItemId = new ContentId("rat_tail"), Count = 3 });
+            RequestBuyback(sim, picked);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.BuybackList.Single().Count, Is.EqualTo(3), "only the new sale is left");
+            Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(6), "10 - 1 - 2 - 3 sold, 2 bought back");
         }
 
         [Test]
@@ -122,7 +158,7 @@ namespace Pit.Tests.Economy
             sim.Sell(0, "iron_sword");
             sim.Gold = 374;
 
-            sim.Buyback(0, "iron_sword");
+            sim.Buyback(0);
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
             Assert.That(sim.Gold, Is.EqualTo(374));
@@ -131,18 +167,15 @@ namespace Pit.Tests.Economy
         }
 
         [Test]
-        public void Buyback_WrongIndexOrItem_Rejected()
+        public void Buyback_UnknownSale_Rejected([Values(0UL, 2UL)] ulong saleId)
         {
             using var sim = StashWith("iron_sword", 1);
             sim.Sell(0, "iron_sword");
 
-            sim.Buyback(1, "iron_sword");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in the buyback list can be bought back."), "past the end");
-            sim.Buyback(-1, "iron_sword");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in the buyback list can be bought back."), "negative");
-            sim.Buyback(0, "rat_tail");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in the buyback list can be bought back."), "other item");
+            RequestBuyback(sim, saleId);
+            sim.Tick();
 
+            Assert.That(RejectionReason(sim), Is.EqualTo("This sale is no longer in the buyback list."));
             Assert.That(sim.Gold, Is.EqualTo(375));
             Assert.That(sim.BuybackList.Length, Is.EqualTo(1));
         }
@@ -156,9 +189,9 @@ namespace Pit.Tests.Economy
             sim.Sell(0, "iron_sword");
             sim.Sell(tails, "rat_tail");
 
-            foreach (var (index, itemKey) in new[] { (0, "iron_sword"), (1, "rat_tail") })
+            foreach (var entry in sim.BuybackList)
             {
-                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new BuybackItemRequest { Index = index, ItemId = new ContentId(itemKey) });
+                RequestBuyback(sim, entry.SaleId);
             }
 
             sim.Tick();
@@ -190,7 +223,7 @@ namespace Pit.Tests.Economy
             sim.SendGroup(sim.CreateGroup(sim.Hire("a", "warrior")), "arena");
             sim.Sell(0, "rat_tail");
 
-            sim.Buyback(0, "rat_tail");
+            sim.Buyback(0);
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
             Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(10));
@@ -202,9 +235,9 @@ namespace Pit.Tests.Economy
             using var sim = StashWith("rat_tail", 10);
             sim.Sell(0, "rat_tail");
             var buyback = sim.EntityManager.GetBuffer<BuybackEntry>(BuybackListEntity(sim));
-            buyback[0] = new BuybackEntry { ItemId = new ContentId("removed_item"), Count = 1, Price = 1 };
+            buyback[0] = new BuybackEntry { SaleId = buyback[0].SaleId, ItemId = new ContentId("removed_item"), Count = 1, Price = 1 };
 
-            sim.Buyback(0, "removed_item");
+            sim.Buyback(0);
 
             Assert.That(RejectionReason(sim), Is.EqualTo("This item can't be bought back."));
             Assert.That(sim.Gold, Is.EqualTo(10));
@@ -231,6 +264,12 @@ namespace Pit.Tests.Economy
 
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(StashSlot(sim, 0).Instance).Level, Is.EqualTo(level));
             return sim;
+        }
+
+        /// <summary>Queues a buyback request without ticking, so several can land in one tick.</summary>
+        private void RequestBuyback(SimTestWorld sim, ulong saleId)
+        {
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new BuybackItemRequest { SaleId = saleId });
         }
 
         private void SetCapacity(SimTestWorld sim, int capacity)

@@ -12,7 +12,7 @@ namespace Pit.App
         /// <summary>Sells from a stash slot; <paramref name="count"/> 0 sells the whole stack.</summary>
         void Sell(int stashSlot, ContentId itemId, int count);
 
-        /// <summary>Buys back the recent sale at <paramref name="index"/> of the buyback list (oldest first).</summary>
-        void Buyback(int index, ContentId itemId);
+        /// <summary>Buys back the recent sale with this BuybackEntry.SaleId.</summary>
+        void Buyback(ulong saleId);
     }
 }

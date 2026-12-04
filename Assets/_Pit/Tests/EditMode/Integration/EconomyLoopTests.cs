@@ -69,7 +69,7 @@ namespace Pit.Tests.Integration
             sim.Sell(SlotIndex(sim, sim.Stash, "iron_helmet"), "iron_helmet");
             Assert.That(sim.BuybackList[^1].Instance, Is.Not.EqualTo(Entity.Null), "the sold helmet keeps its instance");
             AssertEveryInstanceReferencedOnce(sim, "after selling the helmet");
-            sim.Buyback(sim.BuybackList.Length - 1, "iron_helmet");
+            sim.Buyback(sim.BuybackList.Length - 1);
             var helmet = Slot(sim, sim.Stash, "iron_helmet");
             Assert.That(sim.EntityManager.GetComponentData<Enhancement>(helmet.Instance).Level, Is.EqualTo(1));
             AssertEveryInstanceReferencedOnce(sim, "after buying it back");
@@ -178,7 +178,7 @@ namespace Pit.Tests.Integration
             var buyback = sim.BuybackList;
             int singleTail = buyback.Length - 2;
             loop.BuybackPrice = buyback[singleTail].Price;
-            sim.Buyback(singleTail, "rat_tail");
+            sim.Buyback(singleTail);
             loop.BoughtBackTails = CountOf(sim, sim.Stash, "rat_tail");
 
             sim.Gold += TopUp;

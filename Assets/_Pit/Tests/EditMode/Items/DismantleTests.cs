@@ -189,7 +189,7 @@ namespace Pit.Tests.Items
             using var sim = StashWith("iron_sword");
             sim.Give(sim.Stash, "weapon_scroll", 1);
 
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new EnhanceItemRequest { Container = Stash(sim), Slot = 0, ScrollContainer = Stash(sim), ScrollSlot = 1 });
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new EnhanceItemRequest { Container = Stash(sim), Slot = 0, ItemId = new ContentId("iron_sword"), ScrollContainer = Stash(sim), ScrollSlot = 1, ScrollItemId = new ContentId("weapon_scroll") });
             RequestDismantle(sim, 0, "iron_sword");
             sim.Tick();
 

@@ -9,7 +9,7 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Sets or clears the lock of a filled inventory slot (a character's or the stash), anywhere; a lock on equipment, an
-    /// empty slot or a missing container is rejected. Requests are applied in an order derived from their content.
+    /// empty slot, a slot holding another item than the request names or a missing container is rejected. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ItemCommandSystem))]
@@ -49,6 +49,12 @@ namespace Pit.Sim.Items
                 if (stack.IsEmpty)
                 {
                     rejections.Reject("Only a filled inventory slot can be locked or unlocked.");
+                    continue;
+                }
+
+                if (stack.ItemId != request.ItemId)
+                {
+                    rejections.Reject("The slot no longer holds that item.");
                     continue;
                 }
 
@@ -101,6 +107,11 @@ namespace Pit.Sim.Items
                 if (order == 0)
                 {
                     order = Request.Slot.CompareTo(other.Request.Slot);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
                 }
 
                 return order != 0 ? order : Request.IsLocked.CompareTo(other.Request.IsLocked);

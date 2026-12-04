@@ -444,13 +444,18 @@ namespace Pit.Save
                     valid = valid.Skip(valid.Count - capacity).ToList();
                 }
 
-                var buyback = _commands.SetBuffer<BuybackEntry>(GetSingletonEntity<BuybackList>());
+                // Sale ids only name entries within a session, so the restored entries are numbered from 1 again.
+                var list = GetSingletonEntity<BuybackList>();
+                var buyback = _commands.SetBuffer<BuybackEntry>(list);
+                ulong saleId = 0;
                 foreach (var entry in valid)
                 {
                     var itemId = new ContentId(entry.ItemId);
                     var instance = ResolveInstance(entry.InstanceId, itemId, "A recent sale");
-                    buyback.Add(new BuybackEntry { ItemId = itemId, Count = entry.Count, Instance = instance, Price = entry.Price });
+                    buyback.Add(new BuybackEntry { SaleId = ++saleId, ItemId = itemId, Count = entry.Count, Instance = instance, Price = entry.Price });
                 }
+
+                _commands.SetComponent(list, new BuybackList { LastSaleId = saleId });
             }
 
             private void RestoreQuests(SaveGame save)

@@ -15,7 +15,7 @@ namespace Pit.Sim.Economy
     /// Sells items from a slot of the shared stash (Yura: items are sold only from the stash, never from a character's
     /// inventory or equipment) for EconomyRules.CalculateSellPrice. An empty or locked slot, an item that can't be sold or
     /// a count above the stack is rejected, and so is a slot that no longer holds the item the request names. Each sale is
-    /// appended to the buyback list with the gold it paid and, when the whole stack goes, its instance; entries beyond
+    /// appended to the buyback list with a new sale id, the gold it paid and, when the whole stack goes, its instance; entries beyond
     /// EconomyRules.BuybackCapacity drop out oldest first and take their instances with them. Requests are applied in slot
     /// order, then item, then count (a whole-stack sale first).
     /// </summary>
@@ -52,6 +52,7 @@ namespace Pit.Sim.Economy
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
             var buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>();
+            ref var buybackList = ref SystemAPI.GetSingletonRW<BuybackList>().ValueRW;
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -85,7 +86,7 @@ namespace Pit.Sim.Economy
                 containers.Set(stash, request.Slot, slot.Count > 0 ? slot : default);
                 long price = economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
                 wallet.Gold += price;
-                buyback.Add(new BuybackEntry { ItemId = request.ItemId, Count = count, Instance = slot.Count == 0 ? slot.Instance : Entity.Null, Price = price });
+                buyback.Add(new BuybackEntry { SaleId = ++buybackList.LastSaleId, ItemId = request.ItemId, Count = count, Instance = slot.Count == 0 ? slot.Instance : Entity.Null, Price = price });
             }
 
             DropOldest(buyback, economy.BuybackCapacity, commands);
