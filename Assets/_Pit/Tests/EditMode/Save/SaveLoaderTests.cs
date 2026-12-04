@@ -146,6 +146,31 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Load_CorruptHugeCount_OnlyBoundedStacksReachTheStash()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Inventory.Add(new ItemSlotRecord { Slot = 0, ItemId = Id("heal_potion"), Count = 2_000_000_000 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.FindCharacter("a"))[0].Count, Is.EqualTo(20));
+            Assert.That(StashCounts(sim), Is.EqualTo(Enumerable.Repeat(20, 100)));
+            Assert.That(report.Warnings.Single(), Does.Contain("corrupt"));
+        }
+
+        [Test]
+        public void Load_OversizeBuybackEntry_ClampedToMaxStack()
+        {
+            var save = SaveOf(world => world.Tick());
+            save.Buyback.Add(new BuybackRecord { ItemId = Id("heal_potion"), Count = 50, Price = 10 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(sim.BuybackList.Single().Count, Is.EqualTo(20));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+        }
+
+        [Test]
         public void Load_TwoHandedWeapon_FreesOffHand()
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));

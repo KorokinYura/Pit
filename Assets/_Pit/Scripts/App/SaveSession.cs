@@ -10,9 +10,14 @@ namespace Pit.App
 {
     /// <summary>
     /// Loads the save once, on the first frame after the simulation's first tick created the player state, and saves when
-    /// the application quits. A save that could not be loaded is never overwritten, so a broken or newer file survives
-    /// the session (that session's progress is not kept). Saving only at quit misses crashes and mobile apps killed while
-    /// suspended: saving from the hub UI, and on pause, comes with Plan 04.
+    /// the application quits.
+    /// - A save that can't be read or comes from a newer version is moved aside (save.json.broken) and the session starts
+    ///   a new save (Yura, 2026-12-03); telling the player in the UI comes with Plan 04, until then it is logged.
+    /// - A save the load had to repair (warnings) is copied first, since the quit save writes the repaired state over it.
+    /// - Every write keeps the replaced save as a backup (FileSaveStore).
+    /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
+    /// Saving only at quit misses crashes and mobile apps killed while suspended: saving from the hub UI, and on pause,
+    /// comes with Plan 04.
     /// </summary>
     public sealed class SaveSession : ITickable, IInitializable, IDisposable
     {
@@ -40,25 +45,65 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
+            SaveLoadReport? report;
             try
             {
-                var report = _saves.Load();
-                foreach (string warning in report?.Warnings ?? Array.Empty<string>())
-                {
-                    Debug.LogWarning($"Save: {warning}");
-                }
-
-                _canSave = true;
+                report = _saves.Load();
+            }
+            catch (Exception exception) when (exception is FormatException || exception is NotSupportedException)
+            {
+                SetAside(exception);
+                return;
             }
             catch (Exception exception)
             {
                 Debug.LogError($"Save: the save could not be loaded and will not be overwritten this session. {exception}");
+                return;
             }
+
+            if (report != null && report.Warnings.Count > 0)
+            {
+                foreach (string warning in report.Warnings)
+                {
+                    Debug.LogWarning($"Save: {warning}");
+                }
+
+                if (!TryKeepUnrepairedCopy())
+                {
+                    return;
+                }
+            }
+
+            _canSave = true;
         }
 
         public void Dispose()
         {
             Application.quitting -= SaveIfLoaded;
+        }
+
+        /// <summary>Saves, unless the save has not been loaded successfully this session (Application.quitting calls it).</summary>
+        public void SaveIfLoaded()
+        {
+            if (!_canSave)
+            {
+                return;
+            }
+
+            if (!_world.IsCreated)
+            {
+                Debug.LogError("Save: the simulation world was gone before the quit save; this session's progress is not saved.");
+                return;
+            }
+
+            try
+            {
+                _saves.Save();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Save: saving failed; the previous save is kept. {exception}");
+            }
         }
 
         private bool HasPlayerState()
@@ -67,12 +112,32 @@ namespace Pit.App
             return !query.IsEmpty;
         }
 
-        /// <summary>Saves, unless the save has not been loaded successfully this session (Application.quitting calls it).</summary>
-        public void SaveIfLoaded()
+        private void SetAside(Exception loadError)
         {
-            if (_canSave && _world.IsCreated)
+            try
             {
-                _saves.Save();
+                string asidePath = _saves.SetAsideUnreadable();
+                Debug.LogError($"Save: the save could not be loaded; it was moved to {asidePath} and a new save starts. {loadError}");
+                _canSave = true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Save: the save could not be loaded nor moved aside, so it will not be overwritten this session. {loadError}\n{exception}");
+            }
+        }
+
+        private bool TryKeepUnrepairedCopy()
+        {
+            try
+            {
+                string copyPath = _saves.KeepUnrepairedCopy();
+                Debug.LogWarning($"Save: the save as it was before these repairs is kept at {copyPath}.");
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError($"Save: the repaired save could not be copied first, so it will not be overwritten this session. {exception}");
+                return false;
             }
         }
     }

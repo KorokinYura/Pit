@@ -69,6 +69,12 @@ namespace Pit.Save
             /// <summary>A stash slot index at or above this is corrupt: its item goes to the first free stash slot instead.</summary>
             private const int MaxStashSlot = 100_000;
 
+            /// <summary>
+            /// A saved stack above its item's MaxStack sends the rest to the stash in full stacks; more stacks than this from
+            /// one slot means a corrupt count, and the rest beyond them is dropped.
+            /// </summary>
+            private const int MaxOverflowStacks = 100;
+
             private readonly EntityManager _entities;
             private readonly EntityCommandBuffer _commands;
             private readonly List<string> _warnings;
@@ -452,8 +458,16 @@ namespace Pit.Save
                 foreach (var entry in valid)
                 {
                     var itemId = new ContentId(entry.ItemId);
+                    int maxStack = _content.Value.Items[_content.Value.FindItem(itemId)].MaxStack;
+                    int count = entry.Count;
+                    if (count > maxStack)
+                    {
+                        Warn($"A recent sale holds {count} items, but a stack now takes {maxStack}; only {maxStack} can be bought back.");
+                        count = maxStack;
+                    }
+
                     var instance = ResolveInstance(entry.InstanceId, itemId, "A recent sale");
-                    buyback.Add(new BuybackEntry { SaleId = ++saleId, ItemId = itemId, Count = entry.Count, Instance = instance, Price = entry.Price });
+                    buyback.Add(new BuybackEntry { SaleId = ++saleId, ItemId = itemId, Count = count, Instance = instance, Price = entry.Price });
                 }
 
                 _commands.SetComponent(list, new BuybackList { LastSaleId = saleId });
@@ -604,8 +618,19 @@ namespace Pit.Save
                 int count = Math.Min(slot.Count, maxStack);
                 if (count < slot.Count)
                 {
-                    Warn($"{place} holds {slot.Count} items, but a stack now takes {maxStack}; the rest is moved to the stash.");
-                    for (int rest = slot.Count - count; rest > 0; rest -= maxStack)
+                    int rest = slot.Count - count;
+                    int overflowStacks = rest / maxStack + (rest % maxStack > 0 ? 1 : 0);
+                    if (overflowStacks > MaxOverflowStacks)
+                    {
+                        Warn($"{place} holds {slot.Count} items, far more than a stack takes ({maxStack}); {MaxOverflowStacks} full stacks go to the stash and the rest is dropped as corrupt.");
+                        overflowStacks = MaxOverflowStacks;
+                    }
+                    else
+                    {
+                        Warn($"{place} holds {slot.Count} items, but a stack now takes {maxStack}; the rest is moved to the stash.");
+                    }
+
+                    for (int added = 0; added < overflowStacks; added++, rest -= maxStack)
                     {
                         _toStash.Add(new ItemStack { ItemId = itemId, Count = Math.Min(rest, maxStack), IsLocked = slot.IsLocked });
                     }
