@@ -76,6 +76,9 @@ namespace Pit.Authoring
         public float RetargetDistance = 0.5f;
         [Min(0f)]
         public float YieldDistance = 0.1f;
+        [Tooltip("Extra reach of unit sensor queries, since the physics world is one step old: at least the fastest unit's speed per tick.")]
+        [Min(0f)]
+        public float SensorMargin = 1f;
 
         [Header("AI")]
         [Min(0f)]
@@ -165,6 +168,7 @@ namespace Pit.Authoring
                 WaypointReachDistance = WaypointReachDistance,
                 RetargetDistance = RetargetDistance,
                 YieldDistance = YieldDistance,
+                SensorMargin = SensorMargin,
             };
         }
 

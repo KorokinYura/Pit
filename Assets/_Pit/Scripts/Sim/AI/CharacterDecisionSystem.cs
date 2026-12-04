@@ -78,7 +78,7 @@ namespace Pit.Sim.AI
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, persistentIds, dead, radii, transforms),
+                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, dead, radii, transforms),
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,

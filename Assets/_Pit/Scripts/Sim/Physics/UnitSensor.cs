@@ -16,14 +16,17 @@ namespace Pit.Sim.Physics
     public struct UnitSensor
     {
         private CollisionWorld _collisionWorld;
+        private float _staleMargin;
         private ComponentLookup<PersistentId> _persistentIds;
         private ComponentLookup<Dead> _dead;
         private ComponentLookup<BodyRadius> _radii;
         private ComponentLookup<LocalTransform> _transforms;
 
-        public UnitSensor(CollisionWorld collisionWorld, ComponentLookup<PersistentId> persistentIds, ComponentLookup<Dead> dead, ComponentLookup<BodyRadius> radii, ComponentLookup<LocalTransform> transforms)
+        /// <param name="staleMargin">How far a unit may have moved since the physics step that built the collision world (MovementRules.SensorMargin).</param>
+        public UnitSensor(CollisionWorld collisionWorld, float staleMargin, ComponentLookup<PersistentId> persistentIds, ComponentLookup<Dead> dead, ComponentLookup<BodyRadius> radii, ComponentLookup<LocalTransform> transforms)
         {
             _collisionWorld = collisionWorld;
+            _staleMargin = staleMargin;
             _persistentIds = persistentIds;
             _dead = dead;
             _radii = radii;
@@ -58,6 +61,28 @@ namespace Pit.Sim.Physics
             return nearest != Entity.Null;
         }
 
+        /// <summary>
+        /// Every living unit on <paramref name="layers"/> within the edge distance, nearest first (ties by PersistentId),
+        /// for callers that pick the nearest one passing a check of their own. Clears <paramref name="found"/> first.
+        /// </summary>
+        public void CollectNearestFirst(in UnitBody origin, float maxEdgeDistance, uint layers, Entity self, ref NativeList<SensedUnit> found)
+        {
+            found.Clear();
+            var candidates = Overlap(origin, maxEdgeDistance, layers);
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                var candidate = _collisionWorld.Bodies[candidates[i]].Entity;
+                if (TryMeasure(origin, maxEdgeDistance, self, candidate, out float distance))
+                {
+                    ulong id = _persistentIds.HasComponent(candidate) ? _persistentIds[candidate].Value : 0;
+                    found.Add(new SensedUnit { Unit = candidate, Distance = distance, Id = id });
+                }
+            }
+
+            candidates.Dispose();
+            found.Sort();
+        }
+
         public bool HasAny(in UnitBody origin, float maxEdgeDistance, uint layers, Entity self)
         {
             var candidates = Overlap(origin, maxEdgeDistance, layers);
@@ -71,10 +96,13 @@ namespace Pit.Sim.Physics
             return found;
         }
 
-        /// <summary>Indices of bodies on the layers whose bounds touch a box around the origin; one extra unit covers the other body's radius.</summary>
+        /// <summary>
+        /// Indices of bodies on the layers whose bounds touch a box around the origin. A body's bounds already include
+        /// its radius; the stale margin covers units that moved after the physics step built these bounds.
+        /// </summary>
         private NativeList<int> Overlap(in UnitBody origin, float maxEdgeDistance, uint layers)
         {
-            var halfExtent = new float3(maxEdgeDistance + origin.Radius + 1f);
+            var halfExtent = new float3(maxEdgeDistance + origin.Radius + _staleMargin);
             var center = new float3(origin.Position, 0f);
             var input = new OverlapAabbInput
             {
