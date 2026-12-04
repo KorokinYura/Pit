@@ -16,6 +16,8 @@
     "Unity.Physics",
     "VContainer",
     "Unity.Cinemachine",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

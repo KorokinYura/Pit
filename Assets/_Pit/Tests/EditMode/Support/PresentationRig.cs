@@ -10,8 +10,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
-    /// view root, a camera target, an orthographic camera with a CinemachineBrain and a Cinemachine camera following the target) and a config with
-    /// generated 4×4 sprites and tiles, colors, sizes, the project's sorting layers and a zoom range.
+    /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
+    /// generated 4×4 sprites and tiles, colors, sizes, the project's sorting layers, a zoom range and the input values.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
@@ -34,6 +34,8 @@ namespace Pit.Tests.Support
             Scene.CameraTarget = CreateObject("CameraTarget").transform;
             Scene.Camera = CreateObject("Camera").AddComponent<Camera>();
             Scene.Camera.orthographic = true;
+            // A target texture fixes the camera's pixel size, so screen points mean the same in every run (batchmode has no screen).
+            Scene.Camera.targetTexture = Track(new RenderTexture(1280, 720, 0));
             // As in Main.unity: the brain applies the follow camera's lens mode, orthographic by default.
             var brain = Scene.Camera.gameObject.AddComponent<CinemachineBrain>();
             brain.LensModeOverride = new CinemachineBrain.LensModeOverrideSettings { Enabled = true, DefaultMode = LensSettings.OverrideModes.Orthographic };
@@ -64,11 +66,19 @@ namespace Pit.Tests.Support
             Config.MinZoom = 3f;
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
+            Config.PanSpeed = 1f;
+            Config.SteerDistance = 1.5f;
         }
 
         public PresentationScene Scene { get; }
 
         public PresentationConfig Config { get; }
+
+        /// <summary>The screen point (camera pixels) that shows a point of the view root's space.</summary>
+        public Vector2 ToScreen(Vector3 viewPosition)
+        {
+            return Scene.Camera.WorldToScreenPoint(Scene.ViewRoot.TransformPoint(viewPosition));
+        }
 
         /// <summary>A tile with a generated sprite of one color, destroyed with the rig.</summary>
         public Tile CreateTile(Color color)
@@ -91,6 +101,12 @@ namespace Pit.Tests.Support
 
         public void Dispose()
         {
+            // A camera still rendering into its texture logs an error when the texture goes first.
+            if (Scene.Camera != null)
+            {
+                Scene.Camera.targetTexture = null;
+            }
+
             // Children go with their parents; destroying them again would touch destroyed objects.
             for (int i = _created.Count - 1; i >= 0; i--)
             {

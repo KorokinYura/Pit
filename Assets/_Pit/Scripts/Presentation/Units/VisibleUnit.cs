@@ -13,14 +13,17 @@ namespace Pit.Presentation.Units
         public readonly float Radius;
         public readonly TeamKind Team;
         public readonly bool IsCharacter;
+        /// <summary>The character's group; Entity.Null for an enemy.</summary>
+        public readonly Entity Group;
 
-        public VisibleUnit(Entity entity, float2 localPosition, float radius, TeamKind team, bool isCharacter)
+        public VisibleUnit(Entity entity, float2 localPosition, float radius, TeamKind team, bool isCharacter, Entity group)
         {
             Entity = entity;
             LocalPosition = localPosition;
             Radius = radius;
             Team = team;
             IsCharacter = isCharacter;
+            Group = group;
         }
     }
 }

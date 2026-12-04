@@ -29,7 +29,7 @@
 - Presentation draws only the watched location (`ObservedGroup` → `Group.Location`). The hub view (no watched group, or a watched group in the hub) draws no map and no units.
 - **No hardcoded look-and-feel values:** sprites, colors, sizes, sorting layers, zoom range and step, interpolation snap distance, arrow-key step, debug panel refresh rate live in `PresentationConfig` / `DevToolsConfig` assets. Code holds only rules (the projection, the order of drawing).
 - **Controls (design: interface-and-graphics, builder's call for the slice):** a left click on a character of the watched group selects it; a left click on the ground walks the selected character there, on an enemy attacks it; arrow keys walk the selected character in screen directions; any of these orders first switches an autobattle character to manual control (both requests go out together; `ManualCommandSystem` applies the mode first); `Space` toggles the selected character between autobattle and manual; the mouse wheel zooms. Clicks over the debug panel never reach the world.
-- **Selection and camera:** watching a group selects its first living character by `PersistentId`; when the selected character dies, leaves or its group stops being watched, the next living character of the watched group is selected, or none. The camera follows the selected character's view; with none it stays where it is.
+- **Selection and camera:** watching a group selects its first living character by `PersistentId`; when the selected character dies, leaves or its group stops being watched, the next living character of the watched group is selected, or none. The camera follows the selected character's view; with none it stays where it is. A middle-button drag frees it until `Enter` or a selection (Task 6, Yura's addition).
 - **Isometric projection:** simulation position (x, y) in tiles is the continuous cell coordinate of an isometric `Grid` with cell size (1, 0.5, 1); a tile's center is (i + 0.5, j + 0.5). Units, loot and HP bars sort along the custom axis (0, 1, 0) of the 2D renderer; sprites pivot at their feet.
 - **Placeholder art:** generated in the project (plain shapes), no imported art. Characters, enemies, walls, floor and loot are told apart by shape and color; body size comes from `BodyRadius`.
 - `Pit.DevTools` is referenced by no other assembly except the tests; its asmdef has `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`, so release builds contain no debug code. Its namespace is `Pit.DevTools` (a `Pit.Debug` namespace would hide `UnityEngine.Debug` in every `Pit.*` file).
@@ -68,7 +68,7 @@ Assets/_Pit/Scripts/
     Loot/      LootView.cs, LootViewFactory.cs, LootViews.cs                                             (Task 4)
     Follow/    Selection.cs, CameraRig.cs (namespace Pit.Presentation.Follow)        (Task 5)
     Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
-               WorldPointer.cs, PointerHit.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
+               WorldPointer.cs, PointerHit.cs, PointerHitKind.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
   DevTools/  Pit.DevTools.asmdef, csc.rsp                                            (Task 7)
     DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsConfig.cs, ContentKeys.cs,
     DebugSnapshot.cs, DebugSnapshotReader.cs, GroupDraft.cs, QuickStart.cs, PanelPointer.cs, DebugPanel.cs
@@ -302,52 +302,77 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 ---
 
-### Task 6: World input: click, arrow keys, autobattle toggle, zoom
+### Task 6: World input: click, arrow keys, autobattle toggle, zoom, free camera
 
 **Files:**
-- Create: `Presentation/Input/PitControls.inputactions` (map `World`: `Click` button = `<Mouse>/leftButton`, `Point` value = `<Pointer>/position`, `Steer` 2D vector = arrow keys, `ToggleAuto` = `<Keyboard>/space`, `Zoom` axis = `<Mouse>/scroll/y`; "Generate C# Class" on → `PitControls.cs`, namespace `Pit.Presentation.Input`)
-- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerBlockers.cs`, `PointerHit.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
-- Modify: `Pit.Presentation.asmdef` (+ `Unity.InputSystem`, `UnityEngine.UI` for the EventSystem), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `Main.unity` (an `EventSystem` with `InputSystemUIInputModule`)
-- Test: `Tests/EditMode/Presentation/WorldPointerTests.cs`, `CharacterOrdersTests.cs`, `PlayerOrdersTests.cs`
+- Create: `Presentation/Input/PitControls.inputactions` (map `World`: `Click` button = `<Mouse>/leftButton`, `Point` value = `<Pointer>/position`, `Steer` 2D vector = arrow keys, `ToggleAuto` = `<Keyboard>/space`, `Zoom` axis = `<Mouse>/scroll/y`, `Pan` button = `<Mouse>/middleButton`, `Follow` button = `<Keyboard>/enter` and `<Keyboard>/numpadEnter`; "Generate C# Class" on in the `.meta` → `PitControls.cs`, generated by the importer and committed, namespace `Pit.Presentation.Input`: it hides only `UnityEngine.Input`, the old input manager, which the project switches off; recorded as the folder-name exception in the guidelines)
+- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerBlockers.cs`, `PointerHit.cs`, `PointerHitKind.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
+- Modify: `Pit.Presentation.asmdef` (+ `Unity.InputSystem`, `UnityEngine.UI` for the EventSystem), `PresentationConfig.cs` and asset (`PanSpeed`, `SteerDistance`), `PresentationInstaller.cs`, `Follow/CameraRig.cs` (pan and follow), `Map/WatchedLocation.cs` (+ `int2 Size`, the map size from the content blob, for "off the map"), `Units/VisibleUnit.cs` and `UnitViews.cs` (+ `Entity Group`, so picking tells the watched group's characters from others), `Main.unity` (an `EventSystem` with `InputSystemUIInputModule` and the package's default UI actions)
+- Test: `Tests/EditMode/Presentation/WorldPointerTests.cs`, `CharacterOrdersTests.cs`, `PlayerOrdersTests.cs`, `SteerTests.cs`, `CameraRigTests.cs`, `MainSceneTests.cs`; Support: `RecordingCommandSender.cs` (+ `SentCommand`, `SentCommandKind`), `PresentationRig` (a 1280×720 target texture on the camera, `ToScreen`, the input values)
 
 **Interfaces:**
 - Consumes: `IsoProjection`, `WatchedLocation` (Task 2), `UnitViews.Visible` (Task 3), `Selection`, `CameraRig.Zoom` (Task 5), `ISimCommandSender` (Task 1).
 - Produces:
-  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets; a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
-  - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }`.
-  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint`, then into the ViewRoot's space (see the notes below) → `ToLocal`; the unit whose drawn body holds the point (hit-tested in view space, see the notes below), nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map or in the hub view: `None`; otherwise `Ground`.
+  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets (registered as itself and as `IPointerOverUi`; `EventSystemPointer` as itself only); a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
+  - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }` (for a unit hit, `LocalPosition` is the unit's position).
+  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint`, then into the ViewRoot's space (z dropped) → `ToLocal`; the unit whose drawn body holds the point (hit-tested in view space, see the note below), nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group (`VisibleUnit.Group == WatchedLocation.Group`) `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map (`WatchedLocation.Size`) or in the hub view: `None`; otherwise `Ground`.
   - `sealed class CharacterOrders` (ctor `World world, ISimCommandSender commands, WatchedLocation watched`): `void MoveTo(Entity character, float2 localPosition)` and `void Attack(Entity character, Entity target)` — send `SetControlMode(Manual)` first when the character's `Control.Mode` is `Auto`, then `OrderMove(character, watched.Origin + localPosition)` / `OrderAttack`; `void ToggleAuto(Entity character)` sends the other mode.
-  - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, PresentationConfig config`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (while the direction is non-zero, on each new tick: move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; when it becomes zero: one move to the latest position, which stops it); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(sign(scroll))`.
-  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): owns a `PitControls`, enables the `World` map on start, polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame, `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero; disposes the actions. No logic beyond forwarding.
+  - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, IsoProjection projection, PresentationConfig config`; `IsoProjection` for `ToLocalDirection`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select and `camera.Follow()`; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (orders go out only when `isNewTick`: while the direction is non-zero, a move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; once it is zero, or another character is selected, one move of the steered character to its latest position, which stops it. Deferred to a new tick because input runs before the simulation in Update: the last steer move has been handled by then, so the stop is alone in its tick (`ManualCommandSystem` keeps one of several moves per character in a tick, by content, which could be the steer move). A direction held again before that tick replaces the pending stop with a steer move); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(-sign(scroll))` (the wheel forward zooms in, as in most games; nothing over the UI); `void BeginPan()` (a middle-button press: the drag pans unless it starts over the UI, until the next press); `void Pan(Vector2 screenDelta)` → `camera.Pan` during an accepted drag; `void Follow()` → `camera.Follow()`.
+  - `CameraRig` (Task 5) gains: `bool IsFollowing` (true at start); `void Pan(Vector2 screenDelta)` — the pointer's screen delta to a world delta through the main camera (orthographic: world units per pixel = 2 × `orthographicSize` / `pixelHeight`, along the camera's right and up), moves `CameraTarget` by `−worldDelta × PanSpeed`, sets `IsFollowing` false, and warps the follow camera with it (`CinemachineCamera.OnTargetObjectWarped(target, delta)`) so the composer's damping doesn't lag behind the drag; `void Follow()` sets `IsFollowing` true. `Sync()` moves the target only while following; when `Selection.Selected` differs from the entity it followed last frame, it sets `IsFollowing` true first.
+  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): creates its `PitControls` and enables the `World` map on start (not in the constructor, so building the container starts no input), polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame with `TickClock.IsNewTick` (seen by the previous frame's loop), `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero, `Pan.WasPressedThisFrame()` → `BeginPan`, then while pressed the `Point` delta since last frame → `Pan`, `Follow.WasPerformedThisFrame()` → `Follow`; disables and disposes the actions. No logic beyond forwarding.
+  - `PresentationConfig`: `SteerDistance` (1.5 tiles), `PanSpeed` (1).
   - Note on picking: `WorldPointer.Pick` must hit the drawn body, not the ground circle. The body sprite stands on its feet and is `ToViewWidth(2r)` wide, so hit-test in view space against a circle centred at `ToView(local)` raised by half of `ToViewWidth(2r)`, with radius half of that width. `Pick_OnEnemyBody_Enemy` clicks the body centre. The world point from `ScreenToWorldPoint` is converted with `PresentationScene.ViewRoot.InverseTransformPoint` before `ToLocal` (the same ViewRoot-space rule as in Task 5).
+  - Free camera rule (Yura, 2026-12-04; design: interface-and-graphics, camera): a middle-button drag pans and stops following; `Enter` brings following back, and so does selecting a character (a click on an own character, even the selected one, and any change of `Selection.Selected`); while free, clicks, arrows, `Space` and zoom work as usual.
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
 // WorldPointerTests (SimTestWorld + rig, the camera looking at the map)
-[Test] public void Pick_OnEnemyBody_Enemy() { /* screen point of a rat's view → Enemy with that rat */ }
+[Test] public void Pick_OnEnemyBody_Enemy() { /* screen point of a rat's body centre → Enemy with that rat */ }
+[Test] public void Pick_AboveTheFeet_HitsTheBodyNotTheGround() { }
+[Test] public void Pick_OverlappingBodies_NearestCenter() { }
 [Test] public void Pick_OnOwnCharacter_OwnCharacter() { }
+[Test] public void Pick_OnOtherGroupsCharacter_Ground() { }
 [Test] public void Pick_OnFloor_GroundWithLocalPosition() { /* screen point of ToView((5.5, 6.5)) → Ground, (5.5, 6.5) within 1e-3 */ }
 [Test] public void Pick_OutsideMapOrHubView_None() { }
 // CharacterOrdersTests (SimTestWorld with the real SimCommandSender)
 [Test] public void MoveTo_AutoCharacter_SwitchesToManualAndMoves() { /* Tick → Control.Mode Manual, ManualOrder Move to origin + local; Tick 50 → hero within 0.2 of the point */ }
+[Test] public void MoveTo_ManualCharacter_SendsOnlyTheMove() { }
 [Test] public void Attack_SetsAttackOrder() { }
 [Test] public void ToggleAuto_FlipsMode() { }
 // PlayerOrdersTests (fake IPointerOverUi; a recording ISimCommandSender)
+[Test] public void ClickGround_SwitchesSelectionToManualAndMoves() { }
+[Test] public void ClickEnemy_AttacksWithSelection() { }
 [Test] public void PointerOverUi_NoRequest() { }
 [Test] public void PointerBlockers_AnyBlockerBlocks() { /* no EventSystem, one added blocker returning true → true; none → false */ }
 [Test] public void HubView_ClickSendsNothing() { }
 [Test] public void NoSelection_GroundClickSendsNothing() { }
 [Test] public void ClickOwnCharacter_SelectsWithoutRequests() { }
+[Test] public void ClickOwnCharacter_FollowsAgain() { /* pan, click the already-selected character → IsFollowing, no requests */ }
 [Test] public void ClickOtherGroupsCharacter_NotSelected() { /* two groups in one location: a click on the other group's character is Ground for this group → a move order, never a selection */ }
-[Test] public void Steer_SendsOneMovePerTickAndStopsOnRelease() { /* direction up for 3 frames over 2 new ticks → 2 moves along (0.7071, 0.7071) × SteerDistance; then zero → one move to the latest position */ }
+[Test] public void Steer_SendsOneMovePerTickAndStopsOnRelease() { /* direction up for 3 frames over 2 new ticks → 2 moves along (0.7071, 0.7071) × SteerDistance; then zero → nothing until the next new tick, then one move to the latest position */ }
+[Test] public void Steer_HeldAgainBeforeTheStop_KeepsWalking() { }
+[Test] public void Steer_SelectionChangesWhileHeld_StopsTheSteeredCharacter() { }
+// SteerTests (real SimCommandSender, frames in the game's order: input, tick, presentation loop)
+[TestCase(right), TestCase(up)] public void Release_StopsWhereItWas() { /* steer 2 ticks, let go between ticks, 10 more ticks → within 1.5 ticks' walk of the release point */ }
+[Test] public void ToggleAuto_SendsTheOtherMode() { }
 [Test] public void ToggleAuto_NoSelection_Nothing() { }
+[Test] public void Zoom_WheelForwardZoomsIn() { }
+[Test] public void Zoom_OverUi_Ignored() { }
+[Test] public void Pan_MovesCameraAndFollowBringsItBack() { }
+[Test] public void Pan_OverUi_Ignored() { /* a drag that starts over the UI never pans, even after leaving it; the next one does */ }
+// CameraRigTests (added)
+[Test] public void Pan_DetachesAndMovesTargetAgainstDrag() { /* drag right by N pixels → target moves left by N × 2 × size / pixelHeight × PanSpeed, IsFollowing false */ }
+[Test] public void Panned_SyncLeavesTargetWhereItIs() { }
+[Test] public void Follow_SyncReturnsToSelectedView() { }
+[Test] public void SelectionChanged_FollowsAgain() { /* pan, then another group watched → Sync follows its character */ }
+// MainSceneTests: an EventSystem with InputSystemUIInputModule; SteerDistance and PanSpeed positive
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Presentation` — expected: FAIL.
-- [ ] **Step 3: Implement**; config `SteerDistance` 1.5 tiles; register `WorldInput` as an entry point and `EventSystemPointer` as `IPointerOverUi`.
-- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. The report asks Yura to try the controls in Play mode on a save with a group in the field: click to walk and attack, arrows, `Space`, wheel.
-- [ ] **Step 5: Commit** `feat(presentation): click, arrow keys, autobattle toggle and zoom`
+- [ ] **Step 3: Implement**; config `SteerDistance` 1.5 tiles, `PanSpeed` 1; register `EventSystemPointer`, `PointerBlockers` (as itself and `IPointerOverUi`), `WorldPointer`, `CharacterOrders`, `PlayerOrders` and `WorldInput` as an entry point.
+- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. The report asks Yura to try the controls in Play mode on a save with a group in the field: click to walk and attack, arrows, `Space`, wheel, middle-button drag and `Enter`.
+- [ ] **Step 5: Commit** `feat(presentation): click, arrow keys, autobattle toggle, zoom and free camera`
 
 ---
 

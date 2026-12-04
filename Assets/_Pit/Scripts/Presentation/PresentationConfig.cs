@@ -4,7 +4,7 @@ using UnityEngine.Tilemaps;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes, sorting layers and the zoom range. Two kinds of tile:
+    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
     /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
     /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar and loot sizes).
     /// </summary>
@@ -60,5 +60,11 @@ namespace Pit.Presentation
         public float MaxZoom;
         [Tooltip("Change of the orthographic size per zoom step (one mouse wheel notch).")]
         public float ZoomStep;
+        [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
+        public float PanSpeed;
+
+        [Header("Input")]
+        [Tooltip("How far ahead of the selected character (ground tiles) a held arrow key sends it on each tick.")]
+        public float SteerDistance;
     }
 }

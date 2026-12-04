@@ -8,13 +8,14 @@
 - Reopening the game watches the group watched at exit, wherever it is. Without one (the hub view at exit, a save from before this rule, or a group that is gone), it watches the first group out in a location, by the group's id; with none, the hub view. **[builder]**
 - **Planned:** a group panel on the side: HP bars, an "in combat" icon; clicking a group switches the camera to it.
 - **[builder, playable slice; Yura tries it there]** Watching a group selects its first living character (by id). When the selected character dies or leaves, or its group stops being watched, the first living character of the watched group is selected, or none (the hub view, or a wiped-out group). The camera follows the selected character; with none selected it stays where it is. The zoom range and step are `DefaultZoom`, `MinZoom`, `MaxZoom` and `ZoomStep` in `PresentationConfig`.
-- **Planned [builder, playable slice; Yura tries it there]:** clicking another character of the watched group selects it; the mouse wheel zooms.
+- **[builder, playable slice; Yura tries it there]** A left click on another character of the watched group selects it (a character of another group in the same location is ground: the click walks there). The mouse wheel zooms one step per notch, forward closer.
+- **Free camera [Yura, 2026-12-04]:** dragging with the middle mouse button pans the camera: the ground under the cursor follows the cursor (scaled by `PanSpeed` in `PresentationConfig`), and the camera stops following the selected character. `Enter` (either one) brings following back; so does selecting a character: a click on an own character (even the one already selected) and any change of the selected character (a new watched group, the selected one dying). While the camera is free, clicks, arrow keys, `Space` and the wheel work as usual. A drag that starts over the UI doesn't pan.
 
 ## Controls
 
 - Arrow keys and a mouse click on the ground walk a character to a point. **[Yura]**
 - Each character switches between manual control and autobattle with a UI button. **[Yura]**
-- **Planned [builder, playable slice; Yura tries it there]:** orders go to the selected character: a left click on the ground walks there, a left click on an enemy attacks it, arrow keys walk in screen directions. An order switches the character to manual control (otherwise the click would be ignored); `Space` or the button switches it back to autobattle. Manual control works only in the watched group (see characters).
+- **[builder, playable slice; Yura tries it there]** Orders go to the selected character: a left click on the ground walks there, a left click on an enemy (on its drawn body) attacks it, arrow keys walk in screen directions: while a key is held, each tick sends the character `SteerDistance` (`PresentationConfig`) ahead of where it is, and letting go stops it where it is. An order switches the character to manual control (otherwise the click would be ignored); `Space` toggles it between manual control and autobattle (the button comes with the UI). Manual control works only in the watched group (see characters). A click or the wheel over the UI never reaches the world; clicks off the map, in the hub view or with nothing selected do nothing.
 
 ## Windows (planned, with the UI plan)
 

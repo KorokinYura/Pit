@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -13,12 +14,14 @@ namespace Pit.Presentation.Map
     {
         private readonly World _world;
         private readonly EntityQuery _observedQuery;
+        private readonly EntityQuery _contentQuery;
 
         public WatchedLocation(World world)
         {
             _world = world;
             // Owned by the world and disposed with it.
             _observedQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
+            _contentQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         public bool IsLocation { get; private set; }
@@ -34,6 +37,9 @@ namespace Pit.Presentation.Map
 
         /// <summary>World position of the location's local (0, 0).</summary>
         public float2 Origin { get; private set; }
+
+        /// <summary>The location's map size in tiles: local positions from (0, 0) up to it lie on the map. Zero when not a location.</summary>
+        public int2 Size { get; private set; }
 
         /// <summary>True for the one refresh after the watched location changed (another one, or to or from the hub view).</summary>
         public bool Changed { get; private set; }
@@ -53,6 +59,7 @@ namespace Pit.Presentation.Map
             Index = -1;
             ContentIndex = -1;
             Origin = float2.zero;
+            Size = int2.zero;
 
             if (!_observedQuery.TryGetSingleton<ObservedGroup>(out var observed))
             {
@@ -77,6 +84,7 @@ namespace Pit.Presentation.Map
             Index = data.Index;
             ContentIndex = data.ContentIndex;
             Origin = data.Origin;
+            Size = _contentQuery.GetSingleton<ContentDatabase>().Blob.Value.Locations[data.ContentIndex].Size;
         }
     }
 }

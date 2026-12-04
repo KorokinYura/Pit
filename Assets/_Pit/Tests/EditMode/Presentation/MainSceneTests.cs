@@ -10,6 +10,8 @@ using Unity.Mathematics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 
@@ -51,6 +53,9 @@ namespace Pit.Tests.Presentation
                 AssertUnitLook(config);
                 AssertLootLook(config, presentation.FloorTilemap.GetComponent<TilemapRenderer>());
                 AssertFollowCamera(presentation, config);
+                Assert.That(config.SteerDistance, Is.GreaterThan(0f), "arrow keys walk somewhere");
+                var eventSystem = FindInScene<EventSystem>(scene);
+                Assert.That(eventSystem.GetComponent<InputSystemUIInputModule>(), Is.Not.Null, "the EventSystem reads the Input System");
             }
             finally
             {
@@ -175,7 +180,7 @@ namespace Pit.Tests.Presentation
         /// <summary>
         /// The main camera is driven by Cinemachine: a brain on it that applies lens mode overrides (orthographic by
         /// default), an orthographic follow camera on the camera target at the shipped default zoom, which lies in a sane
-        /// zoom range.
+        /// zoom range, and a pan speed that moves the camera.
         /// </summary>
         private void AssertFollowCamera(PresentationScene presentation, PresentationConfig config)
         {
@@ -194,6 +199,7 @@ namespace Pit.Tests.Presentation
             Assert.That(config.MinZoom, Is.LessThanOrEqualTo(config.DefaultZoom));
             Assert.That(config.DefaultZoom, Is.LessThanOrEqualTo(config.MaxZoom));
             Assert.That(config.ZoomStep, Is.GreaterThan(0f));
+            Assert.That(config.PanSpeed, Is.GreaterThan(0f));
         }
 
         private void AssertSortingLayerExists(string name)

@@ -112,6 +112,79 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Scene.FollowCamera.Lens.OrthographicSize, Is.EqualTo(_rig.Config.MinZoom));
         }
 
+        [Test]
+        public void Pan_DetachesAndMovesTargetAgainstDrag()
+        {
+            Draw(alpha: 1f);
+            Assert.That(_camera.IsFollowing, Is.True, "precondition: following at the start");
+            _rig.Config.PanSpeed = 2f;
+            _rig.Scene.Camera.orthographicSize = 6f;
+            var camera = _rig.Scene.Camera;
+            Assert.That(camera.pixelHeight, Is.EqualTo(720), "precondition: the camera renders 720 pixels high");
+            var start = _rig.Scene.CameraTarget.position;
+
+            _camera.Pan(new Vector2(90f, 0f));
+
+            // 90 pixels of a 720-pixel-high view that shows 2 × 6 world units, at twice the speed.
+            float expectedShift = 90f * 2f * 6f / 720f * 2f;
+            var expected = start - new Vector3(expectedShift, 0f, 0f);
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, expected {expected}");
+            Assert.That(_camera.IsFollowing, Is.False);
+        }
+
+        [Test]
+        public void Panned_SyncLeavesTargetWhereItIs()
+        {
+            Draw(alpha: 1f);
+            _camera.Pan(new Vector2(40f, -20f));
+            var panned = _rig.Scene.CameraTarget.position;
+
+            _sim.OrderMove(_hero, new float2(15.5f, 1.5f));
+            _sim.Tick(3);
+            Draw(alpha: 1f);
+
+            Assert.That(_rig.Scene.CameraTarget.position, Is.EqualTo(panned));
+        }
+
+        [Test]
+        public void Follow_SyncReturnsToSelectedView()
+        {
+            Draw(alpha: 1f);
+            _camera.Pan(new Vector2(40f, -20f));
+
+            _camera.Follow();
+            Draw(alpha: 1f);
+
+            Assert.That(_camera.IsFollowing, Is.True);
+            AssertTargetOnView(_hero);
+        }
+
+        [Test]
+        public void SelectionChanged_FollowsAgain()
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            Draw(alpha: 1f);
+            Assert.That(_selection.Selected, Is.EqualTo(_hero), "precondition: the hero is selected");
+            _camera.Pan(new Vector2(40f, -20f));
+
+            // Watching another group selects its character.
+            _sim.Observe(otherGroup);
+            Draw(alpha: 1f);
+
+            Assert.That(_selection.Selected, Is.EqualTo(other));
+            Assert.That(_camera.IsFollowing, Is.True);
+            AssertTargetOnView(other);
+        }
+
+        private void AssertTargetOnView(Entity unit)
+        {
+            Assert.That(_units.TryGetViewPosition(unit, out var viewPosition), Is.True);
+            var expected = _rig.Scene.ViewRoot.TransformPoint(viewPosition);
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, view at {expected}");
+        }
+
         /// <summary>One frame in the loop's order, at a fixed alpha of the newest tick.</summary>
         private void Draw(float alpha)
         {

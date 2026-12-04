@@ -9,7 +9,9 @@
     "Unity.Collections",
     "Unity.Mathematics",
     "VContainer",
-    "Unity.Cinemachine"
+    "Unity.Cinemachine",
+    "Unity.InputSystem",
+    "UnityEngine.UI"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

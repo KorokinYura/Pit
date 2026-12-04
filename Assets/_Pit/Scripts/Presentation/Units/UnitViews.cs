@@ -17,7 +17,7 @@ namespace Pit.Presentation.Units
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
     /// with a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed,
     /// moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused entity index
-    /// is a new view. Reads the world only through one read-only query.
+    /// is a new view. Reads the world only: one read-only query, plus each character's group (GroupMember) for picking.
     /// </summary>
     public sealed class UnitViews
     {
@@ -104,7 +104,8 @@ namespace Pit.Presentation.Units
                 view.HealthFill.localScale = new Vector3(CalculateHealthFraction(healths[i], stats[i]), 1f, 1f);
 
                 bool isCharacter = _entityManager.HasComponent<Character>(entity);
-                _visible.Add(new VisibleUnit(entity, position, radii[i].Value, teams[i].Value, isCharacter));
+                var group = _entityManager.HasComponent<GroupMember>(entity) ? _entityManager.GetComponentData<GroupMember>(entity).Group : Entity.Null;
+                _visible.Add(new VisibleUnit(entity, position, radii[i].Value, teams[i].Value, isCharacter, group));
             }
         }
 
