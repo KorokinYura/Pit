@@ -99,7 +99,7 @@ namespace Pit.Sim.AI
         private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref DecisionContext context)
         {
             var body = context.Body(enemy);
-            if (!TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool isWalkable))
+            if (!TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo))
             {
                 if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
                 {
@@ -125,7 +125,7 @@ namespace Pit.Sim.AI
             }
 
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(definition.BasicAttackSkillId)];
-            if (distance <= basicAttack.Range || !isWalkable)
+            if (distance <= basicAttack.Range || !canWalkTo)
             {
                 // In reach with only cooldowns pending, or a target behind walls that a skill reaches: hold position.
                 context.MoveIntents.SetComponentEnabled(enemy, false);
@@ -139,9 +139,9 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The nearest player unit within AggroRange that the enemy can hit from here (within its longest enemy-targeted
         /// skill range) or walk to. A target it can't walk to would make movement search the whole grid on every replan
-        /// and freeze the enemy, so out of skill range it is ignored. <paramref name="isWalkable"/> tells which case it is.
+        /// and freeze the enemy, so out of skill range it is ignored. <paramref name="canWalkTo"/> tells which case it is.
         /// </summary>
-        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref DecisionContext context, out Entity target, out bool isWalkable)
+        private bool TryFindTarget(Entity enemy, ref EnemyBlob definition, in NavGridView map, ref DecisionContext context, out Entity target, out bool canWalkTo)
         {
             var body = context.Body(enemy);
             float reach = LongestReach(ref definition, ref context);
@@ -150,8 +150,8 @@ namespace Pit.Sim.AI
             for (int i = 0; i < context.Sensed.Length; i++)
             {
                 var candidate = context.Sensed[i];
-                isWalkable = map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy));
-                if (isWalkable || candidate.Distance <= reach)
+                canWalkTo = map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy));
+                if (canWalkTo || candidate.Distance <= reach)
                 {
                     target = candidate.Unit;
                     return true;
@@ -159,7 +159,7 @@ namespace Pit.Sim.AI
             }
 
             target = Entity.Null;
-            isWalkable = false;
+            canWalkTo = false;
             return false;
         }
 

@@ -124,7 +124,7 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void Enemy_IgnoresHeroItCanNotReach()
+        public void Enemy_IgnoresHeroItCannotReach()
         {
             using var sim = new SimTestWorld(FieldWithWall());
             var hero = Solo(sim, "field");
@@ -140,6 +140,27 @@ namespace Pit.Tests.AI
 
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
+        }
+
+        [Test]
+        public void Enemy_ReturnsHomeWhenTargetEndsUpBehindWall()
+        {
+            using var sim = new SimTestWorld(FieldWithWall());
+            var hero = Solo(sim, "field");
+            sim.Teleport(hero, new float2(10.5f, 14.5f));
+            sim.Tick(15);
+            var rat = SingleEnemy(sim, "rat");
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.GreaterThan(1f), "the rat chased the hero north");
+
+            // Still within aggro range, but on the other side of the wall.
+            sim.Teleport(hero, new float2(7.5f, 13.5f));
+            for (int tick = 0; tick < 60 && math.distance(sim.LocalPosition(rat), _ratHome) > 0.2f; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThanOrEqualTo(0.2f));
         }
 
         [Test]
@@ -162,6 +183,7 @@ namespace Pit.Tests.AI
 
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.LessThan(100), "spit reaches across the wall");
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(0.05f));
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(rat).PathFailed, Is.False, "no path search toward the unreachable hero");
         }
 
         [Test]

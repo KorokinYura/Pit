@@ -1,4 +1,3 @@
-using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -101,7 +100,7 @@ namespace Pit.Sim.AI
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
-                Candidates = new NativeList<Candidate>(16, Allocator.Temp),
+                Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
@@ -197,7 +196,7 @@ namespace Pit.Sim.AI
             context.Candidates.Clear();
             for (int i = 0; i < enemies.Length; i++)
             {
-                context.Candidates.Add(new Candidate
+                context.Candidates.Add(new SensedUnit
                 {
                     Distance = body.EdgeDistanceTo(context.Body(enemies[i])),
                     Id = context.PersistentIds[enemies[i]].Value,
@@ -519,19 +518,6 @@ namespace Pit.Sim.AI
                 && context.Entities.GetSharedComponent<LocationId>(target).Index == context.LocationIndex;
         }
 
-        private struct Candidate : IComparable<Candidate>
-        {
-            public float Distance;
-            public ulong Id;
-            public Entity Unit;
-
-            public int CompareTo(Candidate other)
-            {
-                int order = Distance.CompareTo(other.Distance);
-                return order != 0 ? order : Id.CompareTo(other.Id);
-            }
-        }
-
         /// <summary>Per-update values, lookups and scratch memory shared by every character decided this tick.</summary>
         private struct DecisionContext
         {
@@ -566,7 +552,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
-            public NativeList<Candidate> Candidates;
+            public NativeList<SensedUnit> Candidates;
 
             public UnitBody Body(Entity unit)
             {
