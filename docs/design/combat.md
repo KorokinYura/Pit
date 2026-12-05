@@ -9,7 +9,7 @@
 
 ## Critical hits **[Yura, 2026-12-03]**
 
-- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `DamageKind`.
+- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `DamageKind` (planned rename to `SkillKind`, see hit timing).
 - Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
 - A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
@@ -46,7 +46,7 @@
 
 - An attack is no longer instant: it starts a swing (for a skill, a cast), and the damage lands at its impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
 - Skills are not instant either: a physical skill's cast is shortened by attack speed, a magic skill's by a new stat, **cast speed**. A skill's cooldown is not changed by either. **[Yura, 2026-12-05]**
-- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks, scaled by the matching speed and never below one tick. A skill is physical or magic by its `DamageKind`, also when it only heals or buffs. Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
+- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks, scaled by the matching speed and never below one tick. A skill is physical or magic by its kind, also when it only heals or buffs; since the kind now picks the cast speed and not only the crit stats, the skill field `DamageKind` (enum `SkillDamageKind`) is renamed to `Kind` (enum `SkillKind`) with this work, which also keeps it apart from the planned damage types. **[Yura, 2026-12-05]** Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
 - **[builder]** The damage, and any effect the attack applies, land only if at the impact the attacker is still alive and the target is alive and within the attack's range; otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent.
 - The impact is the hit frame of the attack animation (presentation plan): the animation is timed so the frame and the damage number appear together.
 
