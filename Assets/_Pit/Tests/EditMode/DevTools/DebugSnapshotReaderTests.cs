@@ -206,6 +206,47 @@ namespace Pit.Tests.DevTools
             Assert.That(keys.Of(new ContentId("nothing")), Is.EqualTo("?"));
         }
 
+        [Test]
+        public void ContentGone_ReadsWithoutContent()
+        {
+            var keys = new ContentKeys(_sim.World);
+            var reader = new DebugSnapshotReader(_sim.World, keys, _config);
+            _sim.Hire("a", "warrior");
+            Assert.That(keys.Of(new ContentId("warrior")), Is.EqualTo("warrior"), "precondition: keys loaded");
+
+            _sim.EntityManager.DestroyEntity(ContentQuery().GetSingletonEntity());
+            DebugSnapshot? snapshot = null;
+            Assert.DoesNotThrow(() => snapshot = reader.Read());
+
+            Assert.That(snapshot!.ClassKeys, Is.Empty);
+            Assert.That(snapshot.LocationKeys, Is.Empty);
+            Assert.That(snapshot.Characters[0].ClassKey, Is.EqualTo("?"), "no keys outlive their content");
+        }
+
+        [Test]
+        public void ContentKeys_ContentReplaced_ReadsTheNewContent()
+        {
+            var keys = new ContentKeys(_sim.World);
+            Assert.That(keys.Of(new ContentId("new_item")), Is.EqualTo("?"), "precondition: keys loaded without the new item");
+            var definitions = new TestContent().Create();
+            definitions.Items.Add(new ItemDefinition { Key = "new_item", Kind = ItemKind.Resource, MaxStack = 1, Price = 1 });
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            // A re-bake: the old content entity goes and one with the new blob comes.
+            _sim.EntityManager.DestroyEntity(ContentQuery().GetSingletonEntity());
+            var content = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(content, new ContentDatabase { Blob = blob });
+
+            Assert.That(keys.Of(new ContentId("new_item")), Is.EqualTo("new_item"));
+            // The test blob is disposed before the world; nothing may read it after this test.
+            _sim.EntityManager.DestroyEntity(content);
+        }
+
+        private EntityQuery ContentQuery()
+        {
+            return _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+        }
+
         private void Request<T>(T request) where T : unmanaged, IComponentData
         {
             var entity = _sim.EntityManager.CreateEntity();

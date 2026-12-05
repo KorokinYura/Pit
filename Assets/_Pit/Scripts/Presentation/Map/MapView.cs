@@ -7,7 +7,8 @@ namespace Pit.Presentation.Map
 {
     /// <summary>
     /// Draws the watched location's map from its content blob: a floor tile on every walkable cell, a wall tile on every
-    /// blocked one. Redrawn only when the watched location changes; the hub view draws nothing.
+    /// blocked one. Redrawn only when the watched location changes; the hub view draws nothing. Without the content
+    /// singleton the map stays as drawn (the watched location freezes) and is redrawn when it is back.
     /// </summary>
     public sealed class MapView
     {
@@ -34,13 +35,12 @@ namespace Pit.Presentation.Map
 
             _scene.FloorTilemap.ClearAllTiles();
             _scene.WallTilemap.ClearAllTiles();
-            if (!_watched.IsLocation)
+            if (!_watched.IsLocation || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content))
             {
                 return;
             }
 
-            var content = _contentQuery.GetSingleton<ContentDatabase>().Blob;
-            Draw(ref content.Value.Locations[_watched.ContentIndex]);
+            Draw(ref content.Blob.Value.Locations[_watched.ContentIndex]);
         }
 
         private void Draw(ref LocationBlob location)

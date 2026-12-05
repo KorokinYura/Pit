@@ -6,7 +6,8 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// The definition keys of classes, items, enemies and locations, read from the content blob on first use, once it
-    /// exists; "?" for an id it doesn't know.
+    /// exists, and again whenever the content entity is replaced (in the editor a SubScene is streamed in again during
+    /// play when its baked content changed); "?" for an id it doesn't know, and for every id while there is no content.
     /// </summary>
     public sealed class ContentKeys
     {
@@ -14,6 +15,7 @@ namespace Pit.DevTools
 
         private readonly EntityQuery _content;
         private Dictionary<ContentId, string>? _keys;
+        private int _contentVersion;
 
         public ContentKeys(World world)
         {
@@ -23,7 +25,14 @@ namespace Pit.DevTools
 
         public string Of(ContentId id)
         {
-            _keys ??= Load();
+            // Changes whenever a content entity is created or destroyed.
+            int contentVersion = _content.GetCombinedComponentOrderVersion(false);
+            if (_keys == null || contentVersion != _contentVersion)
+            {
+                _contentVersion = contentVersion;
+                _keys = Load();
+            }
+
             return _keys != null && _keys.TryGetValue(id, out var key) ? key : Unknown;
         }
 
