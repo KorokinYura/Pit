@@ -87,4 +87,3 @@ Only the questions that are asked and not yet answered. Undecided things are not
 
 - Do crafting and learning a skill take ingredients and books from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
-- Other enemy temperaments, such as fleeing at low health? (See combat.)

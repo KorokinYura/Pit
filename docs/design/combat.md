@@ -40,12 +40,13 @@
 - **Social** is a separate flag that combines with either: when a character attacks an enemy within the social enemy's assist range (`AssistRange`, content), the social enemy joins the fight against that character, even if it is passive.
 - **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its spawn point.
 - **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its spawn point drops its target and walks back to the point; while walking back it picks no new target. **[builder]** It does not heal on the way back.
-- More temperaments may come later (ideas, not decided: see the open questions).
+- Postponed (Yura, 2026-12-05): fleeing at low health. Other temperaments may come later.
 
 ## Planned: hit timing **[Yura, 2026-12-05]**
 
-- An attack is no longer instant: it starts a swing, and the damage lands at the swing's impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
-- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks. Attack speed scales it for the basic attack only, like the cooldown (skills keep their own times), and never below one tick. The cooldown starts when the swing starts.
+- An attack is no longer instant: it starts a swing (for a skill, a cast), and the damage lands at its impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
+- Skills are not instant either: a physical skill's cast is shortened by attack speed, a magic skill's by a new stat, **cast speed**. A skill's cooldown is not changed by either. **[Yura, 2026-12-05]**
+- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks, scaled by the matching speed and never below one tick. A skill is physical or magic by its `DamageKind`, also when it only heals or buffs. Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
 - **[builder]** The damage, and any effect the attack applies, land only if at the impact the attacker is still alive and the target is alive and within the attack's range; otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent.
 - The impact is the hit frame of the attack animation (presentation plan): the animation is timed so the frame and the damage number appear together.
 
