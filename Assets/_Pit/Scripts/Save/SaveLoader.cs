@@ -22,7 +22,8 @@ namespace Pit.Save
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
     /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects,
-    /// cooldowns, enemies and ground items; a group saved in a location goes back in through ReenterLocation, and the
+    /// cooldowns, enemies and ground items; a group saved in a location goes back in through ReenterLocation (its fallen
+    /// members stay fallen in the hub, their fall as long before the restored clock as before the saved one), and the
     /// watched group is watched again through an ObserveGroupRequest, as the player would ask for it.
     /// </summary>
     public sealed class SaveLoader
@@ -90,10 +91,13 @@ namespace Pit.Save
             private readonly Dictionary<ulong, Entity> _groups = new Dictionary<ulong, Entity>();
             /// <summary>PersistentIds of the loaded groups that go back into a location.</summary>
             private readonly List<ulong> _fieldGroupIds = new List<ulong>();
+            /// <summary>Loaded characters saved as fallen and not yet placed back into a group in a location.</summary>
+            private readonly Dictionary<Entity, CharacterRecord> _fallen = new Dictionary<Entity, CharacterRecord>();
             /// <summary>Character items that no longer fit their slot; they go to the stash after its own slots.</summary>
             private readonly List<ItemStack> _toStash = new List<ItemStack>();
             private int _activeCharacterLimit;
             private int _activeCharacters;
+            private uint _tick;
 
             public LoadPass(EntityManager entities, EntityCommandBuffer commands, List<string> warnings)
             {
@@ -129,12 +133,18 @@ namespace Pit.Save
                     RestoreGroup(group);
                 }
 
+                foreach (var record in _fallen.Values)
+                {
+                    Warn($"Character '{record.Name}' was saved as fallen outside a group in a location; it is loaded as living.");
+                }
+
                 RestoreObservedGroup(save.ObservedGroupId);
                 RestorePersistentIds(save.NextPersistentId);
             }
 
             private void RestorePlayer(SaveGame save)
             {
+                _tick = save.Tick;
                 _commands.SetComponent(GetSingletonEntity<SimClock>(), new SimClock { Tick = save.Tick });
                 if (save.RandomState == 0)
                 {
@@ -212,6 +222,10 @@ namespace Pit.Save
                 _commands.SetComponentEnabled<StatsDirty>(character, true);
                 _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
                 _characters.Add(record.Id, character);
+                if (record.IsFallen)
+                {
+                    _fallen.Add(character, record);
+                }
             }
 
             private int HealThresholdOf(CharacterRecord record)
@@ -583,8 +597,36 @@ namespace Pit.Save
                     return;
                 }
 
+                if (members.All(_fallen.ContainsKey))
+                {
+                    // Nobody alive is left out there: the whole group is back in the hub, as after its last death.
+                    members.ForEach(member => _fallen.Remove(member));
+                    Warn($"Every member of group {record.Id} was saved as fallen; the group is back in the hub with nobody fallen.");
+                    return;
+                }
+
+                RestoreFallen(members);
                 _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
                 _fieldGroupIds.Add(record.Id);
+            }
+
+            /// <summary>
+            /// Marks the members saved as fallen fallen again, their fall as many ticks before the restored clock as the
+            /// save says (at most back to tick 0).
+            /// </summary>
+            private void RestoreFallen(List<Entity> members)
+            {
+                foreach (var character in members)
+                {
+                    if (!_fallen.Remove(character, out var record))
+                    {
+                        continue;
+                    }
+
+                    uint fellAt = _tick - Math.Min(record.FallenTicks, _tick);
+                    _commands.SetComponent(character, new Fallen { Tick = fellAt });
+                    _commands.SetComponentEnabled<Fallen>(character, true);
+                }
             }
 
             /// <summary>

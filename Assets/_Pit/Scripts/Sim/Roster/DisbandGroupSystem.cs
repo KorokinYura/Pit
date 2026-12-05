@@ -6,8 +6,9 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Disbands a group that is in the hub: members return to the pool and the group is destroyed. Requests are
-    /// handled in group PersistentId order; a second request for a group disbanded this tick is rejected.
+    /// Disbands a group that is in the hub: members return to the pool, none of them fallen (a group loaded from a save
+    /// may wait in the hub with fallen members for one tick before it goes back in), and the group is destroyed.
+    /// Requests are handled in group PersistentId order; a second request for a group disbanded this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(CreateGroupSystem))]
@@ -60,6 +61,7 @@ namespace Pit.Sim.Roster
                 for (int i = 0; i < members.Length; i++)
                 {
                     commands.SetComponent(members[i].Character, new GroupMember { Group = Entity.Null });
+                    commands.SetComponentEnabled<Fallen>(members[i].Character, false);
                 }
 
                 commands.DestroyEntity(group);

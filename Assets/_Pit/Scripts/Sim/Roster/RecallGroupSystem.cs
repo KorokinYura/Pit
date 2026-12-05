@@ -8,9 +8,10 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Brings a group back to the hub instantly: members stop being units, lose modifiers from active effects
-    /// (permanent ones stay) and get their stats recalculated. The group itself is kept. Requests are handled in group
-    /// PersistentId order; a second request for a group recalled this tick is rejected.
+    /// Brings a group back to the hub instantly: living members stop being units, lose modifiers from active effects
+    /// (permanent ones stay) and get their stats recalculated; fallen members, already in the hub, are fallen no more.
+    /// The group itself is kept. Requests are handled in group PersistentId order; a second request for a group recalled
+    /// this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SendGroupSystem))]
@@ -33,6 +34,7 @@ namespace Pit.Sim.Roster
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -67,6 +69,12 @@ namespace Pit.Sim.Roster
                 for (int i = 0; i < members.Length; i++)
                 {
                     var character = members[i].Character;
+                    if (fallen.IsComponentEnabled(character))
+                    {
+                        commands.SetComponentEnabled<Fallen>(character, false);
+                        continue;
+                    }
+
                     units.RemoveUnitComponents(character);
                     new StatModifierEditor(modifiers[character]).RemoveEffectModifiers();
                     commands.SetComponentEnabled<StatsDirty>(character, true);

@@ -178,6 +178,39 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
+        public void RejoinButton_GroupWithFallenInALocation_SendsOneRejoin()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            WatchInField(a, b);
+            var group = _sim.EntityManager.GetComponentData<GroupMember>(a).Group;
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
+            _sim.Tick();
+
+            StartPanel();
+            var rejoin = RejoinButtonOf(0);
+            Assert.That(rejoin.enabledSelf, Is.True);
+            Click(rejoin);
+
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RejoinGroupRequest>());
+            using var requests = query.ToComponentDataArray<RejoinGroupRequest>(Unity.Collections.Allocator.Temp);
+            Assert.That(requests.Length, Is.EqualTo(1));
+            Assert.That(requests[0].Group, Is.EqualTo(group));
+        }
+
+        [Test]
+        public void RejoinButton_GroupInHubOrWithoutFallen_Disabled()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            WatchInField(_sim.Hire("b", "warrior"));
+
+            StartPanel();
+
+            Assert.That(RejoinButtonOf(0).enabledSelf, Is.False, "in the hub");
+            Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody fallen");
+        }
+
+        [Test]
         public void PanelPointer_DocumentDestroyed_BlocksNothing()
         {
             var pointer = new PanelPointer(_document);
@@ -214,6 +247,12 @@ namespace Pit.Tests.DevTools
         private Button SelectButtonOf(int index)
         {
             return CharacterViews()[index].Q<Button>(CharacterView.SelectName);
+        }
+
+        /// <summary>The Rejoin button of the group at this index in PersistentId order.</summary>
+        private Button RejoinButtonOf(int index)
+        {
+            return _document.rootVisualElement.Query<VisualElement>(className: GroupView.Class).ToList()[index].Q<Button>(GroupView.RejoinName);
         }
 
         /// <summary>A click without real input: the submit event a button answers like a click.</summary>

@@ -18,8 +18,8 @@ namespace Pit.Save
 {
     /// <summary>
     /// Reads the player state of a world into a <see cref="SaveGame"/>: only non-empty slots, characters, groups and
-    /// item instances ordered by PersistentId, entities replaced by their PersistentIds. A group left without members
-    /// (all of them died) holds no state and is not written.
+    /// item instances ordered by PersistentId, entities replaced by their PersistentIds. A group without members holds no
+    /// state and is not written.
     /// </summary>
     public sealed class SaveWriter
     {
@@ -37,7 +37,7 @@ namespace Pit.Save
             };
             var contentBlob = GetSingleton<ContentDatabase>(entities).Blob;
             ref var content = ref contentBlob.Value;
-            WriteCharacters(entities, ref content, save.Characters);
+            WriteCharacters(entities, ref content, save.Tick, save.Characters);
             WriteGroups(entities, save.Groups);
             save.ObservedGroupId = ObservedGroupIdOf(entities, save.Groups);
             WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(GetSingletonEntity<SharedStash>(entities), true), save.Stash);
@@ -47,7 +47,7 @@ namespace Pit.Save
             return save;
         }
 
-        private void WriteCharacters(EntityManager entities, ref ContentBlob content, List<CharacterRecord> records)
+        private void WriteCharacters(EntityManager entities, ref ContentBlob content, uint tick, List<CharacterRecord> records)
         {
             using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Character, PersistentId>().Build(entities);
             foreach (var character in SortByPersistentId(entities, query))
@@ -62,7 +62,15 @@ namespace Pit.Save
                     Xp = data.Xp,
                     Control = entities.GetComponentData<Control>(character).Mode,
                     HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
+                    IsFallen = entities.IsComponentEnabled<Fallen>(character),
                 };
+                if (record.IsFallen)
+                {
+                    // Relative to the saved clock, which the loader restores.
+                    uint fellAt = entities.GetComponentData<Fallen>(character).Tick;
+                    record.FallenTicks = tick > fellAt ? tick - fellAt : 0;
+                }
+
                 WriteLearnedSkills(entities, character, ref content, data.ClassId, record.LearnedSkills);
                 WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(character, true), record.Inventory);
                 WriteEquipment(entities, entities.GetBuffer<EquipmentSlot>(character, true), record.Equipment);

@@ -11,6 +11,7 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Transforms;
 
 namespace Pit.Tests.Presentation
 {
@@ -109,7 +110,7 @@ namespace Pit.Tests.Presentation
             Sync();
 
             RequestDamage(_a, 100000);
-            TickUntilOutOfGroup(_a);
+            TickUntilBackInHub(_a);
             Sync();
 
             Assert.That(_selection.Selected, Is.EqualTo(_b));
@@ -140,7 +141,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(solo), "precondition: the solo character is selected");
 
             RequestDamage(solo, 100000);
-            TickUntilOutOfGroup(solo);
+            TickUntilBackInHub(solo);
 
             Assert.DoesNotThrow(Sync);
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
@@ -193,14 +194,14 @@ namespace Pit.Tests.Presentation
             _selection.Sync();
         }
 
-        private void TickUntilOutOfGroup(Entity character)
+        private void TickUntilBackInHub(Entity character)
         {
-            for (int i = 0; i < 10 && _sim.EntityManager.GetComponentData<GroupMember>(character).Group != Entity.Null; i++)
+            for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(character); i++)
             {
                 _sim.Tick();
             }
 
-            Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(character).Group, Is.EqualTo(Entity.Null), "precondition: the character is back in the pool");
+            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(character), Is.False, "precondition: the character died and is back in the hub, no longer a unit");
         }
 
         private Entity TickUntilEnemyInField()

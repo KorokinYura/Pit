@@ -45,7 +45,8 @@ namespace Pit.Sim.Skills
                 SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
+                SystemAPI.GetComponentLookup<Group>(true),
+                SystemAPI.GetComponentLookup<Fallen>(true));
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();

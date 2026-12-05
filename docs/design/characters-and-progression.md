@@ -21,17 +21,22 @@
 - Killing enemies gives experience; a level needs more experience the higher it is (`XpBase` × level × (level + 1), config). Each level adds the class's growth to the base stats. **[builder]**
 - Kill experience is split evenly among the living members of the killer's group that are in the kill's location. A solo character levels faster, a big group is safer. **[builder]**
 - Gold from a kill goes to the player's shared wallet.
-- Only kills made by a character in a group count. A kill by damage over time goes to the group its source is in at the moment of the kill; if the source died earlier, that kill gives no gold or experience. **[Yura, 2026-12-01]**
+- Only kills made by a character in a group count. A kill by damage over time goes to the group its source is in at the moment of the kill; if the source died earlier, that kill gives no gold or experience. **[Yura, 2026-12-01]** Since fallen characters stay in their group (see Death), this reads: a source that is fallen at the moment of the kill gives nothing. **[builder]**
 
 ## Groups
 
 - Any combination: one big group, several small ones, solo characters. **[Yura]**
 - Groups are created and disbanded in the hub; a character can move between groups or back to the pool only while in the hub.
+- A character is in at most one group. A fallen character (see Death) stays in its group and can't be put into another one; it still counts toward the active character limit. **[Yura, 2026-12-05]**
+- A group stays in its location while at least one of its members is alive there. When its last living member dies, the whole group is back in the hub with all its members, none of them fallen; Send sends it again whole, at full health. A group with living members in a location can't be disbanded. **[Yura, 2026-12-05]**
+- **Rejoin** (one command per group) sends all fallen members of a group that is in a location from the hub back into that location: each arrives at the location's entry point, in formation, with full health, exactly as a sent group arrives, and walks and fights from there. Only members fallen for at least `RejoinDelayTicks` (config) rejoin; the command is rejected when the group is in the hub, has no fallen member or none past the delay. **[Yura, 2026-12-05]**
+- Recall brings the living members back; then the whole group is in the hub and nobody in it is fallen. **[Yura, 2026-12-05]**
 
 ## Death
 
-- A character whose health reaches 0 dies and goes straight back to the pool in the hub. **[Yura]** Nothing is lost except time: level, experience, equipment, inventory and already picked-up loot are kept; active effects end.
-- A group whose last member dies is empty and back in the hub.
+- A character whose health reaches 0 dies: it stops being a unit, its active effects end, and it goes back to the hub, but it stays a member of its group. It is **fallen**: in the hub, but not in the pool (the pool is only characters without a group), so no other group can take it. Nothing is lost except time: level, experience, equipment, inventory and already picked-up loot are kept, and so are permanent modifiers (equipment, passives). **[Yura, 2026-12-05]**
+- A fallen character is in the hub for hub actions (giving it items, buying into its inventory, enhancing its gear, learning skills), takes no orders and gets no share of kill experience. **[builder]** It comes back into the location with Rejoin, or stops being fallen when its group returns to the hub (see Groups). **[Yura, 2026-12-05]**
+- The fallen state is saved: after a load the living members of a group go back into its location and the fallen ones stay fallen, with the time they have waited kept. **[Yura, 2026-12-05]**
 
 ## Control modes
 

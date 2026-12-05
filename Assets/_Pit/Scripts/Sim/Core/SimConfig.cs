@@ -20,5 +20,7 @@ namespace Pit.Sim.Core
         public int DefaultHealThresholdPercent;
         /// <summary>How many quests the quest log holds at once.</summary>
         public int MaxActiveQuests;
+        /// <summary>How many ticks a character stays fallen before Rejoin can bring it back into its group's location.</summary>
+        public int RejoinDelayTicks;
     }
 }

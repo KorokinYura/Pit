@@ -7,7 +7,7 @@ namespace Pit.DevTools
     /// <summary>One character as the debug panel shows it.</summary>
     public sealed class CharacterRow : IEntityRow
     {
-        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, ControlMode mode, IReadOnlyList<string> inventory)
+        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isFallen, ControlMode mode, IReadOnlyList<string> inventory)
         {
             Entity = entity;
             Name = name;
@@ -19,6 +19,7 @@ namespace Pit.DevTools
             MaxHealth = maxHealth;
             Group = group;
             Place = place;
+            IsFallen = isFallen;
             Mode = mode;
             Inventory = inventory;
         }
@@ -47,8 +48,11 @@ namespace Pit.DevTools
 
         public bool IsInPool => Group == Entity.Null;
 
-        /// <summary>"pool", "hub" or the location's key.</summary>
+        /// <summary>"pool", "hub" or the location's key; "hub" for a fallen character.</summary>
         public string Place { get; }
+
+        /// <summary>Died in its group's location and waits in the hub, still in the group, until it rejoins.</summary>
+        public bool IsFallen { get; }
 
         public ControlMode Mode { get; }
 

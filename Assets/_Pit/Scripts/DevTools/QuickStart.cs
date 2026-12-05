@@ -8,9 +8,10 @@ using Unity.Entities;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// One button from an empty roster to a fight: hires a hero of the first starter class when the pool is empty,
-    /// groups the first pool character, sends the group to the first combat location and watches it, one step per new
-    /// tick. A rejected command, or a step whose result doesn't show up on the next tick, stops it. It reads the world
+    /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
+    /// smallest PersistentId, such as a group whose last living member died) is sent to the first combat location and
+    /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
+    /// character, sends the group and watches it. A rejected command, or a step whose result doesn't show up on the next tick, stops it. It reads the world
     /// with read-only queries and acts only through the command sender.
     /// </summary>
     public sealed class QuickStart
@@ -21,6 +22,7 @@ namespace Pit.DevTools
         private readonly EntityQuery _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _characters;
+        private readonly EntityQuery _groups;
         private readonly EntityQuery _observed;
         private readonly EntityQuery _rejections;
         private Step _step;
@@ -38,6 +40,7 @@ namespace Pit.DevTools
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _characters = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<GroupMember>(), ComponentType.ReadOnly<PersistentId>());
+            _groups = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Group>(), ComponentType.ReadOnly<GroupMemberEntry>(), ComponentType.ReadOnly<PersistentId>());
             _observed = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
             _rejections = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
         }
@@ -115,6 +118,13 @@ namespace Pit.DevTools
 
         private void Hire()
         {
+            _group = FindFirstHubGroup();
+            if (_group != Entity.Null)
+            {
+                SendGroup();
+                return;
+            }
+
             if (FindFirstInPool() != Entity.Null)
             {
                 CreateGroup();
@@ -150,6 +160,11 @@ namespace Pit.DevTools
             _group = _entityManager.Exists(_character) && _entityManager.HasComponent<GroupMember>(_character)
                 ? _entityManager.GetComponentData<GroupMember>(_character).Group
                 : Entity.Null;
+            SendGroup();
+        }
+
+        private void SendGroup()
+        {
             var locationId = FindFirstCombatLocation();
             if (_group == Entity.Null || locationId.IsNone)
             {
@@ -171,6 +186,26 @@ namespace Pit.DevTools
 
             _commands.ObserveGroup(_group);
             _step = Step.Check;
+        }
+
+        /// <summary>The group in the hub with members and the smallest PersistentId, or Entity.Null.</summary>
+        private Entity FindFirstHubGroup()
+        {
+            using var groups = _groups.ToEntityArray(Allocator.Temp);
+            using var data = _groups.ToComponentDataArray<Group>(Allocator.Temp);
+            using var ids = _groups.ToComponentDataArray<PersistentId>(Allocator.Temp);
+            var first = Entity.Null;
+            ulong firstId = ulong.MaxValue;
+            for (int i = 0; i < groups.Length; i++)
+            {
+                if (data[i].Location == Entity.Null && ids[i].Value < firstId && _entityManager.GetBuffer<GroupMemberEntry>(groups[i], true).Length > 0)
+                {
+                    first = groups[i];
+                    firstId = ids[i].Value;
+                }
+            }
+
+            return first;
         }
 
         /// <summary>The pool character with the smallest PersistentId, or Entity.Null.</summary>

@@ -22,11 +22,11 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health. **[builder]**
-- A group farms until the player recalls it; it never returns by itself. Recalling is instant and works from anywhere. **[builder]**
+- A group farms until the player recalls it or its last living member dies. Recalling is instant and works from anywhere. Fallen members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
 
 ## The hub
 
 - The hub is a separate isometric location without combat. **[Yura]** It has the shared stash, the shop, the quest board, the tavern (hiring) and crafting from stash resources. **[Yura]**
 - The player clicks buildings and NPCs to interact with them (take quests, craft, hire). A click opens the building's or NPC's window right away; no character has to walk there. **[Yura]**
-- Characters that are not in a location are "in the hub": in the pool or in a group that waits there.
+- Characters that are not in a location are "in the hub": in the pool, in a group that waits there, or fallen (dead, waiting for its group to rejoin or return; see characters).

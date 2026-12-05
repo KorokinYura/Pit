@@ -319,12 +319,12 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             RequestDamage(_hero, 100000);
-            for (int i = 0; i < 10 && _sim.EntityManager.GetComponentData<GroupMember>(_hero).Group != Entity.Null; i++)
+            for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(_hero); i++)
             {
                 _sim.Tick();
             }
 
-            Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(_hero).Group, Is.EqualTo(Entity.Null), "the hero is back in the pool");
+            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(_hero), Is.False, "the hero died and is back in the hub");
             Assert.DoesNotThrow(() => DrawAtAlpha(1f));
 
             Assert.That(ActiveViewCount(), Is.EqualTo(0));

@@ -38,6 +38,11 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 
+        public void RejoinGroup(Entity group)
+        {
+            Sent.Add(new SentCommand(SentCommandKind.Other));
+        }
+
         public void ObserveGroup(Entity group)
         {
             Sent.Add(new SentCommand(SentCommandKind.Other));

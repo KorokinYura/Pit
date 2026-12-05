@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.DevTools;
+using Pit.Sim.Combat;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -62,6 +63,30 @@ namespace Pit.Tests.DevTools
             var watched = _sim.GetSingleton<ObservedGroup>().Group;
             Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(a).Group, Is.EqualTo(watched));
             Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
+        }
+
+        /// <summary>A solo group wiped out is back in the hub with its hero: Quick start sends it out again, hiring nobody.</summary>
+        [Test]
+        public void QuickStart_GroupInHub_SentAgainWithoutHiring()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var group = _sim.CreateGroup(a);
+            _sim.SendGroup(group, "field");
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: wiped out, back in the hub");
+            _sim.Gold = 5000;
+
+            _quickStart.Start();
+            Run();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+            Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(1), "no hire");
+            Assert.That(_sim.CountEntitiesWith<Group>(), Is.EqualTo(1), "no new group");
+            Assert.That(_sim.Gold, Is.EqualTo(5000));
+            Assert.That(_sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(_sim.GetLocation("field")));
+            Assert.That(_sim.EntityManager.HasComponent<Unity.Transforms.LocalTransform>(a), Is.True);
         }
 
         [Test]

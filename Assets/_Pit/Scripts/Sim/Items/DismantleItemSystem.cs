@@ -45,7 +45,8 @@ namespace Pit.Sim.Items
                 SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
+                SystemAPI.GetComponentLookup<Group>(true),
+                SystemAPI.GetComponentLookup<Fallen>(true));
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);

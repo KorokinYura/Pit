@@ -221,6 +221,7 @@ MonoBehaviour:
   StartingActiveCharacterLimit: 3
   DefaultHealThresholdPercent: 50
   MaxActiveQuests: 5
+  RejoinDelayTicks: 0
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
   PickupRadius: 0.3

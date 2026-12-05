@@ -39,6 +39,12 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
+    /// <summary>Sends the fallen members of a group that is in a location back into it.</summary>
+    public struct RejoinGroupRequest : IComponentData
+    {
+        public Entity Group;
+    }
+
     /// <summary>Entity.Null switches to the hub view.</summary>
     public struct ObserveGroupRequest : IComponentData
     {

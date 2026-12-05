@@ -8,6 +8,7 @@ namespace Pit.DevTools
     {
         public const string Class = "pit-debug-group";
         public const string WatchedClass = "pit-debug-watched";
+        public const string RejoinName = "rejoin";
 
         private readonly Label _title = new Label();
 
@@ -24,6 +25,7 @@ namespace Pit.DevTools
             var buttons = new VisualElement();
             buttons.AddToClassList(PanelLayout.RowClass);
             buttons.Add(Recall);
+            buttons.Add(Rejoin);
             buttons.Add(Disband);
             buttons.Add(Watch);
             Root.Add(buttons);
@@ -39,6 +41,8 @@ namespace Pit.DevTools
 
         public Button Recall { get; } = new Button { text = "Recall" };
 
+        public Button Rejoin { get; } = new Button { text = "Rejoin", name = RejoinName };
+
         public Button Disband { get; } = new Button { text = "Disband" };
 
         public Button Watch { get; } = new Button { text = "Watch" };
@@ -47,6 +51,7 @@ namespace Pit.DevTools
         {
             _title.text = $"{string.Join(", ", row.MemberNames)} · {row.Place}{(row.IsWatched ? " · watched" : string.Empty)}";
             Root.EnableInClassList(WatchedClass, row.IsWatched);
+            Rejoin.SetEnabled(row.IsInLocation && row.HasFallen);
         }
     }
 }

@@ -134,7 +134,7 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void CharacterDeath_ReturnsToPoolKeepingProgress()
+        public void CharacterDeath_SoloGroupBackInHubKeepingProgress()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -147,9 +147,10 @@ namespace Pit.Tests.Progression
             Kill(sim, hero);
 
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.False);
-            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null));
-            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(0));
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(group), "it stays in its group");
+            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "its last living member died");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "nobody is fallen in the hub");
             var character = sim.EntityManager.GetComponentData<Character>(hero);
             Assert.That(character.Level, Is.EqualTo(2));
             Assert.That(character.Xp, Is.EqualTo(30));
@@ -168,25 +169,25 @@ namespace Pit.Tests.Progression
             Kill(sim, heroes[0]);
 
             var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group);
-            Assert.That(members.Length, Is.EqualTo(1));
-            Assert.That(members[0].Character, Is.EqualTo(heroes[1]));
+            Assert.That(members.Length, Is.EqualTo(2), "the fallen member stays");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True);
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
         }
 
         [Test]
-        public void AllMembersDie_GroupEmptied_LocationKeepsTicking()
+        public void AllMembersDie_GroupBackInHub_LocationKeepsTicking()
         {
             using var sim = new SimTestWorld();
             var hero = SendParty(sim, "cellar", "hero")[0];
             var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
             sim.EntityManager.SetComponentData(hero, new Health { Current = 1 });
 
-            for (int tick = 0; tick < 300 && sim.EntityManager.GetComponentData<GroupMember>(hero).Group != Entity.Null; tick++)
+            for (int tick = 0; tick < 300 && sim.EntityManager.HasComponent<LocalTransform>(hero); tick++)
             {
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(1));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
             Assert.DoesNotThrow(() => sim.Tick(100));
             var king = Enemies(sim, "rat_king").Single();
@@ -227,7 +228,7 @@ namespace Pit.Tests.Progression
             sim.Tick();
 
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
-            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True);
             Assert.That(Xp(sim, heroes[0]), Is.EqualTo(0), "dead members get no share");
             Assert.That(Xp(sim, heroes[1]), Is.EqualTo(20));
         }
@@ -240,6 +241,7 @@ namespace Pit.Tests.Progression
             var heroes = SendParty(sim, "field", "a", "b");
             RequestDamage(sim, heroes[0], 1000);
             sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True, "precondition: the source is fallen, still in its group");
             var rat = PoisonedRat(sim, source: heroes[0]);
 
             for (int tick = 0; tick < 10 && sim.EntityManager.Exists(rat); tick++)
@@ -250,6 +252,25 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
             Assert.That(Xp(sim, heroes[1]), Is.EqualTo(0));
             Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void KillXp_SplitAmongLivingOnly()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "field", "a", "b", "c");
+            Kill(sim, heroes[0]);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True, "precondition: a is fallen, still in the group");
+            var rat = PoisonedRat(sim, source: heroes[1]);
+
+            for (int tick = 0; tick < 10 && sim.EntityManager.Exists(rat); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(rat), Is.False);
+            Assert.That(heroes.Select(hero => Xp(sim, hero)).ToArray(), Is.EqualTo(new long[] { 0, 10, 10 }));
         }
 
         /// <summary>Hires warriors with the given names in order, groups them and sends the group to the location.</summary>

@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.DevTools;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -101,6 +102,44 @@ namespace Pit.Tests.DevTools
 
             Assert.That(row.Place, Is.EqualTo("hub"));
             Assert.That(row.MaxHealth, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Read_FallenMember_InTheHubAndMarkedInItsGroup()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            var group = _sim.CreateGroup(a, b);
+            _sim.SendGroup(group, "field");
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 1000 });
+            _sim.Tick();
+
+            var snapshot = _reader.Read();
+
+            var fallen = snapshot.Characters[0];
+            Assert.That(fallen.Entity, Is.EqualTo(a));
+            Assert.That(fallen.IsFallen, Is.True);
+            Assert.That(fallen.Place, Is.EqualTo("hub"));
+            Assert.That(fallen.Group, Is.EqualTo(group));
+            Assert.That(fallen.MaxHealth, Is.EqualTo(0));
+            Assert.That(snapshot.Characters[1].IsFallen, Is.False);
+            Assert.That(snapshot.Characters[1].Place, Is.EqualTo("field"));
+            var row = snapshot.Groups[0];
+            Assert.That(row.MemberNames, Is.EqualTo(new[] { "a (fallen)", "b" }));
+            Assert.That(row.HasFallen, Is.True);
+            Assert.That(row.IsInLocation, Is.True);
+            Assert.That(row.Place, Is.EqualTo("field"));
+        }
+
+        [Test]
+        public void Read_GroupInHub_NotInALocationNoFallen()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+
+            var row = _reader.Read().Groups[0];
+
+            Assert.That(row.IsInLocation, Is.False);
+            Assert.That(row.HasFallen, Is.False);
         }
 
         [Test]

@@ -29,6 +29,7 @@ namespace Pit.Tests.Support
                 LocationSpacing = 1000f,
                 DefaultHealThresholdPercent = 50,
                 MaxActiveQuests = 5,
+                RejoinDelayTicks = 0,
             };
         }
 

@@ -226,6 +226,7 @@ namespace Pit.DevTools
                 }
             };
             view.Recall.clicked += () => _commands.RecallGroup(group);
+            view.Rejoin.clicked += () => _commands.RejoinGroup(group);
             view.Disband.clicked += () => _commands.DisbandGroup(group);
             view.Watch.clicked += () => _commands.ObserveGroup(group);
             return view;

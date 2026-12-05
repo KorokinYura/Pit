@@ -19,11 +19,11 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, health, position), every item instance
-    /// (item, enhancement level), the buyback list, the quest log with progress per objective, every enemy (location,
-    /// health, position, effects, cooldowns), spawn point timers, every ground item, the random state and the id
-    /// allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are compared bit
-    /// for bit.
+    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position),
+    /// every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// every enemy (location, health, position, effects, cooldowns), spawn point timers, every ground item, the random
+    /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
+    /// compared bit for bit.
     /// Two runs with equal hashes played out the same.
     /// </summary>
     public sealed class SimStateHasher
@@ -64,6 +64,9 @@ namespace Pit.Tests.Support
                 }
 
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
+                bool isFallen = sim.EntityManager.IsComponentEnabled<Fallen>(character);
+                Add(isFallen ? 1 : 0);
+                Add((ulong)(isFallen ? sim.EntityManager.GetComponentData<Fallen>(character).Tick : 0));
                 AddUnitState(sim, character);
             }
 
