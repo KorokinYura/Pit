@@ -1,1 +1,58 @@
 # Pit
+
+An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with its `README.md`); code rules:
+`docs/architecture/dots-guidelines.md`; plans: `docs/plans/roadmap.md`.
+
+## How to play the slice
+
+1. Open the project in Unity 6, open `Assets/_Pit/Scenes/Main.unity` and press Play. The debug panel (scene
+   `DevTools.unity`) opens next to the game by itself.
+2. Press **Quick start** on the panel. It sends a group waiting in the hub, if there is one, to the first combat
+   location and watches it; otherwise it puts the first pool character in a new group, or hires a hero first when the
+   pool is empty, then sends and watches that group. Characters start on autobattle and fight the rats by themselves.
+3. The game saves when play mode ends and loads that save the next time.
+
+### Controls
+
+| Input | What it does |
+|---|---|
+| Left click on an own character | Selects it (and the camera follows it again) |
+| `Space` | Switches the selected character between autobattle and manual control |
+| Left click on the ground | The selected character walks there (manual control only) |
+| Left click on an enemy | The selected character attacks it (manual control only) |
+| Arrow keys | The selected character walks in that screen direction while held (manual control only) |
+| Mouse wheel | Zooms: forward is closer |
+| Middle mouse drag | Pans a free camera, which stops following |
+| `Enter` | The camera follows the selected character again |
+
+A character on autobattle takes no orders until `Space` switches it to manual control. Clicks and the wheel over the
+debug panel don't reach the world.
+
+### The debug panel
+
+- **Hire** a hero of the class picked in the list. The first hires are free (`FreeHires` in the economy rules); after
+  that a hire costs gold, earned by killing enemies.
+- Tick **For new group** on pool characters, then **Create group from ticked**; a group in the hub is sent with
+  **Send** (to the location picked in its list), brought back with **Recall**, watched with **Watch** (**Watch hub**
+  shows the hub); **Disband** returns the members of a group in the hub to the pool.
+- A character who dies stays in its group as fallen, in the hub; **Rejoin** sends the fallen members back to their
+  group's location at full health, once they have been fallen for at least `RejoinDelayTicks` (simulation config); members
+  fallen more recently stay fallen. A click while no fallen member is ready yet is rejected and shows under
+  **Rejected commands**. When the last living member dies, the whole group returns to the hub and **Send**
+  sends it again.
+- On a character's row: **Select** selects it and makes the camera follow it, the mode button toggles autobattle,
+  **Unload** moves its unlocked items to the stash.
+
+## Tests
+
+Close the project in the editor first (batchmode needs it), then from the project folder in PowerShell:
+
+```powershell
+$env:UNITY_EDITOR = "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"
+tools/run-editmode-tests.ps1                     # EditMode suite; -Filter <name or regex> runs part of it
+tools/run-editmode-tests.ps1 -Platform PlayMode  # the play mode smoke test of the slice
+```
+
+The PlayMode run renders, so a Unity window may show for a moment. It plays the real scenes with the save kept in
+`TestResults/save` (passed as `-pitSaveDir`), never your own save, and writes a screenshot to
+`TestResults/slice-smoke.png`. Results and logs are in `TestResults/`.

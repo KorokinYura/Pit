@@ -17,7 +17,7 @@ namespace Pit.Tests.DevTools
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const string DevToolsAsmdefPath = "Assets/_Pit/Scripts/DevTools/Pit.DevTools.asmdef";
-        private const string TestsAsmdefName = "Pit.Tests.EditMode";
+        private readonly string[] _testAsmdefNames = { "Pit.Tests.EditMode", "Pit.Tests.PlayMode" };
 
         [Test]
         public void BuildSettings_MainFirstDevToolsSecond()
@@ -70,7 +70,7 @@ namespace Pit.Tests.DevTools
             foreach (var path in Directory.GetFiles("Assets", "*.asmdef", SearchOption.AllDirectories))
             {
                 var assembly = JObject.Parse(File.ReadAllText(path));
-                if (assembly["name"]!.Value<string>() == TestsAsmdefName || assembly["references"] == null)
+                if (_testAsmdefNames.Contains(assembly["name"]!.Value<string>()) || assembly["references"] == null)
                 {
                     continue;
                 }
