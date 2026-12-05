@@ -4,7 +4,7 @@
 
 - Every unit has a basic attack (from its class, or from its enemy definition) and may have skills. A hit deals attack × the skill's damage percent / 100 minus the target's defense, but never less than `MinDamage` (config). **[builder]**
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
-- Every hit lands instantly when the target is in range; there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
+- Every hit lands instantly when the target is in range; there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**; damage at the swing's impact, see hit timing below.)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
 
 ## Critical hits **[Yura, 2026-12-03]**
@@ -31,6 +31,27 @@
 ## Enemies
 
 - An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
+
+### Planned: temperament **[Yura, 2026-12-05]**
+
+- Every enemy type has a temperament in its content:
+  - **Aggressive** (today's behavior): attacks any character within its aggro range.
+  - **Passive:** ignores characters until one of them attacks it, then fights back against that character.
+- **Social** is a separate flag that combines with either: when a character attacks an enemy within the social enemy's assist range (`AssistRange`, content), the social enemy joins the fight against that character, even if it is passive.
+- **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its spawn point.
+- More temperaments may come later (ideas, not decided: see the open questions).
+
+## Planned: hit timing **[Yura, 2026-12-05]**
+
+- An attack is no longer instant: it starts a swing, and the damage lands at the swing's impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
+- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks. Attack speed scales it for the basic attack only, like the cooldown (skills keep their own times), and never below one tick. The cooldown starts when the swing starts.
+- **[builder]** The damage, and any effect the attack applies, land only if at the impact the attacker is still alive and the target is alive and within the attack's range; otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent.
+- The impact is the hit frame of the attack animation (presentation plan): the animation is timed so the frame and the damage number appear together.
+
+## Planned: life steal **[Yura, 2026-12-05]**
+
+- Life steal heals the attacker by a share of the damage it deals.
+- **[builder]** It is a stat (`LifeSteal`, in permille of the final damage of each hit, after defense and crit), for basic attacks and skills alike; damage over time heals nothing. Health never goes above max HP. Like any stat it comes from equipment, passive skills and effects (a vampiric buff, for example), and an enemy may have it from its content.
 
 ## Autobattle
 
