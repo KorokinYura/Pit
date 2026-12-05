@@ -85,15 +85,26 @@ namespace Pit.Tests.PlayMode
             container.Resolve<QuickStart>().Start();
             Time.timeScale = PlayTimeScale;
             float end = Time.time + PlaySeconds;
+            // Owned by the world and disposed with it.
+            var characters = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<GroupMember>());
+            bool wasInField = false;
+            bool wipedOut = false;
             while (Time.time < end)
             {
                 yield return null;
+                // The solo hero's death brings its group back to the hub, and nothing in this run sends it out again.
+                bool isInField = IsOnlyCharactersGroupInLocation(world.EntityManager, characters);
+                wipedOut |= wasInField && !isInField;
+                wasInField |= isInField;
             }
 
             // No ticks while paused; two frames let presentation draw the final tick.
             Time.timeScale = 0f;
             yield return null;
             yield return null;
+
+            Assert.That(wasInField, Is.True, "Quick start never got the hero into the field");
+            Assert.That(wipedOut, Is.False, "the hero died during the smoke run: balance changed?");
 
             var scene = container.Resolve<PresentationScene>();
             var watched = container.Resolve<WatchedLocation>();
@@ -169,6 +180,19 @@ namespace Pit.Tests.PlayMode
             }
 
             Assert.That(drawn, Is.EqualTo(living.Length), "one drawn view per living unit, none left over");
+        }
+
+        /// <summary>Whether there is exactly one character and its group is in a location.</summary>
+        private bool IsOnlyCharactersGroupInLocation(EntityManager entityManager, EntityQuery characters)
+        {
+            using var members = characters.ToComponentDataArray<GroupMember>(Allocator.Temp);
+            if (members.Length != 1)
+            {
+                return false;
+            }
+
+            var group = members[0].Group;
+            return entityManager.Exists(group) && entityManager.HasComponent<Group>(group) && entityManager.GetComponentData<Group>(group).Location != Entity.Null;
         }
 
         private Entity FindOnlyCharacter(EntityManager entityManager)

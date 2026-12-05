@@ -128,6 +128,25 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Pick_OtherGroupsCharacterOverEnemy_Enemy()
+        {
+            var stranger = _sim.Hire("stranger", "warrior");
+            var otherGroup = _sim.CreateGroup(stranger);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Teleport(stranger, new float2(5.5f, 12.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(5.6f, 12.5f));
+            // No tick: physics would push the bodies apart.
+            Draw();
+            Assert.That(math.distance(FindVisible(stranger).LocalPosition, FindVisible(rat).LocalPosition), Is.LessThan(0.2f), "precondition: the bodies overlap");
+
+            // The stranger's body center is nearer than the rat's, but a stranger is never a target.
+            var hit = _pointer.Pick(BodyCenterOnScreen(stranger));
+
+            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Enemy));
+            Assert.That(hit.Unit, Is.EqualTo(rat));
+        }
+
+        [Test]
         public void Pick_OnFloor_GroundWithLocalPosition()
         {
             Draw();

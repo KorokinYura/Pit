@@ -11,8 +11,9 @@ namespace Pit.DevTools
     /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
     /// smallest PersistentId, such as a group whose last living member died) is sent to the first combat location and
     /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
-    /// character, sends the group and watches it. A rejected command, or a step whose result doesn't show up on the next tick, stops it. It reads the world
-    /// with read-only queries and acts only through the command sender.
+    /// character, sends the group and watches it. While the watched group is already in a location it does nothing. A
+    /// rejected command, or a step whose result doesn't show up on the next tick, stops it. It reads the world with
+    /// read-only queries and acts only through the command sender.
     /// </summary>
     public sealed class QuickStart
     {
@@ -47,7 +48,8 @@ namespace Pit.DevTools
 
         private enum Step
         {
-            Hire = 0,
+            /// <summary>Sends a group waiting in the hub, or groups a pool character, or hires one.</summary>
+            Begin = 0,
             Group = 10,
             Send = 20,
             Watch = 30,
@@ -56,16 +58,19 @@ namespace Pit.DevTools
 
         public bool IsRunning { get; private set; }
 
-        /// <summary>Starts from the first step; while running it does nothing, so a double click hires once.</summary>
+        /// <summary>
+        /// Starts from the first step. While running it does nothing, so a double click hires once; while the watched
+        /// group is in a location there is nothing to start, so it neither hires nor switches the watch away.
+        /// </summary>
         public void Start()
         {
-            if (IsRunning)
+            if (IsRunning || IsWatchingLocation())
             {
                 return;
             }
 
             IsRunning = true;
-            _step = Step.Hire;
+            _step = Step.Begin;
             _hasActed = false;
             _character = Entity.Null;
             _group = Entity.Null;
@@ -97,8 +102,8 @@ namespace Pit.DevTools
             _actedTick = clock.Tick;
             switch (_step)
             {
-                case Step.Hire:
-                    Hire();
+                case Step.Begin:
+                    Begin();
                     break;
                 case Step.Group:
                     CreateGroup();
@@ -116,7 +121,7 @@ namespace Pit.DevTools
             }
         }
 
-        private void Hire()
+        private void Begin()
         {
             _group = FindFirstHubGroup();
             if (_group != Entity.Null)
@@ -186,6 +191,18 @@ namespace Pit.DevTools
 
             _commands.ObserveGroup(_group);
             _step = Step.Check;
+        }
+
+        /// <summary>Whether the watched group is in a location (fighting), as of the last tick.</summary>
+        private bool IsWatchingLocation()
+        {
+            if (!_observed.TryGetSingleton<ObservedGroup>(out var observed))
+            {
+                return false;
+            }
+
+            var group = observed.Group;
+            return _entityManager.Exists(group) && _entityManager.HasComponent<Group>(group) && _entityManager.GetComponentData<Group>(group).Location != Entity.Null;
         }
 
         /// <summary>The group in the hub with members and the smallest PersistentId, or Entity.Null.</summary>

@@ -9,7 +9,8 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
    `DevTools.unity`) opens next to the game by itself.
 2. Press **Quick start** on the panel. It sends a group waiting in the hub, if there is one, to the first combat
    location and watches it; otherwise it puts the first pool character in a new group, or hires a hero first when the
-   pool is empty, then sends and watches that group. Characters start on autobattle and fight the rats by themselves.
+   pool is empty, then sends and watches that group. While the watched group is already in a location it does
+   nothing. Characters start on autobattle and fight the rats by themselves.
 3. The game saves when play mode ends and loads that save the next time.
 
 ### Controls
@@ -26,7 +27,8 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 | `Enter` | The camera follows the selected character again |
 
 A character on autobattle takes no orders until `Space` switches it to manual control. Clicks and the wheel over the
-debug panel don't reach the world.
+debug panel don't reach the world, and the panel never takes keyboard focus, so `Enter` and the arrow keys always go
+to the game.
 
 ### The debug panel
 

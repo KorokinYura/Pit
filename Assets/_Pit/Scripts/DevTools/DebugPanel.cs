@@ -97,6 +97,7 @@ namespace Pit.DevTools
             }
 
             var layout = new PanelLayout(root);
+            DisableFocus(root);
             layout.QuickStart.clicked += () =>
             {
                 _quickStart.Start();
@@ -192,6 +193,7 @@ namespace Pit.DevTools
         private CharacterView CreateCharacterView(Entity character, PanelLayout layout)
         {
             var view = new CharacterView(character);
+            DisableFocus(view.Root);
             view.Mode.clicked += () => _commands.SetControlMode(character, view.CurrentMode == ControlMode.Auto ? ControlMode.Manual : ControlMode.Auto);
             view.Select.clicked += () =>
             {
@@ -217,6 +219,7 @@ namespace Pit.DevTools
         private GroupView CreateGroupView(Entity group)
         {
             var view = new GroupView(group);
+            DisableFocus(view.Root);
             view.Send.clicked += () =>
             {
                 string locationKey = view.Locations.value;
@@ -230,6 +233,16 @@ namespace Pit.DevTools
             view.Disband.clicked += () => _commands.DisbandGroup(group);
             view.Watch.clicked += () => _commands.ObserveGroup(group);
             return view;
+        }
+
+        /// <summary>
+        /// The EventSystem sends Enter (Submit) and the arrow keys (Navigate) to the focused element, and the game uses
+        /// those keys for following and steering: a button focused by its click would be pressed again by Enter. Nothing
+        /// in the panel takes focus; the mouse needs none (dropdowns still open on a click).
+        /// </summary>
+        private void DisableFocus(VisualElement subtree)
+        {
+            subtree.Query<VisualElement>().ForEach(element => element.focusable = false);
         }
 
         private Entity FindWatchedGroup(DebugSnapshot snapshot)

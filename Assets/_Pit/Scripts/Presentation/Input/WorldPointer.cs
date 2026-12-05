@@ -28,8 +28,8 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// The unit whose body holds the point (the nearest body center first, then the smaller entity index): an enemy,
-        /// or a character of the watched group. A character of another group is ground, so a click there walks. Off the
-        /// map and in the hub view: none.
+        /// or a character of the watched group. Characters of other groups are skipped, so an enemy behind one is still
+        /// hit, and with nothing else there the point is ground, so a click walks. Off the map and in the hub view: none.
         /// </summary>
         public PointerHit Pick(Vector2 screenPosition)
         {
@@ -45,15 +45,8 @@ namespace Pit.Presentation.Input
 
             if (TryFindBody(viewPoint, out var unit))
             {
-                if (unit.Team == TeamKind.Enemies)
-                {
-                    return new PointerHit(PointerHitKind.Enemy, unit.Entity, unit.LocalPosition);
-                }
-
-                if (unit.IsCharacter && unit.Group == _watched.Group)
-                {
-                    return new PointerHit(PointerHitKind.OwnCharacter, unit.Entity, unit.LocalPosition);
-                }
+                var kind = unit.Team == TeamKind.Enemies ? PointerHitKind.Enemy : PointerHitKind.OwnCharacter;
+                return new PointerHit(kind, unit.Entity, unit.LocalPosition);
             }
 
             var localPosition = _projection.ToLocal(viewPoint);
@@ -65,6 +58,7 @@ namespace Pit.Presentation.Input
             return new PointerHit(PointerHitKind.Ground, Entity.Null, localPosition);
         }
 
+        /// <summary>The nearest enemy or watched-group character whose drawn body holds the point.</summary>
         private bool TryFindBody(Vector3 viewPoint, out VisibleUnit found)
         {
             found = default;
@@ -72,6 +66,11 @@ namespace Pit.Presentation.Input
             float nearest = float.MaxValue;
             foreach (var unit in _units.Visible)
             {
+                if (unit.Team != TeamKind.Enemies && !(unit.IsCharacter && unit.Group == _watched.Group))
+                {
+                    continue;
+                }
+
                 float radius = 0.5f * _projection.ToViewWidth(2f * unit.Radius);
                 var feet = _projection.ToView(unit.LocalPosition);
                 float distance = Vector2.Distance(viewPoint, new Vector2(feet.x, feet.y + radius));

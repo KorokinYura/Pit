@@ -210,6 +210,56 @@ namespace Pit.Tests.DevTools
             Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody fallen");
         }
 
+        /// <summary>
+        /// The EventSystem's Submit (Enter) and Navigate (arrows) reach the focused element, and the game uses those keys
+        /// for following and steering: nothing in the panel may take keyboard focus.
+        /// </summary>
+        [Test]
+        public void Build_NoElementTakesKeyboardFocus()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.Hire("b", "warrior");
+
+            StartPanel();
+
+            var focusable = new List<string>();
+            _document.rootVisualElement.Query<VisualElement>().ForEach(element =>
+            {
+                if (element.focusable)
+                {
+                    focusable.Add($"{element.GetType().Name} '{element.name}'");
+                }
+            });
+            Assert.That(focusable, Is.Empty);
+        }
+
+        [Test]
+        public void Submit_AfterClickingAnyButton_ClicksNothing()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.Hire("b", "warrior");
+            StartPanel();
+            foreach (var row in CharacterViews())
+            {
+                row.value = true;
+            }
+
+            var root = _document.rootVisualElement;
+            int entities = _sim.EntityManager.UniversalQuery.CalculateEntityCount();
+            foreach (var button in root.Query<Button>().ToList())
+            {
+                // A click focuses a focusable button; Enter then goes to the focused element, or the panel's root.
+                button.Focus();
+                var target = root.panel.focusController.focusedElement as VisualElement ?? root.panel.visualTree;
+                using var submit = NavigationSubmitEvent.GetPooled();
+                submit.target = target;
+                target.SendEvent(submit);
+            }
+
+            Assert.That(_container.Resolve<QuickStart>().IsRunning, Is.False, "Quick start");
+            Assert.That(_sim.EntityManager.UniversalQuery.CalculateEntityCount(), Is.EqualTo(entities), "no request sent");
+        }
+
         [Test]
         public void PanelPointer_DocumentDestroyed_BlocksNothing()
         {

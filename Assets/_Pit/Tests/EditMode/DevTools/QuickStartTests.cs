@@ -89,6 +89,34 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.HasComponent<Unity.Transforms.LocalTransform>(a), Is.True);
         }
 
+        /// <summary>The watched group already fights: Quick start neither hires nor groups, and the watch stays.</summary>
+        [Test]
+        public void Start_WatchedGroupInLocation_SendsNothing()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var group = _sim.CreateGroup(a);
+            _sim.SendGroup(group, "field");
+            _sim.Observe(group);
+            var pooled = _sim.Hire("b", "warrior");
+            _sim.Gold = 5000;
+            var sender = new RecordingCommandSender();
+            var quickStart = new QuickStart(_sim.World, sender, new Recruiter(_sim.World, sender));
+
+            quickStart.Start();
+            Assert.That(quickStart.IsRunning, Is.False);
+            for (int i = 0; i < MaxSteps; i++)
+            {
+                quickStart.Advance();
+                _sim.Tick();
+            }
+
+            Assert.That(sender.Sent, Is.Empty);
+            Assert.That(_sim.Gold, Is.EqualTo(5000));
+            Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(2));
+            Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(pooled).Group, Is.EqualTo(Entity.Null), "the pool character stays in the pool");
+            Assert.That(_sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group));
+        }
+
         [Test]
         public void QuickStart_Rejected_Stops()
         {
@@ -142,6 +170,8 @@ namespace Pit.Tests.DevTools
             _quickStart.Start();
             Run();
             Assert.That(_quickStart.IsRunning, Is.False, "precondition: the first run finished");
+            // Back in the hub: a watched group in a location would leave Quick start nothing to do.
+            _sim.Recall(_sim.GetSingleton<ObservedGroup>().Group);
 
             _quickStart.Start();
 
