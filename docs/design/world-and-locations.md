@@ -16,8 +16,16 @@ Content: `Assets/_Pit/Content/Locations/` (size, blocked cells, spawn points, en
 - Enemies stand at spawn points and respawn endlessly on the point's timer after they die, so endless farming is possible. **[builder]**
 - A kill gives experience, gold, resources and items. **[Yura]** Every enemy type has its own loot table, so one enemy's drops are tuned without touching another's. **[Yura, 2026-12-03]**
 - Only strong enemies have debuffs. **[Yura]**
+- Planned: only humanoid enemies drop gold (see economy). **[Yura, 2026-12-05]**
 
 Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience, gold range, loot table, aggro range), `LootTables/`.
+
+### Planned: spawn spread, packs and patrols **[Yura, 2026-12-05]**
+
+- An enemy spawns at a random spot within a small radius around its spawn point (`SpawnRadius` on the point), not exactly on it. **[builder]** The simulation's seeded random picks the spot, so a run stays reproducible; a blocked or unreachable spot is rolled again, falling back to the point itself.
+- One spawn point may hold a **pack** of several enemies, for example one stronger enemy and a few weak ones (a list of enemy types and counts on the point). **[builder]** The pack respawns together on the point's timer once all its members are dead.
+- An enemy without a target patrols near its spawn point: from time to time (a random interval between `PatrolIntervalMin` and `PatrolIntervalMax` of its enemy type) it walks to a random reachable spot within `PatrolRadius` of the point. **[builder]** Pack members patrol each on their own; patrolling stops as soon as the enemy has a target, and starts again once it is back at its point.
+- How enemies pick fights (aggressive, passive, social): see combat.
 
 ## Groups in locations
 

@@ -4,7 +4,7 @@
 
 - Items are fixed templates: no random stats. Variety comes from upgrades: almost any item can be upgraded in different ways (enhancement now; gem sockets and others later). **[Yura]** An item is a template plus the upgrade state of one specific piece.
 - Every item has a **rarity** (common … legendary) that the UI colors it by; it changes no rules. Skill books use it today.
-- Kinds: equipment, resource, part (of a specific item, for example a long sword blade), consumable, scroll, skill book.
+- Kinds: equipment, resource, part (of a specific item, for example a long sword blade), consumable, scroll, skill book. Planned: trophy, an item only sold to the shop (see economy). **[Yura, 2026-12-05]**
 - Every item has a base price, also the ones no shop sells (see economy).
 - Content: `Assets/_Pit/Content/Items/`.
 

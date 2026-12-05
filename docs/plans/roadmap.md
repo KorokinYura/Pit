@@ -20,6 +20,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 
 ## Plan 04 — presentation
 
+- Hit timing, built with or right before the attack animations: damage lands at the swing's or cast's impact; attack speed shortens the basic attack's swing and cooldown and physical skills' casts, the new cast speed stat shortens magic skills' casts; the skill's `DamageKind` becomes `Kind` (`SkillKind`), content assets rewritten (design: combat). **[Yura, 2026-12-05]**
 - Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
 - Group panel (HP bars, "in combat" icon, click to watch).
@@ -47,4 +48,10 @@ One combat location drawn with placeholders, the camera on the selected characte
 ## Later
 
 - Accuracy and dodge.
+- Ideas from Yura (2026-12-05), order not set:
+  - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
+  - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
+  - Group target modes for autobattle: focus, defend, spread (design: combat).
+  - Life steal, one stat (design: combat).
+  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies stack to 999 and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

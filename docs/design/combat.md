@@ -4,12 +4,12 @@
 
 - Every unit has a basic attack (from its class, or from its enemy definition) and may have skills. A hit deals attack × the skill's damage percent / 100 minus the target's defense, but never less than `MinDamage` (config). **[builder]**
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
-- Every hit lands instantly when the target is in range; there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
+- Every hit lands instantly when the target is in range; there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**; damage at the swing's impact, see hit timing below.)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
 
 ## Critical hits **[Yura, 2026-12-03]**
 
-- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `DamageKind`.
+- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `DamageKind` (planned rename to `SkillKind`, see hit timing).
 - Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
 - A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
@@ -32,10 +32,34 @@
 
 - An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
 
+### Planned: temperament **[Yura, 2026-12-05]**
+
+- Every enemy type has a temperament in its content:
+  - **Aggressive** (today's behavior): attacks any character within its aggro range.
+  - **Passive:** ignores characters until one of them attacks it, then fights back against that character.
+- **Social** is a separate flag that combines with either: when a character attacks an enemy within the social enemy's assist range (`AssistRange`, content), the social enemy joins the fight against that character, even if it is passive.
+- **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its spawn point.
+- **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its spawn point drops its target and walks back to the point; while walking back it picks no new target. **[builder]** It does not heal on the way back.
+- Postponed (Yura, 2026-12-05): fleeing at low health. Other temperaments may come later.
+
+## Planned: hit timing **[Yura, 2026-12-05]**
+
+- An attack is no longer instant: it starts a swing (for a skill, a cast), and the damage lands at its impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
+- Skills are not instant either: a physical skill's cast is shortened by attack speed, a magic skill's by a new stat, **cast speed**. A skill's cooldown is not changed by either. **[Yura, 2026-12-05]**
+- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks, scaled by the matching speed and never below one tick. A skill is physical or magic by its kind, also when it only heals or buffs; since the kind now picks the cast speed and not only the crit stats, the skill field `DamageKind` (enum `SkillDamageKind`) is renamed to `Kind` (enum `SkillKind`) with this work, which also keeps it apart from the planned damage types. **[Yura, 2026-12-05]** Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
+- **[builder]** The damage, and any effect the attack applies, land only if at the impact the attacker is still alive and the target is alive and within the attack's range; otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent.
+- The impact is the hit frame of the attack animation (presentation plan): the animation is timed so the frame and the damage number appear together.
+
+## Planned: life steal **[Yura, 2026-12-05]**
+
+- Life steal heals the attacker by a share of the damage it deals.
+- It is one stat, `LifeSteal`, for basic attacks and skills alike **[Yura, 2026-12-05]**. **[builder]** It is in permille of the final damage of each hit (after defense and crit); damage over time heals nothing. Health never goes above max HP. Like any stat it comes from equipment, passive skills and effects (a vampiric buff, for example), and an enemy may have it from its content.
+
 ## Autobattle
 
 - A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when health (its own, or an ally's for an ally heal) is below the heal threshold; picks up loot while no enemy is near; otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
 - A full inventory stops picking up new items, but the character keeps farming experience and gold. **[Yura]**
+- **Planned (Yura, 2026-12-05): group target mode.** Each group gets a setting for how its characters on autobattle pick enemies: **focus** (all attack one target), **defend** (first the enemies already fighting the group, for example when many attack at once) and **spread** (different characters attack different enemies). **[builder]** Defend is the default, so a group does not wake passive enemies while aggressive ones are on it; the mode replaces the "nearest reachable enemy" step above.
 
 ## Planned: damage types and monster tiers **[Yura, 2026-12-02]**
 

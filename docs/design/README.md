@@ -14,12 +14,12 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 
 | File | What it covers |
 |---|---|
-| [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel |
+| [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel; planned spawn spread, packs, patrols |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes |
-| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned damage types, tiers, bows |
+| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, hit timing, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting |
-| [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals |
+| [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
 | [quests.md](quests.md) | Objectives, chains, rewards, claiming |
 | [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, windows, character graphics, saving |
 
