@@ -1,3 +1,4 @@
+using System;
 using Pit.Presentation.Map;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
@@ -14,7 +15,7 @@ namespace Pit.Presentation.Loot
     /// Draws the ground items of the watched location as pooled sprites tinted by rarity. Ground items don't move, so a
     /// view is placed and tinted once, when it appears. Reads the world only through read-only queries.
     /// </summary>
-    public sealed class LootViews
+    public sealed class LootViews : IDisposable
     {
         private readonly WatchedLocation _watched;
         private readonly IsoProjection _projection;
@@ -35,22 +36,37 @@ namespace Pit.Presentation.Loot
                 ComponentType.ReadOnly<LocalTransform>(),
                 ComponentType.ReadOnly<LocationId>());
             _contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            _views = new EntityViewSet<LootView>(_query, factory.Create, factory.Destroy);
+            _views = new EntityViewSet<LootView>(_query, factory.Create);
         }
 
-        /// <summary>Call after <see cref="WatchedLocation.Refresh"/> of the same frame.</summary>
+        /// <summary>
+        /// Call after <see cref="WatchedLocation.Refresh"/> of the same frame. Without the content singleton (a SubScene
+        /// reloading for a frame) the views of a still-watched location stay as they are, and new loot waits for it.
+        /// </summary>
         public void Sync()
         {
+            bool hasContent = _contentQuery.TryGetSingleton<ContentDatabase>(out var content);
+            if (!hasContent && _watched.IsLocation)
+            {
+                return;
+            }
+
             _views.BeginFrame();
             if (_watched.IsLocation)
             {
-                Draw();
+                Draw(content.Blob);
             }
 
             _views.EndFrame();
         }
 
-        private void Draw()
+        /// <summary>Destroys every loot view; the container calls it when the scope goes.</summary>
+        public void Dispose()
+        {
+            _views.Dispose();
+        }
+
+        private void Draw(BlobAssetReference<ContentBlob> content)
         {
             _views.SelectLocation(_watched.Index);
 
@@ -62,23 +78,22 @@ namespace Pit.Presentation.Loot
                 var view = _views.Get(entities[i], out bool isNew);
                 if (isNew)
                 {
-                    view.Icon.color = GetRarityColor(items[i].ItemId);
+                    view.Icon.color = GetRarityColor(ref content.Value, items[i].ItemId);
                     view.Root.transform.localPosition = _projection.ToView(transforms[i].Position.xy - _watched.Origin);
                 }
             }
         }
 
         /// <summary>The tint of an item's rarity; an item missing from content takes the first color.</summary>
-        private Color GetRarityColor(ContentId itemId)
+        private Color GetRarityColor(ref ContentBlob content, ContentId itemId)
         {
-            var content = _contentQuery.GetSingleton<ContentDatabase>().Blob;
-            int itemIndex = content.Value.FindItem(itemId);
+            int itemIndex = content.FindItem(itemId);
             if (itemIndex < 0)
             {
                 return _config.RarityColors[0];
             }
 
-            int colorIndex = (int)content.Value.Items[itemIndex].Rarity / 10;
+            int colorIndex = (int)content.Items[itemIndex].Rarity / 10;
             return _config.RarityColors[math.clamp(colorIndex, 0, _config.RarityColors.Length - 1)];
         }
     }

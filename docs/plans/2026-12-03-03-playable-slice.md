@@ -6,7 +6,7 @@
 
 **Architecture:** A new managed assembly `Pit.Presentation` reads the simulation `World` once per frame, after the simulation, through `EntityQuery`s filtered to the watched location, and keeps pooled `GameObject` views (`UnityEngine.Pool.ObjectPool`) in dictionaries keyed by `Entity`. It never writes components: every player action goes through the command senders, which move from `Pit.App` into a new `Pit.Commands` assembly so presentation and the debug tools can use them without a cycle. All presentation classes are plain classes with VContainer constructor injection, driven in a fixed order by one entry point (`PresentationLoop : ILateTickable`); the scene objects they need come in through a reference-only `PresentationScene` component, and every tunable look-and-feel value lives in a `PresentationConfig` asset. The isometric projection is Unity's own isometric `Grid` (`CellToLocalInterpolated`), the map is two Tilemaps drawn from the location's content blob, the camera is Cinemachine following a target transform. The debug panel is UI Toolkit in `Pit.DevTools`, compiled only in the editor and development builds, loaded as an additive scene with its own child `LifetimeScope`. The stress test and the balance report are EditMode tests on `SimTestWorld`; the balance report runs shipped content with the shipped config and is excluded from normal test runs.
 
-**Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap, Input System 1.20, Cinemachine 3.1 (new), UI Toolkit (runtime), VContainer 1.19, Unity Test Framework (EditMode and one PlayMode smoke test).
+**Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap, Input System 1.20, Cinemachine 6.6 (new; the builtin core package that follows 3.1), UI Toolkit (runtime), VContainer 1.19, Unity Test Framework (EditMode and one PlayMode smoke test).
 
 **Spec:** `docs/design/` (interface-and-graphics.md: camera, controls; world-and-locations.md; characters-and-progression.md: control modes). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (section 5 is rewritten by this plan). Built on Plans 01 and 02 unchanged, and on the fixes of the whole-codebase review of `main` (2026-12-03): start Task 1 only after those fixes are merged.
 
@@ -17,7 +17,7 @@
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
 | M1 — the field comes alive | 1–4 | Press Play on a save with a group in the field: the map, the units walking and fighting with HP bars, loot appearing and disappearing |
-| M2 — playable | 5–8 | Quick start from the debug panel, the camera on the hero, click, arrows, `Space`, zoom; hire, group, send, recall; the first real play |
+| M2 — playable | 5–8 | Quick start from the debug panel, the camera on the hero, click, arrows, `Space`, zoom; hire, group, send, recall; the first real play. Extra task (Yura 2026-12-05): fallen stay in group, Rejoin (design: characters, Death and Groups) |
 | M3 — measured | 9–11 | The stress test numbers against the ceilings and the first balance report table |
 
 ## Global Constraints
@@ -28,8 +28,8 @@
 - **Yura's save is never touched by an agent's run.** `SaveLocation` (Task 1) picks the save directory: `-pitSaveDir <dir>` on the command line wins, otherwise `Application.persistentDataPath`. Every editor or player run an agent starts passes `-pitSaveDir "<project>/TestResults/save"`; looking at the game in the editor's Play mode is Yura's (the report asks for it) and plays on Yura's own save as any session does.
 - Presentation draws only the watched location (`ObservedGroup` → `Group.Location`). The hub view (no watched group, or a watched group in the hub) draws no map and no units.
 - **No hardcoded look-and-feel values:** sprites, colors, sizes, sorting layers, zoom range and step, interpolation snap distance, arrow-key step, debug panel refresh rate live in `PresentationConfig` / `DevToolsConfig` assets. Code holds only rules (the projection, the order of drawing).
-- **Controls (design: interface-and-graphics, builder's call for the slice):** a left click on a character of the watched group selects it; a left click on the ground walks the selected character there, on an enemy attacks it; arrow keys walk the selected character in screen directions; any of these orders first switches an autobattle character to manual control (both requests go out together; `ManualCommandSystem` applies the mode first); `Space` toggles the selected character between autobattle and manual; the mouse wheel zooms. Clicks over the debug panel never reach the world.
-- **Selection and camera:** watching a group selects its first living character by `PersistentId`; when the selected character dies, leaves or its group stops being watched, the next living character of the watched group is selected, or none. The camera follows the selected character's view; with none it stays where it is.
+- **Controls (design: interface-and-graphics, builder's call for the slice):** a left click on a character of the watched group selects it; a left click on the ground walks the selected character there, on an enemy attacks it; arrow keys walk the selected character in screen directions; a character on autobattle takes none of these orders (changed by Yura 2026-12-04; it was "any of these orders first switches an autobattle character to manual control"): `Space` switches it to manual first; `Space` toggles the selected character between autobattle and manual; the mouse wheel zooms. Clicks over the debug panel never reach the world.
+- **Selection and camera:** watching a group selects its first living character by `PersistentId`; when the selected character dies, leaves or its group stops being watched, the next living character of the watched group is selected, or none. The camera follows the selected character's view; with none it stays where it is. A middle-button drag frees it until `Enter` or a selection (Task 6, Yura's addition).
 - **Isometric projection:** simulation position (x, y) in tiles is the continuous cell coordinate of an isometric `Grid` with cell size (1, 0.5, 1); a tile's center is (i + 0.5, j + 0.5). Units, loot and HP bars sort along the custom axis (0, 1, 0) of the 2D renderer; sprites pivot at their feet.
 - **Placeholder art:** generated in the project (plain shapes), no imported art. Characters, enemies, walls, floor and loot are told apart by shape and color; body size comes from `BodyRadius`.
 - `Pit.DevTools` is referenced by no other assembly except the tests; its asmdef has `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`, so release builds contain no debug code. Its namespace is `Pit.DevTools` (a `Pit.Debug` namespace would hide `UnityEngine.Debug` in every `Pit.*` file).
@@ -58,6 +58,9 @@ Assets/_Pit/Scripts/
                                             I/ItemCommandSender, I/ShopCommandSender, I/CraftCommandSender,
                                             I/CharacterCommandSender, I/QuestCommandSender
   Sim/Content/ContentBlob.cs, ContentBlobBuilder.cs   + Key on class, item, enemy and location blobs (Task 1)
+  Sim/Roster/EntryFormation.cs, RejoinGroupSystem.cs   (extra task 2026-12-05: fallen stay in their group, Rejoin;
+                                            + Fallen in CharacterComponents.cs, RejoinGroupRequest in RosterRequests.cs,
+                                            SimConfig.RejoinDelayTicks, ISimCommandSender.RejoinGroup)
   Sim/Core/ISimSettings.cs                  (Task 10)
   Authoring/SimConfigAuthoring.cs           implements ISimSettings (Task 10)
   Presentation/ Pit.Presentation.asmdef, csc.rsp
@@ -66,21 +69,22 @@ Assets/_Pit/Scripts/
     Map/       IsoProjection.cs, WatchedLocation.cs, MapView.cs                      (Task 2)
     Units/     TickClock.cs, UnitView.cs, UnitViewFactory.cs, UnitViews.cs, VisibleUnit.cs   (Task 3)
     Loot/      LootView.cs, LootViewFactory.cs, LootViews.cs                                             (Task 4)
-    Camera/    Selection.cs, CameraRig.cs                                            (Task 5)
+    Follow/    Selection.cs, CameraRig.cs (namespace Pit.Presentation.Follow)        (Task 5)
     Input/     PitControls.inputactions (+ generated PitControls.cs), IPointerOverUi.cs, EventSystemPointer.cs, PointerBlockers.cs,
-               WorldPointer.cs, PointerHit.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
+               WorldPointer.cs, PointerHit.cs, PointerHitKind.cs, CharacterOrders.cs, PlayerOrders.cs, WorldInput.cs   (Task 6)
   DevTools/  Pit.DevTools.asmdef, csc.rsp                                            (Task 7)
-    DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsConfig.cs, ContentKeys.cs,
-    DebugSnapshot.cs, DebugSnapshotReader.cs, GroupDraft.cs, QuickStart.cs, PanelPointer.cs, DebugPanel.cs
+    DevToolsBootstrap.cs, DevToolsLifetimeScope.cs, DevToolsInstaller.cs, DevToolsConfig.cs, ContentKeys.cs,
+    DebugSnapshot.cs, IEntityRow.cs, CharacterRow.cs, GroupRow.cs, DebugSnapshotReader.cs, GroupDraft.cs, Recruiter.cs, QuickStart.cs, PanelPointer.cs,
+    PanelLayout.cs, CharacterView.cs, GroupView.cs, DebugPanel.cs
   App/       SaveLocation.cs (Task 1), PitLifetimeScope.cs (+ save directory, presentation fields), SimInstaller.cs (registers types from Pit.Commands)
 Assets/_Pit/Art/Placeholders/               unit.png, floor.png, wall.png, loot.png, bar.png, floor_tile.asset, wall_tile.asset (Task 2)
-Assets/_Pit/Presentation/PresentationConfig.asset (Task 2), DevToolsConfig.asset (Task 7)
+Assets/_Pit/Presentation/PresentationConfig.asset (Task 2), DevToolsConfig.asset, DebugPanel.uss, PanelSettings.asset, DevToolsTheme.tss (Task 7)
 Assets/_Pit/Balance/BalanceScenarios.asset  (Task 10)
 Assets/_Pit/Scenes/Main.unity               Grid, Tilemaps, view root, camera target, Cinemachine camera, EventSystem (Tasks 2, 5, 6)
 Assets/_Pit/Scenes/DevTools.unity           DevToolsLifetimeScope, UIDocument (Task 7)
 Assets/_Pit/Content/Locations/field.asset   walls and more spawn points (Task 2)
 Assets/_Pit/Tests/EditMode/                 Presentation/, DevTools/, Performance/, Balance/ (with BalanceScenarioSet.cs) (+ Support: PresentationRig.cs,
-                                            CrowdedContent.cs, XpTotals.cs)
+                                            CrowdedContent.cs, XpTotals.cs); Roster/FallenTests.cs (extra task 2026-12-05)
 Assets/_Pit/Tests/PlayMode/                 Pit.Tests.PlayMode.asmdef, SliceSmokeTests.cs (Task 8)
 tools/run-editmode-tests.ps1                (+ -Platform), tools/run-balance-report.ps1 (Task 10)
 .gitignore                                  + BalanceReports/ (Task 10)
@@ -89,11 +93,15 @@ tools/run-editmode-tests.ps1                (+ -Platform), tools/run-balance-rep
 ### Frame order (Pit.Presentation)
 
 ```
-Update            default World: SimulationSystemGroup → FixedStepSimulationSystemGroup (0..n ticks)
-                  WorldInput.Tick (VContainer ITickable): reads actions, sends requests (handled next tick)
+Update            VContainerUpdate (inserted before ScriptRunBehaviourUpdate), so before this frame's ticks:
+                  WorldInput.Tick (ITickable): reads actions, sends requests (handled by the next tick)
+                  DebugPanel.Tick (DevTools, ITickable): collects rejections, advances Quick start, reads and
+                  refreshes RefreshPerSecond times a second; it sees the world as the previous frame's ticks left it
+                  ScriptRunBehaviourUpdate: the EventSystem dispatches UI clicks (the panel's buttons send their requests)
+                  default World: SimulationSystemGroup (appended at the end of Update by Entities) →
+                  FixedStepSimulationSystemGroup (0..n ticks)
 PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView.Sync → TickClock.Observe →
                   UnitViews.Sync → LootViews.Sync → Selection.Sync → CameraRig.Sync
-                  DebugPanel.Tick (DevTools, ITickable, throttled)
 ```
 
 ---
@@ -267,9 +275,9 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 ### Task 5: Selection and the follow camera
 
 **Files:**
-- Modify: `Packages/manifest.json` (+ `com.unity.cinemachine`, the 3.1.x version the Unity 6.6 Package Manager offers), `Pit.Presentation.asmdef` (+ `Unity.Cinemachine`), `Tests/EditMode` asmdef (+ `Unity.Cinemachine`)
-- Create: `Presentation/Camera/Selection.cs`, `CameraRig.cs`
-- Modify: `PresentationScene.cs` (+ `CinemachineCamera FollowCamera`), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `PresentationLoop.cs`, `Main.unity` (`CinemachineBrain` on the main camera; a `CinemachineCamera` following `CameraTarget` with a `CinemachinePositionComposer`, orthographic lens)
+- Modify: `Packages/manifest.json` (+ `com.unity.cinemachine` `6.6.0`, the builtin core package Unity 6.6 ships, successor of 3.1.x), `Pit.Presentation.asmdef` (+ `Unity.Cinemachine`), `Tests/EditMode` asmdef (+ `Unity.Cinemachine`)
+- Create: `Presentation/Follow/Selection.cs`, `CameraRig.cs` (namespace `Pit.Presentation.Follow`: a `Camera` namespace would hide `UnityEngine.Camera`)
+- Modify: `PresentationScene.cs` (+ `CinemachineCamera FollowCamera`), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `PresentationLoop.cs`, `Main.unity` (`CinemachineBrain` on the main camera; a `CinemachineCamera` following `CameraTarget` with a `CinemachinePositionComposer`, orthographic lens; the brain's `LensModeOverride` enabled with default mode Orthographic, so the lens mode applies)
 - Test: `Tests/EditMode/Presentation/SelectionTests.cs`, `CameraRigTests.cs`
 
 **Interfaces:**
@@ -302,76 +310,112 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
 
 ---
 
-### Task 6: World input: click, arrow keys, autobattle toggle, zoom
+### Task 6: World input: click, arrow keys, autobattle toggle, zoom, free camera
 
 **Files:**
-- Create: `Presentation/Input/PitControls.inputactions` (map `World`: `Click` button = `<Mouse>/leftButton`, `Point` value = `<Pointer>/position`, `Steer` 2D vector = arrow keys, `ToggleAuto` = `<Keyboard>/space`, `Zoom` axis = `<Mouse>/scroll/y`; "Generate C# Class" on → `PitControls.cs`, namespace `Pit.Presentation.Input`)
-- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerBlockers.cs`, `PointerHit.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
-- Modify: `Pit.Presentation.asmdef` (+ `Unity.InputSystem`, `UnityEngine.UI` for the EventSystem), `PresentationConfig.cs` and asset, `PresentationInstaller.cs`, `Main.unity` (an `EventSystem` with `InputSystemUIInputModule`)
-- Test: `Tests/EditMode/Presentation/WorldPointerTests.cs`, `CharacterOrdersTests.cs`, `PlayerOrdersTests.cs`
+- Create: `Presentation/Input/PitControls.inputactions` (map `World`: `Click` button = `<Mouse>/leftButton`, `Point` value = `<Pointer>/position`, `Steer` 2D vector = arrow keys, `ToggleAuto` = `<Keyboard>/space`, `Zoom` axis = `<Mouse>/scroll/y`, `Pan` button = `<Mouse>/middleButton`, `Follow` button = `<Keyboard>/enter` and `<Keyboard>/numpadEnter`; "Generate C# Class" on in the `.meta` → `PitControls.cs`, generated by the importer and committed, namespace `Pit.Presentation.Input`: it hides only `UnityEngine.Input`, the old input manager, which the project switches off; recorded as the folder-name exception in the guidelines)
+- Create: `IPointerOverUi.cs`, `EventSystemPointer.cs`, `PointerBlockers.cs`, `PointerHit.cs`, `PointerHitKind.cs`, `WorldPointer.cs`, `CharacterOrders.cs`, `PlayerOrders.cs`, `WorldInput.cs`
+- Modify: `Pit.Presentation.asmdef` (+ `Unity.InputSystem`, `UnityEngine.UI` for the EventSystem), `PresentationConfig.cs` and asset (`PanSpeed`, `SteerDistance`), `PresentationInstaller.cs`, `Follow/CameraRig.cs` (pan and follow), `Map/WatchedLocation.cs` (+ `int2 Size`, the map size from the content blob, for "off the map"), `Units/VisibleUnit.cs` and `UnitViews.cs` (+ `Entity Group`, so picking tells the watched group's characters from others), `Main.unity` (an `EventSystem` with `InputSystemUIInputModule` and the package's default UI actions)
+- Test: `Tests/EditMode/Presentation/WorldPointerTests.cs`, `CharacterOrdersTests.cs`, `PlayerOrdersTests.cs`, `SteerTests.cs`, `CameraRigTests.cs`, `MainSceneTests.cs`; Support: `RecordingCommandSender.cs` (+ `SentCommand`, `SentCommandKind`), `PresentationRig` (a 1280×720 target texture on the camera, `ToScreen`, the input values)
 
 **Interfaces:**
 - Consumes: `IsoProjection`, `WatchedLocation` (Task 2), `UnitViews.Visible` (Task 3), `Selection`, `CameraRig.Zoom` (Task 5), `ISimCommandSender` (Task 1).
 - Produces:
-  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets; a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
-  - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }`.
-  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint`, then into the ViewRoot's space (see the notes below) → `ToLocal`; the unit whose drawn body holds the point (hit-tested in view space, see the notes below), nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group `OwnCharacter`, a character of another group counts as `Ground` (a click there walks); outside the map or in the hub view: `None`; otherwise `Ground`.
-  - `sealed class CharacterOrders` (ctor `World world, ISimCommandSender commands, WatchedLocation watched`): `void MoveTo(Entity character, float2 localPosition)` and `void Attack(Entity character, Entity target)` — send `SetControlMode(Manual)` first when the character's `Control.Mode` is `Auto`, then `OrderMove(character, watched.Origin + localPosition)` / `OrderAttack`; `void ToggleAuto(Entity character)` sends the other mode.
-  - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, PresentationConfig config`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (while the direction is non-zero, on each new tick: move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; when it becomes zero: one move to the latest position, which stops it); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(sign(scroll))`.
-  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): owns a `PitControls`, enables the `World` map on start, polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame, `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero; disposes the actions. No logic beyond forwarding.
+  - `interface IPointerOverUi { bool IsPointerOverUi(); }`; `sealed class EventSystemPointer : IPointerOverUi` (`EventSystem.current.IsPointerOverGameObject()`; false without an EventSystem); `sealed class PointerBlockers : IPointerOverUi` (ctor `EventSystemPointer eventSystem`) — true when the EventSystem or any blocker added with `void Add(IPointerOverUi blocker)` says so. `PointerBlockers` is what `PlayerOrders` gets (registered as itself and as `IPointerOverUi`; `EventSystemPointer` as itself only); a later UI (the debug panel in Task 7) adds its own check to it, because a child scope's registration can't replace what the root scope already injected.
+  - `enum PointerHitKind { None = 0, Ground = 10, OwnCharacter = 20, Enemy = 30 }`; `readonly struct PointerHit { PointerHitKind Kind; Entity Unit; float2 LocalPosition; }` (for a unit hit, `LocalPosition` is the unit's position).
+  - `sealed class WorldPointer` (ctor `PresentationScene scene, IsoProjection projection, WatchedLocation watched, UnitViews units`): `PointerHit Pick(Vector2 screenPosition)` — screen → world via `Camera.ScreenToWorldPoint`, then into the ViewRoot's space (z dropped) → `ToLocal`; the unit whose drawn body holds the point (hit-tested in view space, see the note below), nearest center first, ties by smaller `Entity.Index`: an enemy is `Enemy`, a character of the watched group (`VisibleUnit.Group == WatchedLocation.Group`) `OwnCharacter`, a character of another group is skipped in the body search (so an enemy overlapping it is still hit; milestone review 2026-12-05) and with nothing else there counts as `Ground` (a click there walks); outside the map (`WatchedLocation.Size`) or in the hub view: `None`; otherwise `Ground`.
+  - `sealed class CharacterOrders` (ctor `World world, ISimCommandSender commands, WatchedLocation watched`): `void MoveTo(Entity character, float2 localPosition)` and `void Attack(Entity character, Entity target)` — send `OrderMove(character, watched.Origin + localPosition)` / `OrderAttack` only when `bool TakesOrders(Entity character)` (its `Control.Mode` is `Manual`), never a mode change (changed by Yura 2026-12-04: before, an order to an `Auto` character sent `SetControlMode(Manual)` first); `void ToggleAuto(Entity character)` sends the other mode.
+  - `sealed class PlayerOrders` (ctor `WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, UnitViews units, IsoProjection projection, PresentationConfig config`; `IsoProjection` for `ToLocalDirection`): `void Click(Vector2 screenPosition)` (UI over the pointer or no hit: nothing; own character: select and `camera.Follow()`; ground: move the selection; enemy: attack with the selection; no selection: nothing); `void Steer(Vector2 screenDirection, bool isNewTick)` (orders go out only when `isNewTick`: while the direction is non-zero, a move to the selection's latest position + `ToLocalDirection(direction) × SteerDistance`; once it is zero, or another character is selected, one move of the steered character to its latest position, which stops it. Only a character that `TakesOrders` is steered; one on autobattle (also one switched to it while a key is held) gets no steer move and no stop (Yura 2026-12-04). Deferred to a new tick because input runs before the simulation in Update: the last steer move has been handled by then, so the stop is alone in its tick (`ManualCommandSystem` keeps one of several moves per character in a tick, by content, which could be the steer move). A direction held again before that tick replaces the pending stop with a steer move); `void ToggleAuto()`; `void Zoom(float scroll)` → `camera.Zoom(-sign(scroll))` (the wheel forward zooms in, as in most games; nothing over the UI); `void BeginPan()` (a middle-button press: the drag pans unless it starts over the UI, until the next press); `void Pan(Vector2 screenDelta)` → `camera.Pan` during an accepted drag; `void Follow()` → `camera.Follow()`.
+  - `CameraRig` (Task 5) gains: `bool IsFollowing` (true at start); `void Pan(Vector2 screenDelta)` — the pointer's screen delta to a world delta through the main camera (orthographic: world units per pixel = 2 × `orthographicSize` / `pixelHeight`, along the camera's right and up), moves `CameraTarget` by `−worldDelta × PanSpeed`, sets `IsFollowing` false, and warps the follow camera with it (`CinemachineCamera.OnTargetObjectWarped(target, delta)`) so the composer's damping doesn't lag behind the drag; `void Follow()` sets `IsFollowing` true. `Sync()` moves the target only while following; when `Selection.Selected` differs from the entity it followed last frame, it sets `IsFollowing` true first.
+  - `sealed class WorldInput : IStartable, ITickable, IDisposable` (ctor `PlayerOrders orders, TickClock clock`): creates its `PitControls` and enables the `World` map on start (not in the constructor, so building the container starts no input), polls in `Tick` (never from action callbacks: `IsPointerOverGameObject` is only valid there): `Click.WasPerformedThisFrame()` with `Point`, `Steer` every frame with `TickClock.IsNewTick` (seen by the previous frame's loop), `ToggleAuto.WasPerformedThisFrame()`, `Zoom` when non-zero, `Pan.WasPressedThisFrame()` → `BeginPan`, then while pressed the `Point` delta since last frame → `Pan`, `Follow.WasPerformedThisFrame()` → `Follow`; disables and disposes the actions. No logic beyond forwarding.
+  - `PresentationConfig`: `SteerDistance` (1.5 tiles), `PanSpeed` (1).
   - Note on picking: `WorldPointer.Pick` must hit the drawn body, not the ground circle. The body sprite stands on its feet and is `ToViewWidth(2r)` wide, so hit-test in view space against a circle centred at `ToView(local)` raised by half of `ToViewWidth(2r)`, with radius half of that width. `Pick_OnEnemyBody_Enemy` clicks the body centre. The world point from `ScreenToWorldPoint` is converted with `PresentationScene.ViewRoot.InverseTransformPoint` before `ToLocal` (the same ViewRoot-space rule as in Task 5).
+  - Free camera rule (Yura, 2026-12-04; design: interface-and-graphics, camera): a middle-button drag pans and stops following; `Enter` brings following back, and so does selecting a character (a click on an own character, even the selected one, and any change of `Selection.Selected`); while free, clicks, arrows, `Space` and zoom work as usual.
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
 // WorldPointerTests (SimTestWorld + rig, the camera looking at the map)
-[Test] public void Pick_OnEnemyBody_Enemy() { /* screen point of a rat's view → Enemy with that rat */ }
+[Test] public void Pick_OnEnemyBody_Enemy() { /* screen point of a rat's body centre → Enemy with that rat */ }
+[Test] public void Pick_AboveTheFeet_HitsTheBodyNotTheGround() { }
+[Test] public void Pick_OverlappingBodies_NearestCenter() { }
 [Test] public void Pick_OnOwnCharacter_OwnCharacter() { }
+[Test] public void Pick_OnOtherGroupsCharacter_Ground() { }
 [Test] public void Pick_OnFloor_GroundWithLocalPosition() { /* screen point of ToView((5.5, 6.5)) → Ground, (5.5, 6.5) within 1e-3 */ }
 [Test] public void Pick_OutsideMapOrHubView_None() { }
 // CharacterOrdersTests (SimTestWorld with the real SimCommandSender)
-[Test] public void MoveTo_AutoCharacter_SwitchesToManualAndMoves() { /* Tick → Control.Mode Manual, ManualOrder Move to origin + local; Tick 50 → hero within 0.2 of the point */ }
-[Test] public void Attack_SetsAttackOrder() { }
+[Test] public void MoveTo_AutoCharacter_SendsNothing() { /* no request; Control.Mode stays Auto (Yura 2026-12-04) */ }
+[Test] public void Attack_AutoCharacter_SendsNothing() { }
+[Test] public void ToggleAuto_ThenMoveTo_Moves() { /* ToggleAuto, Tick, MoveTo, Tick → ManualOrder Move to origin + local; Tick 50 → hero within 0.2 of the point */ }
+[Test] public void MoveTo_ManualCharacter_SendsOnlyTheMove() { }
+[Test] public void Attack_ManualCharacter_SetsAttackOrder() { }
 [Test] public void ToggleAuto_FlipsMode() { }
 // PlayerOrdersTests (fake IPointerOverUi; a recording ISimCommandSender)
+// (both characters under manual control unless a test says otherwise)
+[Test] public void ClickGround_MovesSelection() { }
+[Test] public void AutoCharacter_GroundClickEnemyClickAndArrowsSendNothing() { }
+[Test] public void AutoCharacter_ClickOwnCharacterSelects() { }
+[Test] public void ClickEnemy_AttacksWithSelection() { }
 [Test] public void PointerOverUi_NoRequest() { }
 [Test] public void PointerBlockers_AnyBlockerBlocks() { /* no EventSystem, one added blocker returning true → true; none → false */ }
 [Test] public void HubView_ClickSendsNothing() { }
 [Test] public void NoSelection_GroundClickSendsNothing() { }
 [Test] public void ClickOwnCharacter_SelectsWithoutRequests() { }
+[Test] public void ClickOwnCharacter_FollowsAgain() { /* pan, click the already-selected character → IsFollowing, no requests */ }
 [Test] public void ClickOtherGroupsCharacter_NotSelected() { /* two groups in one location: a click on the other group's character is Ground for this group → a move order, never a selection */ }
-[Test] public void Steer_SendsOneMovePerTickAndStopsOnRelease() { /* direction up for 3 frames over 2 new ticks → 2 moves along (0.7071, 0.7071) × SteerDistance; then zero → one move to the latest position */ }
+[Test] public void Steer_SendsOneMovePerTickAndStopsOnRelease() { /* direction up for 3 frames over 2 new ticks → 2 moves along (0.7071, 0.7071) × SteerDistance; then zero → nothing until the next new tick, then one move to the latest position */ }
+[Test] public void Steer_HeldAgainBeforeTheStop_KeepsWalking() { }
+[Test] public void Steer_SelectionChangesWhileHeld_StopsTheSteeredCharacter() { }
+[Test] public void Steer_SwitchedToAutoWhileHeld_NoStop() { }
+[Test] public void Steer_SwitchedToManualWhileHeld_Walks() { }
+// SteerTests (real SimCommandSender, frames in the game's order: input, tick, presentation loop)
+[TestCase(right), TestCase(up)] public void Release_StopsWhereItWas() { /* manual hero; steer 2 ticks, let go between ticks, 10 more ticks → within 1.5 ticks' walk of the release point */ }
+[Test] public void AutoHero_ArrowsWalkOnlyAfterSpace() { /* arrows held on autobattle → no ManualOrder; Space in a frame → manual, the hero walks */ }
+// PlayerOrdersTests, continued
+[Test] public void ToggleAuto_SendsTheOtherMode() { /* both ways */ }
 [Test] public void ToggleAuto_NoSelection_Nothing() { }
+[Test] public void Zoom_WheelForwardZoomsIn() { }
+[Test] public void Zoom_OverUi_Ignored() { }
+[Test] public void Pan_MovesCameraAndFollowBringsItBack() { }
+[Test] public void Pan_OverUi_Ignored() { /* a drag that starts over the UI never pans, even after leaving it; the next one does */ }
+// CameraRigTests (added)
+[Test] public void Pan_DetachesAndMovesTargetAgainstDrag() { /* drag right by N pixels → target moves left by N × 2 × size / pixelHeight × PanSpeed, IsFollowing false */ }
+[Test] public void Panned_SyncLeavesTargetWhereItIs() { }
+[Test] public void Follow_SyncReturnsToSelectedView() { }
+[Test] public void SelectionChanged_FollowsAgain() { /* pan, then another group watched → Sync follows its character */ }
+// MainSceneTests: an EventSystem with InputSystemUIInputModule; SteerDistance and PanSpeed positive
 ```
 
 - [ ] **Step 2: Run** `-Filter Pit.Tests.Presentation` — expected: FAIL.
-- [ ] **Step 3: Implement**; config `SteerDistance` 1.5 tiles; register `WorldInput` as an entry point and `EventSystemPointer` as `IPointerOverUi`.
-- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. The report asks Yura to try the controls in Play mode on a save with a group in the field: click to walk and attack, arrows, `Space`, wheel.
-- [ ] **Step 5: Commit** `feat(presentation): click, arrow keys, autobattle toggle and zoom`
+- [ ] **Step 3: Implement**; config `SteerDistance` 1.5 tiles, `PanSpeed` 1; register `EventSystemPointer`, `PointerBlockers` (as itself and `IPointerOverUi`), `WorldPointer`, `CharacterOrders`, `PlayerOrders` and `WorldInput` as an entry point.
+- [ ] **Step 4: Run** `-Filter Pit.Tests.Presentation` — expected: PASS. The report asks Yura to try the controls in Play mode on a save with a group in the field: click to walk and attack, arrows, `Space`, wheel, middle-button drag and `Enter`.
+- [ ] **Step 5: Commit** `feat(presentation): click, arrow keys, autobattle toggle, zoom and free camera`
 
 ---
 
 ### Task 7: Debug panel
 
 **Files:**
-- Create: `Scripts/DevTools/Pit.DevTools.asmdef` (references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `VContainer`; `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`), `csc.rsp`
-- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `DebugSnapshotReader.cs`, `GroupDraft.cs`, `QuickStart.cs`, `PanelPointer.cs`, `DebugPanel.cs`
-- Create: `Assets/_Pit/Scenes/DevTools.unity` (`DevToolsLifetimeScope` with parent `PitLifetimeScope`, a `UIDocument` with a `PanelSettings` asset), `Assets/_Pit/Presentation/DevToolsConfig.asset`, `PanelSettings.asset`; `EditorBuildSettings`: `Main.unity` first, `DevTools.unity` second
+- Create: `Scripts/DevTools/Pit.DevTools.asmdef` (references `Pit.Sim`, `Pit.Commands`, `Pit.Presentation`, `Unity.Entities`, `Unity.Collections`, `Unity.Mathematics`, `Unity.InputSystem` (the pointer position for `PanelPointer`), `VContainer`; `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`; `autoReferenced: false`, so the predefined assemblies don't reference it either), `csc.rsp`
+- Create: `DevToolsBootstrap.cs`, `DevToolsLifetimeScope.cs`, `DevToolsInstaller.cs`, `DevToolsConfig.cs`, `ContentKeys.cs`, `DebugSnapshot.cs`, `IEntityRow.cs`, `CharacterRow.cs`, `GroupRow.cs`, `DebugSnapshotReader.cs`, `GroupDraft.cs`, `Recruiter.cs`, `QuickStart.cs`, `PanelPointer.cs`, `PanelLayout.cs`, `CharacterView.cs`, `GroupView.cs`, `DebugPanel.cs`
+- Create: `Assets/_Pit/Scenes/DevTools.unity` (`DevToolsLifetimeScope` with parent `PitLifetimeScope`, a `UIDocument` with a `PanelSettings` asset), `Assets/_Pit/Presentation/DevToolsConfig.asset`, `DebugPanel.uss` (the panel's look, `DevToolsConfig.Style`), `PanelSettings.asset` with `DevToolsTheme.tss` (the default runtime theme; without a theme the built-in controls are unstyled); `EditorBuildSettings`: `Main.unity` first, `DevTools.unity` second
 - Modify: `Tests/EditMode` asmdef (+ `Pit.DevTools`)
-- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `GroupDraftTests.cs`, `QuickStartTests.cs`, `Tests/EditMode/Presentation/ReadOnlyPresentationTests.cs`
+- Test: `Tests/EditMode/DevTools/DebugSnapshotReaderTests.cs`, `GroupDraftTests.cs`, `QuickStartTests.cs`, `DebugPanelTests.cs` (the container resolves the panel, the tree builds in edit mode, a double click on Quick start hires once, Select selects a living watched character and follows after a pan and is disabled for a dead or unwatched one, the mode toggle sends the other mode, Rejoin sends one request and is disabled in the hub or without a fallen member, nothing takes keyboard focus and Enter after a click presses nothing, a destroyed document blocks nothing), `DevToolsSceneTests.cs` (build settings, the scene's wiring, the asmdef rules), `Tests/EditMode/Presentation/ReadOnlyPresentationTests.cs`
 
 **Interfaces:**
-- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character; `PointerBlockers` (Task 6).
+- Consumes: `Key` on blobs (Task 1); the senders (Task 1); `Selection` (Task 5) to show and change the selected character and `CameraRig.Follow` (Task 6) to follow it; `PointerBlockers` (Task 6).
 - Produces:
-  - `static class DevToolsBootstrap` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Load()` → `SceneManager.LoadScene("DevTools", LoadSceneMode.Additive)` when the scene is in the build settings (the one static entry point: a Unity framework requirement).
+  - `static class DevToolsBootstrap` with `[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Load()` → `SceneManager.LoadScene("DevTools", LoadSceneMode.Additive)` when the scene is in the build settings, the active scene is the main one (build index 0, whose `PitLifetimeScope` is the parent; a Play Mode test's start scene loads nothing) and DevTools isn't loaded yet (the one static entry point: a Unity framework requirement).
   - `sealed class ContentKeys` (ctor `World world`): `string Of(ContentId id)` — the key from the item, class, enemy or location blobs (cached in a dictionary on first use), `"?"` for unknown.
-  - `sealed class DebugSnapshot`: `uint Tick`, `long Gold`, `int ActiveCharacterLimit`, `IReadOnlyList<CharacterRow> Characters`, `IReadOnlyList<GroupRow> Groups`, `IReadOnlyList<string> LocationKeys` (non-hub), `IReadOnlyList<string> ClassKeys` (starter classes first), `IReadOnlyList<string> Rejections` (newest first, at most `DevToolsConfig.RejectionCount`). `CharacterRow`: `Entity Entity`, `string Name`, `string ClassKey`, `int Level`, `long Xp`, `long XpToNext`, `int Health`, `int MaxHealth` (0 in the hub), `Entity Group`, `string Place` (`"pool"`, `"hub"` or the location key), `ControlMode Mode`, `IReadOnlyList<string> Inventory` (`"rat_tail ×12"`, `" (locked)"` suffix). `GroupRow`: `Entity Entity`, `IReadOnlyList<string> MemberNames`, `string Place`, `bool IsWatched`. Rows sorted by `PersistentId`.
+  - `sealed class DebugSnapshot`: `uint Tick`, `long Gold`, `int ActiveCharacterLimit`, `IReadOnlyList<CharacterRow> Characters`, `IReadOnlyList<GroupRow> Groups`, `IReadOnlyList<string> LocationKeys` (non-hub), `IReadOnlyList<string> ClassKeys` (starter classes first), `IReadOnlyList<string> Rejections` (newest first, at most `DevToolsConfig.RejectionCount`). `CharacterRow`: `Entity Entity`, `string Name`, `string ClassKey`, `int Level`, `long Xp`, `long XpToNext`, `int Health`, `int MaxHealth` (0 in the hub), `Entity Group`, `string Place` (`"pool"`, `"hub"` or the location key; a fallen character is in the hub), `bool IsFallen` (extra task 2026-12-05), `ControlMode Mode`, `IReadOnlyList<string> Inventory` (`"rat_tail ×12"`, `" (locked)"` suffix). `GroupRow`: `Entity Entity`, `IReadOnlyList<string> MemberNames`, `string Place`, `bool IsInLocation`, `bool HasFallen` (a member is fallen; both for the Rejoin button, extra task 2026-12-05), `bool IsWatched`. Rows sorted by `PersistentId`.
   - `sealed class DebugSnapshotReader` (ctor `World world, ContentKeys keys, DevToolsConfig config`): `void CollectRejections()` — called every frame, unthrottled: once per new tick it appends that tick's `CommandRejectedEvent`s (they live one tick; a frame with several ticks sees only the last one's, acceptable for a debug tool); `DebugSnapshot Read()` — the throttled full read, rejections from the collected list.
-  - `sealed class GroupDraft`: the pool characters ticked for a new group. `void Toggle(Entity character)`, `bool Contains(Entity character)`, `void Sync(DebugSnapshot snapshot)` (drops characters that left the pool), `IReadOnlyList<Entity> Take()` (returns them in `PersistentId` order of the snapshot and clears).
-  - `sealed class PanelPointer : IPointerOverUi` (ctor `UIDocument document`): true when `document.rootVisualElement.panel.Pick` at the pointer (converted with `RuntimePanelUtils.ScreenToPanel`) hits an element of the panel other than its root. `DebugPanel.Start` adds it to `PointerBlockers`.
-  - `sealed class QuickStart` (ctor `World world, ISimCommandSender commands`): `bool IsRunning`; `void Start()`; `void Advance()` called each frame — one step per new tick: hire a `Hero N` of the first starter class when the pool is empty → group the first pool character → send it to the first non-hub location → watch it; done when the watched group is in a location. Rejections stop it.
-  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, ISimCommandSender commands, IItemCommandSender items, Selection selection, PointerBlockers blockers, DevToolsConfig config`): builds the UI Toolkit tree in code once (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle, Select, Unload, its inventory and, while in the pool, a "for new group" checkbox (`GroupDraft`); a Create group button (`CreateGroup(draft.Take())`, disabled while the draft is empty); one row per group with Send (location dropdown), Recall, Disband, Watch; Watch hub; the rejections list); calls `CollectRejections` and `QuickStart.Advance` every frame, refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`).
-  - `sealed class DevToolsLifetimeScope : LifetimeScope` registers the above; `DevToolsConfig` (`RefreshPerSecond` 4, `RejectionCount` 10) is a serialized field.
+  - `sealed class GroupDraft`: the pool characters ticked for a new group. `int Count`, `void Toggle(Entity character)`, `bool Contains(Entity character)`, `void Sync(DebugSnapshot snapshot)` (drops characters that left the pool; `CharacterRow.IsInPool`), `IReadOnlyList<Entity> Take()` (returns them in `PersistentId` order of the snapshot and clears).
+  - `sealed class PanelPointer : IPointerOverUi` (ctor `UIDocument document`): true when `document.rootVisualElement.panel.Pick` at the pointer (converted with `RuntimePanelUtils.ScreenToPanel`) hits an element of the panel other than its root; false while the document has no panel or is destroyed (the blockers keep it for the root scope's life). `DebugPanel.Start` adds it to `PointerBlockers`.
+  - `sealed class Recruiter` (ctor `World world, ISimCommandSender commands`): `void Hire(ContentId classId)` sends a hire named `Hero N` (N = characters so far + 1); the one source of that name for the Hire button and Quick start.
+  - `sealed class QuickStart` (ctor `World world, ISimCommandSender commands, Recruiter recruiter`): `bool IsRunning`; `void Start()` (ignored while running, so a double click hires once; the button is also disabled in its click handler; ignored too while the watched group is in a location, so it never hires again or switches the watch away; milestone review 2026-12-05); `void Advance()` called each frame — one step per new tick, starting with the begin step: a group waiting in the hub with members (the smallest `PersistentId`, e.g. one whose last living member died; extra task 2026-12-05) is sent to the first non-hub location and watched; otherwise hire a `Hero N` of the first starter class when the pool is empty → group the first pool character → send it to the first non-hub location → watch it; done when the watched group is in a location. Rejections stop it, and so does a step whose result isn't there on the next tick (a frame that ran several ticks may miss the rejection itself).
+  - `PanelLayout` (the fixed parts), `CharacterView` and `GroupView` (one row each; `CharacterRow`, `GroupRow` and the views implement `IEntityRow`, so one comparison decides whether a list is rebuilt): elements only, wired by `DebugPanel`.
+  - `sealed class DebugPanel : IStartable, ITickable` (ctor `UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config`): builds the UI Toolkit tree in code once, on the first `Tick` whose document has a root (a collapsible panel on the left: header with tick, gold and limit; Quick start; Hire with a class dropdown; one foldout per character with level, XP, HP, place, mode toggle (`SetControlMode` with the other mode), Select, Unload, its inventory and, while in the pool, a "for new group" checkbox (`GroupDraft`); a Create group button (`CreateGroup(draft.Take())`, disabled while the draft is empty); one row per group with Send (location dropdown), Recall, Rejoin (`RejoinGroup`, enabled while `GroupRow.IsInLocation && GroupRow.HasFallen`; extra task 2026-12-05), Disband, Watch; Watch hub; the rejections list; a fallen character's row shows "fallen" from `CharacterRow.IsFallen`); no element of the tree takes keyboard focus (`focusable = false` on the whole subtree when the layout and each row are built), because the EventSystem sends Enter and the arrow keys to the focused element and the game uses them; calls `CollectRejections` and `QuickStart.Advance` every frame, refreshes the texts `RefreshPerSecond` times a second and only then rebuilds rows whose set changed. Every button sends exactly one sender call (Quick start calls `QuickStart.Start`). Select (enabled only for a living character of the watched group; others: Watch their group first) sends nothing: it calls `selection.TrySelect(character)` and then `camera.Follow()`, so it also brings the camera back after a free pan (Yura, 2026-12-04: "follow the character selected in the UI").
+  - `sealed class DevToolsLifetimeScope : LifetimeScope` registers the above through `DevToolsInstaller` (ctor `UIDocument document, DevToolsConfig config`, so tests build the same container); the `UIDocument` and `DevToolsConfig` (`RefreshPerSecond` 4, `RejectionCount` 10, `Style` = `DebugPanel.uss`) are serialized fields.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -423,11 +467,16 @@ PreLateUpdate     PresentationLoop.LateTick: WatchedLocation.Refresh → MapView
     // Before loading anything: new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), persistentDataPath)
     //   equal to persistentDataPath means the run was started without -pitSaveDir
     //   → Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode"); Main.unity is never loaded.
-    // Load Main.unity (EditorSceneManager.LoadSceneInPlayMode), wait until SimConfig and the DevTools scope exist (≤ 10 s).
-    // Resolve QuickStart from the DevTools scope, Start it, run 60 s of game time at Time.timeScale = 4.
-    // → the floor tilemap has tiles; one unit view per living unit of the field; the hero's XP > 0;
-    //   CameraTarget within 0.5 of the selected view; no error or exception logged (LogAssert.NoUnexpectedReceived).
-    // Saves TestResults/slice-smoke.png (ScreenCapture.CaptureScreenshotAsTexture at end of frame) for the report.
+    // Load Main.unity and DevTools.unity additively (SceneManager.LoadSceneAsync; the test's own start scene means
+    //   DevToolsBootstrap doesn't fire, so the test loads DevTools.unity itself), wait until SimConfig and the DevTools
+    //   scope exist (≤ 10 s, real time).
+    // Resolve QuickStart from the DevTools scope, Start it, run 60 s of game time at Time.timeScale = 4, then 0.
+    // → the hero reached the field and didn't die on the way ("the hero died during the smoke run: balance changed?",
+    //   watched every frame: a solo hero's death brings its group back to the hub); the floor tilemap has tiles; one
+    //   unit view per living unit of the field; the hero gained experience (Level > 1 || Xp > 0); CameraTarget within
+    //   0.5 of the selected view; no error or exception logged (LogAssert.NoUnexpectedReceived).
+    // Saves TestResults/slice-smoke.png (the main camera rendered into a texture with RenderPipeline.SubmitRenderRequest:
+    //   a batchmode editor has no Game view for ScreenCapture) for the report.
 }
 ```
 

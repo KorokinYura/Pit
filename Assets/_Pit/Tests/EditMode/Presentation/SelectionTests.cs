@@ -1,0 +1,239 @@
+using NUnit.Framework;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Map;
+using Pit.Sim.Combat;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Transforms;
+
+namespace Pit.Tests.Presentation
+{
+    public sealed class SelectionTests
+    {
+        private SimTestWorld _sim = null!;
+        private WatchedLocation _watched = null!;
+        private Selection _selection = null!;
+        private Entity _a;
+        private Entity _b;
+        private Entity _c;
+        private Entity _group;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _sim = new SimTestWorld();
+            _sim.DisableDecisions();
+            _watched = new WatchedLocation(_sim.World);
+            _selection = new Selection(_sim.World, _watched);
+            _a = _sim.Hire("a", "warrior");
+            _b = _sim.Hire("b", "warrior");
+            _c = _sim.Hire("c", "warrior");
+            _group = _sim.CreateGroup(_c, _b, _a);
+            _sim.SendGroup(_group, "field");
+            _sim.Observe(_group);
+            Assert.That(IdOf(_a), Is.LessThan(IdOf(_b)), "precondition: a was hired before b");
+            Assert.That(IdOf(_b), Is.LessThan(IdOf(_c)), "precondition: b was hired before c");
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            _sim.Dispose();
+        }
+
+        [Test]
+        public void WatchingAGroup_SelectsFirstLivingByPersistentId()
+        {
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "nothing before the first frame");
+
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void TrySelect_OwnGroupMember()
+        {
+            Sync();
+
+            Assert.That(_selection.TrySelect(_c), Is.True);
+
+            Assert.That(_selection.Selected, Is.EqualTo(_c));
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(_c), "a valid choice is kept");
+        }
+
+        [Test]
+        public void TrySelect_EnemyOrOtherGroup_Refused()
+        {
+            var rat = TickUntilEnemyInField();
+            var pooled = _sim.Hire("pooled", "warrior");
+            var stranger = _sim.Hire("stranger", "warrior");
+            var otherGroup = _sim.CreateGroup(stranger);
+            _sim.SendGroup(otherGroup, "field");
+            Assert.That(_sim.EntityManager.HasComponent<Health>(stranger), Is.True, "precondition: the stranger is a unit in the field");
+            Sync();
+
+            Assert.That(_selection.TrySelect(rat), Is.False, "an enemy");
+            Assert.That(_selection.TrySelect(pooled), Is.False, "a character in the pool");
+            Assert.That(_selection.TrySelect(stranger), Is.False, "a member of another group");
+            Assert.That(_selection.TrySelect(Entity.Null), Is.False, "nothing");
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void TrySelect_DeadMember_Refused()
+        {
+            Sync();
+            _sim.DisableSystem<CharacterDeathSystem>();
+            RequestDamage(_b, 100000);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Dead>(_b), Is.True, "precondition: b is dead and still in the group");
+            _watched.Refresh();
+
+            Assert.That(_selection.TrySelect(_b), Is.False);
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a));
+        }
+
+        [Test]
+        public void SelectedDies_SelectsNextLiving()
+        {
+            Sync();
+
+            RequestDamage(_a, 100000);
+            TickUntilBackInHub(_a);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+        }
+
+        [Test]
+        public void SelectedDeadButNotYetGone_SelectsNextLiving()
+        {
+            Sync();
+            _sim.DisableSystem<CharacterDeathSystem>();
+
+            RequestDamage(_a, 100000);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Dead>(_a), Is.True, "precondition: a is dead and still in the group");
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+        }
+
+        [Test]
+        public void LastMemberDies_SelectionNone()
+        {
+            var solo = _sim.Hire("solo", "warrior");
+            var soloGroup = _sim.CreateGroup(solo);
+            _sim.SendGroup(soloGroup, "field");
+            _sim.Observe(soloGroup);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(solo), "precondition: the solo character is selected");
+
+            RequestDamage(solo, 100000);
+            TickUntilBackInHub(solo);
+
+            Assert.DoesNotThrow(Sync);
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void WatchedGroupChanges_SelectsInTheNewGroup()
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "cellar");
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "precondition: a is selected");
+
+            _sim.Observe(otherGroup);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(other));
+        }
+
+        [Test]
+        public void HubView_SelectionNone()
+        {
+            Sync();
+
+            _sim.Observe(Entity.Null);
+            _sim.Tick();
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
+            Assert.That(_selection.TrySelect(_a), Is.False, "nothing is selectable in the hub view");
+        }
+
+        [Test]
+        public void WatchedGroupRecalled_SelectionNone()
+        {
+            Sync();
+
+            _sim.Recall(_group);
+            _sim.Tick();
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
+        }
+
+        /// <summary>One frame of the loop's order: the watched location, then the selection.</summary>
+        private void Sync()
+        {
+            _watched.Refresh();
+            _selection.Sync();
+        }
+
+        private void TickUntilBackInHub(Entity character)
+        {
+            for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(character); i++)
+            {
+                _sim.Tick();
+            }
+
+            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(character), Is.False, "precondition: the character died and is back in the hub, no longer a unit");
+        }
+
+        private Entity TickUntilEnemyInField()
+        {
+            int fieldIndex = _sim.EntityManager.GetComponentData<Location>(_sim.GetLocation("field")).Index;
+            for (int i = 0; i < 20; i++)
+            {
+                using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>());
+                using var enemies = query.ToEntityArray(Allocator.Temp);
+                foreach (var enemy in enemies)
+                {
+                    if (_sim.EntityManager.GetSharedComponent<LocationId>(enemy).Index == fieldIndex)
+                    {
+                        return enemy;
+                    }
+                }
+
+                _sim.Tick();
+            }
+
+            throw new AssertionException("No enemy appeared in the field.");
+        }
+
+        private void RequestDamage(Entity target, int amount)
+        {
+            var request = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        private ulong IdOf(Entity entity)
+        {
+            return _sim.EntityManager.GetComponentData<PersistentId>(entity).Value;
+        }
+    }
+}

@@ -14,6 +14,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Pit.Tests.Presentation
 {
@@ -196,6 +197,30 @@ namespace Pit.Tests.Presentation
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
         }
 
+        // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
+        [Test]
+        public void Dispose_DestroysDrawnAndPooledViewsWithoutErrors()
+        {
+            DrawHeroAndPooledRat();
+
+            _frame.Units.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Dispose_AfterTheSceneIsGone_LogsNothing()
+        {
+            DrawHeroAndPooledRat();
+            // Leaving play mode destroys the scene, with every view under the view root, before the views are disposed.
+            Object.DestroyImmediate(_rig.Scene.ViewRoot.gameObject);
+
+            _frame.Units.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [Test]
         public void ReusedEntityIndex_FreshViewNoSlide()
         {
@@ -294,12 +319,12 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             RequestDamage(_hero, 100000);
-            for (int i = 0; i < 10 && _sim.EntityManager.GetComponentData<GroupMember>(_hero).Group != Entity.Null; i++)
+            for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(_hero); i++)
             {
                 _sim.Tick();
             }
 
-            Assert.That(_sim.EntityManager.GetComponentData<GroupMember>(_hero).Group, Is.EqualTo(Entity.Null), "the hero is back in the pool");
+            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(_hero), Is.False, "the hero died and is back in the hub");
             Assert.DoesNotThrow(() => DrawAtAlpha(1f));
 
             Assert.That(ActiveViewCount(), Is.EqualTo(0));
@@ -437,6 +462,18 @@ namespace Pit.Tests.Presentation
         {
             var request = _sim.EntityManager.CreateEntity();
             _sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>The hero's view drawn and a dead rat's view back in the pool.</summary>
+        private void DrawHeroAndPooledRat()
+        {
+            var rat = TickUntilEnemyIn("field");
+            DrawAtAlpha(1f);
+            RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero's view is drawn");
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.GreaterThan(ActiveViewCount()), "precondition: the rat's view is in the pool");
         }
 
         private List<Entity> VisibleEntities()

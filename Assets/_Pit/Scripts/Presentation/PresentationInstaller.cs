@@ -1,3 +1,5 @@
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -8,7 +10,8 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Registers the presentation: the scene objects, the config and the per-frame classes, driven by
-    /// <see cref="PresentationLoop"/>. Needs the simulation World registered (SimInstaller).
+    /// <see cref="PresentationLoop"/>, and the world's input, driven by <see cref="WorldInput"/>. Needs the simulation
+    /// World and the command senders registered (SimInstaller).
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {
@@ -33,7 +36,16 @@ namespace Pit.Presentation
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
+            builder.Register<Selection>(Lifetime.Singleton);
+            builder.Register<CameraRig>(Lifetime.Singleton);
+            builder.Register<EventSystemPointer>(Lifetime.Singleton);
+            // What the world's input asks before taking the pointer; a later UI adds its own check to it.
+            builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();
+            builder.Register<WorldPointer>(Lifetime.Singleton);
+            builder.Register<CharacterOrders>(Lifetime.Singleton);
+            builder.Register<PlayerOrders>(Lifetime.Singleton);
             builder.RegisterEntryPoint<PresentationLoop>();
+            builder.RegisterEntryPoint<WorldInput>();
         }
     }
 }

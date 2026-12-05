@@ -1,0 +1,73 @@
+using Pit.Commands;
+using Pit.Presentation.Map;
+using Pit.Sim.Roster;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Presentation.Input
+{
+    /// <summary>
+    /// The player's orders to one character, as requests. Only a character under manual control takes orders: one on
+    /// autobattle gets none (autobattle owns it) until <see cref="ToggleAuto"/> switches it to manual control. The mode is
+    /// read as of the newest tick.
+    /// </summary>
+    public sealed class CharacterOrders
+    {
+        private readonly EntityManager _entityManager;
+        private readonly ISimCommandSender _commands;
+        private readonly WatchedLocation _watched;
+
+        public CharacterOrders(World world, ISimCommandSender commands, WatchedLocation watched)
+        {
+            _entityManager = world.EntityManager;
+            _commands = commands;
+            _watched = watched;
+        }
+
+        /// <summary>Walks to a point local to the watched location.</summary>
+        public void MoveTo(Entity character, float2 localPosition)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.OrderMove(character, _watched.Origin + localPosition);
+            }
+        }
+
+        public void Attack(Entity character, Entity target)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.OrderAttack(character, target);
+            }
+        }
+
+        /// <summary>Whether the character takes the player's orders: it is under manual control.</summary>
+        public bool TakesOrders(Entity character)
+        {
+            return TryGetMode(character, out var mode) && mode == ControlMode.Manual;
+        }
+
+        /// <summary>Switches between autobattle and manual control.</summary>
+        public void ToggleAuto(Entity character)
+        {
+            if (!TryGetMode(character, out var mode))
+            {
+                return;
+            }
+
+            _commands.SetControlMode(character, mode == ControlMode.Auto ? ControlMode.Manual : ControlMode.Auto);
+        }
+
+        private bool TryGetMode(Entity character, out ControlMode mode)
+        {
+            if (!_entityManager.Exists(character) || !_entityManager.HasComponent<Control>(character))
+            {
+                mode = default;
+                return false;
+            }
+
+            mode = _entityManager.GetComponentData<Control>(character).Mode;
+            return true;
+        }
+    }
+}

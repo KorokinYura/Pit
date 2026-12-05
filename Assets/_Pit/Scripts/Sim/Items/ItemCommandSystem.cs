@@ -43,7 +43,13 @@ namespace Pit.Sim.Items
             var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>();
             var mover = new ItemMover
             {
-                Containers = new ItemContainers(inventories, equipment, SystemAPI.GetComponentLookup<SharedStash>(true), SystemAPI.GetComponentLookup<GroupMember>(true), SystemAPI.GetComponentLookup<Group>(true)),
+                Containers = new ItemContainers(
+                    inventories,
+                    equipment,
+                    SystemAPI.GetComponentLookup<SharedStash>(true),
+                    SystemAPI.GetComponentLookup<GroupMember>(true),
+                    SystemAPI.GetComponentLookup<Group>(true),
+                    SystemAPI.GetComponentLookup<Fallen>(true)),
                 Inventories = inventories,
                 Equipment = equipment,
                 StatsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>(),

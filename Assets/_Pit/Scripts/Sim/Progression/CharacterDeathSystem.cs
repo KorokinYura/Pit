@@ -9,8 +9,10 @@ using Unity.Entities;
 namespace Pit.Sim.Progression
 {
     /// <summary>
-    /// Sends dead characters back to the pool (spec 5.2): they stop being units, lose effect modifiers and leave their
-    /// group; a group left without members is back in no location. Level, experience and inventory are kept.
+    /// Sends dead characters back to the hub: they stop being units and lose effect modifiers, and their final stats are
+    /// recalculated at once, so they can be sent or rejoin on the next tick with their real full health. Each stays in its
+    /// group as fallen (Fallen, with this tick) while another member of the group is alive in a location; when no member
+    /// is, the whole group is back in the hub and nobody in it is fallen. Level, experience and inventory are kept.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(EnemyDeathSystem))]
@@ -23,55 +25,86 @@ namespace Pit.Sim.Progression
         {
             _deadCharacters = SystemAPI.QueryBuilder().WithAll<Character, GroupMember, Dead, StatModifier>().Build();
             state.RequireForUpdate(_deadCharacters);
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<StatRules>();
         }
 
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread buffer writes; the stat recalculation job reads modifiers.
+            // Main-thread buffer and stats writes; the stat recalculation job uses both.
             state.CompleteDependency();
-            var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>();
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            var rules = SystemAPI.GetSingleton<StatRules>();
+            var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
+            var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var baseStats = SystemAPI.GetComponentLookup<BaseStats>(true);
+            var finalStats = SystemAPI.GetComponentLookup<FinalStats>();
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var units = new UnitFactory(commands);
 
             var characters = _deadCharacters.ToEntityArray(Allocator.Temp);
+            var wipedGroups = new NativeHashSet<Entity>(characters.Length, Allocator.Temp);
             for (int i = 0; i < characters.Length; i++)
             {
                 var character = characters[i];
                 units.RemoveUnitComponents(character);
-                new StatModifierEditor(modifiers[character]).RemoveEffectModifiers();
-                commands.SetComponentEnabled<StatsDirty>(character, true);
+                var characterModifiers = modifiers[character];
+                new StatModifierEditor(characterModifiers).RemoveEffectModifiers();
+                finalStats[character] = new FinalStats { Value = rules.CalculateFinalStats(baseStats[character].Value, characterModifiers) };
 
-                var group = SystemAPI.GetComponent<GroupMember>(character).Group;
-                commands.SetComponent(character, new GroupMember { Group = Entity.Null });
+                var group = groupMembers[character].Group;
                 if (!groupEntries.HasBuffer(group))
                 {
                     continue;
                 }
 
                 var members = groupEntries[group];
-                RemoveMember(members, character);
-                if (members.Length == 0)
+                if (!HasLivingMember(members, dead))
                 {
-                    commands.SetComponent(group, new Group { Location = Entity.Null });
+                    wipedGroups.Add(group);
+                    continue;
                 }
+
+                commands.SetComponent(character, new Fallen { Tick = tick });
+                commands.SetComponentEnabled<Fallen>(character, true);
+            }
+
+            foreach (var group in wipedGroups)
+            {
+                var members = groupEntries[group];
+                for (int m = 0; m < members.Length; m++)
+                {
+                    commands.SetComponentEnabled<Fallen>(members[m].Character, false);
+                }
+
+                commands.SetComponent(group, new Group { Location = Entity.Null });
             }
 
             characters.Dispose();
+            wipedGroups.Dispose();
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
 
-        private void RemoveMember(DynamicBuffer<GroupMemberEntry> members, Entity character)
+        /// <summary>
+        /// Whether a member is still a living unit: dead members of this tick are units with Dead enabled until the
+        /// command buffer plays back, fallen members are no units at all.
+        /// </summary>
+        private bool HasLivingMember(DynamicBuffer<GroupMemberEntry> members, ComponentLookup<Dead> dead)
         {
-            for (int i = members.Length - 1; i >= 0; i--)
+            for (int m = 0; m < members.Length; m++)
             {
-                if (members[i].Character == character)
+                var member = members[m].Character;
+                if (dead.HasComponent(member) && !dead.IsComponentEnabled(member))
                 {
-                    members.RemoveAt(i);
+                    return true;
                 }
             }
+
+            return false;
         }
     }
 }

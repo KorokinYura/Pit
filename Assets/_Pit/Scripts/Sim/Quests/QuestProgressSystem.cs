@@ -91,7 +91,7 @@ namespace Pit.Sim.Quests
             }
 
             var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
-            var credit = new KillCredit(enemies, SystemAPI.GetComponentLookup<GroupMember>(true), SystemAPI.GetBufferLookup<GroupMemberEntry>(true));
+            var credit = new KillCredit(enemies, SystemAPI.GetComponentLookup<GroupMember>(true), SystemAPI.GetBufferLookup<GroupMemberEntry>(true), SystemAPI.GetComponentLookup<Fallen>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var deaths = new UnitDiedEventOrder(SystemAPI.GetComponentLookup<PersistentId>(true)).ToOrderedArray(_deaths, Allocator.Temp);

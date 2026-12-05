@@ -51,6 +51,11 @@ namespace Pit.Commands
             Send(new RecallGroupRequest { Group = group });
         }
 
+        public void RejoinGroup(Entity group)
+        {
+            Send(new RejoinGroupRequest { Group = group });
+        }
+
         public void ObserveGroup(Entity group)
         {
             Send(new ObserveGroupRequest { Group = group });

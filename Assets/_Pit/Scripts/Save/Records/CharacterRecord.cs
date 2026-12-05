@@ -13,6 +13,10 @@ namespace Pit.Save.Records
         public long Xp;
         public ControlMode Control;
         public int HealThresholdPercent;
+        /// <summary>Fallen in its group's location (Fallen); a save written before this was kept reads as false.</summary>
+        public bool IsFallen;
+        /// <summary>How many ticks before the saved Tick the character fell; 0 when it is not fallen.</summary>
+        public uint FallenTicks;
         /// <summary>
         /// Known skills that are not the class's own skills; those come back from the class itself. A skill later removed
         /// from the class's skills is therefore saved as learned and stays known.

@@ -8,6 +8,7 @@
     "Pit.Commands",
     "Pit.Save",
     "Pit.Presentation",
+    "Pit.DevTools",
     "Unity.Entities",
     "Unity.Entities.Hybrid",
     "Unity.Collections",
@@ -15,6 +16,9 @@
     "Unity.Transforms",
     "Unity.Physics",
     "VContainer",
+    "Unity.Cinemachine",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

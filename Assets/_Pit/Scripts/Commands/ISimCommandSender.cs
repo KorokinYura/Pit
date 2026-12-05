@@ -23,6 +23,9 @@ namespace Pit.Commands
 
         void RecallGroup(Entity group);
 
+        /// <summary>Brings the fallen members of a group that is in a location back into it.</summary>
+        void RejoinGroup(Entity group);
+
         /// <summary>Entity.Null switches to the hub view.</summary>
         void ObserveGroup(Entity group);
 

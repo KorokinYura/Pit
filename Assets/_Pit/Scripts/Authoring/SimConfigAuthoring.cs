@@ -44,6 +44,9 @@ namespace Pit.Authoring
         [Min(1)]
         [Tooltip("How many quests the quest log holds at once.")]
         public int MaxActiveQuests = 5;
+        [Min(0)]
+        [Tooltip("How many ticks a character stays fallen before Rejoin can bring it back into its group's location.")]
+        public int RejoinDelayTicks = 0;
 
         [Header("Loot")]
         [Min(1)]
@@ -139,6 +142,7 @@ namespace Pit.Authoring
                 LocationSpacing = LocationSpacing,
                 DefaultHealThresholdPercent = DefaultHealThresholdPercent,
                 MaxActiveQuests = MaxActiveQuests,
+                RejoinDelayTicks = RejoinDelayTicks,
             };
         }
 

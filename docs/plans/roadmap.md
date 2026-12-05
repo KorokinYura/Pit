@@ -32,6 +32,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor and the first-hire tutorial, crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
 - Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
+- Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; a save that can't be loaded is renamed to `save.json.broken` and the UI says so.
 

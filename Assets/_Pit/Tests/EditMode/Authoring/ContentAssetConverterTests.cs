@@ -319,6 +319,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(config.Crystal, Is.Not.Null);
                 Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
                 Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
+                Assert.That(config.RejoinDelayTicks, Is.EqualTo(0), "fallen characters may rejoin at once until the balance report tunes it");
                 foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);

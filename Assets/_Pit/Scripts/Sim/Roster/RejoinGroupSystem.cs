@@ -1,0 +1,140 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Movement;
+using Pit.Sim.Physics;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Burst;
+using Unity.Collections;
+using Unity.Entities;
+
+namespace Pit.Sim.Roster
+{
+    /// <summary>
+    /// Sends the fallen members of a group that is in a location from the hub back into it: each one fallen for at least
+    /// SimConfig.RejoinDelayTicks becomes a unit placed in formation around the entry point with full health, as a sent
+    /// group arrives (EntryFormation); members fallen more recently stay fallen. Rejected when the group is in the hub,
+    /// has no fallen member or none past the delay. Runs after sends and recalls, so it sees where their groups ended
+    /// up. Requests are handled in group PersistentId order; a second request for a group this tick is rejected.
+    /// </summary>
+    [UpdateInGroup(typeof(SimCommandGroup))]
+    [UpdateAfter(typeof(RecallGroupSystem))]
+    public partial struct RejoinGroupSystem : ISystem
+    {
+        private EntityQuery _requests;
+
+        [BurstCompile]
+        public void OnCreate(ref SystemState state)
+        {
+            _requests = SystemAPI.QueryBuilder().WithAll<RejoinGroupRequest>().Build();
+            state.RequireForUpdate(_requests);
+            state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<ColliderLibrary>();
+        }
+
+        [BurstCompile]
+        public void OnUpdate(ref SystemState state)
+        {
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
+            uint delay = (uint)SystemAPI.GetSingleton<SimConfig>().RejoinDelayTicks;
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            var locations = SystemAPI.GetComponentLookup<Location>(true);
+            var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
+            var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var commands = new EntityCommandBuffer(Allocator.Temp);
+            var rejections = new CommandRejections(commands);
+            var formation = new EntryFormation(
+                SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>()),
+                new UnitFactory(commands),
+                SystemAPI.GetComponentLookup<Character>(true),
+                SystemAPI.GetComponentLookup<FinalStats>(true),
+                SystemAPI.GetSingleton<MovementRules>().FormationGap);
+
+            var requests = _requests.ToComponentDataArray<RejoinGroupRequest>(Allocator.Temp);
+            var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
+            for (int i = 0; i < requests.Length; i++)
+            {
+                keys[i] = new GroupRequestKey(requests[i].Group, 0, i, persistentIds);
+            }
+
+            keys.Sort();
+            // The lookups show the state before this tick's rejoins play back.
+            var rejoined = new NativeHashSet<Entity>(requests.Length, Allocator.Temp);
+            var arriving = new NativeList<Entity>(8, Allocator.Temp);
+            for (int k = 0; k < keys.Length; k++)
+            {
+                var group = requests[keys[k].Index].Group;
+                if (!groups.HasComponent(group))
+                {
+                    rejections.Reject("Group does not exist.");
+                    continue;
+                }
+
+                if (rejoined.Contains(group))
+                {
+                    rejections.Reject("Group already rejoined this tick.");
+                    continue;
+                }
+
+                var locationEntity = groups[group].Location;
+                if (!locations.HasComponent(locationEntity))
+                {
+                    rejections.Reject("Group is in the hub; send it instead.");
+                    continue;
+                }
+
+                arriving.Clear();
+                bool hasFallen = false;
+                var members = entries[group];
+                for (int i = 0; i < members.Length; i++)
+                {
+                    var character = members[i].Character;
+                    if (!fallen.IsComponentEnabled(character))
+                    {
+                        continue;
+                    }
+
+                    hasFallen = true;
+                    if (tick - fallen[character].Tick >= delay)
+                    {
+                        arriving.Add(character);
+                    }
+                }
+
+                if (!hasFallen)
+                {
+                    rejections.Reject("Group has no fallen member.");
+                    continue;
+                }
+
+                if (arriving.Length == 0)
+                {
+                    rejections.Reject("No fallen member is ready to rejoin yet.");
+                    continue;
+                }
+
+                formation.Place(arriving.AsArray(), locations[locationEntity]);
+                for (int i = 0; i < arriving.Length; i++)
+                {
+                    commands.SetComponentEnabled<Fallen>(arriving[i], false);
+                }
+
+                rejoined.Add(group);
+            }
+
+            requests.Dispose();
+            keys.Dispose();
+            rejoined.Dispose();
+            arriving.Dispose();
+            commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
+            commands.Playback(state.EntityManager);
+            commands.Dispose();
+        }
+    }
+}

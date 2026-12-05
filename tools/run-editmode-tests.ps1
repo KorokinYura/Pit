@@ -1,6 +1,11 @@
-# Runs the EditMode test suite in batchmode and prints the passed/failed counts.
-# Usage: $env:UNITY_EDITOR = "C:\...\Unity.exe"; tools/run-editmode-tests.ps1 [-Filter <test name or regex>]
+# Runs the EditMode (default) or PlayMode test suite in batchmode and prints the passed/failed counts.
+# Usage: $env:UNITY_EDITOR = "C:\...\Unity.exe"; tools/run-editmode-tests.ps1 [-Platform EditMode|PlayMode] [-Filter <test name or regex>]
+# Every run passes -pitSaveDir TestResults/save (emptied first), so nothing the editor runs can read or write the
+# player's own save. PlayMode renders (no -nographics), so a Unity window may show for a moment, plays the real scenes,
+# and fails on a skipped test: its smoke test skips itself without -pitSaveDir.
 param(
+    [ValidateSet("EditMode", "PlayMode")]
+    [string]$Platform = "EditMode",
     [string]$Filter = ""
 )
 
@@ -17,17 +22,26 @@ if (-not (Test-Path $env:UNITY_EDITOR)) {
 
 $projectPath = Split-Path -Parent $PSScriptRoot
 $resultsDir = Join-Path $projectPath "TestResults"
-$resultsPath = Join-Path $resultsDir "editmode.xml"
-$logPath = Join-Path $resultsDir "editmode.log"
+$resultsName = $Platform.ToLowerInvariant()
+$resultsPath = Join-Path $resultsDir "$resultsName.xml"
+$logPath = Join-Path $resultsDir "$resultsName.log"
 New-Item -ItemType Directory -Force $resultsDir | Out-Null
 if (Test-Path $resultsPath) { Remove-Item $resultsPath }
 
-$editorArgs = @(
-    "-batchmode", "-nographics",
+$editorArgs = @("-batchmode")
+if ($Platform -eq "EditMode") {
+    $editorArgs += "-nographics"
+}
+# A new game every run; the game saves into this directory when play mode ends.
+$saveDir = Join-Path $resultsDir "save"
+if (Test-Path $saveDir) { Remove-Item -Recurse -Force $saveDir }
+New-Item -ItemType Directory -Force $saveDir | Out-Null
+$editorArgs += @(
     "-projectPath", "`"$projectPath`"",
-    "-runTests", "-testPlatform", "EditMode",
+    "-runTests", "-testPlatform", $Platform,
     "-testResults", "`"$resultsPath`"",
-    "-logFile", "`"$logPath`""
+    "-logFile", "`"$logPath`"",
+    "-pitSaveDir", "`"$saveDir`""
 )
 if ($Filter -ne "") {
     $editorArgs += @("-testFilter", "`"$Filter`"")
@@ -52,6 +66,11 @@ foreach ($case in $results.SelectNodes("//test-case[@result='Failed']")) {
 }
 
 if (([int]$run.failed -gt 0 -or [int]$run.inconclusive -gt 0) -and $exitCode -eq 0) {
+    $exitCode = 1
+}
+# The smoke test skips itself when the save directory didn't reach the game; that must not pass silently.
+if ($Platform -eq "PlayMode" -and [int]$run.skipped -gt 0 -and $exitCode -eq 0) {
+    Write-Host "A PlayMode test was skipped; the smoke test skips only without -pitSaveDir."
     $exitCode = 1
 }
 

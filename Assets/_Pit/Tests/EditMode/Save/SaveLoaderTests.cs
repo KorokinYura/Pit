@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Save;
 using Pit.Save.Records;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -15,6 +16,7 @@ using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.Save
 {
@@ -84,6 +86,93 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")));
             Assert.That(sim.EntityManager.GetComponentData<Health>(loaded).Current, Is.EqualTo(105), "100 + the cap's 5");
             Assert.That(math.distance(sim.LocalPosition(loaded), new float2(1.5f, 1.5f)), Is.LessThan(0.5f));
+        }
+
+        /// <summary>
+        /// A group in the arena with "a" fallen 3 ticks before the save: after the load "b" goes back in, "a" stays fallen
+        /// in the hub with its fall 3 ticks before the saved clock, and a save written right after the load is the same.
+        /// </summary>
+        [Test]
+        public void RoundTrip_FallenMember_StaysFallenWhileTheLivingReenter()
+        {
+            var save = SaveWithFallenMember();
+            var fallen = save.Characters.Single(character => character.Name == "a");
+            Assert.That(fallen.IsFallen, Is.True);
+            Assert.That(fallen.FallenTicks, Is.EqualTo(3));
+            Assert.That(save.Characters.Single(character => character.Name == "b").IsFallen, Is.False);
+            string json = _serializer.Serialize(save);
+
+            using var sim = LoadedWorld(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var reloaded = _writer.Write(sim.World);
+            reloaded.NextPersistentId = save.NextPersistentId;
+            Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
+            sim.DisableDecisions();
+            sim.Tick(2);
+            var a = sim.FindCharacter("a");
+            var b = sim.FindCharacter("b");
+            var group = GroupOf(sim, "b");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(b), Is.True);
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(a), Is.False);
+            Assert.That(GroupOf(sim, "a"), Is.EqualTo(group));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(a), Is.True);
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(a).Tick, Is.EqualTo(save.Tick - 3));
+        }
+
+        [Test]
+        public void Load_OlderSaveWithoutFallen_NobodyFallen()
+        {
+            var olderJson = JObject.Parse(_serializer.Serialize(SaveWithFallenMember()));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.IsFallen)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.FallenTicks)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+            sim.DisableDecisions();
+            sim.Tick(2);
+
+            Assert.That(report.Warnings, Is.Empty);
+            foreach (string name in new[] { "a", "b" })
+            {
+                var character = sim.FindCharacter(name);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.False);
+                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(character), Is.True, $"{name} went back in");
+            }
+        }
+
+        [Test]
+        public void Load_EveryMemberFallen_GroupInHubNobodyFallenWithWarning()
+        {
+            var save = SaveWithFallenMember();
+            var living = save.Characters.Single(character => character.Name == "b");
+            living.IsFallen = true;
+            living.FallenTicks = 1;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
+            foreach (string name in new[] { "a", "b" })
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter(name)), Is.False);
+            }
+        }
+
+        [Test]
+        public void Load_FallenInThePool_LoadedLivingWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].IsFallen = true;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter("a")), Is.False);
         }
 
         /// <summary>
@@ -420,6 +509,22 @@ namespace Pit.Tests.Save
         private Entity GroupOf(SimTestWorld sim, string characterName)
         {
             return sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter(characterName)).Group;
+        }
+
+        /// <summary>"a" and "b" in a watched group in the arena; "a" died 3 ticks before the save.</summary>
+        private SaveGame SaveWithFallenMember()
+        {
+            return SaveOf(world =>
+            {
+                world.DisableDecisions();
+                var a = world.Hire("a", "warrior");
+                var group = world.CreateGroup(a, world.Hire("b", "warrior"));
+                world.SendGroup(group, "arena");
+                world.Observe(group);
+                world.EntityManager.AddComponentData(world.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 1000 });
+                world.Tick();
+                world.Tick(3);
+            });
         }
 
         private SaveGame SaveOf(Action<SimTestWorld> setup)

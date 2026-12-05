@@ -1,0 +1,129 @@
+using NUnit.Framework;
+using Pit.Commands;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Sim.AI;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Presentation
+{
+    public sealed class CharacterOrdersTests
+    {
+        private SimTestWorld _sim = null!;
+        private WatchedLocation _watched = null!;
+        private CharacterOrders _orders = null!;
+        private Entity _hero;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _sim = new SimTestWorld();
+            // Character decisions stay on: they turn manual orders into movement and attacks.
+            _sim.DisableSystem<EnemyDecisionSystem>();
+            _watched = new WatchedLocation(_sim.World);
+            _orders = new CharacterOrders(_sim.World, new SimCommandSender(_sim.World), _watched);
+            _hero = _sim.Hire("hero", "warrior");
+            var group = _sim.CreateGroup(_hero);
+            _sim.SendGroup(group, "arena");
+            _sim.Observe(group);
+            _watched.Refresh();
+            Assert.That(_watched.IsLocation, Is.True, "precondition: the arena is watched");
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto), "precondition: a new character is on autobattle");
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            _sim.Dispose();
+        }
+
+        [Test]
+        public void MoveTo_AutoCharacter_SendsNothing()
+        {
+            _orders.MoveTo(_hero, new float2(5.5f, 4.5f));
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualMoveRequest>(), Is.EqualTo(0));
+            _sim.Tick();
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
+        public void Attack_AutoCharacter_SendsNothing()
+        {
+            var rat = _sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+
+            _orders.Attack(_hero, rat);
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualAttackRequest>(), Is.EqualTo(0));
+            _sim.Tick();
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
+        public void ToggleAuto_ThenMoveTo_Moves()
+        {
+            var target = new float2(5.5f, 4.5f);
+            _orders.ToggleAuto(_hero);
+            _sim.Tick();
+
+            _orders.MoveTo(_hero, target);
+            _sim.Tick();
+
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Manual));
+            var order = _sim.EntityManager.GetComponentData<ManualOrder>(_hero);
+            Assert.That(order.Kind, Is.EqualTo(ManualOrderKind.Move));
+            Assert.That(math.distance(order.Position, _watched.Origin + target), Is.LessThan(1e-5f));
+            _sim.Tick(50);
+            Assert.That(math.distance(_sim.LocalPosition(_hero), target), Is.LessThan(0.2f), $"hero at {_sim.LocalPosition(_hero)}");
+        }
+
+        [Test]
+        public void MoveTo_ManualCharacter_SendsOnlyTheMove()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+
+            _orders.MoveTo(_hero, new float2(5.5f, 4.5f));
+
+            Assert.That(_sim.CountEntitiesWith<SetControlModeRequest>(), Is.EqualTo(0));
+            Assert.That(_sim.CountEntitiesWith<ManualMoveRequest>(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Attack_ManualCharacter_SetsAttackOrder()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            var rat = _sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+
+            _orders.Attack(_hero, rat);
+            _sim.Tick();
+
+            var order = _sim.EntityManager.GetComponentData<ManualOrder>(_hero);
+            Assert.That(order.Kind, Is.EqualTo(ManualOrderKind.Attack));
+            Assert.That(order.Target, Is.EqualTo(rat));
+        }
+
+        [Test]
+        public void ToggleAuto_FlipsMode()
+        {
+            _orders.ToggleAuto(_hero);
+            _sim.Tick();
+
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Manual));
+
+            _orders.ToggleAuto(_hero);
+            _sim.Tick();
+
+            Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        private ControlMode ModeOf(Entity character)
+        {
+            return _sim.EntityManager.GetComponentData<Control>(character).Mode;
+        }
+    }
+}

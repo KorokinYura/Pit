@@ -14,7 +14,8 @@ namespace Pit.Sim.Progression
     /// <summary>
     /// Rewards enemy kills made by a character in a group: random gold from the enemy's range to the wallet, and the
     /// enemy's experience split evenly among the living members of the killer's group in the kill's location (the
-    /// remainder to the smallest PersistentId). A killer that died in this same tick still credits its group.
+    /// remainder to the smallest PersistentId); fallen members are not in the location and get none. A killer that died
+    /// in this same tick still credits its group.
     /// Deaths are handled by victim PersistentId, so the gold rolls are deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup), OrderFirst = true)]
@@ -43,7 +44,7 @@ namespace Pit.Sim.Progression
             var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
-            var credit = new KillCredit(enemies, groupMembers, groupEntries);
+            var credit = new KillCredit(enemies, groupMembers, groupEntries, SystemAPI.GetComponentLookup<Fallen>(true));
             var characters = SystemAPI.GetComponentLookup<Character>();
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var receivers = new NativeList<Receiver>(8, Allocator.Temp);

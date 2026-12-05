@@ -69,12 +69,6 @@ namespace Pit.Presentation.Units
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
         }
 
-        /// <summary>Destroys a view the pool no longer keeps.</summary>
-        public void Destroy(UnitView view)
-        {
-            Object.Destroy(view.Root);
-        }
-
         private SpriteRenderer CreateRenderer(string name, Transform parent, Sprite sprite, Color color)
         {
             var renderer = new GameObject(name).AddComponent<SpriteRenderer>();

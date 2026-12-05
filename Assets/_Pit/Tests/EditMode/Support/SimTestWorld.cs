@@ -183,7 +183,7 @@ namespace Pit.Tests.Support
 
         public ItemContainers CreateItemContainers()
         {
-            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
+            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>(), GetLookup<Fallen>());
         }
 
         /// <summary>The stack a player sees in a slot now (empty for an empty slot or a missing container), as item requests name it.</summary>
@@ -520,6 +520,11 @@ namespace Pit.Tests.Support
         public void Recall(Entity group)
         {
             Request(new RecallGroupRequest { Group = group });
+        }
+
+        public void Rejoin(Entity group)
+        {
+            Request(new RejoinGroupRequest { Group = group });
         }
 
         public void Disband(Entity group)

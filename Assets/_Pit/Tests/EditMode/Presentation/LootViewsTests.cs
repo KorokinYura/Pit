@@ -6,6 +6,7 @@ using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.TestTools;
 using UnityEngine.Tilemaps;
 
 namespace Pit.Tests.Presentation
@@ -183,6 +184,24 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(ActiveViews(), Is.Empty);
+        }
+
+        // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
+        [Test]
+        public void Dispose_DestroysDrawnAndPooledViewsWithoutErrors()
+        {
+            var tail = _sim.DropItem(Tail, 1, "field", new float2(8.5f, 6.5f));
+            _sim.DropItem(Spellbook, 1, "field", new float2(12.5f, 9.5f));
+            Draw();
+            _sim.EntityManager.DestroyEntity(tail);
+            Draw();
+            Assert.That(ActiveViews(), Has.Count.EqualTo(1), "precondition: one view drawn");
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(2), "precondition: one view in the pool");
+
+            _loot.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(0));
         }
 
         [Test]

@@ -47,6 +47,16 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
+    /// <summary>
+    /// Enabled while the character is fallen: it died in a location and waits in the hub, still a member of its group,
+    /// while other members of the group are alive out there. A fallen character is not a unit; Rejoin brings it back.
+    /// </summary>
+    public struct Fallen : IComponentData, IEnableableComponent
+    {
+        /// <summary>The tick it died in, for SimConfig.RejoinDelayTicks.</summary>
+        public uint Tick;
+    }
+
     public enum ManualOrderKind
     {
         None = 0,

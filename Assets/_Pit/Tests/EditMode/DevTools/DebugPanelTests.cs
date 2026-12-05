@@ -1,0 +1,329 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pit.App;
+using Pit.DevTools;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Sim.Combat;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.UIElements;
+using VContainer;
+using VContainer.Unity;
+
+namespace Pit.Tests.DevTools
+{
+    public sealed class DebugPanelTests
+    {
+        private SimTestWorld _sim = null!;
+        private PresentationRig _rig = null!;
+        private GameObject _documentObject = null!;
+        private PanelSettings _panelSettings = null!;
+        private DevToolsConfig _config = null!;
+        private UIDocument _document = null!;
+        private IObjectResolver _container = null!;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _sim = new SimTestWorld();
+            _sim.DisableDecisions();
+            _rig = new PresentationRig();
+            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
+            _config.RefreshPerSecond = 4;
+            _config.RejectionCount = 10;
+            _documentObject = new GameObject("DebugPanel");
+            _documentObject.SetActive(false);
+            _document = _documentObject.AddComponent<UIDocument>();
+            _document.panelSettings = _panelSettings;
+            _documentObject.SetActive(true);
+
+            var builder = new ContainerBuilder();
+            new SimInstaller(_sim.World).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config).Install(builder);
+            new DevToolsInstaller(_document, _config).Install(builder);
+            _container = builder.Build();
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            _container.Dispose();
+            if (_documentObject != null)
+            {
+                Object.DestroyImmediate(_documentObject);
+            }
+
+            Object.DestroyImmediate(_panelSettings);
+            Object.DestroyImmediate(_config);
+            _rig.Dispose();
+            _sim.Dispose();
+        }
+
+        [Test]
+        public void Container_PanelIsTheEntryPoint()
+        {
+            var tickables = _container.Resolve<IReadOnlyList<ITickable>>();
+
+            Assert.That(tickables, Has.Some.TypeOf<DebugPanel>());
+        }
+
+
+        [Test]
+        public void Tick_BuildsThePanelOnce()
+        {
+            Assert.That(_document.rootVisualElement, Is.Not.Null, "precondition: the document has a root in edit mode");
+            var panel = StartPanel();
+
+            panel.Tick();
+
+            Assert.That(_document.rootVisualElement.Query<Button>(PanelLayout.QuickStartName).ToList().Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Tick_OneRowPerCharacterAndGroup()
+        {
+            var a = _sim.Hire("a", "warrior");
+            _sim.Hire("b", "warrior");
+            _sim.CreateGroup(a);
+
+            StartPanel();
+
+            var root = _document.rootVisualElement;
+            Assert.That(root.Query<Foldout>(className: CharacterView.Class).ToList().Count, Is.EqualTo(2));
+            Assert.That(root.Query<VisualElement>(className: GroupView.Class).ToList().Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void QuickStartButton_DoubleClick_HiresOnce()
+        {
+            _sim.Tick();
+            var panel = StartPanel();
+            var button = _document.rootVisualElement.Q<Button>(PanelLayout.QuickStartName);
+
+            Click(button);
+            Click(button);
+
+            var quickStart = _container.Resolve<QuickStart>();
+            Assert.That(quickStart.IsRunning, Is.True);
+            Assert.That(button.enabledSelf, Is.False, "disabled at once, not only at the next refresh");
+            for (int i = 0; i < 10 && quickStart.IsRunning; i++)
+            {
+                panel.Tick();
+                _sim.Tick();
+            }
+
+            Assert.That(quickStart.IsRunning, Is.False);
+            Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Select_LivingWatchedCharacter_SelectsAndFollowsAfterPan()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            WatchInField(a, b);
+            var camera = _container.Resolve<CameraRig>();
+            camera.Pan(new Vector2(40f, 0f));
+            Assert.That(camera.IsFollowing, Is.False, "precondition: panned away");
+            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(a), "precondition: the first member is selected");
+
+            StartPanel();
+            Click(SelectButtonOf(1));
+
+            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(b));
+            Assert.That(camera.IsFollowing, Is.True);
+        }
+
+        [Test]
+        public void Select_DeadOrNotWatchedCharacter_Disabled()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            var stranger = _sim.Hire("stranger", "warrior");
+            var otherGroup = _sim.CreateGroup(stranger);
+            _sim.SendGroup(otherGroup, "field");
+            WatchInField(a, b);
+            _sim.DisableSystem<CharacterDeathSystem>();
+            var damage = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(damage, new DamageRequest { Target = b, Amount = 100000 });
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Health>(b).Current, Is.EqualTo(0), "precondition: b is dead in the watched group");
+
+            StartPanel();
+
+            Assert.That(SelectButtonOf(0).enabledSelf, Is.False, "a: already selected");
+            Assert.That(SelectButtonOf(1).enabledSelf, Is.False, "b: dead");
+            Assert.That(SelectButtonOf(2).enabledSelf, Is.False, "stranger: not in the watched group");
+            Click(SelectButtonOf(2));
+            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(a));
+        }
+
+        [Test]
+        public void ModeButton_SendsTheOtherMode()
+        {
+            var a = _sim.Hire("a", "warrior");
+            StartPanel();
+            var mode = CharacterViews()[0].Q<Button>(CharacterView.ModeName);
+
+            Click(mode);
+            _sim.Tick();
+
+            Assert.That(_sim.EntityManager.GetComponentData<Control>(a).Mode, Is.EqualTo(ControlMode.Manual));
+        }
+
+        [Test]
+        public void RejoinButton_GroupWithFallenInALocation_SendsOneRejoin()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            WatchInField(a, b);
+            var group = _sim.EntityManager.GetComponentData<GroupMember>(a).Group;
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
+            _sim.Tick();
+
+            StartPanel();
+            var rejoin = RejoinButtonOf(0);
+            Assert.That(rejoin.enabledSelf, Is.True);
+            Click(rejoin);
+
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RejoinGroupRequest>());
+            using var requests = query.ToComponentDataArray<RejoinGroupRequest>(Unity.Collections.Allocator.Temp);
+            Assert.That(requests.Length, Is.EqualTo(1));
+            Assert.That(requests[0].Group, Is.EqualTo(group));
+        }
+
+        [Test]
+        public void RejoinButton_GroupInHubOrWithoutFallen_Disabled()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            WatchInField(_sim.Hire("b", "warrior"));
+
+            StartPanel();
+
+            Assert.That(RejoinButtonOf(0).enabledSelf, Is.False, "in the hub");
+            Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody fallen");
+        }
+
+        /// <summary>
+        /// The EventSystem's Submit (Enter) and Navigate (arrows) reach the focused element, and the game uses those keys
+        /// for following and steering: nothing in the panel may take keyboard focus.
+        /// </summary>
+        [Test]
+        public void Build_NoElementTakesKeyboardFocus()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.Hire("b", "warrior");
+
+            StartPanel();
+
+            var focusable = new List<string>();
+            _document.rootVisualElement.Query<VisualElement>().ForEach(element =>
+            {
+                if (element.focusable)
+                {
+                    focusable.Add($"{element.GetType().Name} '{element.name}'");
+                }
+            });
+            Assert.That(focusable, Is.Empty);
+        }
+
+        [Test]
+        public void Submit_AfterClickingAnyButton_ClicksNothing()
+        {
+            _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.Hire("b", "warrior");
+            StartPanel();
+            foreach (var row in CharacterViews())
+            {
+                row.value = true;
+            }
+
+            var root = _document.rootVisualElement;
+            int entities = _sim.EntityManager.UniversalQuery.CalculateEntityCount();
+            foreach (var button in root.Query<Button>().ToList())
+            {
+                // A click focuses a focusable button; Enter then goes to the focused element, or the panel's root.
+                button.Focus();
+                var target = root.panel.focusController.focusedElement as VisualElement ?? root.panel.visualTree;
+                using var submit = NavigationSubmitEvent.GetPooled();
+                submit.target = target;
+                target.SendEvent(submit);
+            }
+
+            Assert.That(_container.Resolve<QuickStart>().IsRunning, Is.False, "Quick start");
+            Assert.That(_sim.EntityManager.UniversalQuery.CalculateEntityCount(), Is.EqualTo(entities), "no request sent");
+        }
+
+        [Test]
+        public void PanelPointer_DocumentDestroyed_BlocksNothing()
+        {
+            var pointer = new PanelPointer(_document);
+
+            Object.DestroyImmediate(_documentObject);
+
+            Assert.That(pointer.IsPointerOverUi(), Is.False);
+        }
+
+        /// <summary>Starts the panel and runs its first frame, which builds it and reads the world once.</summary>
+        private DebugPanel StartPanel()
+        {
+            var panel = Panel();
+            panel.Start();
+            panel.Tick();
+            return panel;
+        }
+
+        /// <summary>Groups the characters, sends them to the field, watches them and runs one presentation frame.</summary>
+        private void WatchInField(params Entity[] characters)
+        {
+            var group = _sim.CreateGroup(characters);
+            _sim.SendGroup(group, "field");
+            _sim.Observe(group);
+            _container.Resolve<IReadOnlyList<ILateTickable>>()[0].LateTick();
+        }
+
+        private List<Foldout> CharacterViews()
+        {
+            return _document.rootVisualElement.Query<Foldout>(className: CharacterView.Class).ToList();
+        }
+
+        /// <summary>The Select button of the character at this index in PersistentId order.</summary>
+        private Button SelectButtonOf(int index)
+        {
+            return CharacterViews()[index].Q<Button>(CharacterView.SelectName);
+        }
+
+        /// <summary>The Rejoin button of the group at this index in PersistentId order.</summary>
+        private Button RejoinButtonOf(int index)
+        {
+            return _document.rootVisualElement.Query<VisualElement>(className: GroupView.Class).ToList()[index].Q<Button>(GroupView.RejoinName);
+        }
+
+        /// <summary>A click without real input: the submit event a button answers like a click.</summary>
+        private void Click(Button button)
+        {
+            using var submit = NavigationSubmitEvent.GetPooled();
+            submit.target = button;
+            button.SendEvent(submit);
+        }
+
+        private DebugPanel Panel()
+        {
+            foreach (var tickable in _container.Resolve<IReadOnlyList<ITickable>>())
+            {
+                if (tickable is DebugPanel panel)
+                {
+                    return panel;
+                }
+            }
+
+            throw new AssertionException("No DebugPanel registered.");
+        }
+    }
+}
