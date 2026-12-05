@@ -39,6 +39,7 @@
   - **Passive:** ignores characters until one of them attacks it, then fights back against that character.
 - **Social** is a separate flag that combines with either: when a character attacks an enemy within the social enemy's assist range (`AssistRange`, content), the social enemy joins the fight against that character, even if it is passive.
 - **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its spawn point.
+- **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its spawn point drops its target and walks back to the point; while walking back it picks no new target. **[builder]** It does not heal on the way back.
 - More temperaments may come later (ideas, not decided: see the open questions).
 
 ## Planned: hit timing **[Yura, 2026-12-05]**
@@ -51,12 +52,13 @@
 ## Planned: life steal **[Yura, 2026-12-05]**
 
 - Life steal heals the attacker by a share of the damage it deals.
-- **[builder]** It is a stat (`LifeSteal`, in permille of the final damage of each hit, after defense and crit), for basic attacks and skills alike; damage over time heals nothing. Health never goes above max HP. Like any stat it comes from equipment, passive skills and effects (a vampiric buff, for example), and an enemy may have it from its content.
+- It is one stat, `LifeSteal`, for basic attacks and skills alike **[Yura, 2026-12-05]**. **[builder]** It is in permille of the final damage of each hit (after defense and crit); damage over time heals nothing. Health never goes above max HP. Like any stat it comes from equipment, passive skills and effects (a vampiric buff, for example), and an enemy may have it from its content.
 
 ## Autobattle
 
 - A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when health (its own, or an ally's for an ally heal) is below the heal threshold; picks up loot while no enemy is near; otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
 - A full inventory stops picking up new items, but the character keeps farming experience and gold. **[Yura]**
+- **Planned (Yura, 2026-12-05): group target mode.** Each group gets a setting for how its characters on autobattle pick enemies: **focus** (all attack one target), **defend** (first the enemies already fighting the group, for example when many attack at once) and **spread** (different characters attack different enemies). **[builder]** Defend is the default, so a group does not wake passive enemies while aggressive ones are on it; the mode replaces the "nearest reachable enemy" step above.
 
 ## Planned: damage types and monster tiers **[Yura, 2026-12-02]**
 

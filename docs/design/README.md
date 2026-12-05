@@ -16,7 +16,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel; planned spawn spread, packs, patrols |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes |
-| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament, hit timing, life steal, damage types, tiers, bows |
+| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, hit timing, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
@@ -87,5 +87,4 @@ Only the questions that are asked and not yet answered. Undecided things are not
 
 - Do crafting and learning a skill take ingredients and books from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
-- Enemy temperament (see combat), waiting for Yura **[builder]**: should an enemy give up a chase once it is too far from its spawn point (a leash range)? Should autobattle prefer enemies already fighting its group over the nearest one, so it does not wake passive enemies while aggressive ones are around? Other temperaments, such as fleeing at low health?
-- Life steal (see combat): one stat for every hit, or three like crits (basic attacks, physical skills, magic skills)?
+- Other enemy temperaments, such as fleeing at low health? (See combat.)

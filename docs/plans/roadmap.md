@@ -20,6 +20,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 
 ## Plan 04 — presentation
 
+- Hit timing, built with or right before the attack animations: damage lands at the swing's impact, and attack speed shortens the swing as well as the cooldown (design: combat). **[Yura, 2026-12-05]**
 - Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
 - Group panel (HP bars, "in combat" icon, click to watch).
@@ -49,8 +50,8 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
-  - Enemy temperament: aggressive, passive, social (design: combat).
-  - Hit timing: damage lands at the swing's impact, and attack speed shortens the swing as well as the cooldown (design: combat). The attack animations of Plan 04 show this impact, so it may be worth building with or right before Plan 04.
-  - Life steal (design: combat).
-  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop (design: economy).
+  - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
+  - Group target modes for autobattle: focus, defend, spread (design: combat).
+  - Life steal, one stat (design: combat).
+  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies stack to 999 and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).
