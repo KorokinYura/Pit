@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (one task, one PR).
+**Status:** done (PR #16).
 
 **Goal:** every task review and every whole-`main` review is done by reviewers that each look through one fixed lens (clean code and architecture, game design and its docs, performance), chosen by a fixed table from what the diff touches, so that tasks are done correctly, the code stays clean and `docs/design/` is always current.
 
