@@ -563,9 +563,10 @@ namespace Pit.Sim.Content
                 for (int e = 0; e < definition.Entries.Count; e++)
                 {
                     var loot = definition.Entries[e];
-                    if (loot.ChancePermille < 0 || loot.ChancePermille > 1000 || loot.Min < 1 || loot.Max < loot.Min)
+                    // The count roll's upper bound is Max + 1 (exclusive), so Max can't be int.MaxValue (as GoldMax).
+                    if (loot.ChancePermille < 0 || loot.ChancePermille > 1000 || loot.Min < 1 || loot.Max < loot.Min || loot.Max == int.MaxValue)
                     {
-                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Loot table '{definition.Key}' entry '{loot.Item}' needs a chance in 0..1000 and 1 <= Min <= Max.");
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Loot table '{definition.Key}' entry '{loot.Item}' needs a chance in 0..1000 and 1 <= Min <= Max < {int.MaxValue}.");
                     }
 
                     entries[e] = new LootEntryBlob

@@ -10,7 +10,7 @@ namespace Pit.Sim.Roster
     /// group PersistentId order (the hub view first), so the last valid one in that order stays observed.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(RecallGroupSystem))]
+    [UpdateAfter(typeof(RejoinGroupSystem))]
     public partial struct ObserveGroupSystem : ISystem
     {
         private EntityQuery _requests;

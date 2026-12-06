@@ -200,13 +200,23 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>
-        /// Health, death, exact position, effects, cooldowns and manual order of a unit in a location; nothing for a
-        /// character in the hub. Control mode is input, not outcome, so it is left out.
+        /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, exact
+        /// position, effects and manual order of a unit in a location. Control mode is input, not outcome, so it is left out.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {
             var entities = sim.EntityManager;
             Add(entities.GetComponentData<PersistentId>(unit).Value);
+            // A character keeps its cooldowns in the hub too (they survive leaving a location), so they count everywhere.
+            if (entities.HasBuffer<SkillCooldown>(unit))
+            {
+                foreach (var cooldown in entities.GetBuffer<SkillCooldown>(unit))
+                {
+                    Add(cooldown.SkillId.Value);
+                    Add((ulong)cooldown.ReadyTick);
+                }
+            }
+
             if (!entities.HasComponent<LocalTransform>(unit))
             {
                 return;
@@ -219,12 +229,6 @@ namespace Pit.Tests.Support
             {
                 Add(effect.EffectId.Value);
                 Add(effect.RemainingTicks);
-            }
-
-            foreach (var cooldown in entities.GetBuffer<SkillCooldown>(unit))
-            {
-                Add(cooldown.SkillId.Value);
-                Add((ulong)cooldown.ReadyTick);
             }
 
             if (entities.HasComponent<ManualOrder>(unit))

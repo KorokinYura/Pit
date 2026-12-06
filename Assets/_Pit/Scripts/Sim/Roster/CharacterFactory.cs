@@ -3,6 +3,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -10,8 +11,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, a level 1 character in the pool, not fallen: stats from the given base stats, auto
-    /// control, empty inventory and equipment, the default heal threshold, the class skills except the basic attack as
-    /// known skills, and a skill bar with them, looped, from slot 0.
+    /// control, empty inventory and equipment, the default heal threshold, no skill cooldowns, the class skills except the
+    /// basic attack as known skills, and a skill bar with them, looped, from slot 0.
     /// </summary>
     public struct CharacterFactory
     {
@@ -37,6 +38,8 @@ namespace Pit.Sim.Roster
             _commands.AddComponent<Fallen>(character);
             _commands.SetComponentEnabled<Fallen>(character, false);
             _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
+            // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).
+            _commands.AddBuffer<SkillCooldown>(character);
 
             var inventory = _commands.AddBuffer<InventorySlot>(character);
             inventory.Resize(config.InventorySlotCount, NativeArrayOptions.ClearMemory);

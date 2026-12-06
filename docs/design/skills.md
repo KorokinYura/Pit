@@ -18,7 +18,8 @@
 - Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
 - Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**
 - A slot holding an item stays when the item runs out (its icon is dimmed) and is used again automatically as soon as the character's inventory has the item again. **[Yura]**
-- Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the character's own **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config). **[Yura]**
+- Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the character's own **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config). **[Yura]** A group buff is used when its effect has ended on any living member of the group in the location (for example one who just rejoined), a group heal when any of them is below its threshold (see combat, Autobattle). **[builder]**
+- Cooldowns (skills, and the use skills of consumables such as potions) are not reset by leaving a location: a character that dies, is recalled or is wiped out with its group still waits out every cooldown it started, measured in game time, when it comes back. **[Yura, 2026-12-06]** Cooldowns are not saved: after a load every skill is ready. **[builder]**
 
 ## Planned: mana and toggles **[Yura, 2026-12-03]**
 

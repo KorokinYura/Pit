@@ -1,0 +1,77 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Items;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Skills;
+using Unity.Entities;
+
+namespace Pit.Tests.Core
+{
+    /// <summary>
+    /// Order is set by attributes, not registration (guidelines 4.3): systems whose order matters are chained by
+    /// UpdateAfter/UpdateBefore, directly or through other systems, so a rename or a new system can't move them.
+    /// </summary>
+    public sealed class SystemOrderTests
+    {
+        /// <summary>
+        /// Rejoin places its members before every later command of the tick, so hub-only commands see them out in the
+        /// location (the same slot Send and Recall have).
+        /// </summary>
+        [TestCase(typeof(RejoinGroupSystem), typeof(RecallGroupSystem))]
+        [TestCase(typeof(ObserveGroupSystem), typeof(RejoinGroupSystem))]
+        [TestCase(typeof(ManualCommandSystem), typeof(RejoinGroupSystem))]
+        [TestCase(typeof(ItemCommandSystem), typeof(RejoinGroupSystem))]
+        [TestCase(typeof(LearnSkillSystem), typeof(RejoinGroupSystem))]
+        public void CommandGroup_RejoinHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
+        [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
+        [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]
+        public void RewardGroup_ReenterHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>True when a chain of UpdateAfter/UpdateBefore attributes puts <paramref name="later"/> after <paramref name="earlier"/>.</summary>
+        private bool IsDeclaredAfter(Type later, Type earlier)
+        {
+            var systems = typeof(RejoinGroupSystem).Assembly.GetTypes();
+            var seen = new HashSet<Type> { later };
+            var pending = new Queue<Type>();
+            pending.Enqueue(later);
+            while (pending.Count > 0)
+            {
+                foreach (var predecessor in Predecessors(pending.Dequeue(), systems))
+                {
+                    if (predecessor == earlier)
+                    {
+                        return true;
+                    }
+
+                    if (seen.Add(predecessor))
+                    {
+                        pending.Enqueue(predecessor);
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The systems declared to run right before this one: its UpdateAfter targets and those with UpdateBefore it.</summary>
+        private IEnumerable<Type> Predecessors(Type system, Type[] systems)
+        {
+            var after = system.GetCustomAttributes<UpdateAfterAttribute>().Select(attribute => attribute.SystemType);
+            var before = systems.Where(other => other.GetCustomAttributes<UpdateBeforeAttribute>().Any(attribute => attribute.SystemType == system));
+            return after.Concat(before);
+        }
+    }
+}

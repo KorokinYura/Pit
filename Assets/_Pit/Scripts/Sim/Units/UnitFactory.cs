@@ -16,7 +16,9 @@ namespace Pit.Sim.Units
 {
     /// <summary>
     /// Records, into a command buffer, the components that turn an entity into a unit in a location
-    /// (transform, physics body, combat state, intents) and removes them again when it leaves.
+    /// (transform, physics body, combat state, intents) and removes them again when it leaves. Skill cooldowns are not
+    /// among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a location (death,
+    /// recall, wipe) never resets them; an enemy gets its buffer when it is created.
     /// </summary>
     public struct UnitFactory
     {
@@ -49,7 +51,6 @@ namespace Pit.Sim.Units
             _commands.AddComponent(unit, new LastDamagedBy { Source = Entity.Null });
             _commands.AddComponent<Dead>(unit);
             _commands.SetComponentEnabled<Dead>(unit, false);
-            _commands.AddBuffer<SkillCooldown>(unit);
             _commands.AddComponent<MoveIntent>(unit);
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.AddComponent(unit, new PathState());
@@ -85,7 +86,6 @@ namespace Pit.Sim.Units
             {
                 ComponentType.ReadWrite<LastDamagedBy>(),
                 ComponentType.ReadWrite<Dead>(),
-                ComponentType.ReadWrite<SkillCooldown>(),
                 ComponentType.ReadWrite<MoveIntent>(),
                 ComponentType.ReadWrite<PathState>(),
                 ComponentType.ReadWrite<PathWaypoint>(),
@@ -108,6 +108,7 @@ namespace Pit.Sim.Units
             _commands.AddComponent(unit, new FinalStats { Value = enemy.Stats });
             _commands.AddBuffer<StatModifier>(unit);
             _commands.AddComponent<StatsDirty>(unit);
+            _commands.AddBuffer<SkillCooldown>(unit);
             AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp);
             return unit;
         }

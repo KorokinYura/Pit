@@ -376,6 +376,12 @@ namespace Pit.Tests.Support
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<T>()).Enabled = false;
         }
 
+        /// <summary>Lets a system disabled by <see cref="DisableSystem{T}"/> update again.</summary>
+        public void EnableSystem<T>() where T : unmanaged, ISystem
+        {
+            World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<T>()).Enabled = true;
+        }
+
         /// <summary>Moves a unit's body to a point in its location's coordinates, as a test setup step.</summary>
         public void Teleport(Entity unit, float2 localPosition)
         {
