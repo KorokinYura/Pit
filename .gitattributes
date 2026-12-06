@@ -1,4 +1,57 @@
-# Line endings: git stores every text file with LF and checks it out with LF
-# on every machine, whatever the local core.autocrlf says. Git detects binary
-# files itself and leaves them untouched.
+# Line endings are fixed here, not by each machine's core.autocrlf.
+# All text files are stored and checked out with LF (Unity reads LF fine).
 * text=auto eol=lf
+# Unity YAML is detected as text; binary-serialized assets stay binary.
+
+# Binary formats: never touched by line-ending conversion.
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.psd binary
+*.psb binary
+*.aseprite binary
+*.ase binary
+*.tga binary
+*.tif binary
+*.tiff binary
+*.exr binary
+*.hdr binary
+*.bmp binary
+# Audio
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.aif binary
+*.aiff binary
+# Video
+*.mp4 binary
+*.mov binary
+*.webm binary
+# Models and art sources
+*.fbx binary
+*.blend binary
+*.glb binary
+*.kra binary
+*.xcf binary
+# Fonts
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+# Archives, plugins, documents
+*.zip binary
+*.7z binary
+*.dll binary
+*.so binary
+*.dylib binary
+*.pdf binary
+*.exe binary
+*.pdb binary
+*.bank binary
+*.cubemap binary
+
+# Windows batch files need CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
