@@ -58,7 +58,8 @@
     "com.unity.test-framework": "1.8.0",
     "com.unity.timeline": "6.6.0",
     "com.unity.ugui": "2.6.0",
-    "jp.hadashikick.vcontainer": "1.19.0"
+    "jp.hadashikick.vcontainer": "1.19.0",
+    "com.unity.pipeline": "1.0.1"
   },
   "scopedRegistries": [
     {
