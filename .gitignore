@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # Test runner output
 /[Tt]est[Rr]esults/
+
+# Obsidian personal window state
+docs/.obsidian/workspace*.json

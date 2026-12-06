@@ -8,11 +8,13 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 |---|---|
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
-| 03 — playable slice | next: `2026-12-03-03-playable-slice.md` |
+| 03 — playable slice | in progress: `2026-12-03-03-playable-slice.md`; M1 (PR #10) and M2 (PR #11) merged (drawing, input, selection, debug panel, Rejoin), M3 (Tasks 9–11: stress test, balance report) in progress |
 | 04 — presentation | after the slice |
 | 05 — UI and hub | after presentation |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
+
+Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13) and `2026-12-06-docs-review-fixes.md` (in progress).
 
 ## Plan 03 — playable slice
 
@@ -35,7 +37,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
-- Saving: autosave when the player returns to the hub view and on pause; a save that can't be loaded is renamed to `save.json.broken` and the UI says so.
+- Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 
 ## Class and skill content
 
@@ -53,5 +55,5 @@ One combat location drawn with placeholders, the camera on the selected characte
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Group target modes for autobattle: focus, defend, spread (design: combat).
   - Life steal, one stat (design: combat).
-  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies stack to 999 and are cheap (design: economy).
+  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

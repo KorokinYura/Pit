@@ -72,18 +72,19 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
 
-**State on 2026-12-03:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. Nothing is drawn yet; the playable slice (Plan 03) is next.
+**State on 2026-12-03:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is in progress: drawing, input, selection, the debug panel and Rejoin are merged (M1, M2); the stress test and the balance report (M3) are being built.
 
 ## 5. Saving
 
 - The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
 - The game saves on exit; saving in the hub and on pause comes with the UI. Every save keeps the one it replaces as a backup.
 - A save that can't be loaded (broken or from a newer version) is never overwritten: it is moved aside as `save.json.broken`, its backup is loaded instead (or a new game starts), and the game then saves as usual. **[Yura, 2026-12-03]** A save the load had to repair is copied before it is overwritten. **[builder]** Telling the player in the UI is planned (UI plan); until then it is logged.
+- Loading restores the player state only. Living members of a group that was out in a location are put back at that location's entry point at full health; effects, cooldowns, enemies, ground loot and positions are not saved and start fresh. **[builder]**
 - Saved state that names content that no longer exists (a removed class or item) is skipped with a warning; everything else loads. Shipped content is therefore never renamed. **[builder]**
 
 ## 6. Open questions
 
 Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
 
-- Do crafting and learning a skill take ingredients and books from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
+- Do crafting, learning a skill and turning in a quest take ingredients, books and brought items from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)

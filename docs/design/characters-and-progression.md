@@ -21,7 +21,7 @@
 - Killing enemies gives experience; a level needs more experience the higher it is (`XpBase` × level × (level + 1), config). Each level adds the class's growth to the base stats. **[builder]**
 - Kill experience is split evenly among the living members of the killer's group that are in the kill's location. A solo character levels faster, a big group is safer. **[builder]**
 - Gold from a kill goes to the player's shared wallet.
-- Only kills made by a character in a group count. A kill by damage over time goes to the group its source is in at the moment of the kill; if the source died earlier, that kill gives no gold or experience. **[Yura, 2026-12-01]** Since fallen characters stay in their group (see Death), this reads: a source that is fallen at the moment of the kill gives nothing. **[builder]**
+- Only kills made by a character in a group count. A kill by damage over time goes to the group its source is in at the moment of the kill; if the source died earlier, that kill gives no gold or experience. **[Yura, 2026-12-01]** Since fallen characters stay in their group (see Death), this reads: a source that is fallen at the moment of the kill gives nothing. **[builder]** A source recalled to the hub before the kill is still in its group, so the kill still pays its gold to the wallet; its experience goes, as usual, only to that group's living members in the kill's location (none while the group is in the hub). **[Yura, 2026-12-06]**
 
 ## Groups
 

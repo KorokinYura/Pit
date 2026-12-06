@@ -39,7 +39,7 @@ namespace Pit.Authoring
         [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
         public int StartingActiveCharacterLimit = 3;
         [Range(0, 100)]
-        [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion.")]
+        [Tooltip("A new character's heal threshold: below this percent of MaxHp autobattle drinks a healing potion or uses a heal skill.")]
         public int DefaultHealThresholdPercent = 50;
         [Min(1)]
         [Tooltip("How many quests the quest log holds at once.")]
