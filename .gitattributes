@@ -1,0 +1,4 @@
+# Line endings: git stores every text file with LF and checks it out with LF
+# on every machine, whatever the local core.autocrlf says. Git detects binary
+# files itself and leaves them untouched.
+* text=auto eol=lf
