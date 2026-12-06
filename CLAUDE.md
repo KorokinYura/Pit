@@ -23,8 +23,19 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 ## Process (required)
 
 - **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
-- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the skills it invokes and the code it touches). Then a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
-- **Per plan:** after a plan's last task, an independent reviewer reviews the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Its valid findings are fixed in their own PR before the next plan's first task.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the skills it invokes and the code it touches). Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
+- **Reviewers (Yura, 2026-12-06):** the project agents `pit-architecture-reviewer`, `pit-design-reviewer` and `pit-performance-reviewer` (`.claude/agents/`; the table and `**Reviewers:**` lines use the middle word; a `ui` one comes with Plan 05) replace subagent-driven-development's general-purpose task reviewer: each gets the skill's task-review prompt and adds its lens. Reviewers of one task may run in parallel. A plan task's `**Reviewers:**` line overrides the table. A milestone's whole-PR review uses the table on the whole diff (the union of the roles its tasks touched). A fix-loop re-review is run by the reviewer(s) whose findings were fixed (coordinator, 2026-12-07). A session that does not list the agents dispatches a general-purpose reviewer on `opus` (or a cheaper model for a small re-review) with the agent file's body prepended to its prompt and told it is read-only.
+
+| The diff touches | Reviewers |
+|---|---|
+| Systems, components or content in `Pit.Sim`/`Pit.Authoring` | architecture, design |
+| Movement, AI, physics queries, combat, presentation sync, a stress test | also performance |
+| `Presentation/`, `DevTools/`, `Save/`, `App/`, `Commands/` | architecture (+ design if it shows or changes a game rule) |
+| Docs only | design |
+| Anything else (only `Tests/` or `tools/`) | architecture |
+| Whole-`main` review per plan | all |
+
+- **Per plan:** after a plan's last task, independent reviewers of every role, split by area and run in parallel, review the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Their valid findings are fixed in their own PR before the next plan's first task.
 - **Plan status:** it lives in the plan's `**Status:**` line and in `docs/plans/roadmap.md`; the main session updates both in the milestone's PR, as its last change before merge.
 - **Where work runs:** code tasks run on Yura's PC through Remote Control (the Unity editor, `unity-pipeline`, `unity docs` and `tools/run-editmode-tests.ps1` exist only there). A cloud session does docs, plans and reviews: it fetches Unity/DOTS API pages from docs.unity3d.com for the locked package versions and cites the URL instead of `unity docs`, and lists any test run it could not do as pending in its report.
 - **Test runner:** per-task EditMode runs go through the open editor by default (`test run --mode editor`, `unity-pipeline`); performance tests and every PlayMode run go through `tools/run-editmode-tests.ps1`, the balance report through its own `tools/` script (Plan 03 Task 10), editor closed.
@@ -33,7 +44,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 ## Skills (required)
 
 - **Rule (Yura, 2026-12-06):** before any work, every session and subagent checks the available superpowers skills and Unity skills (the Unity ones through the `unity:using-unity` index; on Yura's PC they are also installed locally under the same names) and invokes every one that fits the work's context and meaning. The table is a hint, not the full list. Where a skill's default contradicts this file, this file wins (overrides below).
-- **Visibility (Yura):** every thread says which skills it used. Each report to Yura (in Russian, in the chat) has a line `Скиллы: …` (a quoted chat label). Each PR description has a "Skills used" section. Implementer and reviewer subagents list the skills they used in their reports.
+- **Visibility (Yura):** every thread says which skills it used. Each report to Yura (in Russian, in the chat) has a line `Скиллы: …` (a quoted chat label). Each PR description has a "Skills used" section. Implementer and reviewer subagents list the skills they used in their reports. Likewise each report has a line `Ревьюеры: …` (a quoted chat label) and each PR description a "Reviewers used" section.
 
 | Step | Skill |
 |---|---|
@@ -64,7 +75,7 @@ Not for Pit: `create-2d-physics`, `fix-3d-physics-collisions`, `initialize-ai-na
 PlayMode tests, anything else that enters Play Mode (smoke screenshots included) and test runs while the editor is closed go only through a `tools/` script that passes `-pitSaveDir` (`tools/run-editmode-tests.ps1`); never `unity test` or `test run --mode playmode`/`all`, which start without it. The script needs Yura's editor closed (Unity locks an open project): while it is open, the agent asks Yura to close it or lists the run as pending in its report, and never falls back to the open editor.
 
 **Overrides (Pit wins over skill defaults):**
-- A plan header written with `superpowers:writing-plans` names only `superpowers:subagent-driven-development` (the main session only coordinates).
+- A plan header written with `superpowers:writing-plans` names only `superpowers:subagent-driven-development` (the main session only coordinates); each task gets a `**Reviewers:**` line from the review table, e.g. `**Reviewers:** architecture, design`.
 - Designs go to `docs/design/`, not `docs/superpowers/specs/`; plans go to `docs/plans/`, not `docs/superpowers/plans/`.
 - No git worktrees (`superpowers:using-git-worktrees`, also in the setup of subagent-driven-development): a second copy of the Unity project re-imports `Library`, and Yura's editor is open on `E:\MyProjects\Pit`. Work on the milestone branch in place.
 - Yura's go after every task stays: it overrides subagent-driven-development's continuous execution. The main session reports after each task and waits.

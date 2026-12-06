@@ -2,7 +2,7 @@
 
 Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
 
-Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by a separate fresh reviewer agent; once per plan an independent review of the whole codebase on `main`. Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md`).
+Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `CLAUDE.md` names; once per plan an independent review of the whole codebase on `main`. Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md`).
 
 | Plan | State |
 |---|---|
@@ -14,7 +14,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
 
-Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13) and `2026-12-06-docs-review-fixes.md` (done, PR #14).
+Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13), `2026-12-06-docs-review-fixes.md` (done, PR #14) and `2026-12-07-reviewer-agents.md` (done, PR #16).
 
 ## Plan 03 — playable slice
 
@@ -39,6 +39,7 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
 - Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
+- Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, UI Toolkit) and add `ui` to the review table in `CLAUDE.md`.
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 
