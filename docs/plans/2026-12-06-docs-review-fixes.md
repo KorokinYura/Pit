@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`.
 
-**Status:** in progress (Tasks 1–2, one PR).
+**Status:** done (PR #14).
 
 **Goal:** the architecture guidelines, `CLAUDE.md`, the plans, the roadmap and `docs/design/` describe the code on `main` as it really is, agree with each other, and tell an implementer where and how its work runs.
 
@@ -11,7 +11,7 @@
 **Spec:** the review report `reviews/2026-12-06-docs-and-performance-review.md` in the project files (`/mnt/project-files/reviews/` in a cloud session), sections 1 and 2, and Yura's answers of 2026-12-06 recorded below. Every statement a task writes is checked against the code on this branch, not taken from the report on trust.
 
 **Yura's answers (2026-12-06):**
-- A damage-over-time kill whose source character was recalled to the hub before the kill still gives gold ("не вижу проблем"). A source that died gives nothing (unchanged rule).
+- A damage-over-time kill whose source character was recalled to the hub before the kill still gives gold ("I see no problem", Yura). A source that died gives nothing (unchanged rule).
 - Autobattle healing: when an ally's HP is low it heals the ally; when the healer's own HP is low it heals itself. "Low" is each character's own heal threshold (what the code does today).
 - `RejoinDelayTicks = 0` in the shipped config is intended for now.
 - Plan status format: the AI's choice. Chosen: one `**Status:**` line under each plan's header plus the roadmap table; step checkboxes are not ticked.

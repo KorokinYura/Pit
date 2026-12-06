@@ -128,7 +128,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 
 ### 4.2 Systems
 
-- Default: `public partial struct XxxSystem : ISystem` with `[BurstCompile]` on `OnUpdate`. `SystemBase` (managed) only for engine hooks, such as `App/SimTimestepSystem.cs`; presentation, UI and saving are plain classes (section 5).
+- Default: `public partial struct XxxSystem : ISystem` with `[BurstCompile]` on `OnUpdate`. `SystemBase` (managed) only for engine hooks, such as `App/SimTimestepSystem.cs`; presentation, UI and saving are plain classes (sections 5, 4.9).
 - No `Entities.ForEach` (deprecated). Loops: `foreach (var (a, b) in SystemAPI.Query<RefRW<A>, RefRO<B>>())` for simple cases, `IJobEntity` + `ScheduleParallel()` for bulk work.
 - In `OnCreate`: `state.RequireForUpdate<…>()` for everything the system is meaningless without (singletons, content). A system that handles several request types requires one `WithAny<A, B>()` query: `RequireAnyForUpdate` takes a managed array, which Burst rejects.
 - A system does one thing. Name by meaning, verb-first: `ApplyDamageSystem`, `TickStatusEffectsSystem`, `RecalculateStatsSystem`.
@@ -151,8 +151,7 @@ FixedStepSimulationSystemGroup
   SimCommandGroup    one [UpdateAfter] chain: clock (first) → location bootstrap → player state bootstrap → hire → create group →
                      disband → send → recall → observe → manual orders → item moves → locks → unload → skill bar → sell →
                      buy → enhance → instance attach → dismantle → craft → heal threshold → skill learning → buyback →
-                     take quest → abandon → turn in. Rejoin is only after recall: no fixed slot against observe, manual
-                     orders and the item systems yet.
+                     take quest → abandon → turn in. Rejoin is unordered against the systems after recall.
   SimInputGroup      enemy spawn (first) → enemy decisions → character decisions (intents from AI and manual orders)
   SimActionGroup     movement (velocities, first) → skill execution → effect ticks; loot pickup last
   PhysicsSystemGroup Unity Physics step
@@ -178,9 +177,9 @@ PresentationSystemGroup
 
 - One `World`. Every location entity carries `LocationId` (`ISharedComponentData`), so chunks are split by location automatically.
 - `LocationId.Index` is an index into the `LocationRegistry` singleton's `LocationEntry` buffer, which maps it to the location entity (origin, nav grid, spawn points).
-- Location `i` has its origin at `(i * LocationSpacing, 0)` (`SimConfig.LocationSpacing` apart), so one `PhysicsWorld` serves all locations and spatial queries never reach a neighbor. Content positions are local; world = origin + local.
+- Location `i` has its origin at `(i * SimConfig.LocationSpacing, 0)`, so one `PhysicsWorld` serves all locations and spatial queries never reach a neighbor. Content positions are local; world = origin + local.
 - Rules systems run over all locations at once. A location filter (`WithSharedComponentFilter`) is needed only for presentation and for logic that concerns one location.
-- A group is in the hub while `Group.Location` is null; there are no hub tags or hub-only systems. The content flag `IsHub` is read only by `SendGroupSystem`, to refuse a send to the hub; a group returns with a recall. A sent group stands in rings around the entry point, `2 × largest member radius + MovementRules.FormationGap` apart; spots on walls are skipped, so members of one group never overlap (two groups sent to the same location share the entry and are pushed apart by physics). `EntryFormation` holds that placement; `SendGroupSystem` and `RejoinGroupSystem` both place characters through it.
+- A group is in the hub while `Group.Location` is null; there are no hub tags or hub-only systems. The simulation reads the content flag `IsHub` only in `SendGroupSystem`, to refuse a send to the hub; a group returns with a recall. A sent group stands in rings around the entry point, `2 × largest member radius + MovementRules.FormationGap` apart; spots on walls are skipped, so members of one group never overlap (two groups sent to the same location share the entry and are pushed apart by physics). `EntryFormation` holds that placement; `SendGroupSystem` and `RejoinGroupSystem` both place characters through it.
 - A dead member stays in its group's `GroupMemberEntry` buffer with the enableable `Fallen { Tick }` enabled: not a unit, in the hub, still active for the character limit. A group stays in its location while a member is alive there; the death that leaves none (`CharacterDeathSystem`) and a recall bring the whole group to the hub and disable `Fallen` on every member, so a hub group has no fallen members (except a loaded group in the one tick before it reenters; `SendGroupSystem` sends only members that are not fallen, and a disband clears the flag). `RejoinGroupSystem` (after sends and recalls) places members fallen for at least `SimConfig.RejoinDelayTicks`. Code that asks "is this character in the hub" counts a fallen one (`ItemContainers.IsInHub`); code that needs a unit checks for unit components, as before.
 
 ### 4.5 How to replace events
@@ -206,7 +205,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 - At runtime systems access content only through the blob: `ref var item = ref db.Items.Value.Items[itemIndex];`.
 - A reference to a definition in state and saves is a numeric `ContentId` (hash of the definition key, which is the asset's name), not an array index. Class, item, enemy and location blobs also keep the key itself (`Key`, a `FixedString64Bytes`; the builder rejects one over 61 UTF-8 bytes) for display and debugging: no rule reads it. Renaming a content asset changes its id: `SaveLoader` skips saved state that names an unknown id with a warning, so shipped content is not renamed (a map from old keys would be the way out if one ever must be).
 - The baked `SimClock`, `PersistentIdAllocator` and `SimRandom` are starting state: reloading the simulation subscene at runtime resets them, so it is loaded once per session.
-- Managed code is allowed only at bake time and in tests: `Sim/Content/ContentBlobBuilder` and `ContentDefinitions` are classes with `List`/`Dictionary`, run when baking and never in a system.
+- In `Pit.Sim`, managed code is allowed only at bake time and in tests: `Sim/Content/ContentBlobBuilder` and `ContentDefinitions` are classes with `List`/`Dictionary`, run when baking and never in a system.
 - No `Resources.LoadAll`.
 
 ### 4.7 Items
@@ -266,7 +265,7 @@ Cradle's subscriber priorities (`priority`, `int.MaxValue`) are replaced by expl
 
 ## 6. Testing
 
-- Tests run with Unity Test Framework. Per-task EditMode runs go through the open editor (`test run --mode editor`, `unity-pipeline`); performance tests, the balance report and every PlayMode run go through `tools/run-editmode-tests.ps1` (`Unity -batchmode -runTests`, editor closed). There is no separate `dotnet test` anymore.
+- Tests run with Unity Test Framework. Per-task EditMode runs go through the open editor (`test run --mode editor`, `unity-pipeline`); performance tests and every PlayMode run go through `tools/run-editmode-tests.ps1` (`Unity -batchmode -runTests`), the balance report through its own script (Plan 03 Task 10), editor closed. There is no separate `dotnet test` anymore.
 - `tools/run-editmode-tests.ps1` passes `-pitSaveDir TestResults/save`, emptied first, on every run (EditMode and PlayMode), so no run through the script can read or write the player's save.
 - One PlayMode test, `SliceSmokeTests` (`Tests/PlayMode`), plays the real scenes: `tools/run-editmode-tests.ps1 -Platform PlayMode` runs it without `-nographics` (so the camera renders); the save directory matters here, because the game loads its save on the first frame and writes it when play mode ends. Without that flag the test is ignored before anything loads, so a run from the editor's Test Runner never touches the player's save; the runner fails a PlayMode run with any skipped test, so a lost flag can't silently switch the smoke test off. Its asmdef includes every platform, which is what makes the test runner treat it as PlayMode, so an EditMode run never picks it up; it carries the DevTools define constraint too. Play mode starts in the runner's own scene, so `DevToolsBootstrap` doesn't fire: the test loads `Main.unity` and `DevTools.unity` additively itself, waits (real time, bounded) for `SimConfig` and the DevTools scope, resolves what it needs from that scope's container, drives the game only through what a player has (`QuickStart`), watches every frame that the solo hero doesn't die (a death would fail with its own message, not a misleading one), speeds it up with `Time.timeScale` and sets it to 0 before checking, so no tick lands between the world and the views it compares. Its screenshot renders the main camera into a texture with `RenderPipeline.SubmitRenderRequest`, since a batchmode editor has no Game view for `ScreenCapture`. Behaviour belongs in EditMode tests; this test only proves the pieces work together.
 - System test: create a `World`, the needed systems and entities; set time; call `Update`; check components.
@@ -325,7 +324,7 @@ world.Dispose();
 - Logging: `Debug.Log*` in managed code; in Burst only `Debug.Log` with string literals/`FixedString`.
 - Comments explain "why", not "what".
 - Magic numbers go to config (a singleton component from authoring), not code.
-- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`); prefabs + bakers are for authored scene objects (config, content catalog, later presentation).
+- Content-driven simulation entities (enemies, ground items, hired characters) are created in code from blob data through small factories (`UnitFactory`, `CharacterFactory`); a factory is shared by every path that creates the entity (hiring and the save loader both use `CharacterFactory`); bakers are for authored scene objects (config, content catalog).
 
 ---
 

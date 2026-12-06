@@ -30,7 +30,7 @@
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used, until temperaments arrive) **[builder]**; in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
 
 ### Planned: temperament **[Yura, 2026-12-05]**
 
