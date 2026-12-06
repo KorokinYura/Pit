@@ -139,3 +139,6 @@ crashlytics-build.properties
 
 # Test runner output
 /[Tt]est[Rr]esults/
+
+# Headless balance reports (tools/run-balance-report.ps1)
+/BalanceReports/
