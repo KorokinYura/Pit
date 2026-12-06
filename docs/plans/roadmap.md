@@ -8,17 +8,19 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 |---|---|
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
-| 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR pending) |
+| 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
 | 04 — presentation | next |
 | 05 — UI and hub | after presentation |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
 
+Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13) and `2026-12-06-docs-review-fixes.md` (done, PR #14).
+
 ## Plan 03 — playable slice
 
 One combat location drawn with placeholders, the camera on the selected character, click and arrow-key orders, autobattle, HP bars, visible loot, a debug panel in its own assembly (gold, experience, inventories, hire, send, recall), a stress test with many units against a tick time ceiling, and a headless balance report (gold and experience per hour by location and gear). It builds a first, final part of the presentation plan (the map drawn from content, pooled placeholder views with interpolation, the follow camera, world input), so Plan 04 extends that code instead of starting over.
 
-Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR pending). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05) and the kill credit question (Later).
+Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR #15). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05) and the kill credit question (Later).
 
 ## Plan 04 — presentation
 
@@ -38,7 +40,7 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
 - Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
-- Saving: autosave when the player returns to the hub view and on pause; a save that can't be loaded is renamed to `save.json.broken` and the UI says so.
+- Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 
 ## Class and skill content
 
@@ -58,5 +60,5 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Group target modes for autobattle: focus, defend, spread (design: combat).
   - Life steal, one stat (design: combat).
-  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies stack to 999 and are cheap (design: economy).
+  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

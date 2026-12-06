@@ -1,6 +1,8 @@
 # Skills in the development process: implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides this plan adds to `CLAUDE.md`. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides this plan adds to `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
+
+**Status:** done (PR #13).
 
 **Goal:** every session on Pit uses the superpowers and Unity skills that fit its work, says which ones it used, and follows Pit's own rules where a skill's default disagrees; the project gets `com.unity.pipeline` so agents can compile, run EditMode tests and read the console in Yura's open editor.
 
@@ -8,7 +10,7 @@
 
 **Tech Stack:** superpowers skills, Unity skills (index `unity:using-unity`), Unity CLI on Yura's PC, `com.unity.pipeline`.
 
-**Spec:** the design Yura approved in the thread "Обновить процесс разработки со скиллами" (2026-12-06), recorded below.
+**Spec:** the design Yura approved in the thread "Update the development process with skills" (title in Russian) (2026-12-06), recorded below.
 
 ## Design (approved by Yura, 2026-12-06)
 
@@ -17,7 +19,7 @@
 - **Visibility (Yura):** every thread says which skills it used: each report to Yura has a line `Скиллы: …`, each PR description has a "Skills used" section, and implementer and reviewer subagents list the skills they used in their reports.
 - **Pit wins over skill defaults:** game design goes to `docs/design/` (not `docs/superpowers/specs/`); plans go to `docs/plans/`; no git worktrees (a second Unity project copy re-imports `Library`, and Yura's editor is open on `E:\MyProjects\Pit`); Yura's go after every task stays (overrides "continuous execution"); one task = one commit (the main session squashes an implementer's and its fix rounds' commits into one); milestones and the full-main review per plan stay.
 - **`com.unity.pipeline`:** installed with `unity pipeline install`. In Yura's open editor agents only recompile, run EditMode tests and read the console. They never enter Play Mode there (it plays on Yura's own save) and never clear the console. PlayMode tests and screenshots stay in `tools/run-editmode-tests.ps1` with `-pitSaveDir`.
-- **`unity docs`:** before using a Unity or DOTS API it is not sure of, an agent reads its page for the project's versions (`unity docs --content <Type.Member>`, `unity docs --package com.unity.entities`); a reviewer cites the page, not memory.
+- **`unity docs`:** before using a Unity or DOTS API it is not sure of, an agent reads its page for the project's versions (`unity docs --content <Type.Member>`, `unity docs --package com.unity.entities --url`); a reviewer cites the page, not memory.
 
 ## Global Constraints
 

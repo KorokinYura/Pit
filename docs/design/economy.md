@@ -13,7 +13,7 @@
 
 ## Prices and selling **[Yura]**
 
-- Every item has a base price, also items the shop doesn't sell; starting-rank items range from tens to tens of thousands of gold.
+- Every item has a base price, also items the shop doesn't sell; starting-rank items' base prices spread widely, from cheap to very expensive (`Price`, set per item asset).
 - Selling pays `SellPricePercent` of the base price. Some items can't be sold at all (`IsSellable`).
 - Items are sold only from the shared stash, never from a character's inventory or equipment. **[Yura, 2026-12-02]**
 - An enhanced item sells for its base price: enhancement is not refunded.

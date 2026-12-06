@@ -42,7 +42,7 @@
 ## Enhancement **[Yura]**
 
 - Only main-slot items above the starting rank with a maximum enhancement level above 0 can be enhanced. Each level adds the item's enhancement modifiers once more.
-- One attempt costs one scroll, bought in the shop. A scroll has a rank and a category: weapon scrolls enhance weapons, armor scrolls enhance shields and armor pieces **[builder]**; the scroll's rank must equal the item's rank. Enhancing needs the item's container in the hub (the stash always is).
+- One attempt costs one scroll, bought in the shop. A scroll has a rank and a category: weapon scrolls enhance weapons, armor scrolls enhance shields and armor pieces **[builder]**; the scroll's rank must equal the item's rank. Enhancing needs the item's container in the hub (the stash always is), and the scroll's container too **[builder]**.
 - The success chance depends only on the current level, the same for both scroll types: the first levels are safe, the last ones are rare. Values: `EnhanceSuccessChancePermille` (config, one entry per current level).
 - A **normal** scroll is relatively cheap; on failure the item is destroyed and its crystals go to the stash. A **stable** scroll is much more expensive; on failure the item and its level stay untouched.
 - An enhanced item keeps its level when moved, sold and bought back.

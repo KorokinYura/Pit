@@ -11,6 +11,7 @@
 - A character knows its class's starting skills from the hire. Other skills of the class are learned in the hub: some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset.
 - Books are generic, not tied to one skill: one book (for example a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes. **[Yura]**
 - Books have a rarity, are bought in the shop for a lot of gold or dropped by bosses. **[Yura]**
+- A new hire starts on autobattle with the class's starting skills (other than the basic attack) on its skill bar, already looped, in the class's order, as many as the bar has slots (`SkillBarSlotCount`, config). **[builder]**
 - A learned active skill is not put on the skill bar by itself.
 
 ## The skill bar
@@ -18,7 +19,7 @@
 - Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
 - Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**
 - A slot holding an item stays when the item runs out (its icon is dimmed) and is used again automatically as soon as the character's inventory has the item again. **[Yura]**
-- Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the character's own **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config). **[Yura]**
+- Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config) **[Yura]** of the unit it would heal: a character heals an ally whose health is below that ally's own threshold, and itself when it is below its own **[Yura, 2026-12-06]**.
 
 ## Planned: mana and toggles **[Yura, 2026-12-03]**
 

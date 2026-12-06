@@ -3,7 +3,7 @@ using Unity.Physics.Systems;
 
 namespace Pit.Sim.Core
 {
-    /// <summary>Clock, location bootstrap, roster and group commands, manual orders.</summary>
+    /// <summary>Clock, bootstraps, roster and group commands, manual orders, item, shop, skill and quest commands.</summary>
     [UpdateInGroup(typeof(FixedStepSimulationSystemGroup), OrderFirst = true)]
     public partial class SimCommandGroup : ComponentSystemGroup
     {

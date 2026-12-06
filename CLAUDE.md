@@ -15,7 +15,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 7. **All gameplay logic runs in `FixedStepSimulationSystemGroup`**; all locations live in one `World`, told apart by `LocationId` (shared component).
 8. **Presentation and UI are managed** and use VContainer constructor injection. Presentation and debug tools read the world directly with read-only queries on the main thread after the simulation (the read is the snapshot); UI windows get `ObservableData` snapshots. Nothing in presentation, debug tools or UI writes components; their actions go back as request entities through the command senders.
 9. **Assemblies:** `Pit.Sim` knows nothing about `MonoBehaviour`, `GameObject` or UI.
-10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test.
+10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test. One PlayMode smoke test runs through `tools/run-editmode-tests.ps1`.
 11. Follow the active plan in `docs/plans/` task by task; one task = one commit with its tests green.
 12. Found a new pattern or an exception → update `docs/architecture/dots-guidelines.md` in the same PR.
 13. Changed a game rule (or Yura decided one) → update `docs/design/` in the same PR. Numbers stay in content assets and the config; the design doc names the field instead of copying the value.
@@ -23,8 +23,11 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 ## Process (required)
 
 - **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
-- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the code it touches). Then a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the skills it invokes and the code it touches). Then a separate fresh reviewer subagent reviews the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
 - **Per plan:** after a plan's last task, an independent reviewer reviews the **whole codebase on `main`**, not just the plan's diff (a per-task review only sees its own diff, so problems between tasks slip through). Its valid findings are fixed in their own PR before the next plan's first task.
+- **Plan status:** it lives in the plan's `**Status:**` line and in `docs/plans/roadmap.md`; the main session updates both in the milestone's PR, as its last change before merge.
+- **Where work runs:** code tasks run on Yura's PC through Remote Control (the Unity editor, `unity-pipeline`, `unity docs` and `tools/run-editmode-tests.ps1` exist only there). A cloud session does docs, plans and reviews: it fetches Unity/DOTS API pages from docs.unity3d.com for the locked package versions and cites the URL instead of `unity docs`, and lists any test run it could not do as pending in its report.
+- **Test runner:** per-task EditMode runs go through the open editor by default (`test run --mode editor`, `unity-pipeline`); performance tests and every PlayMode run go through `tools/run-editmode-tests.ps1`, the balance report through its own `tools/` script (Plan 03 Task 10), editor closed.
 - Disagree with a design or balance decision? Say so openly, with numbers or examples, before or while implementing.
 
 ## Skills (required)
@@ -58,9 +61,10 @@ Not for Pit: `create-2d-physics`, `fix-3d-physics-collisions`, `initialize-ai-na
 - enter Play Mode there (`editor.playmode start`, scenarios, or a skill step that does it, such as unity-pipeline's final checks, unity-cli's play-mode verification loop or craft-game-floors' play check): it plays on Yura's own save;
 - run `console clear`, or change scenes, assets or the project through the editor (`script eval`, `script run`, method reload).
 
-PlayMode tests, anything else that enters Play Mode (smoke screenshots included) and test runs while the editor is closed go only through `tools/run-editmode-tests.ps1`, which passes `-pitSaveDir`; never `unity test` or `test run --mode playmode`/`all`, which start without it. The script needs Yura's editor closed (Unity locks an open project): while it is open, the agent asks Yura to close it or lists the run as pending in its report, and never falls back to the open editor.
+PlayMode tests, anything else that enters Play Mode (smoke screenshots included) and test runs while the editor is closed go only through a `tools/` script that passes `-pitSaveDir` (`tools/run-editmode-tests.ps1`); never `unity test` or `test run --mode playmode`/`all`, which start without it. The script needs Yura's editor closed (Unity locks an open project): while it is open, the agent asks Yura to close it or lists the run as pending in its report, and never falls back to the open editor.
 
 **Overrides (Pit wins over skill defaults):**
+- A plan header written with `superpowers:writing-plans` names only `superpowers:subagent-driven-development` (the main session only coordinates).
 - Designs go to `docs/design/`, not `docs/superpowers/specs/`; plans go to `docs/plans/`, not `docs/superpowers/plans/`.
 - No git worktrees (`superpowers:using-git-worktrees`, also in the setup of subagent-driven-development): a second copy of the Unity project re-imports `Library`, and Yura's editor is open on `E:\MyProjects\Pit`. Work on the milestone branch in place.
 - Yura's go after every task stays: it overrides subagent-driven-development's continuous execution. The main session reports after each task and waits.
