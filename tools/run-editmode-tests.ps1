@@ -1,8 +1,9 @@
 # Runs the EditMode (default) or PlayMode test suite in batchmode and prints the passed/failed counts.
 # Usage: $env:UNITY_EDITOR = "C:\...\Unity.exe"; tools/run-editmode-tests.ps1 [-Platform EditMode|PlayMode] [-Filter <test name or regex>]
 # Every run passes -pitSaveDir TestResults/save (emptied first), so nothing the editor runs can read or write the
-# player's own save. PlayMode renders (no -nographics), so a Unity window may show for a moment, plays the real scenes,
-# and fails on a skipped test: its smoke test skips itself without -pitSaveDir.
+# player's own save, and --burst-force-sync-compilation, which the timed Performance tests require. PlayMode renders
+# (no -nographics), so a Unity window may show for a moment, plays the real scenes, and fails on a skipped test: its
+# smoke test skips itself without -pitSaveDir.
 param(
     [ValidateSet("EditMode", "PlayMode")]
     [string]$Platform = "EditMode",
@@ -41,7 +42,10 @@ $editorArgs += @(
     "-runTests", "-testPlatform", $Platform,
     "-testResults", "`"$resultsPath`"",
     "-logFile", "`"$logPath`"",
-    "-pitSaveDir", "`"$saveDir`""
+    "-pitSaveDir", "`"$saveDir`"",
+    # Burst compiles every method before it first runs instead of in the background, so timed tests never measure
+    # the managed fallback; the Performance tests ignore themselves without this flag.
+    "--burst-force-sync-compilation"
 )
 if ($Filter -ne "") {
     $editorArgs += @("-testFilter", "`"$Filter`"")

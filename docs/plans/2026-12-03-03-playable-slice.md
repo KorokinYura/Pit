@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** in progress: M1 (PR #10) and M2 (PR #11) merged, M3 (Tasks 9–11) in progress.
+**Status:** done: M1 (PR #10), M2 (PR #11), M3 (PR #15).
 
 **Goal:** Yura presses Play and plays: one combat location is drawn in isometric view with placeholder sprites, the camera follows the selected character, a click walks or attacks, arrow keys walk, `Space` returns a character to autobattle, units show HP bars, loot lies visibly on the ground until picked up, and a debug panel (in its own assembly) shows gold, levels, experience and inventories and hires, groups, sends, watches and recalls characters. Next to the game: a stress test that holds the tick under a time ceiling with hundreds of units, and a headless balance report of gold and experience per hour by location and gear.
 

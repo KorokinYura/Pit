@@ -1,13 +1,10 @@
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
-using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -70,8 +67,9 @@ namespace Pit.Tests.Integration
         [Category("Performance")]
         public void FourLocationsThirtyUnits_TickUnder5ms()
         {
+            new SynchronousBurst().Require();
             const int locationCount = 4;
-            using var sim = new SimTestWorld(ContentWithCrowdedLocations(locationCount, enemiesPerLocation: 26));
+            using var sim = new SimTestWorld(new CrowdedContent().Create(locationCount, enemiesPerLocation: 26, new int2(30, 30)));
             var heroes = new Entity[locationCount];
             for (int i = 0; i < locationCount; i++)
             {
@@ -148,47 +146,9 @@ namespace Pit.Tests.Integration
             return new SimStateHasher().Hash(sim);
         }
 
-        /// <summary>Experience earned in total: everything spent on passed levels plus the current pool.</summary>
         private long TotalXp(SimTestWorld sim, Entity character)
         {
-            var data = sim.EntityManager.GetComponentData<Character>(character);
-            var rules = sim.GetSingleton<LevelingRules>();
-            return Enumerable.Range(1, data.Level - 1).Sum(level => rules.CalculateXpToNextLevel(level)) + data.Xp;
-        }
-
-        /// <summary>
-        /// Test content plus locations "crowd0".. of 30×30 cells, each with rats on a 4-unit grid, and a "tank" warrior
-        /// class sturdy enough to fight them all for the whole measurement.
-        /// </summary>
-        private ContentDefinitions ContentWithCrowdedLocations(int locationCount, int enemiesPerLocation)
-        {
-            var content = new TestContent().Create();
-            content.Classes.Add(new ClassDefinition
-            {
-                Key = "tank",
-                IsStarter = true,
-                BodyRadius = 0.3f,
-                BaseStats = new StatBlock { MaxHp = 100000, Attack = 40, Defense = 4, AttackSpeed = 100, MoveSpeed = 100 },
-                BasicAttackSkill = "slash",
-                Skills = new List<string> { "slash", "battle_cry" },
-            });
-            for (int l = 0; l < locationCount; l++)
-            {
-                var location = new LocationDefinition { Key = $"crowd{l}", Size = new int2(30, 30), EntryPosition = new float2(1.5f, 1.5f) };
-                for (int e = 0; e < enemiesPerLocation; e++)
-                {
-                    location.SpawnPoints.Add(new SpawnPointDefinition
-                    {
-                        Position = new float2(5.5f + e % 6 * 4f, 5.5f + e / 6 * 4f),
-                        Enemy = "rat",
-                        RespawnTicks = 100,
-                    });
-                }
-
-                content.Locations.Add(location);
-            }
-
-            return content;
+            return new XpTotals(sim.GetSingleton<LevelingRules>()).Of(sim.EntityManager.GetComponentData<Character>(character));
         }
     }
 }

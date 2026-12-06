@@ -72,7 +72,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
 
-**State on 2026-12-06:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is in progress: drawing, input, selection, the debug panel and Rejoin are merged (M1, M2); the stress test and the balance report (M3) are being built.
+**State on 2026-12-06:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is done: drawing, input, selection, the debug panel and Rejoin (M1, M2), the stress tests and the headless balance report (M3).
 
 ## 5. Saving
 

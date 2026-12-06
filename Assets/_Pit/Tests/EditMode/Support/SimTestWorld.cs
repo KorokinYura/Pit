@@ -29,7 +29,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A World with every Pit.Sim, Unity Physics and Unity Transforms system and the core singletons.
-    /// Each Tick runs exactly one fixed step.
+    /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
+    /// are given (the balance report runs the shipped ones).
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -39,7 +40,7 @@ namespace Pit.Tests.Support
         private readonly SystemHandle _lookupSource;
         private double _elapsedTime;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
@@ -51,22 +52,22 @@ namespace Pit.Tests.Support
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             _fixedStep.RateManager = null;
 
-            var testConfig = new TestConfig();
-            var config = testConfig.CreateSimConfig();
+            settings ??= new TestConfig();
+            var config = settings.CreateSimConfig();
             _deltaTime = 1f / config.TicksPerSecond;
 
             CreateSingleton(new SimClock());
             CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
             CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
             CreateSingleton(config);
-            CreateSingleton(testConfig.CreateStatRules());
-            CreateSingleton(testConfig.CreateLevelingRules());
-            CreateSingleton(testConfig.CreateMovementRules());
-            CreateSingleton(testConfig.CreateCombatRules());
-            CreateSingleton(testConfig.CreateEffectRules());
-            CreateSingleton(testConfig.CreateDecisionRules());
-            CreateSingleton(testConfig.CreateEconomyRules());
-            CreateSingleton(testConfig.CreateEnhancementRules());
+            CreateSingleton(settings.CreateStatRules());
+            CreateSingleton(settings.CreateLevelingRules());
+            CreateSingleton(settings.CreateMovementRules());
+            CreateSingleton(settings.CreateCombatRules());
+            CreateSingleton(settings.CreateEffectRules());
+            CreateSingleton(settings.CreateDecisionRules());
+            CreateSingleton(settings.CreateEconomyRules());
+            CreateSingleton(settings.CreateEnhancementRules());
 
             var physicsStep = PhysicsStep.Default;
             physicsStep.Gravity = float3.zero;
@@ -89,6 +90,11 @@ namespace Pit.Tests.Support
                 _elapsedTime += _deltaTime;
                 World.SetTime(new TimeData(_elapsedTime, _deltaTime));
                 _fixedStep.Update();
+                // The game's InitializationSystemGroup does this once per frame; this world has no such group, so
+                // without it every allocation from WorldUpdateAllocator (queries, Unity Physics) would stay for good and
+                // a long run (the balance report's game hours) would grow without bound. The allocator is double
+                // buffered: this rewinds what the step before last allocated.
+                World.Unmanaged.ResetUpdateAllocator();
             }
 
             // Tests read results right away, including the physics world.
