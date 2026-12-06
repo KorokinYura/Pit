@@ -51,6 +51,16 @@ namespace Pit.Tests.Balance
         }
 
         [Test]
+        public void SeedNotPositive_Throws()
+        {
+            var run = new BalanceRun(new TestContent().Create(), new TestConfig());
+
+            // Unity.Mathematics.Random rejects a seed of 0, and a negative int would wrap to an unrelated uint.
+            Assert.Throws<ArgumentOutOfRangeException>(() => run.Run(Warriors("field", 1), 0, TenMinutes, UnloadEveryMinutes));
+            Assert.Throws<ArgumentOutOfRangeException>(() => run.Run(Warriors("field", 1), -1, TenMinutes, UnloadEveryMinutes));
+        }
+
+        [Test]
         public void GroupWipedOut_ResentAndCounted()
         {
             var metrics = new BalanceRun(HardHittingRats(), new TestConfig()).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);

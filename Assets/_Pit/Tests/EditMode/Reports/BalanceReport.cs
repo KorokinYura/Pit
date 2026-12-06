@@ -6,6 +6,7 @@ using System.IO;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Tests.Balance;
+using Pit.Tests.Support;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -35,16 +36,24 @@ namespace Pit.Tests.Reports
         private const int TimeoutMs = 4 * 60 * 60 * 1000;
 
         /// <summary>
-        /// Plays a game minute per editor frame: the engine frees its per-frame temporary memory (Allocator.Temp, which
-        /// every system update uses) only between frames, so game hours in one frame would grow the editor by gigabytes.
+        /// Ignores itself unless a <c>tools/</c> script started the editor (<see cref="ScriptedRun"/>), and closes the
+        /// subscene only if it opened it. Plays a game minute per editor frame: the engine frees its per-frame temporary
+        /// memory (Allocator.Temp, which every system update uses) only between frames, so game hours in one frame would
+        /// grow the editor by gigabytes.
         /// </summary>
         [UnityTest]
         [Timeout(TimeoutMs)]
         public IEnumerator Write_ShippedScenarios()
         {
+            // It opens and closes the Simulation subscene: in an open editor that could drop the user's unsaved edits.
+            new ScriptedRun().Require("tools/run-balance-report.ps1");
             var scenarios = AssetDatabase.LoadAssetAtPath<BalanceScenarioSet>(ScenariosPath);
             Assert.That(scenarios, Is.Not.Null, ScenariosPath);
+            Assert.That(scenarios.Seeds, Is.Not.Empty, $"{ScenariosPath} has no seeds.");
+            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
             var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            BalanceSession session = null;
+            // One cleanup for every way out, including the test runner disposing this enumerator mid-run.
             try
             {
                 var settings = FindInScene<SimConfigAuthoring>(scene);
@@ -57,7 +66,7 @@ namespace Pit.Tests.Reports
                     var runs = new List<BalanceMetrics>();
                     foreach (int seed in scenarios.Seeds)
                     {
-                        using var session = run.Start(setup, seed, scenarios.Hours, scenarios.UnloadEveryMinutes);
+                        session = run.Start(setup, seed, scenarios.Hours, scenarios.UnloadEveryMinutes);
                         while (!session.IsDone)
                         {
                             session.Advance(ticksPerFrame);
@@ -65,6 +74,8 @@ namespace Pit.Tests.Reports
                         }
 
                         runs.Add(session.Finish());
+                        session.Dispose();
+                        session = null;
                         Debug.Log($"Balance: '{setup.Name}' seed {seed} played.");
                     }
 
@@ -79,7 +90,11 @@ namespace Pit.Tests.Reports
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                session?.Dispose();
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
 

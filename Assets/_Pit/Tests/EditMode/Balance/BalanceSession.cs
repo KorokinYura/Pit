@@ -18,7 +18,9 @@ namespace Pit.Tests.Balance
     /// pieces (so a long run can let editor frames pass in between, which free the engine's per-frame temporary memory)
     /// and <see cref="Finish"/> measures it. Every tick it first queues the player's orders: a send once the group is
     /// wiped out (back in the hub), and every few game minutes (and on the last tick) an unload of every character, so
-    /// full inventories never cap the loot.
+    /// full inventories never cap the loot. With more than one character a fallen member is not sent back with a Rejoin
+    /// (RejoinDelayTicks stays 0 and the game has no auto-Rejoin): only a wiped group is sent again, so the numbers
+    /// of a multi-character scenario are lower bounds.
     /// </summary>
     public sealed class BalanceSession : IDisposable
     {

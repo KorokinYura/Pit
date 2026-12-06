@@ -44,6 +44,11 @@ namespace Pit.Tests.Balance
         /// <summary>Sets the scenario up and sends the group; the caller plays the session and disposes it.</summary>
         public BalanceSession Start(BalanceSetup setup, int seed, float hours, int unloadEveryMinutes)
         {
+            if (seed <= 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(seed), seed, "A seed is positive: the world's random rejects 0.");
+            }
+
             var gearSlots = _loadout.Place(setup.GearKeys);
             var config = _settings.CreateSimConfig();
             var economy = _settings.CreateEconomyRules();
