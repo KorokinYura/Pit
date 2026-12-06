@@ -140,5 +140,6 @@ crashlytics-build.properties
 # Test runner output
 /[Tt]est[Rr]esults/
 
-# Obsidian personal window state
-docs/.obsidian/workspace*.json
+# Obsidian (Yura's local vault settings and trash; not project content)
+docs/.obsidian/
+docs/.trash/
