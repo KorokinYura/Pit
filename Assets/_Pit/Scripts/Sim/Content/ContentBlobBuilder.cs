@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
@@ -23,7 +24,9 @@ namespace Pit.Sim.Content
         /// </summary>
         private const float MaxBodyRadius = 0.5f;
 
-        public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions)
+        /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
+        /// default configures no crystal item, so no crystal checks run.</param>
+        public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions, EconomyRules economy = default)
         {
             var ids = new KnownIds
             {
@@ -54,6 +57,7 @@ namespace Pit.Sim.Content
                 BuildLocations(ref builder, ref root, definitions.Locations, ids);
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
+                RejectBadCrystals(definitions, economy, ids);
                 BuildQuests(ref builder, ref root, definitions.Quests, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
@@ -405,6 +409,43 @@ namespace Pit.Sim.Content
                     }
 
                     ingredients[n] = new RecipeIngredientBlob { ItemId = itemId, Count = ingredient.Count };
+                }
+            }
+        }
+
+        /// <summary>
+        /// With a crystal item configured, it must be a resource worth exactly <see cref="EconomyRules.CrystalValue"/>
+        /// (selling crystals pays the same share as selling the item they came from), and no recipe may make an item
+        /// that dismantles into more crystals than the recipe takes, or crafting and dismantling would make crystals.
+        /// Without one nothing can be dismantled, so there is nothing to check.
+        /// </summary>
+        private void RejectBadCrystals(ContentDefinitions definitions, EconomyRules economy, KnownIds ids)
+        {
+            if (economy.CrystalItemId.IsNone)
+            {
+                return;
+            }
+
+            if (!ids.Items.Contains(economy.CrystalItemId))
+            {
+                throw new KeyNotFoundException("The economy's crystal item is not in the content.");
+            }
+
+            var crystal = definitions.Items.Find(item => new ContentId(item.Key) == economy.CrystalItemId);
+            if (crystal.Kind != ItemKind.Resource || crystal.Price != economy.CrystalValue)
+            {
+                throw new ArgumentOutOfRangeException(nameof(economy), $"The crystal item '{crystal.Key}' must be a resource with Price equal to CrystalValue ({economy.CrystalValue}).");
+            }
+
+            foreach (var recipe in definitions.Recipes)
+            {
+                var result = definitions.Items.Find(item => item.Key == recipe.Result);
+                long yield = (long)recipe.ResultCount * economy.CalculateDismantleYield(result.Price, result.MaxEnhancementLevel);
+                var crystals = recipe.Ingredients.Find(ingredient => new ContentId(ingredient.Item) == economy.CrystalItemId);
+                int cost = crystals != null ? crystals.Count : 0;
+                if (yield > cost)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
                 }
             }
         }

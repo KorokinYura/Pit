@@ -151,6 +151,13 @@ namespace Pit.Tests.Economy
         }
 
         [Test]
+        public void DismantleYield_OnlyForItemsThatCanBeEnhanced()
+        {
+            Assert.That(Rules().CalculateDismantleYield(1500, 10), Is.EqualTo(3));
+            Assert.That(Rules().CalculateDismantleYield(1500, 0), Is.EqualTo(0));
+        }
+
+        [Test]
         public void HireCost_FreeHiresThenCost()
         {
             var rules = Rules();

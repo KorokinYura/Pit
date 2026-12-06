@@ -334,6 +334,33 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void ShippedSubscene_ContentPassesTheShippedEconomy()
+        {
+            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
+                var economy = FindInScene<SimConfigAuthoring>(scene).CreateEconomyRules();
+
+                // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
+                using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(catalog), economy);
+
+                ref var recipe = ref blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("long_sword"))];
+                int crystals = 0;
+                for (int i = 0; i < recipe.Ingredients.Length; i++)
+                {
+                    crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
+                }
+
+                Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
+            }
+            finally
+            {
+                EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        [Test]
         public void ShippedContentAssets_HaveItemsEconomyAndQuests()
         {
             var assets = new List<ScriptableObject>();

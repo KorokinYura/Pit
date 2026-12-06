@@ -20,6 +20,6 @@ MonoBehaviour:
   - Item: {fileID: 11400000, guid: 9621d75f26e380f4c9686497363861f7, type: 2}
     Count: 2
   - Item: {fileID: 11400000, guid: 7e89a7bb9a5c47e4f94d77b73d2d0337, type: 2}
-    Count: 5
+    Count: 10
   Result: {fileID: 11400000, guid: db6f33ae100dc7249836ad14ec2d9774, type: 2}
   ResultCount: 1

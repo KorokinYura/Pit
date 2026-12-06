@@ -15,7 +15,7 @@ namespace Pit.Tests.Crafting
         [Test]
         public void Craft_ConsumesIngredientsFromStash()
         {
-            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 4), ("coal", 2), ("crystal", 6));
+            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 4), ("coal", 2), ("crystal", 11));
 
             sim.Craft("long_sword");
 
@@ -53,7 +53,7 @@ namespace Pit.Tests.Crafting
         [Test]
         public void Craft_MissingIngredient_RejectedNothingUsed()
         {
-            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 4), ("crystal", 6));
+            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 4), ("crystal", 11));
 
             sim.Craft("long_sword");
 
@@ -61,7 +61,7 @@ namespace Pit.Tests.Crafting
             Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.EqualTo(0), "a rejected craft emits no event");
             Assert.That(CountInStash(sim, "long_sword_blade"), Is.EqualTo(1));
             Assert.That(CountInStash(sim, "iron_ore"), Is.EqualTo(4));
-            Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(6));
+            Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(11));
             Assert.That(CountInStash(sim, "long_sword"), Is.EqualTo(0));
         }
 
@@ -92,7 +92,7 @@ namespace Pit.Tests.Crafting
         [Test]
         public void Craft_ResultIsFresh()
         {
-            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 5), ("weapon_scroll", 1));
+            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 10), ("weapon_scroll", 1));
 
             sim.Craft("long_sword");
             int slot = SlotOf(sim, "long_sword");
@@ -105,7 +105,7 @@ namespace Pit.Tests.Crafting
         [Test]
         public void Craft_EquipmentResults_EachInOwnSlot()
         {
-            using var sim = StashWith(("long_sword_blade", 2), ("iron_ore", 6), ("coal", 4), ("crystal", 10));
+            using var sim = StashWith(("long_sword_blade", 2), ("iron_ore", 6), ("coal", 4), ("crystal", 20));
 
             sim.Craft("long_sword", 2);
 
@@ -190,12 +190,12 @@ namespace Pit.Tests.Crafting
         [Test]
         public void Craft_IngredientOverflow_RejectedNothingUsed()
         {
-            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 5));
+            using var sim = StashWith(("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 10));
 
             sim.Craft("long_sword", int.MaxValue / 2);
 
             Assert.That(RejectionReason(sim), Is.EqualTo("Not enough ingredients in the stash."));
-            Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(5));
+            Assert.That(CountInStash(sim, "crystal"), Is.EqualTo(10));
             Assert.That(CountInStash(sim, "long_sword"), Is.EqualTo(0));
         }
 
