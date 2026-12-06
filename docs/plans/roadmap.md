@@ -8,8 +8,8 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 |---|---|
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
-| 03 — playable slice | next: `2026-12-03-03-playable-slice.md` |
-| 04 — presentation | after the slice |
+| 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR pending) |
+| 04 — presentation | next |
 | 05 — UI and hub | after presentation |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
@@ -17,6 +17,8 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 ## Plan 03 — playable slice
 
 One combat location drawn with placeholders, the camera on the selected character, click and arrow-key orders, autobattle, HP bars, visible loot, a debug panel in its own assembly (gold, experience, inventories, hire, send, recall), a stress test with many units against a tick time ceiling, and a headless balance report (gold and experience per hour by location and gear). It builds a first, final part of the presentation plan (the map drawn from content, pooled placeholder views with interpolation, the follow camera, world input), so Plan 04 extends that code instead of starting over.
+
+Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR pending). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05) and the kill credit question (Later).
 
 ## Plan 04 — presentation
 
@@ -34,6 +36,7 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
+- Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; a save that can't be loaded is renamed to `save.json.broken` and the UI says so.
 
@@ -44,10 +47,12 @@ One combat location drawn with placeholders, the camera on the selected characte
 - Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
 - Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
 - Bows: a weapon that overrides the basic attack (design: combat).
+- Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
 
 ## Later
 
 - Accuracy and dodge.
+- Open question for Yura (found in Plan 03): kill credit for damage over time when the source died and then its group was wiped. The group is back in the hub with nobody fallen, so the source is no longer fallen at the moment of the kill and the kill still gives gold and experience; the rule (characters: only kills by a character in a group count) says a source that died earlier gives nothing. Decide which wins, then fix the code or the design doc.
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
