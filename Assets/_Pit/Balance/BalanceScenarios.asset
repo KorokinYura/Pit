@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff0bc5e2721e419db0bcb29c905c0c44, type: 3}
+  m_Name: BalanceScenarios
+  m_EditorClassIdentifier: Pit.Tests.EditMode::Pit.Tests.Balance.BalanceScenarioSet
+  Hours: 2
+  Seeds:
+  - 1
+  - 2
+  - 3
+  UnloadEveryMinutes: 10
+  Scenarios:
+  - Name: field L1 bare
+    Location: {fileID: 11400000, guid: 748a0f023d52aaa4fae474890d26243c, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 1
+    Gear: []
+  - Name: field L1 rank 0
+    Location: {fileID: 11400000, guid: 748a0f023d52aaa4fae474890d26243c, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 1
+    Gear:
+    - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+    - {fileID: 11400000, guid: 8ccdee1b6a8c0814188793e25ffd7dbb, type: 2}
+  - Name: field L5 rank 1
+    Location: {fileID: 11400000, guid: 748a0f023d52aaa4fae474890d26243c, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 5
+    Gear:
+    - {fileID: 11400000, guid: 4d5b5cedde29cf442a491e23fea140c0, type: 2}
+    - {fileID: 11400000, guid: eb082612e13311e4680e7c6737a1037a, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+  - Name: cellar L1 bare
+    Location: {fileID: 11400000, guid: 7537ed7df613e0149b082ec011dd54da, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 1
+    Gear: []
+  - Name: cellar L1 rank 0
+    Location: {fileID: 11400000, guid: 7537ed7df613e0149b082ec011dd54da, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 1
+    Gear:
+    - {fileID: 11400000, guid: 00d9a59a18c07154cb1862837c94ca49, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
+    - {fileID: 11400000, guid: 8ccdee1b6a8c0814188793e25ffd7dbb, type: 2}
+  - Name: cellar L5 rank 1
+    Location: {fileID: 11400000, guid: 7537ed7df613e0149b082ec011dd54da, type: 2}
+    Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
+    Characters: 1
+    Level: 5
+    Gear:
+    - {fileID: 11400000, guid: 4d5b5cedde29cf442a491e23fea140c0, type: 2}
+    - {fileID: 11400000, guid: eb082612e13311e4680e7c6737a1037a, type: 2}
+    - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}

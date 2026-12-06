@@ -12,7 +12,7 @@ using Pit.Sim.Stats;
 namespace Pit.Tests.Support
 {
     /// <summary>Config values from the plan's Global Constraints, shared by all tests.</summary>
-    public sealed class TestConfig
+    public sealed class TestConfig : ISimSettings
     {
         public SimConfig CreateSimConfig()
         {

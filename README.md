@@ -58,3 +58,15 @@ tools/run-editmode-tests.ps1 -Platform PlayMode  # the play mode smoke test of t
 The PlayMode run renders, so a Unity window may show for a moment. It plays the real scenes with the save kept in
 `TestResults/save` (passed as `-pitSaveDir`), never your own save, and writes a screenshot to
 `TestResults/slice-smoke.png`. Results and logs are in `TestResults/`.
+
+### Balance report
+
+```powershell
+tools/run-balance-report.ps1   # plays the shipped scenarios headless; prints the path of the report
+```
+
+It plays every scenario of `Assets/_Pit/Balance/BalanceScenarios.asset` (location, class, characters, level, gear)
+for its game hours with each of its seeds, on the shipped content and config, and writes the mean gold, experience,
+kills, loot value and deaths per game hour, the end level and the tick cost as a Markdown table to
+`BalanceReports/balance-<date>.md`. It takes several minutes and never runs with the normal suite. Edit the scenarios
+in the inspector to measure other setups.

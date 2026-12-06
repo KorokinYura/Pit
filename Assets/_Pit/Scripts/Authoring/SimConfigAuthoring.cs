@@ -20,7 +20,7 @@ namespace Pit.Authoring
     /// Every simulation setting and balance value in one place. Baking puts the config, the rules singletons, physics
     /// settings and the starting clock, id allocator and random state on one entity. Defaults are the plan's values.
     /// </summary>
-    public sealed class SimConfigAuthoring : MonoBehaviour
+    public sealed class SimConfigAuthoring : MonoBehaviour, ISimSettings
     {
         [Header("Simulation")]
         [Min(1)]
