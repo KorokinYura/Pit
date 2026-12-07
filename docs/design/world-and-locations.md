@@ -33,6 +33,10 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 - An enemy without a target patrols near its spawn point: from time to time (a random interval between `PatrolIntervalMin` and `PatrolIntervalMax` of its enemy type) it walks to a random reachable spot within `PatrolRadius` of the point. **[builder]** Pack members patrol each on their own; patrolling stops as soon as the enemy has a target, and starts again once it is back at its point.
 - How enemies pick fights (aggressive, passive, social): see combat.
 
+### Planned: large maps with spawn zones **[Yura, 2026-12-07]**
+
+- A combat location's map can be large (Yura named about 200×200 cells; the size lives in the map, not in a rule), and holds several **spawn zones** with different enemies. **[Yura]** **[builder]** This pulls forward the zone part of the final version's spots (below). Whether zones also differ in difficulty (the location's fixed difficulty above, or difficulty per zone as spots have it) is Yura's call in the large maps plan. Whether a zone is an area that spawns a number of enemies at random walkable spots inside it, or a named group of spawn points, is decided in the large maps plan; either way the shipped field is repainted at that size in the same plan.
+
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health. **[builder]**
