@@ -28,5 +28,8 @@ namespace Pit.Presentation.Hits
 
         /// <summary>The alpha of the number's color; the fade scales it down to 0.</summary>
         public float Alpha { get; set; }
+
+        /// <summary>Switching damage or heal numbers off releases only the numbers of that kind.</summary>
+        public NumberKind Kind { get; set; }
     }
 }

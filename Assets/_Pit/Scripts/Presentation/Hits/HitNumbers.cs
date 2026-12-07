@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Physics;
@@ -20,7 +21,8 @@ namespace Pit.Presentation.Hits
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
     /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
     /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. A change of the watched location
-    /// releases every number. Reads the world only through read-only queries.
+    /// releases every number. A kind whose <see cref="DisplaySettings"/> switch is off shows no numbers, and switching it
+    /// off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
     public sealed class HitNumbers : IDisposable
     {
@@ -36,12 +38,15 @@ namespace Pit.Presentation.Hits
         private readonly IsoProjection _projection;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        private readonly DisplaySettings _settings;
         private readonly EntityQuery _hitQuery;
         private readonly EntityQuery _healQuery;
         private readonly ViewPool<HitNumberView> _pool;
         private readonly List<HitNumberView> _active = new List<HitNumberView>();
+        private bool _showDamage;
+        private bool _showHeal;
 
-        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config)
+        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, DisplaySettings settings)
         {
             _watched = watched;
             _clock = clock;
@@ -49,6 +54,9 @@ namespace Pit.Presentation.Hits
             _projection = projection;
             _scene = scene;
             _config = config;
+            _settings = settings;
+            _showDamage = settings.ShowDamageNumbers;
+            _showHeal = settings.ShowHealNumbers;
             // Owned by the world and disposed with it.
             _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
@@ -66,15 +74,16 @@ namespace Pit.Presentation.Hits
                 ReleaseAll();
             }
 
+            FollowSettings();
             if (_watched.IsLocation && _clock.IsNewTick)
             {
                 // Most ticks have no hit or heal: then nothing is copied.
-                if (!_hitQuery.IsEmptyIgnoreFilter)
+                if (_showDamage && !_hitQuery.IsEmptyIgnoreFilter)
                 {
                     ShowHits(now);
                 }
 
-                if (!_healQuery.IsEmptyIgnoreFilter)
+                if (_showHeal && !_healQuery.IsEmptyIgnoreFilter)
                 {
                     ShowHeals(now);
                 }
@@ -103,7 +112,7 @@ namespace Pit.Presentation.Hits
                 var color = hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
                     : hit.IsCritical ? _config.EnemyCritColor
                     : _config.EnemyHitColor;
-                Show(hit.Target, hit.Position, color, hit.IsCritical, HitFormat, hit.Amount, now);
+                Show(hit.Target, hit.Position, color, hit.IsCritical ? NumberKind.CritDamage : NumberKind.Damage, hit.Amount, now);
             }
         }
 
@@ -114,28 +123,29 @@ namespace Pit.Presentation.Hits
             {
                 if (heal.LocationIndex == _watched.Index)
                 {
-                    Show(heal.Target, heal.Position, _config.HealColor, false, HealFormat, heal.Amount, now);
+                    Show(heal.Target, heal.Position, _config.HealColor, NumberKind.Heal, heal.Amount, now);
                 }
             }
         }
 
         /// <param name="position">World position of the target at the event, used when the target has no view.</param>
-        private void Show(Entity target, float2 position, Color color, bool isCritical, string format, int amount, float now)
+        private void Show(Entity target, float2 position, Color color, NumberKind kind, int amount, float now)
         {
             var view = _pool.Get();
             float tile = _scene.Grid.cellSize.x;
             var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
             var start = feet + new Vector3(0f, _config.NumberStartHeight * tile, 0f);
-            float scale = _config.NumberSize * tile * (isCritical ? _config.CritNumberScale : 1f);
+            float scale = _config.NumberSize * tile * (kind == NumberKind.CritDamage ? _config.CritNumberScale : 1f);
             var transform = view.Root.transform;
             transform.localPosition = start;
             transform.localScale = new Vector3(scale, scale, 1f);
             view.Text.color = color;
             // No string allocated per number.
-            view.Text.SetText(format, amount);
+            view.Text.SetText(kind == NumberKind.Heal ? HealFormat : HitFormat, amount);
             view.Start = start;
             view.StartTime = now;
             view.Alpha = color.a;
+            view.Kind = kind;
             _active.Add(view);
         }
 
@@ -158,6 +168,33 @@ namespace Pit.Presentation.Hits
 
                 view.Root.transform.localPosition = view.Start + new Vector3(0f, rise * progress, 0f);
                 view.Text.alpha = view.Alpha * (1f - progress);
+            }
+        }
+
+        /// <summary>Takes the switches as they are this frame; a kind just switched off loses its numbers on screen.</summary>
+        private void FollowSettings()
+        {
+            bool showDamage = _settings.ShowDamageNumbers;
+            bool showHeal = _settings.ShowHealNumbers;
+            bool damageOff = _showDamage && !showDamage;
+            bool healOff = _showHeal && !showHeal;
+            _showDamage = showDamage;
+            _showHeal = showHeal;
+            if (!damageOff && !healOff)
+            {
+                return;
+            }
+
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                var view = _active[i];
+                if (view.Kind == NumberKind.Heal ? healOff : damageOff)
+                {
+                    _pool.Release(view);
+                    // Order doesn't matter: the last one takes the freed place.
+                    _active[i] = _active[_active.Count - 1];
+                    _active.RemoveAt(_active.Count - 1);
+                }
             }
         }
 

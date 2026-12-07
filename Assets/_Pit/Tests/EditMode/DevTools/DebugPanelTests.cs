@@ -4,6 +4,7 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -26,6 +27,8 @@ namespace Pit.Tests.DevTools
         private DevToolsConfig _config = null!;
         private UIDocument _document = null!;
         private IObjectResolver _container = null!;
+        private DisplaySettings _settings = null!;
+        private RecordingSettingsStore _store = null!;
 
         [SetUp]
         public void CreateWorld()
@@ -43,9 +46,12 @@ namespace Pit.Tests.DevTools
             _document.panelSettings = _panelSettings;
             _documentObject.SetActive(true);
 
+            _settings = new DisplaySettings();
+            _store = new RecordingSettingsStore();
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, _settings).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(_store);
             new DevToolsInstaller(_document, _config).Install(builder);
             _container = builder.Build();
         }
@@ -258,6 +264,42 @@ namespace Pit.Tests.DevTools
 
             Assert.That(_container.Resolve<QuickStart>().IsRunning, Is.False, "Quick start");
             Assert.That(_sim.EntityManager.UniversalQuery.CalculateEntityCount(), Is.EqualTo(entities), "no request sent");
+        }
+
+        [Test]
+        public void PanelToggle_ChangesAndSavesSetting()
+        {
+            StartPanel();
+            var damage = _document.rootVisualElement.Q<Toggle>(PanelLayout.DamageNumbersName);
+            var heal = _document.rootVisualElement.Q<Toggle>(PanelLayout.HealNumbersName);
+            Assert.That(damage.value, Is.True, "shows the setting");
+            Assert.That(heal.value, Is.True, "shows the setting");
+
+            damage.value = false;
+
+            Assert.That(_settings.ShowDamageNumbers, Is.False);
+            Assert.That(_settings.ShowHealNumbers, Is.True);
+            Assert.That(_store.Saved.Count, Is.EqualTo(1));
+            Assert.That(_store.Saved[0].ShowDamageNumbers, Is.False);
+
+            heal.value = false;
+
+            Assert.That(_settings.ShowHealNumbers, Is.False);
+            Assert.That(_store.Saved.Count, Is.EqualTo(2));
+            Assert.That(_store.Saved[1].ShowHealNumbers, Is.False);
+            Assert.That(_store.Saved[1].ShowDamageNumbers, Is.False);
+        }
+
+        [Test]
+        public void PanelToggles_StartFromLoadedSettings()
+        {
+            _settings.ShowHealNumbers = false;
+
+            StartPanel();
+
+            Assert.That(_document.rootVisualElement.Q<Toggle>(PanelLayout.DamageNumbersName).value, Is.True);
+            Assert.That(_document.rootVisualElement.Q<Toggle>(PanelLayout.HealNumbersName).value, Is.False);
+            Assert.That(_store.Saved, Is.Empty, "showing the setting saves nothing");
         }
 
         [Test]

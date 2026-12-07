@@ -3,6 +3,7 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using VContainer;
 using VContainer.Unity;
@@ -12,23 +13,27 @@ namespace Pit.Presentation
     /// <summary>
     /// Registers the presentation: the scene objects, the config and the per-frame classes, driven by
     /// <see cref="PresentationLoop"/>, and the world's input, driven by <see cref="WorldInput"/>. Needs the simulation
-    /// World and the command senders registered (SimInstaller).
+    /// World and the command senders registered (SimInstaller). The display settings come in loaded (the composition root
+    /// loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        private readonly DisplaySettings _settings;
 
-        public PresentationInstaller(PresentationScene scene, PresentationConfig config)
+        public PresentationInstaller(PresentationScene scene, PresentationConfig config, DisplaySettings settings)
         {
             _scene = scene;
             _config = config;
+            _settings = settings;
         }
 
         public void Install(IContainerBuilder builder)
         {
             builder.RegisterInstance(_scene);
             builder.RegisterInstance(_config);
+            builder.RegisterInstance(_settings);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);

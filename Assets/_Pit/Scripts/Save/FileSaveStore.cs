@@ -3,48 +3,26 @@ using System.IO;
 namespace Pit.Save
 {
     /// <summary>
-    /// Keeps the save in one file. Writes go to a temporary file first, flushed to the disk, which then replaces the save,
-    /// so a crash or a power loss while writing leaves the previous save whole; the replaced save stays next to it with
-    /// ".bak" added, and comes back as the save when the save itself is missing. Copies and set-aside saves get their label
+    /// Keeps the save in one file. Writes go through <see cref="AtomicFile"/> (a flushed temporary file that then
+    /// replaces the save), so a crash or a power loss while writing leaves the previous save whole; the replaced save stays
+    /// next to it with ".bak" added, and comes back as the save when the save itself is missing. Copies and set-aside saves get their label
     /// as an extra extension (save.json.broken), numbered past earlier ones, so none is ever overwritten.
     /// </summary>
     public sealed class FileSaveStore : ISaveStore
     {
         private readonly string _path;
-        private readonly string _temporaryPath;
         private readonly string _backupPath;
+        private readonly AtomicFile _file = new AtomicFile();
 
         public FileSaveStore(string path)
         {
             _path = path;
-            _temporaryPath = path + ".tmp";
             _backupPath = path + ".bak";
         }
 
         public void Write(string json)
         {
-            string? directory = Path.GetDirectoryName(_path);
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            using (var stream = new FileStream(_temporaryPath, FileMode.Create, FileAccess.Write))
-            using (var writer = new StreamWriter(stream))
-            {
-                writer.Write(json);
-                writer.Flush();
-                stream.Flush(true);
-            }
-
-            if (File.Exists(_path))
-            {
-                File.Replace(_temporaryPath, _path, _backupPath);
-            }
-            else
-            {
-                File.Move(_temporaryPath, _path);
-            }
+            _file.Write(_path, json, _backupPath);
         }
 
         public bool TryRead(out string json)

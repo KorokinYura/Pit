@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Stats;
@@ -32,7 +33,7 @@ namespace Pit.Tests.Presentation
             _sim.DisableDecisions();
             _rig = new PresentationRig();
             _frame = new PresentationFrame(_sim, _rig);
-            _numbers = new HitNumbers(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _rig.Scene, _rig.Config);
+            _numbers = new HitNumbers(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _rig.Scene, _rig.Config, new DisplaySettings());
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
