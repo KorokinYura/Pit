@@ -28,7 +28,6 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 
 Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing, painted maps, characters). It also gives "a living unit in this location" one definition (tech debt below). The group panel moved to Plan 05 (Yura, 2026-12-07).
 
-
 - Hit timing, built with or right before the attack animations: damage lands at the swing's or cast's impact; attack speed shortens the basic attack's swing and cooldown and physical skills' casts, the new cast speed stat shortens magic skills' casts; the skill's `DamageKind` becomes `Kind` (`SkillKind`), content assets rewritten (design: combat). **[Yura, 2026-12-05]**
 - Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).

@@ -12,22 +12,22 @@
 
 **Spec:** `docs/design/` — combat.md ("Planned: hit timing", "Critical hits"), interface-and-graphics.md ("Character graphics"), world-and-locations.md (maps), characters-and-progression.md (stats). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.3, 4.6 and 5 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Plan 04 — presentation".
 
-**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 8's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI).
+**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 8's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear. Heal numbers are not built unless Yura asks (`HitEvent` carries damage only).
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): per task a fresh implementer subagent (reads the task, `docs/design/`, the guidelines, invokes `superpowers:test-driven-development` and the Unity skills the task names), the reviewers of the task's `**Reviewers:**` line, fixes, one commit, a short report in Russian with `Скиллы: …` and `Ревьюеры: …`, then Yura's go. After the last task: the whole-`main` review by every role.
 
-**Milestones (one branch and PR to `main` each):**
+**Milestones (one branch and PR to `main` each; each PR's last change updates this plan's Status line, `docs/plans/roadmap.md` and the design README's "State on" paragraph, `CLAUDE.md` "Plan status"):**
 
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
 | M1 — hits land on the swing | 1–3 | Press Play: damage numbers pop a moment after an attack starts, crits are bigger and colored; a move order cancels a swing |
 | M2 — painted maps | 4–6 | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls |
-| M3 — characters | 7–10 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; the warrior's helmet, armor, weapon and shield are drawn and change when re-equipped |
+| M3 — characters | 7–10 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's helmet, weapon and shield (the main-slot items that ship) are drawn and change when re-equipped |
 
 ## Global Constraints
 
-- Everything in the Global Constraints of Plans 01–03 still holds (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
-- **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing, and an item's use skill is always 0 (a consumable stays instant). The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends.
+- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 7 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
+- **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing. An intent with an item ignores its skill's `ImpactTicks` (a consumable stays instant). `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact. The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends, potions included. Damage, crits and heals use the user's stats at the impact. An attack order mid-swing doesn't cancel it (the new target is attacked after). A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - **One definition of "a living unit in this location"** (tech debt from the Plan 03 review): `LivingUnits` (Task 2) replaces the three copies (`SkillExecutionSystem.IsAliveInLocationOf`, `EffectTickSystem`'s source check, `CharacterDeathSystem`'s member check) and is used by the impact check.
 - **Events are read once per new tick.** Presentation reads `HitEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
 - **Looks are content, not code.** Sprites, clip frame rates, hit frames, tints and layer orders live in the content assets' looks and `PresentationConfig`. The simulation never reads a look; the converter ignores them.
@@ -40,7 +40,7 @@
 ## Review Focus
 
 1. **A swing whose target dies, leaves or walks out of range before its impact** lands nothing on it, and the cooldown stays spent; the attacker's AI picks a new target after the swing. → `TargetDiesBeforeImpact_NoHit_CooldownSpent`, `TargetOutOfRangeAtImpact_NoHit`, `TargetRecalledBeforeImpact_NoHit` in Task 2.
-2. **The attacker dies, is recalled or is ordered to move mid-swing:** no hit lands later (not even after the character comes back), and a move order is followed at once. → `AttackerDiesBeforeImpact_NoHit`, `RecalledMidSwing_NoHitAfterRejoin`, `ManualMoveCancelsSwing` in Task 2.
+2. **The attacker dies, is recalled or is ordered to move mid-swing:** no hit lands later (not even after the character comes back), and a move order is followed at once. → `AttackerDiesBeforeImpact_NoHit`, `DiedMidSwing_NoHitAfterRejoin`, `RecalledMidSwing_NoHitAfterSentAgain`, `ManualMoveCancelsSwing` in Task 2.
 3. **Several ticks in one frame** (a hitch, `timeScale`): only the newest tick's numbers appear, a unit that died in a skipped tick just disappears, nothing throws. → `SeveralTicksInOneFrame_OnlyNewestTickNumbers` in Task 3, `DiedInSkippedTick_ViewReleasedWithoutCorpse` in Task 8.
 4. **The watched location changes while things play:** numbers, corpses and the old map instance go; nothing from the old location is drawn in the new one. → `LocationSwitch_ReleasesNumbers` in Task 3, `LocationSwitch_DestroysOldMap` in Task 6, `LocationSwitch_ReleasesCorpses` in Task 8.
 5. **Gear changes on a drawn character** (a field equip, an unequip) and **pooled views reused by another unit** never show stale gear or a stale animation. → `FieldEquip_RedrawsLayer`, `PooledView_OtherCharacter_ShowsItsGear` in Task 9; `PooledView_StartsIdle` in Task 7.
@@ -113,7 +113,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - Modify: `Sim/Stats/StatType.cs` (`CastSpeed = 120`), the `StatBlock` struct (field `CastSpeed`, appended), `StatRules.CalculateFinalStats` (floor `MinSpeedPercent`), every other place that walks all stats (find with `grep -rn MoveSpeed`)
 - Modify: `ContentBlobBuilder` checks: a class's and an enemy's `CastSpeed` at least 1 (as `AttackSpeed`)
 - Modify: `Content/Classes/warrior.asset`, `Content/Enemies/rat.asset`, `rat_king.asset`: `CastSpeed: 100`; the `ClassAsset`/`EnemyAsset` field initializers: `CastSpeed = 100`
-- Modify: tests that use `DamageKind`/`SkillDamageKind` (`CriticalHitTests`, `TestContent`, `ContentBlobTests`, `ContentAssetConverterTests`); `TestContent` classes and enemies get `CastSpeed = 100`
+- Modify: tests that use `DamageKind`/`SkillDamageKind` (`CriticalHitTests`, `TestContent`, `ContentBlobTests`, `ContentAssetConverterTests`); every test definition that sets `AttackSpeed` gets `CastSpeed = 100` too (`TestContent`, `CrowdedContent`, `SimTestWorld`, the inline definitions in `ContentBlobTests` and `ContentAssetConverterTests`): `TestContent` classes and enemies get `CastSpeed = 100`
 - Modify: `docs/design/combat.md` (the field is `Kind` now; drop "planned rename"), `docs/design/characters-and-progression.md` (stat list: cast speed, "used from Plan 04's hit timing")
 - Test: `Tests/EditMode/Stats/` (or where `StatRules` tests live), `ContentBlobTests`, `ContentAssetConverterTests`
 
@@ -145,10 +145,10 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 **Files:**
 - Create: `Sim/Units/LivingUnits.cs`, `Sim/Combat/SkillImpactSystem.cs`, `Sim/Combat/SkillHits.cs`
 - Modify: `CombatComponents.cs` (`Swing`), `UnitComponents.cs` (`SkillUseResult.Swinging = 60`), `UnitFactory.cs` (`Swing`, disabled, in the unit's state set; removed with the unit components), `CombatRules.cs`, `SkillExecutionSystem.cs`, `UnitMovementSystem.cs`, `CharacterDecisionSystem.cs`, `EnemyDecisionSystem.cs`, `ManualCommandSystem.cs`, `EffectTickSystem.cs` and `CharacterDeathSystem.cs` (use `LivingUnits`)
-- Modify: `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (`ImpactTicks`, rejected below 0), `SkillAsset.cs` (`[Min(0)] public int ImpactTicks;` with a tooltip), `ContentAssetConverter.cs`
-- Modify: shipped skills: `slash` 4, `bite` 4, `whirlwind` 6, `poison_bite` 6, `battle_cry` 5, `second_wind` 5; `drink_*` 0 (instant anyway); passives untouched. (Builder's values at 10 ticks per second: a basic attack lands 0.4 s after its start; Yura tunes them in the assets.)
+- Modify: `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (`ImpactTicks`: rejected below 0 or above `MaxImpactTicks` = 10 000 ticks, a code limit against overflow, and non-zero on a passive skill; the message names the skill key), `SkillAsset.cs` (`[Min(0)] public int ImpactTicks;` with a tooltip), `ContentAssetConverter.cs`
+- Modify: shipped skills: `slash` 4, `bite` 4, `whirlwind` 6, `poison_bite` 6, `battle_cry` 5, `second_wind` 5; `drink_*` 0 (instant anyway); passives untouched. (Builder's starting values at the shipped `TicksPerSecond`; Yura tunes them in the assets.)
 - Modify: `Tests/EditMode/Support/SimStateHasher.cs` (hash `Swing` of every unit: enabled, skill, target's `PersistentId`, start and impact ticks)
-- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, with the [builder] lines of Global Constraints; "Every hit lands instantly" goes), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
+- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, each [builder] line of Global Constraints' hit timing written in tagged **[builder]**: ImpactTicks 0, items ignore it, standing still and no new action (potions too) while swinging, stats at the impact, an attack order doesn't cancel, a swing is not saved (also in README section 5, Saving); "Every hit lands instantly" goes; the hit-frame line stays Planned until Task 8), design `README.md` systems table (combat.md no longer lists hit timing as planned), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
 - Test: `Tests/EditMode/Combat/SwingTests.cs` (new), `CombatRulesTests.cs`, `Tests/EditMode/Units/LivingUnitsTests.cs` (new), `ContentBlobTests.cs`
 
 **Interfaces:**
@@ -174,7 +174,10 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 [Test] public void TargetOutOfRangeAtImpact_NoHit()                       // target teleported away (LocalTransform) mid-swing
 [Test] public void TargetRecalledBeforeImpact_NoHit()
 [Test] public void AttackerDiesBeforeImpact_NoHit()
-[Test] public void RecalledMidSwing_NoHitAfterRejoin()                    // Swing removed with the unit; no request after rejoin
+[Test] public void DiedMidSwing_NoHitAfterRejoin()                        // Swing removed with the unit; no request after the rejoin
+[Test] public void RecalledMidSwing_NoHitAfterSentAgain()
+[Test] public void Build_ImpactTicksOnPassive_Throws()
+[Test] public void Build_ImpactTicksAboveMax_Throws()
 [Test] public void ManualMoveCancelsSwing()                               // Swing disabled the tick the move is accepted; no hit
 [Test] public void Swinging_StandsStill()                                 // PhysicsVelocity zero while Swing enabled, MoveIntent kept
 [Test] public void Swinging_IntentRejected()                              // a second ActionIntent mid-swing → LastSkillResult.Swinging
@@ -193,7 +196,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
   - `UnitMovementSystem`: a unit with `Swing` enabled gets zero velocity. Both decision systems issue no `ActionIntent` to a swinging unit. `ManualCommandSystem` disables `Swing` when it accepts a move request (not an attack request, not a mode change).
   - `LivingUnits` replaces the three existing copies; behavior there stays exactly as tested today.
 - [ ] **Step 4: Run `SwingTests`, `CombatRulesTests`, `LivingUnitsTests`, then the whole EditMode suite** (the integration hash tests must stay green: same seed same hash, observed group changes nothing).
-- [ ] **Step 5: Performance:** run `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (editor closed; otherwise list it as pending in the report) and report the three tick numbers against Plan 03's (1.59 / walled / one crowded location).
+- [ ] **Step 5: Performance:** run `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (editor closed; otherwise list it as pending in the report) and report the three tick tests (`OpenLocations_500Units_TickUnderCeiling`, `WalledLocations_500Units_TickUnderCeiling`, the one crowded location) against the numbers measured in guidelines section 6. Run `tools/run-balance-report.ps1` too and report the deltas of gold, experience and deaths per hour to Yura (wasted swings and standing still change them).
 - [ ] **Step 6: Commit** `feat: swings, hits land at the impact (Plan 04 Task 2)`.
 
 ### Task 3: Hit events and damage numbers
@@ -287,6 +290,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - Create: `Scripts/ContentAssets/LocationMap.cs`, `Scripts/Authoring/MapReader.cs`
 - Modify: `LocationAsset.cs` (remove `Size`, `BlockedCells`; add `public LocationMap? Map;`), `ContentAssetConverter.cs` (fills `Size` and blocked cells from `MapReader`; a location without a map throws `ArgumentException` naming the key), `ContentCatalogAuthoring.cs` (`DependsOn` each location's map prefab)
 - Create (throwaway batchmode script, deleted after): `Content/Locations/Maps/field_map.prefab`, `cellar_map.prefab`, `hub_map.prefab`, each a `Grid` (isometric, cell size (1, 0.5, 1)) with `LocationMap` and two `Tilemap` children `Ground` (the floor tile on every cell of the old `Size`) and `Walls` (the wall tile on every old blocked cell); renderer settings copied from `Main.unity`'s current tilemaps (Ground on `Ground`; Walls on `Units`, `Individual` mode, pivot sort). Before deleting the fields, copy each location's old `Size` and `BlockedCells` into the golden test.
+- Modify: `ContentBlobBuilder.BuildLocation` (new check: the entry point inside the map on a walkable cell, the location key in the message; guidelines 4.6 lists it)
 - Modify: world-and-locations.md (maps are painted: a cell is walkable when it has a ground tile and no wall tile; spawn points and the entry stay in the location asset), guidelines 4.6 (maps), `README.md` of design if its state line names hand-filled maps
 - Test: `Tests/EditMode/Authoring/MapReaderTests.cs`, `ContentAssetConverterTests.cs`
 
@@ -307,7 +311,8 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 // ContentAssetConverterTests
 [Test] public void ShippedMaps_BakeToTheOldGrids()        // field, cellar, hub: Size and blocked cells equal the copied old values
 [Test] public void Location_WithoutMap_Throws()
-[Test] public void ShippedSpawnPointsAndEntries_OnWalkableCells()   // the builder's existing check, through the shipped catalog
+[Test] public void Build_EntryOnBlockedCell_Throws()                 // new builder check
+[Test] public void ShippedSpawnPointsAndEntries_OnWalkableCells()   // through the shipped catalog
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -355,12 +360,14 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 
 **Reviewers:** architecture, design, performance
 
+Skills: `sprite-editor` (pivots, filtering, through the batchmode script).
+
 **Files:**
 - Create: `ContentAssets/SpriteClip.cs`, `ContentAssets/BodyLook.cs`; modify `ClassAsset.cs`, `EnemyAsset.cs` (`public BodyLook Look = new BodyLook();`)
 - Create: `Presentation/Units/Facing.cs`, `Presentation/Units/ClipPlayer.cs`
-- Modify: `UnitView.cs` (body renderer under a `Layers` transform with a `SortingGroup` on the `Units` layer; facing, animation, clip start time, the look it shows), `UnitViewFactory.cs` (the body is drawn at its sprite's own size, no footprint scaling; the health bar sits `HealthBarOffset` above the top of the look's first idle front frame), `UnitViews.cs` (picks the look by `Character.ClassId` / `EnemyUnit.DefinitionId` through `ContentAssetIndex`, the facing from the drawn movement, the clip from moving or not), `PresentationConfig.cs` + asset (`FallbackLook`: a `BodyLook` for content without one; `MoveThreshold`: the screen distance per tick under which a unit counts as standing)
+- Modify: `UnitView.cs` (body renderer under a `Layers` transform with a `SortingGroup` on the `Units` layer; facing, animation, clip start time, the look it shows), `UnitViewFactory.cs` (the body is drawn at its sprite's own size, no footprint scaling; the health bar sits `HealthBarOffset` above the top of the look's first idle front frame), `UnitViews.cs` (picks the look by `Character.ClassId` / `EnemyUnit.DefinitionId` through `ContentAssetIndex`, the facing from the drawn movement, the clip from moving or not), `PresentationConfig.cs` + asset (`UnitSprite`, `CharacterColor`, `EnemyColor` removed; `FallbackLook`: a `BodyLook` for content without one or with an incomplete clip (no frames, front and back of different lengths, a hit frame outside the attack clip: that clip comes from the fallback, logged once per look); `MoveThreshold`: the screen distance per tick under which a unit counts as standing)
 - Create (throwaway batchmode script, deleted after): placeholder sheets in `Art/Placeholders/Units/` for `warrior`, `rat`, `rat_king`: idle 2 frames, walk 4, attack 4 (hit frame 2), die 3, front and back; pivot at the feet (bottom center), the PPU of the existing placeholders (64), point filtering; the body as wide as the projected footprint of the asset's `BodyRadius` (keeps Plan 03's "bodies that touch touch on screen" for placeholders); fill the three assets' looks
-- Modify: interface-and-graphics.md (character graphics: 2 drawn directions mirrored; facing follows movement, and the target while attacking; a standing unit keeps its last facing; the clip set), guidelines 5 (looks, the frame player, sprite size rule replacing footprint scaling)
+- Modify: interface-and-graphics.md, new rules tagged **[builder]** (character graphics: 2 drawn directions mirrored; facing follows movement, and the target while attacking; a standing unit keeps its last facing; the clip set), guidelines 5 (looks, the frame player, sprite size rule replacing footprint scaling)
 - Test: `Tests/EditMode/Presentation/FacingTests.cs`, `ClipPlayerTests.cs`, `UnitViewsTests.cs`, `Tests/EditMode/Content/LooksTests.cs`
 
 **Interfaces:**
@@ -384,6 +391,7 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 [Test] public void MovingLeft_Mirrored_UsesFrontOrBackSprites()  // root x scale -1, Back sprites when moving up
 [Test] public void EnemyAndCharacter_UseTheirContentLooks()
 [Test] public void NoLook_UsesFallbackLook()
+[Test] public void IncompleteLook_UsesFallbackClip()
 [Test] public void PooledView_StartsIdle()                     // a released walking view taken by another unit shows its look, idle, frame 0
 [Test] public void EveryShippedClassAndEnemy_HasCompleteLook()  // every clip has front and back frames of equal count; hit frame inside the attack clip
 ```
@@ -399,7 +407,7 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 
 **Files:**
 - Modify: `ClipPlayer.cs` (`AttackFrame`), `UnitViews.cs` (reads `Swing` read-only: a new `StartTick` starts the attack clip, facing toward the target's newest position; reads `UnitDiedEvent` of the watched location on a new tick: the victim's view becomes a corpse instead of being released), `UnitView.cs` (the swing it plays), `PresentationConfig.cs` + asset (`CorpseSeconds`: how long a corpse lies after its die clip; `CorpseFadeSeconds`)
-- Modify: interface-and-graphics.md (the attack clip's hit frame meets the impact; a fallen unit plays its die clip where it fell and fades; presentation only, the death plan changes characters), combat.md (hit timing: "the impact is the hit frame" now built), guidelines 5
+- Modify: interface-and-graphics.md, new rules tagged **[builder]** (every swing plays the attack clip, buffs and self-heals too; the attack clip's hit frame meets the impact; a fallen unit plays its die clip where it fell and fades; presentation only, the death plan changes characters), combat.md (hit timing: "the impact is the hit frame" now built), guidelines 5
 - Test: `ClipPlayerTests.cs`, `UnitViewsTests.cs`
 
 **Interfaces:**
@@ -432,14 +440,15 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 **Files:**
 - Create: `ContentAssets/GearLook.cs`; modify `ItemAsset.cs` (`public GearLook Look = new GearLook();`, used only by main-slot equipment)
 - Create: `Presentation/Units/UnitLayers.cs`
-- Modify: `UnitView.cs`, `UnitViewFactory.cs` (six layer renderers under `Layers`, hidden by default), `UnitViews.cs` (reads `EquipmentSlot` read-only; re-reads a chunk's equipment only when `chunk.DidChange(equipmentHandle, lastSyncVersion)` or for a view just taken; layers play the body's clip frame), `PresentationConfig.cs` + asset (`FrontLayerOrder`, `BackLayerOrder`: arrays of `EquipmentSlotKind` with `None` standing for the body, bottom first)
-- Modify: interface-and-graphics.md (the six layers and their order; a two-handed weapon is drawn on the main hand layer; an item without a look is not drawn), items-and-enhancement.md only if a visible rule changes, guidelines 5
+- Modify: `UnitView.cs`, `UnitViewFactory.cs` (six layer renderers under `Layers`, hidden by default), `UnitViews.cs` (reads `EquipmentSlot` read-only; re-reads a chunk's equipment only when `chunk.DidChange(ref equipmentHandle, lastSyncVersion)` (`lastSyncVersion` = `EntityManager.GlobalSystemVersion` at the previous sync; https://docs.unity3d.com/Packages/com.unity.entities@6.6/api/Unity.Entities.ArchetypeChunk.DidChange.html) or for a view just taken; layers play the body's clip frame), `PresentationConfig.cs` + asset (`FrontLayerOrder`, `BackLayerOrder`: arrays of `UnitLayer`, bottom first)
+- Modify: interface-and-graphics.md, new rules tagged **[builder]** (the six layers and their order; a two-handed weapon is drawn on the main hand layer; a one-handed weapon in the off hand (dual wield) uses its look's off-hand clips; an item without a look, or with clips that don't match the body's frame counts, is not drawn), items-and-enhancement.md only if a visible rule changes, guidelines 5
 - Test: `Tests/EditMode/Presentation/UnitLayersTests.cs`, `UnitViewsTests.cs`, `LooksTests.cs`
 
 **Interfaces:**
 - Consumes: `ContentAssetIndex.TryGetItem` (Task 4), the frame player (Tasks 7–8), `EquipmentLayout` (slots 0–5 are MainHand, OffHand, Helmet, Armor, Gloves, Boots).
 - Produces:
-  - `[Serializable] public sealed class GearLook { public SpriteClip Idle, Walk, Attack, Die; public Color Tint = Color.white; }`
+  - `[Serializable] public sealed class GearClips { public SpriteClip Idle, Walk, Attack, Die; }` and `[Serializable] public sealed class GearLook { public GearClips Worn = new GearClips(); public GearClips OffHand = new GearClips(); public Color Tint = Color.white; }` — `OffHand` is used only by a one-handed weapon in the off hand.
+  - `public enum UnitLayer { Body, MainHand, OffHand, Helmet, Armor, Gloves, Boots }` (appearance layers of the character editor append later).
   - `public sealed class UnitLayers` — `void Apply(UnitView view, DynamicBuffer<EquipmentSlot> equipment)` (sets each layer's look or hides it), `void Order(UnitView view, Facing facing)` (sorting orders from the config arrays).
 
 - [ ] **Step 1: Write failing tests**
@@ -454,6 +463,8 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 [Test] public void PooledView_OtherCharacter_ShowsItsGear()
 [Test] public void Enemy_NoGearLayers()
 [Test] public void UnchangedEquipment_NotReread()               // DidChange false → Apply not called (a counting seam on UnitLayers)
+[Test] public void OffHandWeapon_UsesOffHandLook()
+[Test] public void GearWithFewerFrames_LayerHidden()               // logged once
 [Test] public void EveryShippedGearLook_MatchesTheHumanoidRig()  // every main-slot item's look: same frame counts per clip and direction as the warrior's body
 ```
 
@@ -469,9 +480,9 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing and pivots, through the batchmode script).
 
 **Files:**
-- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (weapon, two-handed weapon, shield, helmet, armor, gloves, boots) on the humanoid rig of Task 7, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
+- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots have no shipped item yet but get a sheet for the next ones) on the humanoid rig of Task 7, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
 - Create: `Art/Placeholders/UnitsAtlas.spriteatlasv2` (unit and gear sheets; packing on for players; the project's sprite packer mode left as it is if already enabled)
-- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view shows its equipped weapon layer)
+- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 9's EditMode tests)
 - Modify: design README state line (Plan 04 done), interface-and-graphics.md (placeholders cover every shipped class, enemy and main-slot item), guidelines 6 (the measured numbers), `docs/plans/roadmap.md` and this plan's Status (in the milestone PR, last change)
 - Test: `LooksTests.cs`, `StressTests.cs`, `SliceSmokeTests.cs`
 
