@@ -12,10 +12,55 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0a4a551bdb745a4c85271f65dba5ede, type: 3}
   m_Name: PresentationConfig
   m_EditorClassIdentifier: Pit.Presentation::Pit.Presentation.PresentationConfig
-  UnitSprite: {fileID: 21300000, guid: 244b172f30836df42b5f77dc8c41519c, type: 3}
-  CharacterColor: {r: 0.3, g: 0.55, b: 1, a: 1}
-  EnemyColor: {r: 0.9, g: 0.25, b: 0.2, a: 1}
+  FallbackLook:
+    Idle:
+      Front:
+      - {fileID: 1213553452, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -2045799051, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      Back:
+      - {fileID: 1996744617, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 519207212, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      FramesPerSecond: 3
+    Walk:
+      Front:
+      - {fileID: -709562255, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 1952739659, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -502192779, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 2072848505, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      Back:
+      - {fileID: 1549321164, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -1936246158, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 1658499095, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -359421751, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      FramesPerSecond: 8
+    Attack:
+      Front:
+      - {fileID: 360354343, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -839728400, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -1529540334, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -758579364, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      Back:
+      - {fileID: -1129390008, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -503372603, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -893232475, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -672216911, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Front:
+      - {fileID: -1916093792, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 479729548, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 597644571, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      Back:
+      - {fileID: -973515950, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: -473882259, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      - {fileID: 468054715, guid: 0e4207edd263edd428e1d59c8fdcca08, type: 3}
+      FramesPerSecond: 8
+    AttackHitFrame: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   UnitLayer: Units
+  MoveThreshold: 0.05
+  StopThreshold: 0.02
+  FacingDeadZone: 0.1
   SnapDistance: 2
   BarSprite: {fileID: 21300000, guid: 133485d18da21cd4c83d3aecaad955d7, type: 3}
   HealthBarBack: {r: 0.1, g: 0.1, b: 0.1, a: 0.85}

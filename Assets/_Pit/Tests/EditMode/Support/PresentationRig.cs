@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Units;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -14,7 +15,7 @@ namespace Pit.Tests.Support
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1) and the map root under it, a
     /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
     /// generated 4×4 sprites, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
-    /// and the shipped content catalog.
+    /// a complete fallback look of generated frames, and the shipped content catalog with its looks.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
@@ -51,10 +52,19 @@ namespace Pit.Tests.Support
             Scene.FollowCamera.Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
 
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
-            Config.UnitSprite = CreateSprite(Color.white, new Vector2(0.5f, 0f));
-            Config.CharacterColor = Color.blue;
-            Config.EnemyColor = Color.red;
+            Config.FallbackLook = new BodyLook
+            {
+                Idle = CreateClip(2),
+                Walk = CreateClip(4),
+                Attack = CreateClip(4),
+                AttackHitFrame = 2,
+                Die = CreateClip(3),
+                Tint = new Color(0.8f, 0.8f, 0.8f),
+            };
             Config.UnitLayer = "Units";
+            Config.MoveThreshold = 0.05f;
+            Config.StopThreshold = 0.02f;
+            Config.FacingDeadZone = 0.1f;
             Config.SnapDistance = 2f;
             Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
             Config.HealthBarBack = Color.black;
@@ -84,6 +94,8 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
+            Looks = new UnitLooks(Assets, Config);
+            Animator = new UnitAnimator(Config);
         }
 
         public PresentationScene Scene { get; }
@@ -94,6 +106,11 @@ namespace Pit.Tests.Support
 
         /// <summary>The shipped catalog's assets by id, as the presentation container builds them.</summary>
         public ContentAssetIndex Assets { get; }
+
+        /// <summary>The looks of the shipped catalog's classes and enemies, with the config's fallback look.</summary>
+        public UnitLooks Looks { get; }
+
+        public UnitAnimator Animator { get; }
 
         /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
@@ -113,6 +130,19 @@ namespace Pit.Tests.Support
             texture.SetPixels(pixels);
             texture.Apply();
             return Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), pivot, 4f));
+        }
+
+        /// <summary>A clip of distinct generated frames (pivot at the feet), as many back frames as front ones.</summary>
+        public SpriteClip CreateClip(int frames)
+        {
+            var clip = new SpriteClip { Front = new Sprite[frames], Back = new Sprite[frames] };
+            for (int i = 0; i < frames; i++)
+            {
+                clip.Front[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));
+                clip.Back[i] = CreateSprite(Color.gray, new Vector2(0.5f, 0f));
+            }
+
+            return clip;
         }
 
         public void Dispose()

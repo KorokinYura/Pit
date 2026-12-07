@@ -12,6 +12,8 @@ namespace Pit.ContentAssets
         public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
         public float BodyRadius = 0.3f;
+        [Tooltip("How it is drawn; read by presentation only. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
+        public BodyLook Look = new BodyLook();
         public SkillAsset? BasicAttack;
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Min(0)]

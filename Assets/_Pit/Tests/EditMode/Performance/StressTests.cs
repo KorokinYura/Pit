@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
@@ -127,67 +128,79 @@ namespace Pit.Tests.Performance
             }
 
             var units = UnitsIn(sim, "crowd0");
-            float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
 
             // No MapView: the crowd locations are not in the shipped catalog, so it would draw nothing and only warn.
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
+            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, rig.Config, rig.Destroyer);
 
-            // The first frame creates the pooled views; the measured frames only move them.
-            const int warmUpFrames = 10;
-            const int measuredFrames = 100;
-            const int legFrames = 10;
-            var frameMs = new double[measuredFrames];
-            double firstFrameMs = 0.0;
+            // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
+            // tick, the others only interpolate and animate). The first frame creates the pooled views; the measured
+            // frames only move them. Every frame is measured.
+            const int framesPerSecond = 60;
+            const int warmUpTicks = 10;
+            const int measuredTicks = 50;
+            const int legTicks = 10;
+            float frameSeconds = 1f / framesPerSecond;
+            var frameMs = new List<double>();
+            double firstFrameMs = -1.0;
             var positions = units.Select(sim.LocalPosition).ToArray();
             int movedViews = 0;
+            int tick = 0;
             int frame = 0;
-            for (; frame < warmUpFrames + measuredFrames; frame++)
+            float now = 0f;
+            for (; tick < warmUpTicks + measuredTicks; tick++)
             {
-                if (frame % legFrames == 0)
+                if (tick % legTicks == 0)
                 {
-                    OrderShuttle(sim, units, frame / legFrames % 2 == 0 ? 1f : -1f);
+                    OrderShuttle(sim, units, tick / legTicks % 2 == 0 ? 1f : -1f);
                 }
 
                 sim.Tick();
-                if (frame >= warmUpFrames)
+                if (tick >= warmUpTicks)
                 {
                     movedViews += CountMoved(sim, units, positions);
                 }
 
-                double ms = SyncFrame(watched, clock, views, frame * tickSeconds, tickSeconds);
-                if (frame == 0)
+                // The frames until the next tick is due (whole numbers, so every tick gets the same frames).
+                for (; frame * ticksPerSecond < (tick + 1) * framesPerSecond; frame++)
                 {
-                    firstFrameMs = ms;
-                }
-                else if (frame >= warmUpFrames)
-                {
-                    frameMs[frame - warmUpFrames] = ms;
+                    now = frame * frameSeconds;
+                    double ms = SyncAt(watched, clock, views, now);
+                    if (firstFrameMs < 0.0)
+                    {
+                        firstFrameMs = ms;
+                    }
+                    else if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                    }
                 }
             }
 
-            double millisecondsPerSync = frameMs.Sum() / measuredFrames;
+            double millisecondsPerSync = frameMs.Average();
             double worstMs = frameMs.Max();
-            double movedShare = (double)movedViews / (measuredFrames * unitCount);
+            double movedShare = (double)movedViews / (measuredTicks * unitCount);
             int visibleCount = views.Visible.Count;
 
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
             sim.Tick();
-            double switchMs = SyncFrame(watched, clock, views, frame * tickSeconds, tickSeconds);
+            now = frame * frameSeconds;
+            double switchMs = SyncAt(watched, clock, views, now);
             int switchedCount = views.Visible.Count;
 
             // A second view set's first frame creates its views again, with the code already compiled (the first frame
             // above also pays the JIT of the view code).
-            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
-            double freshMs = MeasureMs(() => freshViews.Sync((frame + 0.5f) * tickSeconds));
+            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, rig.Config, rig.Destroyer);
+            double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
-            TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per frame): {millisecondsPerSync:F3} ms per view sync, worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
+            TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per tick, {framesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
             Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit stayed visible");
             Assert.That(switchedCount, Is.EqualTo(enemyCount + 1), "the other location's units are drawn after the switch");
-            Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured frames");
+            Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
@@ -277,12 +290,13 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>One presentation frame in the frame order, without the map; returns the milliseconds of the unit view sync alone.</summary>
-        private double SyncFrame(WatchedLocation watched, TickClock clock, UnitViews views, float now, float tickSeconds)
+        /// <summary>One rendered frame at <paramref name="now"/>: refresh and clock as the loop does, then the timed view sync.</summary>
+        private double SyncAt(WatchedLocation watched, TickClock clock, UnitViews views, float now)
         {
             watched.Refresh();
             clock.Observe(now);
             long start = Stopwatch.GetTimestamp();
-            views.Sync(now + tickSeconds * 0.5f);
+            views.Sync(now);
             return ElapsedMs(start);
         }
 

@@ -30,10 +30,15 @@ namespace Pit.Presentation.Map
         /// </summary>
         public float ToViewWidth(float localDiameter)
         {
+            var axes = Axes();
+            return localDiameter * math.sqrt(axes.AlongX.x * axes.AlongX.x + axes.AlongY.x * axes.AlongY.x);
+        }
+
+        /// <summary>The view steps of the two local axes, for mapping local moves and the screen tile.</summary>
+        public ViewAxes Axes()
+        {
             var origin = ToView(float2.zero);
-            float alongX = ToView(new float2(1f, 0f)).x - origin.x;
-            float alongY = ToView(new float2(0f, 1f)).x - origin.x;
-            return localDiameter * math.sqrt(alongX * alongX + alongY * alongY);
+            return new ViewAxes(ToView(new float2(1f, 0f)) - origin, ToView(new float2(0f, 1f)) - origin);
         }
 
         /// <summary>The local position under a point of the view root's space.</summary>

@@ -40,7 +40,7 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            _units = new UnitViews(_sim.World, _watched, _projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config, _projection), _rig.Config, _rig.Destroyer);
+            _units = new UnitViews(_sim.World, _watched, _projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config), _rig.Looks, _rig.Animator, _rig.Config, _rig.Destroyer);
             _selection = new Selection(_sim.World, _watched);
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);

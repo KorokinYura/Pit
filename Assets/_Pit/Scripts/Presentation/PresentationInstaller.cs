@@ -46,6 +46,8 @@ namespace Pit.Presentation
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);
+            builder.Register<UnitLooks>(Lifetime.Singleton);
+            builder.Register<UnitAnimator>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);

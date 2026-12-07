@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
@@ -16,10 +18,10 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
-    /// with a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead, destroyed,
-    /// moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused entity index
-    /// is a new view. Reads the world only: one read-only query, plus each character's group (GroupMember, read from the
-    /// same chunks) for picking.
+    /// with its class's or enemy's look, facing where it moves and playing idle or walk, and a health bar. A unit gets a
+    /// view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched location
+    /// changed); views are keyed by <see cref="Entity"/>, so a reused entity index is a new view. Reads the world only: one read-only query, plus each character's group (GroupMember) for picking and
+    /// its class (Character) or enemy definition (EnemyUnit) for its look, read from the same chunks.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -28,18 +30,22 @@ namespace Pit.Presentation.Units
         private readonly IsoProjection _projection;
         private readonly TickClock _clock;
         private readonly UnitViewFactory _factory;
+        private readonly UnitLooks _looks;
+        private readonly UnitAnimator _animator;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitAnimator animator, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
             _projection = projection;
             _clock = clock;
             _factory = factory;
+            _looks = looks;
+            _animator = animator;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
@@ -74,6 +80,12 @@ namespace Pit.Presentation.Units
             return false;
         }
 
+        /// <summary>The view drawn for a unit this frame, if it has one.</summary>
+        public bool TryGetView(Entity unit, [MaybeNullWhen(false)] out UnitView view)
+        {
+            return _views.TryGet(unit, out view);
+        }
+
         /// <summary>Call after <see cref="WatchedLocation.Refresh"/> and <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Sync(float now)
         {
@@ -81,7 +93,7 @@ namespace Pit.Presentation.Units
             _views.BeginFrame();
             if (_watched.IsLocation)
             {
-                Draw(_clock.Alpha(now));
+                Draw(now, _clock.Alpha(now));
             }
 
             _views.EndFrame();
@@ -97,7 +109,7 @@ namespace Pit.Presentation.Units
         /// Reads each chunk of the watched location's living units once (Dead is enableable, so a chunk can hold dead units
         /// too, skipped here as the query's None skips them) and writes to a view only the values that changed.
         /// </summary>
-        private void Draw(float alpha)
+        private void Draw(float now, float alpha)
         {
             _views.SelectLocation(_watched.Index);
 
@@ -105,6 +117,8 @@ namespace Pit.Presentation.Units
             _query.CompleteDependency();
             _entityManager.CompleteDependencyBeforeRO<GroupMember>();
             _entityManager.CompleteDependencyBeforeRO<Dead>();
+            _entityManager.CompleteDependencyBeforeRO<Character>();
+            _entityManager.CompleteDependencyBeforeRO<EnemyUnit>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -113,6 +127,10 @@ namespace Pit.Presentation.Units
             var statsHandle = _entityManager.GetComponentTypeHandle<FinalStats>(true);
             var groupHandle = _entityManager.GetComponentTypeHandle<GroupMember>(true);
             var deadHandle = _entityManager.GetComponentTypeHandle<Dead>(true);
+            var characterHandle = _entityManager.GetComponentTypeHandle<Character>(true);
+            var enemyHandle = _entityManager.GetComponentTypeHandle<EnemyUnit>(true);
+            // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
+            var axes = _projection.Axes();
             using var chunks = _query.ToArchetypeChunkArray(Allocator.Temp);
             foreach (var chunk in chunks)
             {
@@ -122,7 +140,10 @@ namespace Pit.Presentation.Units
                 var radii = chunk.GetNativeArray(ref radiusHandle);
                 var healths = chunk.GetNativeArray(ref healthHandle);
                 var stats = chunk.GetNativeArray(ref statsHandle);
-                bool isCharacter = chunk.Has<Character>();
+                bool isCharacter = chunk.Has(ref characterHandle);
+                var characters = isCharacter ? chunk.GetNativeArray(ref characterHandle) : default;
+                bool isEnemy = chunk.Has(ref enemyHandle);
+                var enemies = isEnemy ? chunk.GetNativeArray(ref enemyHandle) : default;
                 bool hasGroup = chunk.Has(ref groupHandle);
                 var groups = hasGroup ? chunk.GetNativeArray(ref groupHandle) : default;
                 for (int i = 0; i < chunk.Count; i++)
@@ -135,7 +156,18 @@ namespace Pit.Presentation.Units
 
                     var entity = entities[i];
                     var position = transforms[i].Position.xy - _watched.Origin;
-                    var view = Follow(entity, position, teams[i].Value, radii[i].Value, out bool isNew);
+                    var view = _views.Get(entity, out bool isNew);
+                    if (isNew)
+                    {
+                        var look = isCharacter ? _looks.ForClass(characters[i].ClassId) : isEnemy ? _looks.ForEnemy(enemies[i].DefinitionId) : _looks.Fallback;
+                        Start(view, entity.Index, look, position, now);
+                    }
+                    else if (view.Tick != _clock.Tick)
+                    {
+                        Follow(view, position, now, axes);
+                    }
+
+                    _animator.Animate(view, now);
                     var viewPosition = _projection.ToView(math.lerp(view.Previous, view.Current, alpha));
                     if (isNew || !viewPosition.Equals(view.Position))
                     {
@@ -157,32 +189,33 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// The unit's view with its tick positions up to date: a new view stands at the newest position; on a new tick the
-        /// newest position becomes Current and the old Current becomes Previous, unless the unit jumped farther than the
-        /// snap distance (sent in, respawned), which puts both at the newest position.
+        /// A view just taken for a unit: styled for its look, standing at the newest position, facing front right, idle
+        /// (its loop phase from the entity index).
         /// </summary>
-        private UnitView Follow(Entity entity, float2 position, TeamKind team, float radius, out bool isNew)
+        private void Start(UnitView view, int entityIndex, BodyLook look, float2 position, float now)
+        {
+            _factory.Apply(view, look);
+            view.Previous = position;
+            view.Current = position;
+            view.Tick = _clock.Tick;
+            _animator.Begin(view, entityIndex, now);
+        }
+
+        /// <summary>
+        /// On a new tick the newest position becomes Current and the old Current becomes Previous, unless the unit jumped
+        /// farther than the snap distance (sent in, respawned), which puts both at the newest position. The drawn move per
+        /// tick between the two then sets the facing and the clip (<see cref="UnitAnimator.Move"/>). Measured across
+        /// ticks, not frames, so the interpolation within a tick never flickers walk and idle.
+        /// </summary>
+        private void Follow(UnitView view, float2 position, float now, ViewAxes axes)
         {
             uint tick = _clock.Tick;
-            var view = _views.Get(entity, out isNew);
-            if (isNew)
-            {
-                _factory.Apply(view, team, radius);
-                view.Previous = position;
-                view.Current = position;
-                view.Tick = tick;
-                return view;
-            }
-
-            if (view.Tick != tick)
-            {
-                bool isJump = math.distance(view.Current, position) > _config.SnapDistance;
-                view.Previous = isJump ? position : view.Current;
-                view.Current = position;
-                view.Tick = tick;
-            }
-
-            return view;
+            uint ticks = math.max(tick - view.Tick, 1u);
+            bool isJump = math.distance(view.Current, position) > _config.SnapDistance;
+            view.Previous = isJump ? position : view.Current;
+            view.Current = position;
+            view.Tick = tick;
+            _animator.Move(view, axes.ToView((view.Current - view.Previous) / ticks), axes.ScreenTile, now);
         }
 
         private float CalculateHealthFraction(Health health, FinalStats stats)
