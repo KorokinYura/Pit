@@ -2,6 +2,9 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using UnityEditor;
 using UnityEngine;
@@ -36,6 +39,16 @@ namespace Pit.Tests.Content
             Assert.That(config.MoveThreshold, Is.GreaterThan(0f));
             Assert.That(config.StopThreshold, Is.InRange(0f, config.MoveThreshold), "walking keeps going at a lower speed than it starts at");
             Assert.That(config.FacingDeadZone, Is.InRange(0f, 0.5f));
+        }
+
+        [Test]
+        public void ShippedLayerOrders_HoldEveryLayerOnce()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            var layers = (UnitLayer[])System.Enum.GetValues(typeof(UnitLayer));
+
+            Assert.That(config.FrontLayerOrder, Is.EquivalentTo(layers), "front");
+            Assert.That(config.BackLayerOrder, Is.EquivalentTo(layers), "back");
         }
 
         [Test]
@@ -92,6 +105,59 @@ namespace Pit.Tests.Content
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Every shipped main-slot item's look fits the humanoid rig: its worn clips (and the off-hand clips of every
+        /// one-handed weapon) have as many frames per clip and direction as the warrior's body. An item with no frames at
+        /// all in a clip set has no look of that kind and is not drawn, which is no rig mismatch (whether every item has a
+        /// look is checked apart).
+        /// </summary>
+        [Test]
+        public void EveryShippedGearLook_MatchesTheHumanoidRig()
+        {
+            BodyLook? warrior = null;
+            var items = new List<ItemAsset>();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is ClassAsset { name: "warrior" } characterClass)
+                {
+                    warrior = characterClass.Look;
+                }
+                else if (asset is ItemAsset item && default(EquipmentFit).IsMain(item.Equipment))
+                {
+                    items.Add(item);
+                }
+            }
+
+            Assert.That(warrior, Is.Not.Null, "the warrior is the humanoid rig");
+            Assert.That(items, Is.Not.Empty);
+            foreach (var item in items)
+            {
+                Assert.That(item.Look, Is.Not.Null, item.name);
+                AssertFitsRig(item.Look.Worn, warrior!, $"{item.name}: worn");
+                if (item.Equipment == EquipmentType.OneHandedWeapon)
+                {
+                    AssertFitsRig(item.Look.OffHand, warrior!, $"{item.name}: off hand");
+                }
+            }
+        }
+
+        private void AssertFitsRig(GearClips clips, BodyLook rig, string name)
+        {
+            if (clips.IsEmpty)
+            {
+                return;
+            }
+
+            foreach (var (gear, body, clip) in new[] { (clips.Idle, rig.Idle, "idle"), (clips.Walk, rig.Walk, "walk"), (clips.Attack, rig.Attack, "attack"), (clips.Die, rig.Die, "die") })
+            {
+                Assert.That(gear.Front, Has.Length.EqualTo(body.Front.Length), $"{name} {clip} front frames");
+                Assert.That(gear.Back, Has.Length.EqualTo(body.Back.Length), $"{name} {clip} back frames");
+                Assert.That(gear.IsComplete, Is.True, $"{name} {clip}: no missing sprite");
+            }
+
+            Assert.That(clips.Fits(rig), Is.True, name);
         }
 
         /// <summary>Each shipped class and enemy: its key, its look and its body radius.</summary>

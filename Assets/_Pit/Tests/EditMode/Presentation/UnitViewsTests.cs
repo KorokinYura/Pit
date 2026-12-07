@@ -987,7 +987,7 @@ namespace Pit.Tests.Presentation
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
             var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
-            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Animator, new Corpses(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, _rig.Animator, _rig.Config), _rig.Config, _rig.Destroyer);
+            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, new Corpses(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, _rig.Animator, _rig.Layers, _rig.Config), _rig.Config, _rig.Destroyer);
         }
 
         private ClassAsset ShippedClass(string key)

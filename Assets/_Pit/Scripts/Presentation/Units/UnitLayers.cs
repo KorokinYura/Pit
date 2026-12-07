@@ -1,0 +1,251 @@
+using System;
+using System.Collections.Generic;
+using Pit.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Unity.Entities;
+using UnityEngine;
+
+namespace Pit.Presentation.Units
+{
+    /// <summary>
+    /// The gear a character view draws over its body: each main equipment slot's item on its own layer (main hand, off
+    /// hand, helmet, armor, gloves, boots), with its look's worn clips; a one-handed weapon in the off hand with its look's
+    /// off-hand clips. An item without a look (no frames in those clips) is not drawn; one whose clips don't match the
+    /// body's frame counts is not drawn either and logged once. Each item is checked once per body look and remembered.
+    /// Also sorts a view's layers by the facing (<see cref="PresentationConfig.FrontLayerOrder"/>,
+    /// <see cref="PresentationConfig.BackLayerOrder"/>). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
+    /// </summary>
+    public sealed class UnitLayers
+    {
+        private readonly ContentAssetIndex _assets;
+        private readonly PresentationConfig _config;
+        private readonly FacingRules _facing = default;
+        private readonly WornGear _hidden = new WornGear(null, Color.white);
+        private readonly Dictionary<(ContentId Item, bool IsOffHand, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, bool, BodyLook), WornGear>();
+        // What Apply shows on each layer, filled per call.
+        private readonly WornGear[] _shown;
+
+        public UnitLayers(ContentAssetIndex assets, PresentationConfig config)
+        {
+            _assets = assets;
+            _config = config;
+            int count = Enum.GetValues(typeof(UnitLayer)).Length;
+            _shown = new WornGear[count];
+            CheckOrder(config.FrontLayerOrder, nameof(PresentationConfig.FrontLayerOrder), count);
+            CheckOrder(config.BackLayerOrder, nameof(PresentationConfig.BackLayerOrder), count);
+        }
+
+        /// <summary>How many times equipment was applied to a view: the sync re-reads it only when it can have changed.</summary>
+        public int AppliedCount { get; private set; }
+
+        /// <summary>
+        /// Shows each main slot's item on its layer and hides the layers of empty slots and of items that can't be drawn.
+        /// Call after the view's body look is applied.
+        /// </summary>
+        public void Apply(UnitView view, DynamicBuffer<EquipmentSlot> equipment)
+        {
+            AppliedCount++;
+            Array.Fill(_shown, _hidden);
+            var body = view.Look!;
+            for (int i = 0; i < equipment.Length; i++)
+            {
+                var slot = equipment[i];
+                if (!slot.IsEmpty && TryGetLayer(slot.Kind, out var layer))
+                {
+                    _shown[(int)layer] = Resolve(slot.ItemId, layer == UnitLayer.OffHand, body);
+                }
+            }
+
+            for (int layer = 0; layer < _shown.Length; layer++)
+            {
+                if (layer != (int)UnitLayer.Body)
+                {
+                    Show(view, layer, _shown[layer]);
+                }
+            }
+        }
+
+        /// <summary>Hides every gear layer and gives it its plain color back: an enemy's view, or a view going to the pool.</summary>
+        public void Clear(UnitView view)
+        {
+            for (int layer = 0; layer < view.Renderers.Length; layer++)
+            {
+                if (layer != (int)UnitLayer.Body)
+                {
+                    Show(view, layer, _hidden);
+                }
+            }
+        }
+
+        /// <summary>Sorts the view's layers for a facing: the facing's order from the config, bottom first.</summary>
+        public void Order(UnitView view, Facing facing)
+        {
+            var order = _facing.IsBack(facing) ? _config.BackLayerOrder : _config.FrontLayerOrder;
+            if (order == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < order.Length; i++)
+            {
+                view.Renderers[(int)order[i]].sortingOrder = i;
+            }
+        }
+
+        /// <summary>Fades the shown gear layers to <paramref name="share"/> of their tints' alpha (a fading corpse).</summary>
+        public void Fade(UnitView view, float share)
+        {
+            for (int layer = 0; layer < view.Renderers.Length; layer++)
+            {
+                if (view.LayerClips[layer] != null)
+                {
+                    var color = view.LayerTints[layer];
+                    color.a *= share;
+                    view.Renderers[layer].color = color;
+                }
+            }
+        }
+
+        /// <summary>Writes a layer's gear only when it changed; a change makes the next frame be written in full.</summary>
+        private void Show(UnitView view, int layer, in WornGear gear)
+        {
+            if (ReferenceEquals(view.LayerClips[layer], gear.Clips) && view.LayerTints[layer] == gear.Tint)
+            {
+                return;
+            }
+
+            var renderer = view.Renderers[layer];
+            bool isShown = gear.Clips != null;
+            view.LayerClips[layer] = gear.Clips;
+            view.LayerTints[layer] = gear.Tint;
+            renderer.color = gear.Tint;
+            renderer.enabled = isShown;
+            if (!isShown)
+            {
+                renderer.sprite = null;
+            }
+
+            view.Frame = -1;
+        }
+
+        /// <summary>The clips and tint an item is drawn with over a body, checked once per item, hand and body look.</summary>
+        private WornGear Resolve(ContentId itemId, bool isOffHand, BodyLook body)
+        {
+            var key = (itemId, isOffHand, body);
+            if (_gear.TryGetValue(key, out var gear))
+            {
+                return gear;
+            }
+
+            gear = Check(itemId, isOffHand, body);
+            _gear.Add(key, gear);
+            return gear;
+        }
+
+        private WornGear Check(ContentId itemId, bool isOffHand, BodyLook body)
+        {
+            if (!_assets.TryGetItem(itemId, out var item))
+            {
+                Debug.LogWarning($"No item asset with content id {itemId.Value} in the content catalog; its gear is not drawn.");
+                return _hidden;
+            }
+
+            var look = item.Look;
+            if (look == null)
+            {
+                return _hidden;
+            }
+
+            // Only a one-handed weapon has off-hand clips; a shield is worn in the off hand as in its own slot.
+            bool usesOffHandClips = isOffHand && item.Equipment == EquipmentType.OneHandedWeapon;
+            var clips = usesOffHandClips ? look.OffHand : look.Worn;
+            string kind = usesOffHandClips ? "OffHand" : "Worn";
+            if (clips == null || clips.IsEmpty)
+            {
+                return _hidden;
+            }
+
+            if (!clips.Fits(body))
+            {
+                var mismatched = new List<string>();
+                AddIfMismatched(mismatched, "Idle", clips.Idle, body.Idle);
+                AddIfMismatched(mismatched, "Walk", clips.Walk, body.Walk);
+                AddIfMismatched(mismatched, "Attack", clips.Attack, body.Attack);
+                AddIfMismatched(mismatched, "Die", clips.Die, body.Die);
+                Debug.LogWarning($"Item '{item.name}' has {kind} clips ({string.Join(", ", mismatched)}) that don't match the body's frame counts (or are incomplete); it is not drawn.");
+                return _hidden;
+            }
+
+            return new WornGear(clips, look.Tint);
+        }
+
+        private void AddIfMismatched(List<string> mismatched, string name, SpriteClip? clip, SpriteClip body)
+        {
+            if (clip == null || !clip.IsComplete || clip.Front.Length != body.Front.Length)
+            {
+                mismatched.Add(name);
+            }
+        }
+
+        private bool TryGetLayer(EquipmentSlotKind kind, out UnitLayer layer)
+        {
+            switch (kind)
+            {
+                case EquipmentSlotKind.MainHand:
+                    layer = UnitLayer.MainHand;
+                    return true;
+                case EquipmentSlotKind.OffHand:
+                    layer = UnitLayer.OffHand;
+                    return true;
+                case EquipmentSlotKind.Helmet:
+                    layer = UnitLayer.Helmet;
+                    return true;
+                case EquipmentSlotKind.Armor:
+                    layer = UnitLayer.Armor;
+                    return true;
+                case EquipmentSlotKind.Gloves:
+                    layer = UnitLayer.Gloves;
+                    return true;
+                case EquipmentSlotKind.Boots:
+                    layer = UnitLayer.Boots;
+                    return true;
+                default:
+                    layer = default;
+                    return false;
+            }
+        }
+
+        /// <summary>An order must name every layer once, or some layer's sorting is left as it was: an error says so.</summary>
+        private void CheckOrder(UnitLayer[]? order, string name, int count)
+        {
+            var seen = new HashSet<UnitLayer>();
+            bool isValid = order != null && order.Length == count;
+            if (isValid)
+            {
+                foreach (var layer in order!)
+                {
+                    isValid &= seen.Add(layer);
+                }
+            }
+
+            if (!isValid)
+            {
+                Debug.LogError($"PresentationConfig.{name} must name every unit layer exactly once ({string.Join(", ", Enum.GetNames(typeof(UnitLayer)))}); units are drawn with their layers out of order.");
+            }
+        }
+
+        /// <summary>The clips and tint a gear layer shows; no clips: hidden.</summary>
+        private readonly struct WornGear
+        {
+            public readonly GearClips? Clips;
+            public readonly Color Tint;
+
+            public WornGear(GearClips? clips, Color tint)
+            {
+                Clips = clips;
+                Tint = tint;
+            }
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System;
 using Pit.ContentAssets;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -20,8 +21,8 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view with its body layers (a sorting group at the feet on the unit layer) and a health bar (back, fill) on the
-        /// overlay layer.
+        /// A view with its sprite layers (a sorting group at the feet on the unit layer: the body and one renderer per gear
+        /// layer, hidden until gear is applied to it) and a health bar (back, fill) on the overlay layer.
         /// </summary>
         public UnitView Create()
         {
@@ -33,9 +34,16 @@ namespace Pit.Presentation.Units
             // The layers sort as one at the feet, like walls and props, so a prop in front of the unit covers all of them.
             var layersGroup = layers.AddComponent<SortingGroup>();
             layersGroup.sortingLayerName = _config.UnitLayer;
-            var body = CreateRenderer("Body", layers.transform, null, Color.white);
-            body.sortingLayerName = _config.UnitLayer;
-            body.spriteSortPoint = SpriteSortPoint.Pivot;
+            var kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
+            var renderers = new SpriteRenderer[kinds.Length];
+            foreach (var layer in kinds)
+            {
+                var renderer = CreateRenderer(layer.ToString(), layers.transform, null, Color.white);
+                renderer.sortingLayerName = _config.UnitLayer;
+                renderer.spriteSortPoint = SpriteSortPoint.Pivot;
+                renderer.enabled = layer == UnitLayer.Body;
+                renderers[(int)layer] = renderer;
+            }
 
             var bar = new GameObject("HealthBar");
             bar.transform.SetParent(root.transform, false);
@@ -48,7 +56,7 @@ namespace Pit.Presentation.Units
             fill.sortingLayerName = _config.OverlayLayer;
             fill.sortingOrder = back.sortingOrder + 1;
 
-            return new UnitView(root, layers.transform, body, bar.transform, fill.transform);
+            return new UnitView(root, layers.transform, renderers, bar.transform, fill.transform);
         }
 
         /// <summary>

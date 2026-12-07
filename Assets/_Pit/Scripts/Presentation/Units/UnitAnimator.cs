@@ -5,7 +5,8 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// What a unit view shows of its look: the facing and clip from its drawn movement and its swings, and the clip's
-    /// frame over time. Writes a body sprite only when the frame, the front/back side or the look changed. Looping clips
+    /// frame over time, on the body and on every shown gear layer (the same clip and frame; <see cref="UnitLayers"/>).
+    /// Writes the sprites only when the frame, the front/back side, the look or the gear changed. Looping clips
     /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled,
@@ -14,12 +15,14 @@ namespace Pit.Presentation.Units
     public sealed class UnitAnimator
     {
         private readonly PresentationConfig _config;
+        private readonly UnitLayers _layers;
         private readonly FacingRules _facing = default;
         private readonly ClipPlayer _player = default;
 
-        public UnitAnimator(PresentationConfig config)
+        public UnitAnimator(PresentationConfig config, UnitLayers layers)
         {
             _config = config;
+            _layers = layers;
         }
 
         /// <summary>A view just taken for a unit (its look applied): facing front right, idle, at the index's phase.</summary>
@@ -104,8 +107,21 @@ namespace Pit.Presentation.Units
                 return;
             }
 
+            bool isBack = _facing.IsBack(view.Facing);
             var clip = ClipOf(view.Look!, view.Clip);
-            view.Body.sprite = _facing.IsBack(view.Facing) ? clip.Back[frame] : clip.Front[frame];
+            view.Body.sprite = isBack ? clip.Back[frame] : clip.Front[frame];
+            // Gear clips are as long as the body's (checked when applied), so they show the body's frame.
+            var layerClips = view.LayerClips;
+            for (int layer = 0; layer < layerClips.Length; layer++)
+            {
+                var gear = layerClips[layer];
+                if (gear != null)
+                {
+                    var gearClip = ClipOf(gear, view.Clip);
+                    view.Renderers[layer].sprite = isBack ? gearClip.Back[frame] : gearClip.Front[frame];
+                }
+            }
+
             view.Frame = frame;
         }
 
@@ -140,9 +156,10 @@ namespace Pit.Presentation.Units
                 view.Layers.localScale = new Vector3(_facing.IsMirrored(facing) ? -1f : 1f, 1f, 1f);
             }
 
-            // Mirroring alone shows the same sprite; only the other side's frames need a write.
+            // Mirroring alone shows the same sprite; only the other side's frames (and layer order) need a write.
             if (isNew || _facing.IsBack(facing) != _facing.IsBack(view.Facing))
             {
+                _layers.Order(view, facing);
                 view.Frame = -1;
             }
 
@@ -173,6 +190,21 @@ namespace Pit.Presentation.Units
             const double goldenRatioStep = 0.6180339887498949;
             double phase = entityIndex * goldenRatioStep;
             return (float)(phase - System.Math.Floor(phase));
+        }
+
+        private SpriteClip ClipOf(GearClips gear, UnitClip clip)
+        {
+            switch (clip)
+            {
+                case UnitClip.Walk:
+                    return gear.Walk;
+                case UnitClip.Attack:
+                    return gear.Attack;
+                case UnitClip.Die:
+                    return gear.Die;
+                default:
+                    return gear.Idle;
+            }
         }
 
         private SpriteClip ClipOf(BodyLook look, UnitClip clip)

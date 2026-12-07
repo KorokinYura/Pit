@@ -11,7 +11,8 @@ namespace Pit.Presentation.Units
     /// frame sees (a <see cref="UnitDiedEvent"/> of the newest tick) keeps its view, taken out of the unit views' set: no
     /// longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it plays die where the unit
     /// fell, its health bar hidden, lies <see cref="PresentationConfig.CorpseSeconds"/>, fades over
-    /// <see cref="PresentationConfig.CorpseFadeSeconds"/> and goes back to the pool whole (its tint and health bar back).
+    /// <see cref="PresentationConfig.CorpseFadeSeconds"/> with all its gear and goes back to the pool whole (its tint and
+    /// health bar back, no gear shown).
     /// A corpse reads nothing from the world; a death in a tick no frame saw leaves none, and a change of the watched
     /// location releases every corpse. Reads the world only: the death events, through a read-only query.
     /// </summary>
@@ -21,16 +22,18 @@ namespace Pit.Presentation.Units
         private readonly IsoProjection _projection;
         private readonly TickClock _clock;
         private readonly UnitAnimator _animator;
+        private readonly UnitLayers _layers;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _deathQuery;
         private readonly List<UnitView> _views = new List<UnitView>();
 
-        public Corpses(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitAnimator animator, PresentationConfig config)
+        public Corpses(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitAnimator animator, UnitLayers layers, PresentationConfig config)
         {
             _watched = watched;
             _projection = projection;
             _clock = clock;
             _animator = animator;
+            _layers = layers;
             _config = config;
             // Owned by the world and disposed with it.
             _deathQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<UnitDiedEvent>());
@@ -112,9 +115,11 @@ namespace Pit.Presentation.Units
                 _animator.Animate(view, now);
                 if (fading > 0f)
                 {
+                    float share = 1f - fading / _config.CorpseFadeSeconds;
                     var color = view.Look!.Tint;
-                    color.a *= 1f - fading / _config.CorpseFadeSeconds;
+                    color.a *= share;
                     view.Body.color = color;
+                    _layers.Fade(view, share);
                 }
             }
         }
@@ -128,13 +133,14 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Gives a corpse's view back whole (its tint and health bar), so the unit that takes it next is drawn as any;
-        /// the last corpse takes its place (order doesn't matter).
+        /// Gives a corpse's view back whole (its tint and health bar back, its gear hidden), so the unit that takes it next
+        /// is drawn as any; the last corpse takes its place (order doesn't matter).
         /// </summary>
         private void ReleaseAt(EntityViewSet<UnitView> unitViews, int index)
         {
             var view = _views[index];
             view.Body.color = view.Look!.Tint;
+            _layers.Clear(view);
             view.HealthBar.gameObject.SetActive(true);
             unitViews.Release(view);
             int last = _views.Count - 1;

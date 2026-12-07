@@ -21,7 +21,7 @@ namespace Pit.Tests.Presentation
         {
             _rig = new PresentationRig();
             _factory = new UnitViewFactory(_rig.Scene, _rig.Config);
-            _animator = new UnitAnimator(_rig.Config);
+            _animator = new UnitAnimator(_rig.Config, _rig.Layers);
         }
 
         [TearDown]

@@ -134,7 +134,7 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Config), rig.Config, rig.Destroyer);
+            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
 
             // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
             // tick, the others only interpolate and animate). The first frame creates the pooled views; the measured
@@ -194,7 +194,7 @@ namespace Pit.Tests.Performance
 
             // A second view set's first frame creates its views again, with the code already compiled (the first frame
             // above also pays the JIT of the view code).
-            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Config), rig.Config, rig.Destroyer);
+            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
             double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
             TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per tick, {framesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");

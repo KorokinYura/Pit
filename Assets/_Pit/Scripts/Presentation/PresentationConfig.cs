@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Presentation.Units;
 using TMPro;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes and enemies (on their content assets): the fallback look, sprites, the number font, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer orders, sprites, the number font, colors, sizes, sorting
     /// layers, the zoom range, panning and the arrow-key step. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance, steering), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -19,6 +20,10 @@ namespace Pit.Presentation
         public BodyLook FallbackLook = new BodyLook();
         [Tooltip("Sorting layer of unit bodies.")]
         public string UnitLayer = null!;
+        [Tooltip("How a unit's layers sort while it faces the viewer (front right or left), bottom first; each layer exactly once.")]
+        public UnitLayer[] FrontLayerOrder = null!;
+        [Tooltip("How a unit's layers sort while it faces away (back right or left), bottom first; each layer exactly once.")]
+        public UnitLayer[] BackLayerOrder = null!;
         [Tooltip("A standing unit starts walking when its drawn position moves at least this far (screen tiles) per simulation tick; less keeps it standing (idle, its facing kept).")]
         public float MoveThreshold;
         [Tooltip("A walking unit keeps walking while it moves at least this far (screen tiles) per tick; below it stops. At most MoveThreshold: the gap keeps units jostled in a crowd from flickering between walk and idle.")]

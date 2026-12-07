@@ -4,6 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Sim.Combat;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
@@ -23,9 +24,11 @@ namespace Pit.Presentation.Units
     /// its target) and a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead,
     /// destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused
     /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>).
+    /// A character's equipment is drawn over its body (<see cref="UnitLayers"/>), re-read only for a view just taken or
+    /// when its chunk's equipment may have changed since the last sync.
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
-    /// Character, or enemy definition, EnemyUnit, for its look, and its Swing read from the same chunks) and the
-    /// target's position at a swing's start.
+    /// Character, or enemy definition, EnemyUnit, for its look, its EquipmentSlot buffer and its Swing read from the same
+    /// chunks) and the target's position at a swing's start.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -35,14 +38,17 @@ namespace Pit.Presentation.Units
         private readonly TickClock _clock;
         private readonly UnitViewFactory _factory;
         private readonly UnitLooks _looks;
+        private readonly UnitLayers _layers;
         private readonly UnitAnimator _animator;
         private readonly Corpses _corpses;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
+        // The world's system version at the last walk: a chunk whose equipment changed after it has a newer one.
+        private uint _lastSyncVersion;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitAnimator animator, Corpses corpses, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, UnitAnimator animator, Corpses corpses, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -50,6 +56,7 @@ namespace Pit.Presentation.Units
             _clock = clock;
             _factory = factory;
             _looks = looks;
+            _layers = layers;
             _animator = animator;
             _corpses = corpses;
             _config = config;
@@ -132,6 +139,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<Character>();
             _entityManager.CompleteDependencyBeforeRO<EnemyUnit>();
             _entityManager.CompleteDependencyBeforeRO<Swing>();
+            _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -143,6 +151,9 @@ namespace Pit.Presentation.Units
             var characterHandle = _entityManager.GetComponentTypeHandle<Character>(true);
             var enemyHandle = _entityManager.GetComponentTypeHandle<EnemyUnit>(true);
             var swingHandle = _entityManager.GetComponentTypeHandle<Swing>(true);
+            var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
+            uint lastSyncVersion = _lastSyncVersion;
+            _lastSyncVersion = _entityManager.GlobalSystemVersion;
             // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
             var axes = _projection.Axes();
             using var chunks = _query.ToArchetypeChunkArray(Allocator.Temp);
@@ -162,6 +173,10 @@ namespace Pit.Presentation.Units
                 var groups = hasGroup ? chunk.GetNativeArray(ref groupHandle) : default;
                 bool hasSwing = chunk.Has(ref swingHandle);
                 var swings = hasSwing ? chunk.GetNativeArray(ref swingHandle) : default;
+                bool hasEquipment = isCharacter && chunk.Has(ref equipmentHandle);
+                // Whole-chunk granularity: true when any system wrote (or could write) a buffer of the chunk since the last walk.
+                bool isEquipmentChanged = hasEquipment && chunk.DidChange(ref equipmentHandle, lastSyncVersion);
+                var equipment = hasEquipment ? chunk.GetBufferAccessorRO(ref equipmentHandle) : default;
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     // False also in a chunk without Dead.
@@ -190,6 +205,19 @@ namespace Pit.Presentation.Units
                         }
 
                         Follow(view, position, now, axes);
+                    }
+
+                    if (isNew || isEquipmentChanged)
+                    {
+                        // A view just taken may have shown another unit's gear.
+                        if (hasEquipment)
+                        {
+                            _layers.Apply(view, equipment[i]);
+                        }
+                        else
+                        {
+                            _layers.Clear(view);
+                        }
                     }
 
                     // After the move, so the target's direction wins over the last step's.

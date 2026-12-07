@@ -1,0 +1,487 @@
+using System.Collections.Generic;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Pit.Tests.Presentation
+{
+    /// <summary>
+    /// Equipment drawn on characters: the unit views of a test world drawn with a catalog of the shipped warrior and rat
+    /// and generated gear looks for the test content's items (as long as the warrior's clips unless a test says otherwise).
+    /// </summary>
+    public sealed class UnitLayersTests
+    {
+        // TestConfig runs 10 ticks per second.
+        private const float TickSeconds = 0.1f;
+        private const int MainHandSlot = 0;
+        private const int OffHandSlot = 1;
+        private const int HelmetSlot = 2;
+
+        private readonly List<Object> _created = new List<Object>();
+        private SimTestWorld _sim = null!;
+        private PresentationRig _rig = null!;
+        private ContentCatalog _catalog = null!;
+        private WatchedLocation _watched = null!;
+        private TickClock _clock = null!;
+        private IsoProjection _projection = null!;
+        private UnitLayers _layers = null!;
+        private UnitViews _views = null!;
+        private BodyLook _warrior = null!;
+        private Entity _hero;
+        private Entity _group;
+        private float _now = 100f;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _sim = new SimTestWorld();
+            _sim.DisableDecisions();
+            _rig = new PresentationRig();
+            Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True);
+            Assert.That(_rig.Assets.TryGetEnemy(new ContentId("rat"), out var rat), Is.True);
+            _warrior = warrior!.Look;
+            _catalog = Track(ScriptableObject.CreateInstance<ContentCatalog>());
+            _catalog.Assets.Add(warrior);
+            _catalog.Assets.Add(rat!);
+            AddItem("rusty_sword", EquipmentType.OneHandedWeapon, withOffHand: true);
+            AddItem("iron_sword", EquipmentType.OneHandedWeapon, withOffHand: true);
+            AddItem("great_axe", EquipmentType.TwoHandedWeapon);
+            AddItem("wooden_shield", EquipmentType.Shield);
+            AddItem("leather_cap", EquipmentType.Helmet);
+            // Without a look.
+            var bare = Track(ScriptableObject.CreateInstance<ItemAsset>());
+            bare.name = "iron_helmet";
+            bare.Equipment = EquipmentType.Helmet;
+            _catalog.Assets.Add(bare);
+            // A walk one frame shorter than the warrior's.
+            var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon);
+            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Front.Length - 1);
+
+            var assets = new ContentAssetIndex(_catalog);
+            _watched = new WatchedLocation(_sim.World);
+            _clock = new TickClock(_sim.World);
+            _projection = new IsoProjection(_rig.Scene);
+            _layers = new UnitLayers(assets, _rig.Config);
+            var animator = new UnitAnimator(_rig.Config, _layers);
+            var corpses = new Corpses(_sim.World, _watched, _projection, _clock, animator, _layers, _rig.Config);
+            _views = new UnitViews(_sim.World, _watched, _projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config), new UnitLooks(assets, _rig.Config), _layers, animator, corpses, _rig.Config, _rig.Destroyer);
+
+            _hero = _sim.Hire("hero", "warrior");
+            _group = _sim.CreateGroup(_hero);
+            _sim.SendGroup(_group, "field");
+            _sim.Observe(_group);
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            _views?.Dispose();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
+            _views = null!;
+            _rig = null!;
+            _sim = null!;
+        }
+
+        [Test]
+        public void EquippedItems_DrawnOnTheirLayers()
+        {
+            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            _sim.Equip(_hero, "wooden_shield", OffHandSlot);
+            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+
+            DrawAtAlpha(1f);
+
+            AssertShows(_hero, UnitLayer.MainHand, Item("great_axe").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.OffHand, Item("wooden_shield").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).color, Is.EqualTo(Item("great_axe").Look.Tint));
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).transform.parent, Is.SameAs(ViewFor(_hero).Layers), "mirrored with the body");
+        }
+
+        [Test]
+        public void EmptySlot_LayerHidden()
+        {
+            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+
+            DrawAtAlpha(1f);
+
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            {
+                Assert.That(Renderer(_hero, layer).enabled, Is.False, layer.ToString());
+            }
+
+            Assert.That(Renderer(_hero, UnitLayer.Helmet).enabled, Is.True);
+            Assert.That(Renderer(_hero, UnitLayer.Body).enabled, Is.True);
+        }
+
+        [Test]
+        public void ItemWithoutLook_LayerHidden()
+        {
+            _sim.Equip(_hero, "iron_helmet", HelmetSlot);
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.Helmet).enabled, Is.False);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void Layers_PlayTheBodysFrame()
+        {
+            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            // Local -y goes right and down the screen: front right, unmirrored.
+            StepHero(new float2(0f, -0.25f), 1);
+            var view = ViewFor(_hero);
+            var sword = Item("rusty_sword").Look.Worn;
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: walking");
+            float start = view.ClipStart;
+            for (int i = 0; i < _warrior.Walk.Front.Length; i++)
+            {
+                _views.Sync(start + (i + 0.5f) / _warrior.Walk.FramesPerSecond);
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Walk.Front[i]), $"precondition: body walk frame {i}");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Walk.Front[i]), $"walk frame {i}");
+            }
+
+            // A swing at a rat up the local y: back left, the attack clip's back frames.
+            var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(_hero) + new float2(0f, 2f));
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(_hero, new Swing { SkillId = new ContentId("slash"), Target = rat, StartTick = tick, ImpactTick = tick + 4 });
+            _sim.EntityManager.SetComponentEnabled<Swing>(_hero, true);
+            float swingStart = _now + 1f;
+            DrawAt(swingStart);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: attacking");
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: facing the rat");
+            var seen = new HashSet<int>();
+            for (float time = swingStart; view.Clip == UnitClip.Attack; time += 0.01f)
+            {
+                _views.Sync(time);
+                if (view.Clip != UnitClip.Attack)
+                {
+                    break;
+                }
+
+                int frame = view.Frame;
+                seen.Add(frame);
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Back[frame]), "precondition: the body's attack frame");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Back[frame]), $"attack frame {frame}");
+            }
+
+            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Front.Length), "every attack frame was checked");
+        }
+
+        [Test]
+        public void FacingBack_UsesBackLayerOrder()
+        {
+            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Equip(_hero, "wooden_shield", OffHandSlot);
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            AssertOrder(_rig.Config.FrontLayerOrder);
+            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.GreaterThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield in front of a body facing the viewer");
+
+            // Local +x goes right and up the screen.
+            StepHero(new float2(0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
+
+            AssertOrder(_rig.Config.BackLayerOrder);
+            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield behind a body facing away");
+            Assert.That(Item("wooden_shield").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+        }
+
+        [Test]
+        public void FieldEquip_RedrawsLayer()
+        {
+            DrawAtAlpha(1f);
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False, "precondition: nothing in hand");
+            _sim.Give(_hero, "rusty_sword", 1);
+            var inventory = _sim.InventoryOf(_hero);
+            int slot = InventorySlotOf(inventory, "rusty_sword");
+
+            // Moves inside one character work in a location; the move runs one tick.
+            _sim.MoveItem(inventory, slot, _sim.EquipmentOf(_hero), MainHandSlot);
+            Assert.That(_sim.SeenItem(_sim.EquipmentOf(_hero), MainHandSlot), Is.EqualTo(new ContentId("rusty_sword")), "precondition: equipped");
+            DrawAtAlpha(1f);
+
+            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+
+            // And off again: the layer hides.
+            _sim.MoveItem(_sim.EquipmentOf(_hero), MainHandSlot, inventory, slot);
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
+        }
+
+        [Test]
+        public void PooledView_OtherCharacter_ShowsItsGear()
+        {
+            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            var heroObject = ParkHeroView();
+
+            var third = _sim.Hire("third", "warrior");
+            _sim.Equip(third, "leather_cap", HelmetSlot);
+            _sim.SendGroup(_sim.CreateGroup(third), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
+            Assert.That(Renderer(third, UnitLayer.MainHand).enabled, Is.False, "no stale axe");
+            AssertShows(third, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+        }
+
+        [Test]
+        public void Enemy_NoGearLayers()
+        {
+            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            var heroObject = ParkHeroView();
+
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(rat).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            {
+                Assert.That(Renderer(rat, layer).enabled, Is.False, layer.ToString());
+            }
+        }
+
+        [Test]
+        public void UnchangedEquipment_NotReread()
+        {
+            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            DrawAtAlpha(1f);
+            int applied = _layers.AppliedCount;
+            Assert.That(applied, Is.EqualTo(1), "precondition: applied once for the new view");
+
+            _sim.Tick(3);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(0.5f);
+
+            Assert.That(_layers.AppliedCount, Is.EqualTo(applied));
+            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+        }
+
+        [Test]
+        public void OffHandWeapon_UsesOffHandLook()
+        {
+            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Equip(_hero, "iron_sword", OffHandSlot);
+
+            DrawAtAlpha(1f);
+
+            var ironSword = Item("iron_sword").Look;
+            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.OffHand, ironSword.OffHand.Idle);
+            Assert.That(ironSword.Worn.Idle.Front, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+        }
+
+        [Test]
+        public void GearWithFewerFrames_LayerHidden()
+        {
+            var other = _sim.Hire("other", "warrior");
+            _sim.Equip(_hero, "long_sword", MainHandSlot);
+            _sim.Equip(other, "long_sword", MainHandSlot);
+            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            LogAssert.Expect(LogType.Warning, new Regex("long_sword.*Walk"));
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
+            Assert.That(Renderer(other, UnitLayer.MainHand).enabled, Is.False);
+            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            // Logged once, though two characters wear it.
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void Corpse_FadesWithItsGear_ViewRestoredInThePool()
+        {
+            // Another group watched in the field, so the hero's death leaves the watched location as it is.
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Observe(otherGroup);
+            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            DrawAtAlpha(1f);
+            var heroObject = ViewFor(_hero).Root;
+            var axe = Renderer(_hero, UnitLayer.MainHand);
+            var tint = Item("great_axe").Look.Tint;
+
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: the hero lies as a corpse");
+            Assert.That(Item("great_axe").Look.Worn.Die.Front, Has.Member(axe.sprite), "the axe falls with the body");
+
+            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
+            Assert.That(axe.color.a, Is.EqualTo(tint.a * 0.5f).Within(1e-3f), "fades with the body");
+
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
+            Assert.That(_views.CorpseCount, Is.EqualTo(0));
+            Assert.That(heroObject.activeSelf, Is.False, "precondition: back in the pool");
+            Assert.That(axe.enabled, Is.False, "the pool's view shows no gear");
+            Assert.That(axe.color, Is.EqualTo(Color.white), "and its color is whole again");
+        }
+
+        /// <summary>
+        /// A second group (the watched one) in the field, then the hero's group recalled: the hero's view goes back to the
+        /// pool while the watched location stays; the hero's view object.
+        /// </summary>
+        private GameObject ParkHeroView()
+        {
+            var watcher = _sim.Hire("watcher", "warrior");
+            var watcherGroup = _sim.CreateGroup(watcher);
+            _sim.SendGroup(watcherGroup, "field");
+            _sim.Observe(watcherGroup);
+            DrawAtAlpha(1f);
+            var heroObject = ViewFor(_hero).Root;
+
+            _sim.Recall(_group);
+            DrawAtAlpha(1f);
+            Assert.That(heroObject.activeSelf, Is.False, "precondition: the hero's view is in the pool");
+            return heroObject;
+        }
+
+        private ItemAsset AddItem(string key, EquipmentType type, bool withOffHand = false)
+        {
+            var item = Track(ScriptableObject.CreateInstance<ItemAsset>());
+            item.name = key;
+            item.Kind = ItemKind.Equipment;
+            item.Equipment = type;
+            item.Look.Worn = CreateClips();
+            if (withOffHand)
+            {
+                item.Look.OffHand = CreateClips();
+            }
+
+            item.Look.Tint = new Color(0.9f, 0.8f, 0.7f, 0.9f);
+            _catalog.Assets.Add(item);
+            return item;
+        }
+
+        /// <summary>Generated gear clips as long as the warrior's.</summary>
+        private GearClips CreateClips()
+        {
+            return new GearClips
+            {
+                Idle = _rig.CreateClip(_warrior.Idle.Front.Length),
+                Walk = _rig.CreateClip(_warrior.Walk.Front.Length),
+                Attack = _rig.CreateClip(_warrior.Attack.Front.Length),
+                Die = _rig.CreateClip(_warrior.Die.Front.Length),
+            };
+        }
+
+        private ItemAsset Item(string key)
+        {
+            foreach (var asset in _catalog.Assets)
+            {
+                if (asset.name == key)
+                {
+                    return (ItemAsset)asset;
+                }
+            }
+
+            throw new AssertionException($"No item '{key}'.");
+        }
+
+        private int InventorySlotOf(Pit.Sim.Items.ItemContainerRef inventory, string itemKey)
+        {
+            for (int slot = 0; slot < 100; slot++)
+            {
+                if (_sim.SeenItem(inventory, slot) == new ContentId(itemKey))
+                {
+                    return slot;
+                }
+            }
+
+            throw new AssertionException($"No '{itemKey}' in the inventory.");
+        }
+
+        private void AssertShows(Entity unit, UnitLayer layer, SpriteClip clip)
+        {
+            var renderer = Renderer(unit, layer);
+            Assert.That(renderer.enabled, Is.True, $"{layer} shown");
+            Assert.That(clip.Front, Has.Member(renderer.sprite), $"{layer} plays the clip");
+        }
+
+        private void AssertOrder(UnitLayer[] order)
+        {
+            for (int i = 0; i < order.Length; i++)
+            {
+                Assert.That(Renderer(_hero, order[i]).sortingOrder, Is.EqualTo(i), order[i].ToString());
+            }
+        }
+
+        private SpriteRenderer Renderer(Entity unit, UnitLayer layer)
+        {
+            var renderer = ViewFor(unit).Layers.Find(layer.ToString()).GetComponent<SpriteRenderer>();
+            Assert.That(renderer, Is.SameAs(ViewFor(unit).Renderers[(int)layer]));
+            return renderer;
+        }
+
+        private UnitView ViewFor(Entity unit)
+        {
+            Assert.That(_views.TryGetView(unit, out var view), Is.True, $"{unit} has a view");
+            return view!;
+        }
+
+        /// <summary>Moves the hero by a step per tick (teleported: the AI is off), drawing each tick halfway in.</summary>
+        private void StepHero(float2 step, int ticks)
+        {
+            for (int i = 0; i < ticks; i++)
+            {
+                _sim.Teleport(_hero, _sim.LocalPosition(_hero) + step);
+                _sim.Tick();
+                DrawAtAlpha(0.5f);
+            }
+        }
+
+        private void DrawAt(float time)
+        {
+            _now = time;
+            _watched.Refresh();
+            _clock.Observe(time);
+            _views.Sync(time);
+        }
+
+        private void DrawAtAlpha(float alpha)
+        {
+            _now += 1f;
+            _watched.Refresh();
+            _clock.Observe(_now);
+            _views.Sync(_now + alpha * TickSeconds);
+        }
+
+        private T Track<T>(T created) where T : Object
+        {
+            _created.Add(created);
+            return created;
+        }
+    }
+}

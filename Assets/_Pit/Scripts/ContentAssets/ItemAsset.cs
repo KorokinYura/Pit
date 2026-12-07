@@ -26,6 +26,8 @@ namespace Pit.ContentAssets
         public int MaxEnhancementLevel;
         [Tooltip("Added once per enhancement level while equipped.")]
         public List<StatModifierEntry> EnhancementModifiers = new List<StatModifierEntry>();
+        [Tooltip("How the item is drawn on a character; used only by main-slot equipment. Empty clips: not drawn.")]
+        public GearLook Look = new GearLook();
         [Header("Scroll")]
         public ScrollCategory ScrollCategory;
         public ScrollType ScrollType;

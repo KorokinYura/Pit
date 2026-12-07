@@ -62,6 +62,8 @@ namespace Pit.Tests.Support
                 Tint = new Color(0.8f, 0.8f, 0.8f),
             };
             Config.UnitLayer = "Units";
+            Config.FrontLayerOrder = new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
+            Config.BackLayerOrder = new[] { UnitLayer.OffHand, UnitLayer.MainHand, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet };
             Config.MoveThreshold = 0.05f;
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;
@@ -97,7 +99,8 @@ namespace Pit.Tests.Support
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
             Looks = new UnitLooks(Assets, Config);
-            Animator = new UnitAnimator(Config);
+            Layers = new UnitLayers(Assets, Config);
+            Animator = new UnitAnimator(Config, Layers);
         }
 
         public PresentationScene Scene { get; }
@@ -111,6 +114,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The looks of the shipped catalog's classes and enemies, with the config's fallback look.</summary>
         public UnitLooks Looks { get; }
+
+        /// <summary>The gear layers of the shipped catalog's items.</summary>
+        public UnitLayers Layers { get; }
 
         public UnitAnimator Animator { get; }
 

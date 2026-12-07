@@ -12,13 +12,17 @@ namespace Pit.Presentation.Units
     /// </summary>
     public sealed class UnitView : IView
     {
-        public UnitView(GameObject root, Transform layers, SpriteRenderer body, Transform healthBar, Transform healthFill)
+        /// <param name="renderers">One per <see cref="UnitLayer"/>, by its value; the body first.</param>
+        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, Transform healthBar, Transform healthFill)
         {
             Root = root;
             Layers = layers;
-            Body = body;
+            Renderers = renderers;
+            Body = renderers[(int)UnitLayer.Body];
             HealthBar = healthBar;
             HealthFill = healthFill;
+            LayerClips = new GearClips?[renderers.Length];
+            LayerTints = new Color[renderers.Length];
         }
 
         /// <summary>Stands at the unit's feet in the view root's space; everything else is its child.</summary>
@@ -29,7 +33,19 @@ namespace Pit.Presentation.Units
         /// </summary>
         public Transform Layers { get; }
 
+        /// <summary>The renderer of each layer, by <see cref="UnitLayer"/> value, all under <see cref="Layers"/>.</summary>
+        public SpriteRenderer[] Renderers { get; }
+
         public SpriteRenderer Body { get; }
+
+        /// <summary>
+        /// The clips each gear layer plays (by <see cref="UnitLayer"/> value), as last applied; null for a hidden layer and
+        /// for the body (it plays <see cref="Look"/>).
+        /// </summary>
+        public GearClips?[] LayerClips { get; }
+
+        /// <summary>Each gear layer's tint as last applied (by <see cref="UnitLayer"/> value).</summary>
+        public Color[] LayerTints { get; }
 
         /// <summary>Back and fill of the health bar, sized and placed above the body.</summary>
         public Transform HealthBar { get; }
@@ -70,7 +86,10 @@ namespace Pit.Presentation.Units
         /// <summary>Seconds from that swing's start to its impact, when the attack clip shows its hit frame.</summary>
         public float SecondsToImpact { get; set; }
 
-        /// <summary>The frame of <see cref="Clip"/> last written to the body; -1 when the next frame must be written.</summary>
+        /// <summary>
+        /// The frame of <see cref="Clip"/> last written to the body and its shown gear layers; -1 when the next frame must be
+        /// written.
+        /// </summary>
         public int Frame { get; set; } = -1;
 
         /// <summary>The root's local position as last written.</summary>
