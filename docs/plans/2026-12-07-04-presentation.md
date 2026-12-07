@@ -145,10 +145,10 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 **Files:**
 - Create: `Sim/Units/LivingUnits.cs`, `Sim/Combat/SkillImpactSystem.cs`, `Sim/Combat/SkillHits.cs`
 - Modify: `CombatComponents.cs` (`Swing`), `UnitComponents.cs` (`SkillUseResult.Swinging = 60`), `UnitFactory.cs` (`Swing`, disabled, in the unit's state set; removed with the unit components), `CombatRules.cs`, `SkillExecutionSystem.cs`, `UnitMovementSystem.cs`, `CharacterDecisionSystem.cs`, `EnemyDecisionSystem.cs`, `ManualCommandSystem.cs`, `EffectTickSystem.cs` and `CharacterDeathSystem.cs` (use `LivingUnits`)
-- Modify: `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (`ImpactTicks`: rejected below 0 or above `MaxImpactTicks` = 10 000 ticks, a code limit against overflow, and non-zero on a passive skill; the message names the skill key), `SkillAsset.cs` (`[Min(0)] public int ImpactTicks;` with a tooltip), `ContentAssetConverter.cs`
+- Modify: `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (`ImpactTicks`: rejected below 0 or above the code constant `MaxImpactTicks` (a limit against overflow, not a tunable), and non-zero on a passive skill; the message names the skill key), `SkillAsset.cs` (`[Min(0)] public int ImpactTicks;` with a tooltip), `ContentAssetConverter.cs`
 - Modify: shipped skills: `slash` 4, `bite` 4, `whirlwind` 6, `poison_bite` 6, `battle_cry` 5, `second_wind` 5; `drink_*` 0 (instant anyway); passives untouched. (Builder's starting values at the shipped `TicksPerSecond`; Yura tunes them in the assets.)
 - Modify: `Tests/EditMode/Support/SimStateHasher.cs` (hash `Swing` of every unit: enabled, skill, target's `PersistentId`, start and impact ticks)
-- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, each [builder] line of Global Constraints' hit timing written in tagged **[builder]**: ImpactTicks 0, items ignore it, standing still and no new action (potions too) while swinging, stats at the impact, an attack order doesn't cancel, a swing is not saved (also in README section 5, Saving); "Every hit lands instantly" goes; the hit-frame line stays Planned until Task 8), design `README.md` systems table (combat.md no longer lists hit timing as planned), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
+- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, each [builder] line of Global Constraints' hit timing written in tagged **[builder]**: ImpactTicks 0, items ignore it, standing still and no new action (potions too) while swinging, stats at the impact, an attack order doesn't cancel, `ImpactTicks` need not be below the cooldown (the next swing starts at the earliest in the tick after the impact), a swing is not saved (also in README section 5, Saving); "Every hit lands instantly" goes; the hit-frame line stays Planned until Task 8), design `README.md` systems table (combat.md no longer lists hit timing as planned), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
 - Test: `Tests/EditMode/Combat/SwingTests.cs` (new), `CombatRulesTests.cs`, `Tests/EditMode/Units/LivingUnitsTests.cs` (new), `ContentBlobTests.cs`
 
 **Interfaces:**
@@ -176,6 +176,8 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 [Test] public void AttackerDiesBeforeImpact_NoHit()
 [Test] public void DiedMidSwing_NoHitAfterRejoin()                        // Swing removed with the unit; no request after the rejoin
 [Test] public void RecalledMidSwing_NoHitAfterSentAgain()
+[Test] public void ImpactTicksAboveCooldown_NextSwingAfterImpact()
+// ContentBlobTests
 [Test] public void Build_ImpactTicksOnPassive_Throws()
 [Test] public void Build_ImpactTicksAboveMax_Throws()
 [Test] public void ManualMoveCancelsSwing()                               // Swing disabled the tick the move is accepted; no hit
@@ -196,7 +198,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
   - `UnitMovementSystem`: a unit with `Swing` enabled gets zero velocity. Both decision systems issue no `ActionIntent` to a swinging unit. `ManualCommandSystem` disables `Swing` when it accepts a move request (not an attack request, not a mode change).
   - `LivingUnits` replaces the three existing copies; behavior there stays exactly as tested today.
 - [ ] **Step 4: Run `SwingTests`, `CombatRulesTests`, `LivingUnitsTests`, then the whole EditMode suite** (the integration hash tests must stay green: same seed same hash, observed group changes nothing).
-- [ ] **Step 5: Performance:** run `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (editor closed; otherwise list it as pending in the report) and report the three tick tests (`OpenLocations_500Units_TickUnderCeiling`, `WalledLocations_500Units_TickUnderCeiling`, the one crowded location) against the numbers measured in guidelines section 6. Run `tools/run-balance-report.ps1` too and report the deltas of gold, experience and deaths per hour to Yura (wasted swings and standing still change them).
+- [ ] **Step 5: Performance:** run `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (editor closed; otherwise list it as pending in the report) and report the three tick tests (`ManyLocations_500Units_TickUnderCeiling`, `WalledLocations_500Units_TickUnderCeiling`, `OneCrowdedLocation_200Units_TickUnderCeiling`) against the numbers measured in guidelines section 6. Run `tools/run-balance-report.ps1` too and report the deltas of gold, experience and deaths per hour to Yura (wasted swings and standing still change them).
 - [ ] **Step 6: Commit** `feat: swings, hits land at the impact (Plan 04 Task 2)`.
 
 ### Task 3: Hit events and damage numbers
@@ -465,7 +467,7 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 [Test] public void UnchangedEquipment_NotReread()               // DidChange false → Apply not called (a counting seam on UnitLayers)
 [Test] public void OffHandWeapon_UsesOffHandLook()
 [Test] public void GearWithFewerFrames_LayerHidden()               // logged once
-[Test] public void EveryShippedGearLook_MatchesTheHumanoidRig()  // every main-slot item's look: same frame counts per clip and direction as the warrior's body
+[Test] public void EveryShippedGearLook_MatchesTheHumanoidRig()  // every main-slot item's look: its Worn clips (and OffHand clips for every one-handed weapon) have the same frame counts per clip and direction as the warrior's body
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -489,7 +491,7 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
-[Test] public void EveryShippedMainSlotItem_HasCompleteGearLook()
+[Test] public void EveryShippedMainSlotItem_HasCompleteGearLook()   // Worn clips; OffHand clips too for every one-handed weapon
 [Test] public void UnitSheets_InTheAtlas()                       // every look sprite is packed by UnitsAtlas
 [Test] public void SyncViews_250_WithLayersAndAnimation_UnderCeiling()   // [Category("Performance")]
 ```
