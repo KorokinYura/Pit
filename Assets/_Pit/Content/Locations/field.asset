@@ -54,6 +54,26 @@ MonoBehaviour:
       y: 31.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
+  - Position:
+      x: 17.5
+      y: 31.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 19.5
+      y: 13.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 13.5
+      y: 2.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 12.5
+      y: 26.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
   EntryPosition:
     x: 1.5
     y: 1.5

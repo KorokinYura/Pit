@@ -452,6 +452,8 @@ Skills: `create-tile-palette-or-rule-tiles`, `sprite-editor` (run as a batchmode
 - Modify: world-and-locations.md (a map's tiles belong to one layer each and walls and decor stand on ground [builder]), guidelines 4.6 (the new bake checks) and 5 (painting a map: which tiles go on which tilemap, what the bake reports)
 - Test: `MapReaderTests.cs`, `LocationMapsTests.cs`, a nav-grid or pathfinder test for a fence line
 
+Follow-up (Yura, 2026-12-07): the field has 12 rat spawn points, restoring the old enemy density on the larger map.
+
 **Interfaces:**
 - Produces: `MapTile` (`Layer`), `MapLayer`; `MapReader.Read` rejects a misplaced tile and a wall or decor tile without ground under it.
 
