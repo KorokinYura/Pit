@@ -26,6 +26,13 @@
 - Hub windows (opened by clicking buildings): stash with sorting and search, shop (grouped by rank, buyback list), quest board with live progress, tavern with the character editor, crafting, skill learning, per-character heal threshold.
 - Rejected actions tell the player why.
 
+## Planned: final-version interface **[Yura, 2026-12-07]**
+
+- **Path display** (a setting): draws the path a character is walking for the selected character, all characters of the watched group, or none. **[Yura]** **[builder]** The default is the selected character; the line follows the smoothed path; settings are saved apart from the game save.
+- **World map** with the open locations and found passages, and the send flow: location → group → boss key requirement with the auto re-entry checkbox (see world). **[Yura]**
+- **NPC windows** in locations (dialog, quests), opened when the character arrives (see world). **[Yura]**
+- The **group report**, **bestiary** and **loot filter** windows, and the **full inventory** icon on the group panel (see [tracking.md](tracking.md) and items). **[Yura]**
+
 ## Character graphics
 
 - Fully 2D. A character is assembled from body sprites with the sprites of equipped main-slot items (weapon, shield, helmet, armor, gloves, boots) layered on top. **[Yura]**

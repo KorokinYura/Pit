@@ -34,7 +34,7 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 ## Plan 05 — UI and hub
 
 - Window architecture (from Cradle) with VContainer; the hub as an isometric location with clickable buildings.
-- Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor and the first-hire tutorial, crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
+- Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor and the first-hire tutorial (later replaced by the new-game tutorial, see Final version below), crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
 - Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
@@ -79,3 +79,18 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).
+
+## Final version (Yura, 2026-12-07)
+
+Ideas for the final version of the game, recorded as planned rules in `docs/design/`; plans and their order are not set yet.
+
+- Death: a dead character's body stays in the location, gets no experience and can't take hub actions; Rejoin is renamed Respawn (`RejoinDelayTicks` → `RespawnDelayTicks`); a resurrection skill for some classes later (design: characters). It changes built rules and code (`Fallen`, Rejoin, the save), so it may be pulled earlier.
+- Large locations with spots of different difficulty, friendly NPCs that a character walks up to (dialog, quests), rare elite spawns (design: world, quests).
+- Opening locations: few open at the start, more by quest rewards and found passages; sending a group through a passage; the world map and its send window (design: world, interface).
+- Boss locations: boss keys (a new item kind from quests, crafting and drops), an instance per group per key, the run's end, auto re-entry (design: world, items).
+- Freezing a combat location that has no group in it (design: world). Also a performance gain, so it may come earlier, once locations grow.
+- A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
+- Skills: the mage's ice spikes (needs projectiles and the mage class), the warrior's charge with a minimum and a maximum range (design: skills).
+- Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
+- Path display setting: the selected character, the whole watched group or none (design: interface). Small; fits Plan 04 or 05.
+- Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).

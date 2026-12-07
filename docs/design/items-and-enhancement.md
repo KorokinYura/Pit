@@ -4,7 +4,7 @@
 
 - Items are fixed templates: no random stats. Variety comes from upgrades: almost any item can be upgraded in different ways (enhancement now; gem sockets and others later). **[Yura]** An item is a template plus the upgrade state of one specific piece.
 - Every item has a **rarity** (common … legendary) that the UI colors it by; it changes no rules. Skill books use it today.
-- Kinds: equipment, resource, part (of a specific item, for example a long sword blade), consumable, scroll, skill book. Planned: trophy, an item only sold to the shop (see economy). **[Yura, 2026-12-05]**
+- Kinds: equipment, resource, part (of a specific item, for example a long sword blade), consumable, scroll, skill book. Planned: trophy, an item only sold to the shop (see economy). **[Yura, 2026-12-05]** Planned: boss key, a stackable item that lets a group enter one boss location (see world). **[Yura, 2026-12-07]**
 - Every item has a base price, also the ones no shop sells (see economy).
 - Content: `Assets/_Pit/Content/Items/`.
 
@@ -28,6 +28,8 @@
 - The **shared stash** in the hub is unlimited: it grows, so nothing is ever refused for lack of stash room. **[Yura]**
 - Loot is picked up automatically. A full inventory still tops up stacks it already has, but stops picking up items that have nowhere to go. **[builder]** Items left on the ground disappear after `GroundItemDespawnTicks` (config). **[Yura]**
 - Equipment, inventory and picked-up loot survive death.
+- **Planned: loot filter [Yura, 2026-12-07].** Its own system with its own window: each group has a filter of what its characters don't pick up (for example junk, low ranks). **[Yura]** **[builder]** The filter lists rules by item kind, rarity and rank, plus single items; skipped items stay on the ground and despawn as usual. A filter is saved with its group.
+- **Planned: full inventory indicator [Yura, 2026-12-07].** A group whose characters have no room left shows an icon in the UI (group panel). There is no automatic return to the hub. **[Yura]** **[builder]** The icon shows when no living member can pick up a new item that takes a slot.
 - The player should see what the characters farmed overnight without inventories choking, yet still check them from time to time; hence unloading from anywhere and the inventory-expanding passive. **[Yura]**
 
 ## Moving items **[Yura, 2026-12-02]**

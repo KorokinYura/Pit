@@ -5,8 +5,8 @@
 - The player hires characters in the tavern through a character editor; appearance (skin, face, hair) is built from the same sprite layers as gear. **[Yura]** (Planned: the editor comes with the UI.)
 - A hired character lives for the whole game. Characters not assigned to a group stay in the **pool** in the hub.
 - Hiring costs the same for every new character, and the cost is deliberately high early on. The first character is free. **[Yura]** Values: `HireCost`, `FreeHires` (config).
-- Only **starter classes** (`IsStarter` on the class) can be picked for the first character: they are self-sufficient solo, which lowers the entry barrier. **[Yura]** A short tutorial around the first hire comes with the UI.
-- **Active character limit:** only a limited number of characters can be in groups at once ("active"). It starts at `StartingActiveCharacterLimit` (config) and grows with progress, for now through quest rewards. **[Yura]** Other ways to raise it come later.
+- Only **starter classes** (`IsStarter` on the class) can be picked for the first character: they are self-sufficient solo, which lowers the entry barrier. **[Yura]** Planned: the first character is created in the character editor when a new game starts, not in the tavern, and the tutorial follows (see [new-game-and-tutorial.md](new-game-and-tutorial.md)). **[Yura, 2026-12-07]**
+- **Active character limit:** only a limited number of characters can be in groups at once ("active"). It starts at `StartingActiveCharacterLimit` (config) and grows with progress, for now through quest rewards. **[Yura]** Planned: upgrading the tavern raises it too (see world, hub building upgrades). **[Yura, 2026-12-07]**
 - Together, the flat hiring cost and the limit keep a big roster from being automatically better than a few strong characters (see the anti-goals).
 
 ## Classes and stats
@@ -37,6 +37,18 @@
 - A character whose health reaches 0 dies: it stops being a unit, its active effects end, and it goes back to the hub, but it stays a member of its group. It is **fallen**: in the hub, but not in the pool (the pool is only characters without a group), so no other group can take it. Nothing is lost except time: level, experience, equipment, inventory and already picked-up loot are kept, and so are permanent modifiers (equipment, passives). **[Yura, 2026-12-05]**
 - A fallen character is in the hub for hub actions (giving it items, buying into its inventory, enhancing its gear, learning skills), takes no orders and gets no share of kill experience. **[builder]** It comes back into the location with Rejoin, or stops being fallen when its group returns to the hub (see Groups). **[Yura, 2026-12-05]**
 - The fallen state is saved: after a load the living members of a group go back into its location and the fallen ones stay fallen, with the time they have waited kept. **[Yura, 2026-12-05]**
+
+### Planned: bodies stay in the location, Respawn **[Yura, 2026-12-07]**
+
+Replaces the rule above that a fallen character goes back to the hub.
+
+- A character that dies does not go back to the hub or the pool: its body stays lying where it died, in the location, and it stays a member of its group. **[Yura]** While dead it gets no share of kill experience. **[Yura]** It takes no orders and does not block other units. **[builder]**
+- **Rejoin is renamed Respawn** and keeps its job: after `RespawnDelayTicks` (today `RejoinDelayTicks`, config) it brings a dead member back to life at the location's entry point, with full health, and it walks to its group from there. **[Yura]** (the name **[builder]**: the future resurrection skill raises a character where its body lies, so the two names stay apart.)
+- Some classes will get a **resurrection** skill that brings a dead ally back where its body lies. **[Yura]**
+- A dead character is in the location, not in the hub, so the hub actions that work on a fallen character today (giving it items, buying into its inventory, enhancing its gear, learning skills) do not work on it. **[builder]** Unloading its inventory to the stash still works from anywhere, as for any character.
+- When the last living member dies, the whole group goes back to the hub as today, everyone alive and nobody dead. **[builder]** Recall works the same: the dead members come back with the living ones.
+- **[builder]** After a load a dead member stays dead and lies at the location's entry point (positions are not saved), with the time it has waited kept.
+- Kill credit does not change: a dead source earns nothing from the damage over time it left (see Levels and experience).
 
 ## Control modes
 

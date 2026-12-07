@@ -32,6 +32,11 @@
 
 - Buffs can belong to an exclusivity group. A new buff of the group replaces the old one only if its priority (for example its skill level) is equal or higher, whoever cast it. So a support character's stronger targeted attack buff replaces a warrior's own weaker self-buff of the same group, and a weaker buff is simply not applied (it does not wait for the stronger one to end).
 
+## Planned: new skills **[Yura, 2026-12-07]**
+
+- **Ice spikes** (mage): a buff on the mage that makes several ice spikes appear above its head. Each spike flies at the nearest enemy, hits it, and appears above the head again a few seconds later, for as long as the buff lasts. **[Yura]** It is expensive to learn, not to use. **[Yura]** **[builder]** Learning it costs a lot of gold or a rare skill book. The buff has a duration like other buffs, and autobattle casts it again when it ends. The number of spikes, a spike's damage percent, its search range and the time before it appears again are fields of the skill asset. A spike is a magic hit by the mage (its crit stats, its kill credit). Spikes need projectiles, which the game does not have yet, and the mage class (planned, see Class and skill content in the roadmap).
+- **Charge** (warrior): the warrior rushes at an enemy. **[Yura]** It can be used only when the target is between a minimum and a maximum distance (`ChargeMinRange`, `ChargeMaxRange` on the skill). **[Yura]** **[builder]** The warrior moves at a much higher speed (a field of the skill) straight at the target, and on arrival hits it with the skill's damage percent; an effect with a chance (for example a stun) can be added through the skill's existing effect fields. Like all movement it only sets velocities, so walls and bodies stop it. Autobattle uses it on its target when the target is in that distance band.
+
 ## Planned: skill upgrades
 
 - Passives that change one active skill (extra hits, area damage) need multi-hit and area attacks first. **[builder]**
