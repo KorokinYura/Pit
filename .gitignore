@@ -142,3 +142,7 @@ crashlytics-build.properties
 
 # Headless balance reports (tools/run-balance-report.ps1)
 /BalanceReports/
+
+# Obsidian (Yura's local vault settings and trash; not project content)
+docs/.obsidian/
+docs/.trash/

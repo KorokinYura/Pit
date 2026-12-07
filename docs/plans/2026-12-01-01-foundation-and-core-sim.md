@@ -1,6 +1,8 @@
 # Plan 01: Unity DOTS foundation and core simulation — implementation plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
+
+**Status:** done (plan PRs #3, #4; code PR #5).
 
 **Goal:** A Unity 6 project on Unity DOTS in which several groups of hired characters move freely and fight at the same time in different locations (manual control or autobattle), gain experience, gold and loot, die and return to the roster pool, fully covered by EditMode tests. The code is final: later plans add features on top of it, they do not rewrite it.
 

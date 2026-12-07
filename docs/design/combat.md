@@ -18,19 +18,19 @@
 ## Heals **[Yura, 2026-12-03]**
 
 - A heal restores a percent of max HP, a flat amount, or both added up (`HealPercent`, `HealAmount` on the skill). Health never goes above max HP.
-- Healing used automatically follows the character's heal threshold (see skills).
+- Healing used automatically follows the heal threshold of the unit to be healed: an ally below its own threshold, the healer itself below its own (see skills). **[Yura, 2026-12-06]**
 
 ## Buffs and debuffs
 
 - Buffs and debuffs come from skills or consumable items, and target the user only, a selected target, or the whole group. **[Yura]**
 - Debuffs are applied by skills of both characters and enemies; only strong enemies have them. **[Yura]**
 - A debuff has a chance to land, reduced by the target's debuff resist: chance × `HalfChanceResist` / (`HalfChanceResist` + resist), so at a resist of `HalfChanceResist` a debuff lands half as often. The same rule applies to characters' debuffs on enemies. Buffs always land. **[Yura]** (formula **[builder]**)
-- An effect is data: stat modifiers, damage over time per second, duration. An effect the target already has is refreshed, not stacked. **[builder]** Content: `Assets/_Pit/Content/Effects/`.
+- An effect is data: stat modifiers, damage over time per second, duration. An effect the target already has is refreshed, not stacked. **[builder]** Damage over time ignores defense and `MinDamage` and is dealt on every global second boundary of the tick clock (`TicksPerSecond`), not counted from when the effect was applied, so the number of hits an effect makes depends on the tick it was applied on. **[builder]** Content: `Assets/_Pit/Content/Effects/`.
 - **Planned (Yura, 2026-12-03), exclusive buffs:** see skills.
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready skill in range (its skills, then the basic attack); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
 
 ### Planned: temperament **[Yura, 2026-12-05]**
 
@@ -57,7 +57,7 @@
 
 ## Autobattle
 
-- A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when health (its own, or an ally's for an ally heal) is below the heal threshold; picks up loot while no enemy is near; otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
+- A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when the health of the unit to heal (its own, or an ally's for an ally or group heal) is below that unit's own heal threshold; picks up loot while no enemy is near (no living enemy of the location within `LootSafeRadius`, config; a pickup reaches `PickupRadius` from the body's edge); otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
 - A full inventory stops picking up new items, but the character keeps farming experience and gold. **[Yura]**
 - **Planned (Yura, 2026-12-05): group target mode.** Each group gets a setting for how its characters on autobattle pick enemies: **focus** (all attack one target), **defend** (first the enemies already fighting the group, for example when many attack at once) and **spread** (different characters attack different enemies). **[builder]** Defend is the default, so a group does not wake passive enemies while aggressive ones are on it; the mode replaces the "nearest reachable enemy" step above.
 
