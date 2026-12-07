@@ -38,6 +38,9 @@ namespace Pit.Tests.Performance
         public void RequireSynchronousBurst()
         {
             new SynchronousBurst().Require();
+
+            // One small run first, so no test's spawn tick measures the cold start (first Burst call, first world).
+            new CrowdRun(1, 8, 1, _locationSize).Measure();
         }
 
         [Test]
@@ -48,6 +51,18 @@ namespace Pit.Tests.Performance
             double millisecondsPerTick = run.Measure();
 
             Print("12 locations", run, millisecondsPerTick);
+            Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            run.AssertTanksFoughtThroughout();
+        }
+
+        [Test]
+        public void WalledLocations_500Units_TickUnderCeiling()
+        {
+            var run = new CrowdRun(12, EnemiesPerSpreadLocation, TanksPerSpreadLocation, _locationSize, walled: true);
+
+            double millisecondsPerTick = run.Measure();
+
+            Print("12 walled locations", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
             run.AssertTanksFoughtThroughout();
         }
@@ -180,7 +195,7 @@ namespace Pit.Tests.Performance
 
         private void Print(string label, CrowdRun run, double millisecondsPerTick)
         {
-            TestContext.WriteLine($"[Stress] {label}, {run.UnitCount} units: {millisecondsPerTick:F3} ms per tick, {millisecondsPerTick * 1000.0 / run.UnitCount:F2} µs per unit");
+            TestContext.WriteLine($"[Stress] {label}, {run.UnitCount} units: {millisecondsPerTick:F3} ms per tick (average), p99 {run.P99TickMs:F3} ms, worst {run.WorstTickMs:F3} ms, spawn tick {run.SpawnTickMs:F3} ms, {millisecondsPerTick * 1000.0 / run.UnitCount:F2} µs per unit");
         }
 
         private void TickUntilUnitCount(SimTestWorld sim, string locationKey, int unitCount)
@@ -213,14 +228,16 @@ namespace Pit.Tests.Performance
             private readonly int _enemiesPerLocation;
             private readonly int _tanksPerLocation;
             private readonly int2 _size;
+            private readonly bool _walled;
             private Entity[] _tanks = Array.Empty<Entity>();
             private long[] _xpBefore = Array.Empty<long>();
             private long[] _xpAfter = Array.Empty<long>();
             private bool[] _aliveAfter = Array.Empty<bool>();
 
-            public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size)
+            public CrowdRun(int locationCount, int enemiesPerLocation, int tanksPerLocation, int2 size, bool walled = false)
             {
                 _size = size;
+                _walled = walled;
                 _locationCount = locationCount;
                 _enemiesPerLocation = enemiesPerLocation;
                 _tanksPerLocation = tanksPerLocation;
@@ -228,11 +245,23 @@ namespace Pit.Tests.Performance
 
             public int UnitCount => _locationCount * (_enemiesPerLocation + _tanksPerLocation);
 
-            /// <summary>Builds the world, warms it up and returns the measured milliseconds per tick.</summary>
+            /// <summary>The first tick after the world is built (the mass spawn), in milliseconds; set by Measure.</summary>
+            public double SpawnTickMs { get; private set; }
+
+            /// <summary>The 99th percentile of the measured ticks, in milliseconds (a spike number steadier than the worst); set by Measure.</summary>
+            public double P99TickMs { get; private set; }
+
+            /// <summary>The slowest measured tick, in milliseconds; set by Measure.</summary>
+            public double WorstTickMs { get; private set; }
+
+            /// <summary>Builds the world, warms it up and returns the measured milliseconds per tick (the average).</summary>
             public double Measure()
             {
-                using var sim = new SimTestWorld(new CrowdedContent().Create(_locationCount, _enemiesPerLocation, _size));
+                using var sim = new SimTestWorld(new CrowdedContent().Create(_locationCount, _enemiesPerLocation, _size, _walled));
+                var spawnStopwatch = Stopwatch.StartNew();
                 sim.Tick();
+                spawnStopwatch.Stop();
+                SpawnTickMs = spawnStopwatch.Elapsed.TotalMilliseconds;
                 sim.ActiveCharacterLimit = _locationCount * _tanksPerLocation;
                 _tanks = new Entity[_locationCount * _tanksPerLocation];
                 for (int l = 0; l < _locationCount; l++)
@@ -250,13 +279,26 @@ namespace Pit.Tests.Performance
                 var xp = new XpTotals(sim.GetSingleton<LevelingRules>());
                 sim.Tick(WarmUpTicks);
                 _xpBefore = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
-                var stopwatch = Stopwatch.StartNew();
-                sim.Tick(MeasuredTicks);
-                stopwatch.Stop();
+                var tickStopwatch = new Stopwatch();
+                var tickTimes = new double[MeasuredTicks];
+                double totalMs = 0.0;
+                WorstTickMs = 0.0;
+                for (int i = 0; i < MeasuredTicks; i++)
+                {
+                    tickStopwatch.Restart();
+                    sim.Tick();
+                    tickStopwatch.Stop();
+                    double tickMs = tickStopwatch.Elapsed.TotalMilliseconds;
+                    tickTimes[i] = tickMs;
+                    totalMs += tickMs;
+                    WorstTickMs = Math.Max(WorstTickMs, tickMs);
+                }
 
                 _aliveAfter = _tanks.Select(tank => sim.EntityManager.HasComponent<LocalTransform>(tank)).ToArray();
                 _xpAfter = _tanks.Select(tank => xp.Of(sim.EntityManager.GetComponentData<Character>(tank))).ToArray();
-                return stopwatch.Elapsed.TotalMilliseconds / MeasuredTicks;
+                Array.Sort(tickTimes);
+                P99TickMs = tickTimes[(int)(MeasuredTicks * 0.99)];
+                return totalMs / MeasuredTicks;
             }
 
             /// <summary>The measured world was busy: every tank survived and kept earning experience the whole time.</summary>
