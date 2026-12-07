@@ -6,13 +6,13 @@
 
 **Goal:** The game looks like a game: attacks wind up and land at their impact with a damage number (crits bigger), maps are painted with an isometric Tilemap and baked into the nav grid from that one source, and every unit is a layered, animated sprite (idle, walk, attack timed to the impact, die) facing one of 4 diagonal directions, with the six main equipment slots drawn on characters.
 
-**Architecture:** The simulation gets swings: `SkillExecutionSystem` starts a swing (cooldown, item, targets checked as today) and a new `SkillImpactSystem` lands it at its impact tick, re-checking the attacker and the targets through one shared "living unit in this location" definition. `ApplyDamageSystem` emits a `HitEvent` (with `IsCritical`) per applied hit, which presentation turns into damage numbers. Content assets move into their own assembly, `Pit.ContentAssets`, listed once in a `ContentCatalog` asset that both the baker and presentation read: a location asset references its painted map prefab (`LocationMap`), the baker reads walkability from it, and presentation instantiates the same prefab; class, enemy and item assets carry their looks (sprite clips), which presentation reads by `ContentId`. Unit views become a stack of sprite layers (body plus six equipment layers) driven by a small frame player of our own, timed from `Swing` and `UnitDiedEvent`.
+**Architecture:** The simulation gets swings: `SkillExecutionSystem` starts a swing (cooldown, item, targets checked as today) and a new `SkillImpactSystem` lands it at its impact tick, re-checking the attacker and the targets through one shared "living unit in this location" definition. `ApplyDamageSystem` emits a `HitEvent` (with `IsCritical`) per applied hit and a `HealEvent` per heal, which presentation turns into colored numbers. Content assets move into their own assembly, `Pit.ContentAssets`, listed once in a `ContentCatalog` asset that both the baker and presentation read: a location asset references its painted map prefab (`LocationMap`), the baker reads walkability from it, and presentation instantiates the same prefab; class, enemy and item assets carry their looks (sprite clips), which presentation reads by `ContentId`. Unit views become a stack of sprite layers (body plus six equipment layers) driven by a small frame player of our own, timed from `Swing` and `UnitDiedEvent`.
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap (+ 2D Tilemap Extras for palettes), TextMeshPro (in `com.unity.ugui` 2.6), Sprite Atlas V2, VContainer 1.19, Unity Test Framework (EditMode, the PlayMode smoke test).
 
 **Spec:** `docs/design/` — combat.md ("Planned: hit timing", "Critical hits"), interface-and-graphics.md ("Character graphics"), world-and-locations.md (maps), characters-and-progression.md (stats). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.3, 4.6 and 5 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Plan 04 — presentation".
 
-**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 8's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear. Heal numbers are not built unless Yura asks (`HitEvent` carries damage only).
+**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 8's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear.
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): per task a fresh implementer subagent (reads the task, `docs/design/`, the guidelines, invokes `superpowers:test-driven-development` and the Unity skills the task names), the reviewers of the task's `**Reviewers:**` line, fixes, one commit, a short report in Russian with `Скиллы: …` and `Ревьюеры: …`, then Yura's go. After the last task: the whole-`main` review by every role.
 
@@ -20,9 +20,9 @@
 
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
-| M1 — hits land on the swing | 1–3 | Press Play: damage numbers pop a moment after an attack starts, crits are bigger and colored; a move order cancels a swing |
+| M1 — hits land on the swing | 1–3 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; a move order cancels a swing |
 | M2 — painted maps | 4–6 | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls |
-| M3 — characters | 7–10 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's helmet, weapon and shield (the main-slot items that ship) are drawn and change when re-equipped |
+| M3 — characters | 7–10 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
 
 ## Global Constraints
 
@@ -59,7 +59,7 @@ Assets/_Pit/Scripts/
   Sim/Combat/SkillExecutionSystem.cs        starts swings (Task 2)
   Sim/Combat/SkillImpactSystem.cs           new (Task 2)
   Sim/Combat/SkillHits.cs                   new: the hit, heal and effect requests of one target (Task 2)
-  Sim/Combat/ApplyDamageSystem.cs           emits HitEvent (Task 3)
+  Sim/Combat/ApplyDamageSystem.cs           emits HitEvent and HealEvent (Task 3)
   Sim/Units/LivingUnits.cs                  new (Task 2)
   Sim/Units/UnitFactory.cs, UnitComponents.cs   Swing on every unit, SkillUseResult.Swinging (Task 2)
   Sim/Movement/UnitMovementSystem.cs, Sim/AI/*DecisionSystem.cs, Sim/AI/ManualCommandSystem.cs   (Task 2)
@@ -201,21 +201,22 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - [ ] **Step 5: Performance:** run `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (editor closed; otherwise list it as pending in the report) and report the three tick tests (`ManyLocations_500Units_TickUnderCeiling`, `WalledLocations_500Units_TickUnderCeiling`, `OneCrowdedLocation_200Units_TickUnderCeiling`) against the numbers measured in guidelines section 6. Run `tools/run-balance-report.ps1` too and report the deltas of gold, experience and deaths per hour to Yura (wasted swings and standing still change them).
 - [ ] **Step 6: Commit** `feat: swings, hits land at the impact (Plan 04 Task 2)`.
 
-### Task 3: Hit events and damage numbers
+### Task 3: Hit and heal events, damage and heal numbers
 
 **Reviewers:** architecture, design, performance
 
 **Files:**
-- Modify: `CombatComponents.cs` (`DamageRequest.IsCritical`; `HitEvent`), `SkillHits.cs` (sets `IsCritical`), `ApplyDamageSystem.cs` (one `HitEvent` with `SimEvent` per applied request, through its command buffer)
+- Modify: `CombatComponents.cs` (`DamageRequest.IsCritical`; `HitEvent`), `SkillHits.cs` (sets `IsCritical`), `ApplyDamageSystem.cs` (one `HitEvent` with `SimEvent` per applied damage request, one `HealEvent` per heal that restored at least 1 HP, through its command buffer)
 - Import: TextMeshPro essential resources (`Assets/TextMesh Pro/`) with a throwaway batchmode script (`AssetDatabase.ImportPackage` on the package's `TMP Essential Resources.unitypackage`; check the path with `unity docs` for com.unity.ugui 2.6), deleted afterwards. Use the `optimize-text-mesh-pro` skill for the font asset settings (one SDF font, no fallbacks).
 - Create: `Presentation/ViewPool.cs` (the pool and destroy rule extracted from `EntityViewSet`, which now uses it), `Presentation/Hits/HitNumberView.cs`, `Presentation/Hits/HitNumbers.cs`
-- Modify: `Pit.Presentation.asmdef` (+ `Unity.TextMeshPro`), `PresentationConfig.cs` + asset (`NumberFont`, `NumberColor`, `CritNumberColor`, `NumberSize` (screen tiles), `CritNumberScale`, `NumberRise` (screen tiles), `NumberSeconds`), `PresentationInstaller.cs`, `PresentationLoop.cs` (after `UnitViews.Sync`)
-- Modify: `docs/design/combat.md` (crit numbers: built; every hit shows its damage, damage over time too), `interface-and-graphics.md` (damage numbers: rise and fade, crits bigger in their own color), guidelines 4.5 (HitEvent among events), 5 (`ViewPool`, `HitNumbers`)
+- Modify: `Pit.Presentation.asmdef` (+ `Unity.TextMeshPro`), `PresentationConfig.cs` + asset (`NumberFont`, `EnemyHitColor`, `EnemyCritColor`, `CharacterHitColor`, `HealColor`, `NumberSize` (screen tiles), `CritNumberScale`, `NumberRise` (screen tiles), `NumberSeconds`), `PresentationInstaller.cs`, `PresentationLoop.cs` (after `UnitViews.Sync`)
+- Modify: `docs/design/combat.md` (crit numbers: built; every hit shows its damage, damage over time too; every heal shows what it restored), `interface-and-graphics.md` (numbers rise and fade; **[Yura, 2026-12-07]** colors: damage to an enemy white, a crit on an enemy orange, damage to a character red, healing green; **[builder]** a crit is bigger on either side (a crit on a character stays red), a heal on an enemy is green too, a heal at full health shows nothing; the colors themselves are the `PresentationConfig` fields), guidelines 4.5 (HitEvent among events), 5 (`ViewPool`, `HitNumbers`)
 - Test: `Tests/EditMode/Combat/HitEventTests.cs`, `Tests/EditMode/Presentation/HitNumbersTests.cs`
 
 **Interfaces:**
 - Produces:
-  - `public struct HitEvent : IComponentData { public Entity Target; public Entity Source; public int Amount; public bool IsCritical; public int LocationIndex; public float2 Position; }` — `Position` is the target's world position at the hit, like `UnitDiedEvent`.
+  - `public struct HitEvent : IComponentData { public Entity Target; public Entity Source; public int Amount; public bool IsCritical; public TeamKind TargetTeam; public int LocationIndex; public float2 Position; }` — `Position` is the target's world position at the hit, like `UnitDiedEvent`; `TargetTeam` because a killed enemy is destroyed before presentation reads the event.
+  - `public struct HealEvent : IComponentData { public Entity Target; public int Amount; public int LocationIndex; public float2 Position; }` — `Amount` is the HP actually restored (never above max HP).
   - `public sealed class ViewPool<TView> : IDisposable where TView : class, IView` — `ViewPool(Func<TView> create)`, `TView Get()`, `void Release(TView view)`; `Dispose` destroys every view (the existing destroy rule: skip objects already gone, `Destroy` in play mode, `DestroyImmediate` outside).
   - `public sealed class HitNumbers : IDisposable` — `void Sync(float now)`; `int ActiveCount { get; }` (for tests).
 
@@ -228,10 +229,15 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 [Test] public void DamageOverTime_EmitsEventNotCritical()
 [Test] public void HitOnDeadTarget_NoEvent()                    // ApplyDamageSystem skips it, so no event
 [Test] public void HitEvent_GoneNextTick()                      // SimClockSystem destroys it with the other events
+[Test] public void Heal_EmitsEventWithRestoredAmount()          // 30 missing HP, heal 50 → Amount 30
+[Test] public void HealAtFullHealth_NoEvent()
 // HitNumbersTests (PresentationRig)
 [Test] public void NewTick_ShowsNumberPerHitOfWatchedLocation()
 [Test] public void HitInOtherLocation_NoNumber()
-[Test] public void CritNumber_BiggerAndCritColor()              // scale == CritNumberScale × normal, color == CritNumberColor
+[Test] public void HitOnEnemy_EnemyHitColor()
+[Test] public void CritOnEnemy_BiggerAndEnemyCritColor()        // scale == CritNumberScale × normal
+[Test] public void HitOnCharacter_CharacterHitColor()           // a crit on a character: CharacterHitColor, bigger
+[Test] public void Heal_HealColor()
 [Test] public void SameTickTwice_NoDuplicate()                  // two frames, no new tick → still one number
 [Test] public void SeveralTicksInOneFrame_OnlyNewestTickNumbers()
 [Test] public void Number_RisesFadesAndIsReleasedAfterNumberSeconds()
@@ -241,10 +247,10 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 ```
 
 - [ ] **Step 2: Run, expect failures.**
-- [ ] **Step 3: Implement.** `HitNumbers` reads `HitEvent` with a read-only query on a new tick, filters by the watched location index, takes a `HitNumberView` (a `TextMeshPro` on the `Overlay` layer) from its `ViewPool`, and moves and fades active numbers every frame. `ReadOnlyPresentationTests` stays green.
+- [ ] **Step 3: Implement.** `HitNumbers` reads `HitEvent` and `HealEvent` with read-only queries on a new tick, filters by the watched location index, takes a `HitNumberView` (a `TextMeshPro` on the `Overlay` layer) from its `ViewPool`, and moves and fades active numbers every frame. `ReadOnlyPresentationTests` stays green.
 - [ ] **Step 4: Run the new fixtures, the presentation fixtures and the whole EditMode suite.**
 - [ ] **Step 5: Smoke:** `tools/run-editmode-tests.ps1 -Platform PlayMode` (editor closed) and attach the screenshot with numbers to the report; otherwise pending.
-- [ ] **Step 6: Commit** `feat: hit events and damage numbers (Plan 04 Task 3)`. M1's PR follows (whole-PR review: architecture, design, performance).
+- [ ] **Step 6: Commit** `feat: hit and heal events, damage and heal numbers (Plan 04 Task 3)`. M1's PR follows (whole-PR review: architecture, design, performance).
 
 ---
 
@@ -482,7 +488,8 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing and pivots, through the batchmode script).
 
 **Files:**
-- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots have no shipped item yet but get a sheet for the next ones) on the humanoid rig of Task 7, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
+- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots for the three new items below) on the humanoid rig of Task 7, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, `cloth_armor`, `cloth_gloves`, `cloth_boots`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
+- Create: placeholder gear items (Yura, 2026-12-07) `cloth_armor` (Armor), `cloth_gloves` (Gloves), `cloth_boots` (Boots) in `Content/Items/`, modeled on `leather_cap` (starting rank, rarity, a small `Defense`/`MaxHp` modifier, the same kind of price; Yura tunes them), listed in `ContentCatalog` and sold by `general_store`; update any test that counts shipped items or shop entries, and items-and-enhancement.md / economy.md where they list the shipped gear or the shop's goods
 - Create: `Art/Placeholders/UnitsAtlas.spriteatlasv2` (unit and gear sheets; packing on for players; the project's sprite packer mode left as it is if already enabled)
 - Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 9's EditMode tests)
 - Modify: design README state line (Plan 04 done), interface-and-graphics.md (placeholders cover every shipped class, enemy and main-slot item), guidelines 6 (the measured numbers), `docs/plans/roadmap.md` and this plan's Status (in the milestone PR, last change)
@@ -491,6 +498,8 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
+[Test] public void ShippedGear_CoversAllSixDrawnSlots()          // weapon, shield, helmet, armor, gloves, boots each have a shipped item
+[Test] public void GeneralStore_SellsTheClothSet()
 [Test] public void EveryShippedMainSlotItem_HasCompleteGearLook()   // Worn clips; OffHand clips too for every one-handed weapon
 [Test] public void UnitSheets_InTheAtlas()                       // every look sprite is packed by UnitsAtlas
 [Test] public void SyncViews_250_WithLayersAndAnimation_UnderCeiling()   // [Category("Performance")]
