@@ -24,7 +24,7 @@ namespace Pit.Tests.Presentation
             // Character decisions stay on: they turn manual orders into movement and attacks.
             _sim.DisableSystem<EnemyDecisionSystem>();
             _watched = new WatchedLocation(_sim.World);
-            _orders = new CharacterOrders(_sim.World, new SimCommandSender(_sim.World), _watched);
+            _orders = new CharacterOrders(_sim.World, new SimCommandSender(new SimRequestWriter(_sim.World)), _watched);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
             _sim.SendGroup(group, "arena");

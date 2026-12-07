@@ -3,6 +3,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Build;
 using Pit.DevTools;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -26,6 +27,21 @@ namespace Pit.Tests.DevTools
 
             Assert.That(scenes.Select(scene => scene.path), Is.EqualTo(new[] { MainScenePath, DevToolsScenePath }));
             Assert.That(scenes.All(scene => scene.enabled), Is.True);
+        }
+
+        /// <summary>
+        /// A release build strips the DevTools scene's objects, since its scripts are not compiled there; a development
+        /// build keeps them, and play mode in the editor never strips (no build report).
+        /// </summary>
+        [Test]
+        public void Build_StripsTheDevToolsSceneOnlyFromReleaseBuilds()
+        {
+            var stripper = new DevToolsSceneStripper();
+
+            Assert.That(DevToolsSceneStripper.ScenePath, Is.EqualTo(DevToolsScenePath));
+            Assert.That(stripper.ShouldStrip(DevToolsScenePath, BuildOptions.None), Is.True);
+            Assert.That(stripper.ShouldStrip(DevToolsScenePath, BuildOptions.Development | BuildOptions.AllowDebugging), Is.False);
+            Assert.That(stripper.ShouldStrip(MainScenePath, BuildOptions.None), Is.False);
         }
 
         [Test]

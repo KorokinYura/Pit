@@ -28,7 +28,7 @@ namespace Pit.Tests.DevTools
             _config.RefreshPerSecond = 4;
             _config.RejectionCount = 10;
             _reader = new DebugSnapshotReader(_sim.World, new ContentKeys(_sim.World), _config);
-            _commands = new SimCommandSender(_sim.World);
+            _commands = new SimCommandSender(new SimRequestWriter(_sim.World));
             _draft = new GroupDraft();
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");

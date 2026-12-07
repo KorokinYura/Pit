@@ -100,7 +100,7 @@ namespace Pit.Tests.Integration
         private ulong RunTwoGroups(uint seed, int switchObservedEvery)
         {
             using var sim = new SimTestWorld(seed: seed);
-            var sender = new SimCommandSender(sim.World);
+            var sender = new SimCommandSender(new SimRequestWriter(sim.World));
             var a = sim.Hire("a", "warrior");
             var b = sim.Hire("b", "warrior");
             var c = sim.Hire("c", "warrior");

@@ -47,12 +47,14 @@ to the game.
 
 ## Tests
 
-Close the project in the editor first (batchmode needs it), then from the project folder in PowerShell:
+Close the project in the editor first (batchmode needs it), then from the project folder in PowerShell. Use the
+editor version in `ProjectSettings/ProjectVersion.txt` (`6000.6.11f1`). Windows PowerShell refuses to run scripts by
+default (execution policy `Restricted`), so start them through `powershell -ExecutionPolicy Bypass -File`:
 
 ```powershell
-$env:UNITY_EDITOR = "C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe"
-tools/run-editmode-tests.ps1                     # EditMode suite; -Filter <name or regex> runs part of it
-tools/run-editmode-tests.ps1 -Platform PlayMode  # the play mode smoke test of the slice
+$env:UNITY_EDITOR = "C:\Program Files\Unity\Hub\Editor\6000.6.11f1\Editor\Unity.exe"
+powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1                     # EditMode suite; -Filter <name or regex> runs part of it
+powershell -ExecutionPolicy Bypass -File tools/run-editmode-tests.ps1 -Platform PlayMode  # the play mode smoke test of the slice
 ```
 
 The PlayMode run renders, so a Unity window may show for a moment. It plays the real scenes with the save kept in
@@ -62,11 +64,11 @@ The PlayMode run renders, so a Unity window may show for a moment. It plays the 
 ### Balance report
 
 ```powershell
-tools/run-balance-report.ps1   # plays the shipped scenarios headless; prints the path of the report
+powershell -ExecutionPolicy Bypass -File tools/run-balance-report.ps1   # plays the shipped scenarios headless; prints the path of the report
 ```
 
 It plays every scenario of `Assets/_Pit/Balance/BalanceScenarios.asset` (location, class, characters, level, gear)
 for its game hours with each of its seeds, on the shipped content and config, and writes the mean gold, experience,
 kills, loot value and deaths per game hour, the end level and the tick cost as a Markdown table to
-`BalanceReports/balance-<date>.md`. It takes several minutes and never runs with the normal suite. Edit the scenarios
+`BalanceReports/balance-<date>.md`. It takes about 10–15 minutes (11 in the last measured run) and never runs with the normal suite. Edit the scenarios
 in the inspector to measure other setups.

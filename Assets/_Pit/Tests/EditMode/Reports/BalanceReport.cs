@@ -20,14 +20,17 @@ namespace Pit.Tests.Reports
     /// (the catalog in the Simulation subscene) with the shipped SimConfigAuthoring, written to
     /// BalanceReports/balance-&lt;date&gt;.md. Slow, so it never runs in the normal suite. A test filter is a regex
     /// matched anywhere in the full name, and a match selects an explicit test too: any filter that matches part of
-    /// "Pit.Tests.Reports.BalanceReport.Write_ShippedScenarios" ("Balance", "Report", "Pit.Tests", ...) starts this
-    /// report, so filter narrowly. That is also why it lives outside the Pit.Tests.Balance namespace, so
+    /// "Pit.Tests.Reports.BalanceReport.Write_ShippedScenarios" ("Balance", "Report", "Pit.Tests", ...) selects this
+    /// report. Without tools/run-balance-report.ps1's own flag it then ignores itself at once, so such a filter given to
+    /// tools/run-editmode-tests.ps1 only shows it as skipped. It lives outside the Pit.Tests.Balance namespace, so
     /// "-testFilter Pit.Tests.Balance" runs only the balance run's own tests.
     /// </summary>
     [Category("Balance")]
     [Explicit("Run with tools/run-balance-report.ps1")]
     public sealed class BalanceReport
     {
+        /// <summary>Passed only by tools/run-balance-report.ps1 (<see cref="ScriptedRun"/>).</summary>
+        private const string ScriptFlag = "-pitBalanceReport";
         private const string ScenariosPath = "Assets/_Pit/Balance/BalanceScenarios.asset";
         private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
         private const string ReportDirectory = "BalanceReports";
@@ -36,7 +39,7 @@ namespace Pit.Tests.Reports
         private const int TimeoutMs = 4 * 60 * 60 * 1000;
 
         /// <summary>
-        /// Ignores itself unless a <c>tools/</c> script started the editor (<see cref="ScriptedRun"/>), and closes the
+        /// Ignores itself unless tools/run-balance-report.ps1 started the editor (<see cref="ScriptedRun"/>), and closes the
         /// subscene only if it opened it. Plays a game minute per editor frame: the engine frees its per-frame temporary
         /// memory (Allocator.Temp, which every system update uses) only between frames, so game hours in one frame would
         /// grow the editor by gigabytes.
@@ -46,12 +49,12 @@ namespace Pit.Tests.Reports
         public IEnumerator Write_ShippedScenarios()
         {
             // It opens and closes the Simulation subscene: in an open editor that could drop the user's unsaved edits.
-            new ScriptedRun().Require("tools/run-balance-report.ps1");
+            new ScriptedRun().Require("tools/run-balance-report.ps1", ScriptFlag);
             var scenarios = AssetDatabase.LoadAssetAtPath<BalanceScenarioSet>(ScenariosPath);
             Assert.That(scenarios, Is.Not.Null, ScenariosPath);
             Assert.That(scenarios.Seeds, Is.Not.Empty, $"{ScenariosPath} has no seeds.");
             bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
             BalanceSession session = null;
             // One cleanup for every way out, including the test runner disposing this enumerator mid-run.
             try

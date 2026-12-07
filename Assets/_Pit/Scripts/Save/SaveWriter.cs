@@ -11,6 +11,7 @@ using Pit.Sim.Progression;
 using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
+using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -75,6 +76,7 @@ namespace Pit.Save
                 WriteItemSlots(entities, entities.GetBuffer<InventorySlot>(character, true), record.Inventory);
                 WriteEquipment(entities, entities.GetBuffer<EquipmentSlot>(character, true), record.Equipment);
                 WriteSkillBar(entities.GetBuffer<SkillBarSlot>(character, true), record.SkillBar);
+                WriteCooldowns(entities.GetBuffer<SkillCooldown>(character, true), tick, record.Cooldowns);
                 records.Add(record);
             }
         }
@@ -145,6 +147,20 @@ namespace Pit.Save
                     records.Add(new SkillBarSlotRecord { Slot = slot, SkillId = entry.SkillId.Value, ItemId = entry.ItemId.Value, IsLooped = entry.IsLooped });
                 }
             }
+        }
+
+        /// <summary>Only skills not ready at the saved tick, as the ticks left (the loader restores the clock); ordered by skill id.</summary>
+        private void WriteCooldowns(DynamicBuffer<SkillCooldown> cooldowns, uint tick, List<SkillCooldownRecord> records)
+        {
+            foreach (var cooldown in cooldowns)
+            {
+                if (cooldown.ReadyTick > tick)
+                {
+                    records.Add(new SkillCooldownRecord { SkillId = cooldown.SkillId.Value, RemainingTicks = cooldown.ReadyTick - tick });
+                }
+            }
+
+            records.Sort((left, right) => left.SkillId.CompareTo(right.SkillId));
         }
 
         private void WriteGroups(EntityManager entities, List<GroupRecord> records)
@@ -230,32 +246,31 @@ namespace Pit.Save
 
         /// <summary>
         /// The group the player watches, or will watch once the observe requests not handled yet are (a load issues one):
-        /// the one ObserveGroupSystem applies last, in the same order and with the same check.
+        /// ObserveGroupSystem's own rule, <see cref="ObserveRequestOrder"/>.
         /// </summary>
         private Entity ObservedGroupOf(EntityManager entities)
         {
             var observed = GetSingleton<ObservedGroup>(entities).Group;
             using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<ObserveGroupRequest>().Build(entities);
             using var requests = query.ToComponentDataArray<ObserveGroupRequest>(Allocator.Temp);
-            var keys = new GroupRequestKey[requests.Length];
-            for (int i = 0; i < requests.Length; i++)
+            var groupIds = new NativeArray<ulong>(requests.Length, Allocator.Temp);
+            var isGroup = new NativeArray<bool>(requests.Length, Allocator.Temp);
+            try
             {
-                var group = requests[i].Group;
-                ulong groupId = entities.HasComponent<PersistentId>(group) ? entities.GetComponentData<PersistentId>(group).Value : 0;
-                keys[i] = new GroupRequestKey { GroupId = groupId, Index = i };
-            }
-
-            Array.Sort(keys);
-            foreach (var key in keys)
-            {
-                var group = requests[key.Index].Group;
-                if (group == Entity.Null || entities.HasComponent<Group>(group))
+                for (int i = 0; i < requests.Length; i++)
                 {
-                    observed = group;
+                    var group = requests[i].Group;
+                    groupIds[i] = entities.HasComponent<PersistentId>(group) ? entities.GetComponentData<PersistentId>(group).Value : 0;
+                    isGroup[i] = entities.HasComponent<Group>(group);
                 }
-            }
 
-            return observed;
+                return new ObserveRequestOrder().Apply(observed, requests, groupIds, isGroup, out _);
+            }
+            finally
+            {
+                groupIds.Dispose();
+                isGroup.Dispose();
+            }
         }
 
         private void WriteInstances(EntityManager entities, List<ItemInstanceRecord> records)

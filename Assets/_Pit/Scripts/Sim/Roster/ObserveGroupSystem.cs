@@ -6,8 +6,9 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Switches which group the player watches; Entity.Null is the hub view. Several requests in one tick are applied in
-    /// group PersistentId order (the hub view first), so the last valid one in that order stays observed.
+    /// Switches which group the player watches; Entity.Null is the hub view. Several requests in one tick follow
+    /// <see cref="ObserveRequestOrder"/> (also used by the save writer): the last valid one in group PersistentId order
+    /// stays observed.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RejoinGroupSystem))]
@@ -33,27 +34,29 @@ namespace Pit.Sim.Roster
             var rejections = new CommandRejections(commands);
 
             var requests = _requests.ToComponentDataArray<ObserveGroupRequest>(Allocator.Temp);
-            var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
+            var groupIds = new NativeArray<ulong>(requests.Length, Allocator.Temp);
+            var isGroup = new NativeArray<bool>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
             {
-                keys[i] = new GroupRequestKey(requests[i].Group, 0, i, persistentIds);
+                var group = requests[i].Group;
+                groupIds[i] = persistentIds.HasComponent(group) ? persistentIds[group].Value : 0;
+                isGroup[i] = groups.HasComponent(group);
             }
 
-            keys.Sort();
-            for (int k = 0; k < keys.Length; k++)
+            var watched = new ObserveRequestOrder().Apply(observed.ValueRO.Group, requests, groupIds, isGroup, out int rejected);
+            if (watched != observed.ValueRO.Group)
             {
-                var group = requests[keys[k].Index].Group;
-                if (group != Entity.Null && !groups.HasComponent(group))
-                {
-                    rejections.Reject("Group does not exist.");
-                    continue;
-                }
+                observed.ValueRW.Group = watched;
+            }
 
-                observed.ValueRW.Group = group;
+            for (int i = 0; i < rejected; i++)
+            {
+                rejections.Reject("Group does not exist.");
             }
 
             requests.Dispose();
-            keys.Dispose();
+            groupIds.Dispose();
+            isGroup.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();

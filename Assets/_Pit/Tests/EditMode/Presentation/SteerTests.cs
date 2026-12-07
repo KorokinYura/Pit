@@ -41,7 +41,7 @@ namespace Pit.Tests.Presentation
             _selection = new Selection(_sim.World, _watched);
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
             var pointer = new WorldPointer(_rig.Scene, projection, _watched, _units);
-            var characterOrders = new CharacterOrders(_sim.World, new SimCommandSender(_sim.World), _watched);
+            var characterOrders = new CharacterOrders(_sim.World, new SimCommandSender(new SimRequestWriter(_sim.World)), _watched);
             _orders = new PlayerOrders(pointer, new NoUi(), _selection, characterOrders, _camera, _units, projection, _rig.Config);
 
             _hero = _sim.Hire("hero", "warrior");

@@ -48,7 +48,7 @@ namespace Pit.Tests.App
         {
             using var world = new World("DI");
 
-            new SimCommandSender(world).Hire("a", new ContentId("warrior"));
+            new SimCommandSender(new SimRequestWriter(world)).Hire("a", new ContentId("warrior"));
 
             using var query = world.EntityManager.CreateEntityQuery(typeof(HireCharacterRequest));
             Assert.That(query.CalculateEntityCount(), Is.EqualTo(1));
@@ -59,7 +59,7 @@ namespace Pit.Tests.App
         {
             using var world = new World("DI");
             var entityManager = world.EntityManager;
-            var sender = new SimCommandSender(world);
+            var sender = new SimCommandSender(new SimRequestWriter(world));
             var group = entityManager.CreateEntity();
             var character = entityManager.CreateEntity();
             var target = entityManager.CreateEntity();
@@ -92,11 +92,36 @@ namespace Pit.Tests.App
         }
 
         [Test]
+        public void HeldRequests_WaitUntilReleased()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var requests = new SimRequestWriter(sim.World);
+            var sender = new SimCommandSender(requests);
+
+            requests.Hold();
+            sender.CreateGroup(new[] { hero });
+            sender.SetControlMode(hero, ControlMode.Manual);
+            sim.Tick(3);
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null), "held");
+            Assert.That(sim.EntityManager.GetComponentData<Control>(hero).Mode, Is.EqualTo(ControlMode.Auto), "held");
+
+            requests.Release();
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.Not.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<Control>(hero).Mode, Is.EqualTo(ControlMode.Manual));
+            sender.RecallGroup(sim.EntityManager.GetComponentData<GroupMember>(hero).Group);
+            using var recalls = sim.EntityManager.CreateEntityQuery(typeof(RecallGroupRequest));
+            Assert.That(recalls.CalculateEntityCount(), Is.EqualTo(1), "after the release requests are written as usual");
+        }
+
+        [Test]
         public void SentHire_IsProcessedBySimulation()
         {
             using var sim = new SimTestWorld();
 
-            new SimCommandSender(sim.World).Hire("a", new ContentId("warrior"));
+            new SimCommandSender(new SimRequestWriter(sim.World)).Hire("a", new ContentId("warrior"));
             sim.Tick();
 
             Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(1));
@@ -106,7 +131,7 @@ namespace Pit.Tests.App
         public void SentCommands_DriveAGroupIntoALocationAndBack()
         {
             using var sim = new SimTestWorld();
-            var sender = new SimCommandSender(sim.World);
+            var sender = new SimCommandSender(new SimRequestWriter(sim.World));
             var hero = sim.Hire("a", "warrior");
 
             sender.CreateGroup(new[] { hero });

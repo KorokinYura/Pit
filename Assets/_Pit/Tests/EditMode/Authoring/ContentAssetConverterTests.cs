@@ -310,7 +310,8 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSubscene_ListsAllContentWithItemsEconomyAndQuests()
         {
-            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
             var defaultsObject = new GameObject("defaults");
             try
             {
@@ -329,14 +330,18 @@ namespace Pit.Tests.Authoring
             finally
             {
                 Object.DestroyImmediate(defaultsObject);
-                EditorSceneManager.CloseScene(scene, true);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
 
         [Test]
         public void ShippedSubscene_ContentPassesTheShippedEconomy()
         {
-            var scene = EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
             try
             {
                 var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
@@ -356,7 +361,10 @@ namespace Pit.Tests.Authoring
             }
             finally
             {
-                EditorSceneManager.CloseScene(scene, true);
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
             }
         }
 
@@ -376,7 +384,8 @@ namespace Pit.Tests.Authoring
                 ref var content = ref blob.Value;
                 Assert.That(content.FindItem(new ContentId("crystal")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.FindShop(new ContentId("general_store")), Is.GreaterThanOrEqualTo(0));
-                Assert.That(content.FindItem(new ContentId("weapon_scroll")), Is.GreaterThanOrEqualTo(0));
+                Assert.That(content.Items[content.FindItem(new ContentId("weapon_scroll"))].Price, Is.EqualTo(3000), "Yura, 2026-12-06: normal scrolls cost 10x");
+                Assert.That(content.Items[content.FindItem(new ContentId("armor_scroll"))].Price, Is.EqualTo(2500), "Yura, 2026-12-06: normal scrolls cost 10x");
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));

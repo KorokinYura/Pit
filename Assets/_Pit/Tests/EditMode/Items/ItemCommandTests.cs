@@ -400,6 +400,42 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
         }
 
+        /// <summary>items-and-enhancement.md, Moving items: stackables move as many as fit, the rest stays in its slot.</summary>
+        [Test]
+        public void MoveStackIntoOtherInventory_OnlyPartFits_MovesWhatFitsRestStays()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "leather_cap", 19);
+            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 95);
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), -1);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 6);
+        }
+
+        /// <summary>items-and-enhancement.md, Moving items: between containers, a move where nothing fits is refused.</summary>
+        [Test]
+        public void MoveStackIntoOtherInventory_NothingFits_RejectedNothingChanges()
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "leather_cap", 19);
+            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 99);
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), 19);
+
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
+        }
+
         [Test]
         public void DropPartOntoOtherContainersItem_GoesIntoFreeRoom()
         {
@@ -490,6 +526,7 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(hero), 3, "rat_tail", 5);
         }
 
+        /// <summary>items-and-enhancement.md, Moving items: inside one container a drop onto a full stack changes nothing, and is not refused.</summary>
         [Test]
         public void Move_OntoFullStack_NothingMoves()
         {
@@ -500,6 +537,7 @@ namespace Pit.Tests.Items
 
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
 
+            Assert.That(Rejections(sim), Is.EqualTo(0));
             AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 99);
             AssertSlot(sim, sim.InventoryOf(hero), 1, "rat_tail", 5);
         }

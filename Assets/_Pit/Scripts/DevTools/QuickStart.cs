@@ -12,8 +12,9 @@ namespace Pit.DevTools
     /// smallest PersistentId, such as a group whose last living member died) is sent to the first combat location and
     /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
     /// character, sends the group and watches it. While the watched group is already in a location it does nothing. A
-    /// rejected command, or a step whose result doesn't show up on the next tick, stops it. It reads the world with
-    /// read-only queries and acts only through the command sender.
+    /// rejected command, or a step whose result doesn't show up on the next tick, stops it. While player commands wait for
+    /// the save to load (CommandHold), it waits too. It reads the world with read-only queries and acts only through the
+    /// command sender.
     /// </summary>
     public sealed class QuickStart
     {
@@ -26,6 +27,7 @@ namespace Pit.DevTools
         private readonly EntityQuery _groups;
         private readonly EntityQuery _observed;
         private readonly EntityQuery _rejections;
+        private readonly EntityQuery _hold;
         private Step _step;
         private bool _hasActed;
         private uint _actedTick;
@@ -44,6 +46,7 @@ namespace Pit.DevTools
             _groups = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Group>(), ComponentType.ReadOnly<GroupMemberEntry>(), ComponentType.ReadOnly<PersistentId>());
             _observed = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
             _rejections = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
+            _hold = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
         }
 
         private enum Step
@@ -79,7 +82,7 @@ namespace Pit.DevTools
         /// <summary>Call every frame; takes the next step once the previous one's tick has run.</summary>
         public void Advance()
         {
-            if (!IsRunning || !_clock.TryGetSingleton<SimClock>(out var clock))
+            if (!IsRunning || !_hold.IsEmpty || !_clock.TryGetSingleton<SimClock>(out var clock))
             {
                 return;
             }

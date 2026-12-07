@@ -7,79 +7,70 @@ using Unity.Mathematics;
 
 namespace Pit.Commands
 {
-    /// <summary>
-    /// Creates request entities in the simulation world on the main thread. Each call is a structural change and so a
-    /// sync point for running jobs, which is fine for the rare commands a player gives.
-    /// </summary>
+    /// <summary>Sends the roster, watch and order commands as request entities through <see cref="SimRequestWriter"/>.</summary>
     public sealed class SimCommandSender : ISimCommandSender
     {
-        private readonly World _world;
+        private readonly SimRequestWriter _writer;
 
-        public SimCommandSender(World world)
+        public SimCommandSender(SimRequestWriter writer)
         {
-            _world = world;
+            _writer = writer;
         }
 
         public void Hire(FixedString64Bytes name, ContentId classId)
         {
-            Send(new HireCharacterRequest { Name = name, ClassId = classId });
+            _writer.Write(new HireCharacterRequest { Name = name, ClassId = classId });
         }
 
         public void CreateGroup(IReadOnlyList<Entity> characters)
         {
-            var entityManager = _world.EntityManager;
-            var request = entityManager.CreateEntity(typeof(CreateGroupRequest), typeof(CreateGroupRequestMember));
-            var members = entityManager.GetBuffer<CreateGroupRequestMember>(request);
+            var members = new List<CreateGroupRequestMember>(characters.Count);
             foreach (var character in characters)
             {
                 members.Add(new CreateGroupRequestMember { Character = character });
             }
+
+            _writer.Write(new CreateGroupRequest(), members);
         }
 
         public void DisbandGroup(Entity group)
         {
-            Send(new DisbandGroupRequest { Group = group });
+            _writer.Write(new DisbandGroupRequest { Group = group });
         }
 
         public void SendGroup(Entity group, ContentId locationId)
         {
-            Send(new SendGroupRequest { Group = group, LocationId = locationId });
+            _writer.Write(new SendGroupRequest { Group = group, LocationId = locationId });
         }
 
         public void RecallGroup(Entity group)
         {
-            Send(new RecallGroupRequest { Group = group });
+            _writer.Write(new RecallGroupRequest { Group = group });
         }
 
         public void RejoinGroup(Entity group)
         {
-            Send(new RejoinGroupRequest { Group = group });
+            _writer.Write(new RejoinGroupRequest { Group = group });
         }
 
         public void ObserveGroup(Entity group)
         {
-            Send(new ObserveGroupRequest { Group = group });
+            _writer.Write(new ObserveGroupRequest { Group = group });
         }
 
         public void OrderMove(Entity character, float2 position)
         {
-            Send(new ManualMoveRequest { Character = character, Position = position });
+            _writer.Write(new ManualMoveRequest { Character = character, Position = position });
         }
 
         public void OrderAttack(Entity character, Entity target)
         {
-            Send(new ManualAttackRequest { Character = character, Target = target });
+            _writer.Write(new ManualAttackRequest { Character = character, Target = target });
         }
 
         public void SetControlMode(Entity character, ControlMode mode)
         {
-            Send(new SetControlModeRequest { Character = character, Mode = mode });
-        }
-
-        private void Send<T>(T request) where T : unmanaged, IComponentData
-        {
-            var entity = _world.EntityManager.CreateEntity(ComponentType.ReadWrite<T>());
-            _world.EntityManager.SetComponentData(entity, request);
+            _writer.Write(new SetControlModeRequest { Character = character, Mode = mode });
         }
     }
 }
