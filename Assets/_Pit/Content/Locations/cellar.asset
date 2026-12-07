@@ -12,10 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
   m_Name: cellar
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
-  Size:
-    x: 12
-    y: 12
-  BlockedCells: []
+  Map: {fileID: 3918518008669127600, guid: 12559a5ba8cb1cf4d9a6072e9d345819, type: 3}
   SpawnPoints:
   - Position:
       x: 6.5

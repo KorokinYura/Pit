@@ -9,7 +9,10 @@
 - Movement is free, not cell-based: characters and enemies move continuously, bump into each other and walk around obstacles. **[Yura, 2026-12-01]** One unit of distance is one map tile; walls are whole tiles.
 - Attack, aggro and pickup ranges are measured edge to edge between bodies, and ignore walls (a melee hit lands across a one-tile wall). **[builder]**
 
-Content: `Assets/_Pit/Content/Locations/` (size, blocked cells, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`. Maps are filled by hand in the location asset for now; painting them with an isometric Tilemap comes with the presentation plan.
+- Maps are painted: each location has a map prefab (`Content/Locations/Maps/`), an isometric Tilemap with a ground layer and a wall layer. A cell is walkable when it has a ground tile and no wall tile; the map's size is set by its ground tiles. The map is the only source of a location's walkable cells. **[Yura, 2026-12-07]**
+- The entry point and every spawn point stand on walkable cells; content that breaks this fails the bake. **[builder]**
+
+Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`.
 
 ## Enemies and spawning
 

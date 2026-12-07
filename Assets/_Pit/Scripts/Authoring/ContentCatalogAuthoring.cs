@@ -28,6 +28,13 @@ namespace Pit.Authoring
                 foreach (var asset in authoring.Catalog.Assets)
                 {
                     DependsOn(asset);
+                    if (asset is LocationAsset location && location.Map != null)
+                    {
+                        // MapReader reads the map's two tilemaps, so the bake depends on them as well as on the map.
+                        DependsOn(location.Map);
+                        DependsOn(location.Map.Ground);
+                        DependsOn(location.Map.Walls);
+                    }
                 }
 
                 // The content is checked against the economy config next to it: the crystal item and its value.
@@ -42,7 +49,7 @@ namespace Pit.Authoring
                     Debug.LogError("ContentCatalogAuthoring: put a SimConfigAuthoring on the same GameObject; without it the content is not checked against the economy (the crystal item and recipes that would make crystals).", authoring);
                 }
 
-                var definitions = new ContentAssetConverter().Convert(authoring.Catalog.Assets);
+                var definitions = new ContentAssetConverter(new MapReader()).Convert(authoring.Catalog.Assets);
                 var blob = new ContentBlobBuilder().Build(definitions, economy);
                 AddBlobAsset(ref blob, out _);
                 AddComponent(GetEntity(TransformUsageFlags.None), new ContentDatabase { Blob = blob });

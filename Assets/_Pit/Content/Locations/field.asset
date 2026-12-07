@@ -12,42 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
   m_Name: field
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
-  Size:
-    x: 24
-    y: 24
-  BlockedCells:
-  - x: 6
-    y: 14
-  - x: 6
-    y: 15
-  - x: 6
-    y: 16
-  - x: 6
-    y: 17
-  - x: 6
-    y: 18
-  - x: 7
-    y: 14
-  - x: 8
-    y: 14
-  - x: 9
-    y: 14
-  - x: 14
-    y: 6
-  - x: 15
-    y: 6
-  - x: 16
-    y: 6
-  - x: 17
-    y: 6
-  - x: 16
-    y: 16
-  - x: 17
-    y: 16
-  - x: 16
-    y: 17
-  - x: 17
-    y: 17
+  Map: {fileID: 5029317939675770810, guid: d06d8ebcbea46ff4dbbddd6e03470c27, type: 3}
   SpawnPoints:
   - Position:
       x: 8.5

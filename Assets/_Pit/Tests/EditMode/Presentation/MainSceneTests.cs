@@ -119,7 +119,7 @@ namespace Pit.Tests.Presentation
         {
             var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
 
-            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
                 ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];

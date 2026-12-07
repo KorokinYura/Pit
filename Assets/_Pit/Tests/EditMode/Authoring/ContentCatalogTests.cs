@@ -107,7 +107,7 @@ namespace Pit.Tests.Authoring
                 oldAssets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
             }
 
-            var converter = new ContentAssetConverter();
+            var converter = new ContentAssetConverter(new MapReader());
             var fromCatalog = converter.Convert(ShippedCatalog().Assets);
             var fromOldList = converter.Convert(oldAssets);
 

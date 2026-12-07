@@ -676,15 +676,18 @@ namespace Pit.Sim.Content
                 walkable[cell.y * definition.Size.x + cell.x] = false;
             }
 
+            if (!IsOnWalkableCell(definition.EntryPosition, walkable, definition.Size))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"The entry point {definition.EntryPosition} of location '{definition.Key}' must stand on a walkable cell inside its map.");
+            }
+
             BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
 
             var spawnPoints = builder.Allocate(ref entry.SpawnPoints, definition.SpawnPoints.Count);
             for (int s = 0; s < definition.SpawnPoints.Count; s++)
             {
                 var spawn = definition.SpawnPoints[s];
-                var cell = (int2)math.floor(spawn.Position);
-                bool isInside = math.all(math.isfinite(spawn.Position)) && cell.x >= 0 && cell.y >= 0 && cell.x < definition.Size.x && cell.y < definition.Size.y;
-                if (!isInside || !walkable[cell.y * definition.Size.x + cell.x] || spawn.RespawnTicks < 1)
+                if (!IsOnWalkableCell(spawn.Position, walkable, definition.Size) || spawn.RespawnTicks < 1)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Spawn point {s} of location '{definition.Key}' must stand on a walkable cell and respawn after at least 1 tick.");
                 }
@@ -696,6 +699,13 @@ namespace Pit.Sim.Content
                     RespawnTicks = spawn.RespawnTicks,
                 };
             }
+        }
+
+        private bool IsOnWalkableCell(float2 position, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            var cell = (int2)math.floor(position);
+            bool isInside = math.all(math.isfinite(position)) && cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
+            return isInside && walkable[cell.y * size.x + cell.x];
         }
 
         /// <summary>

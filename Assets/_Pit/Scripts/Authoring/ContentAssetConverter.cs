@@ -11,10 +11,18 @@ namespace Pit.Authoring
     /// <summary>
     /// Turns content assets into the simulation's content definitions. A definition's key is its asset's name and
     /// asset references become keys, so ContentBlobBuilder resolves and validates them as usual. Locations keep the
-    /// order of the asset list, which is the order of location registry indices.
+    /// order of the asset list, which is the order of location registry indices; a location's size and blocked cells
+    /// come from its painted map (<see cref="MapReader"/>).
     /// </summary>
     public sealed class ContentAssetConverter
     {
+        private readonly MapReader _mapReader;
+
+        public ContentAssetConverter(MapReader mapReader)
+        {
+            _mapReader = mapReader;
+        }
+
         public ContentDefinitions Convert(IReadOnlyList<ScriptableObject> assets)
         {
             var content = new ContentDefinitions();
@@ -210,11 +218,17 @@ namespace Pit.Authoring
 
         private LocationDefinition ToDefinition(LocationAsset asset)
         {
+            if (asset.Map == null)
+            {
+                throw new ArgumentException($"Location '{asset.name}' has no map: set its Map to its LocationMap prefab.", nameof(asset));
+            }
+
+            var cells = _mapReader.Read(asset.Map, asset.name);
             var definition = new LocationDefinition
             {
                 Key = asset.name,
-                Size = asset.Size,
-                BlockedCells = new List<int2>(asset.BlockedCells),
+                Size = cells.Size,
+                BlockedCells = new List<int2>(cells.BlockedCells),
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };

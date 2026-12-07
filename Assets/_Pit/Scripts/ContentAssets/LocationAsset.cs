@@ -6,14 +6,13 @@ using UnityEngine;
 namespace Pit.ContentAssets
 {
     /// <summary>
-    /// A location definition; its key is the asset name. Positions are local to the location, one unit per tile.
-    /// The map fields are filled by hand for now; a Tilemap import fills them later.
+    /// A location definition; its key is the asset name. Positions are local to the location, one unit per tile. Its
+    /// walkable cells come only from its painted <see cref="Map"/> prefab; spawn points and the entry stay here.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Location")]
     public sealed class LocationAsset : ScriptableObject
     {
-        public int2 Size = new int2(10, 10);
-        public List<int2> BlockedCells = new List<int2>();
+        public LocationMap? Map;
         public List<SpawnPoint> SpawnPoints = new List<SpawnPoint>();
         public float2 EntryPosition = new float2(1.5f, 1.5f);
         public bool IsHub;
