@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-07); M1 in progress.
+**Status:** approved by Yura (2026-12-07); M1 done (PR pending); M2 next.
 
 **Goal:** The game looks like a game: attacks wind up and land at their impact with a damage number (crits bigger), maps are painted with an isometric Tilemap and baked into the nav grid from that one source, and every unit is a layered, animated sprite (idle, walk, attack timed to the impact, die) facing one of 4 diagonal directions, with the six main equipment slots drawn on characters.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics, URP 2D, Tilemap (+ 2D Tilemap Extras for palettes), TextMeshPro (in `com.unity.ugui` 2.6), Sprite Atlas V2, VContainer 1.19, Unity Test Framework (EditMode, the PlayMode smoke test).
 
-**Spec:** `docs/design/` — combat.md ("Planned: hit timing", "Critical hits"), interface-and-graphics.md ("Character graphics"), world-and-locations.md (maps), characters-and-progression.md (stats). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.3, 4.6 and 5 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Plan 04 — presentation".
+**Spec:** `docs/design/` — combat.md ("Hit timing", "Critical hits"), interface-and-graphics.md ("Character graphics"), world-and-locations.md (maps), characters-and-progression.md (stats). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.3, 4.6 and 5 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Plan 04 — presentation".
 
 **Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 9's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear.
 
@@ -139,7 +139,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 
 - [ ] **Step 2: Run them, expect compile errors / failures** — `test run --mode editor` filtered to the touched fixtures (`unity-pipeline`).
 - [ ] **Step 3: Implement** the rename (every reference; no alias left), the stat and the checks. A modifier `StatType` added at the end of the enum keeps every saved and serialized value.
-- [ ] **Step 4: Run the touched fixtures, then the whole EditMode suite** — all green; open the shipped skill assets' YAML: still `DamageKind:` keys until Unity re-serializes them (that is fine; `FormerlySerializedAs` reads them).
+- [ ] **Step 4: Run the touched fixtures, then the whole EditMode suite** — all green; open the shipped skill assets' YAML: still `DamageKind:` keys until Unity re-serializes them (that is fine; `FormerlySerializedAs` reads them). The M1 review renamed the keys to `Kind:` by hand.
 - [ ] **Step 5: Commit** `feat: skill kind and cast speed (Plan 04 Task 1)`.
 
 ### Task 2: Swings: hits land at the impact
