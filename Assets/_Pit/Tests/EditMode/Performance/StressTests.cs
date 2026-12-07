@@ -130,10 +130,10 @@ namespace Pit.Tests.Performance
             float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
 
             var watched = new WatchedLocation(sim.World);
-            var map = new MapView(sim.World, watched, rig.Scene, rig.Config);
+            var map = new MapView(sim.World, watched, rig.Scene, rig.Assets, rig.Destroyer);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config);
+            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
 
             // The first frame creates the pooled views; the measured frames only move them.
             const int warmUpFrames = 10;
@@ -181,7 +181,7 @@ namespace Pit.Tests.Performance
 
             // A second view set's first frame creates its views again, with the code already compiled (the first frame
             // above also pays the JIT of the view code).
-            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config);
+            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
             double freshMs = MeasureMs(() => freshViews.Sync((frame + 0.5f) * tickSeconds));
 
             TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per frame): {millisecondsPerSync:F3} ms per view sync, worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
@@ -209,7 +209,7 @@ namespace Pit.Tests.Performance
             }
 
             var watched = new WatchedLocation(sim.World);
-            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config);
+            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
             watched.Refresh();
             loot.Sync();
 

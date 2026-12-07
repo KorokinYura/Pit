@@ -1,23 +1,16 @@
 using TMPro;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Every look-and-feel value of the presentation: sprites, tiles, the number font, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
+    /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab): sprites, the number font, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
     /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
     /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar, loot and number sizes).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
     {
-        [Header("Map")]
-        [Tooltip("Drawn on every walkable cell of the watched location.")]
-        public TileBase FloorTile = null!;
-        [Tooltip("Drawn on every blocked cell of the watched location.")]
-        public TileBase WallTile = null!;
-
         [Header("Units")]
         [Tooltip("Body of every unit, pivot at its feet; tinted by team and scaled as wide as its ground footprint (BodyRadius) on screen.")]
         public Sprite UnitSprite = null!;
@@ -49,7 +42,7 @@ namespace Pit.Presentation
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
-        [Tooltip("Order of ground items within their layer; above the floor tilemap's order, so no floor tile covers an item.")]
+        [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap, so no floor tile covers an item.")]
         public int LootOrder;
 
         [Header("Damage and heal numbers")]

@@ -6,24 +6,20 @@ using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
+    /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1) and the map root under it, a
     /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
-    /// generated 4×4 sprites and tiles, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
+    /// generated 4×4 sprites, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
     /// and the shipped content catalog.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
         /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
         public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
-
-        /// <summary>The game's one content catalog, as Main.unity and the simulation subscene use it.</summary>
-        public const string CatalogPath = "Assets/_Pit/Content/ContentCatalog.asset";
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -35,11 +31,7 @@ namespace Pit.Tests.Support
 
             Scene = CreateObject("Presentation").AddComponent<PresentationScene>();
             Scene.Grid = grid;
-            Scene.FloorTilemap = CreateObject("Floor", grid.transform).AddComponent<Tilemap>();
-            var floorRenderer = Scene.FloorTilemap.gameObject.AddComponent<TilemapRenderer>();
-            floorRenderer.mode = TilemapRenderer.Mode.Chunk;
-            floorRenderer.sortingLayerName = "Ground";
-            Scene.WallTilemap = CreateObject("Walls", grid.transform).AddComponent<Tilemap>();
+            Scene.MapRoot = CreateObject("Map", grid.transform).transform;
             Scene.ViewRoot = CreateObject("Views").transform;
             Scene.CameraTarget = CreateObject("CameraTarget").transform;
             Scene.Camera = CreateObject("Camera").AddComponent<Camera>();
@@ -54,8 +46,6 @@ namespace Pit.Tests.Support
             Scene.FollowCamera.Lens.ModeOverride = LensSettings.OverrideModes.Orthographic;
 
             Config = Track(ScriptableObject.CreateInstance<PresentationConfig>());
-            Config.FloorTile = CreateTile(Color.green);
-            Config.WallTile = CreateTile(Color.gray);
             Config.UnitSprite = CreateSprite(Color.white, new Vector2(0.5f, 0f));
             Config.CharacterColor = Color.blue;
             Config.EnemyColor = Color.red;
@@ -90,7 +80,8 @@ namespace Pit.Tests.Support
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
             // The shipped catalog; an asset, so not destroyed with the rig.
-            Catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>(CatalogPath);
+            Catalog = new ShippedContent().LoadCatalog();
+            Assets = new ContentAssetIndex(Catalog);
         }
 
         public PresentationScene Scene { get; }
@@ -99,18 +90,16 @@ namespace Pit.Tests.Support
 
         public ContentCatalog Catalog { get; }
 
+        /// <summary>The shipped catalog's assets by id, as the presentation container builds them.</summary>
+        public ContentAssetIndex Assets { get; }
+
+        /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
+        public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
+
         /// <summary>The screen point (camera pixels) that shows a point of the view root's space.</summary>
         public Vector2 ToScreen(Vector3 viewPosition)
         {
             return Scene.Camera.WorldToScreenPoint(Scene.ViewRoot.TransformPoint(viewPosition));
-        }
-
-        /// <summary>A tile with a generated sprite of one color, destroyed with the rig.</summary>
-        public Tile CreateTile(Color color)
-        {
-            var tile = Track(ScriptableObject.CreateInstance<Tile>());
-            tile.sprite = CreateSprite(color, new Vector2(0.5f, 0.5f));
-            return tile;
         }
 
         /// <summary>A 4×4 sprite of one color, one unit wide, with a normalized pivot; destroyed with the rig.</summary>

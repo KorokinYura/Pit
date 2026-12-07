@@ -7,7 +7,6 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
-using UnityEditor;
 using UnityEngine;
 using VContainer;
 using Object = UnityEngine.Object;
@@ -32,7 +31,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Index_FindsEveryShippedAssetByItsContentId()
         {
-            var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath);
+            var catalog = new ShippedContent().LoadCatalog();
             var index = new ContentAssetIndex(catalog);
 
             int classes = 0, enemies = 0, items = 0, locations = 0;
@@ -95,7 +94,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Index_UnknownId_False()
         {
-            var index = new ContentAssetIndex(AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath));
+            var index = new ContentAssetIndex(new ShippedContent().LoadCatalog());
             var unknown = new ContentId("no_such_asset");
             // A known key of another kind is unknown too: each kind has its own lookup.
             var warrior = new ContentId("warrior");

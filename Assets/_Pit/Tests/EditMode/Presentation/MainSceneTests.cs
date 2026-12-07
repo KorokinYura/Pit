@@ -34,27 +34,27 @@ namespace Pit.Tests.Presentation
             {
                 var presentation = FindInScene<PresentationScene>(scene);
                 Assert.That(presentation.Grid, Is.Not.Null);
-                Assert.That(presentation.FloorTilemap, Is.Not.Null);
-                Assert.That(presentation.WallTilemap, Is.Not.Null);
+                Assert.That(presentation.MapRoot, Is.Not.Null);
                 Assert.That(presentation.ViewRoot, Is.Not.Null);
                 Assert.That(presentation.CameraTarget, Is.Not.Null);
                 Assert.That(presentation.Camera, Is.Not.Null);
                 Assert.That(presentation.Camera.orthographic, Is.True);
                 Assert.That(presentation.Grid.cellLayout, Is.EqualTo(GridLayout.CellLayout.Isometric));
                 Assert.That(presentation.Grid.cellSize, Is.EqualTo(new Vector3(1f, 0.5f, 1f)));
-                Assert.That(presentation.FloorTilemap.layoutGrid, Is.EqualTo(presentation.Grid));
-                Assert.That(presentation.WallTilemap.layoutGrid, Is.EqualTo(presentation.Grid));
-                AssertRenderer(presentation.FloorTilemap, TilemapRenderer.Mode.Chunk, "Ground");
-                AssertRenderer(presentation.WallTilemap, TilemapRenderer.Mode.Individual, "Units");
+                // The drawn map's cells are the grid's: its root sits at the grid's origin, unrotated and unscaled.
+                Assert.That(presentation.MapRoot.parent, Is.EqualTo(presentation.Grid.transform));
+                Assert.That(presentation.MapRoot.localPosition, Is.EqualTo(Vector3.zero));
+                Assert.That(presentation.MapRoot.localRotation, Is.EqualTo(Quaternion.identity));
+                Assert.That(presentation.MapRoot.localScale, Is.EqualTo(Vector3.one));
+                Assert.That(presentation.MapRoot.childCount, Is.EqualTo(0), "no map is painted into the scene: each location brings its own");
+                Assert.That(presentation.Grid.GetComponentsInChildren<Tilemap>(true), Is.Empty);
 
                 var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
                 Assert.That(scope.FindProperty("_presentationScene").objectReferenceValue, Is.EqualTo(presentation));
                 var config = scope.FindProperty("_presentationConfig").objectReferenceValue as PresentationConfig;
                 Assert.That(config, Is.Not.Null);
-                Assert.That(config!.FloorTile, Is.Not.Null);
-                Assert.That(config.WallTile, Is.Not.Null);
-                AssertUnitLook(config);
-                AssertLootLook(config, presentation.FloorTilemap.GetComponent<TilemapRenderer>());
+                AssertUnitLook(config!);
+                AssertLootLook(config);
                 AssertNumberLook(config);
                 AssertFollowCamera(presentation, config);
                 Assert.That(config.SteerDistance, Is.GreaterThan(0f), "arrow keys walk somewhere");
@@ -81,7 +81,7 @@ namespace Pit.Tests.Presentation
                 var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
                 var catalog = scope.FindProperty("_contentCatalog").objectReferenceValue;
                 Assert.That(catalog, Is.Not.Null);
-                Assert.That(catalog, Is.EqualTo(AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath)), "the one catalog the subscene bakes");
+                Assert.That(catalog, Is.EqualTo(new ShippedContent().LoadCatalog()), "the one catalog the subscene bakes");
             }
             finally
             {
@@ -117,7 +117,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ShippedField_EveryFloorCellReachable()
         {
-            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
@@ -151,14 +151,6 @@ namespace Pit.Tests.Presentation
             }
         }
 
-        private void AssertRenderer(Tilemap tilemap, TilemapRenderer.Mode mode, string sortingLayer)
-        {
-            var renderer = tilemap.GetComponent<TilemapRenderer>();
-            Assert.That(renderer, Is.Not.Null, tilemap.name);
-            Assert.That(renderer.mode, Is.EqualTo(mode), tilemap.name);
-            Assert.That(renderer.sortingLayerName, Is.EqualTo(sortingLayer), tilemap.name);
-        }
-
         /// <summary>The shipped unit and health bar look is set and sane; the exact values are the designer's.</summary>
         private void AssertUnitLook(PresentationConfig config)
         {
@@ -177,14 +169,22 @@ namespace Pit.Tests.Presentation
             AssertSortingLayerExists(config.OverlayLayer);
         }
 
-        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above the floor.</summary>
-        private void AssertLootLook(PresentationConfig config, TilemapRenderer floor)
+        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above every map's floor.</summary>
+        private void AssertLootLook(PresentationConfig config)
         {
             Assert.That(config.LootSprite, Is.Not.Null);
             Assert.That(config.LootSize, Is.GreaterThan(0f));
             AssertSortingLayerExists(config.GroundLayer);
-            Assert.That(config.GroundLayer, Is.EqualTo(floor.sortingLayerName), "the loot shares the floor's layer");
-            Assert.That(config.LootOrder, Is.GreaterThan(floor.sortingOrder), "loot sorts above the floor tilemap");
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is LocationAsset { Map: { } map })
+                {
+                    var floor = map.Ground.GetComponent<TilemapRenderer>();
+                    Assert.That(config.GroundLayer, Is.EqualTo(floor.sortingLayerName), $"the loot shares {map.name}'s floor layer");
+                    Assert.That(config.LootOrder, Is.GreaterThan(floor.sortingOrder), $"loot sorts above {map.name}'s floor");
+                }
+            }
+
             Assert.That(config.RarityColors, Is.Not.Empty);
             foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
             {

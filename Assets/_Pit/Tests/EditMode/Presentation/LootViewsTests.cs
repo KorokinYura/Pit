@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Sim.Content;
 using Pit.Sim.Loot;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -32,7 +33,7 @@ namespace Pit.Tests.Presentation
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            _loot = new LootViews(_sim.World, _watched, _projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Config);
+            _loot = new LootViews(_sim.World, _watched, _projection, new LootViewFactory(_rig.Scene, _rig.Config), _rig.Config, _rig.Destroyer);
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
@@ -76,7 +77,8 @@ namespace Pit.Tests.Presentation
             Draw();
 
             var icon = ViewAt(place).GetComponentInChildren<SpriteRenderer>();
-            var floor = _rig.Scene.FloorTilemap.GetComponent<TilemapRenderer>();
+            Assert.That(_rig.Assets.TryGetLocation(new ContentId("field"), out var field), Is.True);
+            var floor = field!.Map!.Ground.GetComponent<TilemapRenderer>();
             Assert.That(icon.sortingLayerID, Is.EqualTo(floor.sortingLayerID), "same layer: the order decides");
             Assert.That(icon.sortingOrder, Is.GreaterThan(floor.sortingOrder));
         }
@@ -247,7 +249,7 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             var watched = new WatchedLocation(sim.World);
-            var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config);
+            var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
             var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
             sim.SendGroup(group, "field");
             sim.Observe(group);

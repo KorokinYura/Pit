@@ -1,6 +1,5 @@
 using Unity.Cinemachine;
 using UnityEngine;
-using UnityEngine.Tilemaps;
 
 namespace Pit.Presentation
 {
@@ -11,8 +10,8 @@ namespace Pit.Presentation
     {
         [Tooltip("Isometric grid; one cell is one simulation tile.")]
         public Grid Grid = null!;
-        public Tilemap FloorTilemap = null!;
-        public Tilemap WallTilemap = null!;
+        [Tooltip("Parent of the watched location's map, a child of Grid at its origin: the drawn map's cells are the grid's.")]
+        public Transform MapRoot = null!;
         [Tooltip("Parent of unit and loot views; positions are in its space.")]
         public Transform ViewRoot = null!;
         [Tooltip("World-space point the follow camera tracks; presentation moves it to the selected character's view.")]

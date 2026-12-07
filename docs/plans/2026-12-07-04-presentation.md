@@ -338,7 +338,7 @@ Yura (2026-12-07): the player can switch the damage and heal numbers off. The se
 **Files:**
 - Create: `Scripts/ContentAssets/LocationMap.cs`, `Scripts/Authoring/MapReader.cs`
 - Modify: `LocationAsset.cs` (remove `Size`, `BlockedCells`; add `public LocationMap? Map;`), `ContentAssetConverter.cs` (fills `Size` and blocked cells from `MapReader`; a location without a map throws `ArgumentException` naming the key), `ContentCatalogAuthoring.cs` (`DependsOn` each location's map prefab)
-- Create (throwaway batchmode script, deleted after): `Content/Locations/Maps/field_map.prefab`, `cellar_map.prefab`, `hub_map.prefab`, each a `Grid` (isometric, cell size (1, 0.5, 1)) with `LocationMap` and two `Tilemap` children `Ground` (the floor tile on every cell of the old `Size`) and `Walls` (the wall tile on every old blocked cell); renderer settings copied from `Main.unity`'s current tilemaps (Ground on `Ground`; Walls on `Units`, `Individual` mode, pivot sort). Before deleting the fields, copy each location's old `Size` and `BlockedCells` into the golden test.
+- Create (throwaway batchmode script, deleted after): `Content/Locations/Maps/field_map.prefab`, `cellar_map.prefab`, `hub_map.prefab`, each a `Grid` (isometric, cell size (1, 0.5, 1)) with `LocationMap` and two `Tilemap` children `Ground` (the floor tile on every cell of the old `Size`) and `Walls` (the wall tile on every old blocked cell); renderer settings copied from `Main.unity`'s current tilemaps (Ground on `Ground`; Walls on `Units`, `Individual` mode, sort order `BottomLeft` as the scene's wall tilemap had). Before deleting the fields, copy each location's old `Size` and `BlockedCells` into the golden test.
 - Modify: `ContentBlobBuilder.BuildLocation` (new check: the entry point inside the map on a walkable cell, the location key in the message; guidelines 4.6 lists it)
 - Modify: world-and-locations.md (maps are painted: a cell is walkable when it has a ground tile and no wall tile; spawn points and the entry stay in the location asset), guidelines 4.6 (maps), `README.md` of design if its state line names hand-filled maps
 - Test: `Tests/EditMode/Authoring/MapReaderTests.cs`, `ContentAssetConverterTests.cs`
@@ -392,7 +392,7 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 [Test] public void LocationSwitch_DestroysOldMap()
 [Test] public void HubView_NoMap()
 [Test] public void MissingContentFrame_KeepsMap()                     // as MissingContentTests does today
-[Test] public void EveryShippedMap_MatchesSceneGridAndLayers()        // isometric, cell size (1, 0.5, 1), Ground on Ground, Walls on Units in Individual mode with pivot sort, references set
+[Test] public void EveryShippedMap_MatchesSceneGridAndLayers()        // isometric, cell size (1, 0.5, 1), Ground on Ground, Walls on Units in Individual mode with sort order BottomLeft (the scene wall tilemap's), references set
 [Test] public void Palette_HasThePlaceholderTiles()
 ```
 

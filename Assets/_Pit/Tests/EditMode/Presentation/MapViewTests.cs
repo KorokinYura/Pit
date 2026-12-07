@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Presentation.Settings;
@@ -10,16 +12,18 @@ using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.Tilemaps;
+using UnityEngine.TestTools;
 using VContainer;
 using VContainer.Unity;
 
 namespace Pit.Tests.Presentation
 {
+    /// <summary>
+    /// The map view draws the watched location's painted map prefab from the shipped catalog (the test content's
+    /// field and cellar share their keys with the shipped locations).
+    /// </summary>
     public sealed class MapViewTests
     {
-        private readonly int2[] _fieldWalls = { new int2(5, 5), new int2(5, 6), new int2(6, 5), new int2(14, 3) };
-
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private WatchedLocation _watched = null!;
@@ -28,12 +32,10 @@ namespace Pit.Tests.Presentation
         [SetUp]
         public void CreateWorld()
         {
-            var content = new TestContent().Create();
-            content.Locations.Find(location => location.Key == "field").BlockedCells.AddRange(_fieldWalls);
-            _sim = new SimTestWorld(content);
+            _sim = new SimTestWorld();
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Config);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer);
         }
 
         [TearDown]
@@ -50,11 +52,11 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.IsLocation, Is.False);
             Assert.That(_watched.Changed, Is.False);
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void HubView_DrawsNothing()
+        public void HubView_NoMap()
         {
             _sim.Tick();
 
@@ -62,11 +64,11 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.IsLocation, Is.False);
             Assert.That(_watched.Group, Is.EqualTo(Entity.Null));
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void WatchedGroupInHub_DrawsNothing()
+        public void WatchedGroupInHub_NoMap()
         {
             var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
             _sim.Observe(group);
@@ -75,11 +77,11 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.Group, Is.EqualTo(group));
             Assert.That(_watched.IsLocation, Is.False);
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void WatchedLocation_DrawsFloorAndWalls()
+        public void WatchedLocation_DrawsItsMapPrefab()
         {
             var group = SendAndWatch("a", "field");
 
@@ -91,12 +93,43 @@ namespace Pit.Tests.Presentation
             Assert.That(_watched.Group, Is.EqualTo(group));
             Assert.That(_watched.Index, Is.EqualTo(field.Index));
             Assert.That(_watched.ContentIndex, Is.EqualTo(field.ContentIndex));
-            Assert.That(_watched.Origin, Is.EqualTo(field.Origin));
             AssertDrawn("field");
         }
 
         [Test]
-        public void SwitchToHub_ClearsMap()
+        public void DrawnMap_CellsLineUpWithProjection()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            // A tile's center on screen is where a unit standing in the middle of that tile is drawn.
+            var projection = new IsoProjection(_rig.Scene);
+            foreach (var cell in new[] { new int2(0, 0), new int2(3, 2), new int2(17, 9) })
+            {
+                var tileCenter = _map.Instance!.Ground.GetCellCenterWorld(new Vector3Int(cell.x, cell.y, 0));
+                var unitCenter = _rig.Scene.ViewRoot.TransformPoint(projection.ToView(cell + new float2(0.5f, 0.5f)));
+                Assert.That(Vector3.Distance(tileCenter, unitCenter), Is.LessThan(1e-4f), $"cell {cell}: {tileCenter} vs {unitCenter}");
+            }
+        }
+
+        [Test]
+        public void LocationSwitch_DestroysOldMap()
+        {
+            SendAndWatch("a", "field");
+            Draw();
+            var fieldMap = _map.Instance;
+
+            SendAndWatch("b", "cellar");
+            Draw();
+
+            Assert.That(_watched.Changed, Is.True);
+            Assert.That(fieldMap == null, Is.True, "the field's map is destroyed");
+            AssertDrawn("cellar");
+        }
+
+        [Test]
+        public void SwitchToHub_DestroysMap()
         {
             SendAndWatch("a", "field");
             Draw();
@@ -105,11 +138,11 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(_watched.Changed, Is.True);
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void WatchedGroupRecalled_ClearsMap()
+        public void WatchedGroupRecalled_DestroysMap()
         {
             var group = SendAndWatch("a", "field");
             Draw();
@@ -118,11 +151,11 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(_watched.IsLocation, Is.False);
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void ObservedGroupDestroyed_ClearsMap()
+        public void ObservedGroupDestroyed_DestroysMap()
         {
             var group = SendAndWatch("a", "field");
             Draw();
@@ -134,36 +167,56 @@ namespace Pit.Tests.Presentation
             Assert.That(_watched.Changed, Is.True);
             Assert.That(_watched.IsLocation, Is.False);
             Assert.That(_watched.Group, Is.EqualTo(Entity.Null));
-            AssertEmpty();
+            AssertNoMap();
         }
 
         [Test]
-        public void SwitchToAnotherLocation_Redraws()
+        public void SameLocation_SameInstance()
         {
             SendAndWatch("a", "field");
             Draw();
-
-            SendAndWatch("b", "cellar");
-            Draw();
-
-            Assert.That(_watched.Changed, Is.True);
-            AssertDrawn("cellar");
-        }
-
-        [Test]
-        public void SameLocation_NotRedrawn()
-        {
-            SendAndWatch("a", "field");
-            Draw();
-            var marker = new Vector3Int(-1, -1, 0);
-            var markerTile = _rig.CreateTile(Color.red);
-            _rig.Scene.FloorTilemap.SetTile(marker, markerTile);
+            var drawn = _map.Instance;
 
             _sim.Tick();
             Draw();
 
             Assert.That(_watched.Changed, Is.False);
-            Assert.That(_rig.Scene.FloorTilemap.GetTile(marker), Is.EqualTo(markerTile));
+            Assert.That(_map.Instance, Is.SameAs(drawn));
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void MissingContentFrame_KeepsMap()
+        {
+            SendAndWatch("a", "field");
+            Draw();
+            var drawn = _map.Instance;
+
+            // A SubScene re-streaming its baked content: the content entity is gone for a frame.
+            var content = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _sim.EntityManager.DestroyEntity(content.GetSingletonEntity());
+            Draw();
+
+            Assert.That(_watched.Changed, Is.False);
+            Assert.That(_map.Instance, Is.SameAs(drawn));
+            Assert.That(drawn != null, Is.True, "the drawn map is kept");
+        }
+
+        [Test]
+        public void LocationWithoutMapAsset_NoMapAndOneWarning()
+        {
+            // The test content's arena has no location asset in the shipped catalog.
+            SendAndWatch("a", "arena");
+            LogAssert.Expect(LogType.Warning, new Regex("arena"));
+
+            Draw();
+            _sim.Tick();
+            Draw();
+
+            Assert.That(_watched.IsLocation, Is.True);
+            AssertNoMap();
+            // Warned on the change only, not on the frames after it.
+            LogAssert.NoUnexpectedReceived();
         }
 
         [Test]
@@ -180,7 +233,9 @@ namespace Pit.Tests.Presentation
 
             loops[0].LateTick();
 
-            AssertDrawn("field");
+            var drawn = container.Resolve<MapView>().Instance;
+            Assert.That(drawn, Is.Not.Null);
+            AssertSameMap(drawn!, Asset("field").Map!);
         }
 
         private Entity SendAndWatch(string name, string locationKey)
@@ -198,46 +253,39 @@ namespace Pit.Tests.Presentation
             _map.Sync();
         }
 
-        private void AssertEmpty()
+        private LocationAsset Asset(string locationKey)
         {
-            Assert.That(_rig.Scene.FloorTilemap.GetUsedTilesCount(), Is.EqualTo(0));
-            Assert.That(_rig.Scene.WallTilemap.GetUsedTilesCount(), Is.EqualTo(0));
+            Assert.That(_rig.Assets.TryGetLocation(new ContentId(locationKey), out var asset), Is.True, locationKey);
+            return asset!;
         }
 
-        /// <summary>A floor tile on every walkable cell and a wall tile on every blocked cell of the location, nothing else.</summary>
+        private void AssertNoMap()
+        {
+            Assert.That(_map.Instance == null, Is.True);
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(0));
+        }
+
+        /// <summary>One map is drawn under the map root at its origin, a copy of the location's painted prefab.</summary>
         private void AssertDrawn(string locationKey)
         {
-            var content = _sim.GetSingleton<ContentDatabase>().Blob;
-            ref var location = ref content.Value.Locations[content.Value.FindLocation(new ContentId(locationKey))];
-            var floor = _rig.Scene.FloorTilemap;
-            var walls = _rig.Scene.WallTilemap;
-            int walkableCount = 0;
-            for (int y = 0; y < location.Size.y; y++)
-            {
-                for (int x = 0; x < location.Size.x; x++)
-                {
-                    var cell = new Vector3Int(x, y, 0);
-                    bool isWalkable = location.Walkable[y * location.Size.x + x];
-                    walkableCount += isWalkable ? 1 : 0;
-                    Assert.That(floor.GetTile(cell), Is.EqualTo(isWalkable ? _rig.Config.FloorTile : null), $"floor at {cell}");
-                    Assert.That(walls.GetTile(cell), Is.EqualTo(isWalkable ? null : _rig.Config.WallTile), $"wall at {cell}");
-                }
-            }
-
-            int cellCount = location.Size.x * location.Size.y;
-            Assert.That(CountTiles(floor) + CountTiles(walls), Is.EqualTo(cellCount));
-            Assert.That(CountTiles(floor), Is.EqualTo(walkableCount));
+            var drawn = _map.Instance;
+            Assert.That(drawn != null, Is.True, $"{locationKey}'s map is drawn");
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+            Assert.That(drawn!.transform.parent, Is.EqualTo(_rig.Scene.MapRoot));
+            Assert.That(drawn.transform.localPosition, Is.EqualTo(Vector3.zero));
+            AssertSameMap(drawn, Asset(locationKey).Map!);
         }
 
-        private int CountTiles(Tilemap tilemap)
+        private void AssertSameMap(LocationMap drawn, LocationMap prefab)
         {
-            int count = 0;
-            foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+            Assert.That(drawn, Is.Not.SameAs(prefab), "an instance, not the prefab");
+            Assert.That(drawn.Ground.cellBounds, Is.EqualTo(prefab.Ground.cellBounds));
+            Assert.That(drawn.Ground.GetUsedTilesCount(), Is.EqualTo(prefab.Ground.GetUsedTilesCount()));
+            Assert.That(drawn.Walls.cellBounds, Is.EqualTo(prefab.Walls.cellBounds));
+            foreach (var cell in prefab.Walls.cellBounds.allPositionsWithin)
             {
-                count += tilemap.HasTile(cell) ? 1 : 0;
+                Assert.That(drawn.Walls.HasTile(cell), Is.EqualTo(prefab.Walls.HasTile(cell)), $"wall at {cell}");
             }
-
-            return count;
         }
     }
 }

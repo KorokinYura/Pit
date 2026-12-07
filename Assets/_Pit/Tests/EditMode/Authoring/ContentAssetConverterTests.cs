@@ -393,7 +393,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedMaps_BakeToTheOldGrids()
         {
-            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
             var locations = new ContentAssetConverter(new MapReader()).Convert(assets).Locations;
 
@@ -445,7 +445,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSpawnPointsAndEntries_OnWalkableCells()
         {
-            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
             using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
 
@@ -472,7 +472,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedContentAssets_Build()
         {
-            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
@@ -563,7 +563,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedContentAssets_HaveItemsEconomyAndQuests()
         {
-            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             var configObject = new GameObject("config");

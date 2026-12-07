@@ -40,6 +40,7 @@ namespace Pit.Presentation
             builder.RegisterInstance(_catalog);
             builder.RegisterInstance(_settings);
             builder.Register<ContentAssetIndex>(Lifetime.Singleton);
+            builder.Register<ViewDestroyer>(Lifetime.Singleton);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);

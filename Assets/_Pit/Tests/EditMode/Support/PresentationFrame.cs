@@ -10,18 +10,18 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class PresentationFrame
     {
-        private readonly MapView _map;
-
         public PresentationFrame(SimTestWorld sim, PresentationRig rig)
         {
             Watched = new WatchedLocation(sim.World);
-            _map = new MapView(sim.World, Watched, rig.Scene, rig.Config);
+            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer);
             Clock = new TickClock(sim.World);
             Projection = new IsoProjection(rig.Scene);
-            Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config, Projection), rig.Config);
+            Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config, Projection), rig.Config, rig.Destroyer);
         }
 
         public WatchedLocation Watched { get; }
+
+        public MapView Map { get; }
 
         public TickClock Clock { get; }
 
@@ -33,7 +33,7 @@ namespace Pit.Tests.Support
         public void Observe(float now)
         {
             Watched.Refresh();
-            _map.Sync();
+            Map.Sync();
             Clock.Observe(now);
         }
 
