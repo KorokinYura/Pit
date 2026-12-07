@@ -386,6 +386,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindShop(new ContentId("general_store")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Items[content.FindItem(new ContentId("weapon_scroll"))].Price, Is.EqualTo(3000), "Yura, 2026-12-06: normal scrolls cost 10x");
                 Assert.That(content.Items[content.FindItem(new ContentId("armor_scroll"))].Price, Is.EqualTo(2500), "Yura, 2026-12-06: normal scrolls cost 10x");
+                Assert.That(content.Items[content.FindItem(new ContentId("stable_weapon_scroll"))].Price, Is.EqualTo(30000), "Yura, 2026-12-07: stable scrolls cost 10x too");
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));
