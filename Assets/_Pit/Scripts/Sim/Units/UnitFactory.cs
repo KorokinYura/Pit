@@ -29,6 +29,10 @@ namespace Pit.Sim.Units
             _commands = commands;
         }
 
+        /// <summary>
+        /// Makes the entity a unit. The entity must not be a unit yet; a type it already has keeps its value (the set
+        /// overload only adds missing types with defaults).
+        /// </summary>
         public void AddUnitComponents(Entity unit, int locationIndex, float2 position, float2 homePosition, TeamKind team, float bodyRadius, BlobAssetReference<Collider> collider, int maxHp)
         {
             // Three structural changes instead of one per component: the shared LocationId with its value, then the
@@ -62,11 +66,11 @@ namespace Pit.Sim.Units
 
         public void RemoveUnitComponents(Entity unit)
         {
-            var location = BodyTypes();
-            location.Add(ComponentType.ReadWrite<LocationId>());
+            var body = BodyTypes();
+            body.Add(ComponentType.ReadWrite<LocationId>());
             var state = StateTypes();
             state.Add(ComponentType.ReadWrite<ManualOrder>());
-            _commands.RemoveComponent(unit, new ComponentTypeSet(location));
+            _commands.RemoveComponent(unit, new ComponentTypeSet(body));
             _commands.RemoveComponent(unit, new ComponentTypeSet(state));
         }
 

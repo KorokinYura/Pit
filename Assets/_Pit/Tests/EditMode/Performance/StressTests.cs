@@ -36,7 +36,7 @@ namespace Pit.Tests.Performance
         private readonly int2 _locationSize = new int2(30, 30);
 
         [OneTimeSetUp]
-        public void RequireSynchronousBurst()
+        public void RequireSynchronousBurstAndWarmUp()
         {
             new SynchronousBurst().Require();
 
@@ -89,7 +89,7 @@ namespace Pit.Tests.Performance
 
                 double millisecondsPerTick = run.Measure();
 
-                Print($"{locationCount} locations", run, millisecondsPerTick);
+                Print($"{locationCount} locations (scaling)", run, millisecondsPerTick);
                 run.AssertTanksFoughtThroughout();
             }
         }

@@ -4,7 +4,7 @@
 
 **Status:** not started.
 
-**Goal:** a character that died never earns gold or quest progress from damage over time it left behind, and the simulation and presentation lose the cheap, measured costs the 2026-12-06 review found (path smoothing on winding paths, A* scratch, spawn structural changes, per-frame view work).
+**Goal:** a character that died never earns gold or quest progress from damage over time it left behind, and the simulation and presentation lose the cheap, measured costs the 2026-12-06 review found (path smoothing on winding paths, A* scratch (measured and reverted: see Status), spawn structural changes, per-frame view work).
 
 **Architecture:** Task 1 is a rules fix: a small system forgets a dead unit as the source of the effects it left on other units, so every later damage-over-time hit and kill from them is uncredited. Tasks 2–5 measure first (a walled stress scenario that makes paths wind), then change one area per task and print the numbers before and after. No new gameplay; no parallel jobs (review task 6, only if measured).
 
@@ -28,7 +28,7 @@
 1. A character that dies after putting a damage-over-time effect on an enemy, then its group is wiped: the kill pays no gold and counts for no quest (Task 1).
 2. The same character rejoins the location before the effect kills: still no credit; its new hits do credit (Task 1).
 3. A living character recalled to the hub before its effect kills: gold is paid, no experience (nobody of the group in the location) (Task 1).
-4. Two path searches in a row on locations of different sizes with one reused scratch give exactly the paths fresh searches give (Task 3).
+4. Two path searches in a row on locations of different sizes with one reused scratch give exactly the paths fresh searches give (Task 3). (measured and reverted: see Status)
 5. A unit spawned with the batched component sets has exactly the components and initial values it had before (Task 4).
 
 ---
@@ -79,7 +79,7 @@
 - [ ] **Step 3:** put the baseline table in the report: for every stress test, average / worst / spawn-tick ms and the view-sync ms. Later tasks compare against it.
 - [ ] **Step 4:** commit `test: walled stress scenario and spawn/worst tick numbers`.
 
-### Task 3: Path smoothing in one forward pass, reused A* scratch
+### Task 3: Path smoothing in one forward pass, reused A* scratch (the scratch measured and reverted: see Status)
 
 **Reviewers:** architecture, design, performance
 
@@ -89,9 +89,9 @@
 - Test: `Assets/_Pit/Tests/EditMode/Navigation/` (existing smoother and pathfinder tests)
 
 **Interfaces:**
-- Produces: `PathfinderScratch : IDisposable` with `PathfinderScratch(int cellCount, Allocator allocator)`; holds the cost, parent and stamp arrays and the open list; a search bumps a generation number instead of clearing, and a cell's cost/parent count only when its stamp equals the current generation; it grows when a bigger map comes.
-- Produces: `GridPathfinder.TryFindPath(in NavGridView map, int2 startCell, int2 goalCell, ref PathfinderScratch scratch, ref NativeList<int2> cells)`; same algorithm, same tie-breaking, same results.
-- Consumes: `UnitMovementSystem` allocates one scratch (Temp) per `OnUpdate`, sized to the largest location, beside `step.Cells`.
+- Produces: `PathfinderScratch : IDisposable` with `PathfinderScratch(int cellCount, Allocator allocator)`; holds the cost, parent and stamp arrays and the open list; a search bumps a generation number instead of clearing, and a cell's cost/parent count only when its stamp equals the current generation; it grows when a bigger map comes. (measured and reverted: see Status)
+- Produces: `GridPathfinder.TryFindPath(in NavGridView map, int2 startCell, int2 goalCell, ref PathfinderScratch scratch, ref NativeList<int2> cells)`; same algorithm, same tie-breaking, same results. (measured and reverted: see Status)
+- Consumes: `UnitMovementSystem` allocates one scratch (Temp) per `OnUpdate`, sized to the largest location, beside `step.Cells`. (measured and reverted: see Status)
 - `PathSmoother.Smooth` keeps its signature. From the current point it walks forward through the candidates while the next one is clear and takes the last clear one; the adjacent candidate is always taken (as today). The start-to-goal shortcut stays. This does O(n) sphere casts instead of O(n²) on winding paths, and may keep a few more waypoints than the old farthest-first scan; every waypoint segment is still clear.
 
 - [ ] **Step 1: tests**: `Pathfinder_ReusedScratch_SamePathsAsFresh` (Review Focus 4: a 24×24 and a 40×30 map, alternating searches, compared cell by cell with fresh scratches); `Smoother_Serpentine_EverySegmentClear` (a serpentine map like Task 2's: path from bottom-left to top-right, every consecutive waypoint pair is clear for the body radius, last waypoint is the goal). Run them: the scratch test fails to compile until the API exists.
@@ -100,7 +100,7 @@
 - [ ] **Step 4:** guidelines: if the scratch pattern is new (a Temp scratch owned by the system and passed into a helper), one line in `docs/architecture/dots-guidelines.md` (rule 12).
 - [ ] **Step 5:** commit `perf: forward-pass path smoothing and reused A* scratch`.
 
-### Task 4: Fewer structural changes when units spawn and die
+### Task 4: Fewer structural changes when units spawn and die (`DeathSystem` part measured and reverted: see Status)
 
 **Reviewers:** architecture, design, performance
 
@@ -110,7 +110,7 @@
 
 **Interfaces:**
 - `UnitFactory.AddUnitComponents` and `CreateEnemy` keep their signatures. They add the components through `ComponentTypeSet`s (as `RemoveUnitComponents` already removes them; read the `ComponentTypeSet` and `EntityCommandBuffer.AddComponent(Entity, in ComponentTypeSet)` pages for Entities 6.6 for the type limit), then set the values that are not default, and the enableable components' bits as today.
-- `DeathSystem` reads only chunks whose `Health` changed since its last run (`SetChangedVersionFilter` on `Health`); check that every write that can bring health to 0 goes through a chunk version bump (`ApplyDamageSystem`'s lookup write does).
+- `DeathSystem` reads only chunks whose `Health` changed since its last run (`SetChangedVersionFilter` on `Health`); check that every write that can bring health to 0 goes through a chunk version bump (`ApplyDamageSystem`'s lookup write does). (measured and reverted: see Status)
 
 - [ ] **Step 1: test** (Review Focus 5): spawn an enemy and a character unit, assert the exact component set (types and initial values, enable bits) equals what the current code produces; write it first against the current code so it passes before the change.
 - [ ] **Step 2:** implement both changes; run the Combat, Locations, Roster, Progression and Integration tests.

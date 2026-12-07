@@ -5,6 +5,7 @@ using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -212,6 +213,29 @@ namespace Pit.Tests.Presentation
             Assert.That(ratView.transform.parent, Is.EqualTo(_rig.Scene.ViewRoot));
             Assert.That(VisibleEntities(), Has.No.Member(rat));
             Assert.That(_frame.Units.TryGetViewPosition(rat, out _), Is.False);
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
+        }
+
+        [Test]
+        public void DeadUnitInAChunkOfLivingOnes_NotDrawn()
+        {
+            // Without death outcomes the dead rat stays in its chunk, next to the living rats, with Dead enabled.
+            _sim.DisableSystem<EnemyDeathSystem>();
+            var doomed = _sim.SpawnEnemy("rat", "field", new float2(1.5f, 6.5f));
+            var first = _sim.SpawnEnemy("rat", "field", new float2(1.5f, 15.5f));
+            var second = _sim.SpawnEnemy("rat", "field", new float2(3.5f, 15.5f));
+            Assert.That(_sim.EntityManager.GetChunk(doomed), Is.EqualTo(_sim.EntityManager.GetChunk(first)).And.EqualTo(_sim.EntityManager.GetChunk(second)), "precondition: the rats share one chunk");
+            DrawAtAlpha(1f);
+            var doomedView = ViewOf(doomed);
+
+            RequestDamage(doomed, 1000);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.Exists(doomed) && _sim.EntityManager.IsComponentEnabled<Dead>(doomed), Is.True, "precondition: the rat is dead and still exists");
+            DrawAtAlpha(1f);
+
+            Assert.That(doomedView.activeSelf, Is.False, "back in the pool");
+            Assert.That(_frame.Units.TryGetViewPosition(doomed, out _), Is.False);
+            Assert.That(VisibleEntities(), Has.No.Member(doomed).And.Member(first).And.Member(second).And.Member(_hero));
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
         }
 

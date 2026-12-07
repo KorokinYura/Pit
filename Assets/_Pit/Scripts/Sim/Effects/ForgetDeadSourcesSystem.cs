@@ -12,8 +12,9 @@ namespace Pit.Sim.Effects
     /// <summary>
     /// A unit that died loses its claim on the effects it applied: every active effect whose source died this tick gets
     /// no source, so its damage over time credits nobody, even after the source's group is wiped or recalled or the source
-    /// rejoins. Runs after this tick's kill credit (KillRewardSystem, QuestProgressSystem), so a source dying in the same
-    /// tick as its effect's kill still gets that kill.
+    /// rejoins. Runs after this tick's kill credit, which UnitDiedEvent.Killer already fixed (DeathSystem copies
+    /// LastDamagedBy.Source into it in SimResolveGroup), so a source dying in the same tick as its effect's kill still gets
+    /// that kill; the slot after the reward systems (KillRewardSystem, QuestProgressSystem) only keeps the chain readable.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(KillRewardSystem))]
