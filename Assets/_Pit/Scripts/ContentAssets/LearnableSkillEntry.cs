@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>A skill a class learns in the hub: free when it costs no gold and needs no book.</summary>
     [Serializable]

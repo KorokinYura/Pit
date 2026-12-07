@@ -386,6 +386,7 @@ MonoBehaviour:
   autoInjectGameObjects: []
   _presentationScene: {fileID: 2030024528}
   _presentationConfig: {fileID: 11400000, guid: ccc643d9626283a47b84b5dfbad63e17, type: 2}
+  _contentCatalog: {fileID: 11400000, guid: d0004b18132243459464df3bb7c9e667, type: 2}
 --- !u!4 &266251333
 Transform:
   m_ObjectHideFlags: 0

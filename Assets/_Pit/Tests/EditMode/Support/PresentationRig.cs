@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using TMPro;
 using Unity.Cinemachine;
@@ -13,12 +14,16 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
     /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
-    /// generated 4×4 sprites and tiles, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values.
+    /// generated 4×4 sprites and tiles, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values,
+    /// and the shipped content catalog.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
         /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
         public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+
+        /// <summary>The game's one content catalog, as Main.unity and the simulation subscene use it.</summary>
+        public const string CatalogPath = "Assets/_Pit/Content/ContentCatalog.asset";
 
         private readonly List<Object> _created = new List<Object>();
 
@@ -84,11 +89,15 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
+            // The shipped catalog; an asset, so not destroyed with the rig.
+            Catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>(CatalogPath);
         }
 
         public PresentationScene Scene { get; }
 
         public PresentationConfig Config { get; }
+
+        public ContentCatalog Catalog { get; }
 
         /// <summary>The screen point (camera pixels) that shows a point of the view root's space.</summary>
         public Vector2 ToScreen(Vector3 viewPosition)

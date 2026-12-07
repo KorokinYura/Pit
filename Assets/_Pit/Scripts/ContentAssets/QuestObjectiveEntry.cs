@@ -2,7 +2,7 @@ using System;
 using Pit.Sim.Quests;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>
     /// One quest objective. Kill uses Enemy and optionally Location, BringItems uses Item (counted in the stash and taken

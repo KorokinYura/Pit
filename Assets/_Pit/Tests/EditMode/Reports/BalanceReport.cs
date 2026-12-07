@@ -60,7 +60,7 @@ namespace Pit.Tests.Reports
             try
             {
                 var settings = FindInScene<SimConfigAuthoring>(scene);
-                var run = new BalanceRun(new ContentAssetConverter().Convert(FindInScene<ContentCatalogAuthoring>(scene).Assets), settings);
+                var run = new BalanceRun(new ContentAssetConverter().Convert(FindInScene<ContentCatalogAuthoring>(scene).Catalog!.Assets), settings);
                 int ticksPerFrame = SecondsPerFrame * settings.CreateSimConfig().TicksPerSecond;
                 var rows = new List<(BalanceSetup setup, BalanceMetrics mean)>();
                 foreach (var scenario in scenarios.Scenarios)

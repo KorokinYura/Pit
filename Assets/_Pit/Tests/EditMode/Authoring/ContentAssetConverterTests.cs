@@ -1,10 +1,11 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Authoring;
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
+using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -382,11 +383,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedContentAssets_Build()
         {
-            var assets = new List<ScriptableObject>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
-            {
-                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
-            }
+            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
             try
@@ -417,7 +414,7 @@ namespace Pit.Tests.Authoring
             var defaultsObject = new GameObject("defaults");
             try
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
+                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Catalog!.Assets;
                 var config = FindInScene<SimConfigAuthoring>(scene);
                 Assert.That(config.Crystal, Is.Not.Null);
                 Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
@@ -426,7 +423,11 @@ namespace Pit.Tests.Authoring
                 foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
-                    Assert.That(catalog, Does.Contain(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)), path + " is in the catalog");
+                    var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+                    if (asset is not ContentCatalog)
+                    {
+                        Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
+                    }
                 }
             }
             finally
@@ -446,7 +447,7 @@ namespace Pit.Tests.Authoring
             var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
             try
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
+                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Catalog!.Assets;
                 var economy = FindInScene<SimConfigAuthoring>(scene).CreateEconomyRules();
 
                 // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
@@ -473,11 +474,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedContentAssets_HaveItemsEconomyAndQuests()
         {
-            var assets = new List<ScriptableObject>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
-            {
-                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
-            }
+            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
             var configObject = new GameObject("config");

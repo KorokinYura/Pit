@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
   m_Name: whirlwind
-  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.SkillAsset
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   Target: 10
   Range: 0.5
   CooldownTicks: 100

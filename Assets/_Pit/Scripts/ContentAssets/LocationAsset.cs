@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>
     /// A location definition; its key is the asset name. Positions are local to the location, one unit per tile.

@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 
 namespace Pit.Tests.Balance
 {

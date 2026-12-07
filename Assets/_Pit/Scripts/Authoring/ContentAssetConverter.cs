@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Stats;
 using Unity.Mathematics;

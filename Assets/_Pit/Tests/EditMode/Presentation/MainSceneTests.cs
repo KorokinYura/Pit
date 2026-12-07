@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using Pit.Tests.Support;
 using TMPro;
 using Unity.Cinemachine;
 using Unity.Mathematics;
@@ -70,6 +72,27 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void MainScene_ScopeHasCatalog()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
+                var catalog = scope.FindProperty("_contentCatalog").objectReferenceValue;
+                Assert.That(catalog, Is.Not.Null);
+                Assert.That(catalog, Is.EqualTo(AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath)), "the one catalog the subscene bakes");
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [Test]
         public void ProjectSettings_SortingLayersAndCustomAxis()
         {
             var names = new List<string>();
@@ -94,11 +117,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ShippedField_EveryFloorCellReachable()
         {
-            var assets = new List<ScriptableObject>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
-            {
-                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
-            }
+            var assets = AssetDatabase.LoadAssetAtPath<ContentCatalog>(PresentationRig.CatalogPath).Assets;
 
             var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
             try

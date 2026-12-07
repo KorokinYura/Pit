@@ -3,6 +3,7 @@
   "rootNamespace": "Pit.Authoring",
   "references": [
     "Pit.Sim",
+    "Pit.ContentAssets",
     "Unity.Entities",
     "Unity.Entities.Hybrid",
     "Unity.Collections",

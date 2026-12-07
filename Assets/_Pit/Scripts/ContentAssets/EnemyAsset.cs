@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Pit.Sim.Stats;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>An enemy definition; its key is the asset name.</summary>
     [CreateAssetMenu(menuName = "Pit/Content/Enemy")]

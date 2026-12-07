@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>A loot table definition; its key is the asset name. Every entry rolls on its own.</summary>
     [CreateAssetMenu(menuName = "Pit/Content/Loot Table")]

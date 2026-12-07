@@ -4,6 +4,7 @@
   "references": [
     "Pit.Sim",
     "Pit.Authoring",
+    "Pit.ContentAssets",
     "Pit.App",
     "Pit.Commands",
     "Pit.Save",

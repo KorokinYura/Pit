@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>A resource or part a recipe takes from the stash, and how many.</summary>
     [Serializable]

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>An item a quest gives to the stash when it is claimed, and how many.</summary>
     [Serializable]

@@ -171,7 +171,7 @@ namespace Pit.Tests.Presentation
         {
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config, new DisplaySettings()).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, _rig.Catalog, new DisplaySettings()).Install(builder);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             Assert.That(loops.Count, Is.EqualTo(1));

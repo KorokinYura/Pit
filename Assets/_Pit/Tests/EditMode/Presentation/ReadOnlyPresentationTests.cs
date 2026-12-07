@@ -36,7 +36,7 @@ namespace Pit.Tests.Presentation
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
             new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, new DisplaySettings()).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, new DisplaySettings()).Install(builder);
             using var container = builder.Build();
             try
             {

@@ -1,7 +1,7 @@
 using System;
 using Pit.Sim.Stats;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>A stat change an effect applies while it lasts or an item applies while it is equipped.</summary>
     [Serializable]

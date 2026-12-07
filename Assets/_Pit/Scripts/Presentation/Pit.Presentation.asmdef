@@ -3,6 +3,7 @@
   "rootNamespace": "Pit.Presentation",
   "references": [
     "Pit.Sim",
+    "Pit.ContentAssets",
     "Pit.Commands",
     "Unity.Entities",
     "Unity.Transforms",

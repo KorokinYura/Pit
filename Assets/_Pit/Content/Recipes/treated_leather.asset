@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 241a6fa0564144c4fb2faafcbc1e446a, type: 3}
   m_Name: treated_leather
-  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.RecipeAsset
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.RecipeAsset
   Ingredients:
   - Item: {fileID: 11400000, guid: 42c4788ff2da5654f8d2235f77bcabe3, type: 2}
     Count: 5

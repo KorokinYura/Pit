@@ -1,4 +1,4 @@
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;

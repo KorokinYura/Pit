@@ -3,7 +3,7 @@ using Pit.Sim.Content;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Pit.Authoring.ContentAssets
+namespace Pit.ContentAssets
 {
     /// <summary>A skill definition; its key is the asset name.</summary>
     [CreateAssetMenu(menuName = "Pit/Content/Skill")]
