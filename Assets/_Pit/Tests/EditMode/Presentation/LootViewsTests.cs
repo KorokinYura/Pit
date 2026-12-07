@@ -186,6 +186,37 @@ namespace Pit.Tests.Presentation
             Assert.That(ActiveViews(), Is.Empty);
         }
 
+        [Test]
+        public void HubViewAndBack_LootShownAgain()
+        {
+            var place = new float2(8.5f, 6.5f);
+            _sim.DropItem(Tail, 1, "field", place);
+            Draw();
+            _sim.Observe(Entity.Null);
+            Draw();
+            Assert.That(ActiveViews(), Is.Empty, "precondition: the hub view draws no loot");
+
+            _sim.Observe(_group);
+            Draw();
+
+            Assert.That(ActiveViews(), Is.EqualTo(new[] { ViewAt(place) }));
+        }
+
+        [Test]
+        public void LootDroppedAfterAnUnchangedFrame_Shown()
+        {
+            _sim.DropItem(Tail, 1, "field", new float2(8.5f, 6.5f));
+            Draw();
+            Draw();
+
+            var place = new float2(12.5f, 9.5f);
+            _sim.DropItem(Spellbook, 1, "field", place);
+            Draw();
+
+            Assert.That(ActiveViews(), Has.Count.EqualTo(2));
+            Assert.That(ViewAt(place).GetComponentInChildren<SpriteRenderer>().color, Is.EqualTo(_rig.Config.RarityColors[2]));
+        }
+
         // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
         [Test]
         public void Dispose_DestroysDrawnAndPooledViewsWithoutErrors()

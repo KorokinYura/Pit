@@ -6,14 +6,16 @@ using Unity.Mathematics;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// Test content plus open locations "crowd0".. full of rats, and a "tank" warrior class sturdy enough to fight them
-    /// all for a whole measurement.
+    /// Test content plus locations "crowd0".. full of rats (open, or walled in a serpentine), and a "tank" warrior class
+    /// sturdy enough to fight them all for a whole measurement.
     /// </summary>
     public sealed class CrowdedContent
     {
         // The spawn grid spans from FirstSpawn to the location's size minus LastSpawnMargin on both axes.
         private const float FirstSpawn = 5.5f;
         private const float LastSpawnMargin = 4.5f;
+        private const int GapWidth = 2;
+        private readonly int[] _wallRows = { 6, 12, 18, 24 };
 
         /// <summary>
         /// <paramref name="locationCount"/> locations of <paramref name="size"/> cells, each with
@@ -21,7 +23,11 @@ namespace Pit.Tests.Support
         /// count's square root rounded up, laid out as a square of that many rows spread over each axis; 26 rats in 30×30
         /// cells stand 4 cells apart).
         /// </summary>
-        public ContentDefinitions Create(int locationCount, int enemiesPerLocation, int2 size)
+        /// <param name="walled">
+        /// Wall rows at y = 6, 12, 18 and 24 across the whole width except a 2-cell gap, at the right end on rows 6 and 18 and
+        /// at the left end on rows 12 and 24 (a serpentine); spawn points that would stand in a wall row move to the centre of the cell above it.
+        /// </param>
+        public ContentDefinitions Create(int locationCount, int enemiesPerLocation, int2 size, bool walled = false)
         {
             var content = new TestContent().Create();
             content.Classes.Add(new ClassDefinition
@@ -39,11 +45,22 @@ namespace Pit.Tests.Support
             for (int l = 0; l < locationCount; l++)
             {
                 var location = new LocationDefinition { Key = $"crowd{l}", Size = size, EntryPosition = new float2(1.5f, 1.5f) };
+                if (walled)
+                {
+                    AddWalls(location);
+                }
+
                 for (int e = 0; e < enemiesPerLocation; e++)
                 {
+                    var position = FirstSpawn + new float2(e % columns, e / columns) * spacing;
+                    if (walled && System.Array.IndexOf(_wallRows, (int)math.floor(position.y)) >= 0)
+                    {
+                        position.y = math.floor(position.y) + 1.5f;
+                    }
+
                     location.SpawnPoints.Add(new SpawnPointDefinition
                     {
-                        Position = FirstSpawn + new float2(e % columns, e / columns) * spacing,
+                        Position = position,
                         Enemy = "rat",
                         RespawnTicks = 100,
                     });
@@ -53,6 +70,23 @@ namespace Pit.Tests.Support
             }
 
             return content;
+        }
+
+        private void AddWalls(LocationDefinition location)
+        {
+            for (int row = 0; row < _wallRows.Length; row++)
+            {
+                int y = _wallRows[row];
+                bool gapAtRight = row % 2 == 0;
+                for (int x = 0; x < location.Size.x; x++)
+                {
+                    bool inGap = gapAtRight ? x >= location.Size.x - GapWidth : x < GapWidth;
+                    if (!inGap && y < location.Size.y)
+                    {
+                        location.BlockedCells.Add(new int2(x, y));
+                    }
+                }
+            }
         }
     }
 }

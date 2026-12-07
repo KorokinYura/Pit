@@ -7,8 +7,10 @@ using Unity.Physics;
 namespace Pit.Sim.Navigation
 {
     /// <summary>
-    /// Turns a grid path into straight segments by string pulling: from the current point, jump to the farthest
-    /// candidate (cell centers, then the goal) that a body-sized sphere can sweep to without touching a wall.
+    /// Turns a grid path into straight segments by string pulling in one forward pass: from the current point, walk
+    /// through the candidates (cell centers, then the goal) while a body-sized sphere can sweep to the next one without
+    /// touching a wall, and take the last clear one. That is O(n) sphere casts; it may keep a waypoint more than a
+    /// farthest-first scan where a farther candidate is visible past a blocked one, but every segment stays clear.
     /// </summary>
     public struct PathSmoother
     {
@@ -38,18 +40,14 @@ namespace Pit.Sim.Navigation
             int next = 0;
             while (next <= goalIndex)
             {
+                // The adjacent candidate is taken even if the sweep grazes a wall: the grid path is walkable
+                // and physics resolves the contact. From there the scan walks forward while the next one is clear.
                 int chosen = next;
-                for (int candidate = goalIndex; candidate > next; candidate--)
+                while (chosen < goalIndex && IsClear(current, Candidate(chosen + 1, goal, map, cells), bodyRadius))
                 {
-                    if (IsClear(current, Candidate(candidate, goal, map, cells), bodyRadius))
-                    {
-                        chosen = candidate;
-                        break;
-                    }
+                    chosen++;
                 }
 
-                // The adjacent candidate is taken even if the sweep grazes a wall: the grid path is walkable
-                // and physics resolves the contact.
                 current = Candidate(chosen, goal, map, cells);
                 waypoints.Add(new PathWaypoint { Position = current });
                 next = chosen + 1;

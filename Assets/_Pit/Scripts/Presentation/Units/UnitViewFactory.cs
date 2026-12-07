@@ -51,10 +51,18 @@ namespace Pit.Presentation.Units
         /// <summary>
         /// Tints the body by team and scales it as wide as the projected ground footprint (a circle of
         /// <paramref name="radius"/> ground tiles), so bodies that touch in the simulation touch on screen; puts the health
-        /// bar, centered, <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the body.
+        /// bar, centered, <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the body. A view
+        /// already styled for that team and radius (a pooled one) is left as it is.
         /// </summary>
         public void Apply(UnitView view, TeamKind team, float radius)
         {
+            if (view.Team == team && view.Radius == radius)
+            {
+                return;
+            }
+
+            view.Team = team;
+            view.Radius = radius;
             float tile = _scene.Grid.cellSize.x;
             var bodyBounds = _config.UnitSprite.bounds;
             float bodyScale = _projection.ToViewWidth(2f * radius) / bodyBounds.size.x;

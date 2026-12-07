@@ -1,11 +1,13 @@
+using Pit.Sim.Physics;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The drawn objects of one unit and the two tick positions it is drawn between. Plain data: <see cref="UnitViews"/>
-    /// moves it, <see cref="UnitViewFactory"/> builds and styles it.
+    /// The drawn objects of one unit, the two tick positions it is drawn between and the values last written to its
+    /// objects (a pooled view keeps them, so a write that would change nothing is skipped). Plain data:
+    /// <see cref="UnitViews"/> moves it, <see cref="UnitViewFactory"/> builds and styles it.
     /// </summary>
     public sealed class UnitView : IView
     {
@@ -36,5 +38,17 @@ namespace Pit.Presentation.Units
 
         /// <summary>The tick <see cref="Current"/> was read at.</summary>
         public uint Tick { get; set; }
+
+        /// <summary>The team it is styled for; meaningful once <see cref="Radius"/> is set.</summary>
+        public TeamKind Team { get; set; }
+
+        /// <summary>The body radius (ground tiles) it is styled for; negative until it is first styled.</summary>
+        public float Radius { get; set; } = -1f;
+
+        /// <summary>The root's local position as last written.</summary>
+        public Vector3 Position { get; set; }
+
+        /// <summary>The health fill's x scale as last written.</summary>
+        public float HealthFraction { get; set; }
     }
 }

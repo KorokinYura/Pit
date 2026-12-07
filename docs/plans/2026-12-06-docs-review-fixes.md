@@ -12,6 +12,7 @@
 
 **Yura's answers (2026-12-06):**
 - A damage-over-time kill whose source character was recalled to the hub before the kill still gives gold ("I see no problem", Yura). A source that died gives nothing (unchanged rule).
+  Superseded by Yura on 2026-12-07 (see characters-and-progression, kill credit).
 - Autobattle healing: when an ally's HP is low it heals the ally; when the healer's own HP is low it heals itself. "Low" is each character's own heal threshold (what the code does today).
 - `RejoinDelayTicks = 0` in the shipped config is intended for now.
 - Plan status format: the AI's choice. Chosen: one `**Status:**` line under each plan's header plus the roadmap table; step checkboxes are not ticked.
@@ -70,6 +71,7 @@ Fix each item; the line numbers are from `main` @ `5f4c8d1`.
     - damage over time ignores defense and `MinDamage` and deals its damage on global second boundaries (`EffectTickSystem`), so the number of hits depends on when it was applied;
     - healing on autobattle [Yura, 2026-12-06]: a character heals an ally whose HP is below that ally's own heal threshold, and itself when below its own; fix the wording in `combat.md` (~195) and `skills.md` (~165) that says "the character's own heal threshold";
     - kill credit [Yura, 2026-12-06]: a damage-over-time kill whose source was recalled to the hub still pays gold to the group (the source's group at the moment of the kill); add it next to the existing "source died → nothing" rule in `characters-and-progression.md` (~113);
+      superseded by Yura on 2026-12-07 (see characters-and-progression, kill credit);
     - the open question on locked stash stacks (`README.md` ~88) also covers quest turn-in, which takes items from locked stash stacks (`TurnInQuestSystem`).
 11. **Tooltip.** `SimConfigAuthoring.cs` (~42) `DefaultHealThresholdPercent` tooltip says only "autobattle drinks a healing potion"; it also gates heal skills. Reword the tooltip string only.
 
