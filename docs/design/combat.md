@@ -79,5 +79,5 @@
 ## Planned: bows and ranged attacks **[Yura, 2026-12-03]**
 
 - A bow makes any character an archer: the weapon replaces the class's basic attack with a bow shot (an equipped weapon can override the basic attack). A bow is two-handed.
-- Shots hit instantly; there are no arrows for now.
+- A bow shot launches an arrow that flies to its target, and the damage is calculated when the arrow hits, not when it leaves. **[Yura, 2026-12-07]** **[builder]** The shot has its swing like any attack, and the arrow leaves at the impact (the checks of hit timing apply then); the crit is rolled and the user's stats are read when the arrow hits, an exception to "stats at the impact" above. The arrow's flight details are open questions (see README, section 6).
 - An archer may shoot point-blank, so the AI needs no kiting: it only stays within the shot's range.

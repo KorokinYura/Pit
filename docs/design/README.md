@@ -95,4 +95,5 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
 
 - Do crafting, learning a skill and turning in a quest take ingredients, books and brought items from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
+- Bows: the arrow's speed, whether it follows its target, what a miss means (the target died, left the location or moved away), and what is checked again when the arrow hits. (See combat.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
