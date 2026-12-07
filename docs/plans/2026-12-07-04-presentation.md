@@ -29,7 +29,7 @@
 - Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
 - **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing. An intent with an item ignores its skill's `ImpactTicks` (a consumable stays instant). `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact. The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends, potions included. Damage, crits and heals use the user's stats at the impact. An attack order mid-swing doesn't cancel it (the new target is attacked after). A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - **One definition of "a living unit in this location"** (tech debt from the Plan 03 review): `LivingUnits` (Task 2) replaces the three copies (`SkillExecutionSystem.IsAliveInLocationOf`, `EffectTickSystem`'s source check, `CharacterDeathSystem`'s member check) and is used by the impact check.
-- **Events are read once per new tick.** Presentation reads `HitEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
+- **Events are read once per new tick.** Presentation reads `HitEvent`, `HealEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
 - **Looks are content, not code.** Sprites, clip frame rates, hit frames, tints and layer orders live in the content assets' looks and `PresentationConfig`. The simulation never reads a look; the converter ignores them.
 - **Content assets** (`Pit.ContentAssets`) are read at runtime only by presentation, only for looks and maps, and only through `ContentAssetIndex` (Task 5). Rules still read only the blob.
 - **One source of truth for maps:** a location's walkable cells come only from its painted `LocationMap` prefab (ground tile present, no wall tile). `LocationAsset.Size` and `BlockedCells` are removed.
@@ -54,7 +54,7 @@ Assets/_Pit/Scripts/
   Sim/Content/SkillKind.cs                  renamed from SkillDamageKind.cs (Task 1)
   Sim/Content/ContentBlob.cs, ContentDefinitions.cs, ContentBlobBuilder.cs   Kind, ImpactTicks, CastSpeed checks (Tasks 1, 2)
   Sim/Stats/StatType.cs, StatBlock, StatRules.cs                              CastSpeed (Task 1)
-  Sim/Combat/CombatComponents.cs            Swing, HitEvent, DamageRequest.IsCritical (Tasks 2, 3)
+  Sim/Combat/CombatComponents.cs            Swing, HitEvent, HealEvent, DamageRequest.IsCritical (Tasks 2, 3)
   Sim/Combat/CombatRules.cs                 CalculateImpactTicks (Task 2)
   Sim/Combat/SkillExecutionSystem.cs        starts swings (Task 2)
   Sim/Combat/SkillImpactSystem.cs           new (Task 2)
@@ -78,12 +78,13 @@ Assets/_Pit/Scripts/
     Map/MapView.cs                           instantiates the map prefab (Task 7)
     Units/Facing.cs, ClipPlayer.cs, UnitLayers.cs   new (Tasks 8–10); UnitView, UnitViewFactory, UnitViews extended
 Assets/_Pit/Content/ContentCatalog.asset    (Task 5)
+Assets/_Pit/Content/Items/                  cloth_armor, cloth_gloves, cloth_boots; Shops/general_store.asset (Task 11)
 Assets/_Pit/Content/Locations/Maps/         field_map.prefab, cellar_map.prefab, hub_map.prefab (Task 6)
 Assets/_Pit/Art/Palettes/Placeholders.prefab, Art/Placeholders/Tiles/   (Task 7)
 Assets/_Pit/Art/Placeholders/Units/, Gear/, UnitsAtlas.spriteatlasv2    (Tasks 8, 11)
 Assets/TextMesh Pro/                         TMP essential resources (Task 3)
 Assets/_Pit/Presentation/PresentationConfig.asset   new fields per task
-docs/design/combat.md, interface-and-graphics.md, world-and-locations.md, characters-and-progression.md, README.md
+docs/design/combat.md, interface-and-graphics.md, world-and-locations.md, characters-and-progression.md, items-and-enhancement.md, economy.md, README.md
 docs/architecture/dots-guidelines.md        sections 2, 4.3, 4.6, 5, 6
 ```
 
@@ -231,7 +232,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 [Test] public void CritHit_EventIsCritical()                    // crit chance 1000
 [Test] public void DamageOverTime_EmitsEventNotCritical()
 [Test] public void HitOnDeadTarget_NoEvent()                    // ApplyDamageSystem skips it, so no event
-[Test] public void HitEvent_GoneNextTick()                      // SimClockSystem destroys it with the other events
+[Test] public void HitAndHealEvents_GoneNextTick()               // both carry SimEvent, so SimClockSystem destroys them with the other events
 [Test] public void Heal_EmitsEventWithRestoredAmount()          // 30 missing HP, heal 50 → Amount 30
 [Test] public void HealAtFullHealth_NoEvent()
 // HitNumbersTests (PresentationRig)
@@ -262,7 +263,7 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 Yura (2026-12-07): the player can switch the damage and heal numbers off. The settings window comes with Plan 05; until then the debug panel holds the two switches. **[builder]** Two separate switches (damage numbers, heal numbers), both on by default; settings are saved in their own file apart from the game save (as the design already says for path display), so they survive a new game and a broken save.
 
 **Files:**
-- Create: `Presentation/Settings/DisplaySettings.cs`, `App/SettingsStore.cs`
+- Create: `Presentation/Settings/DisplaySettings.cs`, `Presentation/Settings/ISettingsStore.cs`, `App/SettingsStore.cs` (DevTools reaches the store through `ISettingsStore`, so it never references `Pit.App`)
 - Modify: `HitNumbers.cs` (shows a kind only while its switch is on; switching a kind off releases its active numbers), `PresentationInstaller.cs` / `PitLifetimeScope.cs` (the settings instance and the store, the file in the directory `SaveLocation` picks, so `-pitSaveDir` covers it), `DevTools` (`PanelLayout`, `DebugPanel`: two toggles "Damage numbers", "Heal numbers"; each change is one call to `DisplaySettings` and one save)
 - Modify: interface-and-graphics.md (a "Settings" part: **[Yura, 2026-12-07]** damage and heal numbers can be switched off; **[builder]** two switches, on by default, saved apart from the game save in `settings.json`, set from the debug panel until the settings window), design README section 5 (Saving: settings are a separate file), guidelines 5 (settings: a plain presentation class, persisted by `SettingsStore` in `Pit.App`; presentation never reads the file itself)
 - Test: `Tests/EditMode/Presentation/DisplaySettingsTests.cs`, `Tests/EditMode/App/SettingsStoreTests.cs`, `Tests/EditMode/DevTools/` (the toggles)
@@ -271,7 +272,8 @@ Yura (2026-12-07): the player can switch the damage and heal numbers off. The se
 - Consumes: `HitNumbers` (Task 3), `SaveLocation` (Plan 03).
 - Produces:
   - `public sealed class DisplaySettings` — `bool ShowDamageNumbers { get; set; } = true`, `bool ShowHealNumbers { get; set; } = true`; no change events: readers poll it each frame (`HitNumbers.Sync`).
-  - `public sealed class SettingsStore` (namespace `Pit.App`) — `SettingsStore(string path)`, `void Load(DisplaySettings settings)` (a missing file leaves the defaults; an unreadable one logs a warning, keeps the defaults and is replaced on the next save), `void Save(DisplaySettings settings)` (writes `settings.json` with `JsonUtility` through a `.tmp` file and a replace). Plan 05's path display setting is stored here too.
+  - `public interface ISettingsStore` (namespace `Pit.Presentation.Settings`) — `void Save(DisplaySettings settings)`; registered by `PitLifetimeScope` as the `SettingsStore`.
+  - `public sealed class SettingsStore : ISettingsStore` (namespace `Pit.App`) — `SettingsStore(string path)`, `void Load(DisplaySettings settings)` (a missing file leaves the defaults; an unreadable one logs a warning, keeps the defaults and is replaced on the next save), `void Save(DisplaySettings settings)` (copies the switches into a private `[Serializable]` record with public fields, since `JsonUtility` skips properties, and writes it to `settings.json` through a `.tmp` file and a replace). Plan 05's path display setting is stored here too.
 
 - [ ] **Step 1: Write failing tests**
 
