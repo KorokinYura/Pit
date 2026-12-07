@@ -21,7 +21,7 @@
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
 | M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
-| M2 — painted maps | 5–7 | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls |
+| M2 — painted maps | 5–7a | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls |
 | M3 — characters | 8–11 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
 
 ## Global Constraints
@@ -399,7 +399,38 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** The old `MapView` painting code goes. The prefab is instantiated once per location change, never per frame.
 - [ ] **Step 4: Run the presentation fixtures and the whole EditMode suite; the PlayMode smoke test through the script** (editor closed; otherwise pending).
-- [ ] **Step 5: Commit** `feat: draw the painted map, placeholder palette (Plan 04 Task 7)`. M2's PR follows (whole-PR review: architecture, design, performance). The report tells Yura how to paint: open `field_map.prefab`, Window → 2D → Tile Palette → `Placeholders`, pick the `Walls` tilemap, paint, save, press Play.
+- [ ] **Step 5: Commit** `feat: draw the painted map, placeholder palette (Plan 04 Task 7)`. The report tells Yura how to paint: open `field_map.prefab`, Window → 2D → Tile Palette → `Placeholders`, pick the `Walls` tilemap, paint, save, press Play.
+
+### Task 7a: Non-blocking decor layer and prop tiles
+
+**Reviewers:** architecture, design
+
+Added by Yura (2026-12-07) at the end of M2: bushes are painted as decor (drawn, never blocking), trees and fences as walls (whole-cell blockers).
+
+Skills: `create-tile-palette-or-rule-tiles` (adding the tiles to the palette), `sprite-editor` (the pivots); both run as a batchmode script (see Global Constraints).
+
+**Files:**
+- Modify: `LocationMap.cs` (`public Tilemap Decor = null!;`), `TestMaps` (a `Decor` tilemap, `PaintDecor`); `MapReader` is unchanged (it never reads `Decor`)
+- Create (throwaway batchmode script, deleted after): `Art/Placeholders/bush.png`, `tree.png`, `fence.png` (one cell wide, 64 px; pivot at the foot, the cell's center, as the wall's: 16 px up) and their tiles `Art/Placeholders/Tiles/bush_tile.asset`, `tree_tile.asset`, `fence_tile.asset` (no collider) on the `Placeholders` palette; a `Decor` child tilemap on `field_map`, `cellar_map` and `hub_map` (renderer as `Walls`: `Units`, `Individual`, sort order `BottomLeft`), with a few bushes on the field
+- Modify: world-and-locations.md (decor is drawn and never blocks; anything blocking is painted on the wall layer and takes a whole cell; props larger than a cell are split per cell), guidelines 2 (file tree), 4.6 (maps) and 5 (the map paragraph, painting a map)
+- Test: `MapReaderTests.cs`, `LocationMapsTests.cs`
+
+**Interfaces:**
+- Produces: `LocationMap.Decor` (`Tilemap`), drawn with the rest of the prefab by `MapView`; never read by the bake.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void DecorTile_StaysWalkable()                         // decor on ground, on a wall and outside the ground: size and blocked cells unchanged
+[Test] public void EveryShippedMap_MatchesSceneGridAndLayers()        // extended: Decor set, a child at the origin, on Units in Individual mode with sort order BottomLeft
+[Test] public void Palette_HasThePlaceholderTiles()                   // extended: bush, tree and fence tiles
+[Test] public void PropTiles_StandOnTheirCellLikeTheWall()            // one cell wide, pivot at the wall's foot, white, no collider
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement**: the `Decor` field; generate the sprites, tiles, palette entries and `Decor` tilemaps.
+- [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke test through the script.**
+- [ ] **Step 5: Commit** `feat: decor layer and prop tiles (Plan 04 Task 7a)`. M2's PR follows (whole-PR review: architecture, design, performance). The report tells Yura how to paint decor (Tile Palette active target → `Decor`, the bush tile) and blockers (`Walls`, the tree or fence tile).
 
 ---
 

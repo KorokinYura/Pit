@@ -45,6 +45,20 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void DecorTile_StaysWalkable()
+        {
+            var map = _maps.Create(new int2(4, 3), new int2(3, 2));
+            _maps.PaintDecor(map, new int2(1, 1));
+            _maps.PaintDecor(map, new int2(3, 2));
+            _maps.PaintDecor(map, new int2(6, 5));
+
+            var cells = new MapReader().Read(map, "field");
+
+            Assert.That(cells.Size, Is.EqualTo(new int2(4, 3)), "decor outside the ground neither grows the map nor throws");
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(3, 2) }), "a bush is drawn, never blocks; the wall under decor still blocks");
+        }
+
+        [Test]
         public void HoleInGround_Blocked()
         {
             var map = _maps.Create(new int2(4, 4));

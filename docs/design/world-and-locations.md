@@ -10,6 +10,7 @@
 - Attack, aggro and pickup ranges are measured edge to edge between bodies, and ignore walls (a melee hit lands across a one-tile wall). **[builder]**
 
 - Maps are painted: each location has a map prefab (`Content/Locations/Maps/`), an isometric Tilemap with a ground layer and a wall layer. A cell is walkable when it has a ground tile and no wall tile; the map's size is set by its ground tiles. The map is the only source of a location's walkable cells. **[Yura, 2026-12-07]**
+- A map also has a decor layer (bushes, grass, small details): decor is only drawn and never blocks, so units walk through it. Anything that blocks (walls, trees, rocks, fences) is painted on the wall layer and takes a whole cell; a prop larger than a cell is split into one blocking tile per cell. **[Yura, 2026-12-07]** Not built: obstacles smaller than a cell, thin fences between two cells, props that fade when they hide a unit.
 - The entry point and every spawn point stand on walkable cells; content that breaks this fails the bake. **[builder]**
 
 Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`.

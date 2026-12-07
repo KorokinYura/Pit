@@ -35,8 +35,9 @@ namespace Pit.Tests.Content
                 Assert.That(map.transform.localPosition, Is.EqualTo(Vector3.zero), map.name);
                 Assert.That(map.Ground, Is.Not.Null, map.name);
                 Assert.That(map.Walls, Is.Not.Null, map.name);
+                Assert.That(map.Decor, Is.Not.Null, map.name);
                 // Children of the grid at its origin: their cells are the grid's.
-                foreach (var tilemap in new[] { map.Ground, map.Walls })
+                foreach (var tilemap in new[] { map.Ground, map.Walls, map.Decor })
                 {
                     Assert.That(tilemap.transform.parent, Is.EqualTo(map.transform), tilemap.name);
                     Assert.That(tilemap.transform.localPosition, Is.EqualTo(Vector3.zero), tilemap.name);
@@ -51,6 +52,12 @@ namespace Pit.Tests.Content
                 Assert.That(walls.sortingLayerName, Is.EqualTo("Units"), $"{map.name}: walls sort with the units standing among them");
                 Assert.That(walls.mode, Is.EqualTo(TilemapRenderer.Mode.Individual), map.name);
                 Assert.That(walls.sortOrder, Is.EqualTo(WallSortOrder), map.name);
+                var decor = map.Decor.GetComponent<TilemapRenderer>();
+                Assert.That(decor, Is.Not.Null, map.name);
+                Assert.That(decor.sortingLayerName, Is.EqualTo("Units"), $"{map.name}: decor sorts with the units walking through it");
+                Assert.That(decor.mode, Is.EqualTo(TilemapRenderer.Mode.Individual), map.name);
+                Assert.That(decor.sortOrder, Is.EqualTo(WallSortOrder), map.name);
+                Assert.That(decor.sortingOrder, Is.EqualTo(walls.sortingOrder), $"{map.name}: decor and walls sort as one layer");
             }
         }
 
@@ -79,7 +86,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            var expected = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile" };
+            var expected = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile", "bush_tile", "tree_tile", "fence_tile" };
             var placeholders = new List<TileBase>();
             foreach (var name in expected)
             {
@@ -107,6 +114,26 @@ namespace Pit.Tests.Content
                 Assert.That(shade.sprite.rect, Is.EqualTo(floor.sprite.rect), shade.name);
                 Assert.That(shade.sprite.pixelsPerUnit, Is.EqualTo(floor.sprite.pixelsPerUnit), shade.name);
                 Assert.That(shade.sprite.pivot, Is.EqualTo(floor.sprite.pivot), shade.name);
+            }
+        }
+
+        [Test]
+        public void PropTiles_StandOnTheirCellLikeTheWall()
+        {
+            var wall = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "wall_tile.asset");
+
+            // A prop's foot (its pivot) is where the wall's is: the cell's center, the middle of the footprint diamond
+            // at the sprite's bottom, so a tall prop rises above its own cell and sorts there.
+            foreach (var name in new[] { "bush_tile", "tree_tile", "fence_tile" })
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
+                Assert.That(tile, Is.Not.Null, name);
+                Assert.That(tile.sprite, Is.Not.Null, name);
+                Assert.That(tile.color, Is.EqualTo(Color.white), name);
+                Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), $"{name}: blocking comes from the Walls tilemap, not a collider");
+                Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(wall.sprite.pixelsPerUnit), name);
+                Assert.That(tile.sprite.rect.width, Is.EqualTo(wall.sprite.rect.width), $"{name}: one cell wide");
+                Assert.That(tile.sprite.pivot, Is.EqualTo(new Vector2(tile.sprite.rect.width / 2f, wall.sprite.pivot.y)), name);
             }
         }
 

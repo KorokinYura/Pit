@@ -10,7 +10,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// Location maps built in code like the shipped prefabs: an isometric grid with cell size (1, 0.5, 1), a
-    /// <see cref="LocationMap"/> and its Ground and Walls tilemaps. Everything it created is destroyed on Dispose.
+    /// <see cref="LocationMap"/> and its Ground, Walls and Decor tilemaps. Everything it created is destroyed on Dispose.
     /// </summary>
     public sealed class TestMaps : IDisposable
     {
@@ -35,6 +35,7 @@ namespace Pit.Tests.Support
             var map = root.AddComponent<LocationMap>();
             map.Ground = CreateTilemap("Ground", root.transform);
             map.Walls = CreateTilemap("Walls", root.transform);
+            map.Decor = CreateTilemap("Decor", root.transform);
             return map;
         }
 
@@ -61,6 +62,8 @@ namespace Pit.Tests.Support
         public void PaintGround(LocationMap map, int2 cell) => map.Ground.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
 
         public void PaintWall(LocationMap map, int2 cell) => map.Walls.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
+
+        public void PaintDecor(LocationMap map, int2 cell) => map.Decor.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
 
         public void Dispose()
         {
