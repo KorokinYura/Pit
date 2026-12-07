@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Presentation.Hits;
-using Pit.Presentation.Settings;
 using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Stats;
@@ -18,40 +17,32 @@ namespace Pit.Tests.Presentation
 {
     public sealed class HitNumbersTests
     {
+        /// <summary>A drawn alpha is a byte: one step of it.</summary>
+        private const float AlphaStep = 1f / 255f;
+
+        private HitNumbersStage _stage = null!;
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private PresentationFrame _frame = null!;
         private HitNumbers _numbers = null!;
         private Entity _hero;
-        private Entity _group;
-        private float _now = 100f;
 
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
-            _sim.DisableDecisions();
-            _rig = new PresentationRig();
-            _frame = new PresentationFrame(_sim, _rig);
-            _numbers = new HitNumbers(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _rig.Scene, _rig.Config, new DisplaySettings());
-            _hero = _sim.Hire("hero", "warrior");
-            _group = _sim.CreateGroup(_hero);
-            _sim.SendGroup(_group, "field");
-            _sim.Observe(_group);
+            _stage = new HitNumbersStage();
+            _sim = _stage.Sim;
+            _rig = _stage.Rig;
+            _frame = _stage.Frame;
+            _numbers = _stage.Numbers;
+            _hero = _stage.Hero;
         }
 
         [TearDown]
         public void DisposeWorld()
         {
-            // In reverse, and only what SetUp got to build before a throw.
-            _numbers?.Dispose();
-            _frame?.Units.Dispose();
-            _rig?.Dispose();
-            _sim?.Dispose();
-            _numbers = null!;
-            _frame = null!;
-            _rig = null!;
-            _sim = null!;
+            _stage?.Dispose();
+            _stage = null!;
         }
 
         [Test]
@@ -188,7 +179,7 @@ namespace Pit.Tests.Presentation
             Draw(seconds * 0.5f);
             Assert.That(number.transform.localPosition.y - start.y, Is.EqualTo(rise * 0.5f).Within(1e-4f));
             Assert.That(number.transform.localPosition.x, Is.EqualTo(start.x).Within(1e-5f));
-            Assert.That(number.color.a, Is.EqualTo(0.5f).Within(1e-3f));
+            Assert.That(DrawnAlpha(number), Is.EqualTo(0.5f).Within(AlphaStep));
             Assert.That(_numbers.ActiveCount, Is.EqualTo(1));
 
             Draw(seconds);
@@ -205,10 +196,10 @@ namespace Pit.Tests.Presentation
 
             Draw();
             var number = NumberWithText("4");
-            Assert.That(number.color.a, Is.EqualTo(0.8f).Within(1e-3f), "starts at the color's alpha");
+            Assert.That(DrawnAlpha(number), Is.EqualTo(0.8f).Within(AlphaStep), "starts at the color's alpha");
 
             Draw(_rig.Config.NumberSeconds * 0.5f);
-            Assert.That(number.color.a, Is.EqualTo(0.4f).Within(1e-3f));
+            Assert.That(DrawnAlpha(number), Is.EqualTo(0.4f).Within(AlphaStep));
         }
 
         [Test]
@@ -268,13 +259,9 @@ namespace Pit.Tests.Presentation
             Assert.That(Vector3.Distance(NumberWithText("1000").transform.localPosition, ratView + above), Is.LessThan(1e-3f), "no view: above the hit's position");
         }
 
-        /// <summary>A frame <paramref name="seconds"/> after the last one, in the loop's order.</summary>
         private void Draw(float seconds = 1f)
         {
-            _now += seconds;
-            _frame.Observe(_now);
-            _frame.Sync(_now);
-            _numbers.Sync(_now);
+            _stage.Draw(seconds);
         }
 
         private int CountHitEvents()
@@ -283,30 +270,43 @@ namespace Pit.Tests.Presentation
             return query.CalculateEntityCount();
         }
 
-        /// <summary>The active number objects under the view root.</summary>
         private List<TextMeshPro> ActiveNumbers()
         {
-            var numbers = new List<TextMeshPro>();
-            foreach (Transform child in _rig.Scene.ViewRoot)
-            {
-                if (child.gameObject.activeSelf && child.TryGetComponent<TextMeshPro>(out var text))
-                {
-                    numbers.Add(text);
-                }
-            }
-
-            return numbers;
+            return _stage.ActiveNumbers();
         }
 
         private List<string> Texts()
         {
-            var texts = new List<string>();
-            foreach (var number in ActiveNumbers())
+            return _stage.Texts();
+        }
+
+        /// <summary>
+        /// The alpha of the number's drawn mesh: of the four vertices of every visible character; fails unless the mesh is
+        /// built and all of them are the same.
+        /// </summary>
+        private float DrawnAlpha(TextMeshPro number)
+        {
+            var colors = number.mesh.colors32;
+            var info = number.textInfo;
+            int? alpha = null;
+            for (int i = 0; i < info.characterCount; i++)
             {
-                texts.Add(number.text);
+                var character = info.characterInfo[i];
+                if (!character.isVisible)
+                {
+                    continue;
+                }
+
+                Assert.That(colors.Length, Is.GreaterThanOrEqualTo(character.vertexIndex + 4), "the number's mesh is built");
+                for (int vertex = character.vertexIndex; vertex < character.vertexIndex + 4; vertex++)
+                {
+                    alpha ??= colors[vertex].a;
+                    Assert.That(colors[vertex].a, Is.EqualTo(alpha), "every drawn vertex has the same alpha");
+                }
             }
 
-            return texts;
+            Assert.That(alpha, Is.Not.Null, "the number has a drawn character");
+            return alpha!.Value / 255f;
         }
 
         private TextMeshPro NumberWithText(string text)

@@ -16,7 +16,7 @@ MonoBehaviour:
   Range: 0.5
   CooldownTicks: 50
   DamagePercent: 50
-  DamageKind: 0
+  Kind: 0
   ImpactTicks: 6
   Effect: {fileID: 11400000, guid: 02409e034a4fedc4f84e6bb67108819c, type: 2}
   EffectChancePermille: 500

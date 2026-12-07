@@ -99,6 +99,22 @@ namespace Pit.Tests.Authoring
             Assert.That(count, Is.GreaterThan(0));
         }
 
+        /// <summary>The old key loads through FormerlySerializedAs, but a shipped asset is written with the field's own name.</summary>
+        [Test]
+        public void ShippedSkills_WrittenWithTheKindKey()
+        {
+            int count = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var lines = System.IO.File.ReadAllLines(path);
+                Assert.That(lines, Has.Some.StartsWith("  Kind: "), path);
+                Assert.That(lines, Has.None.StartsWith("  DamageKind: "), path);
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(0));
+        }
+
         /// <summary>The shipped skills are all Physical (0, the default), so they cannot prove the rename keeps old data; this one is Magic under the old key.</summary>
         [Test]
         public void SkillAsset_OldDamageKindKey_LoadsAsKind()

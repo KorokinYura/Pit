@@ -372,7 +372,7 @@ namespace Pit.Tests.Items
             SetHealth(sim, hero, 10);
 
             sim.OrderSkill(hero, "drink_heal", hero, "heal_potion");
-            RequestDamage(sim, hero, rat, 30);
+            sim.RequestDamage(hero, 30, source: rat);
             sim.Tick();
 
             Assert.That(Health(sim, hero), Is.EqualTo(20), "10 + 40 - 30");
@@ -394,12 +394,6 @@ namespace Pit.Tests.Items
 
             Assert.That(Health(sim, hero), Is.EqualTo(0));
             Assert.That(sim.CountEntitiesWith<HealRequest>(), Is.EqualTo(0));
-        }
-
-        private void RequestDamage(SimTestWorld sim, Entity target, Entity source, int amount)
-        {
-            var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount });
         }
 
         private ItemDefinition Item(ContentDefinitions definitions, string key)

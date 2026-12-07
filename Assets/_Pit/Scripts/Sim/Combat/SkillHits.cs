@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
@@ -33,8 +34,11 @@ namespace Pit.Sim.Combat
         private ComponentLookup<GroupMember> _groupMembers;
         private BufferLookup<GroupMemberEntry> _groupEntries;
         private EntityManager _entities;
+        private EntityArchetype _damageArchetype;
+        private EntityArchetype _healArchetype;
+        private EntityArchetype _effectArchetype;
 
-        /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
+        /// <summary>Takes the read-only lookups and the request archetypes it needs; call in the system's OnCreate.</summary>
         public SkillHits(ref SystemState state)
         {
             _teams = state.GetComponentLookup<Team>(true);
@@ -47,6 +51,14 @@ namespace Pit.Sim.Combat
             _groupMembers = state.GetComponentLookup<GroupMember>(true);
             _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
             _entities = state.EntityManager;
+            // A request entity is created with its archetype: one structural change instead of two.
+            Span<ComponentType> request = stackalloc ComponentType[1];
+            request[0] = ComponentType.ReadWrite<DamageRequest>();
+            _damageArchetype = state.EntityManager.CreateArchetype(request);
+            request[0] = ComponentType.ReadWrite<HealRequest>();
+            _healArchetype = state.EntityManager.CreateArchetype(request);
+            request[0] = ComponentType.ReadWrite<ApplyEffectRequest>();
+            _effectArchetype = state.EntityManager.CreateArchetype(request);
         }
 
         /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
@@ -123,21 +135,21 @@ namespace Pit.Sim.Combat
                     amount = rules.ApplyCrit(amount, crit.y);
                 }
 
-                var damage = commands.CreateEntity();
-                commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
+                var damage = commands.CreateEntity(_damageArchetype);
+                commands.SetComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
             }
 
             if (skill.Heals)
             {
                 int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent, skill.HealAmount);
-                var heal = commands.CreateEntity();
-                commands.AddComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
+                var heal = commands.CreateEntity(_healArchetype);
+                commands.SetComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
             }
 
             if (!skill.EffectId.IsNone)
             {
-                var effect = commands.CreateEntity();
-                commands.AddComponent(effect, new ApplyEffectRequest { Target = target, Source = user, EffectId = skill.EffectId, ChancePermille = skill.EffectChancePermille });
+                var effect = commands.CreateEntity(_effectArchetype);
+                commands.SetComponent(effect, new ApplyEffectRequest { Target = target, Source = user, EffectId = skill.EffectId, ChancePermille = skill.EffectChancePermille });
             }
         }
 

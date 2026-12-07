@@ -1,6 +1,7 @@
 using System;
 using Pit.Presentation;
 using Pit.Presentation.Settings;
+using Pit.Save;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -28,15 +29,17 @@ namespace Pit.App
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
             var location = new SaveLocation();
             var saveDirectory = location.ChooseDirectory(Environment.GetCommandLineArgs(), Application.persistentDataPath);
+            // One writer of whole files for the save and the settings.
+            var file = new AtomicFile();
             // Loaded here, before the container exists, so the first presentation frame already sees the player's choice.
-            var settingsStore = new SettingsStore(location.SettingsFile(saveDirectory));
+            var settingsStore = new SettingsStore(location.SettingsFile(saveDirectory), file);
             var settings = new DisplaySettings();
             settingsStore.Load(settings);
 
             new SimInstaller(world).Install(builder);
             new PresentationInstaller(_presentationScene, _presentationConfig, settings).Install(builder);
             builder.RegisterInstance<ISettingsStore>(settingsStore);
-            new SaveInstaller(location.SaveFile(saveDirectory)).Install(builder);
+            new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }
     }
 }

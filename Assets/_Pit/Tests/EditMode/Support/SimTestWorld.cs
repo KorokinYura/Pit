@@ -364,6 +364,30 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>
+        /// A test world with <see cref="DisableDecisions"/> applied, then ticked <paramref name="ticks"/> times; a throw on
+        /// the way disposes the world before it goes on.
+        /// </summary>
+        public static SimTestWorld WithoutDecisions(ContentDefinitions? content = null, int ticks = 0)
+        {
+            var sim = new SimTestWorld(content);
+            try
+            {
+                sim.DisableDecisions();
+                for (int i = 0; i < ticks; i++)
+                {
+                    sim.Tick();
+                }
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {
@@ -447,7 +471,8 @@ namespace Pit.Tests.Support
                 Tick();
             }
 
-            throw new InvalidOperationException($"No enemy appeared in {locationKey}.");
+            // A test failure, not an error: the test's setup expected an enemy.
+            throw new NUnit.Framework.AssertionException($"No enemy appeared in {locationKey}.");
         }
 
         /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>

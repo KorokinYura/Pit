@@ -15,11 +15,12 @@ namespace Pit.App
     public sealed class SettingsStore : ISettingsStore
     {
         private readonly string _path;
-        private readonly AtomicFile _file = new AtomicFile();
+        private readonly AtomicFile _file;
 
-        public SettingsStore(string path)
+        public SettingsStore(string path, AtomicFile file)
         {
             _path = path;
+            _file = file;
         }
 
         /// <summary>Copies the saved switches into <paramref name="settings"/>; a switch missing from the file keeps its value.</summary>

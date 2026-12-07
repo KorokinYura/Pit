@@ -4,49 +4,33 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Settings;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
-using TMPro;
 using Unity.Entities;
-using UnityEngine;
 
 namespace Pit.Tests.Presentation
 {
     public sealed class DisplaySettingsTests
     {
+        private HitNumbersStage _stage = null!;
         private SimTestWorld _sim = null!;
-        private PresentationRig _rig = null!;
-        private PresentationFrame _frame = null!;
         private DisplaySettings _settings = null!;
         private HitNumbers _numbers = null!;
         private Entity _hero;
-        private float _now = 100f;
 
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
-            _sim.DisableDecisions();
-            _rig = new PresentationRig();
-            _frame = new PresentationFrame(_sim, _rig);
-            _settings = new DisplaySettings();
-            _numbers = new HitNumbers(_sim.World, _frame.Watched, _frame.Clock, _frame.Units, _frame.Projection, _rig.Scene, _rig.Config, _settings);
-            _hero = _sim.Hire("hero", "warrior");
-            var group = _sim.CreateGroup(_hero);
-            _sim.SendGroup(group, "field");
-            _sim.Observe(group);
+            _stage = new HitNumbersStage();
+            _sim = _stage.Sim;
+            _settings = _stage.Settings;
+            _numbers = _stage.Numbers;
+            _hero = _stage.Hero;
         }
 
         [TearDown]
         public void DisposeWorld()
         {
-            // In reverse, and only what SetUp got to build before a throw.
-            _numbers?.Dispose();
-            _frame?.Units.Dispose();
-            _rig?.Dispose();
-            _sim?.Dispose();
-            _numbers = null!;
-            _frame = null!;
-            _rig = null!;
-            _sim = null!;
+            _stage?.Dispose();
+            _stage = null!;
         }
 
         [Test]
@@ -124,28 +108,14 @@ namespace Pit.Tests.Presentation
             Assert.That(Texts(), Is.EqualTo(new[] { "5" }));
         }
 
-        /// <summary>A frame <paramref name="seconds"/> after the last one, in the loop's order.</summary>
         private void Draw(float seconds = 1f)
         {
-            _now += seconds;
-            _frame.Observe(_now);
-            _frame.Sync(_now);
-            _numbers.Sync(_now);
+            _stage.Draw(seconds);
         }
 
-        /// <summary>The texts of the active number objects under the view root.</summary>
         private List<string> Texts()
         {
-            var texts = new List<string>();
-            foreach (Transform child in _rig.Scene.ViewRoot)
-            {
-                if (child.gameObject.activeSelf && child.TryGetComponent<TextMeshPro>(out var text))
-                {
-                    texts.Add(text.text);
-                }
-            }
-
-            return texts;
+            return _stage.Texts();
         }
     }
 }

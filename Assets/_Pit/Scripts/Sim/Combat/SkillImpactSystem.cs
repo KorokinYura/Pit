@@ -69,22 +69,27 @@ namespace Pit.Sim.Combat
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var targets = new NativeList<Entity>(8, Allocator.Temp);
 
-            var users = _swingers.ToEntityArray(Allocator.Temp);
-            users.Sort(new PersistentIdComparer(_persistentIds));
-            for (int i = 0; i < users.Length; i++)
+            // Only the due swings are sorted: most swinging units are still before their impact.
+            var swingers = _swingers.ToEntityArray(Allocator.Temp);
+            var due = new NativeList<Entity>(swingers.Length, Allocator.Temp);
+            for (int i = 0; i < swingers.Length; i++)
             {
-                var user = users[i];
-                var swing = _swings[user];
-                if (swing.ImpactTick > tick)
+                if (_swings[swingers[i]].ImpactTick <= tick)
                 {
-                    continue;
+                    due.Add(swingers[i]);
                 }
+            }
 
-                Land(user, swing, content, rules, ref random, ref targets, ref commands);
+            due.Sort(new PersistentIdComparer(_persistentIds));
+            for (int i = 0; i < due.Length; i++)
+            {
+                var user = due[i];
+                Land(user, _swings[user], content, rules, ref random, ref targets, ref commands);
                 _swings.SetComponentEnabled(user, false);
             }
 
-            users.Dispose();
+            swingers.Dispose();
+            due.Dispose();
             targets.Dispose();
             commands.Playback(state.EntityManager);
             commands.Dispose();

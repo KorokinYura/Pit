@@ -22,7 +22,7 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
             var source = sim.Hire("source", "warrior");
-            RequestDamage(sim, hero, source, 12);
+            sim.RequestDamage(hero, 12, source: source);
 
             sim.Tick();
 
@@ -36,7 +36,7 @@ namespace Pit.Tests.Combat
         {
             using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
-            RequestDamage(sim, hero, Entity.Null, 50);
+            sim.RequestDamage(hero, 50, source: Entity.Null);
 
             sim.Tick();
 
@@ -49,10 +49,10 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = HeroInArena(sim, health: 30);
             var source = sim.Hire("source", "warrior");
-            RequestDamage(sim, hero, source, 5);
+            sim.RequestDamage(hero, 5, source: source);
             sim.Tick();
 
-            RequestDamage(sim, hero, sim.Hire("other", "warrior"), 0);
+            sim.RequestDamage(hero, 0, source: sim.Hire("other", "warrior"));
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(source));
@@ -66,13 +66,13 @@ namespace Pit.Tests.Combat
             var first = sim.Hire("first", "warrior");
             var second = sim.Hire("second", "warrior");
 
-            RequestDamage(sim, hero, first, 1);
-            RequestDamage(sim, hero, second, 1);
+            sim.RequestDamage(hero, 1, source: first);
+            sim.RequestDamage(hero, 1, source: second);
             sim.Tick();
             var forward = sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source;
 
-            RequestDamage(sim, hero, second, 1);
-            RequestDamage(sim, hero, first, 1);
+            sim.RequestDamage(hero, 1, source: second);
+            sim.RequestDamage(hero, 1, source: first);
             sim.Tick();
             var backward = sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source;
 
@@ -88,7 +88,7 @@ namespace Pit.Tests.Combat
             var killer = sim.Hire("killer", "warrior");
             sim.OrderMove(hero, new float2(8.5f, 1.5f));
             sim.Tick(2);
-            RequestDamage(sim, hero, killer, 10);
+            sim.RequestDamage(hero, 10, source: killer);
 
             sim.Tick();
 
@@ -114,8 +114,8 @@ namespace Pit.Tests.Combat
             var late = sim.Hire("late", "warrior");
 
             // Requests run by source PersistentId: 'killer' hits first and kills, 'late' finds the target at 0.
-            RequestDamage(sim, hero, late, 10);
-            RequestDamage(sim, hero, killer, 10);
+            sim.RequestDamage(hero, 10, source: late);
+            sim.RequestDamage(hero, 10, source: killer);
             sim.Tick();
 
             var events = DiedEvents(sim);
@@ -134,9 +134,9 @@ namespace Pit.Tests.Combat
             sim.EntityManager.DestroyEntity(destroyed);
 
             // Damage with no source (none, or a destroyed one) comes after every hit with a source, whatever its amount.
-            RequestDamage(sim, hero, Entity.Null, 10);
-            RequestDamage(sim, hero, destroyed, 10);
-            RequestDamage(sim, hero, killer, 10);
+            sim.RequestDamage(hero, 10, source: Entity.Null);
+            sim.RequestDamage(hero, 10, source: destroyed);
+            sim.RequestDamage(hero, 10, source: killer);
             sim.Tick();
 
             var events = DiedEvents(sim);
@@ -151,8 +151,8 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var gone = sim.EntityManager.CreateEntity();
             sim.EntityManager.DestroyEntity(gone);
-            RequestDamage(sim, gone, Entity.Null, 10);
-            RequestDamage(sim, sim.EntityManager.CreateEntity(), Entity.Null, 10);
+            sim.RequestDamage(gone, 10, source: Entity.Null);
+            sim.RequestDamage(sim.EntityManager.CreateEntity(), 10, source: Entity.Null);
 
             sim.Tick();
 
@@ -165,10 +165,10 @@ namespace Pit.Tests.Combat
             using var sim = NewSim();
             var hero = HeroInArena(sim, health: 5);
             var killer = sim.Hire("killer", "warrior");
-            RequestDamage(sim, hero, killer, 10);
+            sim.RequestDamage(hero, 10, source: killer);
             sim.Tick();
 
-            RequestDamage(sim, hero, sim.Hire("late", "warrior"), 10);
+            sim.RequestDamage(hero, 10, source: sim.Hire("late", "warrior"));
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(0));
@@ -197,12 +197,6 @@ namespace Pit.Tests.Combat
             sim.SendGroup(sim.CreateGroup(hero), "arena");
             sim.EntityManager.SetComponentData(hero, new Health { Current = health });
             return hero;
-        }
-
-        private void RequestDamage(SimTestWorld sim, Entity target, Entity source, int amount)
-        {
-            var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount });
         }
 
         private UnitDiedEvent[] DiedEvents(SimTestWorld sim)

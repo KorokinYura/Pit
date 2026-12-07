@@ -39,8 +39,13 @@ namespace Pit.Sim.Combat
             _heals = SystemAPI.QueryBuilder().WithAll<HealRequest>().Build();
             state.RequireForUpdate(SystemAPI.QueryBuilder().WithAny<DamageRequest, HealRequest>().Build());
             // An event entity is created with its whole archetype: one structural change instead of three.
-            _hitEventArchetype = CreateEventArchetype<HitEvent>(ref state);
-            _healEventArchetype = CreateEventArchetype<HealEvent>(ref state);
+            // The event in the first slot, the SimEvent tag in the second.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            eventTypes[0] = ComponentType.ReadWrite<HitEvent>();
+            _hitEventArchetype = state.EntityManager.CreateArchetype(eventTypes);
+            eventTypes[0] = ComponentType.ReadWrite<HealEvent>();
+            _healEventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -124,17 +129,6 @@ namespace Pit.Sim.Combat
         {
             return healths.HasComponent(target) && healths[target].Current > 0
                 && dead.HasComponent(target) && !dead.IsComponentEnabled(target);
-        }
-
-        /// <summary>An event component with the SimEvent tag.</summary>
-        private EntityArchetype CreateEventArchetype<T>(ref SystemState state) where T : unmanaged, IComponentData
-        {
-            var types = new NativeArray<ComponentType>(2, Allocator.Temp);
-            types[0] = ComponentType.ReadWrite<T>();
-            types[1] = ComponentType.ReadWrite<SimEvent>();
-            var archetype = state.EntityManager.CreateArchetype(types);
-            types.Dispose();
-            return archetype;
         }
 
         private int LocationOf(ref SystemState state, Entity target)

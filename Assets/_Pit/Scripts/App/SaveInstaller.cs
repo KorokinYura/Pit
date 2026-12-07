@@ -8,15 +8,17 @@ namespace Pit.App
     public sealed class SaveInstaller : IInstaller
     {
         private readonly string _savePath;
+        private readonly AtomicFile _file;
 
-        public SaveInstaller(string savePath)
+        public SaveInstaller(string savePath, AtomicFile file)
         {
             _savePath = savePath;
+            _file = file;
         }
 
         public void Install(IContainerBuilder builder)
         {
-            builder.RegisterInstance<ISaveStore>(new FileSaveStore(_savePath));
+            builder.RegisterInstance<ISaveStore>(new FileSaveStore(_savePath, _file));
             builder.Register<SaveSerializer>(Lifetime.Singleton);
             builder.Register<SaveWriter>(Lifetime.Singleton);
             builder.Register<SaveLoader>(Lifetime.Singleton);

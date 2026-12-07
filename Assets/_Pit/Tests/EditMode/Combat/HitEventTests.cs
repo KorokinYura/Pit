@@ -153,18 +153,7 @@ namespace Pit.Tests.Combat
 
         private SimTestWorld NewSim(ContentDefinitions content)
         {
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableDecisions();
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
+            return SimTestWorld.WithoutDecisions(content);
         }
 
         /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>

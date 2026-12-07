@@ -20,8 +20,9 @@ namespace Pit.Presentation.Hits
     /// tick's events still exist, so the numbers of the skipped ones are lost. A number starts
     /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
     /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
-    /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. A change of the watched location
-    /// releases every number. A kind whose <see cref="DisplaySettings"/> switch is off shows no numbers, and switching it
+    /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool; a number's text is laid out once, when
+    /// it appears, and the fade rewrites only the alphas of its mesh. A change of the watched location releases every
+    /// number. A kind whose <see cref="DisplaySettings"/> switch is off shows no numbers, and switching it
     /// off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
     public sealed class HitNumbers : IDisposable
@@ -140,8 +141,9 @@ namespace Pit.Presentation.Hits
             transform.localPosition = start;
             transform.localScale = new Vector3(scale, scale, 1f);
             view.Text.color = color;
-            // No string allocated per number.
+            // No string allocated per number. The mesh is built now, once: the fade then only rewrites its vertex alphas.
             view.Text.SetText(kind == NumberKind.Heal ? HealFormat : HitFormat, amount);
+            view.Text.ForceMeshUpdate();
             view.Start = start;
             view.StartTime = now;
             view.Alpha = color.a;
@@ -159,16 +161,34 @@ namespace Pit.Presentation.Hits
                 float progress = _config.NumberSeconds > 0f ? (now - view.StartTime) / _config.NumberSeconds : 1f;
                 if (progress >= 1f)
                 {
-                    _pool.Release(view);
-                    // Order doesn't matter: the last one takes the freed place.
-                    _active[i] = _active[_active.Count - 1];
-                    _active.RemoveAt(_active.Count - 1);
+                    ReleaseAt(i);
                     continue;
                 }
 
                 view.Root.transform.localPosition = view.Start + new Vector3(0f, rise * progress, 0f);
-                view.Text.alpha = view.Alpha * (1f - progress);
+                Fade(view.Text, view.Alpha * (1f - progress));
             }
+        }
+
+        /// <summary>
+        /// Writes the alpha into the built mesh's vertex colors and uploads only those. Setting the text's alpha (or color)
+        /// instead would parse and lay the text out again every frame.
+        /// </summary>
+        private void Fade(TextMeshPro text, float alpha)
+        {
+            byte vertexAlpha = (byte)Mathf.RoundToInt(Mathf.Clamp01(alpha) * 255f);
+            var textInfo = text.textInfo;
+            for (int i = 0; i < textInfo.materialCount; i++)
+            {
+                var meshInfo = textInfo.meshInfo[i];
+                var colors = meshInfo.colors32;
+                for (int vertex = 0; vertex < meshInfo.vertexCount; vertex++)
+                {
+                    colors[vertex].a = vertexAlpha;
+                }
+            }
+
+            text.UpdateVertexData(TMP_VertexDataUpdateFlags.Colors32);
         }
 
         /// <summary>Takes the switches as they are this frame; a kind just switched off loses its numbers on screen.</summary>
@@ -190,12 +210,18 @@ namespace Pit.Presentation.Hits
                 var view = _active[i];
                 if (view.Kind == NumberKind.Heal ? healOff : damageOff)
                 {
-                    _pool.Release(view);
-                    // Order doesn't matter: the last one takes the freed place.
-                    _active[i] = _active[_active.Count - 1];
-                    _active.RemoveAt(_active.Count - 1);
+                    ReleaseAt(i);
                 }
             }
+        }
+
+        /// <summary>Releases the active number at <paramref name="index"/>; the last one takes its place (order doesn't matter).</summary>
+        private void ReleaseAt(int index)
+        {
+            _pool.Release(_active[index]);
+            int last = _active.Count - 1;
+            _active[index] = _active[last];
+            _active.RemoveAt(last);
         }
 
         private void ReleaseAll()

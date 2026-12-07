@@ -12,12 +12,13 @@ namespace Pit.Save
     {
         private readonly string _path;
         private readonly string _backupPath;
-        private readonly AtomicFile _file = new AtomicFile();
+        private readonly AtomicFile _file;
 
-        public FileSaveStore(string path)
+        public FileSaveStore(string path, AtomicFile file)
         {
             _path = path;
             _backupPath = path + ".bak";
+            _file = file;
         }
 
         public void Write(string json)

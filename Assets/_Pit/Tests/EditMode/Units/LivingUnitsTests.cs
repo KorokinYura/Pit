@@ -85,10 +85,7 @@ namespace Pit.Tests.Units
 
         private SimTestWorld NewSim()
         {
-            var sim = new SimTestWorld();
-            sim.DisableDecisions();
-            sim.Tick();
-            return sim;
+            return SimTestWorld.WithoutDecisions(ticks: 1);
         }
 
         private LivingUnits Living(SimTestWorld sim)

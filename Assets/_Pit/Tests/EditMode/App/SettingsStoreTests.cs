@@ -35,7 +35,7 @@ namespace Pit.Tests.App
         [Test]
         public void Settings_RoundTrip()
         {
-            var store = new SettingsStore(_path);
+            var store = new SettingsStore(_path, new AtomicFile());
             store.Save(new DisplaySettings { ShowDamageNumbers = false, ShowHealNumbers = true });
             var loaded = new DisplaySettings();
             store.Load(loaded);
@@ -44,7 +44,7 @@ namespace Pit.Tests.App
 
             store.Save(new DisplaySettings { ShowDamageNumbers = true, ShowHealNumbers = false });
             var reloaded = new DisplaySettings();
-            new SettingsStore(_path).Load(reloaded);
+            new SettingsStore(_path, new AtomicFile()).Load(reloaded);
             Assert.That(reloaded.ShowDamageNumbers, Is.True);
             Assert.That(reloaded.ShowHealNumbers, Is.False);
             Assert.That(File.Exists(_path + ".tmp"), Is.False, "the temporary file replaced the settings");
@@ -55,7 +55,7 @@ namespace Pit.Tests.App
         {
             var settings = new DisplaySettings();
 
-            new SettingsStore(_path).Load(settings);
+            new SettingsStore(_path, new AtomicFile()).Load(settings);
 
             Assert.That(settings.ShowDamageNumbers, Is.True);
             Assert.That(settings.ShowHealNumbers, Is.True);
@@ -63,10 +63,24 @@ namespace Pit.Tests.App
         }
 
         [Test]
+        public void MissingSwitch_KeepsItsDefault()
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+            // A file written before the heal switch existed.
+            File.WriteAllText(_path, "{\"ShowDamageNumbers\":false}");
+            var settings = new DisplaySettings();
+
+            new SettingsStore(_path, new AtomicFile()).Load(settings);
+
+            Assert.That(settings.ShowDamageNumbers, Is.False, "the saved switch");
+            Assert.That(settings.ShowHealNumbers, Is.True, "the missing switch keeps its default");
+        }
+
+        [Test]
         public void BrokenFile_DefaultsAndWarning()
         {
             File.WriteAllText(_path, "{ not json");
-            var store = new SettingsStore(_path);
+            var store = new SettingsStore(_path, new AtomicFile());
             var settings = new DisplaySettings();
 
             LogAssert.Expect(LogType.Warning, new Regex("settings"));
@@ -88,7 +102,7 @@ namespace Pit.Tests.App
             // A file where the settings' directory should be: the write can't create it.
             string blocker = Path.Combine(_directory, "blocker");
             File.WriteAllText(blocker, "x");
-            var store = new SettingsStore(Path.Combine(blocker, "settings.json"));
+            var store = new SettingsStore(Path.Combine(blocker, "settings.json"), new AtomicFile());
             var settings = new DisplaySettings { ShowDamageNumbers = false };
 
             LogAssert.Expect(LogType.Warning, new Regex("settings"));
@@ -102,9 +116,9 @@ namespace Pit.Tests.App
         {
             var location = new SaveLocation();
             string savePath = location.SaveFile(_directory);
-            new FileSaveStore(savePath).Write("{\"Version\":1}");
+            new FileSaveStore(savePath, new AtomicFile()).Write("{\"Version\":1}");
 
-            new SettingsStore(location.SettingsFile(_directory)).Save(new DisplaySettings { ShowDamageNumbers = false });
+            new SettingsStore(location.SettingsFile(_directory), new AtomicFile()).Save(new DisplaySettings { ShowDamageNumbers = false });
 
             Assert.That(Path.GetDirectoryName(_path), Is.EqualTo(Path.GetDirectoryName(savePath)), "next to the save");
             Assert.That(Path.GetFileName(_path), Is.EqualTo("settings.json"));

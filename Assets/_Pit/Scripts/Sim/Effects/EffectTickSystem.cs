@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -20,9 +21,14 @@ namespace Pit.Sim.Effects
     [UpdateAfter(typeof(SkillImpactSystem))]
     public partial struct EffectTickSystem : ISystem
     {
+        private EntityArchetype _damageArchetype;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            // A damage request is created with its archetype: one structural change instead of two.
+            Span<ComponentType> request = stackalloc ComponentType[] { ComponentType.ReadWrite<DamageRequest>() };
+            _damageArchetype = state.EntityManager.CreateArchetype(request);
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<ContentDatabase>();
@@ -65,9 +71,9 @@ namespace Pit.Sim.Effects
                 int damagePerSecond = isSecondTick ? DamagePerSecond(content, effect.EffectId) : 0;
                 if (damagePerSecond > 0)
                 {
-                    var request = commands.CreateEntity();
+                    var request = commands.CreateEntity(_damageArchetype);
                     var source = CreditedSource(unit, effect.Source, living);
-                    commands.AddComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
+                    commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
                 }
 
                 effect.RemainingTicks--;

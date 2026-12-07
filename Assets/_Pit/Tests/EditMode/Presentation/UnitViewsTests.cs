@@ -45,8 +45,13 @@ namespace Pit.Tests.Presentation
         [TearDown]
         public void DisposeWorld()
         {
-            _rig.Dispose();
-            _sim.Dispose();
+            // In reverse, and only what SetUp got to build before a throw.
+            _frame?.Units.Dispose();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            _frame = null!;
+            _rig = null!;
+            _sim = null!;
         }
 
         [Test]
