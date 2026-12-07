@@ -7,7 +7,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// Test content plus locations "crowd0".. full of rats (open, or walled in a serpentine), and a "tank" warrior class
-    /// sturdy enough to fight them all for a whole measurement.
+    /// sturdy enough to fight them all for a whole measurement. The attacks and the group buff swing as the shipped ones
+    /// do (slash and bite 4 ticks to impact, battle_cry 5), so the measured ticks include swings.
     /// </summary>
     public sealed class CrowdedContent
     {
@@ -30,6 +31,9 @@ namespace Pit.Tests.Support
         public ContentDefinitions Create(int locationCount, int enemiesPerLocation, int2 size, bool walled = false)
         {
             var content = new TestContent().Create();
+            content.Skills.Find(skill => skill.Key == "slash").ImpactTicks = 4;
+            content.Skills.Find(skill => skill.Key == "bite").ImpactTicks = 4;
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = 5;
             content.Classes.Add(new ClassDefinition
             {
                 Key = "tank",

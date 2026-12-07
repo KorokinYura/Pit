@@ -1,0 +1,44 @@
+using Pit.Sim.Locations;
+using Unity.Entities;
+
+namespace Pit.Sim.Units
+{
+    /// <summary>
+    /// The one definition of a living unit: an entity that is a unit (UnitFactory's components, Team and Dead among them)
+    /// with Dead disabled. A character in the hub is no unit and a destroyed entity has nothing, so neither is alive.
+    /// Built in OnUpdate from up-to-date read-only lookups.
+    /// </summary>
+    public struct LivingUnits
+    {
+        private ComponentLookup<Team> _teams;
+        private ComponentLookup<Dead> _dead;
+        private EntityManager _entities;
+
+        public LivingUnits(ComponentLookup<Team> teams, ComponentLookup<Dead> dead, EntityManager entities)
+        {
+            _teams = teams;
+            _dead = dead;
+            _entities = entities;
+        }
+
+        public bool IsAlive(Entity unit)
+        {
+            return _teams.HasComponent(unit) && _dead.HasComponent(unit) && !_dead.IsComponentEnabled(unit);
+        }
+
+        /// <summary>
+        /// A living unit in the same location as <paramref name="other"/>; the location of <paramref name="other"/> is read
+        /// only once <paramref name="unit"/> is known to be alive.
+        /// </summary>
+        public bool IsAliveInLocationOf(Entity unit, Entity other)
+        {
+            return IsAlive(unit) && _entities.GetSharedComponent<LocationId>(unit).Index == _entities.GetSharedComponent<LocationId>(other).Index;
+        }
+
+        /// <summary>A living unit in the location with <paramref name="locationIndex"/>.</summary>
+        public bool IsAliveIn(Entity unit, int locationIndex)
+        {
+            return IsAlive(unit) && _entities.GetSharedComponent<LocationId>(unit).Index == locationIndex;
+        }
+    }
+}

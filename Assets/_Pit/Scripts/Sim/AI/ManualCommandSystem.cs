@@ -1,6 +1,6 @@
 using System;
+using Pit.Sim.Combat;
 using Pit.Sim.Core;
-using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -13,7 +13,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Applies the player's control requests: control mode changes always (resetting the manual order), move and attack
     /// orders only for a manually controlled character of the observed group that is in a location; anything else is
-    /// rejected. Mode changes are applied before orders, so both can arrive in the same tick. Each kind is handled in
+    /// rejected. An accepted move order cancels the character's swing (its cooldown stays spent); an attack order or a
+    /// mode change does not. Mode changes are applied before orders, so both can arrive in the same tick. Each kind is handled in
     /// character PersistentId order, then by its content, so when one character gets several requests of a kind in one
     /// tick, the last of them in that order is what stays; entity indices never decide it.
     /// </summary>
@@ -47,6 +48,7 @@ namespace Pit.Sim.AI
             var observedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group;
 
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var modes = _modeRequests.ToComponentDataArray<SetControlModeRequest>(Allocator.Temp);
             var keys = new NativeList<OrderKey>(modes.Length, Allocator.Temp);
             for (int i = 0; i < modes.Length; i++)
@@ -88,6 +90,7 @@ namespace Pit.Sim.AI
                 }
 
                 SystemAPI.SetComponent(request.Character, new ManualOrder { Kind = ManualOrderKind.Move, Position = request.Position });
+                SystemAPI.SetComponentEnabled<Swing>(request.Character, false);
             }
 
             var attacks = _attackRequests.ToComponentDataArray<ManualAttackRequest>(Allocator.Temp);
@@ -107,7 +110,7 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
-                if (!IsLivingEnemyOf(ref state, request.Character, request.Target))
+                if (!IsLivingEnemyOf(ref state, living, request.Character, request.Target))
                 {
                     rejections.Reject("Target is not a living enemy in the character's location.");
                     continue;
@@ -149,16 +152,10 @@ namespace Pit.Sim.AI
             return true;
         }
 
-        private bool IsLivingEnemyOf(ref SystemState state, Entity character, Entity target)
+        private bool IsLivingEnemyOf(ref SystemState state, in LivingUnits living, Entity character, Entity target)
         {
-            if (!SystemAPI.HasComponent<Team>(target) || SystemAPI.IsComponentEnabled<Dead>(target)
-                || SystemAPI.GetComponent<Team>(target).Value == SystemAPI.GetComponent<Team>(character).Value)
-            {
-                return false;
-            }
-
-            var entities = state.EntityManager;
-            return entities.GetSharedComponent<LocationId>(target).Index == entities.GetSharedComponent<LocationId>(character).Index;
+            return living.IsAliveInLocationOf(target, character)
+                && SystemAPI.GetComponent<Team>(target).Value != SystemAPI.GetComponent<Team>(character).Value;
         }
 
         /// <summary>

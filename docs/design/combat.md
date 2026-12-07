@@ -4,12 +4,12 @@
 
 - Every unit has a basic attack (from its class, or from its enemy definition) and may have skills. A hit deals attack × the skill's damage percent / 100 minus the target's defense, but never less than `MinDamage` (config). **[builder]**
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
-- Every hit lands instantly when the target is in range; there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**; damage at the swing's impact, see hit timing below.)
+- A hit lands at its swing's impact (see hit timing below); there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
 
 ## Critical hits **[Yura, 2026-12-03]**
 
-- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `Kind` (`SkillKind`; it also picks the cast speed, see hit timing).
+- Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `Kind` (`SkillKind`; it also picks the speed that times its hit, see hit timing).
 - Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
 - A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
@@ -42,13 +42,19 @@
 - **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its spawn point drops its target and walks back to the point; while walking back it picks no new target. **[builder]** It does not heal on the way back.
 - Postponed (Yura, 2026-12-05): fleeing at low health. Other temperaments may come later.
 
-## Planned: hit timing **[Yura, 2026-12-05]**
+## Hit timing **[Yura, 2026-12-05]**
 
-- An attack is no longer instant: it starts a swing (for a skill, a cast), and the damage lands at its impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
-- Skills are not instant either: a physical skill's cast is shortened by attack speed, a magic skill's by a new stat, **cast speed**. A skill's cooldown is not changed by either. **[Yura, 2026-12-05]**
-- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's), in ticks, scaled by the matching speed and never below one tick. A skill is physical or magic by its kind, also when it only heals or buffs; since the kind now picks the cast speed and not only the crit stats, the skill field is `Kind` (enum `SkillKind`, renamed from `DamageKind`), which also keeps it apart from the planned damage types. **[Yura, 2026-12-05]** Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
-- **[builder]** The damage, and any effect the attack applies, land only if at the impact the attacker is still alive and the target is alive and within the attack's range; otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent.
-- The impact is the hit frame of the attack animation (presentation plan): the animation is timed so the frame and the damage number appear together.
+- An attack is not instant: it starts a swing (for a skill, a cast), and the damage lands at its impact. Attack speed shortens both the basic attack's cooldown and the time from the swing's start to its impact.
+- Skills are not instant either: a physical skill's cast is shortened by attack speed, a magic skill's by **cast speed**. A skill's cooldown is not changed by either. **[Yura, 2026-12-05]**
+- **[builder]** The time to impact is content data of each attack (the basic attack's and each skill's, `ImpactTicks` on the skill), in ticks, scaled by the matching speed (attack speed for the basic attack and physical skills, cast speed for magic skills; whole ticks) and never below one tick, unless it is 0 (see below). A skill is physical or magic by its kind, also when it only heals or buffs; since the kind picks the cast speed and not only the crit stats, the skill field is `Kind` (enum `SkillKind`, renamed from `DamageKind`), which also keeps it apart from the planned damage types. **[Yura, 2026-12-05]** Using a consumable stays instant. Cast speed is a stat like the others (class base, equipment, passives, effects) with the same `MinSpeedPercent` floor. The cooldown starts when the swing starts.
+- **[builder]** An `ImpactTicks` of 0 lands in the tick the swing starts. Using a consumable ignores its use skill's `ImpactTicks`. A passive skill has none.
+- **[builder]** The damage, the heal and any effect the attack applies land only if at the impact the attacker is still alive and the target is alive, in the attacker's location, on the side the skill wants and within the attack's range (a group skill: the members alive in the attacker's location then, range ignored); otherwise the swing is wasted and its cooldown stays spent. Being hit does not interrupt a swing; a move order (manual control) cancels it, and its cooldown stays spent. **[builder]** Switching the control mode mid-swing does not cancel it, and neither does a move order that is rejected.
+- **[builder]** A swinging unit stands still, and its AI starts nothing new (a potion included) until the swing has landed; a move it was walking keeps waiting and goes on after the impact.
+- **[builder]** Damage, crits and heals use the user's stats at the impact, not at the start.
+- **[builder]** An attack order given mid-swing doesn't cancel the swing: the new target is attacked after it.
+- **[builder]** `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact.
+- **[builder]** A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
+- Planned (presentation plan): the impact is the hit frame of the attack animation; the animation is timed so the frame and the damage number appear together.
 
 ## Planned: life steal **[Yura, 2026-12-05]**
 

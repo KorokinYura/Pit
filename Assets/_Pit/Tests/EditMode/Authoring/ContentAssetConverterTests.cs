@@ -76,6 +76,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_SkillImpactTicks()
+        {
+            var slash = Create<SkillAsset>("slash");
+            slash.ImpactTicks = 4;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash });
+
+            Assert.That(content.Skills[0].ImpactTicks, Is.EqualTo(4));
+        }
+
+        [Test]
         public void ShippedSkills_KeepTheirKind()
         {
             int count = 0;

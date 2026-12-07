@@ -1,0 +1,193 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
+using Pit.Sim.Locations;
+using Pit.Sim.Physics;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Pit.Sim.Combat
+{
+    /// <summary>
+    /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
+    /// alive in the user's location and in range, or the user's group in its location), which attack is the user's basic
+    /// attack, and the damage, heal and effect requests of one target. A system creates it in OnCreate and updates it at
+    /// the start of every OnUpdate.
+    /// Rules callers rely on: Group skills ignore Range and reach only the user for a unit without a group; an Ally skill
+    /// may target the user itself.
+    /// </summary>
+    public struct SkillHits
+    {
+        private ComponentLookup<Team> _teams;
+        private ComponentLookup<Dead> _dead;
+        private ComponentLookup<LocalTransform> _transforms;
+        private ComponentLookup<BodyRadius> _radii;
+        private ComponentLookup<FinalStats> _finalStats;
+        private ComponentLookup<Character> _characters;
+        private ComponentLookup<EnemyUnit> _enemies;
+        private ComponentLookup<GroupMember> _groupMembers;
+        private BufferLookup<GroupMemberEntry> _groupEntries;
+        private EntityManager _entities;
+
+        /// <summary>Takes the read-only lookups it needs; call in the system's OnCreate.</summary>
+        public SkillHits(ref SystemState state)
+        {
+            _teams = state.GetComponentLookup<Team>(true);
+            _dead = state.GetComponentLookup<Dead>(true);
+            _transforms = state.GetComponentLookup<LocalTransform>(true);
+            _radii = state.GetComponentLookup<BodyRadius>(true);
+            _finalStats = state.GetComponentLookup<FinalStats>(true);
+            _characters = state.GetComponentLookup<Character>(true);
+            _enemies = state.GetComponentLookup<EnemyUnit>(true);
+            _groupMembers = state.GetComponentLookup<GroupMember>(true);
+            _groupEntries = state.GetBufferLookup<GroupMemberEntry>(true);
+            _entities = state.EntityManager;
+        }
+
+        /// <summary>Brings the lookups up to date; call at the start of every OnUpdate before using it.</summary>
+        public void Update(ref SystemState state)
+        {
+            _teams.Update(ref state);
+            _dead.Update(ref state);
+            _transforms.Update(ref state);
+            _radii.Update(ref state);
+            _finalStats.Update(ref state);
+            _characters.Update(ref state);
+            _enemies.Update(ref state);
+            _groupMembers.Update(ref state);
+            _groupEntries.Update(ref state);
+            _entities = state.EntityManager;
+        }
+
+        /// <summary>Built on demand from the current lookups, so it never holds stale copies of them.</summary>
+        private LivingUnits Living => new LivingUnits(_teams, _dead, _entities);
+
+        /// <summary>Fills <paramref name="targets"/> for the skill; returns Used when there is at least one valid target in range.</summary>
+        public SkillUseResult CollectTargets(Entity user, Entity chosenTarget, ref SkillBlob skill, ref NativeList<Entity> targets)
+        {
+            targets.Clear();
+            switch (skill.Target)
+            {
+                case SkillTarget.Self:
+                    targets.Add(user);
+                    return SkillUseResult.Used;
+
+                case SkillTarget.Group:
+                    CollectGroup(user, ref targets);
+                    return SkillUseResult.Used;
+
+                case SkillTarget.Enemy:
+                case SkillTarget.Ally:
+                    return CollectChosenTarget(user, chosenTarget, ref skill, ref targets);
+
+                default:
+                    return SkillUseResult.InvalidTarget;
+            }
+        }
+
+        /// <summary>Whether the skill is the class basic attack of a character or the definition basic attack of an enemy.</summary>
+        public bool IsBasicAttack(Entity unit, ContentId skillId, BlobAssetReference<ContentBlob> content)
+        {
+            if (_characters.HasComponent(unit))
+            {
+                int classIndex = content.Value.FindClass(_characters[unit].ClassId);
+                return classIndex >= 0 && content.Value.Classes[classIndex].BasicAttackSkillId == skillId;
+            }
+
+            if (_enemies.HasComponent(unit))
+            {
+                int enemyIndex = content.Value.FindEnemy(_enemies[unit].DefinitionId);
+                return enemyIndex >= 0 && content.Value.Enemies[enemyIndex].BasicAttackSkillId == skillId;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now. A damaging hit
+        /// may crit, rolled with <paramref name="crit"/> (chance x, power y); heals and effects never crit.
+        /// </summary>
+        public void Request(Entity user, Entity target, ref SkillBlob skill, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
+        {
+            if (skill.DamagePercent > 0)
+            {
+                int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, _finalStats[target].Value.Defense);
+                if (rules.RollCrit(ref random, crit.x))
+                {
+                    amount = rules.ApplyCrit(amount, crit.y);
+                }
+
+                var damage = commands.CreateEntity();
+                commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount });
+            }
+
+            if (skill.Heals)
+            {
+                int amount = rules.CalculateHeal(_finalStats[target].Value.MaxHp, skill.HealPercent, skill.HealAmount);
+                var heal = commands.CreateEntity();
+                commands.AddComponent(heal, new HealRequest { Target = target, Source = user, Amount = amount });
+            }
+
+            if (!skill.EffectId.IsNone)
+            {
+                var effect = commands.CreateEntity();
+                commands.AddComponent(effect, new ApplyEffectRequest { Target = target, Source = user, EffectId = skill.EffectId, ChancePermille = skill.EffectChancePermille });
+            }
+        }
+
+        /// <summary>The chosen unit when it is alive in the user's location, on the side the skill wants and in range.</summary>
+        private SkillUseResult CollectChosenTarget(Entity user, Entity chosenTarget, ref SkillBlob skill, ref NativeList<Entity> targets)
+        {
+            bool wantsEnemy = skill.Target == SkillTarget.Enemy;
+            if (!Living.IsAliveInLocationOf(chosenTarget, user) || (_teams[chosenTarget].Value != _teams[user].Value) != wantsEnemy)
+            {
+                return SkillUseResult.InvalidTarget;
+            }
+
+            if (Body(user).EdgeDistanceTo(Body(chosenTarget)) > skill.Range)
+            {
+                return SkillUseResult.OutOfRange;
+            }
+
+            targets.Add(chosenTarget);
+            return SkillUseResult.Used;
+        }
+
+        /// <summary>The user and every living member of its group in the same location; an enemy has no group.</summary>
+        private void CollectGroup(Entity user, ref NativeList<Entity> targets)
+        {
+            if (!_groupMembers.HasComponent(user) || !_groupEntries.HasBuffer(_groupMembers[user].Group))
+            {
+                targets.Add(user);
+                return;
+            }
+
+            var living = Living;
+            int locationIndex = LocationOf(user);
+            var members = _groupEntries[_groupMembers[user].Group];
+            for (int i = 0; i < members.Length; i++)
+            {
+                var member = members[i].Character;
+                if (member == user || living.IsAliveIn(member, locationIndex))
+                {
+                    targets.Add(member);
+                }
+            }
+        }
+
+        private int LocationOf(Entity unit)
+        {
+            return _entities.GetSharedComponent<LocationId>(unit).Index;
+        }
+
+        private UnitBody Body(Entity unit)
+        {
+            return new UnitBody(_transforms[unit].Position.xy, _radii[unit].Value);
+        }
+    }
+}

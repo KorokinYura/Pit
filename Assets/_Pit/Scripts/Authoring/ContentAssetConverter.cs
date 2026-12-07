@@ -94,6 +94,7 @@ namespace Pit.Authoring
                 CooldownTicks = asset.CooldownTicks,
                 DamagePercent = asset.DamagePercent,
                 Kind = asset.Kind,
+                ImpactTicks = asset.ImpactTicks,
                 Effect = asset.Effect != null ? asset.Effect.name : null,
                 EffectChancePermille = asset.EffectChancePermille,
                 HealPercent = asset.HealPercent,

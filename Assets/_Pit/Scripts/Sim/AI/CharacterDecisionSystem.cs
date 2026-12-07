@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -26,6 +27,7 @@ namespace Pit.Sim.AI
     /// the nearest reachable enemy of its location.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
+    /// A swinging character (Swing enabled) gets no ActionIntent, potions included, until its swing has landed.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
     [UpdateAfter(typeof(EnemyDecisionSystem))]
@@ -43,6 +45,7 @@ namespace Pit.Sim.AI
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
                 .WithAllRW<ManualOrder>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
+                .WithPresent<Swing>()
                 .WithDisabled<Dead>()
                 .Build();
             _enemies = SystemAPI.QueryBuilder()
@@ -100,6 +103,7 @@ namespace Pit.Sim.AI
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
+                Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
@@ -520,11 +524,9 @@ namespace Pit.Sim.AI
 
         private bool IsLivingEnemyHere(Entity character, Entity target, ref DecisionContext context)
         {
-            // A recalled or destroyed target has no Team any more.
-            return context.Teams.HasComponent(target)
-                && !context.Dead.IsComponentEnabled(target)
-                && context.Teams[target].Value != context.Teams[character].Value
-                && context.Entities.GetSharedComponent<LocationId>(target).Index == context.LocationIndex;
+            // A recalled or destroyed target is no living unit any more.
+            return new LivingUnits(context.Teams, context.Dead, context.Entities).IsAliveIn(target, context.LocationIndex)
+                && context.Teams[target].Value != context.Teams[character].Value;
         }
 
         /// <summary>Per-update values, lookups and scratch memory shared by every character decided this tick.</summary>
@@ -561,6 +563,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
+            public ComponentLookup<Swing> Swings;
             public NativeList<SensedUnit> Candidates;
 
             public UnitBody Body(Entity unit)
@@ -604,9 +607,17 @@ namespace Pit.Sim.AI
                 Act(unit, skillId, target, default);
             }
 
-            /// <summary>An intent that also uses up one <paramref name="itemId"/> (none for a plain skill).</summary>
+            /// <summary>
+            /// An intent that also uses up one <paramref name="itemId"/> (none for a plain skill). A swinging unit starts
+            /// nothing new, so it gets none.
+            /// </summary>
             public void Act(Entity unit, ContentId skillId, Entity target, ContentId itemId)
             {
+                if (Swings.IsComponentEnabled(unit))
+                {
+                    return;
+                }
+
                 ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId };
                 ActionIntents.SetComponentEnabled(unit, true);
             }

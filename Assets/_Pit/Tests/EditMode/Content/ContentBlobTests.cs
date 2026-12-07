@@ -138,6 +138,43 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_ImpactTicks_Copied()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").ImpactTicks = 4;
+            using var content = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))].ImpactTicks, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void Build_NegativeImpactTicks_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").ImpactTicks = -1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("slash"));
+        }
+
+        [Test]
+        public void Build_ImpactTicksAboveMax_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "slash").ImpactTicks = ContentBlobBuilder.MaxImpactTicks + 1;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("slash"));
+
+            Skill(definitions, "slash").ImpactTicks = ContentBlobBuilder.MaxImpactTicks;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions).Dispose(), Throws.Nothing);
+        }
+
+        [Test]
+        public void Build_ImpactTicksOnPassive_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Skill(definitions, "toughness").ImpactTicks = 2;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("toughness"));
+        }
+
+        [Test]
         public void Build_ClassCastSpeedZero_Throws()
         {
             var definitions = new TestContent().Create();

@@ -16,7 +16,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes; planned bodies staying in the location until Rejoin |
-| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, hit timing, life steal, damage types, tiers, bows |
+| [combat.md](combat.md) | Damage, critical hits, hit timing (swings), heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned boss keys, loot filter, full inventory indicator |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
@@ -81,7 +81,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 ## 5. Saving
 
 - The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
-- Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]**
+- Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]** A swing in progress is not: its cooldown stays spent and its hit is lost (see combat, hit timing). **[builder]**
 - The game loads its save right after start; commands given before that (a click in the first moment) wait for the load and are carried out right after it. **[builder]**
 - The game saves on exit; saving in the hub and on pause comes with the UI. Every save keeps the one it replaces as a backup.
 - A save that can't be loaded (broken or from a newer version) is never overwritten: it is moved aside as `save.json.broken`, its backup is loaded instead (or a new game starts), and the game then saves as usual. **[Yura, 2026-12-03]** A save the load had to repair is copied before it is overwritten. **[builder]** Telling the player in the UI is planned (UI plan); until then it is logged.

@@ -17,6 +17,7 @@ MonoBehaviour:
   CooldownTicks: 300
   DamagePercent: 0
   DamageKind: 0
+  ImpactTicks: 5
   Effect: {fileID: 0}
   EffectChancePermille: 1000
   HealPercent: 30

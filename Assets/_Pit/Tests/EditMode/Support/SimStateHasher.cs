@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
@@ -19,9 +20,9 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position),
+    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position, swing),
     /// every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns), spawn point timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing), spawn point timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit.
     /// Two runs with equal hashes played out the same.
@@ -201,7 +202,8 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, exact
-        /// position, effects and manual order of a unit in a location. Control mode is input, not outcome, so it is left out.
+        /// position, effects, swing (enabled, skill, target's PersistentId, start and impact ticks) and manual order of
+        /// a unit in a location. Control mode is input, not outcome, so it is left out.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {
@@ -230,6 +232,13 @@ namespace Pit.Tests.Support
                 Add(effect.EffectId.Value);
                 Add(effect.RemainingTicks);
             }
+
+            var swing = entities.GetComponentData<Swing>(unit);
+            Add(entities.IsComponentEnabled<Swing>(unit) ? 1 : 0);
+            Add(swing.SkillId.Value);
+            Add(entities.HasComponent<PersistentId>(swing.Target) ? entities.GetComponentData<PersistentId>(swing.Target).Value : 0);
+            Add((ulong)swing.StartTick);
+            Add((ulong)swing.ImpactTick);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {
