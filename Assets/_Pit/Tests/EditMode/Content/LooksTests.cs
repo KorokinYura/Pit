@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -278,6 +279,67 @@ namespace Pit.Tests.Content
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The enemy sheets' frames are cut at the body's top (no transparent rows above it), so the health bar, placed
+        /// above the first idle front frame's top, sits right above the body. The warrior's frames keep room above the
+        /// head for the helmet layer.
+        /// </summary>
+        [Test]
+        public void EnemyPlaceholders_CutAtTheBodyTop()
+        {
+            foreach (var name in new[] { "rat", "rat_king" })
+            {
+                var look = ShippedLooks().Find(shipped => shipped.Name == name).Look;
+                var pixels = new Texture2D(2, 2);
+                try
+                {
+                    Assert.That(pixels.LoadImage(File.ReadAllBytes(PlaceholderFolder + name + ".png")), Is.True, name);
+                    foreach (var sprite in Sprites(look))
+                    {
+                        var rect = sprite.rect;
+                        int top = (int)rect.yMax - 1;
+                        bool isOpaque = false;
+                        for (int x = (int)rect.xMin; x < (int)rect.xMax; x++)
+                        {
+                            isOpaque |= pixels.GetPixel(x, top).a > 0f;
+                        }
+
+                        Assert.That(isOpaque, Is.True, $"{name}: {sprite.name} has transparent rows above the body");
+                    }
+                }
+                finally
+                {
+                    Object.DestroyImmediate(pixels);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The fit of gear clips to a body names the clips that don't fit: missing frames or another frame count.
+        /// </summary>
+        [Test]
+        public void GearClips_Misfits_NameTheClipsThatDontFitTheBody()
+        {
+            using var rig = new PresentationRig();
+            var body = rig.Config.FallbackLook;
+            var gear = new GearClips
+            {
+                Idle = rig.CreateClip(body.Idle.Front.Length),
+                Walk = rig.CreateClip(body.Walk.Front.Length - 1),
+                Attack = rig.CreateClip(body.Attack.Front.Length),
+                Die = new SpriteClip(),
+            };
+
+            Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Walk", "Die" }));
+            Assert.That(gear.Fits(body), Is.False);
+
+            gear.Walk = rig.CreateClip(body.Walk.Front.Length);
+            gear.Die = rig.CreateClip(body.Die.Front.Length);
+
+            Assert.That(gear.Misfits(body), Is.Empty);
+            Assert.That(gear.Fits(body), Is.True);
         }
 
         /// <summary>

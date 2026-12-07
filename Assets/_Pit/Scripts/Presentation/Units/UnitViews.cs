@@ -61,6 +61,7 @@ namespace Pit.Presentation.Units
             _corpses = corpses;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
+            // The PlayMode tests' GameScenes.Living copies this query: keep the two alike.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
             {
                 All = new[]

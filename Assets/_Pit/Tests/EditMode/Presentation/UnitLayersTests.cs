@@ -7,6 +7,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -23,9 +24,7 @@ namespace Pit.Tests.Presentation
     {
         // TestConfig runs 10 ticks per second.
         private const float TickSeconds = 0.1f;
-        private const int MainHandSlot = 0;
-        private const int OffHandSlot = 1;
-        private const int HelmetSlot = 2;
+        private readonly EquipmentLayout _layout = default;
 
         private readonly List<Object> _created = new List<Object>();
         private SimTestWorld _sim = null!;
@@ -102,9 +101,9 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EquippedItems_DrawnOnTheirLayers()
         {
-            _sim.Equip(_hero, "great_axe", MainHandSlot);
-            _sim.Equip(_hero, "wooden_shield", OffHandSlot);
-            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
 
             DrawAtAlpha(1f);
 
@@ -119,7 +118,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void EmptySlot_LayerHidden()
         {
-            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
 
             DrawAtAlpha(1f);
 
@@ -135,7 +134,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ItemWithoutLook_LayerHidden()
         {
-            _sim.Equip(_hero, "iron_helmet", HelmetSlot);
+            _sim.Equip(_hero, "iron_helmet", _layout.SlotOf(EquipmentSlotKind.Helmet));
 
             DrawAtAlpha(1f);
 
@@ -146,7 +145,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Layers_PlayTheBodysFrame()
         {
-            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
@@ -194,8 +193,8 @@ namespace Pit.Tests.Presentation
         [Test]
         public void FacingBack_UsesBackLayerOrder()
         {
-            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
-            _sim.Equip(_hero, "wooden_shield", OffHandSlot);
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
@@ -212,11 +211,29 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void OrderNamingAnUnknownLayer_LogsAnError_SkipsIt()
+        {
+            var order = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
+            order[^1] = (UnitLayer)99;
+            _rig.Config.FrontLayerOrder = order;
+            LogAssert.Expect(LogType.Error, new Regex("FrontLayerOrder"));
+            var layers = new UnitLayers(_rig.Assets, _rig.Config);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
+            // Under the rig's view root, destroyed with it.
+            var view = factory.Create();
+
+            Assert.DoesNotThrow(() => layers.Order(view, Facing.FrontRight));
+
+            Assert.That(view.Renderers[(int)order[1]].sortingOrder, Is.EqualTo(1), "the known layers are still sorted");
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
         public void SameOrderBothFacings_TurnWritesNoSorting()
         {
             // As shipped: one order for both facings.
             _rig.Config.BackLayerOrder = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
-            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
@@ -265,14 +282,14 @@ namespace Pit.Tests.Presentation
             int slot = InventorySlotOf(inventory, "rusty_sword");
 
             // Moves inside one character work in a location; the move runs one tick.
-            _sim.MoveItem(inventory, slot, _sim.EquipmentOf(_hero), MainHandSlot);
-            Assert.That(_sim.SeenItem(_sim.EquipmentOf(_hero), MainHandSlot), Is.EqualTo(new ContentId("rusty_sword")), "precondition: equipped");
+            _sim.MoveItem(inventory, slot, _sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.MainHand));
+            Assert.That(_sim.SeenItem(_sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.MainHand)), Is.EqualTo(new ContentId("rusty_sword")), "precondition: equipped");
             DrawAtAlpha(1f);
 
             AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
 
             // And off again: the layer hides.
-            _sim.MoveItem(_sim.EquipmentOf(_hero), MainHandSlot, inventory, slot);
+            _sim.MoveItem(_sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.MainHand), inventory, slot);
             DrawAtAlpha(1f);
 
             Assert.That(Renderer(_hero, UnitLayer.MainHand).enabled, Is.False);
@@ -281,11 +298,11 @@ namespace Pit.Tests.Presentation
         [Test]
         public void PooledView_OtherCharacter_ShowsItsGear()
         {
-            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
             var heroObject = ParkHeroView();
 
             var third = _sim.Hire("third", "warrior");
-            _sim.Equip(third, "leather_cap", HelmetSlot);
+            _sim.Equip(third, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
             _sim.SendGroup(_sim.CreateGroup(third), "field");
             DrawAtAlpha(1f);
 
@@ -297,8 +314,8 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Enemy_NoGearLayers()
         {
-            _sim.Equip(_hero, "great_axe", MainHandSlot);
-            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
             var heroObject = ParkHeroView();
 
             var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
@@ -315,7 +332,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void UnchangedEquipment_NotReread()
         {
-            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             DrawAtAlpha(1f);
             int applied = _layers.AppliedCount;
             Assert.That(applied, Is.EqualTo(1), "precondition: applied once for the new view");
@@ -331,8 +348,8 @@ namespace Pit.Tests.Presentation
         [Test]
         public void OffHandWeapon_UsesOffHandLook()
         {
-            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
-            _sim.Equip(_hero, "iron_sword", OffHandSlot);
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.OffHand));
 
             DrawAtAlpha(1f);
 
@@ -346,9 +363,9 @@ namespace Pit.Tests.Presentation
         public void GearWithFewerFrames_LayerHidden()
         {
             var other = _sim.Hire("other", "warrior");
-            _sim.Equip(_hero, "long_sword", MainHandSlot);
-            _sim.Equip(other, "long_sword", MainHandSlot);
-            _sim.Equip(_hero, "leather_cap", HelmetSlot);
+            _sim.Equip(_hero, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(other, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
             _sim.SendGroup(_sim.CreateGroup(other), "field");
             LogAssert.Expect(LogType.Warning, new Regex("long_sword.*Walk"));
 
@@ -369,7 +386,7 @@ namespace Pit.Tests.Presentation
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
-            _sim.Equip(_hero, "great_axe", MainHandSlot);
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
             DrawAtAlpha(1f);
             var heroObject = ViewFor(_hero).Root;
             var axe = Renderer(_hero, UnitLayer.MainHand);

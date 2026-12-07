@@ -82,7 +82,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(_scope, Is.Not.Null, $"the DevTools scope was not built within {LoadSeconds} s");
         }
 
-        /// <summary>The living units of a location: the query the unit views draw.</summary>
+        /// <summary>The living units of a location: the query the unit views draw (a copy of UnitViews' query; keep the two alike).</summary>
         public Entity[] Living(int locationIndex)
         {
             using var query = World.EntityManager.CreateEntityQuery(new EntityQueryDesc

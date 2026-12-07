@@ -13,11 +13,16 @@ namespace Pit.Presentation.Units
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        // Read once: every view gets one renderer per layer, named after it.
+        private readonly UnitLayer[] _kinds;
+        private readonly string[] _names;
 
         public UnitViewFactory(PresentationScene scene, PresentationConfig config)
         {
             _scene = scene;
             _config = config;
+            _kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
+            _names = Array.ConvertAll(_kinds, kind => kind.ToString());
         }
 
         /// <summary>
@@ -34,11 +39,11 @@ namespace Pit.Presentation.Units
             // The layers sort as one at the feet, like walls and props, so a prop in front of the unit covers all of them.
             var layersGroup = layers.AddComponent<SortingGroup>();
             layersGroup.sortingLayerName = _config.UnitLayer;
-            var kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
-            var renderers = new SpriteRenderer[kinds.Length];
-            foreach (var layer in kinds)
+            var renderers = new SpriteRenderer[_kinds.Length];
+            for (int i = 0; i < _kinds.Length; i++)
             {
-                var renderer = CreateRenderer(layer.ToString(), layers.transform, null, Color.white);
+                var layer = _kinds[i];
+                var renderer = CreateRenderer(_names[i], layers.transform, null, Color.white);
                 renderer.sortingLayerName = _config.UnitLayer;
                 renderer.spriteSortPoint = SpriteSortPoint.Pivot;
                 renderer.enabled = layer == UnitLayer.Body;

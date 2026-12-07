@@ -32,6 +32,8 @@ namespace Pit.Tests.Performance
         private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
         private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
+        // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
+        private const double ViewSyncWorstCeilingMs = 15.0;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int GearPerCharacter = 4;
@@ -127,8 +129,8 @@ namespace Pit.Tests.Performance
             TickUntilUnitCount(sim, "crowd0", characterCount);
             TickUntilUnitCount(sim, "crowd1", otherEnemyCount + 1);
 
-            // With the AI off nobody fights, so all 250 stay visible. Everyone shuttles left and right in step (see
-            // OrderShuttle), in 8 columns 3 cells apart, so nobody is in anyone's way.
+            // With the AI off nobody fights, so all 250 stay visible. Everyone is ordered left and right at the same ticks (see
+            // OrderShuttle; their positions move together, their animation phases differ), in 8 columns 3 cells apart, so nobody is in anyone's way.
             sim.DisableDecisions();
             for (int i = 0; i < characters.Length; i++)
             {
@@ -228,6 +230,7 @@ namespace Pit.Tests.Performance
             Assert.That(switchedCount, Is.EqualTo(otherEnemyCount + 1), "the other location's units are drawn after the switch");
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+            Assert.That(worstMs, Is.LessThan(ViewSyncWorstCeilingMs), "the worst measured frame");
         }
 
         /// <summary>

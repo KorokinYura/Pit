@@ -240,6 +240,14 @@ namespace Pit.Tests.PlayMode
             return true;
         }
 
+        /// <summary>
+        /// Writes the gear straight into the hero's EquipmentSlot buffer on the main thread, the change-version blind spot
+        /// the guidelines name (section 5, equipment layers): a main-thread write after the views' last walk and before any
+        /// system runs carries that walk's version and is not seen. Here the order makes it seen: the test resumes after this
+        /// frame's world update (whose systems moved the version past the last walk's, timeScale 0 or not) and before the
+        /// presentation's LateTick walk, so the write is newer than the last walk. Equipping through the item command path
+        /// would need a stash item instance per piece; the item systems are tested on their own.
+        /// </summary>
         private void Dress(EntityManager entityManager, Entity hero)
         {
             var gear = new (EquipmentSlotKind Slot, string Item)[]

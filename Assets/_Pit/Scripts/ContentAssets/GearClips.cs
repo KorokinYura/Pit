@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Pit.ContentAssets
 {
@@ -20,13 +21,27 @@ namespace Pit.ContentAssets
         /// <summary>
         /// Every clip complete and as long as the body's matching clip, so the gear can play the body's frames.
         /// </summary>
-        public bool Fits(BodyLook body)
+        public bool Fits(BodyLook body) => Misfits(body).Count == 0;
+
+        /// <summary>The names of the clips that don't fit the body: missing, incomplete or of another frame count.</summary>
+        public IReadOnlyList<string> Misfits(BodyLook body)
         {
-            return Fits(Idle, body.Idle) && Fits(Walk, body.Walk) && Fits(Attack, body.Attack) && Fits(Die, body.Die);
+            var misfits = new List<string>();
+            AddIfMisfit(misfits, "Idle", Idle, body.Idle);
+            AddIfMisfit(misfits, "Walk", Walk, body.Walk);
+            AddIfMisfit(misfits, "Attack", Attack, body.Attack);
+            AddIfMisfit(misfits, "Die", Die, body.Die);
+            return misfits;
         }
 
         private bool IsBlank(SpriteClip? clip) => clip == null || (clip.Front.Length == 0 && clip.Back.Length == 0);
 
-        private bool Fits(SpriteClip? clip, SpriteClip body) => clip != null && clip.IsComplete && clip.Front.Length == body.Front.Length;
+        private void AddIfMisfit(List<string> misfits, string name, SpriteClip? clip, SpriteClip body)
+        {
+            if (clip == null || !clip.IsComplete || clip.Front.Length != body.Front.Length)
+            {
+                misfits.Add(name);
+            }
+        }
     }
 }

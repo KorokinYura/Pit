@@ -165,6 +165,7 @@ namespace Pit.Tests.PlayMode
             double average = frameMs.Average();
             double worst = frameMs.Max();
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
+            Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
             TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells, {walls} wall and {decor} decor tiles) at {width}x{height} pixels, {living} living units walking ({units.Visible.Count} views; only the hero wears gear, the rest are rats), whole map on screen at zoom {camera.CurrentZoom}, {MeasuredFrames} frames, including the harness ordering every unit a new walk every {OrderFrames} frames: {average:F2} ms per frame (average), worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms");
             Assert.That(living, Is.GreaterThanOrEqualTo(UnitCount), "every unit stayed");

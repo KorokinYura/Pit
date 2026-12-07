@@ -92,7 +92,14 @@ namespace Pit.Presentation.Units
 
             for (int i = 0; i < order.Length; i++)
             {
-                var renderer = view.Renderers[(int)order[i]];
+                // An unknown layer was reported when the config was checked.
+                int layer = (int)order[i];
+                if ((uint)layer >= (uint)view.Renderers.Length)
+                {
+                    continue;
+                }
+
+                var renderer = view.Renderers[layer];
                 if (renderer.sortingOrder != i)
                 {
                     renderer.sortingOrder = i;
@@ -174,26 +181,14 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            if (!clips.Fits(body))
+            var misfits = clips.Misfits(body);
+            if (misfits.Count > 0)
             {
-                var mismatched = new List<string>();
-                AddIfMismatched(mismatched, "Idle", clips.Idle, body.Idle);
-                AddIfMismatched(mismatched, "Walk", clips.Walk, body.Walk);
-                AddIfMismatched(mismatched, "Attack", clips.Attack, body.Attack);
-                AddIfMismatched(mismatched, "Die", clips.Die, body.Die);
-                Debug.LogWarning($"Item '{item.name}' has {kind} clips ({string.Join(", ", mismatched)}) that don't match the body's frame counts (or are incomplete); it is not drawn.");
+                Debug.LogWarning($"Item '{item.name}' has {kind} clips ({string.Join(", ", misfits)}) that don't match the body's frame counts (or are incomplete); it is not drawn.");
                 return _hidden;
             }
 
             return new WornGear(clips, look.Tint);
-        }
-
-        private void AddIfMismatched(List<string> mismatched, string name, SpriteClip? clip, SpriteClip body)
-        {
-            if (clip == null || !clip.IsComplete || clip.Front.Length != body.Front.Length)
-            {
-                mismatched.Add(name);
-            }
         }
 
         private bool TryGetLayer(EquipmentSlotKind kind, out UnitLayer layer)
@@ -224,7 +219,9 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>An order must name every layer once, or some layer's sorting is left as it was: an error says so.</summary>
+        /// <summary>
+        /// An order must name every layer once (and nothing else), or some layer's sorting is left as it was: an error says so.
+        /// </summary>
         private void CheckOrder(UnitLayer[]? order, string name, int count)
         {
             var seen = new HashSet<UnitLayer>();
@@ -233,7 +230,7 @@ namespace Pit.Presentation.Units
             {
                 foreach (var layer in order!)
                 {
-                    isValid &= seen.Add(layer);
+                    isValid &= Enum.IsDefined(typeof(UnitLayer), layer) && seen.Add(layer);
                 }
             }
 

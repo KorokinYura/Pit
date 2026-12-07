@@ -1,8 +1,10 @@
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.Presentation.Units;
 using Pit.Tests.Support;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace Pit.Tests.Presentation
 {
@@ -79,7 +81,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Move_WhileAttacking_NeitherTurnsNorSwitchesTheClip()
+        public void Move_BeforeTheImpact_NeitherTurnsNorSwitchesTheClip()
         {
             var view = CreateView(0);
             _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
@@ -91,6 +93,56 @@ namespace Pit.Tests.Presentation
 
             Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+        }
+
+        [Test]
+        public void Move_AfterTheImpact_EndsTheAttack_WalksAndTurns()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: faces the target");
+            _now += 0.45f;
+            _animator.Animate(view, _now);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: the clip's tail after the impact still plays");
+
+            // Down and to the right, past the walk threshold.
+            Move(view, new Vector2(0.4f, -0.2f));
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "no gliding on the attack clip's tail");
+            Assert.That(view.Facing, Is.EqualTo(Facing.FrontRight));
+        }
+
+        [Test]
+        public void Move_AfterTheImpact_BelowTheStartThreshold_KeepsTheAttack()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            _now += 0.35f;
+            float between = (_rig.Config.MoveThreshold + _rig.Config.StopThreshold) / 2f;
+
+            Move(view, new Vector2(1f, -0.5f).normalized * between);
+
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "a nudge below the start threshold is no walk");
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
+        }
+
+        [Test]
+        public void StopThresholdAboveMoveThreshold_LogsAnError()
+        {
+            _rig.Config.StopThreshold = _rig.Config.MoveThreshold * 2f;
+            LogAssert.Expect(LogType.Error, new Regex("StopThreshold.*MoveThreshold"));
+
+            _ = new UnitAnimator(_rig.Config, _rig.Layers);
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void ThresholdsInOrder_LogNothing()
+        {
+            _ = new UnitAnimator(_rig.Config, _rig.Layers);
+
+            LogAssert.NoUnexpectedReceived();
         }
 
         [Test]

@@ -9,8 +9,8 @@ namespace Pit.Presentation.Units
     /// Writes the sprites only when the frame, the front/back side, the look or the gear changed. Looping clips
     /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
-    /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled,
-    /// die holds its last frame.
+    /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
+    /// after its impact, the unit walks on; die holds its last frame.
     /// </summary>
     public sealed class UnitAnimator
     {
@@ -23,6 +23,7 @@ namespace Pit.Presentation.Units
         {
             _config = config;
             _layers = layers;
+            CheckThresholds();
         }
 
         /// <summary>A view just taken for a unit (its look applied): facing front right, idle, at the index's phase.</summary>
@@ -38,14 +39,16 @@ namespace Pit.Presentation.Units
         /// A new tick moved the view by <paramref name="step"/> per tick (view units; <paramref name="screenTile"/> view
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
-        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while attack or die plays.
+        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while die plays and while attack plays
+        /// up to its impact; after the impact a long enough move ends the attack clip.
         /// </summary>
         public void Move(UnitView view, Vector2 step, float screenTile, float now)
         {
             float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
-            // A swing keeps facing its target and a fall keeps its pose, even when the body is pushed.
-            if (IsOnce(view.Clip))
+            // A swing keeps facing its target until its impact and a fall keeps its pose, even when the body is pushed;
+            // after the impact a walk ends the attack clip's tail, so the unit doesn't glide on it.
+            if (IsOnce(view.Clip) && !(isMoving && IsPastImpact(view, now)))
             {
                 return;
             }
@@ -143,6 +146,18 @@ namespace Pit.Presentation.Units
         }
 
         private bool IsOnce(UnitClip clip) => clip == UnitClip.Attack || clip == UnitClip.Die;
+
+        /// <summary>The view's attack clip has reached its hit frame (the swing's impact).</summary>
+        private bool IsPastImpact(UnitView view, float now) => view.Clip == UnitClip.Attack && now - view.ClipStart >= view.SecondsToImpact;
+
+        /// <summary>A stop threshold above the start threshold would stop a unit that just started walking: an error says so.</summary>
+        private void CheckThresholds()
+        {
+            if (_config.StopThreshold > _config.MoveThreshold)
+            {
+                Debug.LogError($"PresentationConfig.StopThreshold ({_config.StopThreshold}) must be at most MoveThreshold ({_config.MoveThreshold}); units flicker between walk and idle.");
+            }
+        }
 
         private void Turn(UnitView view, Facing facing, bool isNew)
         {
