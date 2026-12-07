@@ -157,6 +157,50 @@ namespace Pit.Tests.Movement
         }
 
         [Test]
+        public void Yield_WaitsForMovingUnitWithSmallerIdAhead()
+        {
+            using var sim = NewSim();
+            var heroes = Party(sim, 2);
+            PlaceTouching(sim, heroes);
+
+            sim.OrderMove(heroes[0], new float2(4.18f, 8.5f));
+            sim.OrderMove(heroes[1], new float2(8.5f, 4f));
+            sim.Tick();
+
+            Assert.That(math.length(Velocity(sim, heroes[1])), Is.LessThan(1e-5f), "the smaller id ahead goes first");
+        }
+
+        /// <summary>
+        /// The collision world is the previous tick's: a neighbour that has since left (moved, sent elsewhere, died) is
+        /// measured where it is now, so its old body doesn't hold anyone up.
+        /// </summary>
+        [Test]
+        public void Yield_IgnoresTheOldBodyOfANeighbourThatLeft()
+        {
+            using var sim = NewSim();
+            var heroes = Party(sim, 2);
+            PlaceTouching(sim, heroes);
+
+            sim.Teleport(heroes[0], new float2(4.5f, 8.5f));
+            sim.OrderMove(heroes[0], new float2(5.5f, 8.5f));
+            sim.OrderMove(heroes[1], new float2(8.5f, 4f));
+            sim.Tick();
+
+            Assert.That(Velocity(sim, heroes[1]).x, Is.GreaterThan(0f), "nobody is ahead any more");
+        }
+
+        /// <summary>
+        /// Puts the second hero just behind the first along +x, within YieldDistance edge to edge but not overlapping,
+        /// and runs one idle tick so the physics world holds both bodies there.
+        /// </summary>
+        private void PlaceTouching(SimTestWorld sim, Entity[] heroes)
+        {
+            sim.Teleport(heroes[0], new float2(4.18f, 4f));
+            sim.Teleport(heroes[1], new float2(3.5f, 4f));
+            sim.Tick();
+        }
+
+        [Test]
         public void Crowd_PassesDoorwayWithoutTunneling()
         {
             // Wall row at y = 5 with a one-tile gap at x = 4.

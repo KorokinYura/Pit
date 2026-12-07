@@ -195,7 +195,7 @@ namespace Pit.Tests.Integration
             sim.Give(sim.Stash, "long_sword_blade", 1);
             sim.Give(sim.Stash, "iron_ore", 3);
             sim.Give(sim.Stash, "coal", 2);
-            sim.Give(sim.Stash, "crystal", 5);
+            sim.Give(sim.Stash, "crystal", 10);
             sim.Craft("long_sword");
             sim.Tick();
             return loop;

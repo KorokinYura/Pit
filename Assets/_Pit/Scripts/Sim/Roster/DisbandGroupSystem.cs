@@ -9,6 +9,9 @@ namespace Pit.Sim.Roster
     /// Disbands a group that is in the hub: members return to the pool, none of them fallen (a group loaded from a save
     /// may wait in the hub with fallen members for one tick before it goes back in), and the group is destroyed.
     /// Requests are handled in group PersistentId order; a second request for a group disbanded this tick is rejected.
+    /// Disbanding the watched group asks for the hub view with an ObserveGroupRequest (ObserveGroupSystem, later this
+    /// tick, stays the only code that switches ObservedGroup), so ObservedGroup never names a destroyed group; an observe
+    /// request for another group in the same tick still wins, as the hub view is applied first.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(CreateGroupSystem))]
@@ -29,6 +32,7 @@ namespace Pit.Sim.Roster
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var observed = SystemAPI.TryGetSingleton<ObservedGroup>(out var observedGroup) ? observedGroup.Group : Entity.Null;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -66,6 +70,11 @@ namespace Pit.Sim.Roster
 
                 commands.DestroyEntity(group);
                 disbanded.Add(group);
+                if (group == observed)
+                {
+                    var observe = commands.CreateEntity();
+                    commands.AddComponent(observe, new ObserveGroupRequest { Group = Entity.Null });
+                }
             }
 
             requests.Dispose();

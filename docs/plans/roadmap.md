@@ -20,7 +20,7 @@ Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-proc
 
 One combat location drawn with placeholders, the camera on the selected character, click and arrow-key orders, autobattle, HP bars, visible loot, a debug panel in its own assembly (gold, experience, inventories, hire, send, recall), a stress test with many units against a tick time ceiling, and a headless balance report (gold and experience per hour by location and gear). It builds a first, final part of the presentation plan (the map drawn from content, pooled placeholder views with interpolation, the follow camera, world input), so Plan 04 extends that code instead of starting over.
 
-Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR #15). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05) and the kill credit question (Later).
+Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR #15). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05), the kill credit question (Later) and the tech debt from the whole-`main` review (under Plan 05).
 
 ## Plan 04 — presentation
 
@@ -42,6 +42,21 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 - Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, UI Toolkit) and add `ui` to the review table in `CLAUDE.md`.
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
+- Moving a character between groups: the design promises it (characters and progression), but there is no command for it yet (Yura, 2026-12-06).
+- UX question for right-click equip (Plan 03 review): a one-handed weapon equipped while a two-handed one is held goes into the empty off hand and unequips the two-handed one, leaving the main hand empty; the player probably expects it in the main hand.
+
+### Tech debt from the Plan 03 review
+
+Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
+
+- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 600 lines).
+- "A living unit in this location" is defined three times; give it one definition.
+- `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
+- Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
+- No end-to-end test of the quit save (that leaving play mode writes `save.json`).
+- `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
+- `ShouldYield` sorts where it needs no sort.
+- `QuestProgressSystem` and `LootDropSystem` have no order between them.
 
 ## Class and skill content
 
@@ -53,6 +68,8 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 - Balance pass, measured with the headless balance report (`tools/run-balance-report.ps1`). Yura (2026-12-06): not critical now, tuned over time. The first report (Plan 03) shows levelling far too fast (a solo warrior goes from level 1 to 14 in 2 hours in the field, about 23k experience per hour: the `XpBase` curve is too flat for rats giving 20 experience on a 10 s respawn), a hire paid from about 25 minutes of gold (about 5 minutes with the loot sold), gear and level changing the results by only about 5% because respawn timers cap the kills, and 6–11 deaths per hour.
 
 ## Later
+
+- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way.
 
 - Accuracy and dodge.
 - Open question for Yura (found in Plan 03): kill credit for damage over time when the source died and then its group was wiped. The group is back in the hub with nobody fallen, so the source is no longer fallen at the moment of the kill and the kill still gives gold and experience; the rule (characters: only kills by a character in a group count) says a source that died earlier gives nothing. Decide which wins, then fix the code or the design doc.

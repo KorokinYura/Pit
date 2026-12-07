@@ -11,7 +11,7 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Breaks items from a slot of the shared stash (Yura: items are dismantled only from the stash, never from a
-    /// character) into EconomyRules.CalculateCrystalYield(Price) crystals for the stash; the enhancement level adds
+    /// character) into EconomyRules.CalculateDismantleYield(Price, MaxEnhancementLevel) crystals for the stash; the enhancement level adds
     /// nothing, so safe enhancement followed by dismantling never makes crystals cheaper. An empty or locked slot, a slot
     /// that no longer holds the item the request names, an item that can't be enhanced, a yield of 0 or a crystal item
     /// missing from the content is rejected. The item's instance is destroyed. Requests are applied in slot order, then
@@ -64,9 +64,9 @@ namespace Pit.Sim.Items
 
                 // Without a crystal item the stash couldn't take the yield, and the item would be lost for nothing.
                 int itemIndex = content.Value.FindItem(stack.ItemId);
-                int crystals = itemIndex < 0 || content.Value.Items[itemIndex].MaxEnhancementLevel <= 0 || content.Value.FindItem(economy.CrystalItemId) < 0
+                int crystals = itemIndex < 0 || content.Value.FindItem(economy.CrystalItemId) < 0
                     ? 0
-                    : economy.CalculateCrystalYield(content.Value.Items[itemIndex].Price);
+                    : economy.CalculateDismantleYield(content.Value.Items[itemIndex].Price, content.Value.Items[itemIndex].MaxEnhancementLevel);
                 if (crystals <= 0)
                 {
                     rejections.Reject("This item can't be dismantled.");

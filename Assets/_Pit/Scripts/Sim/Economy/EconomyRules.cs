@@ -37,5 +37,14 @@ namespace Pit.Sim.Economy
         {
             return CrystalValue > 0 ? price / CrystalValue : 0;
         }
+
+        /// <summary>
+        /// Crystals from dismantling one item of the given price: only an item that can be enhanced
+        /// (<paramref name="maxEnhancementLevel"/> above 0) can be dismantled; any other yields 0.
+        /// </summary>
+        public int CalculateDismantleYield(int price, int maxEnhancementLevel)
+        {
+            return maxEnhancementLevel > 0 ? CalculateCrystalYield(price) : 0;
+        }
     }
 }

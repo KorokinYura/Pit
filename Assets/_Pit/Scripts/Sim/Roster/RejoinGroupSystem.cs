@@ -16,7 +16,9 @@ namespace Pit.Sim.Roster
     /// SimConfig.RejoinDelayTicks becomes a unit placed in formation around the entry point with full health, as a sent
     /// group arrives (EntryFormation); members fallen more recently stay fallen. Rejected when the group is in the hub,
     /// has no fallen member or none past the delay. Runs after sends and recalls, so it sees where their groups ended
-    /// up. Requests are handled in group PersistentId order; a second request for a group this tick is rejected.
+    /// up, and before every other command of the tick (ObserveGroupSystem comes right after it), so hub-only commands
+    /// see the rejoined members out in the location and nothing changes their stats before they arrive with full
+    /// health. Requests are handled in group PersistentId order; a second request for a group this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RecallGroupSystem))]

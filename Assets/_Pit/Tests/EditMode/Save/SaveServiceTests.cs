@@ -5,7 +5,10 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Save;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Tests.Support;
 using Unity.Entities;
 using UnityEngine;
@@ -168,7 +171,7 @@ namespace Pit.Tests.Save
         {
             using var sim = new SimTestWorld();
             var saves = new CountingSaves();
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             session.Tick();
             Assert.That(saves.Loads, Is.EqualTo(0), "the player state does not exist before the first tick");
@@ -187,7 +190,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = newer ? new NotSupportedException("newer") : new FormatException("broken") };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("moved to save.json.broken"));
             session.Tick();
@@ -205,7 +208,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -221,7 +224,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = new IOException("locked") };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -237,7 +240,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "Character 'a' has an unknown class; it is skipped." }) };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             session.Tick();
             session.SaveIfLoaded();
@@ -252,7 +255,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -267,7 +270,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(Array.Empty<string>()) };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             session.Tick();
 
@@ -280,7 +283,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { SaveError = new IOException("disk full") };
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
             session.Tick();
 
             LogAssert.Expect(LogType.Error, new Regex("saving failed"));
@@ -292,7 +295,7 @@ namespace Pit.Tests.Save
         {
             using var sim = new SimTestWorld();
             var saves = new CountingSaves();
-            var session = new SaveSession(sim.World, saves);
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
 
             session.SaveIfLoaded();
             Assert.That(saves.Saves, Is.EqualTo(0), "quitting before the load must not write an empty save");
@@ -312,7 +315,7 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "not a save");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)), new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
@@ -339,13 +342,76 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "garbled");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)), new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
 
             Assert.That(sim.Gold, Is.EqualTo(250));
             Assert.That(File.ReadAllText(path + ".broken"), Is.EqualTo("garbled"));
+        }
+
+        /// <summary>
+        /// A hire sent before the first-frame load (Quick start or Hire clicked at once) waits for the load, so the load
+        /// still finds a world without characters, and goes through on the tick after it.
+        /// </summary>
+        [Test]
+        public void Session_CommandSentBeforeTheLoad_WaitsForIt()
+        {
+            var store = new MemoryStore();
+            using (var original = new SimTestWorld())
+            {
+                original.Hire("a", "warrior");
+                original.Gold = 100_000;
+                CreateService(original.World, store).Save();
+            }
+
+            using var sim = new SimTestWorld();
+            var requests = new SimRequestWriter(sim.World);
+            var session = new SaveSession(sim.World, CreateService(sim.World, store), requests);
+            session.Initialize();
+            try
+            {
+                new SimCommandSender(requests).Hire("b", new ContentId("warrior"));
+                sim.Tick();
+                Assert.That(sim.FindCharacter("b"), Is.EqualTo(Entity.Null), "the hire waits for the load");
+
+                session.Tick();
+                Assert.That(sim.FindCharacter("a"), Is.Not.EqualTo(Entity.Null), "the save is loaded");
+
+                sim.Tick();
+                Assert.That(sim.FindCharacter("b"), Is.Not.EqualTo(Entity.Null), "the hire goes through after the load");
+                Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            }
+            finally
+            {
+                session.Dispose();
+            }
+        }
+
+        [Test]
+        public void Session_LoadFails_WaitingCommandsStillGoThrough()
+        {
+            using var sim = new SimTestWorld();
+            var requests = new SimRequestWriter(sim.World);
+            var session = new SaveSession(sim.World, new CountingSaves { LoadError = new InvalidOperationException("bug") }, requests);
+            session.Initialize();
+            try
+            {
+                new SimCommandSender(requests).Hire("b", new ContentId("warrior"));
+                sim.Tick();
+                Assert.That(sim.FindCharacter("b"), Is.EqualTo(Entity.Null));
+
+                LogAssert.Expect(LogType.Error, new Regex("could not be loaded"));
+                session.Tick();
+                sim.Tick();
+
+                Assert.That(sim.FindCharacter("b"), Is.Not.EqualTo(Entity.Null));
+            }
+            finally
+            {
+                session.Dispose();
+            }
         }
 
         [Test]

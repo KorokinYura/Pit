@@ -35,7 +35,7 @@
 - Anything may go into the stash from anywhere, also from a character fighting in a location (**unloading**).
 - An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) work anywhere.
 - A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
-- A move that can't be completed is refused and nothing changes.
+- A move that can't be completed is refused and nothing changes. Stackable items move as many as fit, and the rest stays in its slot; a move between containers where nothing fits is refused with nothing changed, and inside one container a drop onto a full stack of the same item changes nothing. **[Yura, 2026-12-06]**
 - **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.
 - **Locks:** an inventory slot can be locked (the lock icon). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
 
@@ -44,7 +44,7 @@
 - Only main-slot items above the starting rank with a maximum enhancement level above 0 can be enhanced. Each level adds the item's enhancement modifiers once more.
 - One attempt costs one scroll, bought in the shop. A scroll has a rank and a category: weapon scrolls enhance weapons, armor scrolls enhance shields and armor pieces **[builder]**; the scroll's rank must equal the item's rank. Enhancing needs the item's container in the hub (the stash always is), and the scroll's container too **[builder]**.
 - The success chance depends only on the current level, the same for both scroll types: the first levels are safe, the last ones are rare. Values: `EnhanceSuccessChancePermille` (config, one entry per current level).
-- A **normal** scroll is relatively cheap; on failure the item is destroyed and its crystals go to the stash. A **stable** scroll is much more expensive; on failure the item and its level stay untouched.
+- A **normal** scroll is relatively expensive; on failure the item is destroyed and its crystals go to the stash. A **stable** scroll is much more expensive still; on failure the item and its level stay untouched. Prices: see [economy](economy.md#prices-and-selling-yura).
 - An enhanced item keeps its level when moved, sold and bought back.
 
 ## Dismantling and crystals **[Yura]**
@@ -57,6 +57,7 @@
 
 - A recipe takes resources (for example iron ore, coal, leather), parts of a specific item and crystals from the stash, and puts the result into the stash. Refining resources into better ones (5 leather → treated leather) is the same mechanism.
 - Crafting works only with the stash, so it works anytime. Content: `Assets/_Pit/Content/Recipes/`.
+- **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
 ## Second layer (planned)
 

@@ -4,6 +4,7 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -145,6 +146,71 @@ namespace Pit.Tests.Roster
 
             AssertNear(sim.LocalPosition(heroes[2]), livingPosition);
             Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[2]).Current, Is.EqualTo(40), "living members are untouched");
+        }
+
+        /// <summary>
+        /// Rejoin runs right after recalls, before every hub command of the tick: a hub action that would change the
+        /// rejoining character's stats (learning a +MaxHp passive) sees it out in the location and is rejected, so it
+        /// arrives with the stats it is placed with, at full health.
+        /// </summary>
+        [Test]
+        public void Rejoin_WithStatChangingHubActionInTheSameTick_ArrivesAtFullHealth()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = GroupOf(sim, heroes[0]);
+            Kill(sim, heroes[0]);
+            sim.SetLevel(heroes[0], 2);
+            sim.Gold = 1000;
+            sim.Tick();
+            var learn = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(learn, new LearnSkillRequest { Character = heroes[0], SkillId = new ContentId("toughness") });
+
+            sim.Rejoin(group);
+
+            var finalStats = sim.EntityManager.GetComponentData<FinalStats>(heroes[0]).Value;
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True, "rejoined");
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "learning is for the hub");
+            Assert.That(finalStats.MaxHp, Is.EqualTo(110));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(finalStats.MaxHp));
+        }
+
+        /// <summary>Cooldowns are ready ticks kept on the character: death and Rejoin don't reset them (Yura, 2026-12-06).</summary>
+        [Test]
+        public void Cooldowns_SurviveDeathAndRejoin()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = GroupOf(sim, heroes[0]);
+            // b never casts again, so only a's own cooldown decides whether the buff comes back.
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(heroes[1]);
+            bar[0] = default;
+            uint readyTick = ReadyTick(sim, heroes[0], "battle_cry");
+            Assert.That(readyTick, Is.GreaterThan(sim.CurrentTick + 100), "battle_cry was cast when the group arrived");
+
+            Kill(sim, heroes[0]);
+            sim.Rejoin(group);
+
+            Assert.That(ReadyTick(sim, heroes[0], "battle_cry"), Is.EqualTo(readyTick));
+            Assert.That(HasEffect(sim, heroes[0], "battle_cry_fx"), Is.False, "not cast again before its ready tick");
+        }
+
+        /// <summary>Recalling and sending the group again doesn't reset cooldowns either (Yura, 2026-12-06).</summary>
+        [Test]
+        public void Cooldowns_SurviveRecallAndSend()
+        {
+            using var sim = new SimTestWorld();
+            var heroes = SendParty(sim, "arena", "a");
+            var group = GroupOf(sim, heroes[0]);
+            uint readyTick = ReadyTick(sim, heroes[0], "battle_cry");
+
+            sim.Recall(group);
+            Assert.That(ReadyTick(sim, heroes[0], "battle_cry"), Is.EqualTo(readyTick), "kept in the hub");
+            sim.SendGroup(group, "arena");
+
+            Assert.That(ReadyTick(sim, heroes[0], "battle_cry"), Is.EqualTo(readyTick));
+            Assert.That(HasEffect(sim, heroes[0], "battle_cry_fx"), Is.False, "not cast again before its ready tick");
         }
 
         [Test]
@@ -352,6 +418,25 @@ namespace Pit.Tests.Roster
         {
             var request = sim.EntityManager.CreateEntity();
             sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>The tick a skill is ready again for the character; 0 when it has no cooldown entry (never used).</summary>
+        private uint ReadyTick(SimTestWorld sim, Entity character, string skillKey)
+        {
+            if (!sim.EntityManager.HasBuffer<SkillCooldown>(character))
+            {
+                return 0;
+            }
+
+            var id = new ContentId(skillKey);
+            var entry = sim.EntityManager.GetBuffer<SkillCooldown>(character).AsNativeArray().ToArray().FirstOrDefault(cooldown => cooldown.SkillId == id);
+            return entry.ReadyTick;
+        }
+
+        private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)
+        {
+            var id = new ContentId(effectKey);
+            return sim.EntityManager.GetBuffer<ActiveEffect>(unit).AsNativeArray().ToArray().Any(effect => effect.EffectId == id);
         }
 
         private void AssertNear(float2 actual, float2 expected)

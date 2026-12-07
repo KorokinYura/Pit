@@ -1,4 +1,5 @@
 using System;
+using Pit.Commands;
 using Pit.Save;
 using Pit.Sim.Items;
 using Unity.Collections;
@@ -17,6 +18,10 @@ namespace Pit.App
     /// - A save the load had to repair (warnings) is copied first, since the quit save writes the repaired state over it.
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
+    /// - Player commands sent before the load (a click in the first frames) wait for it (SimRequestWriter.Hold), so the
+    ///   load always finds a world without characters; they are let through once the load is done, whatever its outcome.
+    ///   If the player state never appears (for example a broken bake of the Simulation subscene), the load never runs
+    ///   and commands stay held for the whole session.
     /// Saving only at quit misses crashes and mobile apps killed while suspended: saving from the hub UI, and on pause,
     /// comes with Plan 05.
     /// </summary>
@@ -33,17 +38,20 @@ namespace Pit.App
 
         private readonly World _world;
         private readonly ISaveService _saves;
+        private readonly SimRequestWriter _requests;
         private bool _hasTriedLoad;
         private bool _canSave;
 
-        public SaveSession(World world, ISaveService saves)
+        public SaveSession(World world, ISaveService saves, SimRequestWriter requests)
         {
             _world = world;
             _saves = saves;
+            _requests = requests;
         }
 
         public void Initialize()
         {
+            _requests.Hold();
             Application.quitting += SaveIfLoaded;
         }
 
@@ -55,34 +63,14 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
-            var outcome = TryLoad(out var report);
-            if (outcome == LoadOutcome.SetAside)
+            try
             {
-                // The backup, if there is one, is the save now.
-                outcome = TryLoad(out report);
+                _canSave = Load();
             }
-
-            if (outcome != LoadOutcome.Loaded)
+            finally
             {
-                // Saves set aside leave room for a new save; anything else leaves the file alone.
-                _canSave = outcome == LoadOutcome.SetAside;
-                return;
+                _requests.Release();
             }
-
-            if (report != null && report.Warnings.Count > 0)
-            {
-                foreach (string warning in report.Warnings)
-                {
-                    Debug.LogWarning($"Save: {warning}");
-                }
-
-                if (!TryKeepUnrepairedCopy())
-                {
-                    return;
-                }
-            }
-
-            _canSave = true;
         }
 
         public void Dispose()
@@ -112,6 +100,38 @@ namespace Pit.App
             {
                 Debug.LogError($"Save: saving failed; the last save is still on disk, as the save or its .bak backup. {exception}");
             }
+        }
+
+        /// <summary>Loads the save, or its backup; returns whether the quit may write the save.</summary>
+        private bool Load()
+        {
+            var outcome = TryLoad(out var report);
+            if (outcome == LoadOutcome.SetAside)
+            {
+                // The backup, if there is one, is the save now.
+                outcome = TryLoad(out report);
+            }
+
+            if (outcome != LoadOutcome.Loaded)
+            {
+                // Saves set aside leave room for a new save; anything else leaves the file alone.
+                return outcome == LoadOutcome.SetAside;
+            }
+
+            if (report != null && report.Warnings.Count > 0)
+            {
+                foreach (string warning in report.Warnings)
+                {
+                    Debug.LogWarning($"Save: {warning}");
+                }
+
+                if (!TryKeepUnrepairedCopy())
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private bool HasPlayerState()

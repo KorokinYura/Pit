@@ -163,7 +163,7 @@ namespace Pit.Tests.Support
                 },
             });
             content.Recipes.Add(Recipe("treated_leather", "treated_leather", 1, ("leather", 5)));
-            content.Recipes.Add(Recipe("long_sword", "long_sword", 1, ("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 5)));
+            content.Recipes.Add(Recipe("long_sword", "long_sword", 1, ("long_sword_blade", 1), ("iron_ore", 3), ("coal", 2), ("crystal", 10)));
             content.Shops.Add(new ShopDefinition
             {
                 Key = "general_store",

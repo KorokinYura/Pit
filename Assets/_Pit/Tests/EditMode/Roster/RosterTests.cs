@@ -183,6 +183,33 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
+        public void Disband_WatchedGroup_SwitchesToHubView()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.Observe(group);
+
+            sim.Disband(group);
+
+            Assert.That(sim.EntityManager.Exists(group), Is.False);
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Disband_OtherGroup_KeepsTheWatchedOne()
+        {
+            using var sim = new SimTestWorld();
+            var watched = sim.CreateGroup(sim.Hire("a", "warrior"));
+            var other = sim.CreateGroup(sim.Hire("b", "warrior"));
+            sim.Observe(watched);
+
+            sim.Disband(other);
+
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(watched));
+        }
+
+        [Test]
         public void Observe_SetsObservedGroup()
         {
             using var sim = new SimTestWorld();

@@ -25,6 +25,21 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void Damage_HugeAttack_ClampsInsteadOfOverflowing()
+        {
+            Assert.That(Combat().CalculateDamage(1_000_000, 300, 0), Is.EqualTo(3_000_000));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, 0), Is.EqualTo(int.MaxValue));
+            Assert.That(Combat().CalculateDamage(int.MaxValue, 300, int.MaxValue), Is.EqualTo(int.MaxValue), "defense subtracts from the wide value");
+        }
+
+        [Test]
+        public void Crit_HugeHit_ClampsInsteadOfOverflowing()
+        {
+            Assert.That(Combat().ApplyCrit(1_000_000, 3000), Is.EqualTo(30_000_000));
+            Assert.That(Combat().ApplyCrit(int.MaxValue, 200), Is.EqualTo(int.MaxValue));
+        }
+
+        [Test]
         public void Heal_PercentOfMaxHpAtLeastOne()
         {
             Assert.That(Combat().CalculateHeal(100, 40, 0), Is.EqualTo(40));

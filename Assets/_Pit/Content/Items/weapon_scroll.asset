@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.ItemAsset
   Kind: 30
   MaxStack: 99
-  Price: 300
+  Price: 3000
   IsSellable: 1
   Rarity: 0
   Equipment: 0

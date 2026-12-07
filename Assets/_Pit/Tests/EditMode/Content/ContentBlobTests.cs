@@ -140,6 +140,15 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("rat_loot"));
         }
 
+        /// <summary>The roll's upper bound is Max + 1 (exclusive), so int.MaxValue would overflow it, as with GoldMax.</summary>
+        [Test]
+        public void Build_LootEntryWithMaxAtIntMax_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.LootTables[0].Entries[0].Max = int.MaxValue;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains("rat_loot"));
+        }
+
         [Test]
         public void Build_UnitThatCanNotActOrMove_Throws()
         {

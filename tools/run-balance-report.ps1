@@ -3,6 +3,8 @@
 # Usage: $env:UNITY_EDITOR = "C:\...\Unity.exe"; tools/run-balance-report.ps1
 # Like tools/run-editmode-tests.ps1 it passes -pitSaveDir TestResults/save (emptied first), so nothing the editor runs can
 # read or write the player's own save, and --burst-force-sync-compilation, so the measured tick time is Burst code.
+# It also passes -pitBalanceReport, which only this script passes: the report ignores itself without it, so a broad
+# -Filter given to tools/run-editmode-tests.ps1 never starts it.
 # Close the project in the editor first. It plays every scenario x seed for game hours, so it takes a while.
 
 $ErrorActionPreference = "Stop"
@@ -38,7 +40,8 @@ $editorArgs = @(
     "-testResults", "`"$resultsPath`"",
     "-logFile", "`"$logPath`"",
     "-pitSaveDir", "`"$saveDir`"",
-    "--burst-force-sync-compilation"
+    "--burst-force-sync-compilation",
+    "-pitBalanceReport"
 )
 
 $process = Start-Process -FilePath $env:UNITY_EDITOR -ArgumentList $editorArgs -NoNewWindow -Wait -PassThru
@@ -52,7 +55,7 @@ if (-not (Test-Path $resultsPath)) {
 
 [xml]$results = Get-Content $resultsPath
 $run = $results.'test-run'
-Write-Host "Passed: $($run.passed)  Failed: $($run.failed)  Skipped: $($run.skipped)  Total: $($run.total)"
+Write-Host "Passed: $($run.passed)  Failed: $($run.failed)  Skipped: $($run.skipped)  Inconclusive: $($run.inconclusive)  Total: $($run.total)"
 foreach ($case in $results.SelectNodes("//test-case[@result='Failed']")) {
     Write-Host "FAILED: $($case.fullname)"
     Write-Host "  $($case.failure.message.InnerText)"
@@ -69,7 +72,9 @@ if ($null -eq $report) {
 }
 
 Write-Host "Balance report: $($report.FullName)"
-if ([int]$run.failed -gt 0 -and $exitCode -eq 0) {
+# A skipped or inconclusive result means part of the report did not run as asked; that must not pass silently.
+if (([int]$run.failed -gt 0 -or [int]$run.inconclusive -gt 0 -or [int]$run.skipped -gt 0) -and $exitCode -eq 0) {
+    Write-Host "The report run did not pass cleanly (failed, skipped or inconclusive)."
     $exitCode = 1
 }
 

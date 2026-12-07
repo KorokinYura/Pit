@@ -1,4 +1,5 @@
 using Pit.Sim.Core;
+using Pit.Sim.Progression;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
@@ -8,9 +9,10 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Sends every hub group with a ReenterLocation back into its location: creates a SendGroupRequest, handled on the
     /// next tick, and removes the component; a group the player already sent somewhere just loses it. Runs after stats
-    /// are recalculated (see ReenterLocation).
+    /// are recalculated (see ReenterLocation) and after the tick's death outcomes and level-ups.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
+    [UpdateAfter(typeof(LevelUpSystem))]
     public partial struct ReenterLocationSystem : ISystem
     {
         [BurstCompile]

@@ -12,6 +12,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -119,6 +120,71 @@ namespace Pit.Tests.Save
             Assert.That(GroupOf(sim, "a"), Is.EqualTo(group));
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(a), Is.True);
             Assert.That(sim.EntityManager.GetComponentData<Fallen>(a).Tick, Is.EqualTo(save.Tick - 3));
+        }
+
+        /// <summary>
+        /// Yura, 2026-12-06: cooldowns survive save and load. Slash is 40 ticks from ready at the save and still is after
+        /// the load (the clock is restored); battle cry, ready before the save, is not written and stays ready.
+        /// </summary>
+        [Test]
+        public void RoundTrip_Cooldowns_StillWaitingAfterLoad()
+        {
+            var save = SaveOf(world =>
+            {
+                world.Tick(5);
+                var cooldowns = world.EntityManager.GetBuffer<SkillCooldown>(world.Hire("a", "warrior"));
+                cooldowns.Add(new SkillCooldown { SkillId = new ContentId("slash"), ReadyTick = world.CurrentTick + 40 });
+                cooldowns.Add(new SkillCooldown { SkillId = new ContentId("battle_cry"), ReadyTick = world.CurrentTick - 2 });
+            });
+            var record = save.Characters.Single();
+            Assert.That(record.Cooldowns.Select(cooldown => (cooldown.SkillId, cooldown.RemainingTicks)), Is.EqualTo(new[] { (Id("slash"), 40u) }));
+            string json = _serializer.Serialize(save);
+
+            using var sim = LoadedWorld(json, out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 40));
+            Assert.That(editor.IsReady(new ContentId("battle_cry"), save.Tick), Is.True);
+            var reloaded = _writer.Write(sim.World);
+            reloaded.NextPersistentId = save.NextPersistentId;
+            Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
+        }
+
+        [Test]
+        public void Load_OlderSaveWithoutCooldowns_EverySkillReady()
+        {
+            var save = SaveOf(world =>
+            {
+                world.EntityManager.GetBuffer<SkillCooldown>(world.Hire("a", "warrior")).Add(new SkillCooldown { SkillId = new ContentId("slash"), ReadyTick = 40 });
+            });
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.Cooldowns)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")).Length, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Load_CooldownOfUnknownOrRepeatedSkill_SkippedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 7 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 9 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("no_such_skill"), RemainingTicks = 5 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(2));
+            var cooldowns = sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a"));
+            Assert.That(cooldowns.Length, Is.EqualTo(1));
+            Assert.That(cooldowns[0].ReadyTick, Is.EqualTo(save.Tick + 7));
         }
 
         [Test]

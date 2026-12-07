@@ -5,7 +5,7 @@ namespace Pit.Save.Records
 {
     /// <summary>
     /// The whole player state in a save file. Holds content ids, PersistentIds and slot indices, never entities. Not
-    /// saved by design: positions, health, effects, cooldowns, enemies and ground items.
+    /// saved by design: positions, health, effects, enemies and ground items.
     /// </summary>
     public sealed class SaveGame
     {

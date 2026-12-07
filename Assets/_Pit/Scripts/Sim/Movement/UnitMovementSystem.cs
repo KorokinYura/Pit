@@ -30,6 +30,7 @@ namespace Pit.Sim.Movement
         private ComponentLookup<Location> _locations;
         private ComponentLookup<LocalTransform> _transforms;
         private ComponentLookup<BodyRadius> _radii;
+        private ComponentLookup<Dead> _dead;
         private ComponentLookup<FinalStats> _finalStats;
         private ComponentLookup<MoveIntent> _moveIntents;
         private ComponentLookup<PathState> _paths;
@@ -57,6 +58,7 @@ namespace Pit.Sim.Movement
             _locations = state.GetComponentLookup<Location>(true);
             _transforms = state.GetComponentLookup<LocalTransform>(true);
             _radii = state.GetComponentLookup<BodyRadius>(true);
+            _dead = state.GetComponentLookup<Dead>(true);
             _finalStats = state.GetComponentLookup<FinalStats>(true);
             _moveIntents = state.GetComponentLookup<MoveIntent>();
             _paths = state.GetComponentLookup<PathState>();
@@ -75,16 +77,17 @@ namespace Pit.Sim.Movement
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var collisionWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var layers = default(CollisionLayers);
+            var rules = SystemAPI.GetSingleton<MovementRules>();
             var step = new StepContext
             {
-                Rules = SystemAPI.GetSingleton<MovementRules>(),
+                Rules = rules,
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 DeltaTime = SystemAPI.Time.DeltaTime,
                 CollisionWorld = collisionWorld,
                 Smoother = new PathSmoother(collisionWorld, layers),
-                UnitFilter = layers.ForQuery(CollisionLayers.Player | CollisionLayers.Enemy),
+                Sensor = new UnitSensor(collisionWorld, rules.SensorMargin, _persistentIds, _dead, _radii, _transforms),
                 Cells = new NativeList<int2>(64, Allocator.Temp),
-                Neighbors = new NativeList<DistanceHit>(16, Allocator.Temp),
+                Neighbors = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
             var comparer = new PersistentIdComparer(_persistentIds);
 
@@ -114,6 +117,7 @@ namespace Pit.Sim.Movement
             _locations.Update(ref state);
             _transforms.Update(ref state);
             _radii.Update(ref state);
+            _dead.Update(ref state);
             _finalStats.Update(ref state);
             _moveIntents.Update(ref state);
             _paths.Update(ref state);
@@ -193,26 +197,26 @@ namespace Pit.Sim.Movement
         }
 
         /// <summary>
-        /// True when a moving unit with a smaller PersistentId touches this one from the side it is heading to.
-        /// The smallest id never waits, so waiting never forms a cycle.
+        /// True when a moving unit with a smaller PersistentId touches this one (edge distance up to YieldDistance) from
+        /// the side it is heading to. The smallest id never waits, so waiting never forms a cycle.
         /// </summary>
         private bool ShouldYield(Entity unit, in UnitBody body, float2 direction, ref StepContext step)
         {
-            step.Neighbors.Clear();
-            var center = new float3(body.Position, 0f);
-            step.CollisionWorld.OverlapSphere(center, body.Radius + step.Rules.YieldDistance, ref step.Neighbors, step.UnitFilter);
+            // The sensor re-measures every body of the previous tick's physics world from the unit's current position
+            // and skips one that is gone, dead or no longer a unit; locations are far apart, so a neighbour that went
+            // to another location is out of reach.
+            step.Sensor.CollectNearestFirst(body, step.Rules.YieldDistance, CollisionLayers.Player | CollisionLayers.Enemy, unit, ref step.Neighbors);
 
             ulong id = _persistentIds[unit].Value;
             for (int i = 0; i < step.Neighbors.Length; i++)
             {
-                // Bodies come from the previous tick's physics world: the entity may be gone or no longer a unit.
-                var other = step.Neighbors[i].Entity;
-                if (other == unit || !_moveIntents.HasComponent(other) || !_moveIntents.IsComponentEnabled(other))
+                var other = step.Neighbors[i].Unit;
+                if (!_moveIntents.HasComponent(other) || !_moveIntents.IsComponentEnabled(other))
                 {
                     continue;
                 }
 
-                if (_persistentIds[other].Value < id && math.dot(_transforms[other].Position.xy - body.Position, direction) > 0f)
+                if (step.Neighbors[i].Id < id && math.dot(_transforms[other].Position.xy - body.Position, direction) > 0f)
                 {
                     return true;
                 }
@@ -249,9 +253,9 @@ namespace Pit.Sim.Movement
             public float DeltaTime;
             public CollisionWorld CollisionWorld;
             public PathSmoother Smoother;
-            public CollisionFilter UnitFilter;
+            public UnitSensor Sensor;
             public NativeList<int2> Cells;
-            public NativeList<DistanceHit> Neighbors;
+            public NativeList<SensedUnit> Neighbors;
         }
     }
 }

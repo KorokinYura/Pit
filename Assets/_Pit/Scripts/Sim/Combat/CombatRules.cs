@@ -11,7 +11,10 @@ namespace Pit.Sim.Combat
         /// <summary>Lowest damage a hit with a non-zero damage percent deals, however high the defense.</summary>
         public int MinDamage;
 
-        /// <summary>attack * damagePercent / 100 - defense, at least MinDamage; a skill without damage deals 0.</summary>
+        /// <summary>
+        /// attack * damagePercent / 100 - defense, at least MinDamage and at most int.MaxValue (computed wide, so large
+        /// stats never overflow); a skill without damage deals 0.
+        /// </summary>
         public int CalculateDamage(int attack, int damagePercent, int defense)
         {
             if (damagePercent == 0)
@@ -19,7 +22,8 @@ namespace Pit.Sim.Combat
                 return 0;
             }
 
-            return math.max(MinDamage, attack * damagePercent / 100 - defense);
+            long damage = (long)attack * damagePercent / 100 - defense;
+            return (int)math.clamp(damage, MinDamage, int.MaxValue);
         }
 
         /// <summary>healAmount + maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
@@ -44,10 +48,10 @@ namespace Pit.Sim.Combat
             return critChance >= StatRules.MaxCritChance || random.RollPermille(critChance);
         }
 
-        /// <summary>A crit's damage: the final hit (after defense) times critPower / 100.</summary>
+        /// <summary>A crit's damage: the final hit (after defense) times critPower / 100, at most int.MaxValue.</summary>
         public int ApplyCrit(int damage, int critPower)
         {
-            return damage * critPower / 100;
+            return (int)math.min((long)damage * critPower / 100, int.MaxValue);
         }
 
         /// <summary>

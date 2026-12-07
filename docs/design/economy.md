@@ -18,7 +18,7 @@
 - Items are sold only from the shared stash, never from a character's inventory or equipment. **[Yura, 2026-12-02]**
 - An enhanced item sells for its base price: enhancement is not refunded.
 - Normal enhancement scrolls are relatively expensive, stable ones much more expensive.
-- Selling crystals pays the same share as selling the item they came from, so dismantling is no gold loop.
+- Selling crystals pays the same share as selling the item they came from, so dismantling is no gold loop. **[builder]** The content build checks it: the config's `Crystal` item must be in the content, a resource, with `Price` equal to `CrystalValue`.
 
 ## The shop
 

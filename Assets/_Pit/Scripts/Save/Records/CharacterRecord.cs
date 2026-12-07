@@ -28,5 +28,10 @@ namespace Pit.Save.Records
         public List<EquipmentSlotRecord> Equipment = new List<EquipmentSlotRecord>();
         /// <summary>Only the slots that hold a skill or an item.</summary>
         public List<SkillBarSlotRecord> SkillBar = new List<SkillBarSlotRecord>();
+        /// <summary>
+        /// Only the skills not ready yet at the saved Tick (consumables count by their use skill), ordered by skill id. A
+        /// save written before cooldowns were kept has no such field: every skill loads ready.
+        /// </summary>
+        public List<SkillCooldownRecord> Cooldowns = new List<SkillCooldownRecord>();
     }
 }

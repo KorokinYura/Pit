@@ -45,6 +45,26 @@ namespace Pit.Tests.AI
             Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
         }
 
+        /// <summary>A looped Group buff is wanted while any living member of the group lacks it, not only the caster.</summary>
+        [Test]
+        public void GroupBuff_RecastWhenAMemberLacksIt()
+        {
+            using var sim = new SimTestWorld();
+            var caster = sim.Hire("caster", "warrior");
+            var member = sim.Hire("member", "warrior");
+            // Only the caster has the buff on its bar.
+            var memberBar = sim.EntityManager.GetBuffer<SkillBarSlot>(member);
+            memberBar[0] = default;
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.SendGroup(sim.CreateGroup(caster, member), "arena");
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100 });
+            sim.EnableSystem<CharacterDecisionSystem>();
+
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
+        }
+
         [Test]
         public void Manual_Observed_MoveCommandReachesPoint()
         {

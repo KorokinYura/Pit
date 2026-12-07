@@ -13,6 +13,7 @@ namespace Pit.Tests.DevTools
         private const int MaxSteps = 10;
 
         private SimTestWorld _sim = null!;
+        private SimRequestWriter _requests = null!;
         private QuickStart _quickStart = null!;
 
         [SetUp]
@@ -21,7 +22,8 @@ namespace Pit.Tests.DevTools
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _sim.Tick();
-            var commands = new SimCommandSender(_sim.World);
+            _requests = new SimRequestWriter(_sim.World);
+            var commands = new SimCommandSender(_requests);
             _quickStart = new QuickStart(_sim.World, commands, new Recruiter(_sim.World, commands));
         }
 
@@ -46,6 +48,29 @@ namespace Pit.Tests.DevTools
             var members = _sim.EntityManager.GetBuffer<GroupMemberEntry>(watched);
             Assert.That(members.Length, Is.EqualTo(1));
             Assert.That(_sim.EntityManager.GetComponentData<CharacterName>(members[0].Character).Value.ToString(), Is.EqualTo("Hero 1"));
+        }
+
+        /// <summary>Started before the save loads (commands held): it waits for the load, then runs as usual.</summary>
+        [Test]
+        public void QuickStart_WhileCommandsAreHeld_WaitsForTheRelease()
+        {
+            _requests.Hold();
+            _quickStart.Start();
+            for (int i = 0; i < MaxSteps; i++)
+            {
+                _quickStart.Advance();
+                _sim.Tick();
+            }
+
+            Assert.That(_quickStart.IsRunning, Is.True, "still waiting");
+            _requests.Release();
+            Run();
+
+            Assert.That(_quickStart.IsRunning, Is.False);
+            Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(1), "one hire");
+            var watched = _sim.GetSingleton<ObservedGroup>().Group;
+            Assert.That(watched, Is.Not.EqualTo(Entity.Null));
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
         }
 
         [Test]

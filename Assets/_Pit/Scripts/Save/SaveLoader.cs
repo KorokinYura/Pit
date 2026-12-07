@@ -11,6 +11,7 @@ using Pit.Sim.Quests;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -21,10 +22,11 @@ namespace Pit.Save
     /// <summary>
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
-    /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects,
-    /// cooldowns, enemies and ground items; a group saved in a location goes back in through ReenterLocation (its fallen
-    /// members stay fallen in the hub, their fall as long before the restored clock as before the saved one), and the
-    /// watched group is watched again through an ObserveGroupRequest, as the player would ask for it.
+    /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects, enemies
+    /// and ground items. Skill cooldowns are restored as many ticks from ready as at the save. A group saved in a location
+    /// goes back in through ReenterLocation (its fallen members stay fallen in the hub, their fall as long before the
+    /// restored clock as before the saved one), and the watched group is watched again through an ObserveGroupRequest, as
+    /// the player would ask for it.
     /// </summary>
     public sealed class SaveLoader
     {
@@ -219,6 +221,7 @@ namespace Pit.Save
                 RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
                 RestoreEquipment(character, record);
                 RestoreSkillBar(character, record, knownSkills);
+                RestoreCooldowns(character, record);
                 _commands.SetComponentEnabled<StatsDirty>(character, true);
                 _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
                 _characters.Add(record.Id, character);
@@ -389,6 +392,23 @@ namespace Pit.Save
                     }
 
                     skillBar[slot.Slot] = new SkillBarSlot { SkillId = new ContentId(slot.SkillId), ItemId = new ContentId(slot.ItemId), IsLooped = slot.IsLooped };
+                }
+            }
+
+            /// <summary>Ready ticks from the restored clock; an older save without cooldowns leaves every skill ready.</summary>
+            private void RestoreCooldowns(Entity character, CharacterRecord record)
+            {
+                var editor = new SkillCooldownEditor(_commands.SetBuffer<SkillCooldown>(character));
+                var restored = new HashSet<int>();
+                foreach (var cooldown in record.Cooldowns ?? new List<SkillCooldownRecord>())
+                {
+                    if (cooldown == null || _content.Value.FindSkill(new ContentId(cooldown.SkillId)) < 0 || !restored.Add(cooldown.SkillId))
+                    {
+                        Warn($"Character '{record.Name}' has a cooldown of an unknown or repeated skill {cooldown?.SkillId}; it is skipped.");
+                        continue;
+                    }
+
+                    editor.SetReadyTick(new ContentId(cooldown.SkillId), _tick + Math.Min(cooldown.RemainingTicks, uint.MaxValue - _tick));
                 }
             }
 

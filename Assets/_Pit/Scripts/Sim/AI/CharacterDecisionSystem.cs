@@ -255,10 +255,10 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The first looped skill-bar slot that is worth using now: a ready skill (a Self or Group buff the character
-        /// lacks, a Self heal when the character is below its heal threshold, a Group heal when any member is, an Ally
-        /// effect for a group member in range that lacks it, or an Enemy skill on the target in range) or a consumable
-        /// whose trigger holds (see TryUseConsumable).
+        /// The first looped skill-bar slot that is worth using now: a ready skill (a Self buff the character lacks, a Self
+        /// heal when the character is below its heal threshold, a Group buff or heal when any living member of the group
+        /// lacks the effect or is below its threshold, an Ally effect for a group member in range that lacks it, or an
+        /// Enemy skill on the target in range) or a consumable whose trigger holds (see TryUseConsumable).
         /// </summary>
         private bool TryUseLoopedSkill(Entity character, Entity target, ref DecisionContext context)
         {
@@ -353,7 +353,7 @@ namespace Pit.Sim.AI
 
                 case SkillTarget.Group:
                     skillTarget = character;
-                    return IsWanted(character, ref skill, ref context) || (skill.Heals && IsAnyMemberBelowHealThreshold(character, ref context));
+                    return IsWantedByGroup(character, ref skill, ref context);
 
                 case SkillTarget.Ally:
                     return TryFindAllyInNeed(character, ref skill, ref context, out skillTarget);
@@ -380,9 +380,18 @@ namespace Pit.Sim.AI
                 || (heals && context.IsBelowHealThreshold(unit));
         }
 
-        /// <summary>A living member of the character's group, other than itself, below its heal threshold.</summary>
-        private bool IsAnyMemberBelowHealThreshold(Entity character, ref DecisionContext context)
+        /// <summary>
+        /// A Group skill is worth using when it is worth using on the character itself or on any other living member of
+        /// its group in the location (a unit there, not dead): one lacks the effect, or it heals and one is below its heal
+        /// threshold.
+        /// </summary>
+        private bool IsWantedByGroup(Entity character, ref SkillBlob skill, ref DecisionContext context)
         {
+            if (IsWanted(character, ref skill, ref context))
+            {
+                return true;
+            }
+
             var group = context.GroupMembers[character].Group;
             if (!context.GroupEntries.HasBuffer(group))
             {
@@ -393,7 +402,7 @@ namespace Pit.Sim.AI
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member != character && context.Transforms.HasComponent(member) && !context.Dead.IsComponentEnabled(member) && context.IsBelowHealThreshold(member))
+                if (member != character && context.Transforms.HasComponent(member) && !context.Dead.IsComponentEnabled(member) && IsWanted(member, ref skill, ref context))
                 {
                     return true;
                 }
