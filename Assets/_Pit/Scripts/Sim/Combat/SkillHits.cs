@@ -117,13 +117,14 @@ namespace Pit.Sim.Combat
             if (skill.DamagePercent > 0)
             {
                 int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, _finalStats[target].Value.Defense);
-                if (rules.RollCrit(ref random, crit.x))
+                bool isCritical = rules.RollCrit(ref random, crit.x);
+                if (isCritical)
                 {
                     amount = rules.ApplyCrit(amount, crit.y);
                 }
 
                 var damage = commands.CreateEntity();
-                commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount });
+                commands.AddComponent(damage, new DamageRequest { Target = target, Source = user, Amount = amount, IsCritical = isCritical });
             }
 
             if (skill.Heals)

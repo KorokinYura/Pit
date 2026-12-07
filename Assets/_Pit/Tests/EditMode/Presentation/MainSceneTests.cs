@@ -5,6 +5,7 @@ using Pit.App;
 using Pit.Authoring;
 using Pit.Presentation;
 using Pit.Sim.Content;
+using TMPro;
 using Unity.Cinemachine;
 using Unity.Mathematics;
 using UnityEditor;
@@ -52,6 +53,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(config.WallTile, Is.Not.Null);
                 AssertUnitLook(config);
                 AssertLootLook(config, presentation.FloorTilemap.GetComponent<TilemapRenderer>());
+                AssertNumberLook(config);
                 AssertFollowCamera(presentation, config);
                 Assert.That(config.SteerDistance, Is.GreaterThan(0f), "arrow keys walk somewhere");
                 var eventSystem = FindInScene<EventSystem>(scene);
@@ -175,6 +177,34 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(color.a, Is.GreaterThan(0f));
             }
+        }
+
+        /// <summary>
+        /// The shipped damage and heal number look: one static SDF font holding the digits and the plus sign, without
+        /// fallbacks (none of its own, none in the TextMeshPro settings) and at scale 1; four colors told apart; a crit
+        /// bigger; a number that lives a while.
+        /// </summary>
+        private void AssertNumberLook(PresentationConfig config)
+        {
+            var font = config.NumberFont;
+            Assert.That(font, Is.Not.Null);
+            Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
+            Assert.That(font.HasCharacters("0123456789+"), Is.True, "every glyph of a number is baked in");
+            Assert.That(font.fallbackFontAssetTable, Is.Null.Or.Empty, "no fallback fonts of its own");
+            Assert.That(TMP_Settings.fallbackFontAssets, Is.Null.Or.Empty, "no general fallback fonts");
+            Assert.That(font.faceInfo.scale, Is.EqualTo(1f));
+            var colors = new[] { config.EnemyHitColor, config.EnemyCritColor, config.CharacterHitColor, config.HealColor };
+            Assert.That(colors, Is.Unique);
+            foreach (var color in colors)
+            {
+                Assert.That(color.a, Is.GreaterThan(0f));
+            }
+
+            Assert.That(config.NumberSize, Is.GreaterThan(0f));
+            Assert.That(config.NumberStartHeight, Is.GreaterThan(0f), "a number starts above its unit's feet");
+            Assert.That(config.CritNumberScale, Is.GreaterThan(1f), "a crit is bigger");
+            Assert.That(config.NumberRise, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
         }
 
         /// <summary>

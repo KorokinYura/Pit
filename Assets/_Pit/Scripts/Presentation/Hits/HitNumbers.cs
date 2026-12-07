@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Combat;
+using Pit.Sim.Physics;
+using TMPro;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Pit.Presentation.Hits
+{
+    /// <summary>
+    /// Shows a number for every hit and heal in the watched location: the damage of each <see cref="HitEvent"/> (a crit
+    /// bigger) and the HP each <see cref="HealEvent"/> restored, colored by who was hit (<see cref="PresentationConfig"/>).
+    /// Events are read once, on the frame that first sees a new tick; when several ticks ran in one frame only the newest
+    /// tick's events still exist, so the numbers of the skipped ones are lost. A number starts
+    /// <see cref="PresentationConfig.NumberStartHeight"/> above its target's drawn position (where the hit was, when the
+    /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
+    /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool. A change of the watched location
+    /// releases every number. Reads the world only through read-only queries.
+    /// </summary>
+    public sealed class HitNumbers : IDisposable
+    {
+        // TextMeshPro (the scene text, not the UI one) draws an em of fontSize / 10 world units: this size is one unit,
+        // and the view's scale makes it NumberSize screen tiles.
+        private const float UnitFontSize = 10f;
+        private const string HitFormat = "{0}";
+        private const string HealFormat = "+{0}";
+
+        private readonly WatchedLocation _watched;
+        private readonly TickClock _clock;
+        private readonly UnitViews _units;
+        private readonly IsoProjection _projection;
+        private readonly PresentationScene _scene;
+        private readonly PresentationConfig _config;
+        private readonly EntityQuery _hitQuery;
+        private readonly EntityQuery _healQuery;
+        private readonly ViewPool<HitNumberView> _pool;
+        private readonly List<HitNumberView> _active = new List<HitNumberView>();
+
+        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config)
+        {
+            _watched = watched;
+            _clock = clock;
+            _units = units;
+            _projection = projection;
+            _scene = scene;
+            _config = config;
+            // Owned by the world and disposed with it.
+            _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
+            _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
+            _pool = new ViewPool<HitNumberView>(Create);
+        }
+
+        /// <summary>The numbers on screen now.</summary>
+        public int ActiveCount => _active.Count;
+
+        /// <summary>Call after <see cref="UnitViews.Sync"/> of the same frame, so a number starts where its target is drawn.</summary>
+        public void Sync(float now)
+        {
+            if (_watched.Changed)
+            {
+                ReleaseAll();
+            }
+
+            if (_watched.IsLocation && _clock.IsNewTick)
+            {
+                // Most ticks have no hit or heal: then nothing is copied.
+                if (!_hitQuery.IsEmptyIgnoreFilter)
+                {
+                    ShowHits(now);
+                }
+
+                if (!_healQuery.IsEmptyIgnoreFilter)
+                {
+                    ShowHeals(now);
+                }
+            }
+
+            Animate(now);
+        }
+
+        /// <summary>Destroys every number view; the container calls it when the scope goes.</summary>
+        public void Dispose()
+        {
+            _active.Clear();
+            _pool.Dispose();
+        }
+
+        private void ShowHits(float now)
+        {
+            using var hits = _hitQuery.ToComponentDataArray<HitEvent>(Allocator.Temp);
+            foreach (var hit in hits)
+            {
+                if (hit.LocationIndex != _watched.Index)
+                {
+                    continue;
+                }
+
+                var color = hit.TargetTeam == TeamKind.Players ? _config.CharacterHitColor
+                    : hit.IsCritical ? _config.EnemyCritColor
+                    : _config.EnemyHitColor;
+                Show(hit.Target, hit.Position, color, hit.IsCritical, HitFormat, hit.Amount, now);
+            }
+        }
+
+        private void ShowHeals(float now)
+        {
+            using var heals = _healQuery.ToComponentDataArray<HealEvent>(Allocator.Temp);
+            foreach (var heal in heals)
+            {
+                if (heal.LocationIndex == _watched.Index)
+                {
+                    Show(heal.Target, heal.Position, _config.HealColor, false, HealFormat, heal.Amount, now);
+                }
+            }
+        }
+
+        /// <param name="position">World position of the target at the event, used when the target has no view.</param>
+        private void Show(Entity target, float2 position, Color color, bool isCritical, string format, int amount, float now)
+        {
+            var view = _pool.Get();
+            float tile = _scene.Grid.cellSize.x;
+            var feet = _units.TryGetViewPosition(target, out var drawn) ? drawn : _projection.ToView(position - _watched.Origin);
+            var start = feet + new Vector3(0f, _config.NumberStartHeight * tile, 0f);
+            float scale = _config.NumberSize * tile * (isCritical ? _config.CritNumberScale : 1f);
+            var transform = view.Root.transform;
+            transform.localPosition = start;
+            transform.localScale = new Vector3(scale, scale, 1f);
+            view.Text.color = color;
+            // No string allocated per number.
+            view.Text.SetText(format, amount);
+            view.Start = start;
+            view.StartTime = now;
+            view.Alpha = color.a;
+            _active.Add(view);
+        }
+
+        /// <summary>Moves every number up and fades it by how far it is into its life; releases the ones whose life is over.</summary>
+        private void Animate(float now)
+        {
+            float rise = _config.NumberRise * _scene.Grid.cellSize.x;
+            for (int i = _active.Count - 1; i >= 0; i--)
+            {
+                var view = _active[i];
+                float progress = _config.NumberSeconds > 0f ? (now - view.StartTime) / _config.NumberSeconds : 1f;
+                if (progress >= 1f)
+                {
+                    _pool.Release(view);
+                    // Order doesn't matter: the last one takes the freed place.
+                    _active[i] = _active[_active.Count - 1];
+                    _active.RemoveAt(_active.Count - 1);
+                    continue;
+                }
+
+                view.Root.transform.localPosition = view.Start + new Vector3(0f, rise * progress, 0f);
+                view.Text.alpha = view.Alpha * (1f - progress);
+            }
+        }
+
+        private void ReleaseAll()
+        {
+            foreach (var view in _active)
+            {
+                _pool.Release(view);
+            }
+
+            _active.Clear();
+        }
+
+        /// <summary>A text on the overlay layer, centered on its start point and standing on it, never wrapped.</summary>
+        private HitNumberView Create()
+        {
+            var root = new GameObject("HitNumber");
+            root.transform.SetParent(_scene.ViewRoot, false);
+            var text = root.AddComponent<TextMeshPro>();
+            text.font = _config.NumberFont;
+            text.fontSize = UnitFontSize;
+            text.alignment = TextAlignmentOptions.Bottom;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.rectTransform.sizeDelta = Vector2.zero;
+            text.renderer.sortingLayerName = _config.OverlayLayer;
+            return new HitNumberView(root, text);
+        }
+    }
+}

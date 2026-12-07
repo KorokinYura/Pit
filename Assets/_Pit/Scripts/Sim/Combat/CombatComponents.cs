@@ -1,4 +1,5 @@
 using Pit.Sim.Content;
+using Pit.Sim.Physics;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -10,6 +11,8 @@ namespace Pit.Sim.Combat
         public Entity Target;
         public Entity Source;
         public int Amount;
+        /// <summary>A crit (shown as a bigger number); damage over time never is.</summary>
+        public bool IsCritical;
     }
 
     /// <summary>
@@ -37,6 +40,34 @@ namespace Pit.Sim.Combat
         public Entity Killer;
         public int LocationIndex;
         /// <summary>World position at the moment of death.</summary>
+        public float2 Position;
+    }
+
+    /// <summary>
+    /// Event (with SimEvent) for one applied damage request: <see cref="Amount"/> damage to <see cref="Target"/>, crediting
+    /// <see cref="Source"/>. <see cref="Position"/> is the target's world position at the hit; <see cref="TargetTeam"/> is
+    /// kept because a killed enemy is destroyed before presentation reads the event.
+    /// </summary>
+    public struct HitEvent : IComponentData
+    {
+        public Entity Target;
+        public Entity Source;
+        public int Amount;
+        public bool IsCritical;
+        public TeamKind TargetTeam;
+        public int LocationIndex;
+        public float2 Position;
+    }
+
+    /// <summary>
+    /// Event (with SimEvent) for a heal that restored at least 1 HP: <see cref="Amount"/> is the HP actually restored
+    /// (never above max HP). <see cref="Position"/> is the target's world position at the heal.
+    /// </summary>
+    public struct HealEvent : IComponentData
+    {
+        public Entity Target;
+        public int Amount;
+        public int LocationIndex;
         public float2 Position;
     }
 }

@@ -1,0 +1,226 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Locations;
+using Pit.Sim.Physics;
+using Pit.Sim.Progression;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Pit.Tests.Combat
+{
+    public sealed class HitEventTests
+    {
+        private const string Arena = "arena";
+
+        [Test]
+        public void AppliedHit_EmitsEventWithAmountAndLocation()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            sim.OrderSkill(hero, "slash", king);
+            sim.Tick();
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(1));
+            var hit = hits[0];
+            Assert.That(hit.Source, Is.EqualTo(hero));
+            Assert.That(hit.Amount, Is.EqualTo(10), "slash: attack 12 - defense 2");
+            Assert.That(hit.IsCritical, Is.False);
+            Assert.That(hit.TargetTeam, Is.EqualTo(TeamKind.Enemies));
+            Assert.That(hit.LocationIndex, Is.EqualTo(LocationIndex(sim, Arena)));
+            Assert.That(math.distance(hit.Position, sim.EntityManager.GetComponentData<LocalTransform>(king).Position.xy), Is.LessThan(1e-4f));
+        }
+
+        [Test]
+        public void CritHit_EventIsCritical()
+        {
+            var content = new TestContent().Create();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            warrior.BaseStats.BasicCritChance = 1000;
+            warrior.BaseStats.BasicCritPower = 200;
+            using var sim = NewSim(content);
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+
+            sim.OrderSkill(hero, "slash", king);
+            sim.Tick();
+
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(1));
+            Assert.That(hits[0].IsCritical, Is.True);
+            Assert.That(hits[0].Amount, Is.EqualTo(20), "10, doubled");
+        }
+
+        [Test]
+        public void DamageOverTime_EmitsEventNotCritical()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+            sim.EntityManager.GetBuffer<ActiveEffect>(king).Add(new ActiveEffect { EffectId = new ContentId("poison"), Source = hero, RemainingTicks = 50 });
+
+            int before = Hp(sim, king);
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            for (int tick = 0; tick < ticksPerSecond && Hp(sim, king) == before; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(Hp(sim, king), Is.LessThan(before), "precondition: the poison hit");
+            var hits = HitsOn(sim, king);
+            Assert.That(hits.Count, Is.EqualTo(1));
+            Assert.That(hits[0].Amount, Is.EqualTo(before - Hp(sim, king)));
+            Assert.That(hits[0].IsCritical, Is.False);
+            Assert.That(hits[0].Source, Is.EqualTo(hero));
+        }
+
+        [Test]
+        public void HitOnDeadTarget_NoEvent()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            // The dead king stays (no death outcome), so the event is missing because ApplyDamageSystem skipped the hit.
+            sim.DisableSystem<EnemyDeathSystem>();
+            Solo(sim);
+            var king = SpawnKing(sim);
+            sim.EntityManager.SetComponentData(king, new Health { Current = 0 });
+
+            sim.RequestDamage(king, 5);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(king), Is.True, "the target is still there");
+            Assert.That(HitsOn(sim, king), Is.Empty);
+        }
+
+        [Test]
+        public void HitAndHealEvents_GoneNextTick()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            var king = SpawnKing(sim);
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 50 });
+            sim.RequestDamage(king, 5);
+            sim.RequestHeal(hero, 10);
+
+            sim.Tick();
+            Assert.That(HitsOn(sim, king).Count, Is.EqualTo(1), "precondition: the hit event");
+            Assert.That(HealsOn(sim, hero).Count, Is.EqualTo(1), "precondition: the heal event");
+
+            sim.Tick();
+            Assert.That(HitsOn(sim, king), Is.Empty);
+            Assert.That(HealsOn(sim, hero), Is.Empty);
+        }
+
+        [Test]
+        public void Heal_EmitsEventWithRestoredAmount()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            sim.EntityManager.SetComponentData(hero, new Health { Current = 70 });
+
+            sim.RequestHeal(hero, 50);
+            sim.Tick();
+
+            Assert.That(Hp(sim, hero), Is.EqualTo(100), "precondition: max HP 100");
+            var heals = HealsOn(sim, hero);
+            Assert.That(heals.Count, Is.EqualTo(1));
+            Assert.That(heals[0].Amount, Is.EqualTo(30), "30 HP were missing");
+            Assert.That(heals[0].LocationIndex, Is.EqualTo(LocationIndex(sim, Arena)));
+            Assert.That(math.distance(heals[0].Position, sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy), Is.LessThan(1e-4f));
+        }
+
+        [Test]
+        public void HealAtFullHealth_NoEvent()
+        {
+            using var sim = NewSim(new TestContent().Create());
+            var hero = Solo(sim);
+            Assert.That(Hp(sim, hero), Is.EqualTo(100), "precondition: full health");
+
+            sim.RequestHeal(hero, 50);
+            sim.Tick();
+
+            Assert.That(HealsOn(sim, hero), Is.Empty);
+        }
+
+        private SimTestWorld NewSim(ContentDefinitions content)
+        {
+            var sim = new SimTestWorld(content);
+            try
+            {
+                sim.DisableDecisions();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>
+        private Entity Solo(SimTestWorld sim)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), Arena);
+            return hero;
+        }
+
+        /// <summary>A rat king (120 HP, defense 2) next to the hero.</summary>
+        private Entity SpawnKing(SimTestWorld sim)
+        {
+            return sim.SpawnEnemy("rat_king", Arena, new float2(2.5f, 1.5f));
+        }
+
+        private List<HitEvent> HitsOn(SimTestWorld sim, Entity target)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
+            using var events = query.ToComponentDataArray<HitEvent>(Allocator.Temp);
+            var hits = new List<HitEvent>();
+            foreach (var hit in events)
+            {
+                if (hit.Target == target)
+                {
+                    hits.Add(hit);
+                }
+            }
+
+            return hits;
+        }
+
+        private List<HealEvent> HealsOn(SimTestWorld sim, Entity target)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
+            using var events = query.ToComponentDataArray<HealEvent>(Allocator.Temp);
+            var heals = new List<HealEvent>();
+            foreach (var heal in events)
+            {
+                if (heal.Target == target)
+                {
+                    heals.Add(heal);
+                }
+            }
+
+            return heals;
+        }
+
+        private int LocationIndex(SimTestWorld sim, string locationKey)
+        {
+            return sim.EntityManager.GetComponentData<Location>(sim.GetLocation(locationKey)).Index;
+        }
+
+        private int Hp(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<Health>(unit).Current;
+        }
+    }
+}

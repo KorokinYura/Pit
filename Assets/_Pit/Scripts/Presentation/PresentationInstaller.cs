@@ -1,4 +1,5 @@
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
@@ -34,6 +35,7 @@ namespace Pit.Presentation
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
+            builder.Register<HitNumbers>(Lifetime.Singleton);
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);

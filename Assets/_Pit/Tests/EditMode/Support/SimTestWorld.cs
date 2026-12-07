@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
@@ -425,6 +426,42 @@ namespace Pit.Tests.Support
             commands.Playback(EntityManager);
             commands.Dispose();
             return FindByPersistentId<GroundItem>(persistentId);
+        }
+
+        /// <summary>Ticks until a living enemy is in the location (at most 20 ticks) and returns the first one found.</summary>
+        public Entity TickUntilEnemyIn(string locationKey)
+        {
+            int index = EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Index;
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<LocationId>(), ComponentType.ReadOnly<LocalTransform>());
+            for (int i = 0; i < 20; i++)
+            {
+                using var enemies = query.ToEntityArray(Allocator.Temp);
+                foreach (var enemy in enemies)
+                {
+                    if (EntityManager.GetSharedComponent<LocationId>(enemy).Index == index && !EntityManager.IsComponentEnabled<Dead>(enemy))
+                    {
+                        return enemy;
+                    }
+                }
+
+                Tick();
+            }
+
+            throw new InvalidOperationException($"No enemy appeared in {locationKey}.");
+        }
+
+        /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount, IsCritical = isCritical });
+        }
+
+        /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
+        public void RequestHeal(Entity target, int amount)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = amount });
         }
 
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>

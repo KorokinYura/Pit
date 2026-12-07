@@ -13,12 +13,13 @@
 - Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
 - A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
-- A crit shows as a bigger damage number (planned, with the presentation plan).
+- A crit shows as a bigger damage number (`CritNumberScale` in `PresentationConfig`; see interface and graphics, damage and heal numbers).
 
 ## Heals **[Yura, 2026-12-03]**
 
 - A heal restores a percent of max HP, a flat amount, or both added up (`HealPercent`, `HealAmount` on the skill). Health never goes above max HP.
 - Healing used automatically follows the heal threshold of the unit to be healed: an ally below its own threshold, the healer itself below its own (see skills). **[Yura, 2026-12-06]**
+- **[builder]** Every heal shows the HP it restored as a number (healing a character in green, **[Yura, 2026-12-07]**; see interface and graphics). A heal that restored nothing (at full health) shows none.
 
 ## Buffs and debuffs
 
@@ -54,6 +55,7 @@
 - **[builder]** An attack order given mid-swing doesn't cancel the swing: the new target is attacked after it.
 - **[builder]** `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact.
 - **[builder]** A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
+- Every hit shows its damage as a number when it lands (see interface and graphics, damage and heal numbers; the colors are **[Yura, 2026-12-07]**). **[builder]** Damage over time shows its numbers too. The number is the hit's damage, even when it is more than the HP the target had left.
 - Planned (presentation plan): the impact is the hit frame of the attack animation; the animation is timed so the frame and the damage number appear together.
 
 ## Planned: life steal **[Yura, 2026-12-05]**

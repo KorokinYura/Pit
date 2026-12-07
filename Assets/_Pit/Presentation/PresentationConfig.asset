@@ -35,6 +35,16 @@ MonoBehaviour:
   LootSize: 0.5
   GroundLayer: Ground
   LootOrder: 1
+  NumberFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  EnemyHitColor: {r: 1, g: 1, b: 1, a: 1}
+  EnemyCritColor: {r: 1, g: 0.55, b: 0.1, a: 1}
+  CharacterHitColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+  HealColor: {r: 0.35, g: 0.95, b: 0.35, a: 1}
+  NumberSize: 0.35
+  NumberStartHeight: 0.7
+  CritNumberScale: 1.5
+  NumberRise: 0.6
+  NumberSeconds: 0.9
   DefaultZoom: 6
   MinZoom: 3
   MaxZoom: 12

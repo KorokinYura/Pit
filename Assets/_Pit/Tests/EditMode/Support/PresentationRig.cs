@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation;
+using TMPro;
 using Unity.Cinemachine;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -11,10 +13,13 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The presentation scene built in code (an isometric grid with cell size (1, 0.5, 1), floor and wall tilemaps, a
     /// view root, a camera target, an orthographic camera (1280×720 pixels) with a CinemachineBrain and a Cinemachine camera following the target) and a config with
-    /// generated 4×4 sprites and tiles, colors, sizes, the project's sorting layers, a zoom range and the input values.
+    /// generated 4×4 sprites and tiles, the number font, colors, sizes, the project's sorting layers, a zoom range and the input values.
     /// </summary>
     public sealed class PresentationRig : IDisposable
     {
+        /// <summary>The project's number font, as PresentationConfig.asset uses it.</summary>
+        public const string NumberFontPath = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
+
         private readonly List<Object> _created = new List<Object>();
 
         public PresentationRig()
@@ -68,6 +73,17 @@ namespace Pit.Tests.Support
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
             Config.SteerDistance = 1.5f;
+            // The project's one number font (TextMeshPro's essential resources); an asset, so not destroyed with the rig.
+            Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
+            Config.EnemyHitColor = Color.white;
+            Config.EnemyCritColor = new Color(1f, 0.6f, 0f);
+            Config.CharacterHitColor = Color.red;
+            Config.HealColor = Color.green;
+            Config.NumberSize = 0.4f;
+            Config.NumberStartHeight = 0.5f;
+            Config.CritNumberScale = 1.5f;
+            Config.NumberRise = 0.6f;
+            Config.NumberSeconds = 1f;
         }
 
         public PresentationScene Scene { get; }

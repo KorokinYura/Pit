@@ -1,0 +1,45 @@
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// The presentation classes up to the unit views for a test world and rig, in the loop's order: <see cref="Observe"/>
+    /// (watched location, map, clock), then <see cref="Sync"/> (unit views). Later classes of the loop are built on its
+    /// parts by the test that needs them.
+    /// </summary>
+    public sealed class PresentationFrame
+    {
+        private readonly MapView _map;
+
+        public PresentationFrame(SimTestWorld sim, PresentationRig rig)
+        {
+            Watched = new WatchedLocation(sim.World);
+            _map = new MapView(sim.World, Watched, rig.Scene, rig.Config);
+            Clock = new TickClock(sim.World);
+            Projection = new IsoProjection(rig.Scene);
+            Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config, Projection), rig.Config);
+        }
+
+        public WatchedLocation Watched { get; }
+
+        public TickClock Clock { get; }
+
+        public IsoProjection Projection { get; }
+
+        public UnitViews Units { get; }
+
+        /// <summary>Everything before the unit views: watched location, map and clock.</summary>
+        public void Observe(float now)
+        {
+            Watched.Refresh();
+            _map.Sync();
+            Clock.Observe(now);
+        }
+
+        public void Sync(float now)
+        {
+            Units.Sync(now);
+        }
+    }
+}
