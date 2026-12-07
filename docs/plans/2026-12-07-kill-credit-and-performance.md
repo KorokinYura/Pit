@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** not started.
+**Status:** done (PR #18). Task 3 kept only the forward-pass smoothing: the reused A* scratch (`PathfinderScratch`) measured inside run spread and was reverted, so Review Focus 4 does not apply. Task 4 kept only the batched component sets: the change-filtered death check showed no gain and was reverted. Task 5 left out the pool prewarm (the location-switch frame takes its views from the pool).
 
 **Goal:** a character that died never earns gold or quest progress from damage over time it left behind, and the simulation and presentation lose the cheap, measured costs the 2026-12-06 review found (path smoothing on winding paths, A* scratch (measured and reverted: see Status), spawn structural changes, per-frame view work).
 

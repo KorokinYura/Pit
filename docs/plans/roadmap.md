@@ -14,7 +14,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
 
-Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13), `2026-12-06-docs-review-fixes.md` (done, PR #14) and `2026-12-07-reviewer-agents.md` (done, PR #16).
+Process, docs and fix plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13), `2026-12-06-docs-review-fixes.md` (done, PR #14), `2026-12-07-reviewer-agents.md` (done, PR #16) and `2026-12-07-kill-credit-and-performance.md` (done, PR #18).
 
 ## Plan 03 — playable slice
 
