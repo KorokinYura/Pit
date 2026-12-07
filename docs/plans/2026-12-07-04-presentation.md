@@ -12,7 +12,7 @@
 
 **Spec:** `docs/design/` — combat.md ("Planned: hit timing", "Critical hits"), interface-and-graphics.md ("Character graphics"), world-and-locations.md (maps), characters-and-progression.md (stats). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.3, 4.6 and 5 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Plan 04 — presentation".
 
-**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 8's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear.
+**Out of this plan (Yura, 2026-12-07):** the group panel moves to Plan 05, so it is built once on Plan 05's window architecture. The death change (bodies stay in the location) is its own plan after this one; Task 9's corpses are presentation only and that plan replaces them for characters. Path display needs a settings window and stays with Plan 05. Telling the player about a broken save is Plan 05 (UI). Item icons (inventory, skill bar) and per-item ground sprites come with Plan 05's windows; this plan draws only worn gear.
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): per task a fresh implementer subagent (reads the task, `docs/design/`, the guidelines, invokes `superpowers:test-driven-development` and the Unity skills the task names), the reviewers of the task's `**Reviewers:**` line, fixes, one commit, a short report in Russian with `Скиллы: …` and `Ревьюеры: …`, then Yura's go. After the last task: the whole-`main` review by every role.
 
@@ -20,30 +20,30 @@
 
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
-| M1 — hits land on the swing | 1–3 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; a move order cancels a swing |
-| M2 — painted maps | 4–6 | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls |
-| M3 — characters | 7–10 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
+| M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
+| M2 — painted maps | 5–7 | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls |
+| M3 — characters | 8–11 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
 
 ## Global Constraints
 
-- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 7 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
+- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
 - **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing. An intent with an item ignores its skill's `ImpactTicks` (a consumable stays instant). `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact. The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends, potions included. Damage, crits and heals use the user's stats at the impact. An attack order mid-swing doesn't cancel it (the new target is attacked after). A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - **One definition of "a living unit in this location"** (tech debt from the Plan 03 review): `LivingUnits` (Task 2) replaces the three copies (`SkillExecutionSystem.IsAliveInLocationOf`, `EffectTickSystem`'s source check, `CharacterDeathSystem`'s member check) and is used by the impact check.
 - **Events are read once per new tick.** Presentation reads `HitEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
 - **Looks are content, not code.** Sprites, clip frame rates, hit frames, tints and layer orders live in the content assets' looks and `PresentationConfig`. The simulation never reads a look; the converter ignores them.
-- **Content assets** (`Pit.ContentAssets`) are read at runtime only by presentation, only for looks and maps, and only through `ContentAssetIndex` (Task 4). Rules still read only the blob.
+- **Content assets** (`Pit.ContentAssets`) are read at runtime only by presentation, only for looks and maps, and only through `ContentAssetIndex` (Task 5). Rules still read only the blob.
 - **One source of truth for maps:** a location's walkable cells come only from its painted `LocationMap` prefab (ground tile present, no wall tile). `LocationAsset.Size` and `BlockedCells` are removed.
 - **Projection unchanged:** an isometric `Grid` with cell size (1, 0.5, 1); every map prefab's grid matches the scene's (tested).
 - **Unity skill vs `CLAUDE.md`:** `sprite-editor` and `create-tile-palette-or-rule-tiles` change importer settings through `script eval` in the open editor, which `CLAUDE.md` forbids. Asset generation and import settings go through a throwaway batchmode `-executeMethod` editor script (editor closed, guidelines section 6), deleted afterwards; tests check what it produced.
-- **Performance ceilings stay:** the simulation tick ceilings of Plan 03 (10 ms) and 250 visible unit views synced under 2 ms per frame, now with layers and animation (Task 10).
+- **Performance ceilings stay:** the simulation tick ceilings of Plan 03 (10 ms) and 250 visible unit views synced under 2 ms per frame, now with layers and animation (Task 11).
 
 ## Review Focus
 
 1. **A swing whose target dies, leaves or walks out of range before its impact** lands nothing on it, and the cooldown stays spent; the attacker's AI picks a new target after the swing. → `TargetDiesBeforeImpact_NoHit_CooldownSpent`, `TargetOutOfRangeAtImpact_NoHit`, `TargetRecalledBeforeImpact_NoHit` in Task 2.
 2. **The attacker dies, is recalled or is ordered to move mid-swing:** no hit lands later (not even after the character comes back), and a move order is followed at once. → `AttackerDiesBeforeImpact_NoHit`, `DiedMidSwing_NoHitAfterRejoin`, `RecalledMidSwing_NoHitAfterSentAgain`, `ManualMoveCancelsSwing` in Task 2.
-3. **Several ticks in one frame** (a hitch, `timeScale`): only the newest tick's numbers appear, a unit that died in a skipped tick just disappears, nothing throws. → `SeveralTicksInOneFrame_OnlyNewestTickNumbers` in Task 3, `DiedInSkippedTick_ViewReleasedWithoutCorpse` in Task 8.
-4. **The watched location changes while things play:** numbers, corpses and the old map instance go; nothing from the old location is drawn in the new one. → `LocationSwitch_ReleasesNumbers` in Task 3, `LocationSwitch_DestroysOldMap` in Task 6, `LocationSwitch_ReleasesCorpses` in Task 8.
-5. **Gear changes on a drawn character** (a field equip, an unequip) and **pooled views reused by another unit** never show stale gear or a stale animation. → `FieldEquip_RedrawsLayer`, `PooledView_OtherCharacter_ShowsItsGear` in Task 9; `PooledView_StartsIdle` in Task 7.
+3. **Several ticks in one frame** (a hitch, `timeScale`): only the newest tick's numbers appear, a unit that died in a skipped tick just disappears, nothing throws. → `SeveralTicksInOneFrame_OnlyNewestTickNumbers` in Task 3, `DiedInSkippedTick_ViewReleasedWithoutCorpse` in Task 9.
+4. **The watched location changes while things play:** numbers, corpses and the old map instance go; nothing from the old location is drawn in the new one. → `LocationSwitch_ReleasesNumbers` in Task 3, `LocationSwitch_DestroysOldMap` in Task 7, `LocationSwitch_ReleasesCorpses` in Task 9.
+5. **Gear changes on a drawn character** (a field equip, an unequip) and **pooled views reused by another unit** never show stale gear or a stale animation. → `FieldEquip_RedrawsLayer`, `PooledView_OtherCharacter_ShowsItsGear` in Task 10; `PooledView_StartsIdle` in Task 8.
 
 ---
 
@@ -63,21 +63,24 @@ Assets/_Pit/Scripts/
   Sim/Units/LivingUnits.cs                  new (Task 2)
   Sim/Units/UnitFactory.cs, UnitComponents.cs   Swing on every unit, SkillUseResult.Swinging (Task 2)
   Sim/Movement/UnitMovementSystem.cs, Sim/AI/*DecisionSystem.cs, Sim/AI/ManualCommandSystem.cs   (Task 2)
-  ContentAssets/  Pit.ContentAssets.asmdef  moved from Authoring/ContentAssets (Task 4)
-    ContentCatalog.cs                        new (Task 4)
-    LocationMap.cs                           new (Task 5)
-    SpriteClip.cs, BodyLook.cs, GearLook.cs  new (Task 7, GearLook Task 9)
-  Authoring/ContentCatalogAuthoring.cs      reads ContentCatalog (Task 4)
-  Authoring/MapReader.cs                    new (Task 5)
-  Presentation/ ContentAssetIndex.cs        new (Task 4)
+  ContentAssets/  Pit.ContentAssets.asmdef  moved from Authoring/ContentAssets (Task 5)
+    ContentCatalog.cs                        new (Task 5)
+    LocationMap.cs                           new (Task 6)
+    SpriteClip.cs, BodyLook.cs, GearLook.cs  new (Task 8, GearLook Task 10)
+  Presentation/Settings/DisplaySettings.cs  new (Task 4)
+  App/SettingsStore.cs                      new: settings.json apart from the save (Task 4)
+  DevTools/                                 number toggles on the debug panel (Task 4)
+  Authoring/ContentCatalogAuthoring.cs      reads ContentCatalog (Task 5)
+  Authoring/MapReader.cs                    new (Task 6)
+  Presentation/ ContentAssetIndex.cs        new (Task 5)
     ViewPool.cs                              extracted from EntityViewSet (Task 3)
     Hits/HitNumbers.cs, HitNumberView.cs     new (Task 3)
-    Map/MapView.cs                           instantiates the map prefab (Task 6)
-    Units/Facing.cs, ClipPlayer.cs, UnitLayers.cs   new (Tasks 7–9); UnitView, UnitViewFactory, UnitViews extended
-Assets/_Pit/Content/ContentCatalog.asset    (Task 4)
-Assets/_Pit/Content/Locations/Maps/         field_map.prefab, cellar_map.prefab, hub_map.prefab (Task 5)
-Assets/_Pit/Art/Palettes/Placeholders.prefab, Art/Placeholders/Tiles/   (Task 6)
-Assets/_Pit/Art/Placeholders/Units/, Gear/, UnitsAtlas.spriteatlasv2    (Tasks 7, 10)
+    Map/MapView.cs                           instantiates the map prefab (Task 7)
+    Units/Facing.cs, ClipPlayer.cs, UnitLayers.cs   new (Tasks 8–10); UnitView, UnitViewFactory, UnitViews extended
+Assets/_Pit/Content/ContentCatalog.asset    (Task 5)
+Assets/_Pit/Content/Locations/Maps/         field_map.prefab, cellar_map.prefab, hub_map.prefab (Task 6)
+Assets/_Pit/Art/Palettes/Placeholders.prefab, Art/Placeholders/Tiles/   (Task 7)
+Assets/_Pit/Art/Placeholders/Units/, Gear/, UnitsAtlas.spriteatlasv2    (Tasks 8, 11)
 Assets/TextMesh Pro/                         TMP essential resources (Task 3)
 Assets/_Pit/Presentation/PresentationConfig.asset   new fields per task
 docs/design/combat.md, interface-and-graphics.md, world-and-locations.md, characters-and-progression.md, README.md
@@ -148,13 +151,13 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - Modify: `ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (`ImpactTicks`: rejected below 0 or above the code constant `MaxImpactTicks` (a limit against overflow, not a tunable), and non-zero on a passive skill; the message names the skill key), `SkillAsset.cs` (`[Min(0)] public int ImpactTicks;` with a tooltip), `ContentAssetConverter.cs`
 - Modify: shipped skills: `slash` 4, `bite` 4, `whirlwind` 6, `poison_bite` 6, `battle_cry` 5, `second_wind` 5; `drink_*` 0 (instant anyway); passives untouched. (Builder's starting values at the shipped `TicksPerSecond`; Yura tunes them in the assets.)
 - Modify: `Tests/EditMode/Support/SimStateHasher.cs` (hash `Swing` of every unit: enabled, skill, target's `PersistentId`, start and impact ticks)
-- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, each [builder] line of Global Constraints' hit timing written in tagged **[builder]**: ImpactTicks 0, items ignore it, standing still and no new action (potions too) while swinging, stats at the impact, an attack order doesn't cancel, `ImpactTicks` need not be below the cooldown (the next swing starts at the earliest in the tick after the impact), a swing is not saved (also in README section 5, Saving); "Every hit lands instantly" goes; the hit-frame line stays Planned until Task 8), design `README.md` systems table (combat.md no longer lists hit timing as planned), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
+- Modify: `docs/design/combat.md` (hit timing: from Planned to the rule, each [builder] line of Global Constraints' hit timing written in tagged **[builder]**: ImpactTicks 0, items ignore it, standing still and no new action (potions too) while swinging, stats at the impact, an attack order doesn't cancel, `ImpactTicks` need not be below the cooldown (the next swing starts at the earliest in the tick after the impact), a swing is not saved (also in README section 5, Saving); "Every hit lands instantly" goes; the hit-frame line stays Planned until Task 9), design `README.md` systems table (combat.md no longer lists hit timing as planned), guidelines 4.2 (`LivingUnits` among the small structs), 4.3 (order: execution → impact; the swing rules; the system list)
 - Test: `Tests/EditMode/Combat/SwingTests.cs` (new), `CombatRulesTests.cs`, `Tests/EditMode/Units/LivingUnitsTests.cs` (new), `ContentBlobTests.cs`
 
 **Interfaces:**
 - Consumes: `SkillKind`, `StatBlock.CastSpeed` (Task 1).
 - Produces:
-  - `public struct Swing : IComponentData, IEnableableComponent { public ContentId SkillId; public Entity Target; public ContentId ItemId; public uint StartTick; public uint ImpactTick; }` — enabled from its start until its impact is handled; presentation (Tasks 7–8) reads `StartTick`, `ImpactTick` and `Target`.
+  - `public struct Swing : IComponentData, IEnableableComponent { public ContentId SkillId; public Entity Target; public ContentId ItemId; public uint StartTick; public uint ImpactTick; }` — enabled from its start until its impact is handled; presentation (Tasks 8–9) reads `StartTick`, `ImpactTick` and `Target`.
   - `public int CombatRules.CalculateImpactTicks(int baseImpactTicks, int speedPercent)` — 0 for 0, else `max(1, base * 100 / speed)`.
   - `public struct LivingUnits` built from `ComponentLookup<Team>` (read-only) and `ComponentLookup<Dead>` (read-only) plus the `EntityManager`: `bool IsAlive(Entity unit)` (has unit components, `Dead` disabled) and `bool IsAliveIn(Entity unit, int locationIndex)`.
   - `SkillBlob.ImpactTicks`, `SkillDefinition.ImpactTicks`, `SkillAsset.ImpactTicks`.
@@ -250,13 +253,49 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - [ ] **Step 3: Implement.** `HitNumbers` reads `HitEvent` and `HealEvent` with read-only queries on a new tick, filters by the watched location index, takes a `HitNumberView` (a `TextMeshPro` on the `Overlay` layer) from its `ViewPool`, and moves and fades active numbers every frame. `ReadOnlyPresentationTests` stays green.
 - [ ] **Step 4: Run the new fixtures, the presentation fixtures and the whole EditMode suite.**
 - [ ] **Step 5: Smoke:** `tools/run-editmode-tests.ps1 -Platform PlayMode` (editor closed) and attach the screenshot with numbers to the report; otherwise pending.
-- [ ] **Step 6: Commit** `feat: hit and heal events, damage and heal numbers (Plan 04 Task 3)`. M1's PR follows (whole-PR review: architecture, design, performance).
+- [ ] **Step 6: Commit** `feat: hit and heal events, damage and heal numbers (Plan 04 Task 3)`.
+
+### Task 4: Display settings: damage and heal numbers on or off
+
+**Reviewers:** architecture, design
+
+Yura (2026-12-07): the player can switch the damage and heal numbers off. The settings window comes with Plan 05; until then the debug panel holds the two switches. **[builder]** Two separate switches (damage numbers, heal numbers), both on by default; settings are saved in their own file apart from the game save (as the design already says for path display), so they survive a new game and a broken save.
+
+**Files:**
+- Create: `Presentation/Settings/DisplaySettings.cs`, `App/SettingsStore.cs`
+- Modify: `HitNumbers.cs` (shows a kind only while its switch is on; switching a kind off releases its active numbers), `PresentationInstaller.cs` / `PitLifetimeScope.cs` (the settings instance and the store, the file in the directory `SaveLocation` picks, so `-pitSaveDir` covers it), `DevTools` (`PanelLayout`, `DebugPanel`: two toggles "Damage numbers", "Heal numbers"; each change is one call to `DisplaySettings` and one save)
+- Modify: interface-and-graphics.md (a "Settings" part: **[Yura, 2026-12-07]** damage and heal numbers can be switched off; **[builder]** two switches, on by default, saved apart from the game save in `settings.json`, set from the debug panel until the settings window), design README section 5 (Saving: settings are a separate file), guidelines 5 (settings: a plain presentation class, persisted by `SettingsStore` in `Pit.App`; presentation never reads the file itself)
+- Test: `Tests/EditMode/Presentation/DisplaySettingsTests.cs`, `Tests/EditMode/App/SettingsStoreTests.cs`, `Tests/EditMode/DevTools/` (the toggles)
+
+**Interfaces:**
+- Consumes: `HitNumbers` (Task 3), `SaveLocation` (Plan 03).
+- Produces:
+  - `public sealed class DisplaySettings` — `bool ShowDamageNumbers { get; set; } = true`, `bool ShowHealNumbers { get; set; } = true`; no change events: readers poll it each frame (`HitNumbers.Sync`).
+  - `public sealed class SettingsStore` (namespace `Pit.App`) — `SettingsStore(string path)`, `void Load(DisplaySettings settings)` (a missing file leaves the defaults; an unreadable one logs a warning, keeps the defaults and is replaced on the next save), `void Save(DisplaySettings settings)` (writes `settings.json` with `JsonUtility` through a `.tmp` file and a replace). Plan 05's path display setting is stored here too.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void DamageNumbersOff_HitShowsNoNumber()
+[Test] public void HealNumbersOff_HealShowsNoNumber_DamageStillShown()
+[Test] public void SwitchingOff_ReleasesActiveNumbersOfThatKind()
+[Test] public void Settings_RoundTrip()                          // save, load into a fresh instance: same switches
+[Test] public void MissingFile_Defaults()
+[Test] public void BrokenFile_DefaultsAndWarning()
+[Test] public void SettingsFile_InTheSaveDirectory_NotTheSave()   // next to save.json, never inside it
+[Test] public void PanelToggle_ChangesAndSavesSetting()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.** The settings load once at start, before the first presentation frame.
+- [ ] **Step 4: Run the new fixtures, the presentation and DevTools fixtures and the whole EditMode suite; the PlayMode smoke test through the script** (editor closed; otherwise pending).
+- [ ] **Step 5: Commit** `feat: switch damage and heal numbers off (Plan 04 Task 4)`. M1's PR follows (whole-PR review: architecture, design, performance).
 
 ---
 
 ## M2 — painted maps
 
-### Task 4: Content assets in their own assembly, one catalog
+### Task 5: Content assets in their own assembly, one catalog
 
 **Reviewers:** architecture, design
 
@@ -288,9 +327,9 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement** the move (no behavior change), the catalog and the index. Reopen `Simulation.unity` in a batchmode script to set `Catalog` (editor closed), or ask Yura to drag the asset in once if the editor must stay open.
 - [ ] **Step 4: Run the whole EditMode suite** (everything that converts content).
-- [ ] **Step 5: Commit** `refactor: content assets assembly and one catalog (Plan 04 Task 4)`.
+- [ ] **Step 5: Commit** `refactor: content assets assembly and one catalog (Plan 04 Task 5)`.
 
-### Task 5: Maps baked from a painted Tilemap
+### Task 6: Maps baked from a painted Tilemap
 
 **Reviewers:** architecture, design
 
@@ -326,9 +365,9 @@ SimResolveGroup  ... damage (emits HitEvent) → death ...
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement** the reader and the converter change; generate the three prefabs; remove the old fields.
 - [ ] **Step 4: Run the whole EditMode suite** (the balance and integration tests bake the shipped content).
-- [ ] **Step 5: Commit** `feat: location maps painted as tilemaps (Plan 04 Task 5)`.
+- [ ] **Step 5: Commit** `feat: location maps painted as tilemaps (Plan 04 Task 6)`.
 
-### Task 6: The painted map on screen and a palette to paint with
+### Task 7: The painted map on screen and a palette to paint with
 
 **Reviewers:** architecture, design, performance
 
@@ -341,7 +380,7 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 - Test: `Tests/EditMode/Presentation/MapViewTests.cs`, `Tests/EditMode/Content/LocationMapsTests.cs`
 
 **Interfaces:**
-- Consumes: `ContentAssetIndex.TryGetLocation` (Task 4), `LocationAsset.Map` (Task 5).
+- Consumes: `ContentAssetIndex.TryGetLocation` (Task 5), `LocationAsset.Map` (Task 6).
 - Produces: `PresentationScene.MapRoot`; `MapView.Instance` (`LocationMap?`, the drawn map, for tests).
 
 - [ ] **Step 1: Write failing tests**
@@ -358,13 +397,13 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** The old `MapView` painting code goes. The prefab is instantiated once per location change, never per frame.
 - [ ] **Step 4: Run the presentation fixtures and the whole EditMode suite; the PlayMode smoke test through the script** (editor closed; otherwise pending).
-- [ ] **Step 5: Commit** `feat: draw the painted map, placeholder palette (Plan 04 Task 6)`. M2's PR follows (whole-PR review: architecture, design, performance). The report tells Yura how to paint: open `field_map.prefab`, Window → 2D → Tile Palette → `Placeholders`, pick the `Walls` tilemap, paint, save, press Play.
+- [ ] **Step 5: Commit** `feat: draw the painted map, placeholder palette (Plan 04 Task 7)`. M2's PR follows (whole-PR review: architecture, design, performance). The report tells Yura how to paint: open `field_map.prefab`, Window → 2D → Tile Palette → `Placeholders`, pick the `Walls` tilemap, paint, save, press Play.
 
 ---
 
 ## M3 — characters
 
-### Task 7: Looks, facing and the frame player (idle, walk)
+### Task 8: Looks, facing and the frame player (idle, walk)
 
 **Reviewers:** architecture, design, performance
 
@@ -383,7 +422,7 @@ Skills: `sprite-editor` (pivots, filtering, through the batchmode script).
   - `[Serializable] public sealed class SpriteClip { public Sprite[] Front = Array.Empty<Sprite>(); public Sprite[] Back = Array.Empty<Sprite>(); [Min(0.01f)] public float FramesPerSecond = 8f; }`
   - `[Serializable] public sealed class BodyLook { public SpriteClip Idle, Walk, Attack, Die; [Min(0)] public int AttackHitFrame; public Color Tint = Color.white; }`
   - `public enum Facing { FrontRight, FrontLeft, BackRight, BackLeft }` and `public readonly struct FacingRules` with `Facing From(Vector2 screenDelta, Facing previous, float threshold)` (x ≥ 0 right, y > 0 back; under the threshold the previous one), `bool IsMirrored(Facing)`, `bool IsBack(Facing)`.
-  - `public readonly struct ClipPlayer` with `int LoopFrame(int frameCount, float framesPerSecond, float elapsed)` and `int OnceFrame(int frameCount, float framesPerSecond, float elapsed)` (holds the last frame); Task 8 adds the attack timing.
+  - `public readonly struct ClipPlayer` with `int LoopFrame(int frameCount, float framesPerSecond, float elapsed)` and `int OnceFrame(int frameCount, float framesPerSecond, float elapsed)` (holds the last frame); Task 9 adds the attack timing.
   - `UnitView.Facing`, `UnitView.Clip` (`UnitClip { Idle, Walk, Attack, Die }`), `UnitView.ClipStart` (seconds).
 
 - [ ] **Step 1: Write failing tests**
@@ -407,9 +446,9 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** A sprite is written only when the frame, facing or look changes (the view remembers them, as it does its position). `WorldPointer` picking stays radius based.
 - [ ] **Step 4: Run the presentation fixtures and the whole EditMode suite.**
-- [ ] **Step 5: Commit** `feat: unit looks, facing, idle and walk (Plan 04 Task 7)`.
+- [ ] **Step 5: Commit** `feat: unit looks, facing, idle and walk (Plan 04 Task 8)`.
 
-### Task 8: Attack timed to the impact, death
+### Task 9: Attack timed to the impact, death
 
 **Reviewers:** architecture, design, performance
 
@@ -419,7 +458,7 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 - Test: `ClipPlayerTests.cs`, `UnitViewsTests.cs`
 
 **Interfaces:**
-- Consumes: `Swing` (Task 2), `UnitDiedEvent`, `BodyLook.AttackHitFrame` (Task 7).
+- Consumes: `Swing` (Task 2), `UnitDiedEvent`, `BodyLook.AttackHitFrame` (Task 8).
 - Produces: `int ClipPlayer.AttackFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact)` — frames before the hit frame are spread evenly over `secondsToImpact` (the hit frame shows exactly at it), the rest play at `framesPerSecond`, then the clip ends (returns -1, the view goes back to idle or walk). `UnitViews.CorpseCount` (tests).
 
 - [ ] **Step 1: Write failing tests**
@@ -439,9 +478,9 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** Corpses read nothing from the world after their entity is gone (guidelines 5).
 - [ ] **Step 4: Run the presentation fixtures, the whole EditMode suite and the PlayMode smoke test** (script, editor closed; otherwise pending).
-- [ ] **Step 5: Commit** `feat: attack clip timed to the impact, death clip (Plan 04 Task 8)`.
+- [ ] **Step 5: Commit** `feat: attack clip timed to the impact, death clip (Plan 04 Task 9)`.
 
-### Task 9: Equipment drawn on characters
+### Task 10: Equipment drawn on characters
 
 **Reviewers:** architecture, design, performance
 
@@ -453,7 +492,7 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 - Test: `Tests/EditMode/Presentation/UnitLayersTests.cs`, `UnitViewsTests.cs`, `LooksTests.cs`
 
 **Interfaces:**
-- Consumes: `ContentAssetIndex.TryGetItem` (Task 4), the frame player (Tasks 7–8), `EquipmentLayout` (slots 0–5 are MainHand, OffHand, Helmet, Armor, Gloves, Boots).
+- Consumes: `ContentAssetIndex.TryGetItem` (Task 5), the frame player (Tasks 8–9), `EquipmentLayout` (slots 0–5 are MainHand, OffHand, Helmet, Armor, Gloves, Boots).
 - Produces:
   - `[Serializable] public sealed class GearClips { public SpriteClip Idle, Walk, Attack, Die; }` and `[Serializable] public sealed class GearLook { public GearClips Worn = new GearClips(); public GearClips OffHand = new GearClips(); public Color Tint = Color.white; }` — `OffHand` is used only by a one-handed weapon in the off hand.
   - `public enum UnitLayer { Body, MainHand, OffHand, Helmet, Armor, Gloves, Boots }` (appearance layers of the character editor append later).
@@ -479,19 +518,19 @@ public void Facing_FromScreenDelta(float x, float y, Facing expected)
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the presentation fixtures and the whole EditMode suite.**
-- [ ] **Step 5: Commit** `feat: equipment drawn on characters (Plan 04 Task 9)`.
+- [ ] **Step 5: Commit** `feat: equipment drawn on characters (Plan 04 Task 10)`.
 
-### Task 10: Shipped looks, atlas, measured
+### Task 11: Shipped looks, atlas, measured
 
 **Reviewers:** architecture, design, performance
 
 Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing and pivots, through the batchmode script).
 
 **Files:**
-- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots for the three new items below) on the humanoid rig of Task 7, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, `cloth_armor`, `cloth_gloves`, `cloth_boots`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
+- Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots for the three new items below) on the humanoid rig of Task 8, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, `cloth_armor`, `cloth_gloves`, `cloth_boots`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
 - Create: placeholder gear items (Yura, 2026-12-07) `cloth_armor` (Armor), `cloth_gloves` (Gloves), `cloth_boots` (Boots) in `Content/Items/`, modeled on `leather_cap` (starting rank, rarity, a small `Defense`/`MaxHp` modifier, the same kind of price; Yura tunes them), listed in `ContentCatalog` and sold by `general_store`; update any test that counts shipped items or shop entries, and items-and-enhancement.md / economy.md where they list the shipped gear or the shop's goods
 - Create: `Art/Placeholders/UnitsAtlas.spriteatlasv2` (unit and gear sheets; packing on for players; the project's sprite packer mode left as it is if already enabled)
-- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 9's EditMode tests)
+- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 10's EditMode tests)
 - Modify: design README state line (Plan 04 done), interface-and-graphics.md (placeholders cover every shipped class, enemy and main-slot item), guidelines 6 (the measured numbers), `docs/plans/roadmap.md` and this plan's Status (in the milestone PR, last change)
 - Test: `LooksTests.cs`, `StressTests.cs`, `SliceSmokeTests.cs`
 
@@ -508,4 +547,4 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Generate the sheets and the atlas; fill the looks.**
 - [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed). A ceiling missed goes to Yura with the profile before anything is optimized.
-- [ ] **Step 5: Commit** `feat: shipped placeholder looks and atlas (Plan 04 Task 10)`. M3's PR follows; then the whole-`main` review by every role.
+- [ ] **Step 5: Commit** `feat: shipped placeholder looks and atlas (Plan 04 Task 11)`. M3's PR follows; then the whole-`main` review by every role.
