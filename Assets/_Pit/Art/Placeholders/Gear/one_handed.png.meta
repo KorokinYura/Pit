@@ -1,0 +1,1517 @@
+fileFormatVersion: 2
+guid: 28f980ae217331b428c2b4f4b7dcf068
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3182211904935380697
+    second: one_handed_0
+  - first:
+      213: -199501323300193128
+    second: one_handed_1
+  - first:
+      213: -995751321548891925
+    second: one_handed_2
+  - first:
+      213: -3920859867072424844
+    second: one_handed_3
+  - first:
+      213: 6675549910938899690
+    second: one_handed_4
+  - first:
+      213: 8751191022705885587
+    second: one_handed_5
+  - first:
+      213: 4301647766943484711
+    second: one_handed_6
+  - first:
+      213: 5298908091066874479
+    second: one_handed_7
+  - first:
+      213: -5496323911646214510
+    second: one_handed_8
+  - first:
+      213: 6968149700105021644
+    second: one_handed_9
+  - first:
+      213: -3572619279205309618
+    second: one_handed_10
+  - first:
+      213: -7089598701484228713
+    second: one_handed_11
+  - first:
+      213: -768528735306326906
+    second: one_handed_12
+  - first:
+      213: -6149122405178594423
+    second: one_handed_13
+  - first:
+      213: -8939994767405896357
+    second: one_handed_14
+  - first:
+      213: -9004123888514110870
+    second: one_handed_15
+  - first:
+      213: 2117917444917456152
+    second: one_handed_16
+  - first:
+      213: -4967121173841877276
+    second: one_handed_17
+  - first:
+      213: -6033752257629964568
+    second: one_handed_18
+  - first:
+      213: -2153057278954263488
+    second: one_handed_19
+  - first:
+      213: 5414250162846777220
+    second: one_handed_20
+  - first:
+      213: 4091573068124100923
+    second: one_handed_21
+  - first:
+      213: -6128481896406015326
+    second: one_handed_22
+  - first:
+      213: 4948928264404482709
+    second: one_handed_23
+  - first:
+      213: 2374642723298346691
+    second: one_handed_24
+  - first:
+      213: 3605444865369846438
+    second: one_handed_25
+  - first:
+      213: -3131807570794683707
+    second: one_handed_26
+  - first:
+      213: -1596249717640858140
+    second: one_handed_27
+  - first:
+      213: 7604748809667728309
+    second: one_handed_28
+  - first:
+      213: 1941071368719698960
+    second: one_handed_29
+  - first:
+      213: 5589581282149848128
+    second: one_handed_30
+  - first:
+      213: 5619268843912464078
+    second: one_handed_31
+  - first:
+      213: -1729309784485223351
+    second: one_handed_32
+  - first:
+      213: -9203994049126065994
+    second: one_handed_33
+  - first:
+      213: 8933324904068598598
+    second: one_handed_34
+  - first:
+      213: 383127619278737370
+    second: one_handed_35
+  - first:
+      213: -6158315644518998225
+    second: one_handed_36
+  - first:
+      213: 6468719860949418986
+    second: one_handed_37
+  - first:
+      213: -8534460529605489655
+    second: one_handed_38
+  - first:
+      213: -638548641602215842
+    second: one_handed_39
+  - first:
+      213: 6206148695036084883
+    second: one_handed_40
+  - first:
+      213: 589607781881440814
+    second: one_handed_41
+  - first:
+      213: 2102408274080512186
+    second: one_handed_42
+  - first:
+      213: -196501165321495532
+    second: one_handed_43
+  - first:
+      213: 1408495297384664901
+    second: one_handed_44
+  - first:
+      213: -3167982891106766447
+    second: one_handed_45
+  - first:
+      213: 2142201464460972041
+    second: one_handed_46
+  - first:
+      213: -6127781365734522190
+    second: one_handed_47
+  - first:
+      213: 6007176872718164444
+    second: one_handed_48
+  - first:
+      213: 3805016612266484512
+    second: one_handed_49
+  - first:
+      213: 1848479413163016183
+    second: one_handed_50
+  - first:
+      213: -4144165987822619180
+    second: one_handed_51
+  - first:
+      213: 8510290896849816256
+    second: one_handed_52
+  - first:
+      213: -6337712271431234635
+    second: one_handed_53
+  - first:
+      213: 7839432305425652896
+    second: one_handed_54
+  - first:
+      213: 3278195960955470165
+    second: one_handed_55
+  - first:
+      213: -3503823724803307951
+    second: one_handed_56
+  - first:
+      213: 7178662092501166198
+    second: one_handed_57
+  - first:
+      213: 8995295896450300750
+    second: one_handed_58
+  - first:
+      213: -9175483757120450708
+    second: one_handed_59
+  - first:
+      213: 1152224485261230346
+    second: one_handed_60
+  - first:
+      213: 6594813886867124084
+    second: one_handed_61
+  - first:
+      213: -702352241483803695
+    second: one_handed_62
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: one_handed_idle_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 691
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a6c3e2d8dfb97554cbd0eb13a064dc4c
+      internalID: 773101289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_idle_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 691
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e455840a6afa6ee4e88d8a7e119e74bd
+      internalID: 150787607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_idle_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 645
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ef32e982a904b424a81938b5755b24c3
+      internalID: 843117913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_idle_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 645
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dd4a8a494beb33d4099e75a2b5949460
+      internalID: 1261671102
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 599
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f3563243c9995be408076d094e2d7c60
+      internalID: -22358429
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 599
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1348496aa2e906943b3fc6f788df5f67
+      internalID: 1402240624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 599
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 607619a5635952149854e21529d01eb6
+      internalID: 1719977807
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_front_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 599
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bd787df30d065664085c41c8b49d5078
+      internalID: -2112033556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 553
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 219e6b9cc9ff31544b2b5f775e888e90
+      internalID: 1336854823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 553
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 90e1c6e0df7ee3349b5f64063148e35c
+      internalID: -1904705266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 553
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 233a82d7ceaf5744b89a2f72c1165022
+      internalID: -1319003651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_walk_back_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 553
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9523cffdafb19224894b73558aed4cd0
+      internalID: -1036894009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 507
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ff305c2c688c6e943ba89b5c99fbad44
+      internalID: 1569251011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 507
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4156be4f20b389147a0c398a0b19b2ff
+      internalID: 324845797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 507
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9c98424aa6ff7b5489695bbc8b35eed6
+      internalID: 1694962167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_front_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 507
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 46e7a995b729f834f8fcc1712e2ec66f
+      internalID: -868916130
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 461
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f660c9fbce84e5948bfa6740eb56af64
+      internalID: -1089023935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 461
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e49795cdaaf4ba844a5e4e9bfefdddd4
+      internalID: 1384946311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 461
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d35ccbab10ea4ec40942f3a79263e1b2
+      internalID: -1358238687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_attack_back_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 461
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b52fe190c780f0418a9b3105c91e186
+      internalID: 960988792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 415
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b8e6a748962385e4c9917242b69d17d8
+      internalID: -735446303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 415
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f7816d0dfe1f51a4488ff7bc232cff1a
+      internalID: 646636026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 415
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbeb6ec1b6a21794697df8ae88f2e348
+      internalID: 379547550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 369
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ded2757622f8a6c42a23316f6a3ac2dd
+      internalID: 1525426959
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 369
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6a7055cd078a5b24c8bc985ae59f28a4
+      internalID: 1020423644
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_die_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 369
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f2465f5bf38c4264f8e273241895eca3
+      internalID: -213164474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_idle_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 323
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 32ebbd298f7872f48bee23f22fb7e618
+      internalID: -258566275
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_idle_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 323
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3322fde42dda05641b3b78d037f6101f
+      internalID: -410687741
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_idle_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 277
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c6e51f398d988bd4d97473c500014375
+      internalID: -1880516427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_idle_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 277
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c4ff5b0565587144f93759736ab209a7
+      internalID: 778339551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 231
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ffb93dcf704b98347b955299a06f348e
+      internalID: -1664624963
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 231
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f9a8ea759f3bb534db635004373897b0
+      internalID: 807229856
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 231
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 07dca9eeba0a8404986f5ecee3228491
+      internalID: -533151648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_front_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 231
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 6dbb8d70d36eb0148a98148cdcefb9a1
+      internalID: -1845829970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 185
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d327a3f1ca49cdf4f86ac57460bcec35
+      internalID: 1572074912
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 185
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fbf97eb37ca480542b1a6a1124d4fefc
+      internalID: -1761368932
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 185
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6d51a5ea47dcb04ba3e67338dc41fe8
+      internalID: -472100582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_walk_back_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 185
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1b5539f5570192c4785a47e7ac310e5e
+      internalID: -55831703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 139
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48c3f194e81cb7a4fb4efa8513f39a6d
+      internalID: 2086671960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 139
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49aef1c61b200504990a51e487bbe992
+      internalID: 1602478320
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 139
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14d0ca85ce2122546a5dcb09a4b23121
+      internalID: -1074174523
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_front_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 139
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3f8eb2f844c973444ac5639c12af79d3
+      internalID: -1840001642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 93
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2f7ab68b74037d14ca221854fef9080c
+      internalID: -1191889490
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 93
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 58fe470d1d093b745809b0fe5abd616f
+      internalID: -1923666444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 93
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8986f50624e865948bc379df086da26f
+      internalID: 1577122050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_attack_back_3
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 93
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9ac73631bc90bd94e996a279732301da
+      internalID: 1937958607
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 47
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acf2b7ae2b04506498558cbd512287dd
+      internalID: -1372410384
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_front_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 47
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 05d6d6de9d3fe2344822b471e225519d
+      internalID: -1814846253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_front_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 47
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: dc390bac5914409428f828c8eb3e7798
+      internalID: 1504904904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c251f6d672bbdd2458a66f8fbdfbc721
+      internalID: 396649289
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_back_1
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 1
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 980eb158cfefc6b4cbda9868e5552bde
+      internalID: -1586666517
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: one_handed_offhand_die_back_2
+      rect:
+        serializedVersion: 2
+        x: 59
+        y: 1
+        width: 27
+        height: 44
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 97ef708a4a4cb0e4e916441d0834b629
+      internalID: -1505245193
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 52688daf8fb8a7048b0323e23385a302
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      one_handed_attack_back_0: -1089023935
+      one_handed_attack_back_1: 1384946311
+      one_handed_attack_back_2: -1358238687
+      one_handed_attack_back_3: 960988792
+      one_handed_attack_front_0: 1569251011
+      one_handed_attack_front_1: 324845797
+      one_handed_attack_front_2: 1694962167
+      one_handed_attack_front_3: -868916130
+      one_handed_die_back_0: 1525426959
+      one_handed_die_back_1: 1020423644
+      one_handed_die_back_2: -213164474
+      one_handed_die_front_0: -735446303
+      one_handed_die_front_1: 646636026
+      one_handed_die_front_2: 379547550
+      one_handed_idle_back_0: 843117913
+      one_handed_idle_back_1: 1261671102
+      one_handed_idle_front_0: 773101289
+      one_handed_idle_front_1: 150787607
+      one_handed_offhand_attack_back_0: -1191889490
+      one_handed_offhand_attack_back_1: -1923666444
+      one_handed_offhand_attack_back_2: 1577122050
+      one_handed_offhand_attack_back_3: 1937958607
+      one_handed_offhand_attack_front_0: 2086671960
+      one_handed_offhand_attack_front_1: 1602478320
+      one_handed_offhand_attack_front_2: -1074174523
+      one_handed_offhand_attack_front_3: -1840001642
+      one_handed_offhand_die_back_0: 396649289
+      one_handed_offhand_die_back_1: -1586666517
+      one_handed_offhand_die_back_2: -1505245193
+      one_handed_offhand_die_front_0: -1372410384
+      one_handed_offhand_die_front_1: -1814846253
+      one_handed_offhand_die_front_2: 1504904904
+      one_handed_offhand_idle_back_0: -1880516427
+      one_handed_offhand_idle_back_1: 778339551
+      one_handed_offhand_idle_front_0: -258566275
+      one_handed_offhand_idle_front_1: -410687741
+      one_handed_offhand_walk_back_0: 1572074912
+      one_handed_offhand_walk_back_1: -1761368932
+      one_handed_offhand_walk_back_2: -472100582
+      one_handed_offhand_walk_back_3: -55831703
+      one_handed_offhand_walk_front_0: -1664624963
+      one_handed_offhand_walk_front_1: 807229856
+      one_handed_offhand_walk_front_2: -533151648
+      one_handed_offhand_walk_front_3: -1845829970
+      one_handed_walk_back_0: 1336854823
+      one_handed_walk_back_1: -1904705266
+      one_handed_walk_back_2: -1319003651
+      one_handed_walk_back_3: -1036894009
+      one_handed_walk_front_0: -22358429
+      one_handed_walk_front_1: 1402240624
+      one_handed_walk_front_2: 1719977807
+      one_handed_walk_front_3: -2112033556
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

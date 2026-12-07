@@ -357,15 +357,8 @@ namespace Pit.Save
 
             private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)
             {
-                for (int slot = 0; slot < layout.Count; slot++)
-                {
-                    if (layout.KindAt(slot) == kind)
-                    {
-                        return slot;
-                    }
-                }
-
-                throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
+                int slot = layout.SlotOf(kind);
+                return slot >= 0 ? slot : throw new InvalidOperationException($"The equipment layout has no {kind} slot.");
             }
 
             private void RestoreSkillBar(Entity character, CharacterRecord record, HashSet<int> knownSkills)

@@ -7,7 +7,9 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Tests.Support;
 using UnityEditor;
+using UnityEditor.U2D;
 using UnityEngine;
+using UnityEngine.U2D;
 
 namespace Pit.Tests.Content
 {
@@ -16,6 +18,8 @@ namespace Pit.Tests.Content
     {
         private const string PresentationConfigPath = "Assets/_Pit/Presentation/PresentationConfig.asset";
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
+        private const string GearFolder = "Assets/_Pit/Art/Placeholders/Gear/";
+        private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const float PlaceholderPixelsPerUnit = 64f;
 
         [Test]
@@ -49,6 +53,175 @@ namespace Pit.Tests.Content
 
             Assert.That(config.FrontLayerOrder, Is.EquivalentTo(layers), "front");
             Assert.That(config.BackLayerOrder, Is.EquivalentTo(layers), "back");
+        }
+
+        /// <summary>
+        /// The off hand is drawn behind the body and the main hand in front of it, both facing the viewer and facing away:
+        /// a character facing right holds its main hand on the near side either way (Task 10's design review).
+        /// </summary>
+        [Test]
+        public void ShippedLayerOrders_OffHandBehindBody_MainHandOnTop()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            var expected = new[] { UnitLayer.OffHand, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.MainHand };
+
+            Assert.That(config.FrontLayerOrder, Is.EqualTo(expected), "front");
+            Assert.That(config.BackLayerOrder, Is.EqualTo(expected), "back");
+        }
+
+        /// <summary>Every drawn slot (weapon, shield, helmet, armor, gloves, boots) has a shipped item with a look.</summary>
+        [Test]
+        public void ShippedGear_CoversAllSixDrawnSlots()
+        {
+            var slots = new Dictionary<string, EquipmentType[]>
+            {
+                ["weapon"] = new[] { EquipmentType.OneHandedWeapon, EquipmentType.TwoHandedWeapon },
+                ["shield"] = new[] { EquipmentType.Shield },
+                ["helmet"] = new[] { EquipmentType.Helmet },
+                ["armor"] = new[] { EquipmentType.Armor },
+                ["gloves"] = new[] { EquipmentType.Gloves },
+                ["boots"] = new[] { EquipmentType.Boots },
+            };
+            var items = ShippedMainSlotItems();
+
+            foreach (var (slot, types) in slots)
+            {
+                Assert.That(items.Exists(item => System.Array.IndexOf(types, item.Equipment) >= 0 && !item.Look.Worn.IsEmpty), Is.True, $"a shipped {slot} with a look");
+            }
+        }
+
+        /// <summary>The placeholder cloth set (Yura, 2026-12-07): starting-rank armor pieces modeled on leather_cap, sold by the general store.</summary>
+        [Test]
+        public void GeneralStore_SellsTheClothSet()
+        {
+            var catalog = new ShippedContent().LoadCatalog();
+            var store = catalog.Assets.Find(asset => asset is ShopAsset && asset.name == "general_store") as ShopAsset;
+            var cap = (ItemAsset)catalog.Assets.Find(asset => asset is ItemAsset && asset.name == "leather_cap");
+
+            Assert.That(store, Is.Not.Null, "general_store ships");
+            foreach (var (name, type) in new[] { ("cloth_armor", EquipmentType.Armor), ("cloth_gloves", EquipmentType.Gloves), ("cloth_boots", EquipmentType.Boots) })
+            {
+                var item = catalog.Assets.Find(asset => asset is ItemAsset && asset.name == name) as ItemAsset;
+                Assert.That(item, Is.Not.Null, $"{name} is in the content catalog");
+                Assert.That(store!.Items, Does.Contain(item), $"general_store sells {name}");
+                Assert.That(item!.Kind, Is.EqualTo(ItemKind.Equipment), name);
+                Assert.That(item.Equipment, Is.EqualTo(type), name);
+                Assert.That(item.Rank, Is.EqualTo(cap.Rank), $"{name}: the starting rank, as leather_cap");
+                Assert.That(item.Rarity, Is.EqualTo(cap.Rarity), name);
+                Assert.That(item.MaxStack, Is.EqualTo(1), name);
+                Assert.That(item.Price, Is.GreaterThan(0), name);
+                Assert.That(item.Modifiers, Is.Not.Empty, $"{name}: a small stat bonus");
+            }
+        }
+
+        /// <summary>
+        /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon) that fit
+        /// the warrior's rig, cut from its kind's gear sheet, and a visible tint of its own.
+        /// </summary>
+        [Test]
+        public void EveryShippedMainSlotItem_HasCompleteGearLook()
+        {
+            var warrior = WarriorLook();
+            var tints = new Dictionary<Color, string>();
+            foreach (var item in ShippedMainSlotItems())
+            {
+                Assert.That(item.Look.Worn.IsEmpty, Is.False, $"{item.name}: worn look");
+                AssertFitsRig(item.Look.Worn, warrior, $"{item.name}: worn");
+                bool isOneHanded = item.Equipment == EquipmentType.OneHandedWeapon;
+                Assert.That(item.Look.OffHand.IsEmpty, Is.EqualTo(!isOneHanded), $"{item.name}: off-hand clips only for a one-handed weapon");
+                if (isOneHanded)
+                {
+                    AssertFitsRig(item.Look.OffHand, warrior, $"{item.name}: off hand");
+                }
+
+                Assert.That(AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Front[0]), Does.StartWith(GearFolder), $"{item.name}: a gear placeholder sheet");
+                Assert.That(item.Look.Tint.a, Is.EqualTo(1f), $"{item.name}: tint is opaque");
+                Assert.That(tints.TryAdd(item.Look.Tint, item.name), Is.True, $"{item.name} has a tint of its own (same as {(tints.TryGetValue(item.Look.Tint, out var other) ? other : "")})");
+            }
+        }
+
+        /// <summary>A look on an item outside the six main slots would be silently ignored: none ships one.</summary>
+        [Test]
+        public void ShippedItemsOutsideTheMainSlots_HaveNoLook()
+        {
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is ItemAsset item && !default(EquipmentFit).IsMain(item.Equipment))
+                {
+                    Assert.That(item.Look.Worn.IsEmpty && item.Look.OffHand.IsEmpty, Is.True, $"{item.name} is not drawn, so it has no look");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The gear sheets are cut like the warrior's: point filtered, 64 pixels per unit, every frame as big as the body's
+        /// matching frame with the same pivot at the feet, so a gear frame lies exactly over its body frame.
+        /// </summary>
+        [Test]
+        public void GearPlaceholders_AlignedWithTheWarriorFrames()
+        {
+            var warrior = WarriorLook();
+            foreach (var item in ShippedMainSlotItems())
+            {
+                foreach (var clips in new[] { item.Look.Worn, item.Look.OffHand })
+                {
+                    if (clips.IsEmpty)
+                    {
+                        continue;
+                    }
+
+                    foreach (var (gear, body) in new[] { (clips.Idle, warrior.Idle), (clips.Walk, warrior.Walk), (clips.Attack, warrior.Attack), (clips.Die, warrior.Die) })
+                    {
+                        for (int i = 0; i < body.Front.Length; i++)
+                        {
+                            foreach (var (sprite, bodySprite) in new[] { (gear.Front[i], body.Front[i]), (gear.Back[i], body.Back[i]) })
+                            {
+                                string label = $"{item.name}: {sprite.name}";
+                                Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
+                                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
+                                Assert.That(sprite.rect.size, Is.EqualTo(bodySprite.rect.size), label);
+                                Assert.That(sprite.pivot, Is.EqualTo(bodySprite.pivot), label);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Every sprite of every shipped look (bodies, the fallback, gear) is packed by the units atlas, built into players.</summary>
+        [Test]
+        public void UnitSheets_InTheAtlas()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+            var importer = AssetImporter.GetAtPath(AtlasPath) as SpriteAtlasImporter;
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+
+            Assert.That(atlas, Is.Not.Null, "the units atlas ships");
+            Assert.That(importer, Is.Not.Null, "a Sprite Atlas V2");
+            Assert.That(importer!.includeInBuild, Is.True, "packed into players");
+            var packed = new List<string>();
+            foreach (var packable in atlas.GetPackables())
+            {
+                packed.Add(AssetDatabase.GetAssetPath(packable));
+            }
+
+            var sprites = new List<Sprite>(Sprites(config.FallbackLook));
+            foreach (var (_, look, _) in ShippedLooks())
+            {
+                sprites.AddRange(Sprites(look));
+            }
+
+            foreach (var item in ShippedMainSlotItems())
+            {
+                sprites.AddRange(Sprites(item.Look.Worn));
+                sprites.AddRange(Sprites(item.Look.OffHand));
+            }
+
+            foreach (var sprite in sprites)
+            {
+                string path = AssetDatabase.GetAssetPath(sprite);
+                Assert.That(packed.Exists(folder => path == folder || path.StartsWith(folder + "/")), Is.True, $"{sprite.name} ({path}) is packed by the units atlas");
+            }
         }
 
         [Test]
@@ -158,6 +331,45 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(clips.Fits(rig), Is.True, name);
+        }
+
+        private BodyLook WarriorLook()
+        {
+            var warrior = ShippedLooks().Find(look => look.Name == "warrior");
+            Assert.That(warrior.Look, Is.Not.Null, "the warrior is the humanoid rig");
+            return warrior.Look;
+        }
+
+        /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots).</summary>
+        private List<ItemAsset> ShippedMainSlotItems()
+        {
+            var items = new List<ItemAsset>();
+            foreach (var asset in new ShippedContent().LoadCatalog().Assets)
+            {
+                if (asset is ItemAsset item && default(EquipmentFit).IsMain(item.Equipment))
+                {
+                    items.Add(item);
+                }
+            }
+
+            Assert.That(items, Is.Not.Empty);
+            return items;
+        }
+
+        private IEnumerable<Sprite> Sprites(GearClips clips)
+        {
+            foreach (var clip in new[] { clips.Idle, clips.Walk, clips.Attack, clips.Die })
+            {
+                foreach (var sprite in clip.Front)
+                {
+                    yield return sprite;
+                }
+
+                foreach (var sprite in clip.Back)
+                {
+                    yield return sprite;
+                }
+            }
         }
 
         /// <summary>Each shipped class and enemy: its key, its look and its body radius.</summary>

@@ -39,6 +39,9 @@ namespace Pit.Presentation.Units
         /// <summary>How many times equipment was applied to a view: the sync re-reads it only when it can have changed.</summary>
         public int AppliedCount { get; private set; }
 
+        /// <summary>How many layer sortings were written: only the ones that change (one order for both facings writes none on a turn).</summary>
+        public int SortingWrites { get; private set; }
+
         /// <summary>
         /// Shows each main slot's item on its layer and hides the layers of empty slots and of items that can't be drawn.
         /// Call after the view's body look is applied.
@@ -78,7 +81,7 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>Sorts the view's layers for a facing: the facing's order from the config, bottom first.</summary>
+        /// <summary>Sorts the view's layers for a facing: the facing's order from the config, bottom first; writes only the changed ones.</summary>
         public void Order(UnitView view, Facing facing)
         {
             var order = _facing.IsBack(facing) ? _config.BackLayerOrder : _config.FrontLayerOrder;
@@ -89,7 +92,12 @@ namespace Pit.Presentation.Units
 
             for (int i = 0; i < order.Length; i++)
             {
-                view.Renderers[(int)order[i]].sortingOrder = i;
+                var renderer = view.Renderers[(int)order[i]];
+                if (renderer.sortingOrder != i)
+                {
+                    renderer.sortingOrder = i;
+                    SortingWrites++;
+                }
             }
         }
 

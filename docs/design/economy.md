@@ -22,7 +22,7 @@
 
 ## The shop
 
-- One shop in the first version, in the hub. It sells the items listed in its asset (`Assets/_Pit/Content/Shops/`): every starting-rank item, the weakest next-rank items, scrolls, consumables, skill books. **[Yura]**
+- One shop in the first version, in the hub. It sells the items listed in its asset (`Assets/_Pit/Content/Shops/`): every starting-rank item, the weakest next-rank items, scrolls, consumables, skill books. **[Yura]** The shipped `general_store` sells the starting-rank `rusty_sword`, `wooden_shield`, `leather_cap` and cloth set (`cloth_armor`, `cloth_gloves`, `cloth_boots`), the next-rank `iron_sword` and `iron_helmet`, the consumables `heal_potion`, `rage_potion` and `bandage`, the enhancement scrolls and a skill book.
 - Bought items go into the stash or into the inventory of a character in the hub; buying without enough gold or room is refused and nothing changes.
 
 ## Buyback **[Yura, 2026-12-02]**

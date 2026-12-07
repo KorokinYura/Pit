@@ -10,9 +10,9 @@ namespace Pit.ContentAssets
     [Serializable]
     public sealed class GearLook
     {
-        [Tooltip("Drawn in the item's own slot (a two-handed weapon, a shield and armor pieces always; a one-handed weapon in the main hand).")]
+        [Tooltip("Drawn in the item's own slot (a two-handed weapon, a shield and armor pieces always; a one-handed weapon in the main hand). Each clip has the body's frame count; its frame rate is not used (gear plays the body's frames).")]
         public GearClips Worn = new GearClips();
-        [Tooltip("Used only by a one-handed weapon held in the off hand.")]
+        [Tooltip("Used only by a one-handed weapon held in the off hand. Each clip has the body's frame count; its frame rate is not used (gear plays the body's frames).")]
         public GearClips OffHand = new GearClips();
         [Tooltip("Multiplies the gear's colors; white draws the sprites as they are.")]
         public Color Tint = Color.white;

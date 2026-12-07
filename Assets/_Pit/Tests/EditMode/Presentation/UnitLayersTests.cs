@@ -212,6 +212,50 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void SameOrderBothFacings_TurnWritesNoSorting()
+        {
+            // As shipped: one order for both facings.
+            _rig.Config.BackLayerOrder = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
+            _sim.Equip(_hero, "rusty_sword", MainHandSlot);
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            int written = _layers.SortingWrites;
+            Assert.That(written, Is.GreaterThan(0), "precondition: a new view's layers were sorted");
+
+            StepHero(new float2(0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
+
+            Assert.That(_layers.SortingWrites, Is.EqualTo(written), "no layer's sorting changed, so none was written");
+            AssertOrder(_rig.Config.BackLayerOrder);
+            Assert.That(Item("rusty_sword").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.MainHand).sprite), "the back frames are still drawn");
+        }
+
+        [Test]
+        public void OtherOrderFacingBack_WritesTheChangedSortings()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            int written = _layers.SortingWrites;
+            var front = _rig.Config.FrontLayerOrder;
+            var back = _rig.Config.BackLayerOrder;
+            int changed = 0;
+            for (int i = 0; i < front.Length; i++)
+            {
+                changed += System.Array.IndexOf(back, front[i]) != i ? 1 : 0;
+            }
+
+            Assert.That(changed, Is.GreaterThan(0), "precondition: the test orders differ");
+
+            StepHero(new float2(0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
+
+            Assert.That(_layers.SortingWrites - written, Is.EqualTo(changed), "only the layers whose place changed");
+            AssertOrder(back);
+        }
+
+        [Test]
         public void FieldEquip_RedrawsLayer()
         {
             DrawAtAlpha(1f);

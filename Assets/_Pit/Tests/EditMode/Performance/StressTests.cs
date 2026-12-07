@@ -6,7 +6,9 @@ using NUnit.Framework;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -30,6 +32,9 @@ namespace Pit.Tests.Performance
         private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
         private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
+        // The game's cadence: rendered frames per second.
+        private const int FramesPerSecond = 60;
+        private const int GearPerCharacter = 4;
 
         private const int WarmUpTicks = 100;
         private const int MeasuredTicks = 600;
@@ -37,6 +42,7 @@ namespace Pit.Tests.Performance
         private const int TanksPerSpreadLocation = 4;
 
         private readonly int2 _locationSize = new int2(30, 30);
+        private readonly EquipmentLayout _layout = default;
 
         [OneTimeSetUp]
         public void RequireSynchronousBurstAndWarmUp()
@@ -100,31 +106,33 @@ namespace Pit.Tests.Performance
         }
 
         [Test]
-        public void UnitViews_250Visible_SyncUnderCeiling()
+        public void SyncViews_250_WithLayersAndAnimation_UnderCeiling()
         {
-            const int tankCount = 8;
-            const int enemyCount = 242;
-            const int unitCount = tankCount + enemyCount;
-            using var sim = new SimTestWorld(new CrowdedContent().Create(2, enemyCount, _locationSize));
+            const int characterCount = 250;
+            const int otherEnemyCount = 249;
+            var content = new CrowdedContent().Create(2, otherEnemyCount, _locationSize);
+            // crowd0 holds only the measured characters; crowd1 keeps its rats for the location switch.
+            content.Locations.Find(location => location.Key == "crowd0").SpawnPoints.Clear();
+            using var sim = new SimTestWorld(content);
             using var rig = new PresentationRig();
             sim.Tick();
-            sim.ActiveCharacterLimit = tankCount + 1;
-            var tanks = Enumerable.Range(0, tankCount).Select(i => sim.Hire($"tank{i}", "tank")).ToArray();
-            var group = sim.CreateGroup(tanks);
+            sim.ActiveCharacterLimit = characterCount + 1;
+            var characters = HireGeared(sim, characterCount);
+            var group = sim.CreateGroup(characters);
             sim.SendGroup(group, "crowd0");
             // A second watched group stands among the rats of crowd1, so the watched location can switch.
-            var otherGroup = sim.CreateGroup(sim.Hire("other", "tank"));
+            var otherGroup = sim.CreateGroup(sim.Hire("other", "warrior"));
             sim.SendGroup(otherGroup, "crowd1");
             sim.Observe(group);
-            TickUntilUnitCount(sim, "crowd0", unitCount);
-            TickUntilUnitCount(sim, "crowd1", enemyCount + 1);
+            TickUntilUnitCount(sim, "crowd0", characterCount);
+            TickUntilUnitCount(sim, "crowd1", otherEnemyCount + 1);
 
             // With the AI off nobody fights, so all 250 stay visible. Everyone shuttles left and right in step (see
-            // OrderShuttle); the tanks move from the entry to a free column left of the rats first, so nobody is in anyone's way.
+            // OrderShuttle), in 8 columns 3 cells apart, so nobody is in anyone's way.
             sim.DisableDecisions();
-            for (int i = 0; i < tanks.Length; i++)
+            for (int i = 0; i < characters.Length; i++)
             {
-                sim.Teleport(tanks[i], new float2(2.5f, 8f + 2f * i));
+                sim.Teleport(characters[i], new float2(2.5f + 3f * (i % 8), 2f + 0.8f * (i / 8)));
             }
 
             var units = UnitsIn(sim, "crowd0");
@@ -134,18 +142,20 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
+            using var views = CreateViews(sim, rig, watched, clock, projection);
 
             // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
             // tick, the others only interpolate and animate). The first frame creates the pooled views; the measured
             // frames only move them. Every frame is measured.
-            const int framesPerSecond = 60;
             const int warmUpTicks = 10;
             const int measuredTicks = 50;
             const int legTicks = 10;
-            float frameSeconds = 1f / framesPerSecond;
+            float frameSeconds = 1f / FramesPerSecond;
             var frameMs = new List<double>();
             double firstFrameMs = -1.0;
+            double worstMs = -1.0;
+            int worstTick = -1;
+            bool isWorstFirstOfTick = false;
             var positions = units.Select(sim.LocalPosition).ToArray();
             int movedViews = 0;
             int tick = 0;
@@ -165,7 +175,8 @@ namespace Pit.Tests.Performance
                 }
 
                 // The frames until the next tick is due (whole numbers, so every tick gets the same frames).
-                for (; frame * ticksPerSecond < (tick + 1) * framesPerSecond; frame++)
+                bool isFirstOfTick = true;
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++)
                 {
                     now = frame * frameSeconds;
                     double ms = SyncAt(watched, clock, views, now);
@@ -175,15 +186,24 @@ namespace Pit.Tests.Performance
                     }
                     else if (tick >= warmUpTicks)
                     {
+                        if (ms > worstMs)
+                        {
+                            worstMs = ms;
+                            worstTick = tick;
+                            isWorstFirstOfTick = isFirstOfTick;
+                        }
+
                         frameMs.Add(ms);
                     }
+
+                    isFirstOfTick = false;
                 }
             }
 
             double millisecondsPerSync = frameMs.Average();
-            double worstMs = frameMs.Max();
-            double movedShare = (double)movedViews / (measuredTicks * unitCount);
+            double movedShare = (double)movedViews / (measuredTicks * characterCount);
             int visibleCount = views.Visible.Count;
+            var drawn = DrawnAsGearedWarriors(views, rig, characters);
 
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
@@ -194,13 +214,85 @@ namespace Pit.Tests.Performance
 
             // A second view set's first frame creates its views again, with the code already compiled (the first frame
             // above also pays the JIT of the view code).
-            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
+            sim.Observe(group);
+            sim.Tick();
+            using var freshViews = CreateViews(sim, rig, watched, clock, projection);
+            watched.Refresh();
             double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
-            TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per tick, {framesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
-            Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit stayed visible");
-            Assert.That(switchedCount, Is.EqualTo(enemyCount + 1), "the other location's units are drawn after the switch");
+            // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x flips every view
+            // between the front and back frames at once.
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {GearPerCharacter} gear layers each, walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
+            Assert.That(visibleCount, Is.EqualTo(characterCount), "every character stayed visible");
+            Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four gear layers");
+            Assert.That(switchedCount, Is.EqualTo(otherEnemyCount + 1), "the other location's units are drawn after the switch");
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
+            Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+        }
+
+        /// <summary>
+        /// A fighting crowd with the AI on, so the measured frames play swings, deaths and corpses: 8 sturdy geared warriors
+        /// among 242 rats (250 units at the start). Corpses are drawn on top of the living views and are not counted among
+        /// the 250; a fallen rat respawns only after its spawn point's delay, so fewer than 250 live in later frames (the
+        /// fewest is printed).
+        /// </summary>
+        [Test]
+        public void SyncViews_FightingCrowd_UnderCeiling()
+        {
+            const int characterCount = 8;
+            const int enemyCount = 242;
+            var content = new CrowdedContent().Create(1, enemyCount, _locationSize);
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").BaseStats = content.Classes.Find(characterClass => characterClass.Key == "tank").BaseStats;
+            using var sim = new SimTestWorld(content);
+            using var rig = new PresentationRig();
+            sim.Tick();
+            sim.ActiveCharacterLimit = characterCount;
+            var characters = HireGeared(sim, characterCount);
+            var group = sim.CreateGroup(characters);
+            sim.SendGroup(group, "crowd0");
+            sim.Observe(group);
+            TickUntilUnitCount(sim, "crowd0", characterCount + enemyCount);
+            for (int i = 0; i < characters.Length; i++)
+            {
+                sim.Teleport(characters[i], new float2(10f + 1.5f * (i % 4), 10f + 1.5f * (i / 4)));
+            }
+
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            var watched = new WatchedLocation(sim.World);
+            var clock = new TickClock(sim.World);
+            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene));
+
+            // The warm-up lets the fight start (the rats close in and the first ones fall).
+            const int warmUpTicks = 60;
+            const int measuredTicks = 100;
+            float frameSeconds = 1f / FramesPerSecond;
+            var frameMs = new List<double>();
+            int frame = 0;
+            int attackViews = 0;
+            int mostCorpses = 0;
+            int fewestLiving = int.MaxValue;
+            for (int tick = 0; tick < warmUpTicks + measuredTicks; tick++)
+            {
+                sim.Tick();
+                for (; frame * ticksPerSecond < (tick + 1) * FramesPerSecond; frame++)
+                {
+                    double ms = SyncAt(watched, clock, views, frame * frameSeconds);
+                    if (tick >= warmUpTicks)
+                    {
+                        frameMs.Add(ms);
+                        attackViews += CountPlaying(views, UnitClip.Attack);
+                        mostCorpses = Math.Max(mostCorpses, views.CorpseCount);
+                        fewestLiving = Math.Min(fewestLiving, views.Visible.Count);
+                    }
+                }
+            }
+
+            double millisecondsPerSync = frameMs.Average();
+            double worstMs = frameMs.Max();
+            double attackShare = (double)attackViews / frameMs.Count;
+            TestContext.WriteLine($"[Stress] fighting crowd, {characterCount} geared warriors and {enemyCount} rats, AI on ({FramesPerSecond} frames per second, {frameMs.Count} frames; {fewestLiving}+ living views, up to {mostCorpses} corpses on top, {attackShare:F1} views in the attack clip per frame on average): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms");
+            Assert.That(attackShare, Is.GreaterThan(1.0), "swings play in the measured frames");
+            Assert.That(mostCorpses, Is.GreaterThan(0), "units die and lie as corpses in the measured frames");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
@@ -287,6 +379,63 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync, worst {worstMs:F3} ms");
             Assert.That(lowestActive, Is.GreaterThanOrEqualTo(activeCount), "about activeCount numbers were on screen in every measured frame");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
+        }
+
+        /// <summary>
+        /// Hires warriors (the shipped warrior's look) named geared0.., each wearing a shipped weapon, helmet, armor and boots
+        /// with looks.
+        /// </summary>
+        private Entity[] HireGeared(SimTestWorld sim, int count)
+        {
+            var characters = new Entity[count];
+            for (int i = 0; i < count; i++)
+            {
+                characters[i] = sim.Hire($"geared{i}", "warrior");
+                sim.Equip(characters[i], "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+                sim.Equip(characters[i], "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+                sim.Equip(characters[i], "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+                sim.Equip(characters[i], "cloth_boots", _layout.SlotOf(EquipmentSlotKind.Boots));
+            }
+
+            Assert.That(characters, Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
+            return characters;
+        }
+
+        private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection)
+        {
+            return new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
+        }
+
+        /// <summary>How many of the characters' views draw the shipped warrior's look with their four gear layers shown.</summary>
+        private int DrawnAsGearedWarriors(UnitViews views, PresentationRig rig, Entity[] characters)
+        {
+            Assert.That(rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True, "the shipped warrior");
+            int drawn = 0;
+            foreach (var character in characters)
+            {
+                if (views.TryGetView(character, out var view) && view.Look == warrior!.Look
+                    && view.Renderers[(int)UnitLayer.MainHand].enabled && view.Renderers[(int)UnitLayer.Helmet].enabled
+                    && view.Renderers[(int)UnitLayer.Armor].enabled && view.Renderers[(int)UnitLayer.Boots].enabled)
+                {
+                    drawn++;
+                }
+            }
+
+            return drawn;
+        }
+
+        private int CountPlaying(UnitViews views, UnitClip clip)
+        {
+            int count = 0;
+            foreach (var unit in views.Visible)
+            {
+                if (views.TryGetView(unit.Entity, out var view) && view.Clip == clip)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         /// <summary>One rendered frame at <paramref name="now"/>: refresh and clock as the loop does, then the timed view sync.</summary>

@@ -59,21 +59,21 @@ MonoBehaviour:
     Tint: {r: 1, g: 1, b: 1, a: 1}
   UnitLayer: Units
   FrontLayerOrder:
+  - 2
   - 0
   - 6
   - 4
   - 5
   - 3
-  - 2
   - 1
   BackLayerOrder:
   - 2
-  - 1
   - 0
   - 6
   - 4
   - 5
   - 3
+  - 1
   MoveThreshold: 0.05
   StopThreshold: 0.02
   FacingDeadZone: 0.1
