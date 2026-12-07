@@ -3,11 +3,13 @@ using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Effects;
+using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Pit.Tests.Effects
 {
@@ -125,8 +127,7 @@ namespace Pit.Tests.Effects
         {
             using var sim = new SimTestWorld();
             var target = CreateTarget(sim);
-            var attacker = sim.EntityManager.CreateEntity();
-            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = attacker, RemainingTicks = 50 });
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), RemainingTicks = 50 });
 
             sim.Tick(9);
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(100));
@@ -136,7 +137,6 @@ namespace Pit.Tests.Effects
             sim.Tick(50);
 
             Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.EqualTo(85));
-            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(attacker));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target).Length, Is.EqualTo(0));
             Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
         }
@@ -167,6 +167,97 @@ namespace Pit.Tests.Effects
 
             Assert.That(DamageRequests(sim).Length, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].RemainingTicks, Is.EqualTo(50));
+        }
+
+        [Test]
+        public void DotHit_SourceAliveInTargetsLocation_CreditedToSource()
+        {
+            using var sim = UnitSim();
+            var target = sim.SpawnEnemy("rat", "field", new float2(5.5f, 5.5f));
+            var source = sim.SpawnEnemy("rat", "field", new float2(3.5f, 5.5f));
+            AddPoison(sim, target, source);
+
+            TickUntilPoisonHit(sim, target);
+
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(source));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(source));
+        }
+
+        [Test]
+        public void DotHit_SourceDead_HasNoSource()
+        {
+            using var sim = UnitSim();
+            sim.DisableSystem<EnemyDeathSystem>();
+            var target = sim.SpawnEnemy("rat", "field", new float2(5.5f, 5.5f));
+            var source = sim.SpawnEnemy("rat", "field", new float2(3.5f, 5.5f));
+            AddPoison(sim, target, source);
+            sim.EntityManager.SetComponentEnabled<Dead>(source, true);
+
+            TickUntilPoisonHit(sim, target);
+
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(source), "the effect keeps its source");
+        }
+
+        [Test]
+        public void DotHit_SourceInAnotherLocation_HasNoSource()
+        {
+            using var sim = UnitSim();
+            var target = sim.SpawnEnemy("rat", "field", new float2(5.5f, 5.5f));
+            var source = sim.SpawnEnemy("rat", "arena", new float2(3.5f, 5.5f));
+            AddPoison(sim, target, source);
+
+            TickUntilPoisonHit(sim, target);
+
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(source), "the effect keeps its source");
+        }
+
+        [Test]
+        public void DotHit_SourceDestroyed_HasNoSource()
+        {
+            using var sim = UnitSim();
+            var target = sim.SpawnEnemy("rat", "field", new float2(5.5f, 5.5f));
+            var source = sim.SpawnEnemy("rat", "field", new float2(3.5f, 5.5f));
+            AddPoison(sim, target, source);
+            sim.EntityManager.DestroyEntity(source);
+
+            TickUntilPoisonHit(sim, target);
+
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(target).Source, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetBuffer<ActiveEffect>(target)[0].Source, Is.EqualTo(source), "the effect keeps its source");
+        }
+
+        /// <summary>A bootstrapped test world without AI decisions, so only the tests' effects act.</summary>
+        private SimTestWorld UnitSim()
+        {
+            var sim = new SimTestWorld();
+            sim.Tick();
+            sim.DisableDecisions();
+            return sim;
+        }
+
+        /// <summary>
+        /// Poisons <paramref name="target"/> from <paramref name="source"/> and marks the source as its last damager, so
+        /// a hit without a source shows as Entity.Null.
+        /// </summary>
+        private void AddPoison(SimTestWorld sim, Entity target, Entity source)
+        {
+            sim.EntityManager.GetBuffer<ActiveEffect>(target).Add(new ActiveEffect { EffectId = new ContentId(Poison), Source = source, RemainingTicks = 50 });
+            sim.EntityManager.SetComponentData(target, new LastDamagedBy { Source = source });
+        }
+
+        /// <summary>Ticks until the next poison hit on <paramref name="target"/> (at most one second).</summary>
+        private void TickUntilPoisonHit(SimTestWorld sim, Entity target)
+        {
+            int before = sim.EntityManager.GetComponentData<Health>(target).Current;
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            for (int tick = 0; tick < ticksPerSecond && sim.EntityManager.GetComponentData<Health>(target).Current == before; tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(target).Current, Is.LessThan(before), "precondition: the poison hit");
         }
 
         /// <summary>How many of 2000 fresh targets a 500 permille poison lands on.</summary>

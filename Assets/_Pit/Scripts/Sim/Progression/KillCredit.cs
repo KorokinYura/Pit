@@ -7,8 +7,9 @@ namespace Pit.Sim.Progression
 {
     /// <summary>
     /// Whether a death counts as a kill for the player: the victim is an enemy and the killer is a character in a group,
-    /// including a character that died in this same tick or is in the hub alive. A source that died earlier is never the
-    /// killer: its own hits stopped when it died, and ForgetDeadSourcesSystem took it off its effects.
+    /// including a character that died in this same tick. A hit of damage over time already carries no source unless its
+    /// source was alive in the target's location when the hit landed (EffectTickSystem), so a source that died earlier
+    /// or is in the hub is never the killer.
     /// </summary>
     public readonly struct KillCredit
     {

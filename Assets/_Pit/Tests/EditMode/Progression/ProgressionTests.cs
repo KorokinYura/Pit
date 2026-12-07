@@ -222,8 +222,7 @@ namespace Pit.Tests.Progression
             var rat = PoisonedRat(sim, source: heroes[0]);
 
             // Poison hits on whole-second ticks; the killer is killed in that same tick.
-            int ticksToHit = 10 - (int)(sim.CurrentTick % 10);
-            sim.Tick(ticksToHit - 1);
+            sim.Tick(TicksToNextPoisonHit(sim) - 1);
             RequestDamage(sim, heroes[0], 1000);
             sim.Tick();
 
@@ -273,7 +272,7 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void DeadSource_Rejoined_DotKillPaysNothing()
+        public void DeadSource_Rejoined_DotKillPaysGold()
         {
             using var sim = new SimTestWorld();
             var config = sim.GetSingleton<SimConfig>();
@@ -290,18 +289,12 @@ namespace Pit.Tests.Progression
 
             TickUntilRemoved(sim, rat);
 
-            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0), "the old poison credits nobody");
-
-            var other = sim.SpawnEnemy("rat", "field", new float2(3.5f, 3.5f));
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = other, Source = heroes[0], Amount = 1000 });
-            sim.Tick();
-
-            Assert.That(sim.EntityManager.Exists(other), Is.False);
-            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3), "its own new hit is credited");
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3), "the old poison is credited again");
+            Assert.That(heroes.Select(hero => Xp(sim, hero)).ToArray(), Is.EqualTo(new long[] { 10, 10 }));
         }
 
         [Test]
-        public void RecalledSource_DotKillPaysGold()
+        public void RecalledSource_DotKillPaysNothing()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -314,8 +307,47 @@ namespace Pit.Tests.Progression
 
             TickUntilRemoved(sim, rat);
 
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+            Assert.That(Xp(sim, hero), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void SourceInOtherLocation_DotKillPaysNothing()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = SendParty(sim, "arena", "hero")[0];
+            AfterPoisonHit(sim);
+            var rat = PoisonedRat(sim, source: hero);
+
+            TickUntilRemoved(sim, rat);
+
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+            Assert.That(Xp(sim, hero), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void SourcelessDotHitAndLivingBlowSameTick_LivingAttackerCredited()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            // The dead rat stays in place to be inspected; rewards run before enemy death.
+            sim.DisableSystem<EnemyDeathSystem>();
+            var hero = SendParty(sim, "field", "hero")[0];
+            var rat = PoisonedRat(sim, source: Entity.Null);
+            sim.EntityManager.SetComponentData(rat, new Health { Current = 3 });
+
+            // Both hits are lethal and land in the poison's whole-second tick.
+            sim.Tick(TicksToNextPoisonHit(sim) - 1);
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(3), "precondition: the poison has not hit yet");
+            RequestDamage(sim, rat, 5, hero);
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(rat), Is.True);
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(rat).Source, Is.EqualTo(hero), "the living attacker's blow came first");
+            Assert.That(sim.CountEntitiesWith<DamageRequest>(), Is.EqualTo(0), "both hits were handled in that tick");
             Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3));
-            Assert.That(Xp(sim, hero), Is.EqualTo(0), "nobody of the group is in the kill's location");
+            Assert.That(Xp(sim, hero), Is.EqualTo(20));
         }
 
         [Test]
@@ -372,7 +404,14 @@ namespace Pit.Tests.Progression
         /// <summary>Ticks until a whole-second tick has just run, so poison added now hits only after a full second.</summary>
         private void AfterPoisonHit(SimTestWorld sim)
         {
-            sim.Tick((10 - (int)(sim.CurrentTick % 10)) % 10);
+            sim.Tick(TicksToNextPoisonHit(sim) % sim.GetSingleton<SimConfig>().TicksPerSecond);
+        }
+
+        /// <summary>How many ticks until the next whole-second tick, where poison hits (1 to TicksPerSecond).</summary>
+        private int TicksToNextPoisonHit(SimTestWorld sim)
+        {
+            int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
+            return ticksPerSecond - (int)(sim.CurrentTick % (uint)ticksPerSecond);
         }
 
         /// <summary>Ticks until <paramref name="unit"/> has died and been removed (at most one poison second).</summary>
@@ -392,10 +431,10 @@ namespace Pit.Tests.Progression
             sim.Tick();
         }
 
-        private void RequestDamage(SimTestWorld sim, Entity target, int amount)
+        private void RequestDamage(SimTestWorld sim, Entity target, int amount, Entity source = default)
         {
             var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount });
         }
 
         private long Xp(SimTestWorld sim, Entity hero)

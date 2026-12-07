@@ -12,8 +12,10 @@ namespace Pit.Sim.Combat
     /// <summary>
     /// Applies the tick's heals, then its damage. Heals restore living targets up to their MaxHp. Damage is subtracted
     /// from living targets (never below 0) and remembers who dealt it, so the kill can be credited. Each kind is handled
-    /// in a stable order (see OrderRequests); once a target's health reaches 0, later requests are ignored, so the
-    /// killing blow keeps the credit. Amounts below 1 are ignored. Requests are destroyed.
+    /// in a stable order (see OrderDamage): per target, requests with a source first, then those without one, so a living
+    /// attacker's blow takes a kill that sourceless damage over time would also make in the same tick. Once a target's
+    /// health reaches 0, later requests are ignored, so the killing blow keeps the credit. Amounts below 1 are ignored.
+    /// Requests are destroyed.
     /// </summary>
     [UpdateInGroup(typeof(SimResolveGroup))]
     [UpdateAfter(typeof(RecalculateStatsSystem))]
@@ -88,8 +90,11 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// Damage in an order that depends only on its content (target, source, amount), never on entity indices,
-        /// which are reused and would let unrelated entity churn change who gets the kill. Sources without a PersistentId
-        /// (none, or already destroyed) share id 0; their relative order is not defined.
+        /// which are reused and would let unrelated entity churn change who gets the kill: by target id, then source id,
+        /// then amount. Sources without a PersistentId (none, or already destroyed) sort after every source with one
+        /// (SourcelessId), so sourceless damage comes last per target; targets are independent, so that is the same as
+        /// after all damage with a source in the tick. Sourceless requests of equal amount on one target (Entity.Null or a
+        /// destroyed source) may come in either order; none of them is credited, so the result is the same.
         /// </summary>
         private NativeArray<HealthChange> OrderDamage(ComponentLookup<PersistentId> persistentIds)
         {
@@ -120,9 +125,15 @@ namespace Pit.Sim.Combat
             return ordered;
         }
 
-        /// <summary>A damage or heal request with the PersistentIds it is ordered by.</summary>
+        /// <summary>
+        /// A damage or heal request with the PersistentIds it is ordered by. Heals share the damage order, so sourceless
+        /// heals sort last too; heals commute under the MaxHp clamp, so their order never changes the result.
+        /// </summary>
         private struct HealthChange : IComparable<HealthChange>
         {
+            /// <summary>The source id of a request whose source has no PersistentId: after every real id.</summary>
+            private const ulong SourcelessId = ulong.MaxValue;
+
             public ulong TargetId;
             public ulong SourceId;
             public Entity Target;
@@ -132,7 +143,7 @@ namespace Pit.Sim.Combat
             public HealthChange(Entity target, Entity source, int amount, ComponentLookup<PersistentId> persistentIds)
             {
                 TargetId = persistentIds.HasComponent(target) ? persistentIds[target].Value : 0;
-                SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : 0;
+                SourceId = persistentIds.HasComponent(source) ? persistentIds[source].Value : SourcelessId;
                 Target = target;
                 Source = source;
                 Amount = amount;

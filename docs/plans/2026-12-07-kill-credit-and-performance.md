@@ -2,15 +2,15 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** done (PR #18). Task 3 kept only the forward-pass smoothing: the reused A* scratch (`PathfinderScratch`) measured inside run spread and was reverted, so Review Focus 4 does not apply. Task 4 kept only the batched component sets: the change-filtered death check showed no gain and was reverted. Task 5 left out the pool prewarm (the location-switch frame takes its views from the pool).
+**Status:** done (PR #18). Task 3 kept only the forward-pass smoothing: the reused A* scratch (`PathfinderScratch`) measured inside run spread and was reverted, so Review Focus 4 does not apply. Task 4 kept only the batched component sets: the change-filtered death check showed no gain and was reverted. Task 5 left out the pool prewarm (the location-switch frame takes its views from the pool). **Yura replaced Task 1's rule on 2026-12-07** (follow-up task on PR #18): a damage-over-time hit is credited to its source only while the source is alive and in the target's location (`EffectTickSystem` decides the hit's source, `ActiveEffect.Source` stays), damage without a source is applied after all damage with a source in the tick, and `ForgetDeadSourcesSystem` is removed, so Review Focus 1–3 are replaced; the 528-unit stress tests also assert a spawn tick under 10 ms.
 
-**Goal:** a character that died never earns gold or quest progress from damage over time it left behind, and the simulation and presentation lose the cheap, measured costs the 2026-12-06 review found (path smoothing on winding paths, A* scratch (measured and reverted: see Status), spawn structural changes, per-frame view work).
+**Goal:** a character that died never earns gold or quest progress from damage over time it left behind (replaced 2026-12-07, see Status), and the simulation and presentation lose the cheap, measured costs the 2026-12-06 review found (path smoothing on winding paths, A* scratch (measured and reverted: see Status), spawn structural changes, per-frame view work).
 
-**Architecture:** Task 1 is a rules fix: a small system forgets a dead unit as the source of the effects it left on other units, so every later damage-over-time hit and kill from them is uncredited. Tasks 2–5 measure first (a walled stress scenario that makes paths wind), then change one area per task and print the numbers before and after. No new gameplay; no parallel jobs (review task 6, only if measured).
+**Architecture:** Task 1 is a rules fix: a small system forgets a dead unit as the source of the effects it left on other units, so every later damage-over-time hit and kill from them is uncredited (replaced 2026-12-07, see Status). Tasks 2–5 measure first (a walled stress scenario that makes paths wind), then change one area per task and print the numbers before and after. No new gameplay; no parallel jobs (review task 6, only if measured).
 
 **Tech Stack:** Unity 6000.6.11f1, Entities 6.6.0, Burst 2.0.0, Collections 6.6.0, Unity Physics 6.6.0, Unity Test Framework (EditMode), VContainer.
 
-**Spec:** `docs/design/` (kill credit: `characters-and-progression.md`, "Only kills made by a character in a group count"); the review report `reviews/2026-12-06-docs-and-performance-review.md` in the project files (R1, P1, "Minor (Sim)", "Minor (presentation, save, debug)"); Yura's answers of 2026-12-06 recorded in `2026-12-06-docs-review-fixes.md` (a source recalled to the hub still credits its damage-over-time kill; a source that died gives nothing).
+**Spec:** `docs/design/` (kill credit: `characters-and-progression.md`, "Only kills made by a character in a group count"); the review report `reviews/2026-12-06-docs-and-performance-review.md` in the project files (R1, P1, "Minor (Sim)", "Minor (presentation, save, debug)"); Yura's answers of 2026-12-06 recorded in `2026-12-06-docs-review-fixes.md` (a source recalled to the hub still credits its damage-over-time kill; a source that died gives nothing) (replaced 2026-12-07, see Status).
 
 **Milestone:** one milestone, "kill credit and measured speed-ups" (Tasks 1–5), one branch and one PR. Tasks run on Yura's PC through Remote Control (`CLAUDE.md`, "Where work runs"). **Yura (2026-12-07): run all five tasks without waiting for his go between them, then one final report with the problems found and questions** (overrides the per-task go in `CLAUDE.md` for this plan only; every task still gets its reviewers, fix loop and one commit).
 
@@ -25,15 +25,17 @@
 
 ## Review Focus
 
-1. A character that dies after putting a damage-over-time effect on an enemy, then its group is wiped: the kill pays no gold and counts for no quest (Task 1).
-2. The same character rejoins the location before the effect kills: still no credit; its new hits do credit (Task 1).
-3. A living character recalled to the hub before its effect kills: gold is paid, no experience (nobody of the group in the location) (Task 1).
+1. A character that dies after putting a damage-over-time effect on an enemy, then its group is wiped: the kill pays no gold and counts for no quest (Task 1). (replaced, see Status)
+2. The same character rejoins the location before the effect kills: still no credit; its new hits do credit (Task 1). (replaced, see Status)
+3. A living character recalled to the hub before its effect kills: gold is paid, no experience (nobody of the group in the location) (Task 1). (replaced, see Status)
 4. Two path searches in a row on locations of different sizes with one reused scratch give exactly the paths fresh searches give (Task 3). (measured and reverted: see Status)
 5. A unit spawned with the batched component sets has exactly the components and initial values it had before (Task 4).
 
 ---
 
 ### Task 1: A dead source credits nothing
+
+> Replaced by Yura on 2026-12-07 (follow-up task on PR #18, see Status): the alive-and-in-location rule, sourceless damage last, `ForgetDeadSourcesSystem` removed. The steps below are kept as they were done.
 
 **Reviewers:** architecture, design, performance
 

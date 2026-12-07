@@ -125,6 +125,27 @@ namespace Pit.Tests.Combat
         }
 
         [Test]
+        public void SourcelessDamage_AppliedAfterDamageWithASource()
+        {
+            using var sim = NewSim();
+            var hero = HeroInArena(sim, health: 5);
+            var killer = sim.Hire("killer", "warrior");
+            var destroyed = sim.EntityManager.CreateEntity();
+            sim.EntityManager.DestroyEntity(destroyed);
+
+            // Damage with no source (none, or a destroyed one) comes after every hit with a source, whatever its amount.
+            RequestDamage(sim, hero, Entity.Null, 10);
+            RequestDamage(sim, hero, destroyed, 10);
+            RequestDamage(sim, hero, killer, 10);
+            sim.Tick();
+
+            var events = DiedEvents(sim);
+            Assert.That(events.Length, Is.EqualTo(1));
+            Assert.That(events[0].Killer, Is.EqualTo(killer));
+            Assert.That(sim.EntityManager.GetComponentData<LastDamagedBy>(hero).Source, Is.EqualTo(killer));
+        }
+
+        [Test]
         public void MissingTarget_SkippedAndRequestDestroyed()
         {
             using var sim = NewSim();

@@ -26,6 +26,7 @@ namespace Pit.Tests.Performance
     public sealed class StressTests
     {
         private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
+        private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
 
         private const int WarmUpTicks = 100;
@@ -53,6 +54,7 @@ namespace Pit.Tests.Performance
 
             Print("12 locations", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             run.AssertTanksFoughtThroughout();
         }
 
@@ -65,6 +67,7 @@ namespace Pit.Tests.Performance
 
             Print("12 walled locations", run, millisecondsPerTick);
             Assert.That(millisecondsPerTick, Is.LessThan(TickCeilingMs));
+            Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             run.AssertTanksFoughtThroughout();
         }
 
