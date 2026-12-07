@@ -33,6 +33,19 @@
 - **NPC windows** in locations (dialog, quests), opened when the character arrives (see world). **[Yura]**
 - The **group report**, **bestiary** and **loot filter** windows, and the **full inventory** icon on the group panel (see [tracking.md](tracking.md) and items). **[Yura]**
 
+## Damage and heal numbers
+
+- **[builder]** Every hit in the watched location shows its damage as a number over the unit that was hit, damage over time included, and every heal shows the HP it restored (as `+N`). A number rises and fades out (`NumberRise`, `NumberSeconds` in `PresentationConfig`).
+- **Colors [Yura, 2026-12-07]:** plain damage to an enemy is white, a crit on an enemy orange, damage to a character red, healing a character green. The colors themselves are `EnemyHitColor`, `EnemyCritColor`, `CharacterHitColor` and `HealColor` in `PresentationConfig`.
+- **[builder]** A crit's number is bigger (`CritNumberScale` times `NumberSize`) on either side; a crit on a character stays red. A heal on an enemy is green too. A heal at full health restored nothing and shows nothing.
+- **[builder]** A number starts `NumberStartHeight` (`PresentationConfig`) above where its unit's feet are drawn, so it stands above the body instead of covering it (above where the hit was, when the unit is gone: a killed enemy). Only the watched location shows numbers; switching to another location or the hub view clears them. When the game runs several ticks in one frame (a hitch, a sped-up game), only the newest tick's numbers appear.
+
+## Settings
+
+- Damage numbers and heal numbers can be switched off. **[Yura, 2026-12-07]**
+- **[builder]** Two separate switches, damage numbers and heal numbers, both on by default. Switching one off removes its numbers already on screen and shows no new ones of that kind; the other kind is unaffected. Switching it back on shows only the numbers of hits and heals that come after. Settings are saved on every change in their own file, `settings.json`, next to the game save and apart from it, so they survive a new game and a broken save; a missing or unreadable settings file means the defaults (an unreadable one is logged and replaced by the next save). **[builder]** A switch missing from the file (one added after the file was written) keeps its default. Until the settings window (UI plan) the switches are set from the debug panel ("Damage numbers", "Heal numbers"). The path display setting will be saved there too.
+- **[builder]** A settings file that can't be written (a full disk, no access) is logged; the switch still applies until the game closes.
+
 ## Character graphics
 
 - Fully 2D. A character is assembled from body sprites with the sprites of equipped main-slot items (weapon, shield, helmet, armor, gloves, boots) layered on top. **[Yura]**

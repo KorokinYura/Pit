@@ -1,4 +1,5 @@
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -17,16 +18,18 @@ namespace Pit.Presentation
         private readonly MapView _map;
         private readonly TickClock _clock;
         private readonly UnitViews _units;
+        private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
         private readonly Selection _selection;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units, LootViews loot, Selection selection, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units, HitNumbers numbers, LootViews loot, Selection selection, CameraRig camera)
         {
             _watched = watched;
             _map = map;
             _clock = clock;
             _units = units;
+            _numbers = numbers;
             _loot = loot;
             _selection = selection;
             _camera = camera;
@@ -40,6 +43,7 @@ namespace Pit.Presentation
             _map.Sync();
             _clock.Observe(now);
             _units.Sync(now);
+            _numbers.Sync(now);
             _loot.Sync();
             _selection.Sync();
             _camera.Sync();

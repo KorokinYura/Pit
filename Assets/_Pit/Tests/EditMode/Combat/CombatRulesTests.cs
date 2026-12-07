@@ -1,6 +1,9 @@
 using NUnit.Framework;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Unity.Mathematics;
 
 namespace Pit.Tests.Combat
 {
@@ -68,6 +71,42 @@ namespace Pit.Tests.Combat
         public void AttackSpeed_DoesNotChangeOtherSkillCooldowns()
         {
             Assert.That(Combat().CalculateCooldownTicks(150, false, 200), Is.EqualTo(150));
+        }
+
+        [TestCase(0, 100, 0)]
+        [TestCase(4, 100, 4)]
+        [TestCase(4, 200, 2)]
+        [TestCase(4, 300, 1)]
+        [TestCase(1, 1000, 1)]
+        public void ImpactTicks_ScaledBySpeed_AtLeastOneUnlessZero(int baseImpactTicks, int speedPercent, int expected)
+        {
+            Assert.That(Combat().CalculateImpactTicks(baseImpactTicks, speedPercent), Is.EqualTo(expected));
+        }
+
+        [TestCase(true, SkillKind.Physical, 150)]
+        [TestCase(true, SkillKind.Magic, 150)]
+        [TestCase(false, SkillKind.Physical, 150)]
+        [TestCase(false, SkillKind.Magic, 300)]
+        public void SwingSpeed_AttackSpeedForBasicAndPhysical_CastSpeedForMagic(bool isBasicAttack, SkillKind kind, int expected)
+        {
+            var stats = new StatBlock { AttackSpeed = 150, CastSpeed = 300 };
+
+            Assert.That(Combat().SwingSpeedOf(stats, isBasicAttack, kind), Is.EqualTo(expected));
+        }
+
+        [TestCase(true, SkillKind.Magic, 10, 110)]
+        [TestCase(false, SkillKind.Physical, 20, 120)]
+        [TestCase(false, SkillKind.Magic, 30, 130)]
+        public void Crit_PairOfTheAttack(bool isBasicAttack, SkillKind kind, int chance, int power)
+        {
+            var stats = new StatBlock
+            {
+                BasicCritChance = 10, BasicCritPower = 110,
+                PhysicalCritChance = 20, PhysicalCritPower = 120,
+                MagicCritChance = 30, MagicCritPower = 130,
+            };
+
+            Assert.That(Combat().CritOf(stats, isBasicAttack, kind), Is.EqualTo(new int2(chance, power)));
         }
 
         private CombatRules Combat()

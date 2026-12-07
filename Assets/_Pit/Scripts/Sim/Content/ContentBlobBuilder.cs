@@ -24,6 +24,9 @@ namespace Pit.Sim.Content
         /// </summary>
         private const float MaxBodyRadius = 0.5f;
 
+        /// <summary>The longest skill swing in ticks: a guard against overflowing tick math, not a balance value.</summary>
+        public const int MaxImpactTicks = 10000;
+
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
         public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions, EconomyRules economy = default)
@@ -132,7 +135,8 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.CooldownTicks = definition.CooldownTicks;
                 entry.DamagePercent = definition.DamagePercent;
-                entry.DamageKind = definition.DamageKind;
+                entry.Kind = definition.Kind;
+                entry.ImpactTicks = definition.ImpactTicks;
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.HealPercent = definition.HealPercent;
@@ -167,6 +171,12 @@ namespace Pit.Sim.Content
                 if (definition.DamagePercent < 0 || !(definition.Range >= 0f) || definition.CooldownTicks < 0 || damagesFriends)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
+                }
+
+                bool passiveImpact = definition.IsPassive && definition.ImpactTicks != 0;
+                if (definition.ImpactTicks < 0 || definition.ImpactTicks > MaxImpactTicks || passiveImpact)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' has ImpactTicks {definition.ImpactTicks}; it must be 0…{MaxImpactTicks}, and 0 for a passive skill.");
                 }
             }
         }
@@ -520,14 +530,14 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A unit needs MaxHp, AttackSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
+        /// A unit needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
         /// it spawns, and attack speed divides the cooldown) and a radius that fits a one-cell corridor.
         /// </summary>
         private void RejectBadBody(in StatBlock stats, float bodyRadius, string key)
         {
-            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
+            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.CastSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
             {
-                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
             }
         }
 

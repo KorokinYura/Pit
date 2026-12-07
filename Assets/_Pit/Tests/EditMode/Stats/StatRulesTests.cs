@@ -33,6 +33,24 @@ namespace Pit.Tests.Stats
         }
 
         [Test]
+        public void FinalStats_CastSpeed_FlooredAtMinSpeed()
+        {
+            var stats = Calc(new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 }, (StatType.CastSpeed, -500, 0));
+            Assert.That(stats.CastSpeed, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void FinalStats_CastSpeed_ModifiedLikeAttackSpeed()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            var modifiers = new[] { (StatType.CastSpeed, 20, 0), (StatType.CastSpeed, 0, 10) };
+            var asAttack = new[] { (StatType.AttackSpeed, 20, 0), (StatType.AttackSpeed, 0, 10) };
+
+            Assert.That(Calc(baseStats, modifiers).CastSpeed, Is.EqualTo(132), "(100 + 20) * 110 / 100");
+            Assert.That(Calc(baseStats, modifiers).CastSpeed, Is.EqualTo(Calc(baseStats, asAttack).AttackSpeed));
+        }
+
+        [Test]
         public void ModifiersOfOtherStats_DoNotLeak()
         {
             var stats = Calc(attack: 10, (StatType.Defense, 5, 100));

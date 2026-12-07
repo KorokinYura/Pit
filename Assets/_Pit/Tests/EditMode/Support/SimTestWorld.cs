@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Crafting;
@@ -363,6 +364,30 @@ namespace Pit.Tests.Support
             }
         }
 
+        /// <summary>
+        /// A test world with <see cref="DisableDecisions"/> applied, then ticked <paramref name="ticks"/> times; a throw on
+        /// the way disposes the world before it goes on.
+        /// </summary>
+        public static SimTestWorld WithoutDecisions(ContentDefinitions? content = null, int ticks = 0)
+        {
+            var sim = new SimTestWorld(content);
+            try
+            {
+                sim.DisableDecisions();
+                for (int i = 0; i < ticks; i++)
+                {
+                    sim.Tick();
+                }
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {
@@ -427,6 +452,43 @@ namespace Pit.Tests.Support
             return FindByPersistentId<GroundItem>(persistentId);
         }
 
+        /// <summary>Ticks until a living enemy is in the location (at most 20 ticks) and returns the first one found.</summary>
+        public Entity TickUntilEnemyIn(string locationKey)
+        {
+            int index = EntityManager.GetComponentData<Location>(GetLocation(locationKey)).Index;
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<LocationId>(), ComponentType.ReadOnly<LocalTransform>());
+            for (int i = 0; i < 20; i++)
+            {
+                using var enemies = query.ToEntityArray(Allocator.Temp);
+                foreach (var enemy in enemies)
+                {
+                    if (EntityManager.GetSharedComponent<LocationId>(enemy).Index == index && !EntityManager.IsComponentEnabled<Dead>(enemy))
+                    {
+                        return enemy;
+                    }
+                }
+
+                Tick();
+            }
+
+            // A test failure, not an error: the test's setup expected an enemy.
+            throw new NUnit.Framework.AssertionException($"No enemy appeared in {locationKey}.");
+        }
+
+        /// <summary>Requests damage for the next tick, as an attack or effect would.</summary>
+        public void RequestDamage(Entity target, int amount, bool isCritical = false, Entity source = default)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount, IsCritical = isCritical });
+        }
+
+        /// <summary>Requests a heal for the next tick, as a heal skill would.</summary>
+        public void RequestHeal(Entity target, int amount)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new HealRequest { Target = target, Amount = amount });
+        }
+
         /// <summary>Sets and enables the unit's ActionIntent to use a skill on a target.</summary>
         public void OrderSkill(Entity user, string skillKey, Entity target, string? itemKey = null)
         {
@@ -452,7 +514,7 @@ namespace Pit.Tests.Support
         /// <summary>An entity with base/final stats, health, an empty modifier buffer and StatsDirty enabled.</summary>
         public Entity CreateStatEntity(int maxHp, int currentHp)
         {
-            var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100 };
+            var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             var entity = EntityManager.CreateEntity(typeof(BaseStats), typeof(FinalStats), typeof(Health), typeof(StatsDirty));
             EntityManager.SetComponentData(entity, new BaseStats { Value = stats });
             EntityManager.SetComponentData(entity, new FinalStats { Value = stats });

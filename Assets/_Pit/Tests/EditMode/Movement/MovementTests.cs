@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
@@ -187,6 +188,35 @@ namespace Pit.Tests.Movement
             sim.Tick();
 
             Assert.That(Velocity(sim, heroes[1]).x, Is.GreaterThan(0f), "nobody is ahead any more");
+        }
+
+        /// <summary>
+        /// A swinging unit stands still even with its MoveIntent enabled, so a neighbour does not wait for it: the same
+        /// layout yields while the smaller id is moving and does not while it swings.
+        /// </summary>
+        [Test]
+        public void Yield_IgnoresASwingingNeighbour()
+        {
+            Assert.That(math.length(PassingVelocity(swinging: false)), Is.LessThan(1e-5f), "control: the moving smaller id goes first");
+            Assert.That(math.length(PassingVelocity(swinging: true)), Is.GreaterThan(0.5f), "a swinging smaller id stands, so nobody waits for it");
+        }
+
+        /// <summary>The velocity of the second hero, heading up past the first, which has a move order and may be swinging.</summary>
+        private float3 PassingVelocity(bool swinging)
+        {
+            using var sim = NewSim();
+            var heroes = Party(sim, 2);
+            PlaceTouching(sim, heroes);
+            if (swinging)
+            {
+                sim.EntityManager.SetComponentData(heroes[0], new Swing { StartTick = sim.CurrentTick, ImpactTick = sim.CurrentTick + 100 });
+                sim.EntityManager.SetComponentEnabled<Swing>(heroes[0], true);
+            }
+
+            sim.OrderMove(heroes[0], new float2(8.5f, 4f));
+            sim.OrderMove(heroes[1], new float2(4.5f, 8.5f));
+            sim.Tick();
+            return Velocity(sim, heroes[1]);
         }
 
         /// <summary>

@@ -4,7 +4,8 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// The debug panel's fixed parts, built once into the document's root: a collapsible panel with the status line,
-    /// Quick start, hiring, the character list, group creation, the group list, the hub view and the rejected commands.
+    /// Quick start, hiring, the character list, group creation, the group list, the hub view, the display
+    /// toggles and the rejected commands.
     /// Elements only; <see cref="DebugPanel"/> wires the buttons and fills the texts. The look comes from the USS classes.
     /// </summary>
     public sealed class PanelLayout
@@ -13,6 +14,8 @@ namespace Pit.DevTools
         public const string RowClass = "pit-debug-row";
         public const string HeadingClass = "pit-debug-heading";
         public const string QuickStartName = "quick-start";
+        public const string DamageNumbersName = "damage-numbers";
+        public const string HealNumbersName = "heal-numbers";
 
         public PanelLayout(VisualElement root)
         {
@@ -33,6 +36,8 @@ namespace Pit.DevTools
             scroll.Add(CreateHeading("Groups"));
             scroll.Add(GroupList);
             scroll.Add(CreateRow(WatchHub));
+            scroll.Add(CreateHeading("Display"));
+            scroll.Add(CreateRow(DamageNumbers, HealNumbers));
             scroll.Add(CreateHeading("Rejected commands"));
             scroll.Add(Rejections);
         }
@@ -54,6 +59,10 @@ namespace Pit.DevTools
         public Button WatchHub { get; } = new Button { text = "Watch hub" };
 
         public Label Rejections { get; } = new Label();
+
+        public Toggle DamageNumbers { get; } = new Toggle("Damage numbers") { name = DamageNumbersName };
+
+        public Toggle HealNumbers { get; } = new Toggle("Heal numbers") { name = HealNumbersName };
 
         private VisualElement CreateRow(params VisualElement[] children)
         {

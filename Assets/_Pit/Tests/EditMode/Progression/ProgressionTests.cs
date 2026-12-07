@@ -72,6 +72,17 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
+        public void BaseStats_CastSpeedGrowsPerLevel()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, CastSpeed = 100 };
+            var growth = new StatBlock { CastSpeed = 5 };
+
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
+
+            Assert.That(stats.CastSpeed, Is.EqualTo(110), "100 + 5 * 2 levels");
+        }
+
+        [Test]
         public void AddXp_MultipleLevels()
         {
             using var sim = new SimTestWorld();
@@ -223,7 +234,7 @@ namespace Pit.Tests.Progression
 
             // Poison hits on whole-second ticks; the killer is killed in that same tick.
             sim.Tick(TicksToNextPoisonHit(sim) - 1);
-            RequestDamage(sim, heroes[0], 1000);
+            sim.RequestDamage(heroes[0], 1000);
             sim.Tick();
 
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
@@ -340,7 +351,7 @@ namespace Pit.Tests.Progression
             // Both hits are lethal and land in the poison's whole-second tick.
             sim.Tick(TicksToNextPoisonHit(sim) - 1);
             Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.EqualTo(3), "precondition: the poison has not hit yet");
-            RequestDamage(sim, rat, 5, hero);
+            sim.RequestDamage(rat, 5, source: hero);
             sim.Tick();
 
             Assert.That(sim.EntityManager.IsComponentEnabled<Dead>(rat), Is.True);
@@ -427,14 +438,8 @@ namespace Pit.Tests.Progression
 
         private void Kill(SimTestWorld sim, Entity unit)
         {
-            RequestDamage(sim, unit, 1000);
+            sim.RequestDamage(unit, 1000);
             sim.Tick();
-        }
-
-        private void RequestDamage(SimTestWorld sim, Entity target, int amount, Entity source = default)
-        {
-            var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Source = source, Amount = amount });
         }
 
         private long Xp(SimTestWorld sim, Entity hero)

@@ -94,7 +94,7 @@ namespace Pit.Tests.Presentation
         {
             Sync();
             _sim.DisableSystem<CharacterDeathSystem>();
-            RequestDamage(_b, 100000);
+            _sim.RequestDamage(_b, 100000);
             _sim.Tick();
             Assert.That(_sim.EntityManager.IsComponentEnabled<Dead>(_b), Is.True, "precondition: b is dead and still in the group");
             _watched.Refresh();
@@ -109,7 +109,7 @@ namespace Pit.Tests.Presentation
         {
             Sync();
 
-            RequestDamage(_a, 100000);
+            _sim.RequestDamage(_a, 100000);
             TickUntilBackInHub(_a);
             Sync();
 
@@ -122,7 +122,7 @@ namespace Pit.Tests.Presentation
             Sync();
             _sim.DisableSystem<CharacterDeathSystem>();
 
-            RequestDamage(_a, 100000);
+            _sim.RequestDamage(_a, 100000);
             _sim.Tick();
             Assert.That(_sim.EntityManager.IsComponentEnabled<Dead>(_a), Is.True, "precondition: a is dead and still in the group");
             Sync();
@@ -140,7 +140,7 @@ namespace Pit.Tests.Presentation
             Sync();
             Assert.That(_selection.Selected, Is.EqualTo(solo), "precondition: the solo character is selected");
 
-            RequestDamage(solo, 100000);
+            _sim.RequestDamage(solo, 100000);
             TickUntilBackInHub(solo);
 
             Assert.DoesNotThrow(Sync);
@@ -223,12 +223,6 @@ namespace Pit.Tests.Presentation
             }
 
             throw new AssertionException("No enemy appeared in the field.");
-        }
-
-        private void RequestDamage(Entity target, int amount)
-        {
-            var request = _sim.EntityManager.CreateEntity();
-            _sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
         }
 
         private ulong IdOf(Entity entity)

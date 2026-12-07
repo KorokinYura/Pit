@@ -9,6 +9,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Collections;
@@ -230,6 +231,49 @@ namespace Pit.Tests.Performance
             TestContext.WriteLine($"[Stress] {itemCount} loot views: {unchangedMs:F4} ms per sync with no loot change, {changedMs:F4} ms per sync after a ground item fell elsewhere");
             Assert.That(rig.Scene.ViewRoot.childCount, Is.EqualTo(itemCount), "every item is drawn and none was released");
             Assert.That(unchangedMs, Is.LessThan(changedMs * 0.25), "a sync with no loot change skips the walk");
+        }
+
+        [Test]
+        public void HitNumbers_150Active_SyncUnderCeiling()
+        {
+            const int activeCount = 150;
+            const int warmUpFrames = 20;
+            const int measuredFrames = 100;
+            using var stage = new HitNumbersStage();
+            var sim = stage.Sim;
+            float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            // A number lives NumberSeconds: this many new hits a tick keep about activeCount numbers on screen.
+            int hitsPerTick = (int)math.ceil(activeCount * tickSeconds / stage.Rig.Config.NumberSeconds);
+            // Enough health that the hero outlives every hit below.
+            sim.EntityManager.SetComponentData(stage.Hero, new Health { Current = 10_000_000 });
+
+            // One frame per tick, every tick with new hits of varied amounts (so each new number lays out a new text);
+            // the warm-up frames fill the pool and reach the steady count.
+            var frameMs = new double[measuredFrames];
+            int hit = 0;
+            int lowestActive = int.MaxValue;
+            for (int frame = 0; frame < warmUpFrames + measuredFrames; frame++)
+            {
+                for (int i = 0; i < hitsPerTick; i++, hit++)
+                {
+                    sim.RequestDamage(stage.Hero, 10 + hit % 90, isCritical: hit % 7 == 0);
+                }
+
+                sim.Tick();
+                float now = stage.DrawUpToNumbers(tickSeconds);
+                double ms = MeasureMs(() => stage.Numbers.Sync(now));
+                if (frame >= warmUpFrames)
+                {
+                    frameMs[frame - warmUpFrames] = ms;
+                    lowestActive = Math.Min(lowestActive, stage.Numbers.ActiveCount);
+                }
+            }
+
+            double millisecondsPerSync = frameMs.Sum() / measuredFrames;
+            double worstMs = frameMs.Max();
+            TestContext.WriteLine($"[Stress] {lowestActive}+ active hit numbers ({hitsPerTick} new per frame): {millisecondsPerSync:F3} ms per number sync, worst {worstMs:F3} ms");
+            Assert.That(lowestActive, Is.GreaterThanOrEqualTo(activeCount), "about activeCount numbers were on screen in every measured frame");
+            Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
         /// <summary>One presentation frame in the frame order; returns the milliseconds of the unit view sync alone.</summary>

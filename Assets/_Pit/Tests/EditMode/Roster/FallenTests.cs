@@ -78,8 +78,8 @@ namespace Pit.Tests.Roster
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
 
-            RequestDamage(sim, heroes[1], 1000);
-            RequestDamage(sim, heroes[2], 1000);
+            sim.RequestDamage(heroes[1], 1000);
+            sim.RequestDamage(heroes[2], 1000);
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
@@ -104,7 +104,7 @@ namespace Pit.Tests.Roster
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
 
-            RequestDamage(sim, heroes[1], 1000);
+            sim.RequestDamage(heroes[1], 1000);
             sim.Rejoin(group);
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
@@ -127,8 +127,8 @@ namespace Pit.Tests.Roster
             sim.EntityManager.SetComponentData(heroes[2], new Health { Current = 40 });
             sim.Tick();
             var livingPosition = sim.LocalPosition(heroes[2]);
-            RequestDamage(sim, heroes[0], 1000);
-            RequestDamage(sim, heroes[1], 1000);
+            sim.RequestDamage(heroes[0], 1000);
+            sim.RequestDamage(heroes[1], 1000);
             sim.Tick();
 
             sim.Rejoin(group);
@@ -410,14 +410,8 @@ namespace Pit.Tests.Roster
 
         private void Kill(SimTestWorld sim, Entity unit)
         {
-            RequestDamage(sim, unit, 1000);
+            sim.RequestDamage(unit, 1000);
             sim.Tick();
-        }
-
-        private void RequestDamage(SimTestWorld sim, Entity target, int amount)
-        {
-            var request = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
         }
 
         /// <summary>The tick a skill is ready again for the character; 0 when it has no cooldown entry (never used).</summary>

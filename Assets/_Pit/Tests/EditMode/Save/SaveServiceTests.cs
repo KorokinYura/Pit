@@ -40,7 +40,7 @@ namespace Pit.Tests.Save
         [Test]
         public void FileStore_WriteThenRead()
         {
-            var store = new FileSaveStore(Path.Combine(_directory, "save.json"));
+            var store = new FileSaveStore(Path.Combine(_directory, "save.json"), new AtomicFile());
 
             store.Write("x");
 
@@ -53,7 +53,7 @@ namespace Pit.Tests.Save
         public void FileStore_WriteTwice_ReplacesTheSaveAndKeepsTheOldOneAsBackup()
         {
             string path = Path.Combine(_directory, "save.json");
-            var store = new FileSaveStore(path);
+            var store = new FileSaveStore(path, new AtomicFile());
 
             store.Write("first");
             store.Write("second");
@@ -68,7 +68,7 @@ namespace Pit.Tests.Save
         public void FileStore_WriteThreeTimes_BackupIsTheSecondToLast()
         {
             string path = Path.Combine(_directory, "save.json");
-            var store = new FileSaveStore(path);
+            var store = new FileSaveStore(path, new AtomicFile());
 
             store.Write("first");
             store.Write("second");
@@ -83,7 +83,7 @@ namespace Pit.Tests.Save
         public void FileStore_OnlyTheBackupLeft_ReadsItAsTheSave()
         {
             string path = Path.Combine(_directory, "save.json");
-            var store = new FileSaveStore(path);
+            var store = new FileSaveStore(path, new AtomicFile());
             store.Write("first");
             store.Write("second");
             File.Delete(path);
@@ -98,7 +98,7 @@ namespace Pit.Tests.Save
         public void FileStore_KeepCopy_LeavesTheSaveInPlace()
         {
             string path = Path.Combine(_directory, "save.json");
-            var store = new FileSaveStore(path);
+            var store = new FileSaveStore(path, new AtomicFile());
             store.Write("old");
 
             string copyPath = store.KeepCopy("before-repair");
@@ -115,7 +115,7 @@ namespace Pit.Tests.Save
         public void FileStore_SetAside_NeverOverwritesAnEarlierOne()
         {
             string path = Path.Combine(_directory, "save.json");
-            var store = new FileSaveStore(path);
+            var store = new FileSaveStore(path, new AtomicFile());
             store.Write("first broken");
             string first = store.SetAside("broken");
             store.Write("second broken");
@@ -132,7 +132,7 @@ namespace Pit.Tests.Save
         [Test]
         public void FileStore_MissingFile_ReadsNothing()
         {
-            var store = new FileSaveStore(Path.Combine(_directory, "save.json"));
+            var store = new FileSaveStore(Path.Combine(_directory, "save.json"), new AtomicFile());
 
             Assert.That(store.TryRead(out _), Is.False);
         }
@@ -315,7 +315,7 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "not a save");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)), new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
@@ -334,7 +334,7 @@ namespace Pit.Tests.Save
             {
                 original.Tick();
                 original.Gold = 250;
-                var service = CreateService(original.World, new FileSaveStore(path));
+                var service = CreateService(original.World, new FileSaveStore(path, new AtomicFile()));
                 service.Save();
                 service.Save();
             }
@@ -342,7 +342,7 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "garbled");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path)), new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World));
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
@@ -420,7 +420,7 @@ namespace Pit.Tests.Save
             using var world = new World("DI");
             var builder = new ContainerBuilder();
             new SimInstaller(world).Install(builder);
-            new SaveInstaller(Path.Combine(_directory, "save.json")).Install(builder);
+            new SaveInstaller(Path.Combine(_directory, "save.json"), new AtomicFile()).Install(builder);
             using var container = builder.Build();
 
             Assert.That(container.Resolve<ISaveService>(), Is.TypeOf<SaveService>());

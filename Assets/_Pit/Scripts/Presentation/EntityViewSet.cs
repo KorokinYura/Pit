@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using Pit.Sim.Locations;
 using Unity.Entities;
-using UnityEngine;
-using UnityEngine.Pool;
-using Object = UnityEngine.Object;
 
 namespace Pit.Presentation
 {
@@ -14,12 +11,12 @@ namespace Pit.Presentation
     /// <see cref="EndFrame"/>. A view is created when its entity first appears and released when it is not asked for in a
     /// frame (gone, or the watched location changed); views are keyed by the whole <see cref="Entity"/>, so a reused
     /// entity index is a new view, and a released entity is never read again. <see cref="Dispose"/> destroys every view,
-    /// drawn or pooled.
+    /// drawn or pooled (through its <see cref="ViewPool{TView}"/>).
     /// </summary>
     public sealed class EntityViewSet<TView> : IDisposable where TView : class, IView
     {
         private readonly EntityQuery _query;
-        private readonly ObjectPool<TView> _pool;
+        private readonly ViewPool<TView> _pool;
         private readonly Dictionary<Entity, TView> _views = new Dictionary<Entity, TView>();
         private readonly HashSet<Entity> _present = new HashSet<Entity>();
         private readonly List<Entity> _gone = new List<Entity>();
@@ -29,7 +26,7 @@ namespace Pit.Presentation
         public EntityViewSet(EntityQuery query, Func<TView> create)
         {
             _query = query;
-            _pool = new ObjectPool<TView>(create, view => view.Root.SetActive(true), view => view.Root.SetActive(false), Destroy);
+            _pool = new ViewPool<TView>(create);
         }
 
         public void BeginFrame()
@@ -81,36 +78,8 @@ namespace Pit.Presentation
         /// <summary>Destroys the drawn views and the pooled ones.</summary>
         public void Dispose()
         {
-            foreach (var view in _views.Values)
-            {
-                Destroy(view);
-            }
-
             _views.Clear();
             _pool.Dispose();
-        }
-
-        /// <summary>
-        /// Destroys a view's object unless it went with its scene already (leaving play mode destroys the scene before the
-        /// container disposes the views). Outside play mode Object.Destroy only logs an error, so it destroys at once
-        /// there: with domain reload off, Unity clears every live pool when it is back in edit mode.
-        /// </summary>
-        private void Destroy(TView view)
-        {
-            var root = view.Root;
-            if (root == null)
-            {
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                Object.Destroy(root);
-            }
-            else
-            {
-                Object.DestroyImmediate(root);
-            }
         }
 
         private void ReleaseAll()

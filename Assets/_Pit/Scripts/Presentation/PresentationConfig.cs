@@ -1,12 +1,13 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Every look-and-feel value of the presentation: sprites, tiles, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
+    /// Every look-and-feel value of the presentation: sprites, tiles, the number font, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
     /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
-    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar and loot sizes).
+    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar, loot and number sizes).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
@@ -50,6 +51,28 @@ namespace Pit.Presentation
         public string GroundLayer = null!;
         [Tooltip("Order of ground items within their layer; above the floor tilemap's order, so no floor tile covers an item.")]
         public int LootOrder;
+
+        [Header("Damage and heal numbers")]
+        [Tooltip("The one SDF font of the numbers, without fallbacks; drawn on the overlay layer.")]
+        public TMP_FontAsset NumberFont = null!;
+        [Tooltip("Damage to an enemy.")]
+        public Color EnemyHitColor;
+        [Tooltip("A crit on an enemy.")]
+        public Color EnemyCritColor;
+        [Tooltip("Damage to a character, crit or not.")]
+        public Color CharacterHitColor;
+        [Tooltip("Health restored, to anyone.")]
+        public Color HealColor;
+        [Tooltip("Height of a number's letters (one em), in screen tiles.")]
+        public float NumberSize;
+        [Tooltip("How high above its unit's drawn feet a number starts, in screen tiles: above the body, so it doesn't cover it.")]
+        public float NumberStartHeight;
+        [Tooltip("A crit's number is this many times bigger, on either side.")]
+        public float CritNumberScale;
+        [Tooltip("How far a number rises over its life, in screen tiles.")]
+        public float NumberRise;
+        [Tooltip("How long a number stays (seconds of scaled time); it fades out over that time.")]
+        public float NumberSeconds;
 
         [Header("Camera")]
         [Tooltip("Orthographic size of the follow camera (half the screen height, in world units) at the start.")]

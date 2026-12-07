@@ -5,6 +5,7 @@ using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -62,7 +63,8 @@ namespace Pit.Tests.Presentation
 
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, new DisplaySettings()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             new DevToolsInstaller(document, _config).Install(builder);
             _container = builder.Build();
             _content = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());

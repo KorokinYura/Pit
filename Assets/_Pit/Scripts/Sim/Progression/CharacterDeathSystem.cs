@@ -38,7 +38,7 @@ namespace Pit.Sim.Progression
             var rules = SystemAPI.GetSingleton<StatRules>();
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
-            var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var baseStats = SystemAPI.GetComponentLookup<BaseStats>(true);
             var finalStats = SystemAPI.GetComponentLookup<FinalStats>();
             var modifiers = SystemAPI.GetBufferLookup<StatModifier>();
@@ -62,7 +62,7 @@ namespace Pit.Sim.Progression
                 }
 
                 var members = groupEntries[group];
-                if (!HasLivingMember(members, dead))
+                if (!HasLivingMember(members, living))
                 {
                     wipedGroups.Add(group);
                     continue;
@@ -90,15 +90,14 @@ namespace Pit.Sim.Progression
         }
 
         /// <summary>
-        /// Whether a member is still a living unit: dead members of this tick are units with Dead enabled until the
-        /// command buffer plays back, fallen members are no units at all.
+        /// Whether a member is still a living unit (LivingUnits): dead members of this tick are units with Dead enabled
+        /// until the command buffer plays back, fallen members are no units at all.
         /// </summary>
-        private bool HasLivingMember(DynamicBuffer<GroupMemberEntry> members, ComponentLookup<Dead> dead)
+        private bool HasLivingMember(DynamicBuffer<GroupMemberEntry> members, in LivingUnits living)
         {
             for (int m = 0; m < members.Length; m++)
             {
-                var member = members[m].Character;
-                if (dead.HasComponent(member) && !dead.IsComponentEnabled(member))
+                if (living.IsAlive(members[m].Character))
                 {
                     return true;
                 }

@@ -2,7 +2,6 @@ using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -46,7 +45,7 @@ namespace Pit.Sim.Progression
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var credit = new KillCredit(enemies, groupMembers, groupEntries);
             var characters = SystemAPI.GetComponentLookup<Character>();
-            var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var receivers = new NativeList<Receiver>(8, Allocator.Temp);
 
             var deaths = new UnitDiedEventOrder(persistentIds).ToOrderedArray(_deaths, Allocator.Temp);
@@ -73,8 +72,7 @@ namespace Pit.Sim.Progression
                 for (int m = 0; m < members.Length; m++)
                 {
                     var member = members[m].Character;
-                    if (dead.HasComponent(member) && !dead.IsComponentEnabled(member)
-                        && state.EntityManager.GetSharedComponent<LocationId>(member).Index == death.LocationIndex)
+                    if (living.IsAliveIn(member, death.LocationIndex))
                     {
                         receivers.Add(new Receiver { Id = persistentIds[member].Value, Character = member });
                     }

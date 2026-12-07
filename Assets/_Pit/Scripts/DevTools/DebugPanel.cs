@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -16,7 +17,8 @@ namespace Pit.DevTools
     /// every button. Every frame it collects rejections and advances Quick start;
     /// <see cref="DevToolsConfig.RefreshPerSecond"/> times a second it reads the world, refreshes the texts and rebuilds
     /// only the rows whose set of entities changed. It never writes the world: every button makes exactly one sender call
-    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows).
+    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows), and each display toggle sets one
+    /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
     {
@@ -32,13 +34,15 @@ namespace Pit.DevTools
         private readonly PointerBlockers _blockers;
         private readonly PanelPointer _pointer;
         private readonly DevToolsConfig _config;
+        private readonly DisplaySettings _settings;
+        private readonly ISettingsStore _settingsStore;
         private readonly List<CharacterView> _characters = new List<CharacterView>();
         private readonly List<GroupView> _groups = new List<GroupView>();
         private PanelLayout? _layout;
         private DebugSnapshot? _snapshot;
         private float _nextRefresh;
 
-        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config)
+        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
         {
             _document = document;
             _reader = reader;
@@ -52,6 +56,8 @@ namespace Pit.DevTools
             _blockers = blockers;
             _pointer = pointer;
             _config = config;
+            _settings = settings;
+            _settingsStore = settingsStore;
         }
 
         public void Start()
@@ -117,6 +123,18 @@ namespace Pit.DevTools
                 layout.CreateGroup.SetEnabled(false);
             };
             layout.WatchHub.clicked += () => _commands.ObserveGroup(Entity.Null);
+            layout.DamageNumbers.SetValueWithoutNotify(_settings.ShowDamageNumbers);
+            layout.DamageNumbers.RegisterValueChangedCallback(change =>
+            {
+                _settings.ShowDamageNumbers = change.newValue;
+                _settingsStore.Save(_settings);
+            });
+            layout.HealNumbers.SetValueWithoutNotify(_settings.ShowHealNumbers);
+            layout.HealNumbers.RegisterValueChangedCallback(change =>
+            {
+                _settings.ShowHealNumbers = change.newValue;
+                _settingsStore.Save(_settings);
+            });
             return layout;
         }
 

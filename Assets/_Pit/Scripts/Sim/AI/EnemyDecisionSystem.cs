@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -19,7 +20,8 @@ namespace Pit.Sim.AI
     /// either hit from where it stands (within the longest range of its enemy-targeted skills) or walk to (connected on
     /// the nav grid). With a target the enemy uses the first ready enemy-targeted skill in range (its skills, then the
     /// basic attack); if only cooldowns stand in the way, or the target can't be walked to, it waits in place; otherwise
-    /// it walks until the target is within basic attack range. Without a target it walks back home. Enemies are
+    /// it walks until the target is within basic attack range; a swinging enemy (Swing enabled) gets no ActionIntent
+    /// until its swing has landed. Without a target it walks back home. Enemies are
     /// processed per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
@@ -34,6 +36,7 @@ namespace Pit.Sim.AI
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
+                .WithPresent<Swing>()
                 .WithDisabled<Dead>()
                 .Build();
             state.RequireForUpdate(_enemies);
@@ -64,6 +67,7 @@ namespace Pit.Sim.AI
                 Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
+                Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
@@ -119,8 +123,12 @@ namespace Pit.Sim.AI
             if (TryPickSkill(enemy, ref definition, distance, ref context, out var skillId))
             {
                 context.MoveIntents.SetComponentEnabled(enemy, false);
-                context.ActionIntents[enemy] = new ActionIntent { SkillId = skillId, Target = target };
-                context.ActionIntents.SetComponentEnabled(enemy, true);
+                if (!context.Swings.IsComponentEnabled(enemy))
+                {
+                    context.ActionIntents[enemy] = new ActionIntent { SkillId = skillId, Target = target };
+                    context.ActionIntents.SetComponentEnabled(enemy, true);
+                }
+
                 return;
             }
 
@@ -210,6 +218,7 @@ namespace Pit.Sim.AI
             public BufferLookup<SkillCooldown> Cooldowns;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
+            public ComponentLookup<Swing> Swings;
             /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
             public NativeList<SensedUnit> Sensed;
 

@@ -6,6 +6,7 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Hits;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Core;
@@ -38,6 +39,8 @@ namespace Pit.Tests.PlayMode
         private const float LoadSeconds = 10f;
         private const float PlaySeconds = 60f;
         private const float PlayTimeScale = 4f;
+        // Game seconds the run may go on after PlaySeconds until a damage or heal number is on screen for the screenshot.
+        private const float NumberWaitSeconds = 20f;
         private const float CameraTolerance = 0.5f;
         // Unit views are built in code under this name (UnitViewFactory); loot views share the view root.
         private const string UnitViewName = "Unit";
@@ -85,11 +88,12 @@ namespace Pit.Tests.PlayMode
             container.Resolve<QuickStart>().Start();
             Time.timeScale = PlayTimeScale;
             float end = Time.time + PlaySeconds;
+            var numbers = container.Resolve<HitNumbers>();
             // Owned by the world and disposed with it.
             var characters = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<GroupMember>());
             bool wasInField = false;
             bool wipedOut = false;
-            while (Time.time < end)
+            while (Time.time < end || (numbers.ActiveCount == 0 && Time.time < end + NumberWaitSeconds))
             {
                 yield return null;
                 // The solo hero's death brings its group back to the hub, and nothing in this run sends it out again.

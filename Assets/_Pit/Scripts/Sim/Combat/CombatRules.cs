@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Stats;
 using Unity.Entities;
@@ -61,6 +62,37 @@ namespace Pit.Sim.Combat
         public int CalculateCooldownTicks(int baseCooldownTicks, bool isBasicAttack, int attackSpeed)
         {
             return isBasicAttack ? baseCooldownTicks * 100 / attackSpeed : baseCooldownTicks;
+        }
+
+        /// <summary>
+        /// The speed that times an attack's swing: AttackSpeed for the basic attack (whatever its kind) and for Physical
+        /// skills, CastSpeed for Magic skills.
+        /// </summary>
+        public int SwingSpeedOf(in StatBlock stats, bool isBasicAttack, SkillKind kind)
+        {
+            return isBasicAttack || kind == SkillKind.Physical ? stats.AttackSpeed : stats.CastSpeed;
+        }
+
+        /// <summary>The crit chance (x) and power (y) of an attack: the basic attack pair, else the pair of the skill's kind.</summary>
+        public int2 CritOf(in StatBlock stats, bool isBasicAttack, SkillKind kind)
+        {
+            if (isBasicAttack)
+            {
+                return new int2(stats.BasicCritChance, stats.BasicCritPower);
+            }
+
+            return kind == SkillKind.Magic
+                ? new int2(stats.MagicCritChance, stats.MagicCritPower)
+                : new int2(stats.PhysicalCritChance, stats.PhysicalCritPower);
+        }
+
+        /// <summary>
+        /// Ticks from a swing's start to its impact: baseImpactTicks * 100 / speedPercent (the matching speed, percent,
+        /// 100 = base, never below StatRules.MinSpeedPercent), never below 1; a base of 0 stays 0 (lands in the start tick).
+        /// </summary>
+        public int CalculateImpactTicks(int baseImpactTicks, int speedPercent)
+        {
+            return baseImpactTicks == 0 ? 0 : math.max(1, baseImpactTicks * 100 / speedPercent);
         }
     }
 }

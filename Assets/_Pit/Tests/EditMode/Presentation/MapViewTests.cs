@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Tests.Support;
@@ -170,7 +171,7 @@ namespace Pit.Tests.Presentation
         {
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, new DisplaySettings()).Install(builder);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             Assert.That(loops.Count, Is.EqualTo(1));

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pit.Authoring.ContentAssets
 {
@@ -13,8 +14,12 @@ namespace Pit.Authoring.ContentAssets
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
-        [Tooltip("Which crit stats the skill uses, unless it is the user's basic attack.")]
-        public SkillDamageKind DamageKind;
+        [Tooltip("Which crit stats the skill uses and which speed times its hit: AttackSpeed (Physical) or CastSpeed (Magic). The user's basic attack always uses the basic crit stats and AttackSpeed.")]
+        [FormerlySerializedAs("DamageKind")]
+        public SkillKind Kind;
+        [Min(0)]
+        [Tooltip("Ticks from the swing's start to its impact, where the hit lands, at a speed of 100; 0 lands at once. Shortened by AttackSpeed (basic attack, Physical) or CastSpeed (Magic). Using a consumable ignores it; a passive skill keeps 0.")]
+        public int ImpactTicks;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

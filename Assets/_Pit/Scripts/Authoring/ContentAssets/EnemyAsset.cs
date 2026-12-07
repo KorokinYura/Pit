@@ -8,8 +8,8 @@ namespace Pit.Authoring.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Enemy")]
     public sealed class EnemyAsset : ScriptableObject
     {
-        [Tooltip("MaxHp, AttackSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit.")]
-        public StatBlock Stats = new StatBlock { AttackSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
+        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit.")]
+        public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
         [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
         public float BodyRadius = 0.3f;
         public SkillAsset? BasicAttack;

@@ -56,21 +56,123 @@ namespace Pit.Tests.Authoring
             Assert.That((stats.BasicCritChance, stats.PhysicalCritChance, stats.MagicCritChance), Is.EqualTo((50, 50, 50)));
             Assert.That((stats.BasicCritPower, stats.PhysicalCritPower, stats.MagicCritPower), Is.EqualTo((200, 200, 200)));
             Assert.That((stats.AttackSpeed, stats.MoveSpeed), Is.EqualTo((100, 100)), "a new class can act and move");
+            Assert.That(stats.CastSpeed, Is.EqualTo(100));
             var enemy = Create<EnemyAsset>("rat").Stats;
             Assert.That((enemy.AttackSpeed, enemy.MoveSpeed), Is.EqualTo((100, 100)), "a new enemy can act and move");
+            Assert.That(enemy.CastSpeed, Is.EqualTo(100));
             Assert.That((enemy.BasicCritChance, enemy.PhysicalCritChance, enemy.MagicCritChance), Is.EqualTo((0, 0, 0)));
             Assert.That((enemy.BasicCritPower, enemy.PhysicalCritPower, enemy.MagicCritPower), Is.EqualTo((200, 200, 200)));
         }
 
         [Test]
-        public void Convert_SkillDamageKind()
+        public void Convert_SkillKind()
         {
             var spark = Create<SkillAsset>("spark");
-            spark.DamageKind = SkillDamageKind.Magic;
+            spark.Kind = SkillKind.Magic;
 
             var content = new ContentAssetConverter().Convert(new ScriptableObject[] { spark });
 
-            Assert.That(content.Skills[0].DamageKind, Is.EqualTo(SkillDamageKind.Magic));
+            Assert.That(content.Skills[0].Kind, Is.EqualTo(SkillKind.Magic));
+        }
+
+        [Test]
+        public void Convert_SkillImpactTicks()
+        {
+            var slash = Create<SkillAsset>("slash");
+            slash.ImpactTicks = 4;
+
+            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash });
+
+            Assert.That(content.Skills[0].ImpactTicks, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void ShippedSkills_KeepTheirKind()
+        {
+            int count = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                Assert.That(AssetDatabase.LoadAssetAtPath<SkillAsset>(path).Kind, Is.EqualTo(SkillKind.Physical), path);
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(0));
+        }
+
+        /// <summary>The old key loads through FormerlySerializedAs, but a shipped asset is written with the field's own name.</summary>
+        [Test]
+        public void ShippedSkills_WrittenWithTheKindKey()
+        {
+            int count = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:SkillAsset", new[] { "Assets/_Pit/Content" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var lines = System.IO.File.ReadAllLines(path);
+                Assert.That(lines, Has.Some.StartsWith("  Kind: "), path);
+                Assert.That(lines, Has.None.StartsWith("  DamageKind: "), path);
+                count++;
+            }
+            Assert.That(count, Is.GreaterThan(0));
+        }
+
+        /// <summary>The shipped skills are all Physical (0, the default), so they cannot prove the rename keeps old data; this one is Magic under the old key.</summary>
+        [Test]
+        public void SkillAsset_OldDamageKindKey_LoadsAsKind()
+        {
+            const string folder = "Assets/PitTempSkillKind";
+            const string path = folder + "/old_key.asset";
+            AssetDatabase.CreateFolder("Assets", "PitTempSkillKind");
+            try
+            {
+                System.IO.File.WriteAllLines(path, new[]
+                {
+                    "%YAML 1.1",
+                    "%TAG !u! tag:unity3d.com,2011:",
+                    "--- !u!114 &11400000",
+                    "MonoBehaviour:",
+                    "  m_ObjectHideFlags: 0",
+                    "  m_CorrespondingSourceObject: {fileID: 0}",
+                    "  m_PrefabInstance: {fileID: 0}",
+                    "  m_PrefabAsset: {fileID: 0}",
+                    "  m_GameObject: {fileID: 0}",
+                    "  m_Enabled: 1",
+                    "  m_EditorHideFlags: 0",
+                    "  m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}",
+                    "  m_Name: old_key",
+                    "  m_EditorClassIdentifier: ",
+                    "  DamageKind: 10",
+                });
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+
+                Assert.That(AssetDatabase.LoadAssetAtPath<SkillAsset>(path).Kind, Is.EqualTo(SkillKind.Magic));
+            }
+            finally
+            {
+                AssetDatabase.DeleteAsset(folder);
+            }
+        }
+
+        [Test]
+        public void ShippedUnits_CastSpeed100()
+        {
+            Assert.That(Load<ClassAsset>("warrior").BaseStats.CastSpeed, Is.EqualTo(100));
+            Assert.That(Load<EnemyAsset>("rat").Stats.CastSpeed, Is.EqualTo(100));
+            Assert.That(Load<EnemyAsset>("rat_king").Stats.CastSpeed, Is.EqualTo(100));
+        }
+
+        private T Load<T>(string name) where T : ScriptableObject
+        {
+            foreach (var guid in AssetDatabase.FindAssets(name + " t:" + typeof(T).Name, new[] { "Assets/_Pit/Content" }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (System.IO.Path.GetFileNameWithoutExtension(path) == name)
+                {
+                    return AssetDatabase.LoadAssetAtPath<T>(path);
+                }
+            }
+
+            Assert.Fail("No " + typeof(T).Name + " named " + name);
+            return null!;
         }
 
         [Test]
@@ -439,7 +541,7 @@ namespace Pit.Tests.Authoring
             bite.DamagePercent = 100;
 
             var warrior = Create<ClassAsset>("warrior");
-            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100 };
+            warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.AddRange(new[] { slash, battleCry });
 
@@ -450,7 +552,7 @@ namespace Pit.Tests.Authoring
             loot.Entries.Add(new LootTableAsset.LootEntry { Item = tail, ChancePermille = 1000, Min = 1, Max = 1 });
 
             var rat = Create<EnemyAsset>("rat");
-            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100 };
+            rat.Stats = new StatBlock { MaxHp = 30, Attack = 6, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             rat.BasicAttack = bite;
             rat.XpReward = 20;
             rat.GoldMin = 1;

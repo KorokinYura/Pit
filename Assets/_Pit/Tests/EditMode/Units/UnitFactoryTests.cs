@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -121,7 +122,7 @@ namespace Pit.Tests.Units
                 typeof(LocationId), typeof(LocalTransform), typeof(PhysicsCollider), typeof(PhysicsVelocity), typeof(PhysicsMass),
                 typeof(PhysicsDamping), typeof(PhysicsGravityFactor), typeof(PhysicsWorldIndex), typeof(Team), typeof(BodyRadius),
                 typeof(HomePosition), typeof(Health), typeof(LastDamagedBy), typeof(Dead), typeof(MoveIntent), typeof(PathState),
-                typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult),
+                typeof(PathWaypoint), typeof(ActionIntent), typeof(ActiveEffect), typeof(LastSkillResult), typeof(Swing),
             };
         }
 
@@ -158,6 +159,8 @@ namespace Pit.Tests.Units
             Assert.That(entities.GetComponentData<ActionIntent>(unit), Is.EqualTo(new ActionIntent()));
             Assert.That(entities.GetBuffer<ActiveEffect>(unit).Length, Is.EqualTo(0));
             Assert.That(entities.GetComponentData<LastSkillResult>(unit), Is.EqualTo(new LastSkillResult()));
+            Assert.That(entities.IsComponentEnabled<Swing>(unit), Is.False);
+            Assert.That(entities.GetComponentData<Swing>(unit), Is.EqualTo(new Swing()));
         }
     }
 }

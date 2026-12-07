@@ -1,3 +1,4 @@
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
@@ -16,7 +17,7 @@ namespace Pit.Sim.Units
 {
     /// <summary>
     /// Records, into a command buffer, the components that turn an entity into a unit in a location
-    /// (transform, physics body, combat state, intents) and removes them again when it leaves. Skill cooldowns are not
+    /// (transform, physics body, combat state, intents, swing) and removes them again when it leaves. Skill cooldowns are not
     /// among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a location (death,
     /// recall, wipe) never resets them; an enemy gets its buffer when it is created.
     /// </summary>
@@ -62,6 +63,7 @@ namespace Pit.Sim.Units
             _commands.SetComponentEnabled<Dead>(unit, false);
             _commands.SetComponentEnabled<MoveIntent>(unit, false);
             _commands.SetComponentEnabled<ActionIntent>(unit, false);
+            _commands.SetComponentEnabled<Swing>(unit, false);
         }
 
         public void RemoveUnitComponents(Entity unit)
@@ -130,6 +132,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<ActionIntent>(),
                 ComponentType.ReadWrite<ActiveEffect>(),
                 ComponentType.ReadWrite<LastSkillResult>(),
+                ComponentType.ReadWrite<Swing>(),
             };
         }
     }

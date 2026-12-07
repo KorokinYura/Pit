@@ -125,7 +125,9 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
-        public SkillDamageKind DamageKind;
+        public SkillKind Kind;
+        /// <summary>Ticks from a swing's start to its impact at a speed of 100; see SkillDefinition.ImpactTicks.</summary>
+        public int ImpactTicks;
         public ContentId EffectId;
         public int EffectChancePermille;
         public int HealPercent;

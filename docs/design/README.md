@@ -16,12 +16,12 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes; planned bodies staying in the location until Rejoin |
-| [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, hit timing, life steal, damage types, tiers, bows |
+| [combat.md](combat.md) | Damage, critical hits, hit timing (swings), heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned boss keys, loot filter, full inventory indicator |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
 | [quests.md](quests.md) | Objectives, chains, rewards, claiming; planned NPC quest givers and dialog, location and key rewards |
-| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, windows, character graphics; planned path display, world map, NPC windows |
+| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics; planned path display, world map, NPC windows |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
@@ -76,16 +76,17 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 **Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; empty locations frozen; a new game that starts in an allied camp with a tutorial chain; dead characters' bodies staying in the location until Rejoin; the mage's ice spikes and the warrior's charge; path display; a group report, a bestiary, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
 
-**State on 2026-12-06:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is done: drawing, input, selection, the debug panel and Rejoin (M1, M2), the stress tests and the headless balance report (M3).
+**State on 2026-12-07:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is done: drawing, input, selection, the debug panel and Rejoin (M1, M2), the stress tests and the headless balance report (M3). Plan 04 (presentation) has its first milestone: attacks and skills swing and land at their impact (hit timing, cast speed), damage and heal numbers show over the units, and the debug panel switches them off.
 
 ## 5. Saving
 
 - The whole player state is saved to a JSON file: characters, groups, equipment, inventories, the stash, item upgrades, wallet, quest log, buyback list, active character limit. **[Yura]**
-- Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]**
+- Skill cooldowns are saved too: a skill cooling down at the save waits out the rest after a load. **[Yura, 2026-12-06]** A swing in progress is not: its cooldown stays spent and its hit is lost (see combat, hit timing). **[builder]**
 - The game loads its save right after start; commands given before that (a click in the first moment) wait for the load and are carried out right after it. **[builder]**
 - The game saves on exit; saving in the hub and on pause comes with the UI. Every save keeps the one it replaces as a backup.
 - A save that can't be loaded (broken or from a newer version) is never overwritten: it is moved aside as `save.json.broken`, its backup is loaded instead (or a new game starts), and the game then saves as usual. **[Yura, 2026-12-03]** A save the load had to repair is copied before it is overwritten. **[builder]** Telling the player in the UI is planned (UI plan); until then it is logged.
 - Loading restores the player state only. Living members of a group that was out in a location are put back at that location's entry point at full health; effects, enemies, ground loot and positions are not saved and start fresh. **[builder]**
+- Settings (the damage and heal number switches, see interface) are a separate file, `settings.json`, next to the save and never inside it: a new game or a broken save leaves them as they are, and a missing or unreadable settings file means the defaults. **[builder]**
 - Planned with the final version: opened locations and found passages, hub building levels, the bestiary and each group's loot filter and auto re-entry are saved too; the path display setting is saved with the settings, apart from the game save. **[builder]**
 - Saved state that names content that no longer exists (a removed class or item) is skipped with a warning; everything else loads. Shipped content is therefore never renamed. **[builder]**
 
@@ -94,4 +95,5 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
 
 - Do crafting, learning a skill and turning in a quest take ingredients, books and brought items from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
+- Bows: the arrow's speed, whether it follows its target, what a miss means (the target died, left the location or moved away), and what is checked again when the arrow hits. (See combat.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)

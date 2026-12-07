@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Pit.Presentation.Map;
 using Pit.Presentation.Units;
-using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -26,7 +24,7 @@ namespace Pit.Tests.Presentation
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
-        private Frame _frame = null!;
+        private PresentationFrame _frame = null!;
         private Entity _hero;
         private Entity _group;
         private float _now = 100f;
@@ -37,7 +35,7 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _rig = new PresentationRig();
-            _frame = new Frame(_sim, _rig);
+            _frame = new PresentationFrame(_sim, _rig);
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
@@ -47,14 +45,19 @@ namespace Pit.Tests.Presentation
         [TearDown]
         public void DisposeWorld()
         {
-            _rig.Dispose();
-            _sim.Dispose();
+            // In reverse, and only what SetUp got to build before a throw.
+            _frame?.Units.Dispose();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            _frame = null!;
+            _rig = null!;
+            _sim = null!;
         }
 
         [Test]
         public void WatchedUnits_GetViewsAtTheirPositions()
         {
-            var rat = TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
 
             DrawAtAlpha(1f);
 
@@ -157,7 +160,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ViewSize_ComesFromBodyRadius()
         {
-            var rat = TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
 
             DrawAtAlpha(1f);
 
@@ -201,11 +204,11 @@ namespace Pit.Tests.Presentation
         [Test]
         public void DeadEnemy_ViewReleased()
         {
-            var rat = TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
             var ratView = ViewOf(rat);
 
-            RequestDamage(rat, 1000);
+            _sim.RequestDamage(rat, 1000);
             _sim.Tick();
             DrawAtAlpha(1f);
 
@@ -228,7 +231,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             var doomedView = ViewOf(doomed);
 
-            RequestDamage(doomed, 1000);
+            _sim.RequestDamage(doomed, 1000);
             _sim.Tick();
             Assert.That(_sim.EntityManager.Exists(doomed) && _sim.EntityManager.IsComponentEnabled<Dead>(doomed), Is.True, "precondition: the rat is dead and still exists");
             DrawAtAlpha(1f);
@@ -266,7 +269,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void ReusedEntityIndex_FreshViewNoSlide()
         {
-            var rat = TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
 
             Assert.That(math.distance(_sim.LocalPosition(rat), new float2(3.5f, 15.5f)), Is.GreaterThan(0.1f), "the newcomer stands elsewhere");
@@ -285,11 +288,11 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SwitchWatchedGroup_ReleasesOldViewsAndRedrawsMap()
         {
-            TickUntilEnemyIn("field");
+            _sim.TickUntilEnemyIn("field");
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "cellar");
-            TickUntilEnemyIn("cellar");
+            _sim.TickUntilEnemyIn("cellar");
             DrawAtAlpha(1f);
             Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero is drawn");
 
@@ -340,7 +343,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void WatchedGroupRecalled_ClearsViewsAndMap()
         {
-            TickUntilEnemyIn("field");
+            _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
             Assert.That(ActiveViewCount(), Is.GreaterThan(0), "precondition: views are active");
 
@@ -357,10 +360,10 @@ namespace Pit.Tests.Presentation
         [Test]
         public void WatchedGroupWipedOut_ClearsViews()
         {
-            TickUntilEnemyIn("field");
+            _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
 
-            RequestDamage(_hero, 100000);
+            _sim.RequestDamage(_hero, 100000);
             for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(_hero); i++)
             {
                 _sim.Tick();
@@ -377,7 +380,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void HubView_DrawsNoUnits()
         {
-            TickUntilEnemyIn("field");
+            _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
 
             _sim.Observe(Entity.Null);
@@ -398,7 +401,7 @@ namespace Pit.Tests.Presentation
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
-            var frame = new Frame(sim, rig);
+            var frame = new PresentationFrame(sim, rig);
             var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
             sim.SendGroup(group, "field");
             sim.Observe(group);
@@ -426,24 +429,6 @@ namespace Pit.Tests.Presentation
             _now += 1f;
             _frame.Observe(_now);
             _frame.Sync(_now + alpha * TickSeconds);
-        }
-
-        private Entity TickUntilEnemyIn(string locationKey)
-        {
-            for (int i = 0; i < 20; i++)
-            {
-                foreach (var unit in UnitsIn(locationKey))
-                {
-                    if (_sim.EntityManager.HasComponent<EnemyUnit>(unit))
-                    {
-                        return unit;
-                    }
-                }
-
-                _sim.Tick();
-            }
-
-            throw new AssertionException($"No enemy appeared in {locationKey}.");
         }
 
         private int LocationIndex(string locationKey)
@@ -500,18 +485,12 @@ namespace Pit.Tests.Presentation
             return Entity.Null;
         }
 
-        private void RequestDamage(Entity target, int amount)
-        {
-            var request = _sim.EntityManager.CreateEntity();
-            _sim.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
-        }
-
         /// <summary>The hero's view drawn and a dead rat's view back in the pool.</summary>
         private void DrawHeroAndPooledRat()
         {
-            var rat = TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
-            RequestDamage(rat, 1000);
+            _sim.RequestDamage(rat, 1000);
             _sim.Tick();
             DrawAtAlpha(1f);
             Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero's view is drawn");
@@ -573,40 +552,6 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Units.TryGetViewPosition(unit, out var position), Is.True, $"{unit} has a view");
             var expected = _frame.Projection.ToView(localPosition);
             Assert.That(Vector3.Distance(position, expected), Is.LessThan(1e-3f), $"{unit}: view at {position}, expected {expected}");
-        }
-
-        /// <summary>The presentation classes of one frame, in the loop's order.</summary>
-        private sealed class Frame
-        {
-            private readonly WatchedLocation _watched;
-            private readonly MapView _map;
-            private readonly TickClock _clock;
-
-            public Frame(SimTestWorld sim, PresentationRig rig)
-            {
-                _watched = new WatchedLocation(sim.World);
-                _map = new MapView(sim.World, _watched, rig.Scene, rig.Config);
-                _clock = new TickClock(sim.World);
-                Projection = new IsoProjection(rig.Scene);
-                Units = new UnitViews(sim.World, _watched, Projection, _clock, new UnitViewFactory(rig.Scene, rig.Config, Projection), rig.Config);
-            }
-
-            public IsoProjection Projection { get; }
-
-            public UnitViews Units { get; }
-
-            /// <summary>Everything before the unit views: watched location, map and clock.</summary>
-            public void Observe(float now)
-            {
-                _watched.Refresh();
-                _map.Sync();
-                _clock.Observe(now);
-            }
-
-            public void Sync(float now)
-            {
-                Units.Sync(now);
-            }
         }
     }
 }

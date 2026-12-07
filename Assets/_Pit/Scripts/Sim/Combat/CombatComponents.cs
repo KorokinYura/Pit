@@ -1,3 +1,5 @@
+using Pit.Sim.Content;
+using Pit.Sim.Physics;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -9,6 +11,26 @@ namespace Pit.Sim.Combat
         public Entity Target;
         public Entity Source;
         public int Amount;
+        /// <summary>A crit (shown as a bigger number); damage over time never is.</summary>
+        public bool IsCritical;
+    }
+
+    /// <summary>
+    /// A unit's attack or skill between its start and its impact: enabled when the skill is used (its cooldown starts
+    /// then) and disabled once SkillImpactSystem has landed it at <see cref="ImpactTick"/>, or when a manual move order
+    /// cancels it. While it is enabled the unit stands still and starts nothing new. Every unit has one (UnitFactory); it
+    /// leaves with the unit, so a swing never lands after death or recall, and it is not saved.
+    /// </summary>
+    public struct Swing : IComponentData, IEnableableComponent
+    {
+        public ContentId SkillId;
+        /// <summary>The chosen target of the intent; Self and Group skills ignore it.</summary>
+        public Entity Target;
+        /// <summary>The consumable used up at the start; none for a plain skill.</summary>
+        public ContentId ItemId;
+        public uint StartTick;
+        /// <summary>The tick the hit lands in; equal to <see cref="StartTick"/> for an instant skill.</summary>
+        public uint ImpactTick;
     }
 
     /// <summary>Event (with SimEvent) created when a unit's health reaches 0; the kill is credited to <see cref="Killer"/>.</summary>
@@ -18,6 +40,34 @@ namespace Pit.Sim.Combat
         public Entity Killer;
         public int LocationIndex;
         /// <summary>World position at the moment of death.</summary>
+        public float2 Position;
+    }
+
+    /// <summary>
+    /// Event (with SimEvent) for one applied damage request: <see cref="Amount"/> damage to <see cref="Target"/>, crediting
+    /// <see cref="Source"/>. <see cref="Position"/> is the target's world position at the hit; <see cref="TargetTeam"/> is
+    /// kept because a killed enemy is destroyed before presentation reads the event.
+    /// </summary>
+    public struct HitEvent : IComponentData
+    {
+        public Entity Target;
+        public Entity Source;
+        public int Amount;
+        public bool IsCritical;
+        public TeamKind TargetTeam;
+        public int LocationIndex;
+        public float2 Position;
+    }
+
+    /// <summary>
+    /// Event (with SimEvent) for a heal that restored at least 1 HP: <see cref="Amount"/> is the HP actually restored
+    /// (never above max HP). <see cref="Position"/> is the target's world position at the heal.
+    /// </summary>
+    public struct HealEvent : IComponentData
+    {
+        public Entity Target;
+        public int Amount;
+        public int LocationIndex;
         public float2 Position;
     }
 }

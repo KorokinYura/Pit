@@ -10,10 +10,11 @@ namespace Pit.Authoring.ContentAssets
     {
         [Tooltip("Self-sufficient solo; only a starter class can be picked for the first character.")]
         public bool IsStarter;
-        [Tooltip("MaxHp, AttackSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double).")]
+        [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double).")]
         public StatBlock BaseStats = new StatBlock
         {
             AttackSpeed = 100,
+            CastSpeed = 100,
             MoveSpeed = 100,
             // Every character starts with 5% and 200% in all three crit categories (Yura, 2026-12-03).
             BasicCritChance = 50,

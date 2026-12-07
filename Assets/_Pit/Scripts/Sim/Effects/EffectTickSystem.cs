@@ -1,7 +1,7 @@
+using System;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Locations;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Burst;
@@ -18,12 +18,17 @@ namespace Pit.Sim.Effects
     /// Runs on the main thread so the damage requests exist for ApplyDamageSystem later in the same tick.
     /// </summary>
     [UpdateInGroup(typeof(SimActionGroup))]
-    [UpdateAfter(typeof(SkillExecutionSystem))]
+    [UpdateAfter(typeof(SkillImpactSystem))]
     public partial struct EffectTickSystem : ISystem
     {
+        private EntityArchetype _damageArchetype;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
+            // A damage request is created with its archetype: one structural change instead of two.
+            Span<ComponentType> request = stackalloc ComponentType[] { ComponentType.ReadWrite<DamageRequest>() };
+            _damageArchetype = state.EntityManager.CreateArchetype(request);
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<ContentDatabase>();
@@ -37,7 +42,7 @@ namespace Pit.Sim.Effects
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             bool isSecondTick = tick % (uint)SystemAPI.GetSingleton<SimConfig>().TicksPerSecond == 0;
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager);
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (effects, modifiers, unit) in SystemAPI.Query<DynamicBuffer<ActiveEffect>, DynamicBuffer<StatModifier>>()
@@ -45,7 +50,7 @@ namespace Pit.Sim.Effects
                          .WithPresent<StatsDirty>()
                          .WithEntityAccess())
             {
-                if (TickEffects(unit, effects, modifiers, content, isSecondTick, dead, state.EntityManager, ref commands))
+                if (TickEffects(unit, effects, modifiers, content, isSecondTick, living, ref commands))
                 {
                     SystemAPI.SetComponentEnabled<StatsDirty>(unit, true);
                 }
@@ -56,7 +61,7 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>Ticks every effect of one unit in order; returns true when one ran out.</summary>
-        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, bool isSecondTick, ComponentLookup<Dead> dead, EntityManager entities, ref EntityCommandBuffer commands)
+        private bool TickEffects(Entity unit, DynamicBuffer<ActiveEffect> effects, DynamicBuffer<StatModifier> modifiers, BlobAssetReference<ContentBlob> content, bool isSecondTick, in LivingUnits living, ref EntityCommandBuffer commands)
         {
             bool expired = false;
             int i = 0;
@@ -66,9 +71,9 @@ namespace Pit.Sim.Effects
                 int damagePerSecond = isSecondTick ? DamagePerSecond(content, effect.EffectId) : 0;
                 if (damagePerSecond > 0)
                 {
-                    var request = commands.CreateEntity();
-                    var source = CreditedSource(unit, effect.Source, dead, entities);
-                    commands.AddComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
+                    var request = commands.CreateEntity(_damageArchetype);
+                    var source = CreditedSource(unit, effect.Source, living);
+                    commands.SetComponent(request, new DamageRequest { Target = unit, Source = source, Amount = damagePerSecond });
                 }
 
                 effect.RemainingTicks--;
@@ -88,15 +93,12 @@ namespace Pit.Sim.Effects
         }
 
         /// <summary>
-        /// The effect's source when it is a living unit (Dead present and disabled) in the unit's location, else
-        /// Entity.Null: a source that died, is in the hub, is in another location or was destroyed gets no credit.
+        /// The effect's source when it is a living unit in the unit's location (LivingUnits), else Entity.Null: a source
+        /// that died, is in the hub, is in another location or was destroyed gets no credit.
         /// </summary>
-        private Entity CreditedSource(Entity unit, Entity source, ComponentLookup<Dead> dead, EntityManager entities)
+        private Entity CreditedSource(Entity unit, Entity source, in LivingUnits living)
         {
-            bool isLivingUnit = dead.HasComponent(source) && !dead.IsComponentEnabled(source);
-            bool isInUnitsLocation = isLivingUnit
-                && entities.GetSharedComponent<LocationId>(source).Index == entities.GetSharedComponent<LocationId>(unit).Index;
-            return isInUnitsLocation ? source : Entity.Null;
+            return living.IsAliveInLocationOf(source, unit) ? source : Entity.Null;
         }
 
         /// <summary>0 for an effect missing from content (e.g. removed since a save), so it still runs out.</summary>

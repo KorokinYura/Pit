@@ -58,8 +58,14 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
-        /// <summary>Which crit stats the skill uses unless it is the user's basic attack.</summary>
-        public SkillDamageKind DamageKind;
+        /// <summary>Which crit stats the skill uses and which speed times its hit (AttackSpeed for Physical, CastSpeed for Magic); the user's basic attack always uses the basic crit stats and AttackSpeed.</summary>
+        public SkillKind Kind;
+        /// <summary>
+        /// Ticks from the swing's start to its impact at a speed of 100 (0 lands in the start tick); scaled by AttackSpeed
+        /// (basic attack, Physical) or CastSpeed (Magic). 0…ContentBlobBuilder.MaxImpactTicks; 0 for a passive skill. A
+        /// consumable's use ignores it.
+        /// </summary>
+        public int ImpactTicks;
         public string? Effect;
         public int EffectChancePermille = 1000;
         /// <summary>Percent of each target's MaxHp restored at once (0…100); adds to <see cref="HealAmount"/>.</summary>

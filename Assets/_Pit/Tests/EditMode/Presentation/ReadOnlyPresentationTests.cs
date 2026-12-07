@@ -4,6 +4,7 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Tests.Support;
 using UnityEngine;
@@ -35,7 +36,7 @@ namespace Pit.Tests.Presentation
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
             new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, new DisplaySettings()).Install(builder);
             using var container = builder.Build();
             try
             {
