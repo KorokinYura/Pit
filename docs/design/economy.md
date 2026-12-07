@@ -9,7 +9,7 @@
 
 - **In:** enemy kills (a random amount from the enemy's gold range), selling items, quest rewards.
 - **Planned (Yura, 2026-12-05): only humanoid enemies drop gold.** A non-humanoid enemy (a beast, for example) drops no gold, but has a chance to drop **trophies**: items that can only be sold to the shop, such as rat tails. **[builder]** An enemy type gets a creature kind in its content (humanoid, beast, …), and the content build rejects a gold range on a non-humanoid; a trophy is its own item kind, stackable and sellable, with no other use. Trophies stack much higher than resources (`MaxStack`) and each is worth relatively little (`Price`) **[Yura, 2026-12-05]** (`rat_tail` ships today as a resource and becomes a trophy). This also changes the shipped rats, which drop gold today, so the balance report is run again when it is built.
-- **Out:** hiring (`HireCost`; the first `FreeHires` characters are free), buying in the shop, learning skills that cost gold, buying back sales.
+- **Out:** hiring (`HireCost`; the first `FreeHires` characters are free), buying in the shop, learning skills that cost gold, buying back sales. Planned: hub building upgrades, which cost resources **[Yura, 2026-12-07]** and may cost gold **[builder]** (see world).
 
 ## Prices and selling **[Yura]**
 

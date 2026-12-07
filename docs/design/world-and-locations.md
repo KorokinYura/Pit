@@ -3,9 +3,9 @@
 ## Locations
 
 - Locations are separate places, not an open world. Several locations are "alive" at the same time. **[Yura]**
-- Each location exists in a single instance: two groups in the same location see the same world and the same enemies. **[builder]**
+- Each location exists in a single instance: two groups in the same location see the same world and the same enemies. **[builder]** Planned exception: boss locations, where every entry makes the group its own instance (see below). **[Yura, 2026-12-07]**
 - Every location is simulated by the same rules whether or not the player watches it; only the watched one is drawn. The result of combat never depends on which group is watched. **[Yura]**
-- Each location has a fixed difficulty. A harder location gives better drops and more experience. There are no difficulty tiers inside a location and no enemy scaling to the player; endless progress comes from the depth of item upgrades and from new locations over time. **[Yura]**
+- Each location has a fixed difficulty. A harder location gives better drops and more experience. There are no difficulty tiers inside a location and no enemy scaling to the player; endless progress comes from the depth of item upgrades and from new locations over time. **[Yura]** Planned: difficulty moves from the location to its **spots**, so one large location holds easy and hard spots (see Large locations below). **[Yura, 2026-12-07]**
 - Movement is free, not cell-based: characters and enemies move continuously, bump into each other and walk around obstacles. **[Yura, 2026-12-01]** One unit of distance is one map tile; walls are whole tiles.
 - Attack, aggro and pickup ranges are measured edge to edge between bodies, and ignore walls (a melee hit lands across a one-tile wall). **[builder]**
 
@@ -32,9 +32,45 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health. **[builder]**
 - A group farms until the player recalls it or its last living member dies. Recalling is instant and works from anywhere. Fallen members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
+- Planned: a fallen character no longer goes back to the hub; its body stays in the location until Rejoin (see characters, Death). **[Yura, 2026-12-07]**
 
 ## The hub
 
 - The hub is a separate isometric location without combat. **[Yura]** It has the shared stash, the shop, the quest board, the tavern (hiring) and crafting from stash resources. **[Yura]**
 - The player clicks buildings and NPCs to interact with them (take quests, craft, hire). A click opens the building's or NPC's window right away; no character has to walk there. **[Yura]**
 - Characters that are not in a location are "in the hub": in the pool, in a group that waits there, or fallen (dead, waiting for its group to rejoin or return; see characters).
+- Planned: hub buildings can be upgraded (see below). **[Yura, 2026-12-07]**
+
+## Planned: the world of the final version **[Yura, 2026-12-07]**
+
+Ideas for the final version of the game. None of this is built; the order is in `docs/plans/roadmap.md`.
+
+### Large locations, spots and NPCs
+
+- Combat locations become large, with several **spots**: areas of spawn points whose enemies differ in difficulty. Difficulty is set per spot, not per location. **[Yura]** **[builder]** A spot is content of the location asset: a group of its spawn points and a name for the map and the group report. Its difficulty, drops and experience come from the enemy types its points spawn (each with its own loot table); the "no scaling to the player" rule stays.
+- Locations may have **friendly NPCs**, for example in a small allied camp. **[Yura]** To talk to an NPC in a location, a character walks up to it: a click on the NPC walks the selected character there, and the NPC's window opens when it arrives (within an interaction range). **[Yura]** **[builder]** Only a character of the watched group under manual control can be sent; the NPC's window gives quests and dialog (see quests). Enemies never attack NPCs, and NPCs never fight. This differs from the hub on purpose: in the hub a click opens a window right away.
+- **Rare spawns:** instead of its usual enemy (or pack), a spawn point may with a small chance (`RareSpawnChance` on the point, content) spawn a rare **elite** enemy with better loot (its own enemy type, so it has its own loot table). **[Yura]** **[builder]** The chance is rolled at each respawn by the simulation's seeded random.
+
+### Opening locations
+
+- Only a few locations are open at the start of a new game. **[Yura]**
+- A location opens through a quest reward, or when a character finds a **passage** to it in an already open location. **[Yura]** **[builder]** A passage is a point in a location (content: position and target location). A character of any group that comes within its range opens the target for good. The player sends a group through an open passage with an order to the watched group: the whole group moves together to the target location's entry point, dead members' bodies too (they stay dead), so a group is never split between locations. Opened locations and found passages are saved.
+- Sending a group from the hub works for every open location; the tutorial's **teleport** is taken to be this. **[builder]**
+- **World map:** a window with the open locations and the found passages between them; the player sends a group from it. **[Yura]** **[builder]** Locations not yet open are hidden, or shown as unknown when a found passage leads to them.
+
+### Boss locations
+
+- A **boss location** is run once per entry: entering it uses up one **boss key** (Yura's word: a pass). **[Yura]** Keys come from quest rewards, crafting and enemy drops. **[Yura]** **[builder]** A key is a stackable item kind tied to one boss location; it is taken from the shared stash.
+- Every entry creates the group's **own instance** of the boss location: two groups never share a boss, and the same group entering again gets a new instance. **[Yura]**
+- **Entering:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys the stash has) with an **auto re-entry** checkbox. **[Yura]** With auto re-entry on, when a run ends and the stash still has a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** **[builder]** Auto re-entry stops when the keys run out, when the group is wiped out (so a group that can't beat the boss doesn't burn every key overnight), or when the player recalls the group.
+- **[builder]** A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, when the group is wiped out, or when the player recalls the group; the instance is then removed. A key is spent on entry and never refunded. Rejoin works inside the instance like in any location. The boss is not spawned again in the same instance.
+- **[builder]** A boss location may also be reached through a passage in a normal location. Going through such a passage is an entry like the send window: it needs a key from the stash and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group goes back to the hub as usual.
+- **[builder]** A boss run is not saved: after a load, a group that was in a boss instance is back in the hub, and its key stays spent.
+
+### Freezing empty locations
+
+- A combat location with no group in it is frozen: it is not simulated (its enemies, timers and ground loot wait where they are) until a group enters it again. **[Yura]** **[builder]** This keeps the tick cost tied to the locations being farmed, not to the size of the world (the stress tests, `StressTests.ManyLocations_500Units_TickUnderCeiling`, already show how the cost grows with units). It does not break "combat never depends on which group is watched": a location is frozen only when no group at all is there, watched or not. Ground loot despawn timers and spawn timers pause with it.
+
+### Hub building upgrades
+
+- Hub buildings are upgraded with resources, one level at a time; each level gives a bonus, for example the tavern raises the active character limit and the crafting building unlocks recipes. **[Yura]** **[builder]** A level may cost gold too. Levels, costs and bonuses are content of each building; building levels are saved.

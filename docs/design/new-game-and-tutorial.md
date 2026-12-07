@@ -1,0 +1,24 @@
+# New game and tutorial
+
+**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with the first free hire (see characters and progression).
+
+## Starting a new game
+
+- The player creates the first character in the character editor (appearance and a starter class). **[Yura]** **[builder]** It is the first free hire (`FreeHires`); hiring later characters stays in the tavern.
+- The character appears in a small **allied camp** in a combat location, not in the hub. **[Yura]** **[builder]** It starts in a group of its own, so every group rule applies from the first moment.
+- **[builder]** The hub is closed until the tutorial reaches the crafting step (step 7). Until then the group can't be recalled, and a wiped-out group comes back at the camp's entry point instead of the hub.
+
+## Tutorial steps
+
+The tutorial is a chain of quests given by NPCs (see quests). **[Yura]**
+
+1. Create the character in the editor.
+2. The character appears in the allied camp.
+3. A dialog with a camp NPC and the basics: walking, attacking, autobattle. **[Yura]** **[builder]** The basics are short dialog lines and the first quest; no forced clicks.
+4. A quest to kill enemies near the camp.
+5. A quest to reach a certain level.
+6. Find the passage somewhere in the location to a sub-location and kill its boss; the boss drops a part of the long sword. **[Yura]** **[builder]** The tutorial sub-location is an ordinary location, not a boss location: its boss respawns on its spawn point's timer and needs no key, so a wiped-out first character can't lock itself out of the tutorial while the hub is still closed. Boss keys are taught later.
+7. In the hub, learn crafting by making the long sword from the part (the long sword's recipe takes the part). **[Yura]** **[builder]** This step opens the hub.
+8. Sending groups between locations (the "teleport"), and further steps that are not designed yet. **[Yura]**
+
+- **[builder]** The tutorial can't be skipped in the game (Pit is played by Yura alone); the debug panel gets a button that completes it, for testing. Tutorial progress is the quest log, so it is saved like any quest.
