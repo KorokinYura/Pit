@@ -50,7 +50,7 @@ namespace Pit.Tests.DevTools
             _store = new RecordingSettingsStore();
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config, _settings).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, _rig.Catalog, _settings).Install(builder);
             builder.RegisterInstance<ISettingsStore>(_store);
             new DevToolsInstaller(_document, _config).Install(builder);
             _container = builder.Build();

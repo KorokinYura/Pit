@@ -3,6 +3,7 @@
   "rootNamespace": "Pit.App",
   "references": [
     "Pit.Sim",
+    "Pit.ContentAssets",
     "Pit.Commands",
     "Pit.Save",
     "Pit.Presentation",

@@ -6,6 +6,7 @@
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
 - A hit lands at its swing's impact (see hit timing below; a bow's arrow: see planned bows); there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
+- **Planned (Yura, 2026-12-07): damage spread.** Every hit's outgoing damage varies randomly within ±10%, so the same attack does not always deal the same damage. **[builder]** The spread is a config field, not a number in code; the simulation's seeded random rolls it, so a run stays reproducible. Where it applies relative to defense, crits and `MinDamage`, and whether damage over time spreads too, is decided in the large maps plan (see `docs/plans/roadmap.md`).
 
 ## Critical hits **[Yura, 2026-12-03]**
 
@@ -66,6 +67,7 @@
 ## Autobattle
 
 - A character on autobattle, in order: uses looped skill-bar slots (skills and consumables) that are ready and needed — a looped attack skill on its target, a buff on itself, an ally or the group when the effect has ended there, a heal when the health of the unit to heal (its own, or an ally's for an ally or group heal) is below that unit's own heal threshold; picks up loot while no enemy is near (no living enemy of the location within `LootSafeRadius`, config; a pickup reaches `PickupRadius` from the body's edge); otherwise attacks the nearest reachable enemy of its location with its basic attack. **[builder]**
+- **Planned (Yura, 2026-12-07): search distance.** On autobattle a character only looks for enemies within a limited distance of itself, instead of anywhere in its location, so on a large map it does not run across the whole map to the nearest enemy. **[builder]** The distance is a config field. What a character does when nothing is within it (stand, or walk back toward its group), and how it combines with the planned group target modes and leash, is decided in the large maps plan.
 - A full inventory stops picking up new items, but the character keeps farming experience and gold. **[Yura]**
 - **Planned (Yura, 2026-12-05): group target mode.** Each group gets a setting for how its characters on autobattle pick enemies: **focus** (all attack one target), **defend** (first the enemies already fighting the group, for example when many attack at once) and **spread** (different characters attack different enemies). **[builder]** Defend is the default, so a group does not wake passive enemies while aggressive ones are on it; the mode replaces the "nearest reachable enemy" step above.
 

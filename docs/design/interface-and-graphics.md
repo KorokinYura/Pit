@@ -52,3 +52,4 @@
 - 4 diagonal directions; two are drawn, two are mirrored.
 - Starting animations: idle, walk, attack, die.
 - Placeholder sprites in the first version, proper art later.
+- A nearer prop or unit is always drawn over a farther one (a farther tree never covers a nearer tree). **[Yura, 2026-12-07]**

@@ -11,11 +11,8 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
   m_Name: hub
-  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.LocationAsset
-  Size:
-    x: 8
-    y: 8
-  BlockedCells: []
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  Map: {fileID: 7212315660538073055, guid: ba12a543b7384cb40885b3b8ca1fba97, type: 3}
   SpawnPoints: []
   EntryPosition:
     x: 1.5

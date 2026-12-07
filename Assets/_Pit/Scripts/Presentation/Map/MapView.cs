@@ -1,30 +1,38 @@
+using System;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Unity.Entities;
 using UnityEngine;
-using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
 
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Draws the watched location's map from its content blob: a floor tile on every walkable cell, a wall tile on every
-    /// blocked one. Redrawn only when the watched location changes; the hub view draws nothing. Without the content
-    /// singleton the map stays as drawn (the watched location freezes) and is redrawn when it is back.
+    /// Draws the watched location's painted map: an instance of its <see cref="LocationAsset.Map"/> prefab under the
+    /// scene's map root, so the map's cells are the scene grid's. Replaced only when the watched location changes; the
+    /// hub view draws nothing, and so does a location without a map asset, with a warning naming it (once per change).
+    /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
-    public sealed class MapView
+    public sealed class MapView : IDisposable
     {
         private readonly WatchedLocation _watched;
         private readonly PresentationScene _scene;
-        private readonly PresentationConfig _config;
+        private readonly ContentAssetIndex _assets;
+        private readonly ViewDestroyer _destroyer;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, PresentationConfig config)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer)
         {
             _watched = watched;
             _scene = scene;
-            _config = config;
+            _assets = assets;
+            _destroyer = destroyer;
             // Owned by the world and disposed with it.
             _contentQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
+
+        /// <summary>The drawn map; null when none is drawn.</summary>
+        public LocationMap? Instance { get; private set; }
 
         public void Sync()
         {
@@ -33,37 +41,34 @@ namespace Pit.Presentation.Map
                 return;
             }
 
-            _scene.FloorTilemap.ClearAllTiles();
-            _scene.WallTilemap.ClearAllTiles();
+            Clear();
             if (!_watched.IsLocation || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content))
             {
                 return;
             }
 
-            Draw(ref content.Blob.Value.Locations[_watched.ContentIndex]);
+            ref var location = ref content.Blob.Value.Locations[_watched.ContentIndex];
+            if (_assets.TryGetLocation(location.Id, out var asset) && asset.Map != null)
+            {
+                Instance = Object.Instantiate(asset.Map, _scene.MapRoot, false);
+            }
+            else
+            {
+                Debug.LogWarning($"Location '{location.Key}' has no map to draw: no location asset with a Map in the content catalog.");
+            }
         }
 
-        private void Draw(ref LocationBlob location)
+        /// <summary>Destroys the drawn map; the container calls it when the scope goes.</summary>
+        public void Dispose()
         {
-            int cellCount = location.Size.x * location.Size.y;
-            var floorTiles = new TileBase?[cellCount];
-            var wallTiles = new TileBase?[cellCount];
-            for (int cell = 0; cell < cellCount; cell++)
-            {
-                if (location.Walkable[cell])
-                {
-                    floorTiles[cell] = _config.FloorTile;
-                }
-                else
-                {
-                    wallTiles[cell] = _config.WallTile;
-                }
-            }
+            Clear();
+        }
 
-            // A block is filled x first, then y: the same order as the blob's cell index (y * Size.x + x).
-            var bounds = new BoundsInt(0, 0, 0, location.Size.x, location.Size.y, 1);
-            _scene.FloorTilemap.SetTilesBlock(bounds, floorTiles);
-            _scene.WallTilemap.SetTilesBlock(bounds, wallTiles);
+        private void Clear()
+        {
+            // Unity's null check: the map may have gone with its scene already.
+            _destroyer.Destroy(Instance != null ? Instance.gameObject : null);
+            Instance = null;
         }
     }
 }

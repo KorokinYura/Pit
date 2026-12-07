@@ -47,7 +47,7 @@ namespace Pit.Presentation.Hits
         private bool _showDamage;
         private bool _showHeal;
 
-        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, DisplaySettings settings)
+        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, DisplaySettings settings, ViewDestroyer destroyer)
         {
             _watched = watched;
             _clock = clock;
@@ -61,7 +61,7 @@ namespace Pit.Presentation.Hits
             // Owned by the world and disposed with it.
             _hitQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HitEvent>());
             _healQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<HealEvent>());
-            _pool = new ViewPool<HitNumberView>(Create);
+            _pool = new ViewPool<HitNumberView>(Create, destroyer);
         }
 
         /// <summary>The numbers on screen now.</summary>

@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using Pit.Authoring;
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Tests.Support;

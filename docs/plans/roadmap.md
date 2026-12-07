@@ -9,7 +9,8 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
-| 04 — presentation | in progress (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" done, PR #21; M2 next) |
+| 04 — presentation | in progress (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" done, PR #21; M2 "painted maps" done, PR #22; M3 next) |
+| Large maps and spawn zones | after Plan 04 M3 (Yura, 2026-12-07), not written yet |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -29,9 +30,20 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing, painted maps, characters). It also gives "a living unit in this location" one definition (tech debt below). The group panel moved to Plan 05 (Yura, 2026-12-07).
 
 - Done in M1 "hits land on the swing" (PR #21): hit timing (damage lands at the swing's or cast's impact; attack speed shortens the basic attack's swing and cooldown and physical skills' casts, the new cast speed stat shortens magic skills' casts; the skill field is `Kind` (`SkillKind`), content assets rewritten; design: combat, **[Yura, 2026-12-05]**), hit and heal events with damage and heal numbers (crits bigger; colors **[Yura, 2026-12-07]**) and the switches that turn them off (design: interface-and-graphics), and `LivingUnits` as the one definition of a living unit in a location.
-- Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
+- Done in M2 "painted maps" (PR #22): content assets in their own assembly with one catalog that the baker and presentation both read; each location's map is a painted prefab (isometric Tilemap with ground, wall and decor layers) that is the only source of its nav grid and is drawn as is (design: world-and-locations, **[Yura, 2026-12-07]**); a placeholder tile palette (floor and grass shades, road, wall, bush as decor, tree and fences as walls); tiles know their layer; the field is 34×34 with 12 rats.
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
 - First-version content left for the view: sprites for the shipped classes, enemies and items. (Two combat locations of different difficulty and a strong enemy with a debuff, `rat_king` with `poison_bite`, already ship; the second class comes with the class and skill content plan.)
+
+## Large maps and spawn zones (after Plan 04 M3)
+
+Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His four items:
+
+- Damage spread: every hit's outgoing damage varies by ±10% (design: combat, hits and damage).
+- A limited enemy search distance for characters on autobattle (design: combat, autobattle).
+- Several spawn zones with different enemies on one map (design: world-and-locations, "Planned: large maps with spawn zones").
+- The map painted in the same plan: the field at about 200×200 cells with the zones.
+
+**[builder]** What a map that large needs besides: pathfinding that scales with it (no scratch memory for the whole grid on every search, a bounded search) and a stress test on a 200×200 map against the tick ceiling; the field's spawns, entry and invariant tests updated; possibly spawn spread and packs (design: world-and-locations, "Planned: spawn spread, packs and patrols"); a tile brush that mixes the grass shades.
 
 ## Death: bodies stay in the location (before Plan 05)
 

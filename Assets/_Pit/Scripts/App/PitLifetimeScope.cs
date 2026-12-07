@@ -1,4 +1,5 @@
 using System;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Save;
@@ -16,12 +17,14 @@ namespace Pit.App
         private PresentationScene _presentationScene = null!;
         [SerializeField]
         private PresentationConfig _presentationConfig = null!;
+        [SerializeField]
+        private ContentCatalog _contentCatalog = null!;
 
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_presentationScene == null || _presentationConfig == null)
+            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null)
             {
-                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene and presentation config set in Main.unity.");
+                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config and content catalog set in Main.unity.");
             }
 
             // The one place that reaches for the default world; everything else gets it injected.
@@ -37,7 +40,7 @@ namespace Pit.App
             settingsStore.Load(settings);
 
             new SimInstaller(world).Install(builder);
-            new PresentationInstaller(_presentationScene, _presentationConfig, settings).Install(builder);
+            new PresentationInstaller(_presentationScene, _presentationConfig, _contentCatalog, settings).Install(builder);
             builder.RegisterInstance<ISettingsStore>(settingsStore);
             new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }

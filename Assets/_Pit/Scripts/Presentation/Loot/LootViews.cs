@@ -32,7 +32,7 @@ namespace Pit.Presentation.Loot
         private int _drawnIndex = NotDrawn;
         private int _drawnVersion;
 
-        public LootViews(World world, WatchedLocation watched, IsoProjection projection, LootViewFactory factory, PresentationConfig config)
+        public LootViews(World world, WatchedLocation watched, IsoProjection projection, LootViewFactory factory, PresentationConfig config, ViewDestroyer destroyer)
         {
             var entityManager = world.EntityManager;
             _entityManager = entityManager;
@@ -45,7 +45,7 @@ namespace Pit.Presentation.Loot
                 ComponentType.ReadOnly<LocalTransform>(),
                 ComponentType.ReadOnly<LocationId>());
             _contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            _views = new EntityViewSet<LootView>(_query, factory.Create);
+            _views = new EntityViewSet<LootView>(_query, factory.Create, destroyer);
         }
 
         /// <summary>

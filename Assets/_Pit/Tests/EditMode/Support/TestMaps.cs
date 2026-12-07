@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using Pit.ContentAssets;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Tilemaps;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// Location maps built in code like the shipped prefabs: an isometric grid with cell size (1, 0.5, 1), a
+    /// <see cref="LocationMap"/> and its Ground, Walls and Decor tilemaps, painted with a <see cref="MapTile"/> of each
+    /// tilemap's layer. Everything it created is destroyed on Dispose.
+    /// </summary>
+    public sealed class TestMaps : IDisposable
+    {
+        private readonly List<Object> _created = new List<Object>();
+
+        public TestMaps()
+        {
+            GroundTile = CreateTile("floor_tile", MapLayer.Ground);
+            WallTile = CreateTile("wall_tile", MapLayer.Walls);
+            DecorTile = CreateTile("bush_tile", MapLayer.Decor);
+        }
+
+        public MapTile GroundTile { get; }
+
+        public MapTile WallTile { get; }
+
+        public MapTile DecorTile { get; }
+
+        public MapTile CreateTile(string name, MapLayer layer)
+        {
+            var tile = ScriptableObject.CreateInstance<MapTile>();
+            tile.name = name;
+            tile.Layer = layer;
+            _created.Add(tile);
+            return tile;
+        }
+
+        /// <summary>A tile that is not a <see cref="MapTile"/>, as the Tile Palette makes from a dragged sprite.</summary>
+        public Tile CreatePlainTile(string name)
+        {
+            var tile = ScriptableObject.CreateInstance<Tile>();
+            tile.name = name;
+            _created.Add(tile);
+            return tile;
+        }
+
+        public LocationMap CreateEmpty()
+        {
+            var root = new GameObject("map");
+            _created.Add(root);
+            var grid = root.AddComponent<Grid>();
+            grid.cellLayout = GridLayout.CellLayout.Isometric;
+            grid.cellSize = new Vector3(1f, 0.5f, 1f);
+            var map = root.AddComponent<LocationMap>();
+            map.Ground = CreateTilemap("Ground", root.transform);
+            map.Walls = CreateTilemap("Walls", root.transform);
+            map.Decor = CreateTilemap("Decor", root.transform);
+            return map;
+        }
+
+        /// <summary>A map with ground on every cell of <paramref name="size"/> and a wall on each listed cell.</summary>
+        public LocationMap Create(int2 size, params int2[] walls)
+        {
+            var map = CreateEmpty();
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    PaintGround(map, new int2(x, y));
+                }
+            }
+
+            foreach (var wall in walls)
+            {
+                PaintWall(map, wall);
+            }
+
+            return map;
+        }
+
+        public void PaintGround(LocationMap map, int2 cell) => Paint(map.Ground, cell, GroundTile);
+
+        public void PaintWall(LocationMap map, int2 cell) => Paint(map.Walls, cell, WallTile);
+
+        public void PaintDecor(LocationMap map, int2 cell) => Paint(map.Decor, cell, DecorTile);
+
+        public void Paint(Tilemap tilemap, int2 cell, TileBase tile) => tilemap.SetTile(new Vector3Int(cell.x, cell.y, 0), tile);
+
+        public void Dispose()
+        {
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
+        }
+
+        private Tilemap CreateTilemap(string name, Transform parent)
+        {
+            var tilemapObject = new GameObject(name);
+            tilemapObject.transform.SetParent(parent, false);
+            return tilemapObject.AddComponent<Tilemap>();
+        }
+    }
+}

@@ -25,12 +25,13 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void ToView_TileCenter_MatchesTilemapCellCenter()
+        public void ToView_TileCenter_MatchesGridCellCenter()
         {
             var view = _projection.ToView(new float2(3.5f, 2.5f));
-            var cellCenter = _rig.Scene.FloorTilemap.GetCellCenterLocal(new Vector3Int(3, 2, 0));
+            // The grid's cell center is half a cell deep in z; the 2D views lie on the z = 0 plane.
+            Vector2 cellCenter = _rig.Scene.ViewRoot.InverseTransformPoint(_rig.Scene.Grid.GetCellCenterWorld(new Vector3Int(3, 2, 0)));
 
-            Assert.That(Vector3.Distance(view, cellCenter), Is.LessThan(1e-4f), $"{view} vs {cellCenter}");
+            Assert.That(Vector2.Distance(view, cellCenter), Is.LessThan(1e-4f), $"{view} vs {cellCenter}");
         }
 
         [Test]

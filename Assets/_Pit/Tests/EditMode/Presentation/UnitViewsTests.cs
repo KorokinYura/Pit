@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
@@ -310,11 +311,11 @@ namespace Pit.Tests.Presentation
                 AssertViewAt(unit, _sim.LocalPosition(unit));
             }
 
-            // The cellar is 12×12: its far corner is drawn, nothing of the 20×20 field beyond it is left.
-            var floor = _rig.Scene.FloorTilemap;
-            Assert.That(floor.HasTile(new Vector3Int(11, 11, 0)), Is.True);
-            Assert.That(floor.HasTile(new Vector3Int(12, 0, 0)), Is.False);
-            Assert.That(floor.HasTile(new Vector3Int(19, 19, 0)), Is.False);
+            // The cellar's map is drawn and nothing of the field's is left.
+            Assert.That(_rig.Assets.TryGetLocation(new ContentId("cellar"), out var cellar), Is.True);
+            Assert.That(_frame.Map.Instance != null, Is.True);
+            Assert.That(_frame.Map.Instance!.Ground.cellBounds, Is.EqualTo(cellar!.Map!.Ground.cellBounds));
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
         }
 
         [Test]
@@ -353,8 +354,8 @@ namespace Pit.Tests.Presentation
 
             Assert.That(ActiveViewCount(), Is.EqualTo(0));
             Assert.That(_frame.Units.Visible, Is.Empty);
-            Assert.That(_rig.Scene.FloorTilemap.GetUsedTilesCount(), Is.EqualTo(0));
-            Assert.That(_rig.Scene.WallTilemap.GetUsedTilesCount(), Is.EqualTo(0));
+            Assert.That(_frame.Map.Instance == null, Is.True);
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(0));
         }
 
         [Test]

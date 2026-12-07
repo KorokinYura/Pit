@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.App;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -13,7 +14,6 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.Tilemaps;
 using UnityEngine.UIElements;
 using VContainer;
 using VContainer.Unity;
@@ -28,9 +28,6 @@ namespace Pit.Tests.Presentation
     /// </summary>
     public sealed class MissingContentTests
     {
-        /// <summary>A cell the field leaves walkable and the replacement content blocks.</summary>
-        private readonly int2 _newWall = new int2(5, 5);
-
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private GameObject _documentObject = null!;
@@ -40,8 +37,7 @@ namespace Pit.Tests.Presentation
         private EntityQuery _content;
         private BlobAssetReference<ContentBlob> _replacement;
         private Entity _second;
-        private int _floorTiles;
-        private int _wallTiles;
+        private LocationMap _drawnMap = null!;
         private int _drawnUnits;
         private int _drawnViews;
 
@@ -63,14 +59,13 @@ namespace Pit.Tests.Presentation
 
             var builder = new ContainerBuilder();
             new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config, new DisplaySettings()).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, _rig.Catalog, new DisplaySettings()).Install(builder);
             builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             new DevToolsInstaller(document, _config).Install(builder);
             _container = builder.Build();
             _content = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            var definitions = new TestContent().Create();
-            definitions.Locations.Find(location => location.Key == "field").BlockedCells.Add(_newWall);
-            _replacement = new ContentBlobBuilder().Build(definitions);
+            // A re-bake of the same content: a new content entity and blob.
+            _replacement = new ContentBlobBuilder().Build(new TestContent().Create());
 
             // The player picked the second hero and panned away from it.
             var first = _sim.Hire("first", "warrior");
@@ -86,12 +81,10 @@ namespace Pit.Tests.Presentation
             Camera().Pan(new Vector2(40f, 0f));
             TickPanel();
 
-            _floorTiles = CountTiles(_rig.Scene.FloorTilemap);
-            _wallTiles = CountTiles(_rig.Scene.WallTilemap);
+            _drawnMap = Map().Instance!;
             _drawnUnits = _container.Resolve<UnitViews>().Visible.Count;
             _drawnViews = ActiveViews();
-            Assert.That(_floorTiles, Is.GreaterThan(0), "precondition: the field is drawn");
-            Assert.That(_rig.Scene.WallTilemap.HasTile(ToCell(_newWall)), Is.False, "precondition: the field has no wall there");
+            Assert.That(_drawnMap != null, Is.True, "precondition: the field's map is drawn");
             Assert.That(_drawnUnits, Is.GreaterThan(1), "precondition: the heroes (and the field's enemies) are drawn");
             Assert.That(_drawnViews, Is.EqualTo(_drawnUnits + 1), "precondition: the units and the loot are drawn");
             Assert.That(Camera().IsFollowing, Is.False, "precondition: panned away");
@@ -127,8 +120,8 @@ namespace Pit.Tests.Presentation
             var watched = _container.Resolve<WatchedLocation>();
             Assert.That(watched.IsLocation, Is.True);
             Assert.That(watched.Changed, Is.False);
-            Assert.That(CountTiles(_rig.Scene.FloorTilemap), Is.EqualTo(_floorTiles));
-            Assert.That(CountTiles(_rig.Scene.WallTilemap), Is.EqualTo(_wallTiles));
+            Assert.That(Map().Instance, Is.SameAs(_drawnMap));
+            Assert.That(_drawnMap != null, Is.True, "the drawn map is kept");
             Assert.That(_container.Resolve<UnitViews>().Visible, Has.Count.EqualTo(_drawnUnits));
             Assert.That(ActiveViews(), Is.EqualTo(_drawnViews));
             Assert.That(Selection().Selected, Is.EqualTo(_second));
@@ -181,8 +174,8 @@ namespace Pit.Tests.Presentation
             var watched = _container.Resolve<WatchedLocation>();
             Assert.That(watched.IsLocation, Is.False, "the cellar's size can't be read without content");
             Assert.That(watched.Group, Is.EqualTo(other));
-            Assert.That(CountTiles(_rig.Scene.FloorTilemap), Is.EqualTo(0));
-            Assert.That(CountTiles(_rig.Scene.WallTilemap), Is.EqualTo(0));
+            Assert.That(Map().Instance == null, Is.True);
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(0));
             Assert.That(_container.Resolve<UnitViews>().Visible, Is.Empty);
             Assert.That(ActiveViews(), Is.EqualTo(0));
             Assert.That(Selection().Selected, Is.EqualTo(Entity.Null));
@@ -200,13 +193,17 @@ namespace Pit.Tests.Presentation
             _sim.EntityManager.AddComponentData(entity, new ContentDatabase { Blob = blob });
         }
 
-        /// <summary>The field as the replacement content has it: a wall at the new wall cell, a floor tile on every walkable cell.</summary>
+        /// <summary>The field's map drawn again from its prefab (a re-bake follows a repaint): a new instance, the old one gone.</summary>
         private void AssertNewMap()
         {
-            Assert.That(_rig.Scene.WallTilemap.HasTile(ToCell(_newWall)), Is.True);
-            Assert.That(_rig.Scene.FloorTilemap.HasTile(ToCell(_newWall)), Is.False);
-            Assert.That(CountTiles(_rig.Scene.FloorTilemap), Is.EqualTo(CountWalkable(_replacement, "field")));
-            Assert.That(CountTiles(_rig.Scene.WallTilemap), Is.EqualTo(_wallTiles + 1));
+            Assert.That(_drawnMap == null, Is.True, "the old map is destroyed");
+            Assert.That(Map().Instance != null, Is.True);
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1));
+        }
+
+        private MapView Map()
+        {
+            return _container.Resolve<MapView>();
         }
 
         private Selection Selection()
@@ -217,11 +214,6 @@ namespace Pit.Tests.Presentation
         private CameraRig Camera()
         {
             return _container.Resolve<CameraRig>();
-        }
-
-        private Vector3Int ToCell(int2 cell)
-        {
-            return new Vector3Int(cell.x, cell.y, 0);
         }
 
         private ILateTickable Loop()
@@ -242,29 +234,6 @@ namespace Pit.Tests.Presentation
             }
 
             throw new AssertionException("No DebugPanel registered.");
-        }
-
-        private int CountTiles(Tilemap tilemap)
-        {
-            int count = 0;
-            foreach (var cell in tilemap.cellBounds.allPositionsWithin)
-            {
-                count += tilemap.HasTile(cell) ? 1 : 0;
-            }
-
-            return count;
-        }
-
-        private int CountWalkable(BlobAssetReference<ContentBlob> content, string locationKey)
-        {
-            ref var location = ref content.Value.Locations[content.Value.FindLocation(new ContentId(locationKey))];
-            int count = 0;
-            for (int cell = 0; cell < location.Walkable.Length; cell++)
-            {
-                count += location.Walkable[cell] ? 1 : 0;
-            }
-
-            return count;
         }
 
         private int ActiveViews()

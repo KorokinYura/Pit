@@ -79,7 +79,10 @@ namespace Pit.Tests.Navigation
         private NavGridView ArenaWithWalls(IEnumerable<int2> walls)
         {
             var definitions = new TestContent().Create();
-            definitions.Locations.Find(l => l.Key == "arena").BlockedCells.AddRange(walls);
+            var arena = definitions.Locations.Find(l => l.Key == "arena");
+            arena.BlockedCells.AddRange(walls);
+            // The entry must stand on a walkable cell; the far corner is off every wall these tests build.
+            arena.EntryPosition = new float2(9.5f, 9.5f);
 
             _content = new ContentBlobBuilder().Build(definitions);
             var contentIndex = _content.Value.FindLocation(new ContentId("arena"));

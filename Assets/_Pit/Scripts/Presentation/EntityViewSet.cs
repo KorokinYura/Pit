@@ -23,10 +23,10 @@ namespace Pit.Presentation
         private int _filteredIndex = -1;
 
         /// <param name="query">Filtered by <see cref="LocationId"/> through <see cref="SelectLocation"/>.</param>
-        public EntityViewSet(EntityQuery query, Func<TView> create)
+        public EntityViewSet(EntityQuery query, Func<TView> create, ViewDestroyer destroyer)
         {
             _query = query;
-            _pool = new ViewPool<TView>(create);
+            _pool = new ViewPool<TView>(create, destroyer);
         }
 
         public void BeginFrame()

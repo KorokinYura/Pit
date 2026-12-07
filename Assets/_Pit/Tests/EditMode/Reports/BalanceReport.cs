@@ -8,9 +8,7 @@ using Pit.Authoring;
 using Pit.Tests.Balance;
 using Pit.Tests.Support;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Pit.Tests.Reports
@@ -32,7 +30,6 @@ namespace Pit.Tests.Reports
         /// <summary>Passed only by tools/run-balance-report.ps1 (<see cref="ScriptedRun"/>).</summary>
         private const string ScriptFlag = "-pitBalanceReport";
         private const string ScenariosPath = "Assets/_Pit/Balance/BalanceScenarios.asset";
-        private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
         private const string ReportDirectory = "BalanceReports";
         private const int SecondsPerFrame = 60;
         /// <summary>A UnityTest stops after 3 minutes by default; the whole report takes longer.</summary>
@@ -53,14 +50,13 @@ namespace Pit.Tests.Reports
             var scenarios = AssetDatabase.LoadAssetAtPath<BalanceScenarioSet>(ScenariosPath);
             Assert.That(scenarios, Is.Not.Null, ScenariosPath);
             Assert.That(scenarios.Seeds, Is.Not.Empty, $"{ScenariosPath} has no seeds.");
-            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            var subscene = new SimulationSubscene();
             BalanceSession session = null;
             // One cleanup for every way out, including the test runner disposing this enumerator mid-run.
             try
             {
-                var settings = FindInScene<SimConfigAuthoring>(scene);
-                var run = new BalanceRun(new ContentAssetConverter().Convert(FindInScene<ContentCatalogAuthoring>(scene).Assets), settings);
+                var settings = subscene.Find<SimConfigAuthoring>();
+                var run = new BalanceRun(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets), settings);
                 int ticksPerFrame = SecondsPerFrame * settings.CreateSimConfig().TicksPerSecond;
                 var rows = new List<(BalanceSetup setup, BalanceMetrics mean)>();
                 foreach (var scenario in scenarios.Scenarios)
@@ -94,10 +90,7 @@ namespace Pit.Tests.Reports
             finally
             {
                 session?.Dispose();
-                if (!wasLoaded)
-                {
-                    EditorSceneManager.CloseScene(scene, true);
-                }
+                subscene.Dispose();
             }
         }
 
@@ -117,20 +110,6 @@ namespace Pit.Tests.Reports
 
             int count = runs.Count;
             return new BalanceMetrics(gold / count, xp / count, kills / count, loot / count, deaths / count, level / count, tickMs / count);
-        }
-
-        private T FindInScene<T>(Scene scene) where T : Component
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                var component = root.GetComponentInChildren<T>(true);
-                if (component != null)
-                {
-                    return component;
-                }
-            }
-
-            throw new InvalidOperationException($"{typeof(T).Name} is missing from {scene.path}.");
         }
     }
 }

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fd3b33f422fe05249a281cc431ac9515, type: 3}
   m_Name: rat_loot
-  m_EditorClassIdentifier: Pit.Authoring::Pit.Authoring.ContentAssets.LootTableAsset
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LootTableAsset
   Entries:
   - Item: {fileID: 11400000, guid: b94747e29d11e3342a5fb691aa86442c, type: 2}
     ChancePermille: 1000

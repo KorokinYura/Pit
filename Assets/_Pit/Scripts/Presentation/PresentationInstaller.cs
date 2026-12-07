@@ -1,3 +1,4 @@
+using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
@@ -13,19 +14,22 @@ namespace Pit.Presentation
     /// <summary>
     /// Registers the presentation: the scene objects, the config and the per-frame classes, driven by
     /// <see cref="PresentationLoop"/>, and the world's input, driven by <see cref="WorldInput"/>. Needs the simulation
-    /// World and the command senders registered (SimInstaller). The display settings come in loaded (the composition root
-    /// loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
+    /// World and the command senders registered (SimInstaller). The content catalog is the one the simulation subscene bakes;
+    /// <see cref="ContentAssetIndex"/> reads looks and maps from it. The display settings come in loaded (the composition
+    /// root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        private readonly ContentCatalog _catalog;
         private readonly DisplaySettings _settings;
 
-        public PresentationInstaller(PresentationScene scene, PresentationConfig config, DisplaySettings settings)
+        public PresentationInstaller(PresentationScene scene, PresentationConfig config, ContentCatalog catalog, DisplaySettings settings)
         {
             _scene = scene;
             _config = config;
+            _catalog = catalog;
             _settings = settings;
         }
 
@@ -33,7 +37,10 @@ namespace Pit.Presentation
         {
             builder.RegisterInstance(_scene);
             builder.RegisterInstance(_config);
+            builder.RegisterInstance(_catalog);
             builder.RegisterInstance(_settings);
+            builder.Register<ContentAssetIndex>(Lifetime.Singleton);
+            builder.Register<ViewDestroyer>(Lifetime.Singleton);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);

@@ -9,7 +9,13 @@
 - Movement is free, not cell-based: characters and enemies move continuously, bump into each other and walk around obstacles. **[Yura, 2026-12-01]** One unit of distance is one map tile; walls are whole tiles.
 - Attack, aggro and pickup ranges are measured edge to edge between bodies, and ignore walls (a melee hit lands across a one-tile wall). **[builder]**
 
-Content: `Assets/_Pit/Content/Locations/` (size, blocked cells, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`. Maps are filled by hand in the location asset for now; painting them with an isometric Tilemap comes with the presentation plan.
+- Maps are painted: each location has a map prefab (`Content/Locations/Maps/`), an isometric Tilemap with a ground layer, a wall layer and a decor layer. A cell is walkable when it has a ground tile and no wall tile; the map's size is set by its ground tiles. The map is the only source of a location's walkable cells. **[Yura, 2026-12-07]**
+- The decor layer (bushes, grass tufts, small details) is only drawn and never blocks, so units walk through it. Anything that blocks (walls, trees, rocks, fences) is painted on the wall layer and takes a whole cell; a prop larger than a cell is split into one blocking tile per cell. **[Yura, 2026-12-07]** No see-through props for now: a nearer prop hides a unit behind it. **[Yura, 2026-12-07]** Out of scope for now (not decided): obstacles smaller than a cell, thin fences between two cells.
+- The entry point and every spawn point stand on walkable cells; content that breaks this fails the bake. **[builder]**
+- Grass lies under every tree and fence. **[Yura, 2026-12-07]** Each map tile belongs to one layer: floor tiles (grass, road, stone floor) to the ground layer, blockers (wall, tree, fence) to the wall layer, decor (bush) to the decor layer; every wall and decor tile stands on a ground tile, and a tile painted on another layer's tilemap fails the bake. **[builder]**
+- A painted map fails the bake, naming its location, when the location has no map, one of its layers is unset, it has no ground tiles, a tile sits at a negative cell, a tile is not a map tile or is painted on another layer than its own (naming the cell, the tile and the layer), a wall or decor tile has no ground under it, or the entry or a spawn point is not on a walkable cell. **[builder]**
+
+Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`.
 
 ## Enemies and spawning
 
@@ -26,6 +32,10 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 - One spawn point may hold a **pack** of several enemies, for example one stronger enemy and a few weak ones (a list of enemy types and counts on the point). **[builder]** The pack respawns together on the point's timer once all its members are dead.
 - An enemy without a target patrols near its spawn point: from time to time (a random interval between `PatrolIntervalMin` and `PatrolIntervalMax` of its enemy type) it walks to a random reachable spot within `PatrolRadius` of the point. **[builder]** Pack members patrol each on their own; patrolling stops as soon as the enemy has a target, and starts again once it is back at its point.
 - How enemies pick fights (aggressive, passive, social): see combat.
+
+### Planned: large maps with spawn zones **[Yura, 2026-12-07]**
+
+- A combat location's map can be large (Yura named about 200×200 cells; the size lives in the map, not in a rule), and holds several **spawn zones** with different enemies. **[Yura]** **[builder]** This pulls forward the zone part of the final version's spots (below). Whether zones also differ in difficulty (the location's fixed difficulty above, or difficulty per zone as spots have it) is Yura's call in the large maps plan. Whether a zone is an area that spawns a number of enemies at random walkable spots inside it, or a named group of spawn points, is decided in the large maps plan; either way the shipped field is repainted at that size in the same plan.
 
 ## Groups in locations
 

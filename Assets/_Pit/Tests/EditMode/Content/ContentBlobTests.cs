@@ -291,6 +291,9 @@ namespace Pit.Tests.Content
                 (d => Location(d, "field").SpawnPoints[0].Position = new float2(-0.5f, 3f), "field"),
                 (d => Location(d, "field").SpawnPoints[0].RespawnTicks = 0, "field"),
                 (d => Location(d, "field").SpawnPoints[0].Position = new float2(float.NaN, 3f), "field"),
+                (d => Location(d, "arena").EntryPosition = new float2(10.5f, 1.5f), "arena"),
+                (d => Location(d, "arena").EntryPosition = new float2(float.NaN, 1.5f), "arena"),
+                (d => Location(d, "arena").BlockedCells.Add(new int2(1, 1)), "arena"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);

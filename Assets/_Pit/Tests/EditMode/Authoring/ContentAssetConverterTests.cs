@@ -1,23 +1,27 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Authoring;
-using Pit.Authoring.ContentAssets;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
+using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Pit.Tests.Authoring
 {
     public sealed class ContentAssetConverterTests
     {
-        private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
-
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
+        private TestMaps _maps = null!;
+
+        [SetUp]
+        public void CreateMaps()
+        {
+            _maps = new TestMaps();
+        }
 
         [TearDown]
         public void DestroyAssets()
@@ -28,6 +32,7 @@ namespace Pit.Tests.Authoring
             }
 
             _created.Clear();
+            _maps.Dispose();
         }
 
         [Test]
@@ -39,7 +44,7 @@ namespace Pit.Tests.Authoring
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash, warrior });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash, warrior });
 
             Assert.That(content.Skills[0].Key, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Key, Is.EqualTo("warrior"));
@@ -70,7 +75,7 @@ namespace Pit.Tests.Authoring
             var spark = Create<SkillAsset>("spark");
             spark.Kind = SkillKind.Magic;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { spark });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { spark });
 
             Assert.That(content.Skills[0].Kind, Is.EqualTo(SkillKind.Magic));
         }
@@ -81,7 +86,7 @@ namespace Pit.Tests.Authoring
             var slash = Create<SkillAsset>("slash");
             slash.ImpactTicks = 4;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash });
 
             Assert.That(content.Skills[0].ImpactTicks, Is.EqualTo(4));
         }
@@ -182,7 +187,7 @@ namespace Pit.Tests.Authoring
             var bite = Create<SkillAsset>("poison_bite");
             bite.Effect = poison;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { poison, bite });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { poison, bite });
 
             Assert.That(content.Skills[0].Effect, Is.EqualTo("poison"));
         }
@@ -196,7 +201,7 @@ namespace Pit.Tests.Authoring
             cap.Rank = 1;
             cap.Modifiers.Add(new StatModifierEntry { Stat = StatType.Defense, Flat = 1 });
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { cap });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { cap });
 
             var item = content.Items[0];
             Assert.That(item.Equipment, Is.EqualTo(EquipmentType.Helmet));
@@ -216,7 +221,7 @@ namespace Pit.Tests.Authoring
             scroll.ScrollCategory = ScrollCategory.Armor;
             scroll.ScrollType = ScrollType.Stable;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { sword, scroll });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { sword, scroll });
 
             Assert.That(content.Items[0].MaxEnhancementLevel, Is.EqualTo(10));
             Assert.That(content.Items[0].EnhancementModifiers[0].Flat, Is.EqualTo(2));
@@ -233,7 +238,7 @@ namespace Pit.Tests.Authoring
             var store = Create<ShopAsset>("store");
             store.Items.Add(ring);
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { ring, store });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { ring, store });
 
             Assert.That(content.Items[0].Price, Is.EqualTo(800));
             Assert.That(content.Items[0].IsSellable, Is.False);
@@ -252,7 +257,7 @@ namespace Pit.Tests.Authoring
             potion.UseSkill = drink;
             potion.UseTrigger = ConsumableTrigger.LowHealth;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { drink, potion });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { drink, potion });
 
             Assert.That(content.Skills[0].HealPercent, Is.EqualTo(40));
             Assert.That(content.Skills[0].HealAmount, Is.EqualTo(15));
@@ -270,7 +275,7 @@ namespace Pit.Tests.Authoring
             recipe.Result = treated;
             recipe.ResultCount = 2;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { leather, treated, recipe });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { leather, treated, recipe });
 
             Assert.That(content.Recipes[0].Key, Is.EqualTo("treat_leather"));
             Assert.That(content.Recipes[0].Result, Is.EqualTo("treated_leather"));
@@ -295,7 +300,7 @@ namespace Pit.Tests.Authoring
             warrior.Learnable.Add(new LearnableSkillEntry { Skill = toughness, Level = 4, GoldCost = 300, Book = book });
             warrior.Learnable.Add(new LearnableSkillEntry { Skill = slash });
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { slash, toughness, book, warrior });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash, toughness, book, warrior });
 
             var learnable = content.Classes[0].Learnable;
             Assert.That(learnable[0].Skill, Is.EqualTo("toughness"));
@@ -316,6 +321,7 @@ namespace Pit.Tests.Authoring
         {
             var rat = Create<EnemyAsset>("rat");
             var field = Create<LocationAsset>("field");
+            field.Map = _maps.Create(new int2(20, 20));
             var tail = Create<ItemAsset>("rat_tail");
             var first = Create<QuestAsset>("first");
             var quest = Create<QuestAsset>("rat_quest");
@@ -326,7 +332,7 @@ namespace Pit.Tests.Authoring
             quest.RewardActiveCharacterSlots = 1;
             quest.RewardItems.Add(new QuestRewardEntry { Item = tail, Count = 2 });
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { rat, field, tail, first, quest });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { rat, field, tail, first, quest });
 
             var definition = content.Quests.Find(candidate => candidate.Key == "rat_quest");
             Assert.That(definition.Requires, Is.EqualTo("first"));
@@ -350,7 +356,7 @@ namespace Pit.Tests.Authoring
             var warrior = Create<ClassAsset>("warrior");
             warrior.BaseStats.MaxHp = 100;
 
-            var content = new ContentAssetConverter().Convert(new ScriptableObject[] { warrior });
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { warrior });
 
             Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("warrior"));
         }
@@ -358,7 +364,7 @@ namespace Pit.Tests.Authoring
         [Test]
         public void Convert_ThenBuild_Succeeds()
         {
-            var content = new ContentAssetConverter().Convert(CreateFieldContent());
+            var content = new ContentAssetConverter(new MapReader()).Convert(CreateFieldContent());
 
             var blob = new ContentBlobBuilder().Build(content);
             try
@@ -380,15 +386,64 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Location_WithoutMap_Throws()
+        {
+            var field = Create<LocationAsset>("field");
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { field }), Throws.ArgumentException.With.Message.Contains("'field'"));
+        }
+
+        [Test]
+        public void Build_EntryOnBlockedCell_Throws()
+        {
+            var walled = Create<LocationAsset>("walled");
+            walled.Map = _maps.Create(new int2(6, 6), new int2(1, 1));
+            walled.EntryPosition = new float2(1.5f, 1.5f);
+            var outside = Create<LocationAsset>("outside");
+            outside.Map = _maps.Create(new int2(6, 6));
+            outside.EntryPosition = new float2(6.5f, 1.5f);
+
+            foreach (var location in new[] { walled, outside })
+            {
+                var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { location });
+
+                Assert.That(() => new ContentBlobBuilder().Build(content), Throws.TypeOf<System.ArgumentOutOfRangeException>().With.Message.Contains($"'{location.name}'"), location.name);
+            }
+        }
+
+        [Test]
+        public void ShippedSpawnPointsAndEntries_OnWalkableCells()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
+
+            Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
+            for (int l = 0; l < blob.Value.Locations.Length; l++)
+            {
+                ref var location = ref blob.Value.Locations[l];
+                var key = location.Key.ToString();
+                Assert.That(IsWalkable(ref location, location.EntryPosition), Is.True, key + " entry");
+                for (int s = 0; s < location.SpawnPoints.Length; s++)
+                {
+                    Assert.That(IsWalkable(ref location, location.SpawnPoints[s].Position), Is.True, $"{key} spawn point {s}");
+                }
+            }
+        }
+
+        private bool IsWalkable(ref LocationBlob location, float2 position)
+        {
+            var cell = (int2)math.floor(position);
+            bool isInside = cell.x >= 0 && cell.y >= 0 && cell.x < location.Size.x && cell.y < location.Size.y;
+            return isInside && location.Walkable[cell.y * location.Size.x + cell.x];
+        }
+
+        [Test]
         public void ShippedContentAssets_Build()
         {
-            var assets = new List<ScriptableObject>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
-            {
-                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
-            }
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
-            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             try
             {
                 Assert.That(blob.Value.Locations.Length, Is.EqualTo(3));
@@ -412,13 +467,12 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSubscene_ListsAllContentWithItemsEconomyAndQuests()
         {
-            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            using var subscene = new SimulationSubscene();
             var defaultsObject = new GameObject("defaults");
             try
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
-                var config = FindInScene<SimConfigAuthoring>(scene);
+                var catalog = subscene.Catalog.Assets;
+                var config = subscene.Find<SimConfigAuthoring>();
                 Assert.That(config.Crystal, Is.Not.Null);
                 Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
                 Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
@@ -426,60 +480,45 @@ namespace Pit.Tests.Authoring
                 foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
                 {
                     var path = AssetDatabase.GUIDToAssetPath(guid);
-                    Assert.That(catalog, Does.Contain(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)), path + " is in the catalog");
+                    var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(path);
+                    if (asset is not ContentCatalog)
+                    {
+                        Assert.That(catalog, Does.Contain(asset), path + " is in the catalog");
+                    }
                 }
             }
             finally
             {
                 Object.DestroyImmediate(defaultsObject);
-                if (!wasLoaded)
-                {
-                    EditorSceneManager.CloseScene(scene, true);
-                }
             }
         }
 
         [Test]
         public void ShippedSubscene_ContentPassesTheShippedEconomy()
         {
-            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
-            try
+            using var subscene = new SimulationSubscene();
+            var catalog = subscene.Catalog.Assets;
+            var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
+
+            // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog), economy);
+
+            ref var recipe = ref blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("long_sword"))];
+            int crystals = 0;
+            for (int i = 0; i < recipe.Ingredients.Length; i++)
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Assets;
-                var economy = FindInScene<SimConfigAuthoring>(scene).CreateEconomyRules();
-
-                // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
-                using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(catalog), economy);
-
-                ref var recipe = ref blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("long_sword"))];
-                int crystals = 0;
-                for (int i = 0; i < recipe.Ingredients.Length; i++)
-                {
-                    crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
-                }
-
-                Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
+                crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
             }
-            finally
-            {
-                if (!wasLoaded)
-                {
-                    EditorSceneManager.CloseScene(scene, true);
-                }
-            }
+
+            Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
         }
 
         [Test]
         public void ShippedContentAssets_HaveItemsEconomyAndQuests()
         {
-            var assets = new List<ScriptableObject>();
-            foreach (var guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/_Pit/Content" }))
-            {
-                assets.Add(AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid)));
-            }
+            var assets = new ShippedContent().LoadCatalog().Assets;
 
-            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter().Convert(assets));
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
             var configObject = new GameObject("config");
             try
             {
@@ -504,21 +543,6 @@ namespace Pit.Tests.Authoring
                 Object.DestroyImmediate(configObject);
                 blob.Dispose();
             }
-        }
-
-        private static T FindInScene<T>(Scene scene) where T : Component
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                var component = root.GetComponentInChildren<T>(true);
-                if (component != null)
-                {
-                    return component;
-                }
-            }
-
-            Assert.Fail(typeof(T).Name + " is missing from " + scene.path);
-            return null;
         }
 
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>
@@ -561,8 +585,7 @@ namespace Pit.Tests.Authoring
             rat.AggroRange = 5f;
 
             var field = Create<LocationAsset>("field");
-            field.Size = new int2(20, 20);
-            field.BlockedCells.Add(new int2(2, 3));
+            field.Map = _maps.Create(new int2(20, 20), new int2(2, 3));
             field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(10.5f, 10.5f), Enemy = rat, RespawnTicks = 100 });
 
             return new ScriptableObject[] { slash, buff, battleCry, bite, warrior, tail, loot, rat, field };

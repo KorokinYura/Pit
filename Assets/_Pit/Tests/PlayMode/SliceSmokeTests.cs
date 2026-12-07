@@ -116,7 +116,8 @@ namespace Pit.Tests.PlayMode
             var selection = container.Resolve<Selection>();
 
             Assert.That(watched.IsLocation, Is.True, "the hero's group is in the field");
-            Assert.That(scene.FloorTilemap.GetUsedTilesCount(), Is.GreaterThan(0), "the field's floor is drawn");
+            var map = container.Resolve<MapView>().Instance;
+            Assert.That(map != null && map.Ground.GetUsedTilesCount() > 0, Is.True, "the field's painted map is drawn");
             AssertOneViewPerLivingUnit(world.EntityManager, watched.Index, scene, units);
 
             var hero = FindOnlyCharacter(world.EntityManager);

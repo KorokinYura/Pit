@@ -33,7 +33,7 @@ namespace Pit.Presentation.Units
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, PresentationConfig config)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -55,7 +55,7 @@ namespace Pit.Presentation.Units
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
-            _views = new EntityViewSet<UnitView>(_query, _factory.Create);
+            _views = new EntityViewSet<UnitView>(_query, _factory.Create, destroyer);
         }
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>

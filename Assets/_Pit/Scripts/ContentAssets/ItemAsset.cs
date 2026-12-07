@@ -1,0 +1,38 @@
+using System.Collections.Generic;
+using Pit.Sim.Content;
+using UnityEngine;
+
+namespace Pit.ContentAssets
+{
+    /// <summary>An item definition; its key is the asset name.</summary>
+    [CreateAssetMenu(menuName = "Pit/Content/Item")]
+    public sealed class ItemAsset : ScriptableObject
+    {
+        public ItemKind Kind;
+        [Min(1)]
+        public int MaxStack = 1;
+        [Min(0)]
+        [Tooltip("The base price in gold: what a shop charges; selling pays a share of it.")]
+        public int Price;
+        public bool IsSellable = true;
+        public ItemRarity Rarity;
+        [Header("Equipment")]
+        public EquipmentType Equipment;
+        [Min(0)]
+        public int Rank;
+        public List<StatModifierEntry> Modifiers = new List<StatModifierEntry>();
+        [Min(0)]
+        [Tooltip("0 = can't be enhanced; only main-slot equipment above the starting rank can.")]
+        public int MaxEnhancementLevel;
+        [Tooltip("Added once per enhancement level while equipped.")]
+        public List<StatModifierEntry> EnhancementModifiers = new List<StatModifierEntry>();
+        [Header("Scroll")]
+        public ScrollCategory ScrollCategory;
+        public ScrollType ScrollType;
+        [Header("Consumable")]
+        [Tooltip("The skill the consumable casts on its user.")]
+        public SkillAsset? UseSkill;
+        [Tooltip("When autobattle uses it from a looped skill-bar slot.")]
+        public ConsumableTrigger UseTrigger;
+    }
+}

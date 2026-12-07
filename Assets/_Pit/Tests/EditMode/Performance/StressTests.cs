@@ -129,11 +129,11 @@ namespace Pit.Tests.Performance
             var units = UnitsIn(sim, "crowd0");
             float tickSeconds = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
 
+            // No MapView: the crowd locations are not in the shipped catalog, so it would draw nothing and only warn.
             var watched = new WatchedLocation(sim.World);
-            var map = new MapView(sim.World, watched, rig.Scene, rig.Config);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config);
+            using var views = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
 
             // The first frame creates the pooled views; the measured frames only move them.
             const int warmUpFrames = 10;
@@ -157,7 +157,7 @@ namespace Pit.Tests.Performance
                     movedViews += CountMoved(sim, units, positions);
                 }
 
-                double ms = SyncFrame(watched, map, clock, views, frame * tickSeconds, tickSeconds);
+                double ms = SyncFrame(watched, clock, views, frame * tickSeconds, tickSeconds);
                 if (frame == 0)
                 {
                     firstFrameMs = ms;
@@ -176,12 +176,12 @@ namespace Pit.Tests.Performance
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
             sim.Tick();
-            double switchMs = SyncFrame(watched, map, clock, views, frame * tickSeconds, tickSeconds);
+            double switchMs = SyncFrame(watched, clock, views, frame * tickSeconds, tickSeconds);
             int switchedCount = views.Visible.Count;
 
             // A second view set's first frame creates its views again, with the code already compiled (the first frame
             // above also pays the JIT of the view code).
-            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config);
+            using var freshViews = new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config, projection), rig.Config, rig.Destroyer);
             double freshMs = MeasureMs(() => freshViews.Sync((frame + 0.5f) * tickSeconds));
 
             TestContext.WriteLine($"[Stress] {visibleCount} visible unit views ({movedShare:P0} moved per frame): {millisecondsPerSync:F3} ms per view sync, worst {worstMs:F3} ms, first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
@@ -209,7 +209,7 @@ namespace Pit.Tests.Performance
             }
 
             var watched = new WatchedLocation(sim.World);
-            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config);
+            using var loot = new LootViews(sim.World, watched, new IsoProjection(rig.Scene), new LootViewFactory(rig.Scene, rig.Config), rig.Config, rig.Destroyer);
             watched.Refresh();
             loot.Sync();
 
@@ -276,11 +276,10 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
-        /// <summary>One presentation frame in the frame order; returns the milliseconds of the unit view sync alone.</summary>
-        private double SyncFrame(WatchedLocation watched, MapView map, TickClock clock, UnitViews views, float now, float tickSeconds)
+        /// <summary>One presentation frame in the frame order, without the map; returns the milliseconds of the unit view sync alone.</summary>
+        private double SyncFrame(WatchedLocation watched, TickClock clock, UnitViews views, float now, float tickSeconds)
         {
             watched.Refresh();
-            map.Sync();
             clock.Observe(now);
             long start = Stopwatch.GetTimestamp();
             views.Sync(now + tickSeconds * 0.5f);

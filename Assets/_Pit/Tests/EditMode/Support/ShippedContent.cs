@@ -1,0 +1,17 @@
+using Pit.ContentAssets;
+using UnityEditor;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>The game's shipped content: the one catalog that Main.unity and the simulation subscene use.</summary>
+    public sealed class ShippedContent
+    {
+        public const string CatalogPath = "Assets/_Pit/Content/ContentCatalog.asset";
+
+        /// <summary>The shipped catalog; an asset, so nothing to destroy.</summary>
+        public ContentCatalog LoadCatalog()
+        {
+            return AssetDatabase.LoadAssetAtPath<ContentCatalog>(CatalogPath);
+        }
+    }
+}

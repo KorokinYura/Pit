@@ -25,7 +25,7 @@ namespace Pit.Tests.Support
                 Rig = new PresentationRig();
                 Frame = new PresentationFrame(Sim, Rig);
                 Settings = new DisplaySettings();
-                Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings);
+                Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, Rig.Destroyer);
                 Hero = Sim.Hire("hero", "warrior");
                 Group = Sim.CreateGroup(Hero);
                 Sim.SendGroup(Group, "field");
