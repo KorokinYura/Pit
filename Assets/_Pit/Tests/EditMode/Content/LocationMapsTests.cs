@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation;
 using Pit.Tests.Support;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +17,8 @@ namespace Pit.Tests.Content
     {
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string TilesFolder = "Assets/_Pit/Art/Placeholders/Tiles/";
+        private const string RendererPath = "Assets/Settings/Renderer2D.asset";
+        private const string PresentationConfigPath = "Assets/_Pit/Presentation/PresentationConfig.asset";
 
         /// <summary>The order the scene's wall tilemap sorted its tiles in before the maps became prefabs.</summary>
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
@@ -76,17 +79,14 @@ namespace Pit.Tests.Content
             var tiles = new List<TileBase>();
             foreach (var tilemap in palette.GetComponentsInChildren<Tilemap>())
             {
-                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
-                {
-                    var tile = tilemap.GetTile(cell);
-                    if (tile != null)
-                    {
-                        tiles.Add(tile);
-                    }
-                }
+                tiles.AddRange(PaintedTiles(tilemap).Values);
             }
 
-            var expected = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile", "bush_tile", "tree_tile", "fence_tile" };
+            var expected = new[]
+            {
+                "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile", "bush_tile", "tree_tile", "fence_tile",
+                "fence_y_tile", "road_tile", "grass_a_tile", "grass_b_tile", "grass_c_tile",
+            };
             var placeholders = new List<TileBase>();
             foreach (var name in expected)
             {
@@ -101,20 +101,24 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void FloorShades_TintedCopiesOfTheFloor()
+        public void GroundTiles_SameShapeAsTheFloor()
         {
             var floor = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_tile.asset");
-            var dark = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_dark_tile.asset");
-            var light = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_light_tile.asset");
+            var sprites = new List<Sprite> { floor.sprite };
 
-            // The shade is in the sprite, not a tile color: looks are content.
-            foreach (var shade in new[] { dark, light })
+            // The floor's shades, the grass shades and the road: each its own sprite on the floor's diamond. The color
+            // is in the sprite, not a tile color: looks are content.
+            foreach (var name in new[] { "floor_dark_tile", "floor_light_tile", "grass_a_tile", "grass_b_tile", "grass_c_tile", "road_tile" })
             {
-                Assert.That(shade.color, Is.EqualTo(Color.white), shade.name);
-                Assert.That(shade.sprite, Is.Not.EqualTo(floor.sprite), shade.name);
-                Assert.That(shade.sprite.rect, Is.EqualTo(floor.sprite.rect), shade.name);
-                Assert.That(shade.sprite.pixelsPerUnit, Is.EqualTo(floor.sprite.pixelsPerUnit), shade.name);
-                Assert.That(shade.sprite.pivot, Is.EqualTo(floor.sprite.pivot), shade.name);
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
+                Assert.That(tile, Is.Not.Null, name);
+                Assert.That(tile.color, Is.EqualTo(Color.white), name);
+                Assert.That(tile.sprite, Is.Not.Null, name);
+                Assert.That(sprites, Has.No.Member(tile.sprite), $"{name}: its own sprite");
+                Assert.That(tile.sprite.rect, Is.EqualTo(floor.sprite.rect), name);
+                Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(floor.sprite.pixelsPerUnit), name);
+                Assert.That(tile.sprite.pivot, Is.EqualTo(floor.sprite.pivot), name);
+                sprites.Add(tile.sprite);
             }
         }
 
@@ -125,7 +129,7 @@ namespace Pit.Tests.Content
 
             // A prop's foot (its pivot) is where the wall's is: the cell's center, the middle of the footprint diamond
             // at the sprite's bottom, so a tall prop rises above its own cell and sorts there.
-            foreach (var name in new[] { "bush_tile", "tree_tile", "fence_tile" })
+            foreach (var name in new[] { "bush_tile", "tree_tile", "fence_tile", "fence_y_tile" })
             {
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
@@ -136,6 +140,81 @@ namespace Pit.Tests.Content
                 Assert.That(tile.sprite.rect.width, Is.EqualTo(wall.sprite.rect.width), $"{name}: one cell wide");
                 Assert.That(tile.sprite.pivot, Is.EqualTo(new Vector2(tile.sprite.rect.width / 2f, wall.sprite.pivot.y)), name);
             }
+        }
+
+        [Test]
+        public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
+        {
+            var paletteTiles = new List<TileBase>();
+            foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(PalettePath).GetComponentsInChildren<Tilemap>())
+            {
+                paletteTiles.AddRange(PaintedTiles(tilemap).Values);
+            }
+
+            Assert.That(paletteTiles, Is.Not.Empty);
+            foreach (var tile in paletteTiles)
+            {
+                Assert.That(tile, Is.InstanceOf<MapTile>(), $"palette tile {tile.name}");
+            }
+
+            foreach (var map in ShippedMaps())
+            {
+                foreach (var (tilemap, layer) in new[] { (map.Ground, MapLayer.Ground), (map.Walls, MapLayer.Walls), (map.Decor, MapLayer.Decor) })
+                {
+                    foreach (var painted in PaintedTiles(tilemap))
+                    {
+                        var where = $"{map.name} {layer} {painted.Key}: {painted.Value.name}";
+                        Assert.That(painted.Value, Is.InstanceOf<MapTile>(), where);
+                        Assert.That(((MapTile)painted.Value).Layer, Is.EqualTo(layer), where);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EveryShippedMap_GroundUnderEveryPropAndWall()
+        {
+            foreach (var map in ShippedMaps())
+            {
+                foreach (var tilemap in new[] { map.Walls, map.Decor })
+                {
+                    foreach (var cell in PaintedTiles(tilemap).Keys)
+                    {
+                        Assert.That(map.Ground.HasTile(cell), Is.True, $"{map.name} {tilemap.name} {cell}: ground under it");
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Pins the settings that draw a nearer prop over a farther one (Yura, 2026-12-07): sprites of one sorting layer
+        /// and order sort along the 2D renderer's custom axis (0, 1, 0), so the lower on screen (the nearer cell) is
+        /// drawn later; unit bodies share the props' layer, so they sort among them. Walls and decor sorting one sprite
+        /// each on that layer is checked in <see cref="EveryShippedMap_MatchesSceneGridAndLayers"/>.
+        /// </summary>
+        [Test]
+        public void PropSorting_SettingsPinned()
+        {
+            var renderer = new SerializedObject(AssetDatabase.LoadMainAssetAtPath(RendererPath));
+            Assert.That(renderer.FindProperty("m_TransparencySortMode").intValue, Is.EqualTo((int)TransparencySortMode.CustomAxis));
+            Assert.That(renderer.FindProperty("m_TransparencySortAxis").vector3Value, Is.EqualTo(new Vector3(0f, 1f, 0f)));
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            Assert.That(config.UnitLayer, Is.EqualTo("Units"), "unit bodies sort with the props");
+        }
+
+        private Dictionary<Vector3Int, TileBase> PaintedTiles(Tilemap tilemap)
+        {
+            var tiles = new Dictionary<Vector3Int, TileBase>();
+            foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+            {
+                var tile = tilemap.GetTile(cell);
+                if (tile != null)
+                {
+                    tiles.Add(cell, tile);
+                }
+            }
+
+            return tiles;
         }
 
         /// <summary>The map prefab of every location in the shipped catalog.</summary>

@@ -15,43 +15,43 @@ MonoBehaviour:
   Map: {fileID: 5029317939675770810, guid: d06d8ebcbea46ff4dbbddd6e03470c27, type: 3}
   SpawnPoints:
   - Position:
-      x: 8.5
-      y: 4.5
+      x: 10.5
+      y: 10.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   - Position:
       x: 4.5
-      y: 9.5
+      y: 17.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 22.5
+      y: 4.5
+    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    RespawnTicks: 100
+  - Position:
+      x: 30.5
+      y: 13.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   - Position:
       x: 12.5
-      y: 11.5
+      y: 19.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   - Position:
-      x: 20.5
-      y: 3.5
+      x: 7.5
+      y: 31.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   - Position:
-      x: 3.5
-      y: 20.5
+      x: 23.5
+      y: 23.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   - Position:
-      x: 11.5
-      y: 20.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 20.5
-      y: 12.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 20.5
-      y: 20.5
+      x: 31.5
+      y: 31.5
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   EntryPosition:

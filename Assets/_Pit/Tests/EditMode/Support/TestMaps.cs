@@ -10,7 +10,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// Location maps built in code like the shipped prefabs: an isometric grid with cell size (1, 0.5, 1), a
-    /// <see cref="LocationMap"/> and its Ground, Walls and Decor tilemaps. Everything it created is destroyed on Dispose.
+    /// <see cref="LocationMap"/> and its Ground, Walls and Decor tilemaps, painted with a <see cref="MapTile"/> of each
+    /// tilemap's layer. Everything it created is destroyed on Dispose.
     /// </summary>
     public sealed class TestMaps : IDisposable
     {
@@ -18,12 +19,34 @@ namespace Pit.Tests.Support
 
         public TestMaps()
         {
-            Tile = ScriptableObject.CreateInstance<Tile>();
-            _created.Add(Tile);
+            GroundTile = CreateTile("floor_tile", MapLayer.Ground);
+            WallTile = CreateTile("wall_tile", MapLayer.Walls);
+            DecorTile = CreateTile("bush_tile", MapLayer.Decor);
         }
 
-        /// <summary>The tile every painted cell gets; the reader only asks whether a cell has one.</summary>
-        public Tile Tile { get; }
+        public MapTile GroundTile { get; }
+
+        public MapTile WallTile { get; }
+
+        public MapTile DecorTile { get; }
+
+        public MapTile CreateTile(string name, MapLayer layer)
+        {
+            var tile = ScriptableObject.CreateInstance<MapTile>();
+            tile.name = name;
+            tile.Layer = layer;
+            _created.Add(tile);
+            return tile;
+        }
+
+        /// <summary>A tile that is not a <see cref="MapTile"/>, as the Tile Palette makes from a dragged sprite.</summary>
+        public Tile CreatePlainTile(string name)
+        {
+            var tile = ScriptableObject.CreateInstance<Tile>();
+            tile.name = name;
+            _created.Add(tile);
+            return tile;
+        }
 
         public LocationMap CreateEmpty()
         {
@@ -59,11 +82,13 @@ namespace Pit.Tests.Support
             return map;
         }
 
-        public void PaintGround(LocationMap map, int2 cell) => map.Ground.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
+        public void PaintGround(LocationMap map, int2 cell) => Paint(map.Ground, cell, GroundTile);
 
-        public void PaintWall(LocationMap map, int2 cell) => map.Walls.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
+        public void PaintWall(LocationMap map, int2 cell) => Paint(map.Walls, cell, WallTile);
 
-        public void PaintDecor(LocationMap map, int2 cell) => map.Decor.SetTile(new Vector3Int(cell.x, cell.y, 0), Tile);
+        public void PaintDecor(LocationMap map, int2 cell) => Paint(map.Decor, cell, DecorTile);
+
+        public void Paint(Tilemap tilemap, int2 cell, TileBase tile) => tilemap.SetTile(new Vector3Int(cell.x, cell.y, 0), tile);
 
         public void Dispose()
         {

@@ -72,6 +72,27 @@ namespace Pit.Tests.Navigation
             }
         }
 
+        [Test]
+        public void FenceLine_StraightAndDiagonal_CannotBeCrossed()
+        {
+            const int size = 12;
+            var alongX = new List<(int x, int y)>();
+            var alongY = new List<(int x, int y)>();
+            var diagonal = new List<(int x, int y)>();
+            for (int i = 0; i < size; i++)
+            {
+                alongX.Add((i, 6));
+                alongY.Add((6, i));
+                // A map-diagonal line touches its neighbors only at corners; units never squeeze between them.
+                diagonal.Add((i, size - 1 - i));
+            }
+
+            Assert.That(TryFind(Blocked(size, alongX.ToArray()), (6, 2), (5, 9), out _), Is.False, "fence along x");
+            Assert.That(TryFind(Blocked(size, alongY.ToArray()), (2, 6), (9, 5), out _), Is.False, "fence along y");
+            Assert.That(TryFind(Blocked(size, diagonal.ToArray()), (2, 2), (9, 9), out _), Is.False, "fence on a map diagonal");
+            Assert.That(TryFind(Blocked(size, diagonal.ToArray()), (5, 5), (6, 6), out _), Is.False, "across a diagonal fence's corner");
+        }
+
         private int2[] Find(NavGridView map, (int x, int y) start, (int x, int y) goal)
         {
             Assert.That(TryFind(map, start, goal, out var cells), Is.True);

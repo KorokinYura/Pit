@@ -2,6 +2,7 @@ using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Pit.Authoring
 {
@@ -30,10 +31,12 @@ namespace Pit.Authoring
                     DependsOn(asset);
                     if (asset is LocationAsset location && location.Map != null)
                     {
-                        // MapReader reads the map's Ground and Walls tilemaps, so the bake depends on them as well as on the map.
+                        // MapReader reads the map's three tilemaps and the layer of every tile painted on them, so the bake
+                        // depends on each of them and on each tile asset as well as on the map.
                         DependsOn(location.Map);
-                        DependsOn(location.Map.Ground);
-                        DependsOn(location.Map.Walls);
+                        DependsOnTiles(location.Map.Ground);
+                        DependsOnTiles(location.Map.Walls);
+                        DependsOnTiles(location.Map.Decor);
                     }
                 }
 
@@ -53,6 +56,22 @@ namespace Pit.Authoring
                 var blob = new ContentBlobBuilder().Build(definitions, economy);
                 AddBlobAsset(ref blob, out _);
                 AddComponent(GetEntity(TransformUsageFlags.None), new ContentDatabase { Blob = blob });
+            }
+
+            private void DependsOnTiles(Tilemap? tilemap)
+            {
+                DependsOn(tilemap);
+                if (tilemap == null)
+                {
+                    return;
+                }
+
+                var tiles = new TileBase[tilemap.GetUsedTilesCount()];
+                tilemap.GetUsedTilesNonAlloc(tiles);
+                foreach (var tile in tiles)
+                {
+                    DependsOn(tile);
+                }
             }
         }
     }

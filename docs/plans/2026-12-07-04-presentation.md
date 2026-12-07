@@ -21,7 +21,7 @@
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
 | M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
-| M2 — painted maps | 5–7a | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls |
+| M2 — painted maps | 5–7b | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls; a larger field with grass shades, a road, groves and fence lines in both directions, nearer props drawn over farther ones |
 | M3 — characters | 8–11 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
 
 ## Global Constraints
@@ -434,6 +434,52 @@ Skills: `create-tile-palette-or-rule-tiles` (adding the tiles to the palette), `
 - [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke test through the script.**
 - [ ] **Step 5: Commit** `feat: decor layer and prop tiles (Plan 04 Task 7a)`. M2's PR follows (whole-PR review: architecture, design, performance). The report tells Yura how to paint decor (Tile Palette active target → `Decor`, the bush tile) and blockers (`Walls`, the tree or fence tile).
 
+### Task 7b: Road, grass and fence tiles, prop sorting, a larger field
+
+**Reviewers:** architecture, design, performance
+
+Added by Yura (2026-12-07) after painting the field himself: a second fence tile for the map's y direction, a road tile and a few grass tiles slightly different in color (no see-through props for now); a farther tree must never be drawn over a nearer one; fences block; grass lies under every fence and tree; the field is enlarged and repainted with the new tiles.
+
+**Root cause of what Yura saw (investigated before this task, his paint backed up to `TestResults/yura-paint-2026-12-07/`):** his 2 trees (cells (9,3), (9,4)) and 7 fences (cells (2..8, 7)) landed on the `Ground` tilemap. A tile there replaces the floor tile of its cell (no grass under it, the background shows), counts as walkable ground for `MapReader` (the fence does not block), and is drawn by a `Chunk`-mode renderer on the `Ground` sorting layer with sort order `BottomLeft`: inside a chunk, cells draw from the bottom-left, so the farther cell (9,4) is drawn after, over, the nearer (9,3). `Walls` and `Decor` already sort correctly (`Units` layer, `Individual` mode, the 2D renderer's custom transparency sort axis (0, 1, 0), prop pivots at the cell's center). So the fix is to make painting on the wrong tilemap impossible to miss, not to change sorting; the sorting settings are pinned by a test.
+
+Skills: `create-tile-palette-or-rule-tiles`, `sprite-editor` (run as a batchmode script, see Global Constraints).
+
+**Files:**
+- Create: `Scripts/ContentAssets/MapTile.cs` (`public sealed class MapTile : Tile { public MapLayer Layer; }`, `public enum MapLayer { Ground, Walls, Decor }`); the existing placeholder tiles become `MapTile`s with their layer, keeping their GUIDs (so painted maps keep their references)
+- Modify: `MapReader.cs` (reads Decor too; every painted tile must be a `MapTile` of its tilemap's layer, and every `Walls` or `Decor` tile must stand on a ground tile; otherwise `ArgumentException` naming the location, the cell, the tile and the tilemap), `LocationMap.cs` (doc comment), `TestMaps` (paints `MapTile`s)
+- Create (throwaway batchmode script, deleted after): `Art/Placeholders/fence_y.png` (rails along the map's y axis; `fence.png` keeps x), `road.png`, `grass_a.png`, `grass_b.png`, `grass_c.png` (floor-shaped, subtle but visible hue/brightness steps) and their `MapTile`s `fence_y_tile` (Walls), `road_tile`, `grass_a_tile`, `grass_b_tile`, `grass_c_tile` (Ground) in `Art/Placeholders/Tiles/`, on the `Placeholders` palette. `floor_tile` and its shades stay (cellar and hub floors).
+- Modify (same script): `field_map.prefab` repainted about twice the old area (24×24 → about 34×34): mixed grass variants, a road crossing it, tree groves, fence lines along both axes (Yura's fence row and trees kept, moved to `Walls`), bushes on `Decor`, stone walls kept or redrawn, grass under every prop; `field.asset` spawn points spread over the larger map, the entry on a walkable cell
+- Modify: world-and-locations.md (a map's tiles belong to one layer each and walls and decor stand on ground [builder]), guidelines 4.6 (the new bake checks) and 5 (painting a map: which tiles go on which tilemap, what the bake reports)
+- Test: `MapReaderTests.cs`, `LocationMapsTests.cs`, a nav-grid or pathfinder test for a fence line
+
+**Interfaces:**
+- Produces: `MapTile` (`Layer`), `MapLayer`; `MapReader.Read` rejects a misplaced tile and a wall or decor tile without ground under it.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+// MapReaderTests
+[Test] public void PropTileOnGround_Throws()                    // message names the location, the cell, the tile and "Ground"
+[Test] public void FloorTileOnWalls_Throws()
+[Test] public void PlainTile_Throws()                            // a Tile that is not a MapTile, on any tilemap
+[Test] public void WallWithoutGround_Throws()                   // inside the ground's size, on a hole
+[Test] public void DecorWithoutGround_Throws()
+// LocationMapsTests
+[Test] public void EveryShippedMap_GroundUnderEveryPropAndWall()
+[Test] public void EveryShippedTile_IsAMapTileOnItsOwnLayer()    // the palette's tiles and every painted cell of every shipped map
+[Test] public void PropSorting_NearerCellDrawnOver()            // pins the 2D renderer's sort mode CustomAxis and axis (0, 1, 0), Walls/Decor Individual on Units, unit bodies on Units; of two adjacent cells the one lower on screen sorts later
+[Test] public void Palette_HasThePlaceholderTiles()            // extended: fence_y, road, grass_a/b/c
+[Test] public void PropTiles_StandOnTheirCellLikeTheWall()      // extended: fence_y_tile
+[Test] public void GrassShades_TintedCopiesOfTheFloorShape()    // distinct sprites, same rect, ppu and pivot as the floor
+// navigation
+[Test] public void FenceLine_StraightAndDiagonal_CannotBeCrossed() // no path from one side to the other through a fence line along x, along y and on a map diagonal
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement** `MapTile`, the reader checks, the tiles and the repainted field.
+- [ ] **Step 4: Run the whole EditMode suite; the stress/performance tests and the balance report through the `tools/` scripts (report the deltas); the PlayMode smoke test through the script with a screenshot of the new field.**
+- [ ] **Step 5: Commit** `feat: road, grass and fence tiles, prop sorting, larger field (Plan 04 Task 7b)`.
+
 ---
 
 ## M3 — characters
@@ -566,7 +612,7 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - Create: placeholder gear items (Yura, 2026-12-07) `cloth_armor` (Armor), `cloth_gloves` (Gloves), `cloth_boots` (Boots) in `Content/Items/`, modeled on `leather_cap` (starting rank, rarity, a small `Defense`/`MaxHp` modifier, the same kind of price; Yura tunes them), listed in `ContentCatalog` and sold by `general_store`; update any test that counts shipped items or shop entries, and items-and-enhancement.md / economy.md where they list the shipped gear or the shop's goods
 - Create: `Art/Placeholders/UnitsAtlas.spriteatlasv2` (unit and gear sheets; packing on for players; the project's sprite packer mode left as it is if already enabled)
 - Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers)
-- Create: a wall- and decor-dense test map (M2 review: walls and decor render in `Individual` mode, so every painted tile is a sprite sorted each frame) and a `[Category("Performance")]` PlayMode test in `Tests/PlayMode/` that draws it with 250 units and measures the frame time in a rendered run through `tools/run-editmode-tests.ps1 -Platform PlayMode` (that run does not pass `-nographics`; EditMode runs neither render nor sort); its ceiling and the measured numbers go into guidelines 6
+- Create: a wall- and decor-dense test map (M2 review: walls and decor render in `Individual` mode, so every painted tile is a sprite sorted each frame; at least the shipped field's prop density, 165 Walls and Decor tiles over 34×34 after Task 7b, or the shipped `field_map` itself) and a `[Category("Performance")]` PlayMode test in `Tests/PlayMode/` that draws it with 250 units and measures the frame time in a rendered run through `tools/run-editmode-tests.ps1 -Platform PlayMode` (that run does not pass `-nographics`; EditMode runs neither render nor sort); its ceiling and the measured numbers go into guidelines 6
 - Modify: `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 10's EditMode tests)
 - Modify: design README state line (Plan 04 done), interface-and-graphics.md (placeholders cover every shipped class, enemy and main-slot item), guidelines 6 (the measured numbers), `docs/plans/roadmap.md` and this plan's Status (in the milestone PR, last change)
 - Test: `LooksTests.cs`, `StressTests.cs`, `SliceSmokeTests.cs`

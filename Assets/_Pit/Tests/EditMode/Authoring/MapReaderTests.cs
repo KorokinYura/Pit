@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using Pit.Authoring;
+using Pit.ContentAssets;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 
@@ -50,11 +51,10 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(4, 3), new int2(3, 2));
             _maps.PaintDecor(map, new int2(1, 1));
             _maps.PaintDecor(map, new int2(3, 2));
-            _maps.PaintDecor(map, new int2(6, 5));
 
             var cells = new MapReader().Read(map, "field");
 
-            Assert.That(cells.Size, Is.EqualTo(new int2(4, 3)), "decor outside the ground neither grows the map nor throws");
+            Assert.That(cells.Size, Is.EqualTo(new int2(4, 3)));
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(3, 2) }), "a bush is drawn, never blocks; the wall under decor still blocks");
         }
 
@@ -104,7 +104,73 @@ namespace Pit.Tests.Authoring
         {
             var map = _maps.Create(new int2(4, 4), new int2(4, 1));
 
-            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>().With.Message.Contains("field"));
+            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(4, 1)").And.Message.Contains("wall_tile").And.Message.Contains("Walls"));
+        }
+
+        [Test]
+        public void DecorOutsideGround_Throws()
+        {
+            var map = _maps.Create(new int2(4, 3));
+            _maps.PaintDecor(map, new int2(6, 5));
+
+            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(6, 5)").And.Message.Contains("bush_tile").And.Message.Contains("Decor"));
+        }
+
+        [Test]
+        public void PropTileOnGround_Throws()
+        {
+            var map = _maps.Create(new int2(12, 12));
+            _maps.Paint(map.Ground, new int2(9, 3), _maps.CreateTile("tree_tile", MapLayer.Walls));
+
+            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(9, 3)").And.Message.Contains("tree_tile").And.Message.Contains("Ground"));
+        }
+
+        [Test]
+        public void FloorTileOnWalls_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            _maps.Paint(map.Walls, new int2(2, 4), _maps.CreateTile("road_tile", MapLayer.Ground));
+
+            Assert.That(() => new MapReader().Read(map, "cellar"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'cellar'").And.Message.Contains("(2, 4)").And.Message.Contains("road_tile").And.Message.Contains("Walls"));
+        }
+
+        [Test]
+        public void PlainTile_Throws()
+        {
+            var plain = _maps.CreatePlainTile("sprite_tile");
+            foreach (var tilemap in new Func<LocationMap, UnityEngine.Tilemaps.Tilemap>[] { m => m.Ground, m => m.Walls, m => m.Decor })
+            {
+                var map = _maps.Create(new int2(6, 6));
+                _maps.Paint(tilemap(map), new int2(1, 2), plain);
+
+                Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                    .With.Message.Contains("'field'").And.Message.Contains("(1, 2)").And.Message.Contains("sprite_tile"), tilemap(map).name);
+            }
+        }
+
+        [Test]
+        public void WallWithoutGround_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6), new int2(3, 3));
+            map.Ground.SetTile(new UnityEngine.Vector3Int(3, 3, 0), null);
+
+            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(3, 3)").And.Message.Contains("wall_tile").And.Message.Contains("Walls"));
+        }
+
+        [Test]
+        public void DecorWithoutGround_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            map.Ground.SetTile(new UnityEngine.Vector3Int(2, 1, 0), null);
+            _maps.PaintDecor(map, new int2(2, 1));
+
+            Assert.That(() => new MapReader().Read(map, "field"), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(2, 1)").And.Message.Contains("bush_tile").And.Message.Contains("Decor"));
         }
     }
 }
