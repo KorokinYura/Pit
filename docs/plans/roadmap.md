@@ -20,7 +20,7 @@ Process and docs plans (not numbered gameplay plans): `2026-12-06-skills-in-proc
 
 One combat location drawn with placeholders, the camera on the selected character, click and arrow-key orders, autobattle, HP bars, visible loot, a debug panel in its own assembly (gold, experience, inventories, hire, send, recall), a stress test with many units against a tick time ceiling, and a headless balance report (gold and experience per hour by location and gear). It builds a first, final part of the presentation plan (the map drawn from content, pooled placeholder views with interpolation, the follow camera, world input), so Plan 04 extends that code instead of starting over.
 
-Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR #15). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05), the kill credit question (Later) and the tech debt from the whole-`main` review (under Plan 05).
+Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR #11), M3 "measured" (stress tests and the headless balance report, PR #15). What it found but did not fix is listed under the plans below: the balance pass (Class and skill content), the debug panel's duplicated rules (Plan 05) and the tech debt from the whole-`main` review (under Plan 05).
 
 ## Plan 04 — presentation
 
@@ -72,7 +72,6 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way.
 
 - Accuracy and dodge.
-- Open question for Yura (found in Plan 03): kill credit for damage over time when the source died and then its group was wiped. The group is back in the hub with nobody fallen, so the source is no longer fallen at the moment of the kill and the kill still gives gold and experience; the rule (characters: only kills by a character in a group count) says a source that died earlier gives nothing. Decide which wins, then fix the code or the design doc.
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).

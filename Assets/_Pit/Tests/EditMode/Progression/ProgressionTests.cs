@@ -214,7 +214,7 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void KillerDyingInTheSameTick_StillCreditsItsGroup()
+        public void SourceDiesSameTickAsDotKill_Credited()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -229,29 +229,93 @@ namespace Pit.Tests.Progression
 
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
             Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True);
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3));
             Assert.That(Xp(sim, heroes[0]), Is.EqualTo(0), "dead members get no share");
             Assert.That(Xp(sim, heroes[1]), Is.EqualTo(20));
         }
 
         [Test]
-        public void KillerDeadInAnEarlierTick_GivesNoReward()
+        public void DeadSource_StillFallen_DotKillPaysNothing()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
             var heroes = SendParty(sim, "field", "a", "b");
-            RequestDamage(sim, heroes[0], 1000);
-            sim.Tick();
-            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True, "precondition: the source is fallen, still in its group");
+            AfterPoisonHit(sim);
             var rat = PoisonedRat(sim, source: heroes[0]);
+            Kill(sim, heroes[0]);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.True, "precondition: the source is fallen, still in its group");
 
-            for (int tick = 0; tick < 10 && sim.EntityManager.Exists(rat); tick++)
-            {
-                sim.Tick();
-            }
+            TickUntilRemoved(sim, rat);
 
-            Assert.That(sim.EntityManager.Exists(rat), Is.False);
-            Assert.That(Xp(sim, heroes[1]), Is.EqualTo(0));
             Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+            Assert.That(Xp(sim, heroes[1]), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DeadSource_GroupWiped_DotKillPaysNothing()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "field", "a", "b");
+            var group = sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group;
+            sim.TakeQuest("rat_hunt");
+            AfterPoisonHit(sim);
+            var rat = PoisonedRat(sim, source: heroes[0]);
+            Kill(sim, heroes[0]);
+            Kill(sim, heroes[1]);
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: the group was wiped");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.False, "precondition: nobody is fallen in the hub");
+
+            TickUntilRemoved(sim, rat);
+
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0));
+            Assert.That(sim.ActiveQuests.Single(quest => quest.QuestId == new ContentId("rat_hunt")).Progress.x, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void DeadSource_Rejoined_DotKillPaysNothing()
+        {
+            using var sim = new SimTestWorld();
+            var config = sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 0;
+            sim.SetSingleton(config);
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "field", "a", "b");
+            var group = sim.EntityManager.GetComponentData<GroupMember>(heroes[0]).Group;
+            AfterPoisonHit(sim);
+            var rat = PoisonedRat(sim, source: heroes[0]);
+            Kill(sim, heroes[0]);
+            sim.Rejoin(group);
+            Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True, "precondition: the source rejoined");
+
+            TickUntilRemoved(sim, rat);
+
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.EqualTo(0), "the old poison credits nobody");
+
+            var other = sim.SpawnEnemy("rat", "field", new float2(3.5f, 3.5f));
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = other, Source = heroes[0], Amount = 1000 });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.Exists(other), Is.False);
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3), "its own new hit is credited");
+        }
+
+        [Test]
+        public void RecalledSource_DotKillPaysGold()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableDecisions();
+            var hero = SendParty(sim, "field", "hero")[0];
+            var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
+            AfterPoisonHit(sim);
+            var rat = PoisonedRat(sim, source: hero);
+            sim.Recall(group);
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: recalled alive");
+
+            TickUntilRemoved(sim, rat);
+
+            Assert.That(sim.GetSingleton<PlayerWallet>().Gold, Is.InRange(1, 3));
+            Assert.That(Xp(sim, hero), Is.EqualTo(0), "nobody of the group is in the kill's location");
         }
 
         [Test]
@@ -303,6 +367,23 @@ namespace Pit.Tests.Progression
             sim.EntityManager.SetComponentData(rat, new Health { Current = 1 });
             sim.EntityManager.GetBuffer<ActiveEffect>(rat).Add(new ActiveEffect { EffectId = new ContentId("poison"), Source = source, RemainingTicks = 50 });
             return rat;
+        }
+
+        /// <summary>Ticks until a whole-second tick has just run, so poison added now hits only after a full second.</summary>
+        private void AfterPoisonHit(SimTestWorld sim)
+        {
+            sim.Tick((10 - (int)(sim.CurrentTick % 10)) % 10);
+        }
+
+        /// <summary>Ticks until <paramref name="unit"/> has died and been removed (at most one poison second).</summary>
+        private void TickUntilRemoved(SimTestWorld sim, Entity unit)
+        {
+            for (int tick = 0; tick < 10 && sim.EntityManager.Exists(unit); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(sim.EntityManager.Exists(unit), Is.False, "the unit did not die");
         }
 
         private void Kill(SimTestWorld sim, Entity unit)

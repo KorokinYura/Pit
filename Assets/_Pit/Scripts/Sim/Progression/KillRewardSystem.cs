@@ -44,7 +44,7 @@ namespace Pit.Sim.Progression
             var enemies = SystemAPI.GetComponentLookup<EnemyUnit>(true);
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
             var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
-            var credit = new KillCredit(enemies, groupMembers, groupEntries, SystemAPI.GetComponentLookup<Fallen>(true));
+            var credit = new KillCredit(enemies, groupMembers, groupEntries);
             var characters = SystemAPI.GetComponentLookup<Character>();
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var receivers = new NativeList<Receiver>(8, Allocator.Temp);
