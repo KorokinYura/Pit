@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-07); M1 done (PR pending); M2 next.
+**Status:** approved by Yura (2026-12-07); M1 done (PR #21); M2 next.
 
 **Goal:** The game looks like a game: attacks wind up and land at their impact with a damage number (crits bigger), maps are painted with an isometric Tilemap and baked into the nav grid from that one source, and every unit is a layered, animated sprite (idle, walk, attack timed to the impact, die) facing one of 4 diagonal directions, with the six main equipment slots drawn on characters.
 
