@@ -48,6 +48,28 @@ namespace Pit.Tests.Navigation
 
             Assert.That(waypoints.Length, Is.GreaterThanOrEqualTo(2));
             Assert.That(waypoints[waypoints.Length - 1], Is.EqualTo(goal));
+            AssertSegmentsClear(sim, start, waypoints);
+        }
+
+        [Test]
+        public void Smoother_Serpentine_EverySegmentClear()
+        {
+            var content = new CrowdedContent().Create(1, 0, new int2(30, 30), walled: true);
+            using var sim = new SimTestWorld(content);
+            sim.Tick(2);
+            var start = sim.ToWorld("crowd0", new float2(1.5f, 1.5f));
+            var goal = sim.ToWorld("crowd0", new float2(28.5f, 28.5f));
+
+            var waypoints = FindSmoothPath(sim, start, goal, "crowd0");
+
+            // Four wall rows, each passed through its gap: at least one turn per row.
+            Assert.That(waypoints.Length, Is.GreaterThanOrEqualTo(5));
+            Assert.That(waypoints[waypoints.Length - 1], Is.EqualTo(goal));
+            AssertSegmentsClear(sim, start, waypoints);
+        }
+
+        private void AssertSegmentsClear(SimTestWorld sim, float2 start, float2[] waypoints)
+        {
             var world = sim.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
             var walls = default(CollisionLayers).ForQuery(CollisionLayers.Wall);
             var from = start;
@@ -61,9 +83,9 @@ namespace Pit.Tests.Navigation
             }
         }
 
-        private float2[] FindSmoothPath(SimTestWorld sim, float2 start, float2 goal)
+        private float2[] FindSmoothPath(SimTestWorld sim, float2 start, float2 goal, string locationKey = "arena")
         {
-            var locationEntity = sim.GetLocation("arena");
+            var locationEntity = sim.GetLocation(locationKey);
             var location = sim.EntityManager.GetComponentData<Location>(locationEntity);
             var content = sim.GetSingleton<ContentDatabase>().Blob;
             var map = new NavGridView(content, location.ContentIndex, location.Origin);
