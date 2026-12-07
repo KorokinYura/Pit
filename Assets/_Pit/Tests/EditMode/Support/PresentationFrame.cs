@@ -16,7 +16,7 @@ namespace Pit.Tests.Support
             Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer);
             Clock = new TickClock(sim.World);
             Projection = new IsoProjection(rig.Scene);
-            Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, rig.Config, rig.Destroyer);
+            Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Animator, new Corpses(sim.World, Watched, Projection, Clock, rig.Animator, rig.Config), rig.Config, rig.Destroyer);
         }
 
         public WatchedLocation Watched { get; }

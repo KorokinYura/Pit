@@ -61,6 +61,15 @@ namespace Pit.Presentation.Units
         /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
         public float ClipStart { get; set; }
 
+        /// <summary>The start tick of the swing whose attack clip it played last; null when none since it was taken.</summary>
+        public uint? SwingStart { get; set; }
+
+        /// <summary>The tick that swing lands in: a swing that is gone on a tick before this one was cancelled.</summary>
+        public uint SwingImpact { get; set; }
+
+        /// <summary>Seconds from that swing's start to its impact, when the attack clip shows its hit frame.</summary>
+        public float SecondsToImpact { get; set; }
+
         /// <summary>The frame of <see cref="Clip"/> last written to the body; -1 when the next frame must be written.</summary>
         public int Frame { get; set; } = -1;
 

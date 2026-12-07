@@ -17,6 +17,29 @@ namespace Pit.Presentation.Units
             return frameCount > 0 ? Mathf.Min(FramesSince(framesPerSecond, elapsed), frameCount - 1) : 0;
         }
 
+        /// <summary>
+        /// The frame of an attack clip <paramref name="elapsed"/> seconds after its swing started, so that its
+        /// <paramref name="hitFrame"/> shows exactly at the impact, <paramref name="secondsToImpact"/> after the start: the
+        /// frames before the hit frame share that time evenly (a hit on frame 0 holds it until then), the rest play at
+        /// <paramref name="framesPerSecond"/>; -1 once the clip is over.
+        /// </summary>
+        public int AttackFrame(int frameCount, int hitFrame, float framesPerSecond, float elapsed, float secondsToImpact)
+        {
+            if (frameCount <= 0)
+            {
+                return -1;
+            }
+
+            if (elapsed < secondsToImpact)
+            {
+                int windUp = elapsed > 0f ? Mathf.FloorToInt(elapsed / secondsToImpact * hitFrame) : 0;
+                return Mathf.Min(windUp, Mathf.Max(hitFrame - 1, 0));
+            }
+
+            int frame = hitFrame + FramesSince(framesPerSecond, elapsed - secondsToImpact);
+            return frame < frameCount ? frame : -1;
+        }
+
         private int FramesSince(float framesPerSecond, float elapsed)
         {
             return elapsed > 0f ? Mathf.FloorToInt(elapsed * framesPerSecond) : 0;

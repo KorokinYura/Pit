@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
+using Pit.Sim.Combat;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
@@ -18,10 +19,13 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Draws the living units of the watched location as pooled views, each drawn between its two newest tick positions,
-    /// with its class's or enemy's look, facing where it moves and playing idle or walk, and a health bar. A unit gets a
-    /// view when it appears and loses it when it leaves the query (dead, destroyed, moved away, or the watched location
-    /// changed); views are keyed by <see cref="Entity"/>, so a reused entity index is a new view. Reads the world only: one read-only query, plus each character's group (GroupMember) for picking and
-    /// its class (Character) or enemy definition (EnemyUnit) for its look, read from the same chunks.
+    /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
+    /// its target) and a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead,
+    /// destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused
+    /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>).
+    /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
+    /// Character, or enemy definition, EnemyUnit, for its look, and its Swing read from the same chunks) and the
+    /// target's position at a swing's start.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -32,12 +36,13 @@ namespace Pit.Presentation.Units
         private readonly UnitViewFactory _factory;
         private readonly UnitLooks _looks;
         private readonly UnitAnimator _animator;
+        private readonly Corpses _corpses;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitAnimator animator, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitAnimator animator, Corpses corpses, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -46,6 +51,7 @@ namespace Pit.Presentation.Units
             _factory = factory;
             _looks = looks;
             _animator = animator;
+            _corpses = corpses;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
@@ -66,6 +72,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>The watched location's living units as of the newest tick; empty in the hub view.</summary>
         public IReadOnlyList<VisibleUnit> Visible => _visible;
+
+        /// <summary>The fallen units' views still drawn.</summary>
+        public int CorpseCount => _corpses.Count;
 
         /// <summary>Where a unit's view is drawn this frame, in the view root's space (as <see cref="IsoProjection.ToView"/>).</summary>
         public bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)
@@ -96,12 +105,15 @@ namespace Pit.Presentation.Units
                 Draw(now, _clock.Alpha(now));
             }
 
+            // Before the frame ends, while the views of units gone this tick are still in the set.
+            _corpses.Sync(_views, now);
             _views.EndFrame();
         }
 
-        /// <summary>Destroys every unit view; the container calls it when the scope goes.</summary>
+        /// <summary>Destroys every unit view, corpses included; the container calls it when the scope goes.</summary>
         public void Dispose()
         {
+            _corpses.Forget();
             _views.Dispose();
         }
 
@@ -119,6 +131,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<Dead>();
             _entityManager.CompleteDependencyBeforeRO<Character>();
             _entityManager.CompleteDependencyBeforeRO<EnemyUnit>();
+            _entityManager.CompleteDependencyBeforeRO<Swing>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -129,6 +142,7 @@ namespace Pit.Presentation.Units
             var deadHandle = _entityManager.GetComponentTypeHandle<Dead>(true);
             var characterHandle = _entityManager.GetComponentTypeHandle<Character>(true);
             var enemyHandle = _entityManager.GetComponentTypeHandle<EnemyUnit>(true);
+            var swingHandle = _entityManager.GetComponentTypeHandle<Swing>(true);
             // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
             var axes = _projection.Axes();
             using var chunks = _query.ToArchetypeChunkArray(Allocator.Temp);
@@ -146,6 +160,8 @@ namespace Pit.Presentation.Units
                 var enemies = isEnemy ? chunk.GetNativeArray(ref enemyHandle) : default;
                 bool hasGroup = chunk.Has(ref groupHandle);
                 var groups = hasGroup ? chunk.GetNativeArray(ref groupHandle) : default;
+                bool hasSwing = chunk.Has(ref swingHandle);
+                var swings = hasSwing ? chunk.GetNativeArray(ref swingHandle) : default;
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     // False also in a chunk without Dead.
@@ -157,14 +173,29 @@ namespace Pit.Presentation.Units
                     var entity = entities[i];
                     var position = transforms[i].Position.xy - _watched.Origin;
                     var view = _views.Get(entity, out bool isNew);
+                    // Facing and clip change only on a new tick (or for a new view); the Swing is read only then.
+                    bool isTick = isNew || view.Tick != _clock.Tick;
+                    bool isSwinging = isTick && hasSwing && chunk.IsComponentEnabled(ref swingHandle, i);
                     if (isNew)
                     {
                         var look = isCharacter ? _looks.ForClass(characters[i].ClassId) : isEnemy ? _looks.ForEnemy(enemies[i].DefinitionId) : _looks.Fallback;
                         Start(view, entity.Index, look, position, now);
                     }
-                    else if (view.Tick != _clock.Tick)
+                    else if (isTick)
                     {
+                        if (!isSwinging && view.Clip == UnitClip.Attack && _clock.Tick < view.SwingImpact)
+                        {
+                            // Gone before its impact: a move order cancelled it.
+                            _animator.Cancel(view, now);
+                        }
+
                         Follow(view, position, now, axes);
+                    }
+
+                    // After the move, so the target's direction wins over the last step's.
+                    if (isSwinging && view.SwingStart != swings[i].StartTick)
+                    {
+                        StartAttack(view, swings[i], position, now, axes);
                     }
 
                     _animator.Animate(view, now);
@@ -216,6 +247,26 @@ namespace Pit.Presentation.Units
             view.Current = position;
             view.Tick = tick;
             _animator.Move(view, axes.ToView((view.Current - view.Previous) / ticks), axes.ScreenTile, now);
+        }
+
+        /// <summary>
+        /// A swing seen for the first time: the attack clip from the swing's start (seconds of ticks already past), facing
+        /// the target's newest position (none for a swing without a target, or with one gone: the facing is kept).
+        /// </summary>
+        private void StartAttack(UnitView view, in Swing swing, float2 position, float now, ViewAxes axes)
+        {
+            var toTarget = Vector2.zero;
+            var target = swing.Target;
+            if (_entityManager.Exists(target) && _entityManager.HasComponent<LocalTransform>(target))
+            {
+                // Local to the watched location: the simulation starts swings only on targets in the attacker's location.
+                var targetPosition = _entityManager.GetComponentData<LocalTransform>(target).Position.xy - _watched.Origin;
+                toTarget = axes.ToView(targetPosition - position);
+            }
+
+            float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
+            float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
+            _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
         }
 
         private float CalculateHealthFraction(Health health, FinalStats stats)

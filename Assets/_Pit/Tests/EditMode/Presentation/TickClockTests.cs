@@ -37,6 +37,19 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void SecondsOf_TicksAtTheSimulationRate()
+        {
+            Assert.That(_clock.SecondsOf(4), Is.EqualTo(0f), "no rate before a tick is seen");
+            _sim.Tick();
+
+            _clock.Observe(1f);
+
+            // TestConfig runs 10 ticks per second.
+            Assert.That(_clock.SecondsOf(4), Is.EqualTo(0.4f).Within(1e-6f));
+            Assert.That(_clock.SecondsOf(0), Is.EqualTo(0f));
+        }
+
+        [Test]
         public void IsNewTick_OnlyOnceAfterATick()
         {
             _sim.Tick();

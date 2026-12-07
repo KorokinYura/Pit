@@ -28,6 +28,10 @@ namespace Pit.Presentation
         public float FacingDeadZone;
         [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
         public float SnapDistance;
+        [Tooltip("How long a fallen unit lies on its die clip's last frame (seconds of scaled time) before it fades.")]
+        public float CorpseSeconds;
+        [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
+        public float CorpseFadeSeconds;
 
         [Header("Health bars")]
         [Tooltip("White, pivot at its left middle; stretched to the bar size.")]

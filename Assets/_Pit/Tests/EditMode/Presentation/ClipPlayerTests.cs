@@ -34,5 +34,41 @@ namespace Pit.Tests.Presentation
             Assert.That(_player.OnceFrame(3, 8f, 100f), Is.EqualTo(2));
             Assert.That(_player.OnceFrame(3, 8f, -1f), Is.EqualTo(0));
         }
+
+        [Test]
+        public void AttackFrame_HitFrameAtImpact()
+        {
+            // 4 frames, the hit on frame 2, 0.4 s to the impact: frames 0 and 1 share the time before it.
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0f, 0.4f), Is.EqualTo(0));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.1f, 0.4f), Is.EqualTo(0));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.2f, 0.4f), Is.EqualTo(1));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.39f, 0.4f), Is.EqualTo(1));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.4f, 0.4f), Is.EqualTo(2));
+            Assert.That(_player.AttackFrame(4, 2, 10f, -1f, 0.4f), Is.EqualTo(0), "before the start");
+        }
+
+        [Test]
+        public void AttackFrame_AfterHit_PlaysAtClipRate_ThenEnds()
+        {
+            // After the impact at 0.4 s: 10 frames per second, so frame 2 until 0.5 s, frame 3 until 0.6 s, then the end.
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.45f, 0.4f), Is.EqualTo(2));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.55f, 0.4f), Is.EqualTo(3));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.65f, 0.4f), Is.EqualTo(-1));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 100f, 0.4f), Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void AttackFrame_NoTimeToImpact_StartsAtTheHitFrame()
+        {
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0f, 0f), Is.EqualTo(2));
+            Assert.That(_player.AttackFrame(4, 2, 10f, 0.15f, 0f), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void AttackFrame_HitOnTheFirstFrame_HoldsItUntilTheImpact()
+        {
+            Assert.That(_player.AttackFrame(3, 0, 10f, 0.3f, 0.4f), Is.EqualTo(0));
+            Assert.That(_player.AttackFrame(3, 0, 10f, 0.55f, 0.4f), Is.EqualTo(1));
+        }
     }
 }

@@ -79,6 +79,21 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Move_WhileAttacking_NeitherTurnsNorSwitchesTheClip()
+        {
+            var view = CreateView(0);
+            _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: faces the target");
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+
+            // Pushed down and to the right, well past the walk threshold.
+            Move(view, new Vector2(0.4f, -0.2f));
+
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+        }
+
+        [Test]
         public void LoopingClips_SpreadAcrossUnits()
         {
             var phases = new HashSet<float>();

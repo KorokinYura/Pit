@@ -164,6 +164,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.HealthBarSize.y, Is.GreaterThan(0f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
+            Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
         }

@@ -4,10 +4,12 @@ using UnityEngine;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// What a unit view shows of its look: the facing and clip from its drawn movement, and the clip's frame over time.
-    /// Writes a body sprite only when the frame, the front/back side or the look changed. Looping clips (idle, walk) run
-    /// at a phase taken from the entity index, so units that start together don't animate in step; clips played once
-    /// (attack, die) start at their first frame.
+    /// What a unit view shows of its look: the facing and clip from its drawn movement and its swings, and the clip's
+    /// frame over time. Writes a body sprite only when the frame, the front/back side or the look changed. Looping clips
+    /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
+    /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
+    /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled,
+    /// die holds its last frame.
     /// </summary>
     public sealed class UnitAnimator
     {
@@ -24,6 +26,7 @@ namespace Pit.Presentation.Units
         public void Begin(UnitView view, int entityIndex, float now)
         {
             view.Phase = Phase(entityIndex);
+            view.SwingStart = null;
             Turn(view, Facing.FrontRight, isNew: true);
             Play(view, UnitClip.Idle, now, isNew: true);
         }
@@ -32,32 +35,98 @@ namespace Pit.Presentation.Units
         /// A new tick moved the view by <paramref name="step"/> per tick (view units; <paramref name="screenTile"/> view
         /// units per screen tile): it walks and faces along a long enough move, else stands and keeps its facing. Long
         /// enough is <see cref="PresentationConfig.MoveThreshold"/> to start walking and the lower
-        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking.
+        /// <see cref="PresentationConfig.StopThreshold"/> to keep walking. Ignored while attack or die plays.
         /// </summary>
         public void Move(UnitView view, Vector2 step, float screenTile, float now)
         {
             float threshold = (view.Clip == UnitClip.Walk ? _config.StopThreshold : _config.MoveThreshold) * screenTile;
             bool isMoving = step.sqrMagnitude >= threshold * threshold;
+            // A swing keeps facing its target and a fall keeps its pose, even when the body is pushed.
+            if (IsOnce(view.Clip))
+            {
+                return;
+            }
+
             Turn(view, _facing.From(step, view.Facing, threshold, _config.FacingDeadZone), isNew: false);
             Play(view, isMoving ? UnitClip.Walk : UnitClip.Idle, now, isNew: false);
+        }
+
+        /// <summary>
+        /// A swing first seen on a new tick (<paramref name="startTick"/> differs from the last one played): the view
+        /// turns toward its target (<paramref name="toTarget"/>, the screen move from the unit to the target; none keeps
+        /// the facing) and plays the attack clip from its start, <paramref name="elapsed"/> seconds ago, so that the hit
+        /// frame shows <paramref name="secondsToImpact"/> after it.
+        /// </summary>
+        public void Swing(UnitView view, uint startTick, uint impactTick, Vector2 toTarget, float secondsToImpact, float elapsed, float now)
+        {
+            view.SwingStart = startTick;
+            view.SwingImpact = impactTick;
+            view.SecondsToImpact = secondsToImpact;
+            Turn(view, _facing.From(toTarget, view.Facing, 0f, _config.FacingDeadZone), isNew: false);
+            Play(view, UnitClip.Attack, now - elapsed, isNew: true);
+        }
+
+        /// <summary>The swing of the attack clip playing was cancelled before its impact: the view stands.</summary>
+        public void Cancel(UnitView view, float now)
+        {
+            if (view.Clip == UnitClip.Attack)
+            {
+                Play(view, UnitClip.Idle, now, isNew: false);
+            }
+        }
+
+        /// <summary>The unit fell: the die clip plays once from its first frame and holds the last.</summary>
+        public void Fall(UnitView view, float now)
+        {
+            Play(view, UnitClip.Die, now, isNew: true);
+        }
+
+        /// <summary>How long the view's die clip plays before it holds its last frame.</summary>
+        public float DieSeconds(UnitView view)
+        {
+            var die = view.Look!.Die;
+            return die.Front.Length / die.FramesPerSecond;
         }
 
         /// <summary>Shows the clip's frame for now, written only when it changed.</summary>
         public void Animate(UnitView view, float now)
         {
-            var clip = ClipOf(view.Look!, view.Clip);
-            float elapsed = now - view.ClipStart;
-            int frame = view.Clip == UnitClip.Die
-                ? _player.OnceFrame(clip.Front.Length, clip.FramesPerSecond, elapsed)
-                : _player.LoopFrame(clip.Front.Length, clip.FramesPerSecond, elapsed);
+            int frame = FrameOf(view, now);
+            if (frame < 0)
+            {
+                // The attack clip is over: the view stands until a new tick's move says otherwise.
+                Play(view, UnitClip.Idle, now, isNew: false);
+                frame = FrameOf(view, now);
+            }
+
             if (frame == view.Frame)
             {
                 return;
             }
 
+            var clip = ClipOf(view.Look!, view.Clip);
             view.Body.sprite = _facing.IsBack(view.Facing) ? clip.Back[frame] : clip.Front[frame];
             view.Frame = frame;
         }
+
+        /// <summary>The frame of the view's clip now; -1 once its attack clip is over.</summary>
+        private int FrameOf(UnitView view, float now)
+        {
+            var look = view.Look!;
+            var clip = ClipOf(look, view.Clip);
+            float elapsed = now - view.ClipStart;
+            switch (view.Clip)
+            {
+                case UnitClip.Attack:
+                    return _player.AttackFrame(clip.Front.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
+                case UnitClip.Die:
+                    return _player.OnceFrame(clip.Front.Length, clip.FramesPerSecond, elapsed);
+                default:
+                    return _player.LoopFrame(clip.Front.Length, clip.FramesPerSecond, elapsed);
+            }
+        }
+
+        private bool IsOnce(UnitClip clip) => clip == UnitClip.Attack || clip == UnitClip.Die;
 
         private void Turn(UnitView view, Facing facing, bool isNew)
         {

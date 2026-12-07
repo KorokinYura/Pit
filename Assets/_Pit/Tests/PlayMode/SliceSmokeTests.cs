@@ -184,7 +184,8 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            Assert.That(drawn, Is.EqualTo(living.Length), "one drawn view per living unit, none left over");
+            // Fallen units lie as corpses for a while (CorpseSeconds): drawn, but no unit's view.
+            Assert.That(drawn, Is.EqualTo(living.Length + units.CorpseCount), "one drawn view per living unit and corpse, none left over");
         }
 
         /// <summary>Whether there is exactly one character and its group is in a location.</summary>

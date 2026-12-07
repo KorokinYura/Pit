@@ -3,7 +3,9 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Input;
 using Pit.Presentation.Units;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Physics;
@@ -390,8 +392,9 @@ namespace Pit.Tests.Presentation
             Assert.That(ViewOf(rat).transform.Find("Layers").localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
             Assert.That(BodyOf(rat).sprite, Is.Not.SameAs(ShippedEnemy("rat").Look.Walk.Front[0]), "precondition: not the first frame");
             float ratWalkStart = ViewFor(rat).ClipStart;
+            // Died in a tick no frame saw: no corpse, the view goes straight back to the pool.
             _sim.RequestDamage(rat, 1000);
-            _sim.Tick();
+            _sim.Tick(2);
             DrawAtAlpha(1f);
             int viewCount = _rig.Scene.ViewRoot.childCount;
 
@@ -414,24 +417,6 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void DeadEnemy_ViewReleased()
-        {
-            var rat = _sim.TickUntilEnemyIn("field");
-            DrawAtAlpha(1f);
-            var ratView = ViewOf(rat);
-
-            _sim.RequestDamage(rat, 1000);
-            _sim.Tick();
-            DrawAtAlpha(1f);
-
-            Assert.That(ratView.activeSelf, Is.False, "back in the pool");
-            Assert.That(ratView.transform.parent, Is.EqualTo(_rig.Scene.ViewRoot));
-            Assert.That(VisibleEntities(), Has.No.Member(rat));
-            Assert.That(_frame.Units.TryGetViewPosition(rat, out _), Is.False);
-            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
-        }
-
-        [Test]
         public void DeadUnitInAChunkOfLivingOnes_NotDrawn()
         {
             // Without death outcomes the dead rat stays in its chunk, next to the living rats, with Dead enabled.
@@ -448,10 +433,247 @@ namespace Pit.Tests.Presentation
             Assert.That(_sim.EntityManager.Exists(doomed) && _sim.EntityManager.IsComponentEnabled<Dead>(doomed), Is.True, "precondition: the rat is dead and still exists");
             DrawAtAlpha(1f);
 
-            Assert.That(doomedView.activeSelf, Is.False, "back in the pool");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "the dead rat lies as a corpse");
             Assert.That(_frame.Units.TryGetViewPosition(doomed, out _), Is.False);
             Assert.That(VisibleEntities(), Has.No.Member(doomed).And.Member(first).And.Member(second).And.Member(_hero));
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1));
+        }
+
+        [Test]
+        public void Swing_StartsAttackClip_FacingTarget()
+        {
+            var rat = StandHeroBelowRat();
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "precondition: a new view faces front right");
+
+            StartSwing(_hero, rat, impactTicks: 4);
+            float start = _now + 1f;
+            DrawAt(start);
+
+            var view = ViewFor(_hero);
+            var look = ShippedClass("warrior").Look;
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            // Local +y goes left and up the screen.
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "faces the target");
+            Assert.That(ViewOf(_hero).transform.Find("Layers").localScale.x, Is.EqualTo(-1f));
+            Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "starts from its first frame");
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[0]));
+
+            // The hit frame shows when the impact's tick is first drawn, 4 ticks after the start's.
+            int hitFrame = look.AttackHitFrame;
+            Assert.That(hitFrame, Is.GreaterThan(0), "precondition: frames before the hit");
+            _frame.Sync(start + 4 * TickSeconds - 0.01f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[hitFrame - 1]));
+            // A hair after: at a hundred seconds in, float time can't land on the impact exactly.
+            _frame.Sync(start + 4 * TickSeconds + 0.001f);
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[hitFrame]));
+
+            // After the clip, back to standing, still facing the target.
+            _frame.Sync(start + 10f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
+            Assert.That(look.Idle.Back, Has.Member(BodyOf(_hero).sprite));
+        }
+
+        [Test]
+        public void SameSwing_NotRestarted()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            float start = _now + 1f;
+            DrawAt(start);
+
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.True, "precondition: still swinging");
+            DrawAt(start + TickSeconds);
+
+            var view = ViewFor(_hero);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "the swing's clip keeps its time");
+
+            // A long frame ended the clip; a new tick with the same swing still on doesn't play it again.
+            _frame.Sync(start + 10f);
+            _sim.Tick();
+            DrawAt(start + 10.1f);
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void CancelledSwing_StopsTheAttackClip()
+        {
+            var rat = StandHeroBelowRat();
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            StartSwing(_hero, rat, impactTicks: 4);
+            float start = _now + 1f;
+            DrawAt(start);
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack), "precondition: swinging");
+
+            // A manual move order cancels the swing before its impact (ManualCommandSystem), and the hero walks off.
+            _sim.OrderManualMove(_hero, _sim.LocalPosition(_hero) + new float2(5f, 0f));
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the order cancelled the swing");
+            Assert.That(_sim.CurrentTick, Is.LessThan(_sim.EntityManager.GetComponentData<Swing>(_hero).ImpactTick), "precondition: before its impact");
+            DrawAt(start + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
+        }
+
+        [Test]
+        public void SwingingUnit_KeepsTheAttackClipOnANewTick()
+        {
+            var rat = StandHeroBelowRat();
+            StartSwing(_hero, rat, impactTicks: 4);
+            float start = _now + 1f;
+            DrawAt(start);
+
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackLeft), "precondition: facing the rat");
+
+            // Pushed while swinging (local +x: right and up the screen): a new tick's move neither switches the clip to
+            // walk nor turns the hero away from its target.
+            _sim.Teleport(_hero, _sim.LocalPosition(_hero) + new float2(0.25f, 0f));
+            _sim.Tick();
+            DrawAt(start + TickSeconds);
+
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackLeft), "keeps facing its target");
+        }
+
+        [Test]
+        public void ImpactTicksZero_NoAttackClipNeeded()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 5.3f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            int ratHp = _sim.EntityManager.GetComponentData<Health>(rat).Current;
+
+            // The test content's slash lands in the tick it starts: presentation never sees the swing on.
+            _sim.OrderSkill(_hero, "slash", rat);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(ratHp), "precondition: the slash landed");
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Swing>(_hero), Is.False, "precondition: the swing is over");
+
+            Assert.DoesNotThrow(() => DrawAtAlpha(0.5f));
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void UnitDied_ViewBecomesCorpse_PlaysDieThenFadesThenReleased()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var ratObject = ViewOf(rat);
+            var ratPosition = _sim.LocalPosition(rat);
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+
+            var look = ShippedEnemy("rat").Look;
+            var body = ratObject.transform.Find("Layers/Body").GetComponent<SpriteRenderer>();
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1));
+            Assert.That(ratObject.activeSelf, Is.True, "the corpse stays drawn");
+            Assert.That(_frame.Units.TryGetView(rat, out _), Is.False, "no longer a unit's view");
+            Assert.That(VisibleEntities(), Has.No.Member(rat));
+            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.False, "a corpse has no health bar");
+            Assert.That(Vector3.Distance(ratObject.transform.localPosition, _frame.Projection.ToView(ratPosition)), Is.LessThan(1e-3f), "where it fell");
+            Assert.That(body.sprite, Is.SameAs(look.Die.Front[0]));
+            Assert.That(body.sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
+
+            float dieSeconds = look.Die.Front.Length / look.Die.FramesPerSecond;
+            _frame.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds * 0.5f);
+            Assert.That(body.sprite, Is.SameAs(look.Die.Front[look.Die.Front.Length - 1]), "holds the last frame");
+            Assert.That(body.color.a, Is.EqualTo(look.Tint.a).Within(1e-4f), "not fading yet");
+
+            _frame.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
+            Assert.That(body.color.a, Is.EqualTo(look.Tint.a * 0.5f).Within(1e-3f), "half faded");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1));
+
+            _frame.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0));
+            Assert.That(ratObject.activeSelf, Is.False, "back in the pool");
+
+            // The next rat takes the pooled view: whole again.
+            var next = _sim.SpawnEnemy("rat", "field", new float2(3.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(ViewOf(next), Is.SameAs(ratObject), "precondition: the corpse's view was reused");
+            Assert.That(body.color, Is.EqualTo(look.Tint));
+            Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.True);
+            Assert.That(ViewFor(next).Clip, Is.EqualTo(UnitClip.Idle));
+        }
+
+        [Test]
+        public void DiedInSkippedTick_ViewReleasedWithoutCorpse()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var ratObject = ViewOf(rat);
+
+            // Two ticks in one frame: the death's event is gone by the time the frame looks.
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick(2);
+            DrawAtAlpha(1f);
+
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0));
+            Assert.That(ratObject.activeSelf, Is.False, "back in the pool");
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
+        }
+
+        [Test]
+        public void LocationSwitch_ReleasesCorpses()
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "cellar");
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+
+            _sim.Observe(otherGroup);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            // The corpse's view went back to the pool (a cellar unit may have taken it): only unit views are drawn.
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0));
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count));
+            Assert.That(VisibleEntities(), Is.EquivalentTo(UnitsIn("cellar")));
+        }
+
+        [Test]
+        public void Corpse_NotPickable()
+        {
+            var pointer = new WorldPointer(_rig.Scene, _frame.Projection, _frame.Watched, _frame.Units);
+            var middle = _rig.Scene.ViewRoot.TransformPoint(_frame.Projection.ToView(new float2(10f, 10f)));
+            _rig.Scene.Camera.transform.position = new Vector3(middle.x, middle.y, -10f);
+            _rig.Scene.Camera.orthographicSize = 12f;
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            // The middle of the drawn body: a body-wide circle standing on the feet.
+            var visible = FindVisible(rat);
+            float width = _frame.Projection.ToViewWidth(2f * visible.Radius);
+            var ratBody = _rig.ToScreen(_frame.Projection.ToView(visible.LocalPosition) + new Vector3(0f, 0.5f * width, 0f));
+            Assert.That(pointer.Pick(ratBody).Unit, Is.EqualTo(rat), "precondition: the living rat is picked");
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+
+            var hit = pointer.Pick(ratBody);
+
+            Assert.That(hit.Kind, Is.Not.EqualTo(PointerHitKind.Enemy));
+            Assert.That(hit.Unit, Is.Not.EqualTo(rat));
         }
 
         // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
@@ -464,6 +686,23 @@ namespace Pit.Tests.Presentation
 
             LogAssert.NoUnexpectedReceived();
             Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Dispose_WithACorpseLying_DestroysItWithoutErrors()
+        {
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+
+            _frame.Units.Dispose();
+
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(0), "no view left behind, the corpse's included");
         }
 
         [Test]
@@ -635,6 +874,36 @@ namespace Pit.Tests.Presentation
             return new SimStateHasher().Hash(sim);
         }
 
+        /// <summary>The hero standing at local (6.5, 4.5) and a rat two tiles up its local y, both drawn; the rat.</summary>
+        private Entity StandHeroBelowRat()
+        {
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            return rat;
+        }
+
+        /// <summary>
+        /// A new tick in which <paramref name="unit"/> started a swing at <paramref name="target"/>, as SkillExecutionSystem
+        /// starts one; not drawn yet.
+        /// </summary>
+        private void StartSwing(Entity unit, Entity target, uint impactTicks)
+        {
+            _sim.Tick();
+            uint tick = _sim.CurrentTick;
+            _sim.EntityManager.SetComponentData(unit, new Swing { SkillId = new ContentId("slash"), Target = target, StartTick = tick, ImpactTick = tick + impactTicks });
+            _sim.EntityManager.SetComponentEnabled<Swing>(unit, true);
+        }
+
+        /// <summary>A frame at <paramref name="time"/>: refresh, map, clock, then the unit views.</summary>
+        private void DrawAt(float time)
+        {
+            _now = time;
+            _frame.Observe(time);
+            _frame.Sync(time);
+        }
+
         /// <summary>A frame at a fixed alpha of the newest tick: refresh, map, clock, then the unit views.</summary>
         private void DrawAtAlpha(float alpha)
         {
@@ -718,7 +987,7 @@ namespace Pit.Tests.Presentation
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
             var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
-            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Animator, _rig.Config, _rig.Destroyer);
+            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Animator, new Corpses(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, _rig.Animator, _rig.Config), _rig.Config, _rig.Destroyer);
         }
 
         private ClassAsset ShippedClass(string key)
@@ -749,8 +1018,9 @@ namespace Pit.Tests.Presentation
         {
             var rat = _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
+            // Died in a tick no frame saw: no corpse, the view goes straight back to the pool.
             _sim.RequestDamage(rat, 1000);
-            _sim.Tick();
+            _sim.Tick(2);
             DrawAtAlpha(1f);
             Assert.That(VisibleEntities(), Has.Member(_hero), "precondition: the hero's view is drawn");
             Assert.That(_rig.Scene.ViewRoot.childCount, Is.GreaterThan(ActiveViewCount()), "precondition: the rat's view is in the pool");

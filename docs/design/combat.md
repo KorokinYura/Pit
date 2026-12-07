@@ -57,7 +57,7 @@
 - **[builder]** `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact.
 - **[builder]** A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - Every hit shows its damage as a number when it lands (see interface and graphics, damage and heal numbers; the colors are **[Yura, 2026-12-07]**). **[builder]** Damage over time shows its numbers too. The number is the hit's damage, even when it is more than the HP the target had left.
-- Planned (presentation plan): the impact is the hit frame of the attack animation; the animation is timed so the frame and the damage number appear together.
+- **[builder]** The impact is the hit frame of the attack animation: the attack clip is timed so that its hit frame and the damage number appear together (see interface and graphics, character graphics).
 
 ## Planned: life steal **[Yura, 2026-12-05]**
 
