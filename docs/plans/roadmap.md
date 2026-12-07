@@ -9,7 +9,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
-| 04 — presentation | next |
+| 04 — presentation | next (`2026-12-07-04-presentation.md`, waiting for Yura's approval) |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -26,10 +26,12 @@ Done in three milestones: M1 "the field comes alive" (PR #10), M2 "playable" (PR
 
 ## Plan 04 — presentation
 
+Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing, painted maps, characters). It also gives "a living unit in this location" one definition (tech debt below). The group panel moved to Plan 05 (Yura, 2026-12-07).
+
+
 - Hit timing, built with or right before the attack animations: damage lands at the swing's or cast's impact; attack speed shortens the basic attack's swing and cooldown and physical skills' casts, the new cast speed stat shortens magic skills' casts; the skill's `DamageKind` becomes `Kind` (`SkillKind`), content assets rewritten (design: combat). **[Yura, 2026-12-05]**
 - Tilemap → location asset import: maps painted with an isometric Tilemap, baked into the nav grid (one source of truth).
 - Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
-- Group panel (HP bars, "in combat" icon, click to watch).
 - Critical hits as bigger damage numbers: needs a hit event carrying an `IsCritical` flag from skill execution (today `DamageRequest` has none).
 - First-version content left for the view: sprites for the shipped classes, enemies and items. (Two combat locations of different difficulty and a strong enemy with a debuff, `rat_king` with `poison_bite`, already ship; the second class comes with the class and skill content plan.)
 
@@ -39,6 +41,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 ## Plan 05 — UI and hub
 
+- Group panel (HP bars, "in combat" icon, click to watch), moved here from Plan 04 so it is built once on the window architecture (Yura, 2026-12-07).
 - Window architecture (from Cradle) with VContainer; the hub as an isometric location with clickable buildings.
 - Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor (no first-hire tutorial: the new-game tutorial of the final version replaces it, Yura 2026-12-07), crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
 - Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
@@ -56,7 +59,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
 - Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 600 lines).
-- "A living unit in this location" is defined three times; give it one definition.
+- "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
 - `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
 - No end-to-end test of the quit save (that leaving play mode writes `save.json`).
@@ -98,5 +101,5 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - A new game in the allied camp and the tutorial quest chain; a new craft objective (design: new-game-and-tutorial, quests).
 - Skills: the mage's ice spikes (needs projectiles and a mage class), the warrior's charge with a minimum and a maximum range, a new skill field `MinRange` (design: skills).
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
-- Path display setting: the selected character, the whole watched group or none (design: interface). Small; fits Plan 04 or 05.
+- Path display setting: the selected character, the whole watched group or none (design: interface). Small; Plan 05, since it needs the settings window (Plan 04 plan, 2026-12-07).
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
