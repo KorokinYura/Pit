@@ -21,7 +21,7 @@ namespace Pit.Sim.Combat
     /// skill is the item's use skill (else InvalidTarget) and the user's inventory holds one (else NoItem); resolves the skill's targets (self, an enemy or ally in range, or the
     /// user's group in its location), then requests damage, heals and effects for every target, starts the cooldown and
     /// uses up one item. A damaging hit may crit, rolled per target with the user's crit stats for the attack (the basic
-    /// attack pair for its basic attack, else the pair of the skill's DamageKind); heals and effects never crit.
+    /// attack pair for its basic attack, else the pair of the skill's Kind); heals and effects never crit.
     /// The outcome goes to LastSkillResult; the intent is always disabled.
     /// Units are processed by PersistentId, so the result is deterministic.
     /// Rules callers rely on: an unknown skill gives InvalidTarget; whether the user owns the skill is not checked
@@ -166,7 +166,7 @@ namespace Pit.Sim.Combat
 
             var userStats = _finalStats[user].Value;
             bool isBasicAttack = skill.Id == BasicAttackOf(user, content);
-            var crit = CritOf(userStats, isBasicAttack, skill.DamageKind);
+            var crit = CritOf(userStats, isBasicAttack, skill.Kind);
             for (int i = 0; i < targets.Length; i++)
             {
                 var target = targets[i];
@@ -285,14 +285,14 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>The crit chance (x) and power (y) of an attack: the basic attack pair, else the skill kind's pair.</summary>
-        private int2 CritOf(in StatBlock stats, bool isBasicAttack, SkillDamageKind kind)
+        private int2 CritOf(in StatBlock stats, bool isBasicAttack, SkillKind kind)
         {
             if (isBasicAttack)
             {
                 return new int2(stats.BasicCritChance, stats.BasicCritPower);
             }
 
-            return kind == SkillDamageKind.Magic
+            return kind == SkillKind.Magic
                 ? new int2(stats.MagicCritChance, stats.MagicCritPower)
                 : new int2(stats.PhysicalCritChance, stats.PhysicalCritPower);
         }

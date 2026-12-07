@@ -25,6 +25,7 @@ namespace Pit.Sim.Progression
                 Defense = baseStats.Defense + growthPerLevel.Defense * levelsGained,
                 DebuffResist = baseStats.DebuffResist + growthPerLevel.DebuffResist * levelsGained,
                 AttackSpeed = baseStats.AttackSpeed + growthPerLevel.AttackSpeed * levelsGained,
+                CastSpeed = baseStats.CastSpeed + growthPerLevel.CastSpeed * levelsGained,
                 MoveSpeed = baseStats.MoveSpeed + growthPerLevel.MoveSpeed * levelsGained,
                 BasicCritChance = baseStats.BasicCritChance + growthPerLevel.BasicCritChance * levelsGained,
                 BasicCritPower = baseStats.BasicCritPower + growthPerLevel.BasicCritPower * levelsGained,

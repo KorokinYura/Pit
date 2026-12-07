@@ -6,7 +6,7 @@ namespace Pit.Sim.Stats
     /// <summary>Singleton with stat balance values and the final stat formula.</summary>
     public struct StatRules : IComponentData
     {
-        /// <summary>Lowest AttackSpeed and MoveSpeed any amount of slowing can reach.</summary>
+        /// <summary>Lowest AttackSpeed, CastSpeed and MoveSpeed any amount of slowing can reach.</summary>
         public int MinSpeedPercent;
 
         /// <summary>Crit chances are permille, so they never go above this.</summary>
@@ -43,6 +43,7 @@ namespace Pit.Sim.Stats
                 Defense = Apply(baseStats.Defense, flat.Defense, percent.Defense, 0),
                 DebuffResist = Apply(baseStats.DebuffResist, flat.DebuffResist, percent.DebuffResist, 0),
                 AttackSpeed = Apply(baseStats.AttackSpeed, flat.AttackSpeed, percent.AttackSpeed, MinSpeedPercent),
+                CastSpeed = Apply(baseStats.CastSpeed, flat.CastSpeed, percent.CastSpeed, MinSpeedPercent),
                 MoveSpeed = Apply(baseStats.MoveSpeed, flat.MoveSpeed, percent.MoveSpeed, MinSpeedPercent),
                 BasicCritChance = ApplyChance(baseStats.BasicCritChance, flat.BasicCritChance, percent.BasicCritChance),
                 BasicCritPower = Apply(baseStats.BasicCritPower, flat.BasicCritPower, percent.BasicCritPower, MinCritPower),

@@ -72,6 +72,17 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
+        public void BaseStats_CastSpeedGrowsPerLevel()
+        {
+            var baseStats = new StatBlock { MaxHp = 100, CastSpeed = 100 };
+            var growth = new StatBlock { CastSpeed = 5 };
+
+            var stats = new TestConfig().CreateLevelingRules().CalculateBaseStats(baseStats, growth, 3);
+
+            Assert.That(stats.CastSpeed, Is.EqualTo(110), "100 + 5 * 2 levels");
+        }
+
+        [Test]
         public void AddXp_MultipleLevels()
         {
             using var sim = new SimTestWorld();

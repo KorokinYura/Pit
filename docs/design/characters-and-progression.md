@@ -12,7 +12,7 @@
 ## Classes and stats
 
 - A class sets the base stats, their growth per level, the body size, the basic attack, the skills known from the hire and the skills that can be learned later. **[Yura]** Content: `Assets/_Pit/Content/Classes/` (shipped: `warrior`, a starter class).
-- Stats: max HP, attack, defense, debuff resist, attack speed, move speed, and a crit chance and crit power for each of basic attacks, physical skills and magic skills (see combat). Planned: cast speed, which shortens magic skills' casts (see combat). **[Yura, 2026-12-05]**
+- Stats: max HP, attack, defense, debuff resist, attack speed, move speed, and a crit chance and crit power for each of basic attacks, physical skills and magic skills (see combat), and cast speed, which shortens magic skills' casts (planned: used by hit timing, see combat). **[Yura, 2026-12-05]**
 - Final stats are base stats (class plus level growth) changed by modifiers from equipment, passive skills and active effects. Each modifier is flat or percent; per stat: (base + all flat) × (100 + all percent) / 100. Speeds never fall below a floor (`MinSpeedPercent`), so no amount of slowing stops a unit. **[builder]**
 - Gear matters a lot: each item gives a little, but many items together make a large power gap, so a strong character farms many times more than a weak one. **[Yura]**
 

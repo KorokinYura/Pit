@@ -452,7 +452,7 @@ namespace Pit.Tests.Support
         /// <summary>An entity with base/final stats, health, an empty modifier buffer and StatsDirty enabled.</summary>
         public Entity CreateStatEntity(int maxHp, int currentHp)
         {
-            var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100 };
+            var stats = new StatBlock { MaxHp = maxHp, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             var entity = EntityManager.CreateEntity(typeof(BaseStats), typeof(FinalStats), typeof(Health), typeof(StatsDirty));
             EntityManager.SetComponentData(entity, new BaseStats { Value = stats });
             EntityManager.SetComponentData(entity, new FinalStats { Value = stats });

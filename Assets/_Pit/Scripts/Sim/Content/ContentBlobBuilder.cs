@@ -132,7 +132,7 @@ namespace Pit.Sim.Content
                 entry.Range = definition.Range;
                 entry.CooldownTicks = definition.CooldownTicks;
                 entry.DamagePercent = definition.DamagePercent;
-                entry.DamageKind = definition.DamageKind;
+                entry.Kind = definition.Kind;
                 entry.EffectId = ResolveOptional(definition.Effect, ids.Effects, "effect", definition.Key);
                 entry.EffectChancePermille = definition.EffectChancePermille;
                 entry.HealPercent = definition.HealPercent;
@@ -520,14 +520,14 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A unit needs MaxHp, AttackSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
+        /// A unit needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
         /// it spawns, and attack speed divides the cooldown) and a radius that fits a one-cell corridor.
         /// </summary>
         private void RejectBadBody(in StatBlock stats, float bodyRadius, string key)
         {
-            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
+            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.CastSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
             {
-                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
             }
         }
 

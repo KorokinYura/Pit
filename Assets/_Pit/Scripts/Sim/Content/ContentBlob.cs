@@ -125,7 +125,7 @@ namespace Pit.Sim.Content
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
-        public SkillDamageKind DamageKind;
+        public SkillKind Kind;
         public ContentId EffectId;
         public int EffectChancePermille;
         public int HealPercent;

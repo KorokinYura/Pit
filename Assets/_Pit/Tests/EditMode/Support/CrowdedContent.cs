@@ -35,7 +35,7 @@ namespace Pit.Tests.Support
                 Key = "tank",
                 IsStarter = true,
                 BodyRadius = 0.3f,
-                BaseStats = new StatBlock { MaxHp = 100000, Attack = 40, Defense = 4, AttackSpeed = 100, MoveSpeed = 100 },
+                BaseStats = new StatBlock { MaxHp = 100000, Attack = 40, Defense = 4, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
             });

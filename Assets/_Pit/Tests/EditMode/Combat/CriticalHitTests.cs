@@ -74,7 +74,7 @@ namespace Pit.Tests.Combat
         public void Crit_BasicAttackUsesBasicPairWhateverItsKind()
         {
             var magicSlash = WarriorCrits(magic: (1000, 200));
-            magicSlash.Skills.Find(skill => skill.Key == "slash").DamageKind = SkillDamageKind.Magic;
+            magicSlash.Skills.Find(skill => skill.Key == "slash").Kind = SkillKind.Magic;
             using (var sim = NewSim(magicSlash))
             {
                 var hero = Solo(sim);
@@ -82,7 +82,7 @@ namespace Pit.Tests.Combat
             }
 
             var basicCrits = WarriorCrits(basic: (1000, 200));
-            basicCrits.Skills.Find(skill => skill.Key == "slash").DamageKind = SkillDamageKind.Magic;
+            basicCrits.Skills.Find(skill => skill.Key == "slash").Kind = SkillKind.Magic;
             using (var sim = NewSim(basicCrits))
             {
                 var hero = Solo(sim);

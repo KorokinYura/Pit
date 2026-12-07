@@ -20,6 +20,7 @@ MonoBehaviour:
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
+    CastSpeed: 100
     BasicCritChance: 50
     BasicCritPower: 200
     PhysicalCritChance: 50

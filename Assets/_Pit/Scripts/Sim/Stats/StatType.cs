@@ -16,5 +16,7 @@ namespace Pit.Sim.Stats
         PhysicalCritPower = 90,
         MagicCritChance = 100,
         MagicCritPower = 110,
+        /// <summary>Percent, 100 = base; shortens a skill's cast (hit timing).</summary>
+        CastSpeed = 120,
     }
 }

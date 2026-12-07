@@ -20,6 +20,8 @@ namespace Pit.Sim.Stats
         public int PhysicalCritPower;
         public int MagicCritChance;
         public int MagicCritPower;
+        /// <summary>Percent, 100 = base; see <see cref="StatType.CastSpeed"/>.</summary>
+        public int CastSpeed;
 
         public int Get(StatType stat)
         {
@@ -37,6 +39,7 @@ namespace Pit.Sim.Stats
                 case StatType.PhysicalCritPower: return PhysicalCritPower;
                 case StatType.MagicCritChance: return MagicCritChance;
                 case StatType.MagicCritPower: return MagicCritPower;
+                case StatType.CastSpeed: return CastSpeed;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }
@@ -57,6 +60,7 @@ namespace Pit.Sim.Stats
                 case StatType.PhysicalCritPower: PhysicalCritPower = value; break;
                 case StatType.MagicCritChance: MagicCritChance = value; break;
                 case StatType.MagicCritPower: MagicCritPower = value; break;
+                case StatType.CastSpeed: CastSpeed = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
         }

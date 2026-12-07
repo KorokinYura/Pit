@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pit.Authoring.ContentAssets
 {
@@ -13,8 +14,9 @@ namespace Pit.Authoring.ContentAssets
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;
-        [Tooltip("Which crit stats the skill uses, unless it is the user's basic attack.")]
-        public SkillDamageKind DamageKind;
+        [Tooltip("Which crit stats the skill uses, unless it is the user's basic attack. Also picks the speed that times the hit: AttackSpeed (Physical) or CastSpeed (Magic).")]
+        [FormerlySerializedAs("DamageKind")]
+        public SkillKind Kind;
         public EffectAsset? Effect;
         [Range(0, 1000)]
         public int EffectChancePermille = 1000;

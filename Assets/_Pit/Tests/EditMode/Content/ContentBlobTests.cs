@@ -116,7 +116,7 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void Build_CritStatsAndDamageKind_Copied()
+        public void Build_CritStats_Copied()
         {
             var definitions = new TestContent().Create();
             var warriorDefinition = definitions.Classes.Find(c => c.Key == "warrior");
@@ -126,8 +126,31 @@ namespace Pit.Tests.Content
 
             ref var warrior = ref content.Value.Classes[content.Value.FindClass(new ContentId("warrior"))];
             Assert.That(warrior.BaseStats.MagicCritChance, Is.EqualTo(1000));
-            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))].DamageKind, Is.EqualTo(SkillDamageKind.Magic));
-            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))].DamageKind, Is.EqualTo(SkillDamageKind.Physical));
+        }
+
+        [Test]
+        public void Build_SkillKind_Copied()
+        {
+            using var content = new ContentBlobBuilder().Build(new TestContent().Create());
+
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("spark"))].Kind, Is.EqualTo(SkillKind.Magic));
+            Assert.That(content.Value.Skills[content.Value.FindSkill(new ContentId("slash"))].Kind, Is.EqualTo(SkillKind.Physical));
+        }
+
+        [Test]
+        public void Build_ClassCastSpeedZero_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Warrior(definitions).BaseStats.CastSpeed = 0;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior"));
+        }
+
+        [Test]
+        public void Build_EnemyCastSpeedZero_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).Stats.CastSpeed = 0;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat"));
         }
 
         [Test]

@@ -31,7 +31,7 @@ namespace Pit.Tests.Support
                 Key = "warrior",
                 IsStarter = true,
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
@@ -49,7 +49,7 @@ namespace Pit.Tests.Support
             {
                 Key = "cleric",
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100 },
+                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
@@ -69,7 +69,7 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });
             content.Skills.Add(new SkillDefinition { Key = "drink_bandage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, HealAmount = 30 });
             content.Skills.Add(new SkillDefinition { Key = "whirlwind", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 100, DamagePercent = 150 });
-            content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, DamageKind = SkillDamageKind.Magic });
+            content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "second_wind", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 300, DamagePercent = 0, HealPercent = 30 });
             content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
             content.Skills.Add(new SkillDefinition
@@ -106,7 +106,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 0, AttackSpeed = 100, MoveSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 30, Attack = 6, Defense = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 XpReward = 20,
                 GoldMin = 1,
@@ -118,7 +118,7 @@ namespace Pit.Tests.Support
             {
                 Key = "rat_king",
                 BodyRadius = UnitRadius,
-                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 2, AttackSpeed = 100, MoveSpeed = 100 },
+                Stats = new StatBlock { MaxHp = 120, Attack = 10, Defense = 2, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
                 BasicAttackSkill = "bite",
                 Skills = new List<string> { "poison_bite" },
                 XpReward = 100,
