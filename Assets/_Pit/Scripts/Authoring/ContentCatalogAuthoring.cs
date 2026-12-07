@@ -30,7 +30,7 @@ namespace Pit.Authoring
                     DependsOn(asset);
                     if (asset is LocationAsset location && location.Map != null)
                     {
-                        // MapReader reads the map's two tilemaps, so the bake depends on them as well as on the map.
+                        // MapReader reads the map's Ground and Walls tilemaps, so the bake depends on them as well as on the map.
                         DependsOn(location.Map);
                         DependsOn(location.Map.Ground);
                         DependsOn(location.Map.Walls);

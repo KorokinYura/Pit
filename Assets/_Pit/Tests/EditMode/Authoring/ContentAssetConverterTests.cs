@@ -8,16 +8,12 @@ using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Pit.Tests.Authoring
 {
     public sealed class ContentAssetConverterTests
     {
-        private const string SimulationScenePath = "Assets/_Pit/Scenes/SubScenes/Simulation.unity";
-
         private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
         private TestMaps _maps = null!;
 
@@ -389,33 +385,6 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>The shipped painted maps bake to the grids the location assets held (Size, BlockedCells) before maps were painted (Plan 04 Task 6).</summary>
-        [Test]
-        public void ShippedMaps_BakeToTheOldGrids()
-        {
-            var assets = new ShippedContent().LoadCatalog().Assets;
-
-            var locations = new ContentAssetConverter(new MapReader()).Convert(assets).Locations;
-
-            var field = locations.Find(location => location.Key == "field");
-            Assert.That(field.Size, Is.EqualTo(new int2(24, 24)));
-            Assert.That(field.BlockedCells, Is.EqualTo(new[]
-            {
-                new int2(14, 6), new int2(15, 6), new int2(16, 6), new int2(17, 6),
-                new int2(6, 14), new int2(7, 14), new int2(8, 14), new int2(9, 14),
-                new int2(6, 15),
-                new int2(6, 16), new int2(16, 16), new int2(17, 16),
-                new int2(6, 17), new int2(16, 17), new int2(17, 17),
-                new int2(6, 18),
-            }));
-            var cellar = locations.Find(location => location.Key == "cellar");
-            Assert.That(cellar.Size, Is.EqualTo(new int2(12, 12)));
-            Assert.That(cellar.BlockedCells, Is.Empty);
-            var hub = locations.Find(location => location.Key == "hub");
-            Assert.That(hub.Size, Is.EqualTo(new int2(8, 8)));
-            Assert.That(hub.BlockedCells, Is.Empty);
-        }
-
         [Test]
         public void Location_WithoutMap_Throws()
         {
@@ -498,13 +467,12 @@ namespace Pit.Tests.Authoring
         [Test]
         public void ShippedSubscene_ListsAllContentWithItemsEconomyAndQuests()
         {
-            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
+            using var subscene = new SimulationSubscene();
             var defaultsObject = new GameObject("defaults");
             try
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Catalog!.Assets;
-                var config = FindInScene<SimConfigAuthoring>(scene);
+                var catalog = subscene.Catalog.Assets;
+                var config = subscene.Find<SimConfigAuthoring>();
                 Assert.That(config.Crystal, Is.Not.Null);
                 Assert.That(config.Crystal.name, Is.EqualTo("crystal"));
                 Assert.That(config.EnhanceSuccessChancePermille, Is.EqualTo(defaultsObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille), "the default table is shipped");
@@ -522,42 +490,27 @@ namespace Pit.Tests.Authoring
             finally
             {
                 Object.DestroyImmediate(defaultsObject);
-                if (!wasLoaded)
-                {
-                    EditorSceneManager.CloseScene(scene, true);
-                }
             }
         }
 
         [Test]
         public void ShippedSubscene_ContentPassesTheShippedEconomy()
         {
-            bool wasLoaded = SceneManager.GetSceneByPath(SimulationScenePath).isLoaded;
-            var scene = wasLoaded ? SceneManager.GetSceneByPath(SimulationScenePath) : EditorSceneManager.OpenScene(SimulationScenePath, OpenSceneMode.Additive);
-            try
+            using var subscene = new SimulationSubscene();
+            var catalog = subscene.Catalog.Assets;
+            var economy = subscene.Find<SimConfigAuthoring>().CreateEconomyRules();
+
+            // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog), economy);
+
+            ref var recipe = ref blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("long_sword"))];
+            int crystals = 0;
+            for (int i = 0; i < recipe.Ingredients.Length; i++)
             {
-                var catalog = FindInScene<ContentCatalogAuthoring>(scene).Catalog!.Assets;
-                var economy = FindInScene<SimConfigAuthoring>(scene).CreateEconomyRules();
-
-                // Throws if the crystal item is missing or mispriced, or a recipe makes more crystals than it takes.
-                using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog), economy);
-
-                ref var recipe = ref blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("long_sword"))];
-                int crystals = 0;
-                for (int i = 0; i < recipe.Ingredients.Length; i++)
-                {
-                    crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
-                }
-
-                Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
+                crystals += recipe.Ingredients[i].ItemId == economy.CrystalItemId ? recipe.Ingredients[i].Count : 0;
             }
-            finally
-            {
-                if (!wasLoaded)
-                {
-                    EditorSceneManager.CloseScene(scene, true);
-                }
-            }
+
+            Assert.That(crystals, Is.EqualTo(10), "Yura, 2026-12-06: the long sword costs 10 crystals");
         }
 
         [Test]
@@ -590,21 +543,6 @@ namespace Pit.Tests.Authoring
                 Object.DestroyImmediate(configObject);
                 blob.Dispose();
             }
-        }
-
-        private static T FindInScene<T>(Scene scene) where T : Component
-        {
-            foreach (var root in scene.GetRootGameObjects())
-            {
-                var component = root.GetComponentInChildren<T>(true);
-                if (component != null)
-                {
-                    return component;
-                }
-            }
-
-            Assert.Fail(typeof(T).Name + " is missing from " + scene.path);
-            return null;
         }
 
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>

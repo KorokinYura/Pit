@@ -96,7 +96,8 @@ namespace Pit.Tests.Content
                 placeholders.Add(tile);
             }
 
-            Assert.That(tiles, Is.EquivalentTo(placeholders));
+            // Every placeholder is there; a tile Yura adds to the palette is his to add.
+            Assert.That(tiles, Is.SupersetOf(placeholders));
         }
 
         [Test]

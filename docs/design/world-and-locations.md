@@ -9,9 +9,10 @@
 - Movement is free, not cell-based: characters and enemies move continuously, bump into each other and walk around obstacles. **[Yura, 2026-12-01]** One unit of distance is one map tile; walls are whole tiles.
 - Attack, aggro and pickup ranges are measured edge to edge between bodies, and ignore walls (a melee hit lands across a one-tile wall). **[builder]**
 
-- Maps are painted: each location has a map prefab (`Content/Locations/Maps/`), an isometric Tilemap with a ground layer and a wall layer. A cell is walkable when it has a ground tile and no wall tile; the map's size is set by its ground tiles. The map is the only source of a location's walkable cells. **[Yura, 2026-12-07]**
-- A map also has a decor layer (bushes, grass, small details): decor is only drawn and never blocks, so units walk through it. Anything that blocks (walls, trees, rocks, fences) is painted on the wall layer and takes a whole cell; a prop larger than a cell is split into one blocking tile per cell. **[Yura, 2026-12-07]** Not built: obstacles smaller than a cell, thin fences between two cells, props that fade when they hide a unit.
+- Maps are painted: each location has a map prefab (`Content/Locations/Maps/`), an isometric Tilemap with a ground layer, a wall layer and a decor layer. A cell is walkable when it has a ground tile and no wall tile; the map's size is set by its ground tiles. The map is the only source of a location's walkable cells. **[Yura, 2026-12-07]**
+- The decor layer (bushes, grass, small details) is only drawn and never blocks, so units walk through it. Anything that blocks (walls, trees, rocks, fences) is painted on the wall layer and takes a whole cell; a prop larger than a cell is split into one blocking tile per cell. **[Yura, 2026-12-07]** Out of scope for now (not decided): obstacles smaller than a cell, thin fences between two cells, props that fade when they hide a unit.
 - The entry point and every spawn point stand on walkable cells; content that breaks this fails the bake. **[builder]**
+- A painted map fails the bake, naming its location, when the location has no map, its ground or wall layer is unset, it has no ground tiles, a tile sits at a negative cell, a wall stands outside the ground, or the entry or a spawn point is not on a walkable cell. **[builder]**
 
 Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, spawn points, entry point; `IsHub` marks the hub). Shipped: `hub`, `field`, `cellar`.
 

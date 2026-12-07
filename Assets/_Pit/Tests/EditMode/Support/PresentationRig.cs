@@ -25,6 +25,11 @@ namespace Pit.Tests.Support
 
         public PresentationRig()
         {
+            // First, before any object is created: the index throws on a bad catalog, and a throwing constructor
+            // never reaches Dispose. The shipped catalog is an asset, so not destroyed with the rig.
+            Catalog = new ShippedContent().LoadCatalog();
+            Assets = new ContentAssetIndex(Catalog);
+
             var grid = CreateObject("Grid").AddComponent<Grid>();
             grid.cellLayout = GridLayout.CellLayout.Isometric;
             grid.cellSize = new Vector3(1f, 0.5f, 1f);
@@ -79,9 +84,6 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
-            // The shipped catalog; an asset, so not destroyed with the rig.
-            Catalog = new ShippedContent().LoadCatalog();
-            Assets = new ContentAssetIndex(Catalog);
         }
 
         public PresentationScene Scene { get; }

@@ -310,6 +310,7 @@ Yura (2026-12-07): the player can switch the damage and heal numbers off. The se
 - Modify: `ContentAssetConverterTests`, `BalanceReport` and every test reading `ContentCatalogAuthoring.Assets` (read `Catalog.Assets`)
 - Modify: guidelines 2 (assembly list and dependency rules: `Pit.ContentAssets` is referenced by `Pit.Authoring` and `Pit.Presentation`; nothing in it bakes), 4.6 (one catalog; presentation reads looks and maps through `ContentAssetIndex` only)
 - Test: `Tests/EditMode/Presentation/ContentAssetIndexTests.cs`, `Tests/EditMode/Authoring/ContentCatalogTests.cs`
+- (removed in the M2 review: `Catalog_SameAssetsAsBefore` and `Bake_FromCatalog_SameBlobAsBefore` verified the migration once and then pinned the catalog Yura is meant to edit; `ContentCatalogTests` now checks that the subscene bakes the shipped catalog and that it lists each asset once)
 
 **Interfaces:**
 - Produces:
@@ -342,6 +343,7 @@ Yura (2026-12-07): the player can switch the damage and heal numbers off. The se
 - Modify: `ContentBlobBuilder.BuildLocation` (new check: the entry point inside the map on a walkable cell, the location key in the message; guidelines 4.6 lists it)
 - Modify: world-and-locations.md (maps are painted: a cell is walkable when it has a ground tile and no wall tile; spawn points and the entry stay in the location asset), guidelines 4.6 (maps), `README.md` of design if its state line names hand-filled maps
 - Test: `Tests/EditMode/Authoring/MapReaderTests.cs`, `ContentAssetConverterTests.cs`
+- (removed in the M2 review: `ShippedMaps_BakeToTheOldGrids` verified the migration once and then pinned the painted layout Yura is meant to edit; the shipped maps keep their invariant tests: entries and spawn points walkable, every field cell reachable)
 
 **Interfaces:**
 - Produces:
@@ -392,7 +394,7 @@ Skills: `create-tile-palette-or-rule-tiles` (the palette; run its steps as a bat
 [Test] public void LocationSwitch_DestroysOldMap()
 [Test] public void HubView_NoMap()
 [Test] public void MissingContentFrame_KeepsMap()                     // as MissingContentTests does today
-[Test] public void EveryShippedMap_MatchesSceneGridAndLayers()        // isometric, cell size (1, 0.5, 1), Ground on Ground, Walls on Units in Individual mode with sort order BottomLeft (the scene wall tilemap's), references set
+[Test] public void EveryShippedMap_MatchesSceneGridAndLayers()        // isometric, cell size (1, 0.5, 1), Ground on Ground, Walls on Units in Individual mode with sort order BottomLeft (the scene wall tilemap's), references set (Task 7a extends it to Decor)
 [Test] public void Palette_HasThePlaceholderTiles()
 ```
 
@@ -563,7 +565,9 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - Create (throwaway batchmode script, deleted after): `Art/Placeholders/Gear/` one placeholder sheet per drawn slot kind (one-handed weapon with its off-hand clips, two-handed weapon, shield, helmet, armor, gloves, boots; armor, gloves and boots for the three new items below) on the humanoid rig of Task 8, drawn white so an item's `Tint` colors it; fill the look of every shipped main-slot item (`rusty_sword`, `iron_sword`, `long_sword`, `great_axe`, `wooden_shield`, `leather_cap`, `iron_helmet`, `cloth_armor`, `cloth_gloves`, `cloth_boots`, and any other main-slot item in the catalog) with its kind's sheet and a tint of its own
 - Create: placeholder gear items (Yura, 2026-12-07) `cloth_armor` (Armor), `cloth_gloves` (Gloves), `cloth_boots` (Boots) in `Content/Items/`, modeled on `leather_cap` (starting rank, rarity, a small `Defense`/`MaxHp` modifier, the same kind of price; Yura tunes them), listed in `ContentCatalog` and sold by `general_store`; update any test that counts shipped items or shop entries, and items-and-enhancement.md / economy.md where they list the shipped gear or the shop's goods
 - Create: `Art/Placeholders/UnitsAtlas.spriteatlasv2` (unit and gear sheets; packing on for players; the project's sprite packer mode left as it is if already enabled)
-- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers), `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 10's EditMode tests)
+- Modify: `Tests/EditMode/Performance/StressTests.cs` (the 250-view sync test now with the warrior's look, four gear layers and walking: still under 2 ms; prints the numbers)
+- Create: a wall- and decor-dense test map (M2 review: walls and decor render in `Individual` mode, so every painted tile is a sprite sorted each frame) and a `[Category("Performance")]` PlayMode test in `Tests/PlayMode/` that draws it with 250 units and measures the frame time in a rendered run through `tools/run-editmode-tests.ps1 -Platform PlayMode` (that run does not pass `-nographics`; EditMode runs neither render nor sort); its ceiling and the measured numbers go into guidelines 6
+- Modify: `Tests/PlayMode/SliceSmokeTests.cs` (asserts that the hero's view draws the warrior's look, not the fallback; a new hire wears nothing, so gear is covered by Task 10's EditMode tests)
 - Modify: design README state line (Plan 04 done), interface-and-graphics.md (placeholders cover every shipped class, enemy and main-slot item), guidelines 6 (the measured numbers), `docs/plans/roadmap.md` and this plan's Status (in the milestone PR, last change)
 - Test: `LooksTests.cs`, `StressTests.cs`, `SliceSmokeTests.cs`
 
@@ -575,6 +579,7 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 [Test] public void EveryShippedMainSlotItem_HasCompleteGearLook()   // Worn clips; OffHand clips too for every one-handed weapon
 [Test] public void UnitSheets_InTheAtlas()                       // every look sprite is packed by UnitsAtlas
 [Test] public void SyncViews_250_WithLayersAndAnimation_UnderCeiling()   // [Category("Performance")]
+[UnityTest] public IEnumerator WallDenseMap_250Units_FrameUnderCeiling()  // PlayMode, rendered: the wall- and decor-dense map, 250 units; prints the average and worst frame
 ```
 
 - [ ] **Step 2: Run, expect failures.**
