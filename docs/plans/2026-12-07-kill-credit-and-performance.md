@@ -12,7 +12,7 @@
 
 **Spec:** `docs/design/` (kill credit: `characters-and-progression.md`, "Only kills made by a character in a group count"); the review report `reviews/2026-12-06-docs-and-performance-review.md` in the project files (R1, P1, "Minor (Sim)", "Minor (presentation, save, debug)"); Yura's answers of 2026-12-06 recorded in `2026-12-06-docs-review-fixes.md` (a source recalled to the hub still credits its damage-over-time kill; a source that died gives nothing).
 
-**Milestone:** one milestone, "kill credit and measured speed-ups" (Tasks 1–5), one branch and one PR. Tasks run on Yura's PC through Remote Control (`CLAUDE.md`, "Where work runs").
+**Milestone:** one milestone, "kill credit and measured speed-ups" (Tasks 1–5), one branch and one PR. Tasks run on Yura's PC through Remote Control (`CLAUDE.md`, "Where work runs"). **Yura (2026-12-07): run all five tasks without waiting for his go between them, then one final report with the problems found and questions** (overrides the per-task go in `CLAUDE.md` for this plan only; every task still gets its reviewers, fix loop and one commit).
 
 ## Global Constraints
 
@@ -21,7 +21,7 @@
 - Determinism stays: same inputs, same results; no `SimRandom` draws added or removed.
 - Every ISystem method stays `[BurstCompile]`; no per-tick `Persistent`/`TempJob` allocation; no managed allocation per frame in presentation.
 - Performance numbers come only from `tools/run-editmode-tests.ps1` (editor closed, synchronous Burst). A performance task prints the stress numbers before and after in its report. A change that does not make its target measurably faster (or the spawn/worst tick less spiky) is reverted and reported instead of kept.
-- The M3 whole-main-review fix branch (another thread) also changes `Pit.Sim` (Rejoin order, group-buff recast, crystal validation). Start this milestone's code only after that PR has merged, from the latest `main`; never run batchmode Unity while another session uses the PC.
+- Branch is based on `main` after PR #17 (Plan 03 review fixes: cooldowns saved, Rejoin/Reenter order slots). Never run batchmode Unity while another session uses the PC.
 
 ## Review Focus
 
