@@ -9,7 +9,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
-| 04 — presentation | in progress (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" done, PR #21; M2 "painted maps" done, PR #22; M3 next) |
+| 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR pending); whole-`main` review next |
 | Large maps and spawn zones | after Plan 04 M3 (Yura, 2026-12-07), not written yet |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
@@ -31,8 +31,7 @@ Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing,
 
 - Done in M1 "hits land on the swing" (PR #21): hit timing (damage lands at the swing's or cast's impact; attack speed shortens the basic attack's swing and cooldown and physical skills' casts, the new cast speed stat shortens magic skills' casts; the skill field is `Kind` (`SkillKind`), content assets rewritten; design: combat, **[Yura, 2026-12-05]**), hit and heal events with damage and heal numbers (crits bigger; colors **[Yura, 2026-12-07]**) and the switches that turn them off (design: interface-and-graphics), and `LivingUnits` as the one definition of a living unit in a location.
 - Done in M2 "painted maps" (PR #22): content assets in their own assembly with one catalog that the baker and presentation both read; each location's map is a painted prefab (isometric Tilemap with ground, wall and decor layers) that is the only source of its nav grid and is drawn as is (design: world-and-locations, **[Yura, 2026-12-07]**); a placeholder tile palette (floor and grass shades, road, wall, bush as decor, tree and fences as walls); tiles know their layer; the field is 34×34 with 12 rats.
-- Layered sprite views (4 directions, 2 drawn and 2 mirrored), animations (idle, walk, attack, die), the six main equipment slots drawn from each character's equipment (`ItemAsset` gets its layered sprites).
-- First-version content left for the view: sprites for the shipped classes, enemies and items. (Two combat locations of different difficulty and a strong enemy with a debuff, `rat_king` with `poison_bite`, already ship; the second class comes with the class and skill content plan.)
+- Done in M3 "characters" (PR pending): layered sprite views facing 4 diagonal directions (2 drawn, mirrored), idle and walk, an attack clip whose hit frame meets the impact, a die clip and a fading corpse; the six main equipment slots drawn from each character's equipment (looks on class, enemy and item assets; design: interface-and-graphics); placeholder sheets for every shipped class, enemy and main-slot item in one sprite atlas; a cloth armor, gloves and boots set in the general store (**[Yura, 2026-12-07]**); the view sync and a rendered wall-dense field measured. (The second class comes with the class and skill content plan.)
 
 ## Large maps and spawn zones (after Plan 04 M3)
 
