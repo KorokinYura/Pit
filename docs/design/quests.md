@@ -15,7 +15,7 @@
 
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**
 
-- Friendly NPCs in combat locations give quests too, not only the quest board in the hub; the character walks up to the NPC to talk (see world). **[Yura]** **[builder]** A quest taken from an NPC is claimed at the same NPC; its progress is shown like any other quest's.
+- Friendly NPCs in combat locations give quests too, not only the quest board in the hub; the character walks up to the NPC to talk (see world). **[Yura]** **[builder]** A quest taken from an NPC is claimed at the same NPC, an exception to claiming from anywhere; its progress is shown like any other quest's and it can be abandoned from anywhere.
 - An NPC may have **dialog**: a few lines of text before its quests, used by the tutorial. **[Yura]** **[builder]** Dialog is plain text in content, without branching.
 - New rewards: **opening a location** and **boss keys** (an item reward, see world). **[Yura]**
 - The tutorial is a quest chain (see [new-game-and-tutorial.md](new-game-and-tutorial.md)), including a new **craft** objective (craft an item); killing the tutorial boss is an ordinary kill objective. **[builder]**

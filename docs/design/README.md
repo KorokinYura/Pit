@@ -15,7 +15,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 | File | What it covers |
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
-| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes; planned bodies staying in the location and Respawn |
+| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes; planned bodies staying in the location until Rejoin |
 | [combat.md](combat.md) | Damage, critical hits, heals, buffs and debuffs, enemies, autobattle; planned enemy temperament and leash, group target modes, hit timing, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned boss keys, loot filter, full inventory indicator |
@@ -74,7 +74,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.
 
-**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty and friendly NPCs; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; empty locations frozen; a new game that starts in an allied camp with a tutorial chain; dead characters' bodies staying in the location (Rejoin renamed Respawn); the mage's ice spikes and the warrior's charge; path display; a group report, a bestiary, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
+**Final version (Yura, 2026-12-07, planned):** large locations with spots of different difficulty, friendly NPCs and rare elite spawns; few locations open at the start, more opened by quests and found passages; one-run boss locations entered with boss keys, with auto re-entry; empty locations frozen; a new game that starts in an allied camp with a tutorial chain; dead characters' bodies staying in the location until Rejoin; the mage's ice spikes and the warrior's charge; path display; a group report, a bestiary, a loot filter and a full inventory indicator; hub building upgrades; a world map. Details are in the system files, the order in `docs/plans/roadmap.md`.
 
 **State on 2026-12-06:** the simulation of everything above except the hub's visuals and the UI is built and tested (Plans 01 and 02): one class (warrior) and three locations (hub, field, cellar) ship as content. The playable slice (Plan 03) is done: drawing, input, selection, the debug panel and Rejoin (M1, M2), the stress tests and the headless balance report (M3).
 

@@ -38,12 +38,12 @@
 - A fallen character is in the hub for hub actions (giving it items, buying into its inventory, enhancing its gear, learning skills), takes no orders and gets no share of kill experience. **[builder]** It comes back into the location with Rejoin, or stops being fallen when its group returns to the hub (see Groups). **[Yura, 2026-12-05]**
 - The fallen state is saved: after a load the living members of a group go back into its location and the fallen ones stay fallen, with the time they have waited kept. **[Yura, 2026-12-05]**
 
-### Planned: bodies stay in the location, Respawn **[Yura, 2026-12-07]**
+### Planned: bodies stay in the location **[Yura, 2026-12-07]**
 
 Replaces the rule above that a fallen character goes back to the hub.
 
 - A character that dies does not go back to the hub or the pool: its body stays lying where it died, in the location, and it stays a member of its group. **[Yura]** While dead it gets no share of kill experience. **[Yura]** It takes no orders and does not block other units. **[builder]**
-- **Rejoin is renamed Respawn** and keeps its job: after `RespawnDelayTicks` (today `RejoinDelayTicks`, config) it brings a dead member back to life at the location's entry point, with full health, and it walks to its group from there. **[Yura]** (the name **[builder]**: the future resurrection skill raises a character where its body lies, so the two names stay apart.)
+- **Rejoin** keeps its job: it brings a dead member back to life and back to its group. **[Yura]** **[builder]** It stays a per-group command, as today (no automatic Rejoin), for members dead for at least `RejoinDelayTicks` (config); each comes back at the location's entry point with full health, its body disappears, and it walks to its group from there. The name stays Rejoin: "Respawn" already means an enemy coming back on its spawn point.
 - Some classes will get a **resurrection** skill that brings a dead ally back where its body lies. **[Yura]**
 - A dead character is in the location, not in the hub, so the hub actions that work on a fallen character today (giving it items, buying into its inventory, enhancing its gear, learning skills) do not work on it. **[builder]** Unloading its inventory to the stash still works from anywhere, as for any character.
 - When the last living member dies, the whole group goes back to the hub as today, everyone alive and nobody dead. **[builder]** Recall works the same: the dead members come back with the living ones.

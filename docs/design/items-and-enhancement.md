@@ -28,7 +28,7 @@
 - The **shared stash** in the hub is unlimited: it grows, so nothing is ever refused for lack of stash room. **[Yura]**
 - Loot is picked up automatically. A full inventory still tops up stacks it already has, but stops picking up items that have nowhere to go. **[builder]** Items left on the ground disappear after `GroundItemDespawnTicks` (config). **[Yura]**
 - Equipment, inventory and picked-up loot survive death.
-- **Planned: loot filter [Yura, 2026-12-07].** Its own system with its own window: each group has a filter of what its characters don't pick up (for example junk, low ranks). **[Yura]** **[builder]** The filter lists rules by item kind, rarity and rank, plus single items; skipped items stay on the ground and despawn as usual. A filter is saved with its group.
+- **Planned: loot filter [Yura, 2026-12-07].** Its own system with its own window: a filter of what the characters don't pick up (for example junk, low ranks). **[Yura]** **[builder]** Each group has its own filter. It lists rules by item kind, rarity and rank, plus single items; skipped items stay on the ground and despawn as usual. A filter is saved with its group.
 - **Planned: full inventory indicator [Yura, 2026-12-07].** A group whose characters have no room left shows an icon in the UI (group panel). There is no automatic return to the hub. **[Yura]** **[builder]** The icon shows when no living member can pick up a new item that takes a slot.
 - The player should see what the characters farmed overnight without inventories choking, yet still check them from time to time; hence unloading from anywhere and the inventory-expanding passive. **[Yura]**
 

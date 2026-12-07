@@ -17,7 +17,7 @@ The tutorial is a chain of quests given by NPCs (see quests). **[Yura]**
 3. A dialog with a camp NPC and the basics: walking, attacking, autobattle. **[Yura]** **[builder]** The basics are short dialog lines and the first quest; no forced clicks.
 4. A quest to kill enemies near the camp.
 5. A quest to reach a certain level.
-6. Find the passage somewhere in the location to a sub-location and kill its boss; the boss drops a part of the long sword. **[Yura]** **[builder]** The sub-location is a boss location, and the quest of step 5 gives the first boss key, so the player learns keys here.
+6. Find the passage somewhere in the location to a sub-location and kill its boss; the boss drops a part of the long sword. **[Yura]** **[builder]** The tutorial sub-location is an ordinary location, not a boss location: its boss respawns on its spawn point's timer and needs no key, so a wiped-out first character can't lock itself out of the tutorial while the hub is still closed. Boss keys are taught later.
 7. In the hub, learn crafting by making the long sword from the part (the long sword's recipe takes the part). **[Yura]** **[builder]** This step opens the hub.
 8. Sending groups between locations (the "teleport"), and further steps that are not designed yet. **[Yura]**
 
