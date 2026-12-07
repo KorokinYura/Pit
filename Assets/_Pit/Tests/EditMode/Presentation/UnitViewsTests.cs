@@ -180,6 +180,24 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void PooledView_RestyledForItsNewUnit()
+        {
+            DrawHeroAndPooledRat();
+            int viewCount = _rig.Scene.ViewRoot.childCount;
+            var other = _sim.Hire("other", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            const float radius = 0.45f;
+            _sim.EntityManager.SetComponentData(other, new BodyRadius { Value = radius });
+
+            DrawAtAlpha(1f);
+
+            Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(viewCount), "the newcomer took the rat's pooled view");
+            var body = ViewOf(other).transform.Find("Body").GetComponent<SpriteRenderer>();
+            Assert.That(body.color, Is.EqualTo(_rig.Config.CharacterColor));
+            Assert.That(body.bounds.size.x, Is.EqualTo(radius * math.SQRT2).Within(1e-4f), "a ground diameter is √2/2 as wide on screen on the rig's 2:1 grid");
+        }
+
+        [Test]
         public void DeadEnemy_ViewReleased()
         {
             var rat = TickUntilEnemyIn("field");
