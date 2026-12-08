@@ -43,7 +43,12 @@ to the game.
   **Rejected commands**. When the last living member dies, the whole group returns to the hub and **Send**
   sends it again.
 - On a character's row: **Select** selects it and makes the camera follow it, the mode button toggles autobattle,
-  **Unload** moves its unlocked items to the stash.
+  **Unload** moves its unlocked items to the stash, and the **search distance** slider sets how far from itself the
+  character looks for enemies on autobattle (`MinSearchRadius`…`MaxSearchRadius`).
+- On a group's row: the **target mode** switch (defend, focus or spread) sets how its characters on autobattle pick
+  enemies.
+- The **Damage numbers** and **Heal numbers** toggles show or hide the floating numbers; the choice is kept between
+  sessions.
 
 ## Tests
 
