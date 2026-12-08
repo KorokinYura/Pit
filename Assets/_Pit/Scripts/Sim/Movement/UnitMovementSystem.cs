@@ -21,10 +21,12 @@ namespace Pit.Sim.Movement
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
     /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact.
     /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path toward its end (the last waypoint stays
-    /// that cell's center, not the target); the unit searches again once it has walked half the leg (or reached its end),
-    /// when the target moves, or at RepathTick only when it made no progress along the leg (StuckDistance), so a long walk
-    /// costs about one search per half-leg. Searches run one at a time and share one PathScratch, sized to the largest
-    /// location's grid.
+    /// that cell's center, not the target); the unit searches again once it has walked half the leg and
+    /// RepathIntervalTicks have passed since its last search, when it reaches the leg's end, when the target moves, or at
+    /// RepathTick only when it made no progress along the leg (StuckDistance), so a long walk costs about one search per
+    /// half-leg. A search that leads to the last leg's end again (the same-end guard: a dead end deeper than the budget)
+    /// gets no middle, so the unit walks to that end. Searches run one at a time and share one PathScratch, sized to the
+    /// largest location's grid.
     /// A moving unit waits while a moving unit with a smaller PersistentId touches it from ahead, so crowds in narrow
     /// passages file through instead of wedging. Units are processed per location in registry order, then by
     /// PersistentId, so the result is deterministic.
@@ -202,15 +204,12 @@ namespace Pit.Sim.Movement
 
             var path = _paths[unit];
             bool isPartialDue = false;
+            bool isProgressed = false;
             if (path.IsPartial && waypoints.Length > 0)
             {
                 uint repathTick = path.RepathTick;
                 isPartialDue = CheckPartialLeg(ref path, body.Position, waypoints, reachDistance, step);
-                if (!isPartialDue && path.RepathTick != repathTick)
-                {
-                    // The unit progressed: its progress check moved on to the next RepathTick, without a search.
-                    _paths[unit] = path;
-                }
+                isProgressed = !isPartialDue && path.RepathTick != repathTick;
             }
 
             if (isPartialDue || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
@@ -249,6 +248,12 @@ namespace Pit.Sim.Movement
                     path.PartialEnd = end;
                 }
 
+                _paths[unit] = path;
+            }
+            else if (isProgressed)
+            {
+                // The unit progressed: its progress check moved on to the next RepathTick, without a search. A search in
+                // the same tick (the target moved) writes its own PathState instead, so PathState is written once.
                 _paths[unit] = path;
             }
             else if (waypoints.Length == 0)
@@ -303,15 +308,22 @@ namespace Pit.Sim.Movement
                 return true;
             }
 
+            // The way left is measured only in a tick where a check can pass: past the middle's tick guard (a leg whose
+            // HalfLegLength is 0 walks to its end) or at RepathTick.
+            bool isMiddleDue = path.HalfLegLength > 0f && step.Tick >= path.SearchTick + (uint)step.Rules.RepathIntervalTicks;
+            bool isProgressDue = step.Tick >= path.RepathTick;
+            if (!isMiddleDue && !isProgressDue)
+            {
+                return false;
+            }
+
             float remaining = CalculateRemainingLength(position, waypoints);
-            bool isMiddlePassed = remaining <= path.HalfLegLength
-                && step.Tick >= path.SearchTick + (uint)step.Rules.RepathIntervalTicks;
-            if (isMiddlePassed)
+            if (isMiddleDue && remaining <= path.HalfLegLength)
             {
                 return true;
             }
 
-            if (step.Tick < path.RepathTick)
+            if (!isProgressDue)
             {
                 return false;
             }

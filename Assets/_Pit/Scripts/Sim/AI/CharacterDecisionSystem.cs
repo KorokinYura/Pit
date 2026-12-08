@@ -29,7 +29,8 @@ namespace Pit.Sim.AI
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
     /// a reachable enemy of its location picked by the group's target mode (TargetPick), else, idle, it keeps to its
     /// group's leader (defend and focus) or stands (spread). An enemy its path to failed is dropped for a while
-    /// (DropUnreachable).
+    /// (DropUnreachable); with more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target waits for
+    /// the failed search's RepathTick (IsWalkHeld).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body);
     /// manual orders ignore it. Target modes (DecisionRules.RegroupDistance, RegroupStopDistance): see
     /// CollectCandidates, TargetPick and KeepToLeader.
@@ -261,7 +262,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            Engage(character, target, ref basicAttack, ref context);
+            Engage(character, target, ref basicAttack, !IsWalkHeld(character, ref context), ref context);
         }
 
         /// <summary>
@@ -350,8 +351,10 @@ namespace Pit.Sim.AI
         /// Unreachable target: when the character's path search of the previous tick failed (PathState.SearchTick, so a
         /// failure counts once), the living enemy of the location out of basic attack range nearest the point it searched
         /// for, within RetargetDistance of it (ties by PersistentId), joins the character's DroppedTarget until
-        /// UnreachableRetryTicks have passed (Remember). Runs before the candidates are collected, so the new drop and an
-        /// entry it replaced count already in this decision, and no spread claim or focus target names a dropped enemy.
+        /// UnreachableRetryTicks have passed (Remember); a drop that pushes out an entry still waiting sets
+        /// DroppedTarget.HoldTick to the failed search's RepathTick. Runs before the candidates are collected, so the new
+        /// drop and an entry it replaced count already in this decision, and no spread claim or focus target names a
+        /// dropped enemy.
         /// </summary>
         private void DropUnreachable(Entity character, in UnitBody body, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
         {
@@ -391,19 +394,25 @@ namespace Pit.Sim.AI
             }
 
             var dropped = context.DroppedTargets[character];
-            Remember(ref dropped.Enemies, new DroppedEnemy
+            bool isWaitingPushedOut = Remember(ref dropped.Enemies, new DroppedEnemy
             {
                 Enemy = nearest,
                 RetryTick = context.Tick + (uint)context.Rules.UnreachableRetryTicks,
-            });
+            }, context.Tick);
+            if (isWaitingPushedOut)
+            {
+                dropped.HoldTick = path.RepathTick;
+            }
+
             context.DroppedTargets[character] = dropped;
         }
 
         /// <summary>
         /// Adds the drop, or renews the enemy's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
         /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
+        /// True when the replaced entry was still waiting for its RetryTick.
         /// </summary>
-        private void Remember(ref FixedList64Bytes<DroppedEnemy> dropped, DroppedEnemy drop)
+        private bool Remember(ref FixedList64Bytes<DroppedEnemy> dropped, DroppedEnemy drop, uint tick)
         {
             int slot = -1;
             for (int i = 0; i < dropped.Length; i++)
@@ -411,7 +420,7 @@ namespace Pit.Sim.AI
                 if (dropped[i].Enemy == drop.Enemy)
                 {
                     dropped[i] = drop;
-                    return;
+                    return false;
                 }
 
                 if (slot < 0 || dropped[i].RetryTick < dropped[slot].RetryTick)
@@ -423,10 +432,21 @@ namespace Pit.Sim.AI
             if (dropped.Length < DroppedTarget.Capacity)
             {
                 dropped.Add(drop);
-                return;
+                return false;
             }
 
+            bool isWaiting = tick < dropped[slot].RetryTick;
             dropped[slot] = drop;
+            return isWaiting;
+        }
+
+        /// <summary>
+        /// More unreachable enemies than DroppedTarget.Capacity: the last search failed and its drop pushed out an enemy
+        /// still waiting (DroppedTarget.HoldTick), so no walk toward a new target starts before that search's RepathTick.
+        /// </summary>
+        private bool IsWalkHeld(Entity character, ref DecisionContext context)
+        {
+            return context.Paths[character].PathFailed && context.Tick < context.DroppedTargets[character].HoldTick;
         }
 
         /// <summary>
@@ -682,8 +702,11 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range.</summary>
-        private void Engage(Entity character, Entity target, ref SkillBlob basicAttack, ref DecisionContext context)
+        /// <summary>
+        /// Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range, or stand when
+        /// <paramref name="mayWalk"/> is false (IsWalkHeld).
+        /// </summary>
+        private void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk, ref DecisionContext context)
         {
             var targetBody = context.Body(target);
             if (context.Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
@@ -694,6 +717,12 @@ namespace Pit.Sim.AI
                     context.Act(character, basicAttack.Id, target);
                 }
 
+                return;
+            }
+
+            if (!mayWalk)
+            {
+                context.MoveIntents.SetComponentEnabled(character, false);
                 return;
             }
 
@@ -720,7 +749,7 @@ namespace Pit.Sim.AI
                             context.Leaders.SetLeaderTarget(group, order.Target);
                         }
 
-                        Engage(character, order.Target, ref basicAttack, ref context);
+                        Engage(character, order.Target, ref basicAttack, true, ref context);
                         return;
                     }
 

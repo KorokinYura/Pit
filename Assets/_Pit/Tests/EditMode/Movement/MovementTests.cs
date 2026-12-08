@@ -471,6 +471,55 @@ namespace Pit.Tests.Movement
         }
 
         /// <summary>
+        /// The tick half of the dead-end guard: a short leg whose middle is passed within RepathIntervalTicks of its search
+        /// is not searched again before SearchTick + RepathIntervalTicks (the leg's end not reached yet).
+        /// </summary>
+        [Test]
+        public void PartialPath_MiddlePassedEarly_NoSearchBeforeRepathInterval()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var hero = Party(sim, 1)[0];
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, new float2(55.5f, 5.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(planned.IsPartial, Is.True, "precondition: on a partial path");
+            float legLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            float step = StepReachDistance(sim, hero);
+            int middleTicks = (int)math.ceil(legLength / 2f / step);
+            int endTicks = (int)math.floor((legLength - step) / step);
+            Assert.That(endTicks - middleTicks, Is.GreaterThan(4), "precondition: the leg's end is several ticks past its middle");
+            // The guard lifts between the middle and the end.
+            int interval = (middleTicks + endTicks) / 2;
+            var rules = sim.GetSingleton<MovementRules>();
+            rules.RepathIntervalTicks = interval;
+            sim.SetSingleton(rules);
+
+            uint middlePassedTick = 0;
+            for (int tick = 0; tick < endTicks; tick++)
+            {
+                sim.Tick();
+                if (sim.LastPathSearches().Searches > 0)
+                {
+                    Assert.That(middlePassedTick, Is.Not.Zero, "precondition: the middle was passed before the search");
+                    Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).SearchTick, Is.EqualTo(planned.SearchTick + (uint)interval),
+                        "searched again once RepathIntervalTicks passed since the search, not when the middle was passed");
+                    Assert.That(middlePassedTick, Is.LessThan(planned.SearchTick + (uint)interval), "precondition: the middle was passed early");
+                    return;
+                }
+
+                float remaining = RemainingLength(WorldPosition(sim, hero), sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+                if (middlePassedTick == 0 && remaining <= planned.HalfLegLength)
+                {
+                    middlePassedTick = sim.CurrentTick;
+                }
+            }
+
+            Assert.Fail("never searched again");
+        }
+
+        /// <summary>
         /// The moved-target rule still holds on a partial path: a target moved more than RetargetDistance before the partial
         /// end is searched for at once, in the same tick.
         /// </summary>
@@ -668,9 +717,7 @@ namespace Pit.Tests.Movement
         /// <summary>A test world without AI decisions, so the tests' move orders are the only intents.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(content);
-            sim.DisableDecisions();
-            return sim;
+            return new SimTestWorld(content, decisions: false);
         }
 
         /// <summary>Hires warriors, groups them and sends the group to the arena (entry (1.5, 1.5)).</summary>

@@ -277,7 +277,10 @@ namespace Pit.Tests.AI
             Assert.That(failed, Is.EqualTo(3), "one failed search per rat, then each stays dropped");
         }
 
-        /// <summary>Five rats dropped one after another: the fifth drop replaces the oldest, so the first rat is picked again.</summary>
+        /// <summary>
+        /// Five rats dropped one after another: the fifth drop replaces the oldest, so the first rat is picked again. The
+        /// replaced drop was still waiting, so the walk to it starts only at RepathTick.
+        /// </summary>
         [Test]
         public void Autobattle_FifthDrop_ReplacesOldest()
         {
@@ -300,8 +303,116 @@ namespace Pit.Tests.AI
             sim.SetSearchBudget(budget);
 
             sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "a waiting drop was pushed out: no new walk before RepathTick");
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            for (int tick = 0; tick < interval && !sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                sim.Tick();
+            }
 
             Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, first)), "the fifth drop pushed out the first, the oldest");
+        }
+
+        /// <summary>
+        /// Six unreachable rats (every search fails) are more than DroppedTarget.Capacity: once a drop pushes out an enemy
+        /// still waiting for its RetryTick, the character starts no walk toward a new target before its RepathTick, so it
+        /// fails at most one search per RepathIntervalTicks (main's rate), not one per tick, and keeps trying.
+        /// </summary>
+        [Test]
+        public void Autobattle_SixUnreachable_AtMostOneFailedSearchPerRepathInterval()
+        {
+            using var sim = new SimTestWorld();
+            SetRetryTicks(sim, 1000);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.SetSearchBudget(1);
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            Assert.That(DroppedTarget.Capacity, Is.LessThan(6), "precondition: more unreachable rats than the drops remembered");
+
+            // Ticks 1 to 5 fail toward five rats; the drops of the first four fill DroppedTarget.
+            sim.Tick(5);
+            var failedTicks = new System.Collections.Generic.List<uint>();
+            for (int tick = 0; tick < interval * 4; tick++)
+            {
+                sim.Tick();
+                int failed = sim.LastPathSearches().FailedPaths;
+                Assert.That(failed, Is.LessThanOrEqualTo(1), "one character");
+                if (failed > 0)
+                {
+                    failedTicks.Add(sim.EntityManager.GetComponentData<PathState>(hero).SearchTick);
+                }
+            }
+
+            Assert.That(failedTicks.Count, Is.GreaterThanOrEqualTo(3), "it keeps trying the rats");
+            for (int i = 1; i < failedTicks.Count; i++)
+            {
+                Assert.That(failedTicks[i] - failedTicks[i - 1], Is.GreaterThanOrEqualTo((uint)interval), $"failed searches at ticks {string.Join(", ", failedTicks)}");
+            }
+        }
+
+        /// <summary>
+        /// Four unreachable rats fill DroppedTarget without pushing a waiting one out: the reachable rat behind them is
+        /// walked to in the decision that drops the fourth, with no wait for RepathTick.
+        /// </summary>
+        [Test]
+        public void Autobattle_FourUnreachable_ReachableOneWalkedToAtOnce()
+        {
+            using var sim = new SimTestWorld();
+            SetRetryTicks(sim, 100);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            // Nearest first: each is picked after the ones before it are dropped.
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            var reachable = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+
+            // Tick 1 fails toward the first rat; ticks 2 to 4 drop one rat each and fail toward the next.
+            sim.Tick(4);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PathFailed, Is.True, "precondition: the fourth failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, reachable)));
+        }
+
+        /// <summary>
+        /// A failed walk toward loot drops the enemy standing within RetargetDistance of the loot (Yura, 2026-12-08), as
+        /// a failed walk toward an enemy does.
+        /// </summary>
+        [Test]
+        public void Autobattle_LootWalkFails_DropsEnemyAtLoot()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            // 7 from the hero, beyond LootSafeRadius (5): the loot is walked to before the rat on it is fought.
+            var tail = sim.DropItem("rat_tail", 1, "arena", new float2(1.5f, 8.5f));
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            Assert.That(sim.GetSingleton<SimConfig>().LootSafeRadius, Is.LessThan(6f), "precondition");
+            sim.SetSearchBudget(1);
+
+            sim.Tick();
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.PathFailed, Is.True, "precondition: the walk failed");
+            Assert.That(path.PlannedTarget, Is.EqualTo(Position(sim, tail)), "precondition: it walked toward the loot");
+
+            sim.Tick();
+
+            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies;
+            Assert.That(dropped.Length, Is.EqualTo(1));
+            Assert.That(dropped[0].Enemy, Is.EqualTo(rat));
         }
 
         /// <summary>A dropped rat that comes within basic attack range is still fought (it hits back in melee).</summary>

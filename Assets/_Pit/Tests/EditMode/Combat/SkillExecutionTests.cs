@@ -238,9 +238,7 @@ namespace Pit.Tests.Combat
         /// <summary>A test world without AI decisions, so intents set by the tests are the only ones.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(content);
-            sim.DisableDecisions();
-            return sim;
+            return new SimTestWorld(content, decisions: false);
         }
 
         /// <summary>Test content plus a Self skill 'guard' and an Ally skill 'bless' (range 1), both giving battle_cry_fx.</summary>

@@ -15,6 +15,14 @@ namespace Pit.Sim.AI
         public const int Capacity = 4;
 
         public FixedList64Bytes<DroppedEnemy> Enemies;
+
+        /// <summary>
+        /// Set when a drop pushed out an enemy still waiting for its RetryTick (more unreachable enemies than
+        /// <see cref="Capacity"/>): the failed search's RepathTick. While the last search failed and this tick has not come,
+        /// autobattle starts no walk toward a new target, so cycling through the unreachable enemies costs at most one
+        /// failed search per MovementRules.RepathIntervalTicks (coordinator's ruling F0, 2026-12-08).
+        /// </summary>
+        public uint HoldTick;
     }
 
     public struct DroppedEnemy

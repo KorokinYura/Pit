@@ -75,7 +75,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
-- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 600 lines).
+- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 900 lines since the 2026-12-08 review fixes).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
 - `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
@@ -83,6 +83,16 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
 - `ShouldYield` sorts where it needs no sort.
 - `QuestProgressSystem` and `LootDropSystem` have no order between them.
+
+### Tech debt from the 2026-12-08 main review
+
+Found by the whole-`main` review after the Large maps plan (`2026-12-08-main-review-fixes.md`) and deferred.
+
+- Off-screen view culling: every unit of the watched location gets a view, on screen or not.
+- `EffectTickSystem` takes read-write access to every unit's buffers, not only those of units with active effects.
+- `UnitSensor` builds a Temp list on every call.
+- No stress case covers failed or partial path searches: a wall pocket, a wedged group, five or more unreachable enemies.
+- More than `DroppedTarget.Capacity` unreachable enemies: capped at main's rate (F0 of the review fixes: at most one failed search per `RepathIntervalTicks` per character); a stress case is still needed.
 
 ## Class and skill content
 

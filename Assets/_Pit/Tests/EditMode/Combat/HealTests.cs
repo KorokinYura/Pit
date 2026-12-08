@@ -153,9 +153,7 @@ namespace Pit.Tests.Combat
 
         private SimTestWorld Started(ContentDefinitions content)
         {
-            var sim = new SimTestWorld(content);
-            sim.DisableDecisions();
-            return sim;
+            return new SimTestWorld(content, decisions: false);
         }
 
         private Entity Solo(SimTestWorld sim)

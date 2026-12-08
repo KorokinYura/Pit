@@ -114,7 +114,7 @@ namespace Pit.Authoring
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
         [Min(1)]
-        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to four such enemies). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
+        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to DroppedTarget.Capacity such enemies; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
         public int UnreachableRetryTicks = 100;
 
         [Header("Economy")]
@@ -210,13 +210,7 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
             }
 
-            float slowestWalk = BaseMoveSpeed * MinSpeedPercent / 100f * RepathIntervalTicks / TicksPerSecond;
-            if (!(StuckDistance > 0f && StuckDistance < slowestWalk))
-            {
-                throw new ArgumentException($"SimConfigAuthoring needs 0 < StuckDistance ({StuckDistance}) < BaseMoveSpeed ({BaseMoveSpeed}) * MinSpeedPercent ({MinSpeedPercent}) / 100 * RepathIntervalTicks ({RepathIntervalTicks}) / TicksPerSecond ({TicksPerSecond}) = {slowestWalk}, so a slowed unit is not taken for a stuck one.");
-            }
-
-            return new MovementRules
+            var rules = new MovementRules
             {
                 BaseMoveSpeed = BaseMoveSpeed,
                 RepathIntervalTicks = RepathIntervalTicks,
@@ -228,6 +222,15 @@ namespace Pit.Authoring
                 MaxSearchNodes = MaxSearchNodes,
                 StuckDistance = StuckDistance,
             };
+
+            // The slowest unit's walk comes from the rules' own speed formula, so the check cannot drift from it.
+            float slowestWalk = rules.CalculateMoveSpeed(MinSpeedPercent) * RepathIntervalTicks / TicksPerSecond;
+            if (!(StuckDistance > 0f && StuckDistance < slowestWalk))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 < StuckDistance ({StuckDistance}) < BaseMoveSpeed ({BaseMoveSpeed}) * MinSpeedPercent ({MinSpeedPercent}) / 100 * RepathIntervalTicks ({RepathIntervalTicks}) / TicksPerSecond ({TicksPerSecond}) = {slowestWalk}, so a slowed unit is not taken for a stuck one.");
+            }
+
+            return rules;
         }
 
         /// <summary>
