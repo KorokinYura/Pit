@@ -215,7 +215,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Placeholders_CutAsPlanned()
         {
-            var expected = new HashSet<string> { "warrior", "rat", "rat_king" };
+            var expected = new HashSet<string> { "warrior", "rat", "rat_king", "wolf", "bandit" };
             foreach (var (name, look, _) in ShippedLooks())
             {
                 if (!expected.Remove(name))
@@ -278,13 +278,40 @@ namespace Pit.Tests.Content
                 }
             }
 
-            foreach (var name in new[] { "warrior", "rat" })
+            foreach (var name in new[] { "warrior", "rat", "wolf", "bandit" })
             {
                 var (_, look, radius) = ShippedLooks().Find(shipped => shipped.Name == name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x / (radius * Mathf.Sqrt(2f)), Is.EqualTo(1.5f).Within(0.1f), $"{name}: {sprite.name}");
                 }
+            }
+        }
+
+        /// <summary>
+        /// The wolf and the bandit (Large maps Task 9) have complete looks on sheets of their own: the wolf drawn about 1.3
+        /// times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body radius stays under half
+        /// a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
+        /// </summary>
+        [Test]
+        public void ShippedLooks_WolfAndBandit_Complete()
+        {
+            var looks = ShippedLooks();
+            float ratWidth = looks.Find(shipped => shipped.Name == "rat").Look.Idle.Front[0].bounds.size.x;
+            float warriorWidth = looks.Find(shipped => shipped.Name == "warrior").Look.Idle.Front[0].bounds.size.x;
+
+            foreach (var (name, width) in new[] { ("wolf", 1.3f * ratWidth), ("bandit", warriorWidth) })
+            {
+                var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
+                Assert.That(look, Is.Not.Null, $"{name} ships with a look");
+                AssertComplete(look, name);
+                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Front[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
+                foreach (var sprite in Sprites(look))
+                {
+                    Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
+                }
+
+                Assert.That(radius, Is.LessThan(0.5f), $"{name}: bodies on neighboring zone cells don't touch");
             }
         }
 
@@ -356,7 +383,7 @@ namespace Pit.Tests.Content
         [Test]
         public void EnemyPlaceholders_CutAtTheBodyTop()
         {
-            foreach (var name in new[] { "rat", "rat_king" })
+            foreach (var name in new[] { "rat", "rat_king", "wolf", "bandit" })
             {
                 var look = ShippedLooks().Find(shipped => shipped.Name == name).Look;
                 var pixels = new Texture2D(2, 2);

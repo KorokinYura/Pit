@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Pit.Tests.Content
@@ -272,6 +274,52 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].GoldMax, Is.EqualTo(0));
         }
 
+        /// <summary>Every enemy type has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
+        [Test]
+        public void ShippedEnemies_EachHasItsOwnLootTable()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var owners = new Dictionary<ContentId, string>();
+
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit" })
+            {
+                Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
+            }
+
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                ref var enemy = ref content.Enemies[i];
+                string key = enemy.Key.ToString();
+                Assert.That(enemy.LootTableId, Is.Not.EqualTo(default(ContentId)), $"{key} has a loot table");
+                Assert.That(content.FindLootTable(enemy.LootTableId), Is.GreaterThanOrEqualTo(0), $"{key}: its loot table ships");
+                Assert.That(owners.TryAdd(enemy.LootTableId, key), Is.True, $"{key} shares its loot table with {(owners.TryGetValue(enemy.LootTableId, out var other) ? other : "")}");
+            }
+        }
+
+        /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
+        [Test]
+        public void ShippedEnemies_DifficultyOrder_RatWolfBandit()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var order = new[] { "rat", "wolf", "bandit" };
+
+            for (int i = 1; i < order.Length; i++)
+            {
+                int weaker = content.FindEnemy(new ContentId(order[i - 1]));
+                int stronger = content.FindEnemy(new ContentId(order[i]));
+                Assert.That(weaker, Is.GreaterThanOrEqualTo(0), $"{order[i - 1]} ships");
+                Assert.That(stronger, Is.GreaterThanOrEqualTo(0), $"{order[i]} ships");
+                string pair = $"{order[i - 1]} < {order[i]}";
+                Assert.That(content.Enemies[stronger].Stats.MaxHp, Is.GreaterThan(content.Enemies[weaker].Stats.MaxHp), $"{pair}: MaxHp");
+                Assert.That(content.Enemies[stronger].Stats.Attack, Is.GreaterThan(content.Enemies[weaker].Stats.Attack), $"{pair}: Attack");
+                Assert.That(content.Enemies[stronger].XpReward, Is.GreaterThan(content.Enemies[weaker].XpReward), $"{pair}: experience");
+                Assert.That(content.Enemies[stronger].GoldMin, Is.GreaterThan(content.Enemies[weaker].GoldMin), $"{pair}: GoldMin");
+                Assert.That(content.Enemies[stronger].GoldMax, Is.GreaterThan(content.Enemies[weaker].GoldMax), $"{pair}: GoldMax");
+            }
+        }
+
         [Test]
         public void Build_BadSkillNumbers_Throws()
         {
@@ -428,6 +476,11 @@ namespace Pit.Tests.Content
                 cases[i].Break(definitions);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
             }
+        }
+
+        private BlobAssetReference<ContentBlob> BuildShipped()
+        {
+            return new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets));
         }
 
         private EnemyDefinition Rat(ContentDefinitions definitions)

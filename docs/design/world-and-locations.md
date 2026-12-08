@@ -29,7 +29,7 @@ Content: `Assets/_Pit/Content/Locations/` (the map prefab in `Map`, the spawn zo
 - Only strong enemies have debuffs. **[Yura]**
 - Planned: only humanoid enemies drop gold (see economy). **[Yura, 2026-12-05]**
 
-Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience, gold range, loot table, aggro range), `LootTables/`.
+Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience, gold range, loot table, aggro range), `LootTables/`. Shipped: `rat` (the field) and the boss `rat_king` (the cellar), and `wolf` and `bandit` for the zones of the big field, each with its own basic attack and loot table. **[builder]** From rat to wolf to bandit, hit points (`MaxHp`), `Attack`, experience (`XpReward`) and the gold range (`GoldMin` and `GoldMax`) strictly rise (a test checks the order, not the numbers); item drops are not ordered. The wolf drops its pelt (`wolf_pelt`, a sellable resource) and now and then a starting-rank item, the bandit health potions and now and then starting-rank or next-rank equipment. Until gold comes only from humanoids, the wolf drops gold too. Each enemy's `BodyRadius` stays under half a cell, so two enemies of a zone on neighboring cells don't touch (see Enemies and spawning).
 
 ### Planned: spawn spread, packs and patrols **[Yura, 2026-12-05]**
 

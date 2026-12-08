@@ -1,5 +1,6 @@
 using System;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
@@ -161,6 +162,33 @@ namespace Pit.Tests.Content
             var definitions = new TestContent().Create();
             Class(definitions, "warrior").StartingGear.Add("no_such_item");
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.Collections.Generic.KeyNotFoundException>().With.Message.Contains("no_such_item"));
+        }
+
+        /// <summary>The wolf drops its pelt: a stackable, sellable resource, the wolf's own trophy.</summary>
+        [Test]
+        public void ShippedWolfPelt_SellableResourceInTheWolfLoot()
+        {
+            var catalog = new ShippedContent().LoadCatalog().Assets;
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog));
+            ref var content = ref blob.Value;
+            int pelt = content.FindItem(new ContentId("wolf_pelt"));
+            int wolf = content.FindEnemy(new ContentId("wolf"));
+
+            Assert.That(pelt, Is.GreaterThanOrEqualTo(0), "wolf_pelt ships");
+            Assert.That(wolf, Is.GreaterThanOrEqualTo(0), "the wolf ships");
+            ref var item = ref content.Items[pelt];
+            Assert.That(item.Kind, Is.EqualTo(ItemKind.Resource));
+            Assert.That(item.IsSellable, Is.True);
+            Assert.That(item.Price, Is.GreaterThan(0));
+            Assert.That(item.MaxStack, Is.GreaterThan(1), "a stackable resource");
+            ref var loot = ref content.LootTables[content.FindLootTable(content.Enemies[wolf].LootTableId)];
+            bool drops = false;
+            for (int i = 0; i < loot.Entries.Length; i++)
+            {
+                drops |= loot.Entries[i].ItemId == item.Id && loot.Entries[i].ChancePermille > 0;
+            }
+
+            Assert.That(drops, Is.True, "the wolf drops its pelt");
         }
 
         [Test]
