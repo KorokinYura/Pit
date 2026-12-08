@@ -25,6 +25,7 @@ namespace Pit.Sim.Navigation
         public PathResult FindPath(in NavGridView map, int2 startCell, int2 goalCell, int maxSearchNodes, ref PathScratch scratch, ref NativeList<int2> cells)
         {
             cells.Clear();
+            scratch.LastClosedCount = 0;
             if (math.all(startCell == goalCell))
             {
                 return PathResult.Found;
@@ -126,6 +127,7 @@ namespace Pit.Sim.Navigation
                 }
             }
 
+            scratch.LastClosedCount = closedCount;
             if (result == PathResult.NotFound)
             {
                 return result;

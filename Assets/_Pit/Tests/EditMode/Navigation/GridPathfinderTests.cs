@@ -245,6 +245,25 @@ namespace Pit.Tests.Navigation
             Assert.That(cells, Is.EqualTo(Cells((3, 2))));
         }
 
+        /// <summary>Start, (1, 0) and (2, 0) are closed; the goal is reached when it comes off the open heap, not closed.</summary>
+        [Test]
+        public void ClosedCount_StraightPath_CountsClosedCells()
+        {
+            Assert.That(ClosedCount(Open(10), (0, 0), (3, 0), LargeBudget), Is.EqualTo(3));
+        }
+
+        [Test]
+        public void ClosedCount_BudgetExceeded_IsTheBudget()
+        {
+            Assert.That(ClosedCount(Open(200), (10, 10), (190, 150), 50), Is.EqualTo(50));
+        }
+
+        [Test]
+        public void ClosedCount_NoSearch_IsZero()
+        {
+            Assert.That(ClosedCount(WallColumn(200, x: 100), (20, 100), (180, 100), 50), Is.Zero, "another region: answered before any search");
+        }
+
         [Test]
         public void ScratchGrows_ForLargerMap()
         {
@@ -287,6 +306,23 @@ namespace Pit.Tests.Navigation
                 var result = new GridPathfinder().FindPath(map, new int2(start.x, start.y), new int2(goal.x, goal.y), budget, ref scratch, ref path);
                 cells = path.AsArray().ToArray();
                 return result;
+            }
+            finally
+            {
+                path.Dispose();
+                scratch.Dispose();
+            }
+        }
+
+        /// <summary>How many cells one search closed, by the scratch's diagnostics; the scratch first holds a stale count.</summary>
+        private int ClosedCount(NavGridView map, (int x, int y) start, (int x, int y) goal, int budget)
+        {
+            var scratch = new PathScratch(map.Size.x * map.Size.y) { LastClosedCount = -1 };
+            var path = new NativeList<int2>(Allocator.Temp);
+            try
+            {
+                new GridPathfinder().FindPath(map, new int2(start.x, start.y), new int2(goal.x, goal.y), budget, ref scratch, ref path);
+                return scratch.LastClosedCount;
             }
             finally
             {

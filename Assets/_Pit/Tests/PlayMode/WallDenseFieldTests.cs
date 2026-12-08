@@ -1,8 +1,8 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -28,13 +28,16 @@ using Random = Unity.Mathematics.Random;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// The frame time of the shipped field drawn with 250 units, in a rendered play mode run: walls and decor sort every
-    /// tile as a sprite (Individual mode), units walk among them, and the camera zooms out to MaxZoom (since Large maps
-    /// Task 10 only part of the 200×200 field is on screen there). Run it through
+    /// The drawing worst case of the shipped field: 250 units walking on screen among its walls and props, in a rendered
+    /// play mode run. Walls and decor sort every tile as a sprite (Individual mode); the camera is zoomed out to MaxZoom
+    /// and panned (as a player can) to where the screen shows the most wall and decor tiles of the 200×200 field (all of
+    /// the screen on the map), and the rats
+    /// it spawns and their walk targets are cells on screen (short paths: the frame measures drawing, not long searches,
+    /// which <c>StressTests.BigField_PathSearchesPerTick_Printed</c> measures; since Large maps Task 11). Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
     /// the world and the loaded scenes, last the whole run, and the order of the fixtures is not guaranteed (Unity's NUnit
     /// takes [Order] on methods only): it starts the game itself whatever ran before (Quick start), and its tear-down gives
-    /// the world back as it found it (decisions on, its rats gone, no walk orders left), so
+    /// the world back as it found it (decisions on, its rats gone, no walk orders left, the camera following again), so
     /// <see cref="SliceSmokeTests"/> may run before or after it.
     /// </summary>
     [Category("Performance")]
@@ -53,10 +56,17 @@ namespace Pit.Tests.PlayMode
         private const float EntryTimeScale = 4f;
 
         private readonly GameScenes _game = new GameScenes();
+        // Frames for the zoom and the pan to settle before the screen's cells are read.
+        private const int SettleFrames = 30;
+        // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
+        // the crowd pushes a cell or two past its target is still on screen.
+        private const float ScreenMargin = 0.1f;
+
         private readonly List<Entity> _spawned = new List<Entity>();
         private float _timeScale;
         private bool _decisionsOff;
         private int _locationIndex = -1;
+        private CameraRig? _camera;
 
         [SetUp]
         public void SetUp()
@@ -79,6 +89,9 @@ namespace Pit.Tests.PlayMode
                 RemoveSpawnedAndOrders(_game.World.EntityManager);
                 _locationIndex = -1;
             }
+
+            _camera?.Follow();
+            _camera = null;
         }
 
         [UnityTest]
@@ -106,83 +119,174 @@ namespace Pit.Tests.PlayMode
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
 
-            // Nobody fights, so all 250 stay; the test orders every unit to walk instead.
+            // Nobody fights, so all 250 stay; the test orders its rats to walk instead.
             _game.SetDecisions(false);
             _decisionsOff = true;
             _locationIndex = watched.Index;
+            // A unit the AI was walking would keep its last order and could walk off screen: everyone stands first.
+            StopAll(entityManager);
             var grid = _game.NavGrid(location);
             var random = new Random(1);
             var characterCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(FindCharacter(entityManager, watched.Index)).Position.xy);
-            var cells = WalkableCells(grid, characterCell);
-            SpawnUpTo(entityManager, location, cells, grid, ref random);
 
-            // Zoomed out as far as a player can: since Large maps Task 10 only part of the field is on screen.
-            var camera = container.Resolve<CameraRig>();
+            // Zoomed out as far as a player can, then panned to where the screen shows the most props.
+            _camera = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
-            camera.Zoom((config.MaxZoom - camera.CurrentZoom) / config.ZoomStep);
             var scene = container.Resolve<PresentationScene>();
-            var map = container.Resolve<MapView>().Instance;
-            Assert.That(map, Is.Not.Null, "the field's map is drawn");
-
-            // Every frame also renders the main camera into a texture, as the game view would: a batchmode editor has no
-            // Game view, so nothing else renders it.
-            int width = scene.Camera.pixelWidth > 0 ? scene.Camera.pixelWidth : 1280;
-            int height = scene.Camera.pixelHeight > 0 ? scene.Camera.pixelHeight : 720;
-            var target = new RenderTexture(width, height, 24);
-            var frameMs = new List<double>();
-            var renderMs = new List<double>();
-            try
+            var projection = container.Resolve<IsoProjection>();
+            var drawnMap = container.Resolve<MapView>().Instance;
+            Assert.That(drawnMap, Is.Not.Null, "the field's map is drawn");
+            var map = drawnMap!;
+            using var frames = new RenderedFrames(_game, scene.Camera);
+            _camera.Zoom((config.MaxZoom - _camera.CurrentZoom) / config.ZoomStep);
+            for (int frame = 0; frame < SettleFrames; frame++)
             {
-                for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
+                yield return frames.Next(false);
+            }
+
+            var reachable = WalkableCells(grid, characterCell);
+            var offsets = ScreenOffsets(scene, projection);
+            var middle = MostProps(map, reachable, grid.Size, offsets);
+            PanTo(scene, config, projection, middle);
+            for (int frame = 0; frame < SettleFrames; frame++)
+            {
+                yield return frames.Next(false);
+            }
+
+            var cells = OnScreen(scene, projection, reachable);
+            Assert.That(cells.Count, Is.GreaterThan(UnitCount), "the screen shows more walkable cells than units");
+            SpawnOnScreen(entityManager, location, cells, scene, projection, grid, ref random);
+            // Every cell on screen, walls included (the walk cells are only the walkable ones).
+            var screen = offsets.Select(offset => middle + offset).ToList();
+            var cameraStart = scene.Camera.transform.position;
+            int walls = CountTiles(map.Walls, screen);
+            int decor = CountTiles(map.Decor, screen);
+
+            var renderMs = frames.RenderMs;
+            for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
+            {
+                // Harness work inside the measured frames: new walk targets on screen for its rats, then their (short) paths.
+                if (frame % OrderFrames == 0)
                 {
-                    // Harness work inside the measured frames: new walk targets for every unit, then their paths.
-                    if (frame % OrderFrames == 0)
-                    {
-                        OrderWalks(entityManager, watched.Index, cells, grid, ref random);
-                    }
-
-                    long start = Stopwatch.GetTimestamp();
-                    _game.Render(scene.Camera, target);
-                    double rendered = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
-                    yield return null;
-                    if (frame >= WarmUpFrames)
-                    {
-                        frameMs.Add(Time.unscaledDeltaTime * 1000.0);
-                        renderMs.Add(rendered);
-                    }
+                    OrderWalks(entityManager, cells, grid, ref random);
                 }
-            }
-            finally
-            {
-                target.Release();
-                Object.Destroy(target);
+
+                yield return frames.Next(frame >= WarmUpFrames);
             }
 
+            var frameMs = frames.FrameMs;
             int living = _game.Living(watched.Index).Length;
+            int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
             var units = container.Resolve<UnitViews>();
-            int walls = CountTiles(map!.Walls);
-            int decor = CountTiles(map.Decor);
             var size = map.Ground.cellBounds.size;
             double average = frameMs.Average();
             double worst = frameMs.Max();
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells, {walls} wall and {decor} decor tiles) at {width}x{height} pixels, {living} living units walking ({units.Visible.Count} views; only the hero wears gear, the rest are rats), zoomed out to {camera.CurrentZoom} (MaxZoom), {MeasuredFrames} frames, including the harness ordering every unit a new walk every {OrderFrames} frames: {average:F2} ms per frame (average), worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms");
-            Assert.That(living, Is.GreaterThanOrEqualTo(UnitCount), "every unit stayed");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_camera.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {MeasuredFrames} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
+            Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             Assert.That(average, Is.LessThan(FrameCeilingMs));
         }
 
-        /// <summary>How many cells of a tilemap hold a tile (GetUsedTilesCount counts distinct tile assets instead).</summary>
-        private int CountTiles(Tilemap tilemap)
+        /// <summary>
+        /// Moves the camera, as a player's drag would (<see cref="CameraRig.Pan"/>), so that it centers on a cell; the
+        /// camera stops following the hero until the tear-down.
+        /// </summary>
+        private void PanTo(PresentationScene scene, PresentationConfig config, IsoProjection projection, int2 cell)
         {
-            int count = 0;
-            foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+            var camera = scene.Camera;
+            var offset = scene.ViewRoot.TransformPoint(projection.ToView((float2)cell + 0.5f)) - scene.CameraTarget.position;
+            // Pan moves the target by minus the dragged screen distance in world units, times PanSpeed.
+            float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight * config.PanSpeed;
+            var drag = new Vector2(-Vector3.Dot(offset, camera.transform.right), -Vector3.Dot(offset, camera.transform.up)) / worldPerPixel;
+            _camera!.Pan(drag);
+        }
+
+        /// <summary>The cells whose centers the camera shows, away from the screen's edges.</summary>
+        private List<int2> OnScreen(PresentationScene scene, IsoProjection projection, List<int2> cells)
+        {
+            return cells.Where(cell => IsOnScreen(scene, projection, (float2)cell + 0.5f, ScreenMargin)).ToList();
+        }
+
+        /// <summary>
+        /// The cells on screen, as offsets from the cell under the screen's middle: the projection is affine, so the screen
+        /// over another cell shows that cell plus the same offsets.
+        /// </summary>
+        private List<int2> ScreenOffsets(PresentationScene scene, IsoProjection projection)
+        {
+            const int reach = 100;
+            var middle = (int2)math.floor(projection.ToLocal(scene.ViewRoot.InverseTransformPoint(scene.CameraTarget.position)));
+            var offsets = new List<int2>();
+            for (int y = -reach; y <= reach; y++)
             {
-                count += tilemap.HasTile(cell) ? 1 : 0;
+                for (int x = -reach; x <= reach; x++)
+                {
+                    if (IsOnScreen(scene, projection, (float2)(middle + new int2(x, y)) + 0.5f, 0f))
+                    {
+                        offsets.Add(new int2(x, y));
+                    }
+                }
             }
 
-            return count;
+            return offsets;
+        }
+
+        /// <summary>
+        /// The reachable cell (every fourth on each axis) whose screen, all of it on the map, holds the most wall and decor tiles.
+        /// </summary>
+        private int2 MostProps(LocationMap map, List<int2> reachable, int2 size, List<int2> offsets)
+        {
+            var props = new bool[size.x, size.y];
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    var tile = new Vector3Int(x, y, 0);
+                    props[x, y] = map.Walls.HasTile(tile) || map.Decor.HasTile(tile);
+                }
+            }
+
+            var low = new int2(offsets.Min(offset => offset.x), offsets.Min(offset => offset.y));
+            var high = new int2(offsets.Max(offset => offset.x), offsets.Max(offset => offset.y));
+            var best = reachable[0];
+            int mostProps = -1;
+            foreach (var cell in reachable.Where(cell => cell.x % 4 == 0 && cell.y % 4 == 0))
+            {
+                if (math.any(cell + low < 0) || math.any(cell + high >= size))
+                {
+                    continue;
+                }
+
+                int count = offsets.Count(offset => props[cell.x + offset.x, cell.y + offset.y]);
+                if (count > mostProps)
+                {
+                    mostProps = count;
+                    best = cell;
+                }
+            }
+
+            Assert.That(mostProps, Is.GreaterThanOrEqualTo(0), "a cell whose whole screen is on the map");
+            return best;
+        }
+
+        /// <summary>Whether a local position is on screen, at least <paramref name="margin"/> (a share of the screen) from its edges.</summary>
+        private bool IsOnScreen(PresentationScene scene, IsoProjection projection, float2 localPosition, float margin)
+        {
+            var viewport = scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(projection.ToView(localPosition)));
+            return viewport.x >= margin && viewport.x <= 1f - margin && viewport.y >= margin && viewport.y <= 1f - margin;
+        }
+
+        /// <summary>The living units of the location whose centers are on screen, at least <paramref name="margin"/> from its edges.</summary>
+        private int CountOnScreen(EntityManager entityManager, Location location, PresentationScene scene, IsoProjection projection, float margin)
+        {
+            return _game.Living(location.Index).Count(unit => IsOnScreen(scene, projection, entityManager.GetComponentData<LocalTransform>(unit).Position.xy - location.Origin, margin));
+        }
+
+        /// <summary>How many of the cells hold a tile of a tilemap (its cells are the grid's).</summary>
+        private int CountTiles(Tilemap tilemap, List<int2> cells)
+        {
+            return cells.Count(cell => tilemap.HasTile(new Vector3Int(cell.x, cell.y, 0)));
         }
 
         /// <summary>A living character of the location (Quick start sends one hero).</summary>
@@ -221,10 +325,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Spawns rats (not tied to a spawn slot) on random walkable cells until the location holds 250 living units, and
-        /// remembers them for the tear-down.
+        /// Spawns rats (not tied to a spawn slot) on random screen cells until 250 living units stand on screen, and
+        /// remembers them for the tear-down and the walk orders.
         /// </summary>
-        private void SpawnUpTo(EntityManager entityManager, Location location, List<int2> cells, NavGridView grid, ref Random random)
+        private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, ref Random random)
         {
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
@@ -235,7 +339,8 @@ namespace Pit.Tests.PlayMode
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
             var before = new HashSet<Entity>(_game.Living(location.Index));
-            int missing = UnitCount - before.Count;
+            // Units already there count only away from the edges, like the spawn cells, so a small camera move keeps 250 on screen.
+            int missing = UnitCount - CountOnScreen(entityManager, location, scene, projection, ScreenMargin);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var factory = new UnitFactory(commands);
             for (int i = 0; i < missing; i++)
@@ -247,21 +352,15 @@ namespace Pit.Tests.PlayMode
 
             commands.Playback(entityManager);
             commands.Dispose();
-            var living = _game.Living(location.Index);
-            _spawned.AddRange(living.Where(unit => !before.Contains(unit)));
-            Assert.That(living.Length, Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units in the field");
+            _spawned.AddRange(_game.Living(location.Index).Where(unit => !before.Contains(unit)));
+            Assert.That(CountOnScreen(entityManager, location, scene, projection, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
         }
 
-        /// <summary>Sends every living unit of the location toward a random walkable cell.</summary>
-        private void OrderWalks(EntityManager entityManager, int locationIndex, List<int2> cells, NavGridView grid, ref Random random)
+        /// <summary>Sends every rat this test spawned toward a random screen cell.</summary>
+        private void OrderWalks(EntityManager entityManager, List<int2> cells, NavGridView grid, ref Random random)
         {
-            foreach (var unit in _game.Living(locationIndex))
+            foreach (var unit in _spawned)
             {
-                if (!entityManager.HasComponent<MoveIntent>(unit))
-                {
-                    continue;
-                }
-
                 var target = grid.ToWorld(cells[random.NextInt(cells.Count)]);
                 entityManager.SetComponentData(unit, new MoveIntent { TargetPosition = target, StopDistance = 0f });
                 entityManager.SetComponentEnabled<MoveIntent>(unit, true);
@@ -283,6 +382,12 @@ namespace Pit.Tests.PlayMode
             commands.Playback(entityManager);
             commands.Dispose();
             _spawned.Clear();
+            StopAll(entityManager);
+        }
+
+        /// <summary>Disables the walk order of every living unit of the location.</summary>
+        private void StopAll(EntityManager entityManager)
+        {
             foreach (var unit in _game.Living(_locationIndex))
             {
                 if (entityManager.HasComponent<MoveIntent>(unit))

@@ -102,6 +102,28 @@ namespace Pit.Tests.Support
             EntityManager.CompleteAllTrackedJobs();
         }
 
+        /// <summary>
+        /// One tick like <see cref="Tick"/>, run system by system, adding each one's milliseconds to
+        /// <paramref name="msBySystem"/> (keyed by the system's name): the fixed-step group's systems in its update order,
+        /// Pit's own groups opened up (they only update their systems), every other group (Unity Physics', Transforms')
+        /// timed whole. Jobs are completed after each system, so the work a system schedules counts as its own. For
+        /// profiling only: the completes change what runs in parallel, so the sum is not the plain tick's time.
+        /// </summary>
+        public void TickBySystem(IDictionary<string, double> msBySystem)
+        {
+            _elapsedTime += _deltaTime;
+            World.SetTime(new TimeData(_elapsedTime, _deltaTime));
+            var managed = new Dictionary<SystemHandle, ComponentSystemBase>();
+            foreach (var system in World.Systems)
+            {
+                managed[system.SystemHandle] = system;
+            }
+
+            UpdateBySystem(_fixedStep, managed, msBySystem);
+            World.Unmanaged.ResetUpdateAllocator();
+            EntityManager.CompleteAllTrackedJobs();
+        }
+
         public T GetSingleton<T>() where T : unmanaged, IComponentData
         {
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
@@ -643,6 +665,27 @@ namespace Pit.Tests.Support
         {
             World.Dispose();
             _content.Dispose();
+        }
+
+        private void UpdateBySystem(ComponentSystemGroup group, Dictionary<SystemHandle, ComponentSystemBase> managed, IDictionary<string, double> msBySystem)
+        {
+            group.SortSystems();
+            using var systems = group.GetAllSystems();
+            foreach (var handle in systems)
+            {
+                if (managed.TryGetValue(handle, out var system) && system is ComponentSystemGroup child && child.GetType().Namespace?.StartsWith("Pit.") == true)
+                {
+                    UpdateBySystem(child, managed, msBySystem);
+                    continue;
+                }
+
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                handle.Update(World.Unmanaged);
+                EntityManager.CompleteAllTrackedJobs();
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                string name = World.Unmanaged.ResolveSystemStateRef(handle).DebugName.ToString();
+                msBySystem[name] = (msBySystem.TryGetValue(name, out double sum) ? sum : 0.0) + ms;
+            }
         }
 
         /// <summary>Creates a request entity and runs one tick so it is handled.</summary>

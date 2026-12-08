@@ -23,6 +23,11 @@ namespace Pit.Sim.Navigation
         /// <see cref="BeginSearch"/> advances it; only tests set it (to start near the wrap).
         /// </summary>
         public uint LastStamp;
+        /// <summary>
+        /// How many cells the latest <see cref="GridPathfinder.FindPath"/> closed (0 when it answered without a search):
+        /// diagnostics for measurements, never used for work.
+        /// </summary>
+        public int LastClosedCount;
 
         public PathScratch(int cellCount)
         {
@@ -31,6 +36,7 @@ namespace Pit.Sim.Navigation
             Stamps = default;
             ClosedStamps = default;
             LastStamp = 0;
+            LastClosedCount = 0;
             Open = new NativeList<GridPathfinder.OpenNode>(64, Allocator.Persistent);
             AllocateCells(cellCount);
         }

@@ -344,6 +344,51 @@ namespace Pit.Tests.Movement
             Assert.That(after.LastStamp, Is.GreaterThanOrEqualTo(before.LastStamp + 10), "every tick searched");
         }
 
+        [Test]
+        public void LastSearches_CountsTheTicksSearches()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 20);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(55.5f, 1.5f));
+
+            sim.Tick();
+
+            var counts = LastSearches(sim);
+            Assert.That(counts.Searches, Is.EqualTo(1));
+            Assert.That(counts.ClosedCells, Is.EqualTo(20));
+            Assert.That(counts.MostClosedCells, Is.EqualTo(20));
+            Assert.That(counts.PartialPaths, Is.EqualTo(1));
+            Assert.That(counts.FailedPaths, Is.Zero);
+
+            // The partial end lies several cells ahead and no replan is due: nothing searched in this tick.
+            sim.Tick();
+
+            Assert.That(LastSearches(sim).Searches, Is.Zero, "the next tick starts a new count");
+        }
+
+        [Test]
+        public void LastSearches_CountsFailedPaths()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 1);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(55.5f, 1.5f));
+
+            sim.Tick();
+
+            var counts = LastSearches(sim);
+            Assert.That(counts.Searches, Is.EqualTo(1));
+            Assert.That(counts.FailedPaths, Is.EqualTo(1));
+            Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
+        }
+
+        private PathSearchCounts LastSearches(SimTestWorld sim)
+        {
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
+            return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
+        }
+
         private PathScratch Scratch(SimTestWorld sim)
         {
             var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
