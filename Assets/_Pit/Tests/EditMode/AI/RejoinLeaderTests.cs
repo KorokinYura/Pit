@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Core;
 using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
@@ -215,11 +216,67 @@ namespace Pit.Tests.AI
             sim.RequestDamage(c, 100000);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, a)).Location, Is.EqualTo(Entity.Null), "precondition: the group is back in the hub");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, a)).Location, Is.EqualTo(sim.GetLocation("arena")), "precondition: the wiped group lies there");
             foreach (var member in new[] { a, b, c })
             {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(member), Is.True, "precondition: fallen");
                 Assert.That(IsRejoining(sim, member), Is.False);
             }
+        }
+
+        /// <summary>
+        /// A wiped group lies in its location, and Rejoin still brings its dead back (Yura, 2026-12-08): "a", dead
+        /// longest, is past RejoinDelayTicks first and arrives at the entry, its body gone; with nobody else alive it is
+        /// back in that same tick and leads. b and c, rejoining later, walk to it.
+        /// </summary>
+        [Test]
+        public void WipedGroup_Rejoin_FirstBackLeadsAtOnce()
+        {
+            using var sim = new SimTestWorld();
+            var config = sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 5;
+            sim.SetSingleton(config);
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var c = sim.Hire("c", "warrior");
+            var group = sim.CreateGroup(a, b, c);
+            sim.SendGroup(group, "arena");
+            sim.Teleport(b, new float2(8.5f, 8.5f));
+            sim.Teleport(c, new float2(7.5f, 8.5f));
+            Kill(sim, a);
+            sim.Tick(2);
+            sim.RequestDamage(b, 100000);
+            sim.RequestDamage(c, 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")), "precondition: the wiped group lies there");
+            var body = sim.EntityManager.GetComponentData<Fallen>(a).Body;
+
+            // a fell 4 ticks before this request is handled, b and c 1.
+            sim.Rejoin(group);
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo("No fallen member is ready to rejoin yet."));
+
+            sim.Rejoin(group);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(sim.EntityManager.Exists(body), Is.False, "a's body is gone");
+            Assert.That(math.distance(sim.LocalPosition(a), new float2(1.5f, 1.5f)), Is.LessThan(0.01f), "a arrives at the entry");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(b) && sim.EntityManager.IsComponentEnabled<Fallen>(c), Is.True, "b and c fell too recently");
+            Assert.That(IsRejoining(sim, a), Is.False, "nobody else is alive: a is back in the very tick it arrives");
+            sim.AssertNoBodyLeaks();
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(a), Is.False, "a leads and stands");
+
+            sim.Tick(2);
+            sim.Teleport(a, new float2(8.5f, 8.5f));
+            sim.Rejoin(group);
+            var leaderPosition = Position(sim, a);
+            sim.Tick();
+
+            Assert.That(IsRejoining(sim, b), Is.True, "b is far from a");
+            Assert.That(MoveTarget(sim, b), Is.EqualTo(leaderPosition), "b walks to a, the leader");
+            sim.AssertNoBodyLeaks();
         }
 
         [Test]

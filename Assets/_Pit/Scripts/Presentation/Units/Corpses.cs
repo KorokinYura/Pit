@@ -8,8 +8,8 @@ using Unity.Entities;
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The fallen units of the watched location that leave no body (enemies, and a wiped group's last death), drawn on in
-    /// their views after the units are gone. A character that leaves a body (<see cref="Fallen"/> enabled) is drawn by
+    /// The fallen units of the watched location that leave no body (enemies), drawn on in their views after the units are
+    /// gone. A character that leaves a body (<see cref="Fallen"/> enabled) is drawn by
     /// <see cref="Bodies"/> instead, and its unit view is released as any gone entity's, so nothing is drawn twice.
     /// A unit whose death a frame sees (a <see cref="UnitDiedEvent"/> of the newest tick) keeps its view, taken out of
     /// the unit views' set: no longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it
@@ -127,7 +127,7 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>A character that fell in its group (an enemy is destroyed, a wiped group's members are raised).</summary>
+        /// <summary>A character that fell in its group, its body lying there (an enemy is destroyed).</summary>
         private bool HasBody(Entity victim)
         {
             return _entityManager.HasComponent<Fallen>(victim) && _entityManager.IsComponentEnabled<Fallen>(victim);

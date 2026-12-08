@@ -472,9 +472,13 @@ namespace Pit.Tests.Save
             }
         }
 
-        /// <summary>Review Focus 4: a group saved with every member dead loads in the hub, nobody dead and no body anywhere.</summary>
+        /// <summary>
+        /// A group saved with every member dead loads in its location like any other (Yura, 2026-12-08): no warning, both
+        /// stay dead with their waits kept, and their bodies lie at the entry in the group's formation, in member order
+        /// (a on the entry spot, b on the next); the group is watched again.
+        /// </summary>
         [Test]
-        public void Load_AllFallen_GroupInHub_NoBodies()
+        public void Load_AllFallen_StaysInLocation_BodiesAtEntry()
         {
             var save = SaveWithFallenMember();
             var living = save.Characters.Single(character => character.Name == "b");
@@ -482,17 +486,36 @@ namespace Pit.Tests.Save
             living.FallenTicks = 1;
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
-            sim.Tick(2);
+            sim.DisableDecisions();
+            sim.AssertNoBodyLeaks();
+            sim.Tick();
+            sim.AssertNoBodyLeaks();
+            sim.Tick();
 
-            Assert.That(report.Warnings.Count, Is.EqualTo(1));
-            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
-            foreach (string name in new[] { "a", "b" })
+            Assert.That(report.Warnings, Is.Empty);
+            var group = GroupOf(sim, "a");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.GetSingleton<ObservedGroup>().Group, Is.EqualTo(group), "watched again");
+            var a = sim.FindCharacter("a");
+            var b = sim.FindCharacter("b");
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(a).Tick, Is.EqualTo(save.Tick - 3));
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(b).Tick, Is.EqualTo(save.Tick - 1));
+            Assert.That(sim.Bodies().Length, Is.EqualTo(2));
+            var entry = sim.ToWorld("arena", new float2(1.5f, 1.5f));
+            var aBody = sim.EntityManager.GetComponentData<Fallen>(a).Body;
+            var bBody = sim.EntityManager.GetComponentData<Fallen>(b).Body;
+            Assert.That(math.distance(sim.EntityManager.GetComponentData<LocalTransform>(aBody).Position.xy, entry), Is.LessThan(0.01f), "a lies on the entry spot");
+            float spacing = 2f * BodyRadiusOf(sim, "warrior") + sim.GetSingleton<MovementRules>().FormationGap;
+            Assert.That(math.distance(sim.EntityManager.GetComponentData<LocalTransform>(bBody).Position.xy, entry), Is.InRange(spacing - 0.001f, spacing * math.SQRT2 + 0.001f), "b on the first ring");
+            foreach (var character in new[] { a, b })
             {
-                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter(name)), Is.False);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.True);
+                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(character), Is.False, "no unit");
             }
 
-            Assert.That(sim.Bodies(), Is.Empty);
             sim.AssertNoBodyLeaks();
+            var again = _writer.Write(sim.World);
+            Assert.That(again.Groups.Single().LocationId, Is.EqualTo(Id("arena")), "saved in its location again");
         }
 
         /// <summary>
@@ -869,6 +892,13 @@ namespace Pit.Tests.Save
         private int Id(string key)
         {
             return new ContentId(key).Value;
+        }
+
+        private float BodyRadiusOf(SimTestWorld sim, string classKey)
+        {
+            var blob = sim.GetSingleton<ContentDatabase>().Blob;
+            ref var content = ref blob.Value;
+            return content.Classes[content.FindClass(new ContentId(classKey))].BodyRadius;
         }
 
         private Entity GroupOf(SimTestWorld sim, string characterName)

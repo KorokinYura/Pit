@@ -12,14 +12,23 @@ namespace Pit.Presentation.Follow
     /// <summary>
     /// The selected character: a living member of the watched group. Watching a group selects its first living member
     /// by <see cref="PersistentId"/>; when the selected character is gone, dead, no longer a unit or not in the watched
-    /// group any more, the first living member is selected again, or none (the hub view, a wiped-out group). Reads the
-    /// world only; selecting changes nothing in the simulation.
+    /// group any more, the first living member is selected again, or none (the hub view, a wiped-out group lying in its
+    /// location, still watched). A search that finds nothing is not repeated until the watched group or location
+    /// changes, or a unit comes or goes (the query's order version; a member is a unit again only after its Rejoin, a
+    /// structural change), so a wiped-out group lying in the watched location costs no search per frame. Reads the world
+    /// only; selecting changes nothing in the simulation.
     /// </summary>
     public sealed class Selection
     {
         private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
         private readonly EntityQuery _livingCharacters;
+
+        // The last search that found nothing: what it searched for and the query's order version then.
+        private bool _foundNothing;
+        private Entity _searchedGroup;
+        private int _searchedIndex;
+        private int _searchedVersion;
 
         public Selection(World world, WatchedLocation watched)
         {
@@ -58,7 +67,7 @@ namespace Pit.Presentation.Follow
         /// <summary>Keeps the selection valid. Call after <see cref="WatchedLocation.Refresh"/> of the same frame.</summary>
         public void Sync()
         {
-            if (!IsSelectable(Selected))
+            if (!IsSelectable(Selected) && !IsSameFruitlessSearch())
             {
                 Selected = FindFirstLiving();
             }
@@ -85,7 +94,33 @@ namespace Pit.Presentation.Follow
                 && _entityManager.GetComponentData<GroupMember>(character).Group == _watched.Group;
         }
 
+        private bool IsSameFruitlessSearch()
+        {
+            return _foundNothing
+                && _searchedGroup == _watched.Group
+                && _searchedIndex == _watched.Index
+                && _searchedVersion == OrderVersion();
+        }
+
+        // Sums the order versions of the query's required types, which change on structural changes to them only; the
+        // Entity type is left out, so entities made or destroyed elsewhere do not count:
+        // https://docs.unity3d.com/Packages/com.unity.entities@6.6/api/Unity.Entities.EntityQuery.GetCombinedComponentOrderVersion.html
+        private int OrderVersion()
+        {
+            return _livingCharacters.GetCombinedComponentOrderVersion(false);
+        }
+
         private Entity FindFirstLiving()
+        {
+            var first = Search();
+            _foundNothing = first == Entity.Null;
+            _searchedGroup = _watched.Group;
+            _searchedIndex = _watched.Index;
+            _searchedVersion = OrderVersion();
+            return first;
+        }
+
+        private Entity Search()
         {
             if (!_watched.IsLocation)
             {

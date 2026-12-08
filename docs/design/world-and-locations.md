@@ -51,9 +51,9 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health. **[builder]**
-- A group farms until the player recalls it or its last living member dies. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]**
+- A group farms until the player recalls it. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]** A group whose every member died stays in its location too, its members lying there, until Rejoin or Recall. **[Yura, 2026-12-08]** Its location goes on being simulated like any location with a group in it. **[builder]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
-- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or the group's return to the hub (see characters, Death). **[Yura, 2026-12-07]**
+- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin or Recall (see characters, Death). **[Yura, 2026-12-07]**
 
 ## The hub
 
@@ -85,12 +85,12 @@ Ideas for the final version of the game. None of this is built; the order is in 
 - Every entry creates the group's **own instance** of the boss location: two groups never share a boss, and the same group entering again gets a new instance. **[Yura]**
 - **Entering:** in the send window the player picks the location, then the group, then sees the key requirement (how many keys the stash has) with an **auto re-entry** checkbox. **[Yura]** With auto re-entry on, when a run ends and the stash still has a key, the group enters a new instance by itself, so collected keys are used up without the player. **[Yura]** **[builder]** Auto re-entry stops when the keys run out, when the group is wiped out (so a group that can't beat the boss doesn't burn every key overnight), or when the player recalls the group.
 - **[builder]** A run ends when the boss is dead and `BossRunLootTicks` (config) have passed for picking up loot, when the group is wiped out, or when the player recalls the group; the instance is then removed. A key is spent on entry and never refunded. Rejoin works inside the instance like in any location. The boss is not spawned again in the same instance.
-- **[builder]** A boss location may also be reached through a passage in a normal location. Going through such a passage is an entry like the send window: it needs a key from the stash and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group goes back to the hub as usual.
+- **[builder]** A boss location may also be reached through a passage in a normal location. Going through such a passage is an entry like the send window: it needs a key from the stash and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A run also ends when the group is wiped out; where the group and its bodies end up then is an open question (see README, open questions).
 - **[builder]** A boss run is not saved: after a load, a group that was in a boss instance is back in the hub, and its key stays spent.
 
 ### Freezing empty locations
 
-- A combat location with no group in it is frozen: it is not simulated (its enemies, timers and ground loot wait where they are) until a group enters it again. **[Yura]** **[builder]** This keeps the tick cost tied to the locations being farmed, not to the size of the world (the stress tests, `StressTests.ManyLocations_500Units_TickUnderCeiling`, already show how the cost grows with units). It does not break "combat never depends on which group is watched": a location is frozen only when no group at all is there, watched or not. Ground loot despawn timers and spawn timers pause with it.
+- A combat location with no group in it is frozen: it is not simulated (its enemies, timers and ground loot wait where they are) until a group enters it again. **[Yura]** **[builder]** This keeps the tick cost tied to the locations being farmed, not to the size of the world (the stress tests, `StressTests.ManyLocations_500Units_TickUnderCeiling`, already show how the cost grows with units). It does not break "combat never depends on which group is watched": a location is frozen only when no group at all is there, watched or not (a wiped-out group lying there counts). Ground loot despawn timers and spawn timers pause with it.
 
 ### Hub building upgrades
 

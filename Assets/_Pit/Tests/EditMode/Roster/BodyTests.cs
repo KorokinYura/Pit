@@ -17,8 +17,8 @@ using Unity.Transforms;
 namespace Pit.Tests.Roster
 {
     /// <summary>
-    /// A dead character's body lies where it died, in its location, until Rejoin, Recall or the group's wipe removes it
-    /// (Yura, 2026-12-07, 2026-12-08).
+    /// A dead character's body lies where it died, in its location, until Rejoin or Recall removes it (Yura, 2026-12-07,
+    /// 2026-12-08); a wiped group lies there too, every member with a body, until Recall (Yura, 2026-12-08).
     /// </summary>
     public sealed class BodyTests
     {
@@ -96,20 +96,109 @@ namespace Pit.Tests.Roster
         }
 
         [Test]
-        public void LastMemberDies_GroupInHub_NoBodies()
+        public void LastMemberDies_GroupStaysInLocation_AllBodies()
         {
             using var sim = new SimTestWorld(decisions: false);
             var heroes = SendParty(sim, "arena", "a", "b");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
-            Assert.That(sim.Bodies().Length, Is.EqualTo(1), "precondition: a's body lies there");
+            var firstBody = sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body;
+            sim.Teleport(heroes[1], new float2(6.5f, 4.5f));
+            sim.Tick();
+            var deathPosition = sim.EntityManager.GetComponentData<LocalTransform>(heroes[1]).Position;
 
             Kill(sim, heroes[1]);
 
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")), "the group stays");
+            Assert.That(sim.Bodies().Length, Is.EqualTo(2), "one body per member");
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body, Is.EqualTo(firstBody), "a's body still lies");
+            AssertLying(sim, heroes);
+            var lastBody = sim.EntityManager.GetComponentData<Fallen>(heroes[1]).Body;
+            float3 bodyPosition = sim.EntityManager.GetComponentData<LocalTransform>(lastBody).Position;
+            Assert.That(math.distance(bodyPosition, deathPosition), Is.LessThan(0.01f), "the last one lies where it died");
+            sim.AssertNoBodyLeaks();
+        }
+
+        [Test]
+        public void AllDieSameTick_GroupStays_AllBodies()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var heroes = SendParty(sim, "arena", "a", "b", "c");
+            var group = GroupOf(sim, heroes[0]);
+
+            foreach (var hero in heroes)
+            {
+                sim.RequestDamage(hero, 1000);
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+            Assert.That(sim.Bodies().Length, Is.EqualTo(3));
+            AssertLying(sim, heroes);
+            foreach (var hero in heroes)
+            {
+                Assert.That(sim.EntityManager.GetComponentData<Fallen>(hero).Tick, Is.EqualTo(sim.CurrentTick), "the tick it died in");
+            }
+
+            sim.AssertNoBodyLeaks();
+        }
+
+        [Test]
+        public void WipedGroup_Recall_AllInHubAlive_NoBodies()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = GroupOf(sim, heroes[0]);
+            Kill(sim, heroes[0]);
+            Kill(sim, heroes[1]);
+            Assert.That(sim.Bodies().Length, Is.EqualTo(2), "precondition: the wiped group lies there");
+
+            sim.Recall(group);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
-            Assert.That(sim.Bodies(), Is.Empty, "a's earlier body is gone too");
+            Assert.That(sim.Bodies(), Is.Empty);
             AssertRaised(sim, heroes);
             sim.AssertNoBodyLeaks();
+
+            sim.SendGroup(group, "arena");
+
+            foreach (var hero in heroes)
+            {
+                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.True, "sent again whole");
+                Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100), "at full health");
+            }
+        }
+
+        /// <summary>
+        /// The dead lie in the location, not in the hub: a wiped group's members take no hub actions (no item from the
+        /// stash), and Unload still sends their items to the stash.
+        /// </summary>
+        [Test]
+        public void WipedGroup_DeadMembers_TakeNoHubActions()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            var heroes = SendParty(sim, "arena", "a", "b");
+            sim.Give(heroes[0], "rat_tail", 2);
+            Kill(sim, heroes[0]);
+            Kill(sim, heroes[1]);
+            var containers = sim.CreateItemContainers();
+            foreach (var hero in heroes)
+            {
+                Assert.That(containers.IsInHub(sim.InventoryOf(hero)), Is.False, "dead in the arena");
+            }
+
+            sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[1]), 0);
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "no item for the dead");
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[1]), 0).IsEmpty, Is.True);
+
+            sim.Unload(heroes[0]);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).IsEmpty, Is.True, "unloaded");
+            Assert.That(CountInStash(sim, "rat_tail"), Is.EqualTo(5), "the stash's three and a's two");
         }
 
         [Test]
@@ -175,10 +264,11 @@ namespace Pit.Tests.Roster
 
         /// <summary>
         /// Two groups in two locations; each tick a seeded roll may kill a member, ask for a Rejoin or a Recall, or send a
-        /// group in the hub out again, several of them in one tick. No body may outlive its fall or go missing.
+        /// group in the hub out again, several of them in one tick, so groups are wiped out and lie there until a Rejoin
+        /// or a Recall. No body may outlive its fall or go missing.
         /// </summary>
         [Test]
-        public void Soak_DeathsRejoinsRecalls_NoBodyLeaks()
+        public void Soak_WithWipes_NoBodyLeaks()
         {
             using var sim = new SimTestWorld(decisions: false);
             var arenaParty = SendParty(sim, "arena", "a", "b", "c");
@@ -188,6 +278,7 @@ namespace Pit.Tests.Roster
             var random = new Unity.Mathematics.Random(7);
             int mostBodies = 0;
             int returnsToHub = 0;
+            int wipedTicks = 0;
 
             for (int tick = 0; tick < 400; tick++)
             {
@@ -230,11 +321,13 @@ namespace Pit.Tests.Roster
                 {
                     bool isInHub = sim.EntityManager.GetComponentData<Group>(GroupOf(sim, parties[p][0])).Location == Entity.Null;
                     returnsToHub += wasInLocation[p] && isInHub ? 1 : 0;
+                    wipedTicks += !isInHub && parties[p].All(hero => sim.EntityManager.IsComponentEnabled<Fallen>(hero)) ? 1 : 0;
                 }
             }
 
             Assert.That(mostBodies, Is.GreaterThanOrEqualTo(2), "the run had bodies to lose");
             Assert.That(returnsToHub, Is.GreaterThan(0), "groups went back to the hub");
+            Assert.That(wipedTicks, Is.GreaterThan(0), "wiped groups lay in their locations");
         }
 
         [Test]
@@ -295,6 +388,25 @@ namespace Pit.Tests.Roster
         {
             sim.RequestDamage(unit, 1000);
             sim.Tick();
+        }
+
+        /// <summary>Each character is fallen, no unit, with its own body in the group's location.</summary>
+        private void AssertLying(SimTestWorld sim, params Entity[] characters)
+        {
+            foreach (var character in characters)
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.True);
+                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(character), Is.False, "no unit");
+                var body = sim.EntityManager.GetComponentData<Fallen>(character).Body;
+                Assert.That(sim.EntityManager.Exists(body), Is.True);
+                Assert.That(sim.EntityManager.GetComponentData<FallenBody>(body).Character, Is.EqualTo(character));
+            }
+        }
+
+        private int CountInStash(SimTestWorld sim, string itemKey)
+        {
+            var id = new ContentId(itemKey);
+            return sim.EntityManager.GetBuffer<Pit.Sim.Items.InventorySlot>(sim.Stash).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
         }
 
         private void AssertRaised(SimTestWorld sim, params Entity[] characters)

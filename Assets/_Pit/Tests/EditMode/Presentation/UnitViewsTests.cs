@@ -734,8 +734,9 @@ namespace Pit.Tests.Presentation
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the body, drawn once");
         }
 
+        /// <summary>A wiped group lies in its location (Yura, 2026-12-08): its last death is a body like any other, seen from another group watched there.</summary>
         [Test]
-        public void WipedGroupInTheWatchedLocation_LastDeath_StillACorpse()
+        public void WipedGroupInTheWatchedLocation_LastDeath_ABody()
         {
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
@@ -747,9 +748,9 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             DrawAtAlpha(0f);
 
-            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(other), Is.False, "precondition: the wiped group went to the hub");
-            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "its last death lies and fades as before");
-            Assert.That(_frame.Units.BodyCount, Is.EqualTo(0));
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(other), Is.True, "precondition: the wiped group lies in the field");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "no corpse that fades");
+            Assert.That(_frame.Units.BodyCount, Is.EqualTo(1), "its body is drawn");
         }
 
         // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
@@ -884,10 +885,11 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(0));
         }
 
+        /// <summary>The watched group wiped out stays watched (Yura, 2026-12-08): the hero's unit view is gone, its body lies, the field's units are still drawn.</summary>
         [Test]
-        public void WatchedGroupWipedOut_ClearsViews()
+        public void WatchedGroupWipedOut_StaysWatched_BodyDrawn()
         {
-            _sim.TickUntilEnemyIn("field");
+            var rat = _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
 
             _sim.RequestDamage(_hero, 100000);
@@ -896,12 +898,14 @@ namespace Pit.Tests.Presentation
                 _sim.Tick();
             }
 
-            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(_hero), Is.False, "the hero died and is back in the hub");
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_hero), Is.True, "the hero died and lies in the field");
             Assert.DoesNotThrow(() => DrawAtAlpha(1f));
 
-            Assert.That(ActiveViewCount(), Is.EqualTo(0));
-            Assert.That(_frame.Units.Visible, Is.Empty);
-            Assert.That(_frame.Units.TryGetViewPosition(_hero, out _), Is.False);
+            Assert.That(_frame.Watched.IsLocation, Is.True, "still watched");
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out _), Is.False, "no unit view");
+            Assert.That(VisibleEntities(), Has.Member(rat), "the field's units are still drawn");
+            Assert.That(_frame.Units.BodyCount, Is.EqualTo(1));
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the units and the body");
         }
 
         [Test]

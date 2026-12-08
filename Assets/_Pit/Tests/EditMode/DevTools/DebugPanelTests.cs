@@ -295,6 +295,21 @@ namespace Pit.Tests.DevTools
             Assert.That(requests[0].Group, Is.EqualTo(group));
         }
 
+        /// <summary>A wiped group lies in its location until Recall (Yura, 2026-12-08), so Rejoin stays available for it.</summary>
+        [Test]
+        public void RejoinButton_WipedGroupInALocation_Enabled()
+        {
+            var a = _sim.Hire("a", "warrior");
+            WatchInField(a);
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
+            _sim.Tick();
+
+            StartPanel();
+
+            Assert.That(CharacterViews()[0].text, Is.EqualTo("a · warrior · Lv 1 · field · dead"));
+            Assert.That(RejoinButtonOf(0).enabledSelf, Is.True);
+        }
+
         [Test]
         public void TargetModeSwitch_ShowsTheModeAndSendsOneRequest()
         {

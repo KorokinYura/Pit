@@ -13,12 +13,13 @@ using Unity.Mathematics;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Sends a group from the hub into a combat location instantly: each living member becomes a unit placed in formation
-    /// around the location's entry point, with full health (EntryFormation). A fallen member stays fallen, its body lying
-    /// on the next spot of the same formation with its Fallen.Tick kept (FallenMembers.Fall); a hub group has fallen
-    /// members only when a loaded group goes back into its location. The hub location is not a destination: a group is
-    /// in the hub while it has no location. Requests are handled in group PersistentId order, then by location id; a
-    /// second request for a group sent this tick is rejected.
+    /// Sends a group from the hub into a combat location instantly: each living member becomes a unit placed in
+    /// formation around the location's entry point, with full health (EntryFormation). A fallen member stays fallen,
+    /// its body lying on the next spot of the same formation with its Fallen.Tick kept (FallenMembers.Fall); a hub
+    /// group has fallen members only when a loaded group goes back into its location, every one of them when it was
+    /// saved wiped out (then only bodies arrive). The hub location is not a destination: a group is in the hub while it
+    /// has no location. Requests are handled in group PersistentId order, then by location id; a second request for a
+    /// group sent this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(DisbandGroupSystem))]
@@ -87,9 +88,15 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
+                var members = entries[group];
+                if (members.Length == 0)
+                {
+                    rejections.Reject("Group has no members to send.");
+                    continue;
+                }
+
                 arriving.Clear();
                 lying.Clear();
-                var members = entries[group];
                 for (int k = 0; k < members.Length; k++)
                 {
                     var character = members[k].Character;
@@ -101,12 +108,6 @@ namespace Pit.Sim.Roster
                     {
                         arriving.Add(character);
                     }
-                }
-
-                if (arriving.Length == 0)
-                {
-                    rejections.Reject("Group has no members to send.");
-                    continue;
                 }
 
                 if (!registry.TryFindLocation(request.LocationId, locations, out var locationEntity))

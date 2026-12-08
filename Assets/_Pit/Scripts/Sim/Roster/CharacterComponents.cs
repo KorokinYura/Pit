@@ -50,9 +50,10 @@ namespace Pit.Sim.Roster
 
     /// <summary>
     /// Enabled while the character is fallen: it died in its group's location and is dead there, its body lying where it
-    /// died, still a member of its group, while other members of the group are alive out there. A fallen character is not
-    /// a unit; Rejoin brings it back. Added disabled at hire (CharacterFactory); from then on enabled and disabled only
-    /// through <see cref="FallenMembers"/>, except SaveLoader.RestoreFallen, which after a load restores it with no body.
+    /// died, still a member of its group, whether or not other members are alive there (a wiped group lies in its
+    /// location until Recall). A fallen character is not a unit; Rejoin or Recall brings it back. Added disabled at hire
+    /// (CharacterFactory); from then on enabled and disabled only through <see cref="FallenMembers"/>, except
+    /// SaveLoader.RestoreFallen, which after a load restores it with no body.
     /// </summary>
     public struct Fallen : IComponentData, IEnableableComponent
     {
@@ -66,8 +67,8 @@ namespace Pit.Sim.Roster
     /// Enabled while the character, back from a Rejoin, is on its way to its group: it leads only when every living
     /// member of its group is on its way (GroupLeaders) and, on autobattle, decides as a member in defend mode.
     /// RejoinGroupSystem enables it on each arriving member; RejoinArrivalSystem disables it once the member is back with
-    /// its group; FallenMembers.Fall, RecallGroupSystem and the wipe (CharacterDeathSystem) disable it when the member
-    /// stops being a unit. Added disabled at hire (CharacterFactory). Not saved: after a load nobody is on the way.
+    /// its group; FallenMembers.Fall and RecallGroupSystem disable it when the member stops being a unit. Added disabled
+    /// at hire (CharacterFactory). Not saved: after a load nobody is on the way.
     /// </summary>
     public struct Rejoining : IComponentData, IEnableableComponent
     {

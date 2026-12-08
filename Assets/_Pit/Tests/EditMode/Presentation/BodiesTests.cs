@@ -1,8 +1,10 @@
 using NUnit.Framework;
 using Pit.ContentAssets;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
@@ -235,6 +237,72 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "a body first seen lying is not animated");
         }
 
+        /// <summary>
+        /// The watched group wiped out stays in the field (Yura, 2026-12-08): the screen stays on it, nothing is selected,
+        /// the camera stays where it was, and the last death plays die and lies like the first.
+        /// </summary>
+        [Test]
+        public void WatchedGroupWiped_StaysWatched_NothingSelected_BodiesDrawn()
+        {
+            var selection = new Selection(_sim.World, _frame.Watched);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units);
+            SyncFollow(selection, camera);
+            Assert.That(selection.Selected, Is.EqualTo(_hero), "precondition: the hero is selected");
+            Kill(_hero);
+            SyncFollow(selection, camera);
+            Assert.That(selection.Selected, Is.EqualTo(_other), "precondition: b is selected");
+            var cameraPosition = _rig.Scene.CameraTarget.position;
+
+            Kill(_other);
+            SyncFollow(selection, camera);
+
+            Assert.That(_frame.Watched.IsLocation && _frame.Watched.Group == _group, Is.True, "the group is still watched, in the field");
+            Assert.That(selection.Selected, Is.EqualTo(Entity.Null), "nothing is selected");
+            Assert.That(_rig.Scene.CameraTarget.position, Is.EqualTo(cameraPosition), "the camera stays where it was");
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(2), "both bodies lie");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0));
+            Assert.That(BodyView(BodyOf(_other)).Clip, Is.EqualTo(UnitClip.Die), "the last death plays die");
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 2), "each body drawn once");
+        }
+
+        /// <summary>
+        /// After the wipe nothing is selected and the selection does not search again each frame; the hero, dead
+        /// longest, is the first one past RejoinDelayTicks, and once it is back at the entry it is selected and the
+        /// camera follows it while b still lies.
+        /// </summary>
+        [Test]
+        public void WatchedGroupWiped_Rejoin_RejoinedSelected_CameraFollows()
+        {
+            var config = _sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 3;
+            _sim.SetSingleton(config);
+            var selection = new Selection(_sim.World, _frame.Watched);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _frame.Units);
+            Kill(_hero);
+            Kill(_other);
+            SyncFollow(selection, camera);
+            DrawAtAlpha(1f);
+            SyncFollow(selection, camera);
+            Assert.That(selection.Selected, Is.EqualTo(Entity.Null), "precondition: nothing is selected, two frames on");
+            var cameraPosition = _rig.Scene.CameraTarget.position;
+
+            for (int i = 0; i < config.RejoinDelayTicks + 2 && _sim.EntityManager.IsComponentEnabled<Fallen>(_hero); i++)
+            {
+                _sim.Rejoin(_group);
+            }
+
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_hero), Is.False, "precondition: the hero rejoined");
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_other), Is.True, "precondition: b still lies");
+            DrawAtAlpha(1f);
+            SyncFollow(selection, camera);
+
+            Assert.That(selection.Selected, Is.EqualTo(_hero), "the rejoined hero is selected");
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out var viewPosition), Is.True, "the hero is drawn");
+            var heroTarget = _rig.Scene.ViewRoot.TransformPoint(viewPosition);
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, heroTarget), Is.LessThan(0.001f), "the camera follows the hero");
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, cameraPosition), Is.GreaterThan(0.5f), "the camera moved to the entry");
+        }
+
         [Test]
         public void Sync_BodiesLying_NoAllocation()
         {
@@ -290,6 +358,13 @@ namespace Pit.Tests.Presentation
             float diedAt = _now + 1f;
             DrawAt(diedAt);
             return diedAt;
+        }
+
+        /// <summary>The selection and the camera after the frame's views, in the loop's order.</summary>
+        private void SyncFollow(Selection selection, CameraRig camera)
+        {
+            selection.Sync();
+            camera.Sync();
         }
 
         private void StepHero(float2 step, int ticks)

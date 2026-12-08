@@ -61,11 +61,11 @@ namespace Pit.Tests.Balance
         }
 
         [Test]
-        public void GroupWipedOut_ResentAndCounted()
+        public void GroupWipedOut_RecalledResentAndCounted()
         {
             var metrics = new BalanceRun(HardHittingRats(), new TestConfig()).Run(Warriors("field", 1), 1, TenMinutes, UnloadEveryMinutes);
 
-            Assert.That(metrics.DeathsPerHour, Is.GreaterThan(6), "more than one death in ten minutes: the wiped group was sent again");
+            Assert.That(metrics.DeathsPerHour, Is.GreaterThan(6), "more than one death in ten minutes: the wiped group was recalled and sent again");
             Assert.That(metrics.KillsPerHour, Is.GreaterThan(0));
         }
 
