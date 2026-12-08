@@ -617,6 +617,12 @@ namespace Pit.Tests.Support
             Request(new ObserveGroupRequest { Group = group });
         }
 
+        /// <summary>Requests a group's autobattle target mode and runs one tick.</summary>
+        public void SetGroupTargetMode(Entity group, GroupTargetMode mode)
+        {
+            Request(new SetGroupTacticsRequest { Group = group, Mode = mode });
+        }
+
         public void SetControlMode(Entity character, ControlMode mode)
         {
             Request(new SetControlModeRequest { Character = character, Mode = mode });

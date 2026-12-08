@@ -240,6 +240,35 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void TargetMode_SavedAndLoaded()
+        {
+            var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Spread));
+            Assert.That(save.Groups.Single().TargetMode, Is.EqualTo(GroupTargetMode.Spread));
+            Assert.That(_serializer.Serialize(save), Does.Contain("\"Spread\""), "written as a name");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Spread));
+        }
+
+        [Test]
+        public void OldSave_WithoutTargetMode_LoadsDefend()
+        {
+            var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Focus));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var group in olderJson[nameof(SaveGame.Groups)]!.Children<JObject>())
+            {
+                Assert.That(group.Remove(nameof(GroupRecord.TargetMode)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
+        }
+
+        [Test]
         public void Load_SearchRadiusBelowMin_ClampedWithWarning()
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));

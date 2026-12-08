@@ -168,7 +168,7 @@ namespace Pit.Save
         private void WriteGroups(EntityManager entities, List<GroupRecord> records)
         {
             var pendingSends = PendingSends(entities);
-            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Group, PersistentId>().Build(entities);
+            using var query = new EntityQueryBuilder(Allocator.Temp).WithAll<Group, GroupTactics, PersistentId>().Build(entities);
             foreach (var group in SortByPersistentId(entities, query))
             {
                 var members = entities.GetBuffer<GroupMemberEntry>(group, true);
@@ -181,6 +181,7 @@ namespace Pit.Save
                 {
                     Id = entities.GetComponentData<PersistentId>(group).Value,
                     LocationId = LocationIdOf(entities, group, pendingSends),
+                    TargetMode = entities.GetComponentData<GroupTactics>(group).Mode,
                 };
                 foreach (var member in members)
                 {

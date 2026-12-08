@@ -72,5 +72,10 @@ namespace Pit.Commands
         {
             _writer.Write(new SetControlModeRequest { Character = character, Mode = mode });
         }
+
+        public void SetGroupTargetMode(Entity group, GroupTargetMode mode)
+        {
+            _writer.Write(new SetGroupTacticsRequest { Group = group, Mode = mode });
+        }
     }
 }

@@ -101,6 +101,12 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("The largest search distance a character can set.")]
         public float MaxSearchRadius = 20f;
+        [Min(0f)]
+        [Tooltip("Defend: a member other than the leader skips enemies farther than its search distance + this from the leader, and walks back to the leader when idle and farther than this (edge distances).")]
+        public float RegroupDistance = 4f;
+        [Min(0f)]
+        [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
+        public float RegroupStopDistance = 2f;
 
         [Header("Economy")]
         [Min(0)]
@@ -192,12 +198,20 @@ namespace Pit.Authoring
             };
         }
 
-        /// <summary>Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius.</summary>
+        /// <summary>
+        /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
+        /// RegroupStopDistance ≤ RegroupDistance.
+        /// </summary>
         public DecisionRules CreateDecisionRules()
         {
             if (!(MinSearchRadius > 0f && MinSearchRadius <= DefaultSearchRadius && DefaultSearchRadius <= MaxSearchRadius))
             {
                 throw new ArgumentException($"SimConfigAuthoring needs 0 < MinSearchRadius ({MinSearchRadius}) <= DefaultSearchRadius ({DefaultSearchRadius}) <= MaxSearchRadius ({MaxSearchRadius}).");
+            }
+
+            if (!(RegroupStopDistance <= RegroupDistance))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs RegroupStopDistance ({RegroupStopDistance}) <= RegroupDistance ({RegroupDistance}).");
             }
 
             return new DecisionRules
@@ -206,6 +220,8 @@ namespace Pit.Authoring
                 DefaultSearchRadius = DefaultSearchRadius,
                 MinSearchRadius = MinSearchRadius,
                 MaxSearchRadius = MaxSearchRadius,
+                RegroupDistance = RegroupDistance,
+                RegroupStopDistance = RegroupStopDistance,
             };
         }
 

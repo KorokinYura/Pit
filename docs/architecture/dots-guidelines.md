@@ -150,7 +150,7 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 - A request that changes several buffers and may fail half way (an item move that displaces other items) backs up the touched buffers into Temp arrays first and restores them on rejection, so a rejected request leaves no trace; final invariants (two-handed weapon with a free off hand) are checked once after the change, before it is kept.
 - Gameplay math is integer only; randomness only through the `SimRandom` singleton.
 - No static mutable state. Global state = a singleton component.
-- Logic over buffers or lookups lives in small structs (`InventoryEditor`, `StatModifierEditor`, `SkillCooldownEditor`, `ColliderLibraryEditor`, `LocationLookup`, `LivingUnits`): built in `OnUpdate` from the system's buffers and lookups, no state kept between ticks. A helper shared by several systems that needs many lookups (`SkillHits`) is built once in `OnCreate`, owns its lookups, and its `Update(ref state)` is the first call of every `OnUpdate`; it keeps no other state and builds any struct over those lookups (`LivingUnits`) on demand, never as a cached copy; stateless rule structs (`EquipmentFit`, `SkillBarFit`) are called through `default(T)`.
+- Logic over buffers or lookups lives in small structs (`InventoryEditor`, `StatModifierEditor`, `SkillCooldownEditor`, `ColliderLibraryEditor`, `LocationLookup`, `LivingUnits`): built in `OnUpdate` from the system's buffers and lookups, no state kept between ticks. A helper shared by several systems that needs many lookups (`SkillHits`) is built once in `OnCreate`, owns its lookups, and its `Update(ref state)` is the first call of every `OnUpdate`; it keeps no other state and builds any struct over those lookups (`LivingUnits`) on demand, never as a cached copy; stateless rule structs (`EquipmentFit`, `SkillBarFit`) are called through `default(T)`. Per-tick facts that several decisions of one location share are computed once at the start of that location into a Temp map, not by each unit: `GroupLeaders` (group → this tick's leader, the first member in the group's order alive in the location), filled by `CharacterDecisionSystem` per location and disposed at the end of `OnUpdate`. A fact one decision system hands to a later one in the same tick is a plain component it writes for every unit every tick (`EnemyTarget`, written by `EnemyDecisionSystem`, `Entity.Null` without a target, read by `CharacterDecisionSystem` after it), never a list rebuilt elsewhere.
 - Exception to "structural changes only through an ECB": `ColliderLibrarySystem` creates its singleton in `OnCreate` and stays disabled; it exists only to dispose the colliders in `OnDestroy`.
 
 ### 4.3 Order and tick
@@ -162,8 +162,8 @@ Everything else (lifecycle, update order, queries, storage, structural changes, 
 FixedStepSimulationSystemGroup
   SimCommandGroup    one [UpdateAfter] chain: clock (first) → location bootstrap → player state bootstrap → hire → create group →
                      disband → send → recall → rejoin → observe → manual orders → item moves → locks → unload → skill bar → sell →
-                     buy → enhance → instance attach → dismantle → craft → heal threshold → search distance → skill
-                     learning → buyback →
+                     buy → enhance → instance attach → dismantle → craft → heal threshold → search distance → group
+                     tactics → skill learning → buyback →
                      take quest → abandon → turn in. Rejoin runs before every other hub command, so a rejoining character
                      arrives on up-to-date stats.
   SimInputGroup      enemy spawn (first) → enemy decisions → character decisions (intents from AI and manual orders)

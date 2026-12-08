@@ -21,7 +21,8 @@ namespace Pit.Sim.AI
     /// the nav grid). With a target the enemy uses the first ready enemy-targeted skill in range (its skills, then the
     /// basic attack); if only cooldowns stand in the way, or the target can't be walked to, it waits in place; otherwise
     /// it walks until the target is within basic attack range; a swinging enemy (Swing enabled) gets no ActionIntent
-    /// until its swing has landed. Without a target it walks back home. Enemies are
+    /// until its swing has landed. Without a target it walks back home. Every enemy's EnemyTarget is set to its target, or
+    /// Entity.Null without one, every tick. Enemies are
     /// processed per location in registry order, then by PersistentId, so the result is deterministic.
     /// </summary>
     [UpdateInGroup(typeof(SimInputGroup))]
@@ -35,6 +36,7 @@ namespace Pit.Sim.AI
         {
             _enemies = SystemAPI.QueryBuilder()
                 .WithAll<EnemyUnit, PersistentId, LocalTransform, BodyRadius, HomePosition, SkillCooldown, LocationId>()
+                .WithAllRW<EnemyTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -68,6 +70,7 @@ namespace Pit.Sim.AI
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
+                Targets = SystemAPI.GetComponentLookup<EnemyTarget>(),
                 Sensed = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
 
@@ -103,7 +106,9 @@ namespace Pit.Sim.AI
         private void Decide(Entity enemy, ref EnemyBlob definition, float2 home, in NavGridView map, ref DecisionContext context)
         {
             var body = context.Body(enemy);
-            if (!TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo))
+            bool hasTarget = TryFindTarget(enemy, ref definition, map, ref context, out var target, out bool canWalkTo);
+            context.Targets[enemy] = new EnemyTarget { Value = target };
+            if (!hasTarget)
             {
                 if (math.distance(body.Position, home) > context.Rules.ReturnHomeDistance)
                 {
@@ -219,6 +224,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
             public ComponentLookup<Swing> Swings;
+            public ComponentLookup<EnemyTarget> Targets;
             /// <summary>Scratch list for sensor results, reused by every enemy.</summary>
             public NativeList<SensedUnit> Sensed;
 

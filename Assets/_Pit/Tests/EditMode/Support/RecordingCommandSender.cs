@@ -62,5 +62,10 @@ namespace Pit.Tests.Support
         {
             Sent.Add(new SentCommand(SentCommandKind.ControlMode, character, mode: mode));
         }
+
+        public void SetGroupTargetMode(Entity group, GroupTargetMode mode)
+        {
+            Sent.Add(new SentCommand(SentCommandKind.Other));
+        }
     }
 }

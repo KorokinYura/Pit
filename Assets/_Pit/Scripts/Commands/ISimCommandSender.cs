@@ -35,5 +35,8 @@ namespace Pit.Commands
         void OrderAttack(Entity character, Entity target);
 
         void SetControlMode(Entity character, ControlMode mode);
+
+        /// <summary>The group's autobattle target mode.</summary>
+        void SetGroupTargetMode(Entity group, GroupTargetMode mode);
     }
 }

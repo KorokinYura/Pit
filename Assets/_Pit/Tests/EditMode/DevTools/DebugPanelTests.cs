@@ -278,6 +278,30 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
+        public void TargetModeSwitch_ShowsTheModeAndSendsOneRequest()
+        {
+            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
+
+            StartPanel();
+            var view = _document.rootVisualElement.Query<VisualElement>(className: GroupView.Class).ToList()[0];
+            var defend = view.Q<Button>(GroupView.DefendName);
+            var focus = view.Q<Button>(GroupView.FocusName);
+            Assert.That(view.Q<Button>(GroupView.SpreadName), Is.Not.Null);
+            Assert.That(defend.enabledSelf, Is.False, "the current mode");
+            Assert.That(focus.enabledSelf, Is.True);
+            Click(focus);
+
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SetGroupTacticsRequest>());
+            using var requests = query.ToComponentDataArray<SetGroupTacticsRequest>(Unity.Collections.Allocator.Temp);
+            Assert.That(requests.Length, Is.EqualTo(1));
+            Assert.That(requests[0].Group, Is.EqualTo(group));
+            Assert.That(requests[0].Mode, Is.EqualTo(GroupTargetMode.Focus));
+            Assert.That(_sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Defend), "the panel writes nothing");
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Focus));
+        }
+
+        [Test]
         public void RejoinButton_GroupInHubOrWithoutFallen_Disabled()
         {
             _sim.CreateGroup(_sim.Hire("a", "warrior"));

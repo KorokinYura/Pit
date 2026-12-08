@@ -91,6 +91,27 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateDecisionRules_CopiesRegroupDistances()
+        {
+            _authoring.RegroupDistance = 6f;
+            _authoring.RegroupStopDistance = 3f;
+
+            var rules = _authoring.CreateDecisionRules();
+
+            Assert.That(rules.RegroupDistance, Is.EqualTo(6f));
+            Assert.That(rules.RegroupStopDistance, Is.EqualTo(3f));
+        }
+
+        [Test]
+        public void CreateDecisionRules_StopAboveRegroup_Throws()
+        {
+            _authoring.RegroupDistance = 4f;
+            _authoring.RegroupStopDistance = 4.5f;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException);
+        }
+
+        [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {
             _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };

@@ -616,6 +616,7 @@ namespace Pit.Save
                 _groups.Add(record.Id, group);
                 _commands.AddComponent(group, new PersistentId { Value = record.Id });
                 _commands.AddComponent(group, new Group { Location = Entity.Null });
+                _commands.AddComponent(group, new GroupTactics { Mode = record.TargetMode });
                 var entries = _commands.AddBuffer<GroupMemberEntry>(group);
                 foreach (var character in members)
                 {

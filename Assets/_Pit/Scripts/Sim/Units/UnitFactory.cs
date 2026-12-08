@@ -1,3 +1,4 @@
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -89,6 +90,7 @@ namespace Pit.Sim.Units
                 ComponentType.ReadWrite<StatModifier>(),
                 ComponentType.ReadWrite<StatsDirty>(),
                 ComponentType.ReadWrite<SkillCooldown>(),
+                ComponentType.ReadWrite<EnemyTarget>(),
             };
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));

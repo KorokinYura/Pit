@@ -16,5 +16,12 @@ namespace Pit.Sim.AI
         public float MinSearchRadius;
         /// <summary>The largest SearchRadius a character can have.</summary>
         public float MaxSearchRadius;
+        /// <summary>
+        /// Defend: a member other than the leader skips enemies farther than its SearchRadius + this from the leader, and
+        /// an idle one farther than this from the leader walks back to it (edge distances).
+        /// </summary>
+        public float RegroupDistance;
+        /// <summary>A member walking back to its leader stops this far from it (edge distance); at most RegroupDistance.</summary>
+        public float RegroupStopDistance;
     }
 }

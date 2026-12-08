@@ -24,8 +24,10 @@ namespace Pit.Sim.AI
     /// Writes intents for living characters, per location in registry order, then by PersistentId.
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
-    /// the nearest reachable enemy of its location. Autobattle looks for enemies and loot only within the character's own
-    /// SearchRadius (edge distance from its body); manual orders ignore it.
+    /// a reachable enemy of its location picked by the group's target mode, else, idle, it keeps to its group's leader.
+    /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body);
+    /// manual orders ignore it. Target modes (DecisionRules.RegroupDistance, RegroupStopDistance): see
+    /// FindReachableTarget and KeepToLeader; Focus and Spread pick as Defend until they are built.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
     /// A swinging character (Swing enabled) gets no ActionIntent, potions included, until its swing has landed.
@@ -37,6 +39,7 @@ namespace Pit.Sim.AI
         private EntityQuery _characters;
         private EntityQuery _enemies;
         private EntityQuery _groundItems;
+        private EntityQuery _groups;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -54,9 +57,11 @@ namespace Pit.Sim.AI
                 .WithDisabled<Dead>()
                 .Build();
             _groundItems = SystemAPI.QueryBuilder().WithAll<GroundItem, PersistentId, LocalTransform, LocationId>().Build();
+            _groups = SystemAPI.QueryBuilder().WithAll<Group, GroupMemberEntry>().Build();
             state.RequireForUpdate(_characters);
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<MovementRules>();
+            state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<SimClock>();
             state.RequireForUpdate<ContentDatabase>();
@@ -73,9 +78,11 @@ namespace Pit.Sim.AI
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
+            var teams = SystemAPI.GetComponentLookup<Team>(true);
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
+                Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
                 ReachDistance = SystemAPI.GetSingleton<MovementRules>().WaypointReachDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
@@ -86,7 +93,7 @@ namespace Pit.Sim.AI
                 Transforms = transforms,
                 Radii = radii,
                 Dead = dead,
-                Teams = SystemAPI.GetComponentLookup<Team>(true),
+                Teams = teams,
                 Characters = SystemAPI.GetComponentLookup<Character>(true),
                 Controls = SystemAPI.GetComponentLookup<Control>(true),
                 GroupMembers = SystemAPI.GetComponentLookup<GroupMember>(true),
@@ -106,15 +113,21 @@ namespace Pit.Sim.AI
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
+                EnemyTargets = SystemAPI.GetComponentLookup<EnemyTarget>(true),
                 Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
+            var groups = _groups.ToEntityArray(Allocator.Temp);
+            var groupData = SystemAPI.GetComponentLookup<Group>(true);
+            var living = new LivingUnits(teams, dead, state.EntityManager);
+            context.Leaders = new GroupLeaders(groups.Length, Allocator.Temp);
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
             var comparer = new PersistentIdComparer(persistentIds);
             for (int index = 0; index < registry.Count; index++)
             {
-                var location = locations[registry.GetLocation(index)];
+                var locationEntity = registry.GetLocation(index);
+                var location = locations[locationEntity];
                 var filter = new LocationId { Index = location.Index };
                 _characters.SetSharedComponentFilter(filter);
                 if (_characters.IsEmpty)
@@ -130,6 +143,7 @@ namespace Pit.Sim.AI
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
+                context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living);
                 for (int i = 0; i < characters.Length; i++)
                 {
                     Decide(characters[i], map, enemies, items, ref context);
@@ -144,6 +158,8 @@ namespace Pit.Sim.AI
             _enemies.ResetFilter();
             _groundItems.ResetFilter();
             context.Candidates.Dispose();
+            context.Leaders.Dispose();
+            groups.Dispose();
         }
 
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
@@ -171,7 +187,9 @@ namespace Pit.Sim.AI
                 context.ManualOrders[character] = new ManualOrder();
             }
 
-            var target = FindReachableTarget(character, map, enemies, basicAttack.Range, ref context);
+            var group = context.GroupMembers[character].Group;
+            var leader = ReachableLeader(character, group, map, ref context);
+            var target = FindReachableTarget(character, group, leader, map, enemies, basicAttack.Range, ref context);
             if (TryUseLoopedSkill(character, target, ref context))
             {
                 return;
@@ -185,7 +203,7 @@ namespace Pit.Sim.AI
 
             if (target == Entity.Null)
             {
-                context.MoveIntents.SetComponentEnabled(character, false);
+                KeepToLeader(character, leader, ref context);
                 return;
             }
 
@@ -193,41 +211,84 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest candidate (edge distance, ties by PersistentId) that is within basic attack range or whose cell can
-        /// be reached; Entity.Null when there is none.
+        /// The group's leader in this location when the character is not the leader itself and can walk to it
+        /// (NavGridView.AreConnected); Entity.Null otherwise, so the leader itself and a member that can't reach it act
+        /// on their own.
         /// </summary>
-        private Entity FindReachableTarget(Entity character, in NavGridView map, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
+        private Entity ReachableLeader(Entity character, Entity group, in NavGridView map, ref DecisionContext context)
         {
-            var body = context.Body(character);
-            CollectCandidates(body, enemies, context.SearchRadii[character].Value, ref context);
-            context.Candidates.Sort();
-            var startCell = map.ToCell(body.Position);
-            for (int i = 0; i < context.Candidates.Length; i++)
+            var leader = context.Leaders.LeaderOf(group);
+            if (leader == Entity.Null || leader == character)
             {
-                var candidate = context.Candidates[i];
-                if (candidate.Distance <= basicAttackRange || map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy)))
-                {
-                    return candidate.Unit;
-                }
+                return Entity.Null;
             }
 
-            return Entity.Null;
+            var start = map.ToCell(context.Transforms[character].Position.xy);
+            return map.AreConnected(start, map.ToCell(context.Transforms[leader].Position.xy)) ? leader : Entity.Null;
         }
 
         /// <summary>
-        /// The candidates: the living enemies of the location within the character's search radius (edge distance from
-        /// its body), unsorted. Also keeps the nearest distance to any of them, the ones beyond the radius included, for
-        /// LootSafeRadius.
+        /// Defend: among the candidates that are within basic attack range or whose cell can be reached, the nearest
+        /// enemy attacking a member of the group (its EnemyTarget is that member) first, then the nearest other one
+        /// (edge distance, ties by PersistentId); Entity.Null when there is none. The candidate list stays sorted by
+        /// distance: the pick is kept apart from it.
         /// </summary>
-        private void CollectCandidates(in UnitBody body, NativeArray<Entity> enemies, float searchRadius, ref DecisionContext context)
+        private Entity FindReachableTarget(Entity character, Entity group, Entity leader, in NavGridView map, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
+        {
+            var body = context.Body(character);
+            CollectCandidates(body, enemies, context.SearchRadii[character].Value, basicAttackRange, leader, ref context);
+            context.Candidates.Sort();
+            var startCell = map.ToCell(body.Position);
+            var nearest = Entity.Null;
+            for (int i = 0; i < context.Candidates.Length; i++)
+            {
+                var candidate = context.Candidates[i];
+                bool isAttacker = IsAttackingGroup(candidate.Unit, group, ref context);
+                if (!isAttacker && nearest != Entity.Null)
+                {
+                    continue;
+                }
+
+                if (candidate.Distance <= basicAttackRange || map.AreConnected(startCell, map.ToCell(context.Transforms[candidate.Unit].Position.xy)))
+                {
+                    if (isAttacker)
+                    {
+                        return candidate.Unit;
+                    }
+
+                    nearest = candidate.Unit;
+                }
+            }
+
+            return nearest;
+        }
+
+        private bool IsAttackingGroup(Entity enemy, Entity group, ref DecisionContext context)
+        {
+            var target = context.EnemyTargets[enemy].Value;
+            return target != Entity.Null && context.GroupMembers.HasComponent(target) && context.GroupMembers[target].Group == group;
+        }
+
+        /// <summary>
+        /// The candidates, unsorted: the living enemies of the location within the character's search radius (edge
+        /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
+        /// radius + RegroupDistance from the leader's body; an enemy within basic attack range is always one. Also keeps
+        /// the nearest distance to any living enemy of the location, the skipped ones included, for LootSafeRadius.
+        /// </summary>
+        private void CollectCandidates(in UnitBody body, NativeArray<Entity> enemies, float searchRadius, float basicAttackRange, Entity leader, ref DecisionContext context)
         {
             context.Candidates.Clear();
             context.NearestEnemyDistance = float.MaxValue;
+            bool keepsToLeader = leader != Entity.Null;
+            var leaderBody = keepsToLeader ? context.Body(leader) : default;
+            float leash = searchRadius + context.Rules.RegroupDistance;
             for (int i = 0; i < enemies.Length; i++)
             {
-                float distance = body.EdgeDistanceTo(context.Body(enemies[i]));
+                var enemyBody = context.Body(enemies[i]);
+                float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
-                if (distance > searchRadius)
+                bool isInReach = distance <= basicAttackRange;
+                if (!isInReach && (distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash)))
                 {
                     continue;
                 }
@@ -239,6 +300,29 @@ namespace Pit.Sim.AI
                     Unit = enemies[i],
                 });
             }
+        }
+
+        /// <summary>
+        /// Idle: a member with a leader to keep to walks to it while it is farther than RegroupDistance (edge distance),
+        /// or while a walk it was already on has not yet brought it within RegroupStopDistance, and stops there;
+        /// otherwise, and always for the leader itself, it stands.
+        /// </summary>
+        private void KeepToLeader(Entity character, Entity leader, ref DecisionContext context)
+        {
+            if (leader != Entity.Null)
+            {
+                var leaderBody = context.Body(leader);
+                float distance = context.Body(character).EdgeDistanceTo(leaderBody);
+                bool isWalking = context.MoveIntents.IsComponentEnabled(character);
+                if (distance > context.Rules.RegroupDistance || (isWalking && distance > context.Rules.RegroupStopDistance))
+                {
+                    // The stop distance is measured to the leader's center, so its radius is added to reach its edge.
+                    context.Move(character, leaderBody.Position, context.Rules.RegroupStopDistance + leaderBody.Radius);
+                    return;
+                }
+            }
+
+            context.MoveIntents.SetComponentEnabled(character, false);
         }
 
         /// <summary>
@@ -554,6 +638,7 @@ namespace Pit.Sim.AI
         private struct DecisionContext
         {
             public EntityManager Entities;
+            public DecisionRules Rules;
             public int LocationIndex;
             public uint Tick;
             public float ReachDistance;
@@ -586,6 +671,10 @@ namespace Pit.Sim.AI
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
             public ComponentLookup<Swing> Swings;
+            /// <summary>This tick's enemy targets: enemies decide before characters.</summary>
+            public ComponentLookup<EnemyTarget> EnemyTargets;
+            /// <summary>The leaders of the location being decided.</summary>
+            public GroupLeaders Leaders;
             public NativeList<SensedUnit> Candidates;
             /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
             public float NearestEnemyDistance;

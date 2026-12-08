@@ -23,7 +23,7 @@
 
 - **Skill bar:** skills and consumables are placed on the bar; right click loops a slot for autobattle. **[Yura]**
 - **Inventory:** items move by drag & drop between slots of one container and between containers (inventory, stash, equipment); right click equips. **[Yura]** Lock icons and the quick unload button on the inventory.
-- Hub windows (opened by clicking buildings): stash with sorting and search, shop (grouped by rank, buyback list), quest board with live progress, tavern with the character editor, crafting, skill learning, per-character heal threshold and autobattle search distance (see combat, autobattle; until this window the debug panel has a slider per character).
+- Hub windows (opened by clicking buildings): stash with sorting and search, shop (grouped by rank, buyback list), quest board with live progress, tavern with the character editor, crafting, skill learning, per-character heal threshold and autobattle search distance (see combat, autobattle; until this window the debug panel has a slider per character). A groups window with each group's member order (the first leads) and its autobattle target mode (see combat, autobattle; until then the debug panel has a defend, focus, spread switch per group).
 - Rejected actions tell the player why.
 
 ## Planned: final-version interface **[Yura, 2026-12-07]**

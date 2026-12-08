@@ -17,7 +17,8 @@ namespace Pit.DevTools
     /// every button. Every frame it collects rejections and advances Quick start;
     /// <see cref="DevToolsConfig.RefreshPerSecond"/> times a second it reads the world, refreshes the texts and rebuilds
     /// only the rows whose set of entities changed. It never writes the world: every button makes exactly one sender call
-    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows), a search distance slider hands its
+    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows, a target mode button sends that
+    /// mode), a search distance slider hands its
     /// value to <see cref="SearchRadiusEdits"/>, which sends it, and each display toggle sets one
     /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
     /// </summary>
@@ -259,6 +260,11 @@ namespace Pit.DevTools
             view.Rejoin.clicked += () => _commands.RejoinGroup(group);
             view.Disband.clicked += () => _commands.DisbandGroup(group);
             view.Watch.clicked += () => _commands.ObserveGroup(group);
+            foreach (var (mode, button) in view.Modes)
+            {
+                button.clicked += () => _commands.SetGroupTargetMode(group, mode);
+            }
+
             return view;
         }
 

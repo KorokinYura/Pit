@@ -19,7 +19,7 @@ namespace Pit.Sim.Skills
     /// Requests are applied by character PersistentId, then skill id.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetSearchRadiusSystem))]
+    [UpdateAfter(typeof(SetGroupTacticsSystem))]
     public partial struct LearnSkillSystem : ISystem
     {
         private EntityQuery _requests;
