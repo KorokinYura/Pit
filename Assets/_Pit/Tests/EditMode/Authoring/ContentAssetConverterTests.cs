@@ -625,6 +625,17 @@ namespace Pit.Tests.Authoring
             Assert.That(store.Items.Exists(item => item != null && item.name == "copper_ring"), Is.True, "the jewelry copper_ring, sold by name");
         }
 
+        /// <summary>Yura, 2026-12-08: the copper ring is sellable like the other shop items.</summary>
+        [Test]
+        public void CopperRing_IsSellable()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var ring = (ItemAsset)assets.Find(asset => asset is ItemAsset && asset.name == "copper_ring");
+
+            Assert.That(ring, Is.Not.Null);
+            Assert.That(ring.IsSellable, Is.True);
+        }
+
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>
         private ScriptableObject[] CreateFieldContent()
         {

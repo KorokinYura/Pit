@@ -81,6 +81,15 @@ namespace Pit.Presentation.Units
             }
         }
 
+        /// <summary>
+        /// Hides the off-hand layer (a shield or an off-hand weapon would stand upright over a fallen body). Goes through
+        /// the same cache as <see cref="Apply"/>, so the fade skips the layer and a pooled view shows its off hand again.
+        /// </summary>
+        public void HideOffHand(UnitView view)
+        {
+            Show(view, (int)UnitLayer.OffHand, _hidden);
+        }
+
         /// <summary>Sorts the view's layers for a facing: the facing's order from the config, bottom first; writes only the changed ones.</summary>
         public void Order(UnitView view, Facing facing)
         {

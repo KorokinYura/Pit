@@ -35,12 +35,13 @@ Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing,
 
 ## Large maps and spawn zones (after Plan 04 M3)
 
-Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His four items:
+Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His items:
 
 - Damage spread: every hit's outgoing damage varies by ±10% (design: combat, hits and damage).
 - A limited enemy search distance for characters on autobattle (design: combat, autobattle).
 - Several spawn zones with different enemies on one map (design: world-and-locations, "Planned: large maps with spawn zones").
 - The map painted in the same plan: the field at about 200×200 cells with the zones.
+- Picking a unit matches its drawn size: today only a small circle at the feet is pickable, for example on the rat king, drawn twice a rat's size. **[Yura, 2026-12-08]**
 
 **[builder]** What a map that large needs besides: pathfinding that scales with it (no scratch memory for the whole grid on every search, a bounded search) and a stress test on a 200×200 map against the tick ceiling; the field's spawns, entry and invariant tests updated; possibly spawn spread and packs (design: world-and-locations, "Planned: spawn spread, packs and patrols"); a tile brush that mixes the grass shades.
 

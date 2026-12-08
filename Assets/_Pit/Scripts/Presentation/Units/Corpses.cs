@@ -72,7 +72,7 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// Every unit of the watched location that died in the newest tick and still has a view becomes a corpse where it
-        /// fell (the event's position), its health bar hidden, playing die.
+        /// fell (the event's position), its health bar and off hand hidden, playing die.
         /// </summary>
         private void Bury(EntityViewSet<UnitView> unitViews, float now)
         {
@@ -91,6 +91,7 @@ namespace Pit.Presentation.Units
                 view.Root.transform.localPosition = viewPosition;
                 view.Position = viewPosition;
                 view.HealthBar.gameObject.SetActive(false);
+                _layers.HideOffHand(view);
                 _animator.Fall(view, now);
                 _views.Add(view);
             }

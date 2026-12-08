@@ -447,6 +447,78 @@ namespace Pit.Tests.Presentation
             Assert.That(axe.color, Is.EqualTo(Color.white), "and its color is whole again");
         }
 
+        /// <summary>A fallen unit draws no off hand (a shield or an off-hand weapon would stand upright over the body), facing either way, while it lies and fades.</summary>
+        [TestCase(false, "wooden_shield")]
+        [TestCase(true, "wooden_shield")]
+        [TestCase(false, "iron_sword")]
+        [TestCase(true, "iron_sword")]
+        public void Corpse_OffHandLayerHidden(bool isBackFacing, string offHand)
+        {
+            // Another group watched in the field, so the hero's death leaves the watched location as it is.
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Observe(otherGroup);
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, offHand, _layout.SlotOf(EquipmentSlotKind.OffHand));
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            if (isBackFacing)
+            {
+                StepHero(new float2(0.25f, 0f), 2);
+                Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
+            }
+
+            var shown = Renderer(_hero, UnitLayer.OffHand);
+            var axe = Renderer(_hero, UnitLayer.MainHand);
+            Assert.That(shown.enabled, Is.True, $"precondition: the {offHand} is drawn");
+
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+            Assert.That(shown.enabled, Is.False, $"{offHand} hidden on the corpse");
+            Assert.That(axe.enabled, Is.True, "the rest of the gear stays");
+
+            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds * 0.5f);
+            Assert.That(shown.enabled, Is.False, "still hidden while it lies");
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
+            Assert.That(shown.enabled, Is.False, "and while it fades");
+        }
+
+        [Test]
+        public void PooledView_AfterCorpse_ShowsOffHand()
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Observe(otherGroup);
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            DrawAtAlpha(1f);
+            var heroObject = ViewFor(_hero).Root;
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
+            Assert.That(heroObject.transform.Find("Layers/OffHand").GetComponent<SpriteRenderer>().enabled, Is.False, "the corpse draws no off hand");
+            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
+            Assert.That(heroObject.activeSelf, Is.False, "precondition: back in the pool");
+
+            var third = _sim.Hire("third", "warrior");
+            _sim.Equip(third, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            _sim.SendGroup(_sim.CreateGroup(third), "field");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the corpse's view was taken");
+            AssertShows(third, UnitLayer.OffHand, Item("wooden_shield").Look.Worn.Idle);
+            Assert.That(Renderer(third, UnitLayer.OffHand).color, Is.EqualTo(Item("wooden_shield").Look.Tint));
+        }
+
         /// <summary>
         /// The test rig takes the shipped config's layer orders, the hero holds a sword and a shield, and it is drawn
         /// standing (facing the viewer).

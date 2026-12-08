@@ -22,7 +22,7 @@
 |---|---|---|
 | M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
 | M2 — painted maps | 5–7b | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls; a larger field with grass shades, a road, groves and fence lines in both directions, nearer props drawn over farther ones |
-| M3 — characters | 8–11b | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped; a new character starts in cloth armor |
+| M3 — characters | 8–11c | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped; a new character starts in cloth armor |
 
 ## Global Constraints
 
@@ -697,3 +697,29 @@ Yura's answers to M3's report (2026-12-08).
 - [ ] **Step 3: Implement.** Starting gear is content: no item key appears in code.
 - [ ] **Step 4: Run the touched fixtures and the whole EditMode suite.** Report `rat_king`'s real damage per hit against the warrior at level 1 naked, in the rank-0 kit, and in the full kit with the cloth set (from the shipped stats and `CombatRules`), old and new.
 - [ ] **Step 5: Commit** `feat: starting body armor, stronger rat king, copper ring in shop (Plan 04 Task 11b)`.
+
+### Task 11c: Ring sellable, no shield on the fallen
+
+**Reviewers:** architecture, design
+
+Yura's answers to Task 11a/11b's report (2026-12-08).
+
+**Files:**
+- Modify: `Content/Items/copper_ring.asset` (`IsSellable` on, like the other shop items); any test or doc that pins its flag or lists the unsellable items (economy.md, items-and-enhancement.md only if they mention it)
+- Modify: `Presentation/Units/` (`UnitLayers` and its callers, such as `Corpses` or `UnitAnimator`): the off-hand layer (a shield or an off-hand weapon) is hidden while a unit plays its die clip (a corpse), in both facings, so it no longer stands upright over the fallen body. Presentation only. A pooled view taken afterwards shows its off hand again when its equipment has one.
+- Modify: interface-and-graphics.md ("Character graphics": the off hand is not drawn on a fallen unit, **[Yura, 2026-12-08]**; the off-hand weapon drawn in front of the body facing the viewer like the shield is kept by Yura, **[Yura, 2026-12-08]**)
+- Modify: `docs/plans/roadmap.md`, "Large maps and spawn zones": picking a unit matches its drawn size (today only a small circle at the feet is pickable, for example on the rat king, drawn twice a rat's size) **[Yura, 2026-12-08]**
+- Test: `Tests/EditMode/Presentation/` (corpse and layer tests), `Tests/EditMode/Content/` shipped-content checks, economy sell tests if they pin the ring
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void CopperRing_IsSellable()
+[Test] public void Corpse_OffHandLayerHidden()                 // facing front and facing back
+[Test] public void PooledView_AfterCorpse_ShowsOffHand()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the touched fixtures and the whole EditMode suite.**
+- [ ] **Step 5: Commit** `feat: ring sellable, no shield on the fallen (Plan 04 Task 11c)`.
