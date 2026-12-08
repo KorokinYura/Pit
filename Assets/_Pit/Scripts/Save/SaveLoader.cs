@@ -236,6 +236,18 @@ namespace Pit.Save
                 }
             }
 
+            /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Defend, with a warning.</summary>
+            private GroupTargetMode TargetModeOf(GroupRecord record)
+            {
+                if (Enum.IsDefined(typeof(GroupTargetMode), record.TargetMode))
+                {
+                    return record.TargetMode;
+                }
+
+                Warn($"Group {record.Id} has an unknown target mode {(int)record.TargetMode}; it is loaded as {GroupTargetMode.Defend}.");
+                return GroupTargetMode.Defend;
+            }
+
             /// <summary>
             /// 0 (a save written before the distance was kept) or not a number loads as the default, silently; any other
             /// value outside MinSearchRadius…MaxSearchRadius is clamped into it, with a warning.
@@ -616,7 +628,7 @@ namespace Pit.Save
                 _groups.Add(record.Id, group);
                 _commands.AddComponent(group, new PersistentId { Value = record.Id });
                 _commands.AddComponent(group, new Group { Location = Entity.Null });
-                _commands.AddComponent(group, new GroupTactics { Mode = record.TargetMode });
+                _commands.AddComponent(group, new GroupTactics { Mode = TargetModeOf(record) });
                 var entries = _commands.AddBuffer<GroupMemberEntry>(group);
                 foreach (var character in members)
                 {

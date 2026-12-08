@@ -171,7 +171,16 @@ namespace Pit.Tests.AI
         private SimTestWorld SpreadWorld()
         {
             var sim = new SimTestWorld();
-            sim.DisableSystem<EnemyDecisionSystem>();
+            try
+            {
+                sim.DisableSystem<EnemyDecisionSystem>();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

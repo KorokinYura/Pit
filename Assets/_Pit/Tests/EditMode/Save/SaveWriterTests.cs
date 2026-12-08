@@ -127,6 +127,18 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Write_GroupWithoutTactics_WrittenAsDefend()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.EntityManager.RemoveComponent<GroupTactics>(group);
+
+            var record = _writer.Write(sim.World).Groups.Single();
+
+            Assert.That(record.TargetMode, Is.EqualTo(GroupTargetMode.Defend));
+        }
+
+        [Test]
         public void Write_WatchedGroup_StoresItsId()
         {
             using var sim = new SimTestWorld();

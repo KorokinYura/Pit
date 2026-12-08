@@ -131,10 +131,19 @@ namespace Pit.Tests.Combat
         private SimTestWorld NewSim(ContentDefinitions content, uint seed)
         {
             var sim = new SimTestWorld(content, seed);
-            sim.DisableDecisions();
-            var rules = sim.GetSingleton<CombatRules>();
-            rules.DamageSpreadPercent = Spread;
-            sim.SetSingleton(rules);
+            try
+            {
+                sim.DisableDecisions();
+                var rules = sim.GetSingleton<CombatRules>();
+                rules.DamageSpreadPercent = Spread;
+                sim.SetSingleton(rules);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

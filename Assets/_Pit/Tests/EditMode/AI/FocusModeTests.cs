@@ -155,7 +155,16 @@ namespace Pit.Tests.AI
         private SimTestWorld FocusWorld(ContentDefinitions? content = null)
         {
             var sim = new SimTestWorld(content);
-            sim.DisableSystem<EnemyDecisionSystem>();
+            try
+            {
+                sim.DisableSystem<EnemyDecisionSystem>();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

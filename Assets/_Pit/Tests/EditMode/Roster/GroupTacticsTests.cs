@@ -37,6 +37,20 @@ namespace Pit.Tests.Roster
             Assert.That(ModeOf(sim, group), Is.EqualTo(GroupTargetMode.Spread));
         }
 
+        /// <summary>The determinism hash sees the mode, so two runs that differ only in it can't hash alike.</summary>
+        [Test]
+        public void TargetMode_ChangesStateHash()
+        {
+            using var sim = new SimTestWorld();
+            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
+            sim.Tick();
+            ulong before = new SimStateHasher().Hash(sim);
+
+            sim.EntityManager.SetComponentData(group, new GroupTactics { Mode = GroupTargetMode.Focus });
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
+        }
+
         /// <summary>Every mode the enum defines is accepted, so a new mode can't fall outside the system's check unnoticed.</summary>
         [Test]
         public void SetGroupTargetMode_EveryDefinedMode_Accepted()

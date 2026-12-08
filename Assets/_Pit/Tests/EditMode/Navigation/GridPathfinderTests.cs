@@ -132,6 +132,17 @@ namespace Pit.Tests.Navigation
             }
         }
 
+        /// <summary>
+        /// The start's region has far more cells than the budget; without the region check the search would run out of
+        /// budget and give Partial, and the unit would replan a full-budget search for a goal it can never reach.
+        /// </summary>
+        [Test]
+        public void GoalInOtherRegion_OverBudget_NotFound()
+        {
+            Assert.That(Search(WallColumn(200, x: 100), (20, 100), (180, 100), 50, out var cells), Is.EqualTo(PathResult.NotFound));
+            Assert.That(cells, Is.Empty);
+        }
+
         [Test]
         public void BudgetExceeded_Deterministic()
         {

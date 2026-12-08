@@ -65,7 +65,6 @@ namespace Pit.DevTools
                 ComponentType.ReadOnly<InventorySlot>());
             _groups = Query(
                 ComponentType.ReadOnly<Group>(),
-                ComponentType.ReadOnly<GroupTactics>(),
                 ComponentType.ReadOnly<GroupMemberEntry>(),
                 ComponentType.ReadOnly<PersistentId>());
             _rejectionEvents = Query(ComponentType.ReadOnly<CommandRejectedEvent>());
@@ -196,7 +195,7 @@ namespace Pit.DevTools
                 }
 
                 bool isInLocation = _entityManager.GetComponentData<Group>(entity).Location != Entity.Null;
-                var mode = _entityManager.GetComponentData<GroupTactics>(entity).Mode;
+                var mode = _entityManager.HasComponent<GroupTactics>(entity) ? _entityManager.GetComponentData<GroupTactics>(entity).Mode : GroupTargetMode.Defend;
                 rows.Add(new GroupRow(entity, names, PlaceOf(entity), isInLocation, hasFallen, entity == watched, mode));
             }
 

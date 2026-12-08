@@ -143,6 +143,18 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
+        public void Read_GroupWithoutTactics_ListedAsDefend()
+        {
+            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
+            _sim.EntityManager.RemoveComponent<GroupTactics>(group);
+
+            var groups = _reader.Read().Groups;
+
+            Assert.That(groups.Count, Is.EqualTo(1));
+            Assert.That(groups[0].TargetMode, Is.EqualTo(GroupTargetMode.Defend));
+        }
+
+        [Test]
         public void Read_Groups_WatchedFlag()
         {
             var a = _sim.Hire("a", "warrior");

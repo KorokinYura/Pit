@@ -8,7 +8,8 @@ namespace Pit.Sim.Navigation
     /// octile heuristic, no corner cutting. Only walls block; units are separated by physics.
     /// Deterministic: open-set ties go to the node inserted first. At most <c>maxSearchNodes</c> cells are closed
     /// (expanded); when the budget runs out first the result is <see cref="PathResult.Partial"/>, a path to the closed
-    /// cell with the lowest estimate to the goal (ties: the one closed first). Burst-compatible; all memory comes from a
+    /// cell with the lowest estimate to the goal (ties: the one closed first). A walkable start whose region (baked in
+    /// <see cref="NavGridView"/>) does not hold the goal is NotFound before any search. Burst-compatible; all memory comes from a
     /// reused <see cref="PathScratch"/>, so a search touches only the cells it reaches.
     /// </summary>
     public struct GridPathfinder
@@ -31,6 +32,13 @@ namespace Pit.Sim.Navigation
 
             var size = map.Size;
             if (!map.IsWalkable(goalCell) || math.any(startCell < 0) || math.any(startCell >= size))
+            {
+                return PathResult.NotFound;
+            }
+
+            // The baked regions answer at once what a search would learn only after closing the start's whole region,
+            // which can exceed the budget and give a Partial path toward a goal that can never be reached.
+            if (map.IsWalkable(startCell) && !map.AreConnected(startCell, goalCell))
             {
                 return PathResult.NotFound;
             }
