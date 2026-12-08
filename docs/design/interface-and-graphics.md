@@ -33,6 +33,12 @@
 - **NPC windows** in locations (dialog, quests), opened when the character arrives (see world). **[Yura]**
 - The **group report**, **bestiary** and **loot filter** windows, and the **full inventory** icon on the group panel (see [tracking.md](tracking.md) and items). **[Yura]**
 
+## Planned: weather and night **[Yura, 2026-12-08]**
+
+- Outdoor locations have weather: **sunny**, **cloudy** (cloud shadows drift across the map and are seen on the ground), **windy** (grass sways, trees move), **rain** and **fog**; and there is **night**. **[Yura]**
+- Weather and night are only the look: they change no rule, so combat never depends on them or on which group is watched. **[Yura, 2026-12-08]**
+- **[builder]** Night is a time of day, not a weather: a day and night cycle on game time (its length in `PresentationConfig`) darkens the watched location at night, and any weather can come at night too (rain at night). Each outdoor location has its own weather, which changes now and then (each weather lasts a random time within a range in `PresentationConfig`) with a smooth transition; indoor locations (the cellar, dungeons) have none, which the location asset marks. Since only the watched location is drawn, the weather lives entirely in the presentation; it and the time of day are not saved. Night stays dark enough to feel but never hides units, damage numbers or clicks. Swaying grass and trees are drawn by animating their tiles' sprites, so the map stays the same painted Tilemap. A setting turns weather effects off (saved with the settings, apart from the game save).
+
 ## Damage and heal numbers
 
 - **[builder]** Every hit in the watched location shows its damage as a number over the unit that was hit, damage over time included, and every heal shows the HP it restored (as `+N`). A number rises and fades out (`NumberRise`, `NumberSeconds` in `PresentationConfig`).

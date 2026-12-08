@@ -88,6 +88,16 @@ Ideas for the final version of the game. None of this is built; the order is in 
 - **[builder]** A boss location may also be reached through a passage in a normal location. Going through such a passage is an entry like the send window: it needs a key from the stash and makes the group's instance (with no key the order is refused). A run entered through a passage ends back in the passage's location, at its entry point; a run entered from the send window ends in the hub. A wiped-out group goes back to the hub as usual.
 - **[builder]** A boss run is not saved: after a load, a group that was in a boss instance is back in the hub, and its key stays spent.
 
+### Settlements and reputation **[Yura, 2026-12-08]**
+
+- Friendly camps and villages in locations (the NPCs above) are **settlements**. Doing a settlement's quests (contracts) raises the player's **reputation** with it, and higher reputation opens better goods in its trader and better contracts. **[Yura]** (Idea taken from Stoneshard.)
+- **[builder]** A settlement is content: its NPCs, its trader (an NPC window like a shop, its goods listed by reputation level) and its contracts (repeatable quests given by its NPCs, claimed at them as other NPC quests). Reputation is a whole number per settlement, raised by each claimed quest of that settlement by the quest's reward, saved with the player state. It is never lost, so the game stays calm. Levels and their thresholds are content of the settlement. The hub is not a settlement and has no reputation.
+
+### Generated dungeons **[Yura, 2026-12-08]**
+
+- Besides static locations with painted maps there are **dynamic** ones, dungeons whose map is generated, so the world has both. **[Yura]**
+- **[builder]** A generated map is put together from painted pieces in the content (rooms and corridors drawn like any map, with their own spawn zones), so it looks like the painted locations and the bake checks still apply to each piece. Every entry makes the group its own instance, as boss locations do, with a new map generated from a seed when the instance is created; two groups never share one, and the map is not saved (after a load the group is back in the hub, as after a boss run). How a group gets in (freely, with a key, through a passage) and how a run ends: see the open questions (README, section 6).
+
 ### Freezing empty locations
 
 - A combat location with no group in it is frozen: it is not simulated (its enemies, timers and ground loot wait where they are) until a group enters it again. **[Yura]** **[builder]** This keeps the tick cost tied to the locations being farmed, not to the size of the world (the stress tests, `StressTests.ManyLocations_500Units_TickUnderCeiling`, already show how the cost grows with units). It does not break "combat never depends on which group is watched": a location is frozen only when no group at all is there, watched or not. Ground loot despawn timers and spawn timers pause with it.

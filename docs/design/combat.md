@@ -59,6 +59,16 @@
 - Every hit shows its damage as a number when it lands (see interface and graphics, damage and heal numbers; the colors are **[Yura, 2026-12-07]**). **[builder]** Damage over time shows its numbers too. The number is the hit's damage, even when it is more than the HP the target had left.
 - The impact is the hit frame of the attack animation: the attack clip is timed so that its hit frame and the damage number appear together (see interface and graphics, character graphics).
 
+## Planned: control effects and more damage over time **[Yura, 2026-12-08]**
+
+- New effects for skills, weapons and enemies: **bleeding**, **poison** and **burning** (damage over time) and **stun** and **knockback** (control). **[Yura]** (Idea taken from Stoneshard.)
+- **[builder]** Bleeding, poison and burning are ordinary effects with damage over time (the effect data already has it); once damage types exist (below) each deals its own type, so a resistance to fire weakens burning. A **stun** is a new effect state: while it lasts the unit starts no swing, uses nothing and does not walk (its velocity is set to zero); a swing in progress when the stun lands is wasted and its cooldown stays spent, like a cancelled swing. A unit that comes out of a stun can't be stunned again for `StunImmunityTicks` (content or config), so a group can't keep a boss stunned forever. **Knockback** is applied at the impact: the target is pushed away from the attacker for a short time by setting its velocity (never its position, rule 6 of the guidelines), so walls and bodies stop it. Control effects land by the same debuff chance rule as other debuffs (debuff resist, see buffs and debuffs). Autobattle needs no new rule: a stunned unit simply makes no decision.
+
+## Planned: block, parry and counter **[Yura, 2026-12-08]**
+
+- A shield **blocks** and a weapon **parries**, so a shield and a weapon mean more than their numbers; after a block or a parry a character may **counter** (strike back). **[Yura]** (Idea taken from Stoneshard.)
+- **[builder]** New stats: block chance and block power (from shields, skills, effects), parry chance (from weapons, skills, effects) and counter chance. Only basic attacks and physical skills can be blocked or parried, and a ranged shot (a bow's arrow) only blocked; magic skills and damage over time can't be either. A **block** lowers the hit's damage by the block power percent; a **parry** cancels the hit entirely (its damage and its effect), while a blocked hit's effect still lands. Parry is rolled before block. A **counter** is rolled after a block or a parry: the defender at once deals one basic attack hit to the attacker if it is within the defender's basic attack range, without a swing and without touching the defender's cooldown. Enemies have the stats only if their content gives them. A blocked or parried hit shows a word ("Block", "Parry") instead of or next to its number. With accuracy and dodge (planned, above) the order is: dodge, then parry, then block.
+
 ## Planned: life steal **[Yura, 2026-12-05]**
 
 - Life steal heals the attacker by a share of the damage it deals.

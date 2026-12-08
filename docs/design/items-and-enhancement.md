@@ -62,6 +62,11 @@
 - Crafting works only with the stash, so it works anytime. Content: `Assets/_Pit/Content/Recipes/`.
 - **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
+## Planned: alchemy and cooking **[Yura, 2026-12-08]**
+
+- Potions and food are crafted from **ingredients** that enemies drop and that grow on the maps (herbs). **[Yura]** (Idea taken from Stoneshard.)
+- **[builder]** Both use the crafting mechanism above: a recipe whose result is a consumable, made from the stash. Ingredients are resources, never trophies (trophies stay sell-only, see economy), so a beast may drop both a trophy and an ingredient (a wolf pelt and wolf meat). A potion heals or gives a short buff, as potions do today. A meal gives a long buff, and meals share one exclusive buff group (see skills, planned exclusive buffs), so a character has one meal at a time. Herbs grow at points painted on a map's zones layer as **herb zones**: a herb lies there as ground loot, is picked up by the same rules as any loot and grows again after the zone's respawn time; unlike other ground loot it does not despawn. Recipes may be unlocked by hub building upgrades (see world).
+
 ## Second layer (planned)
 
 - Item sets and set bonuses. **[Yura]**

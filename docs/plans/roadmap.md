@@ -131,3 +131,16 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 - Hub building upgrades, the tavern raising the active character limit (design: world, economy). This fills "other ways to raise the active character limit" of the second layer.
 - Path display setting: the selected character, the whole watched group or none (design: interface). Small; Plan 05, since it needs the settings window (Plan 04 plan, 2026-12-07).
 - Tracking: the group report, the bestiary, the loot filter and the full inventory icon (design: tracking, items).
+
+## Wider game (Yura, 2026-12-08)
+
+Ideas taken from Stoneshard, recorded as planned rules in `docs/design/`; plans and their order are not set yet.
+
+- Weapon skills: each weapon type has its own active and passive skills (design: skills). Goes well with damage types and the second class.
+- Control effects (stun, knockback) and more damage over time (bleeding, poison, burning) (design: combat).
+- Block, parry and counter, new stats (design: combat). Goes well with accuracy and dodge.
+- Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
+- Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Needs exclusive buffs for meals.
+- Settlements and reputation: contracts, a trader whose goods open with reputation (design: world). Needs the friendly NPCs of the final version.
+- Generated dungeons next to the painted locations (design: world). Needs the boss locations' instances.
+- Weather and night, only the look (design: interface). Presentation only; can come at any time after the new character look.
