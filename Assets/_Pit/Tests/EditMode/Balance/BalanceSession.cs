@@ -111,19 +111,19 @@ namespace Pit.Tests.Balance
             if (entities.GetComponentData<Group>(_group).Location == Entity.Null)
             {
                 // Recalled after a wipe: out again.
-                Queue(new SendGroupRequest { Group = _group, LocationId = _location });
+                _sim.Queue(new SendGroupRequest { Group = _group, LocationId = _location });
             }
             else if (_characters.All(character => entities.IsComponentEnabled<Fallen>(character)))
             {
                 // Wiped out: every member lies dead in the location until a recall.
-                Queue(new RecallGroupRequest { Group = _group });
+                _sim.Queue(new RecallGroupRequest { Group = _group });
             }
 
             if (unload)
             {
                 foreach (var character in _characters)
                 {
-                    Queue(new UnloadInventoryRequest { Character = character });
+                    _sim.Queue(new UnloadInventoryRequest { Character = character });
                 }
             }
         }
@@ -163,13 +163,6 @@ namespace Pit.Tests.Balance
             }
 
             return value;
-        }
-
-        private void Queue<T>(T request) where T : unmanaged, IComponentData
-        {
-            var entities = _sim.EntityManager;
-            var entity = entities.CreateEntity();
-            entities.AddComponentData(entity, request);
         }
     }
 }

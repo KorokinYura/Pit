@@ -1066,8 +1066,7 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection);
-            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, new Corpses(_sim.World, _frame.Watched, factory, _frame.Clock, _rig.Animator, _rig.Layers, _rig.Config), new Bodies(_sim.World, _frame.Watched, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, _rig.Destroyer), _rig.Config, _rig.Destroyer);
+            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config));
         }
 
         private ClassAsset ShippedClass(string key)

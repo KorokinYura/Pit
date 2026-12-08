@@ -78,7 +78,7 @@ Assets/_Pit/Content/Items/cloth_cloak.asset, cloth_hood.asset   new (Task 7)
 
 ### System order after this plan (only the changes)
 
-- `RejoinArrivalSystem` runs in the AI group right before `CharacterDecisionSystem`, after movement of the previous tick has settled (it reads positions and clears `Rejoining`; the decision in the same tick already sees the cleared tag).
+- `RejoinArrivalSystem` runs in `SimInputGroup`, after `EnemyDecisionSystem` and right before `CharacterDecisionSystem`, after movement of the previous tick has settled (it reads positions and clears `Rejoining`; the decision in the same tick already sees the cleared tag).
 - `CharacterDeathSystem`, `RejoinGroupSystem`, `RecallGroupSystem`, `SendGroupSystem` keep their places.
 
 ---
@@ -176,7 +176,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 ```
 
 - [ ] **Step 2: Run, expect failures.**
-- [ ] **Step 3: Implement.** `RejoinArrivalSystem` iterates only enabled `Rejoining` (an empty query costs nothing); no per-tick allocation outside Temp.
+- [ ] **Step 3: Implement.** `RejoinArrivalSystem` iterates only enabled `Rejoining` (an empty query costs one `IsEmpty` check); no per-tick allocation outside Temp.
 - [ ] **Step 4: Run the whole EditMode suite** plus the AI stress test (`tools/run-editmode-tests.ps1` only if the editor is closed; otherwise listed as pending).
 - [ ] **Step 5: Commit** `feat: a rejoined leader walks to its group first (Death Task 3)`.
 
@@ -210,7 +210,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 **Reviewers:** architecture, design, performance
 
 **Files:**
-- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`, disposed with it; synced inside `UnitViews.Sync` after the living units are drawn and before `Corpses` and `EndFrame`, so a dying unit's view is still there to read its facing): its own `EntityViewSet<UnitView>` over a read-only query of `FallenBody` + `LocalTransform` + `LocationId` (views from `UnitViewFactory`, its own pool, never mixed with the unit views'), synced on a new tick or a watched-location change: a new view is styled from the body's character (`Character.ClassId` look, `EquipmentSlot` gear) and, when that character's `UnitDiedEvent` is in the newest tick, plays die from frame 0 facing as the unit's view faced (read with `TryGet`, never taken), else shows the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; a body gone → its view is restored and released by its set
+- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`, a singleton the container disposes, `UnitViews` does not own it; synced inside `UnitViews.Sync` after the living units are drawn and before `Corpses` and `EndFrame`, so a dying unit's view is still there to read its facing): its own `EntityViewSet<UnitView>` over a read-only query of `FallenBody` + `LocalTransform` + `LocationId` (views from `UnitViewFactory`, its own pool, never mixed with the unit views'), synced on a new tick or a watched-location change: a new view is styled from the body's character (`Character.ClassId` look, `EquipmentSlot` gear) and, when that character's `UnitDiedEvent` is in the newest tick, plays die from frame 0 facing as the unit's view faced (read with `TryGet`, never taken), else shows the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; a body gone → its view is restored and released by its set
 - Modify: `Presentation/Units/Corpses.cs` (skips a victim whose `Fallen` is enabled: a character with a body; its unit view is released as any gone entity's, so nothing is drawn twice; a wiped group's last death is unchanged), `UnitViews.cs`, `PresentationInstaller.cs`
 - Modify: `docs/architecture/presentation.md` ("Swings and deaths on screen": bodies), `docs/design/interface-and-graphics.md` (corpse line 60: enemies only, characters lie until their body is gone; in line 61 only the sentence about a rejoined character next to its own fading body goes, the wipe sentence stays; the bodies bullet of "Planned: the new character look" moves into the current rules)
 - Test: `Tests/EditMode/Presentation/BodiesTests.cs` (new), `UnitViewsTests.cs`, `SelectionTests.cs`

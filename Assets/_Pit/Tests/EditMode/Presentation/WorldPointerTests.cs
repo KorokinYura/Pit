@@ -35,8 +35,7 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
-            _units = new UnitViews(_sim.World, _watched, _projection, _clock, factory, _rig.Looks, _rig.Layers, _rig.Animator, new Corpses(_sim.World, _watched, factory, _clock, _rig.Animator, _rig.Layers, _rig.Config), new Bodies(_sim.World, _watched, _clock, factory, _rig.Looks, _rig.Layers, _rig.Animator, _rig.Destroyer), _rig.Config, _rig.Destroyer);
+            _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _);
             _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);

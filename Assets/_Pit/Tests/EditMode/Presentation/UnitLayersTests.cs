@@ -74,11 +74,8 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _layers = new UnitLayers(assets, _rig.Config);
             var animator = new UnitAnimator(_rig.Config, _layers);
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
-            var corpses = new Corpses(_sim.World, _watched, factory, _clock, animator, _layers, _rig.Config);
             var looks = new UnitLooks(assets, _rig.Config);
-            _bodies = new Bodies(_sim.World, _watched, _clock, factory, looks, _layers, animator, _rig.Destroyer);
-            _views = new UnitViews(_sim.World, _watched, _projection, _clock, factory, looks, _layers, animator, corpses, _bodies, _rig.Config, _rig.Destroyer);
+            _views = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies, looks, _layers, animator);
 
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);

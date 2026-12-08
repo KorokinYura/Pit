@@ -215,7 +215,6 @@ namespace Pit.Tests.AI
             return sim.EntityManager.GetComponentData<GroupMember>(character).Group;
         }
 
-
         private void SetRegroup(SimTestWorld sim, float distance, float stopDistance)
         {
             var rules = sim.GetSingleton<DecisionRules>();

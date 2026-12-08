@@ -13,9 +13,10 @@ using Unity.Transforms;
 namespace Pit.Tests.AI
 {
     /// <summary>
-    /// A member that comes back with Rejoin first walks to its group while the next living member leads (Yura,
-    /// 2026-12-08): it is back once within RegroupDistance of that leader (edge distance) or once no other member is
-    /// alive. The arena has no enemies, so every member is idle; bodies are 0.3 in radius.
+    /// A member that comes back with Rejoin walks from the entry to its group first, while the next living member leads
+    /// (Yura, 2026-12-08): it is back once within RegroupDistance of that leader (edge distance). With nobody else
+    /// alive, the first one back leads at once. The arena has no enemies, so every member is idle; bodies are 0.3 in
+    /// radius.
     /// </summary>
     public sealed class RejoinLeaderTests
     {

@@ -172,7 +172,6 @@ namespace Pit.Tests.AI
             return (a, b, c);
         }
 
-
         private void SetRegroup(SimTestWorld sim, float distance, float stopDistance)
         {
             var rules = sim.GetSingleton<DecisionRules>();

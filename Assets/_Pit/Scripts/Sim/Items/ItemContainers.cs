@@ -165,7 +165,13 @@ namespace Pit.Sim.Items
         /// </summary>
         public bool TakesHubActions(in ItemContainerRef container, ComponentLookup<Fallen> fallen)
         {
-            return IsInHub(container) && !(fallen.HasComponent(container.Owner) && fallen.IsComponentEnabled(container.Owner));
+            return IsInHub(container) && !IsFallen(container.Owner, fallen);
+        }
+
+        /// <summary>Whether an owner is a fallen character (dead, lying in a location); anything else is not.</summary>
+        public bool IsFallen(Entity owner, ComponentLookup<Fallen> fallen)
+        {
+            return fallen.HasComponent(owner) && fallen.IsComponentEnabled(owner);
         }
 
         private void TrimEmptyTail(DynamicBuffer<InventorySlot> inventory)

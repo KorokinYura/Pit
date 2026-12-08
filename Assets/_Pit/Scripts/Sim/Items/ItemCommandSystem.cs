@@ -159,7 +159,7 @@ namespace Pit.Sim.Items
                     return false;
                 }
 
-                if (IsFallen(from.Owner) || IsFallen(to.Owner))
+                if (Containers.IsFallen(from.Owner, Fallen) || Containers.IsFallen(to.Owner, Fallen))
                 {
                     reason = "A dead character takes no item orders.";
                     return false;
@@ -484,11 +484,6 @@ namespace Pit.Sim.Items
                 }
 
                 displacedSlots.Add(slot);
-            }
-
-            private bool IsFallen(Entity owner)
-            {
-                return Fallen.HasComponent(owner) && Fallen.IsComponentEnabled(owner);
             }
 
             private void TakeFrom(in ItemContainerRef container, int slot, in ItemStack stack, int count)

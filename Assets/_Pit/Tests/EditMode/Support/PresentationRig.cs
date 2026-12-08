@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using TMPro;
 using Unity.Cinemachine;
@@ -124,6 +125,22 @@ namespace Pit.Tests.Support
 
         /// <summary>Destroys presentation objects, as the presentation container's one does.</summary>
         public ViewDestroyer Destroyer { get; } = new ViewDestroyer();
+
+        /// <summary>
+        /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
+        /// called from in tests. Looks, layers and animator default to the rig's; the caller disposes the bodies (an
+        /// out parameter, as UnitViews does not own them).
+        /// </summary>
+        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null)
+        {
+            looks ??= Looks;
+            layers ??= Layers;
+            animator ??= Animator;
+            var factory = new UnitViewFactory(Scene, Config, projection);
+            var corpses = new Corpses(sim.World, watched, factory, clock, animator, layers, Config);
+            bodies = new Bodies(sim.World, watched, clock, factory, looks, layers, animator, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, looks, layers, animator, corpses, bodies, Config, Destroyer);
+        }
 
         /// <summary>The screen point (camera pixels) that shows a point of the view root's space.</summary>
         public Vector2 ToScreen(Vector3 viewPosition)

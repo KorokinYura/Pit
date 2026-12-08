@@ -658,7 +658,7 @@ namespace Pit.Save
                 int locationIndex = _content.Value.FindLocation(locationId);
                 if (locationIndex < 0)
                 {
-                    Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.");
+                    Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
                     return;
                 }
 
@@ -666,13 +666,32 @@ namespace Pit.Save
                 {
                     // A pending send to the hub is written as is; a reentry there would be refused and leave the dead
                     // members fallen in a hub group, so it is repaired like an unknown location.
-                    Warn($"Group {record.Id} was saved going into the hub location {record.LocationId}; it stays in the hub.");
+                    Warn($"Group {record.Id} was saved going into the hub location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
                     return;
                 }
 
                 RestoreFallen(members);
                 _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
                 _fieldGroupIds.Add(record.Id);
+            }
+
+            /// <summary>
+            /// For a repaired group that stays in the hub: takes its members saved as fallen out of the fallen set, so they
+            /// load as living and are not warned about again at the end of the load; returns the sentence naming them for
+            /// the group's own warning, empty when nobody was fallen.
+            /// </summary>
+            private string TakeFallenAsLiving(List<Entity> members)
+            {
+                var names = new List<string>();
+                foreach (var character in members)
+                {
+                    if (_fallen.Remove(character, out var record))
+                    {
+                        names.Add($"'{record.Name}'");
+                    }
+                }
+
+                return names.Count == 0 ? string.Empty : $" Fallen {string.Join(", ", names)} loaded as living.";
             }
 
             /// <summary>

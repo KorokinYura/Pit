@@ -6,7 +6,7 @@
 
 - The player creates the first character in the character editor (appearance and a starter class). **[Yura]** **[builder]** It is the first free hire (`FreeHires`); hiring later characters stays in the tavern.
 - The character appears in a small **allied camp** in a combat location, not in the hub. **[Yura]** **[builder]** It starts in a group of its own, so every group rule applies from the first moment.
-- **[builder]** The hub is closed until the tutorial reaches the crafting step (step 7). Until then the group can't be recalled, and a wiped-out group comes back at the camp's entry point instead of the hub. This now conflicts with the rule that a wiped group lies in its location until Recall (Yura, 2026-12-08); see README, open questions.
+- **[builder]** The hub is closed until the tutorial reaches the crafting step (step 7). Until then the group can't be recalled (Recall is not available), so a wiped-out group lies in its location like anywhere else and comes back only with Rejoin. **[Yura, 2026-12-09]**
 
 ## Tutorial steps
 

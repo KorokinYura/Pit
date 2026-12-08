@@ -25,6 +25,8 @@ namespace Pit.Presentation.Follow
         private readonly EntityQuery _livingCharacters;
 
         // The last search that found nothing: what it searched for and the query's order version then.
+        // Assumes a member becomes selectable again only through a structural change (Rejoin re-adds the unit components);
+        // a member move between groups inside a location, or a revive by a bit flip alone, must invalidate it.
         private bool _foundNothing;
         private Entity _searchedGroup;
         private int _searchedIndex;

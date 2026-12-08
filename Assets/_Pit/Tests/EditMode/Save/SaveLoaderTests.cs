@@ -520,7 +520,8 @@ namespace Pit.Tests.Save
 
         /// <summary>
         /// A group saved "in" the hub location (a pending send to the hub is written as is) is repaired like one saved in an
-        /// unknown location: it stays in the hub, its dead member loads living, a warning for each, and no body anywhere.
+        /// unknown location: it stays in the hub, its dead member loads living, one warning for the group that names the
+        /// member (it is not warned about again), and no body anywhere.
         /// </summary>
         [Test]
         public void Load_GroupSavedInHub_MembersLiving()
@@ -531,8 +532,9 @@ namespace Pit.Tests.Save
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
             sim.Tick(2);
 
-            Assert.That(report.Warnings.Count, Is.EqualTo(2), string.Join("; ", report.Warnings));
+            Assert.That(report.Warnings.Count, Is.EqualTo(1), string.Join("; ", report.Warnings));
             Assert.That(report.Warnings[0], Does.Contain("hub"));
+            Assert.That(report.Warnings[0], Does.Contain("'a'"), "the fallen member is named once, in the group's warning");
             Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
             foreach (string name in new[] { "a", "b" })
             {
