@@ -27,10 +27,14 @@ namespace Pit.ContentAssets
         public StatBlock GrowthPerLevel;
         [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
         public float BodyRadius = 0.3f;
+        [Tooltip("How it is drawn; read by presentation only. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
+        public BodyLook Look = new BodyLook();
         public SkillAsset? BasicAttack;
         [Tooltip("All class skills, the basic attack included.")]
         public List<SkillAsset> Skills = new List<SkillAsset>();
         [Tooltip("Skills learned later in the hub.")]
         public List<LearnableSkillEntry> Learnable = new List<LearnableSkillEntry>();
+        [Tooltip("Main-slot equipment a new character of this class starts wearing (fresh, enhancement 0, free); at most one item per slot.")]
+        public List<ItemAsset> StartingGear = new List<ItemAsset>();
     }
 }

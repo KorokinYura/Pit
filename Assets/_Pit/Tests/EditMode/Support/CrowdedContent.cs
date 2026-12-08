@@ -6,9 +6,10 @@ using Unity.Mathematics;
 namespace Pit.Tests.Support
 {
     /// <summary>
-    /// Test content plus locations "crowd0".. full of rats (open, or walled in a serpentine), and a "tank" warrior class
-    /// sturdy enough to fight them all for a whole measurement. The attacks and the group buff swing as the shipped ones
-    /// do (slash and bite 4 ticks to impact, battle_cry 5), so the measured ticks include swings.
+    /// Test content plus locations "crowd0".. full of rats (open, or walled in a serpentine), a "tank" warrior class
+    /// sturdy enough to fight them all for a whole measurement, and stand-ins for the shipped cloth armor and boots. The attacks and the
+    /// group buff swing as the shipped ones do (slash and bite 4 ticks to impact, battle_cry 5), so the measured ticks
+    /// include swings.
     /// </summary>
     public sealed class CrowdedContent
     {
@@ -43,6 +44,11 @@ namespace Pit.Tests.Support
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
             });
+
+            // A test stand-in for the shipped cloth boots: the same key, so the shipped looks draw it and the view stress tests
+            // can dress characters in four drawn pieces (the test content has a shipped weapon, helmet and cloth_armor, not
+            // boots). Its stats and price are the test's own, not the shipped ones.
+            content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
 
             int columns = (int)math.ceil(math.sqrt(enemiesPerLocation));
             var spacing = columns > 1 ? (new float2(size) - FirstSpawn - LastSpawnMargin) / (columns - 1) : float2.zero;

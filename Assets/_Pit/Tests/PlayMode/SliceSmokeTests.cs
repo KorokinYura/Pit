@@ -1,25 +1,23 @@
-using System;
 using System.Collections;
-using System.IO;
+using System.Linq;
 using NUnit.Framework;
-using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
-using Pit.Sim.Core;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
+using Pit.Sim.Navigation;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using VContainer;
 using Object = UnityEngine.Object;
@@ -29,23 +27,34 @@ namespace Pit.Tests.PlayMode
     /// <summary>
     /// The whole slice in play mode: the real scenes, Quick start and a minute of fighting. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode, which points the save at a scratch directory: the game loads its
-    /// save on the first frame and writes it when play mode ends.
+    /// save on the first frame and writes it when play mode ends. Play mode, and so the world, lasts the whole run, and
+    /// the order of the fixtures is not guaranteed (Unity's NUnit takes [Order] on methods only): it starts the game itself
+    /// whatever ran before, and its tear-down turns the decisions back on.
     /// </summary>
     public sealed class SliceSmokeTests
     {
-        private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
-        private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const string ScreenshotName = "slice-smoke.png";
-        private const float LoadSeconds = 10f;
+        private const string GearScreenshotName = "slice-smoke-gear.png";
+        // The gear picture: the middle of the screen (the camera follows the hero), this many pixels, scaled up.
+        private const int GearCropWidth = 160;
+        private const int GearCropHeight = 120;
+        private const int GearCropScale = 4;
         private const float PlaySeconds = 60f;
         private const float PlayTimeScale = 4f;
         // Game seconds the run may go on after PlaySeconds until a damage or heal number is on screen for the screenshot.
         private const float NumberWaitSeconds = 20f;
+        // The gear picture: the hero is moved to a walkable cell at least this far (cells) from every other living unit,
+        // with this many walkable cells around it, and the run goes on (game seconds) until no number is on screen.
+        private const float LoneDistance = 5f;
+        private const int LoneMargin = 2;
+        private const float LoneWaitSeconds = 10f;
         private const float CameraTolerance = 0.5f;
         // Unit views are built in code under this name (UnitViewFactory); loot views share the view root.
         private const string UnitViewName = "Unit";
 
+        private readonly GameScenes _game = new GameScenes();
         private float _timeScale;
+        private bool _decisionsOff;
 
         [SetUp]
         public void SetUp()
@@ -57,33 +66,25 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            if (_decisionsOff)
+            {
+                _game.SetDecisions(true);
+                _decisionsOff = false;
+            }
         }
 
         [UnityTest]
         public IEnumerator QuickStart_FieldDrawnHeroFightsNoErrors()
         {
             // Before anything is loaded: without -pitSaveDir the game would load and then overwrite the player's own save.
-            string defaultDirectory = Application.persistentDataPath;
-            if (new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), defaultDirectory) == defaultDirectory)
+            if (!_game.UsesScratchSave())
             {
                 Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
             }
 
-            yield return LoadScenes();
-            var world = World.DefaultGameObjectInjectionWorld;
-            // Owned by the world and disposed with it.
-            var simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
-            float deadline = Time.realtimeSinceStartup + LoadSeconds;
-            var devTools = FindScope();
-            while ((simConfig.IsEmpty || devTools == null) && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-                devTools = FindScope();
-            }
-
-            Assert.That(simConfig.IsEmpty, Is.False, $"the simulation subscene was not loaded within {LoadSeconds} s");
-            Assert.That(devTools, Is.Not.Null, $"the DevTools scope was not built within {LoadSeconds} s");
-            var container = devTools!.Container;
+            yield return _game.Load();
+            var world = _game.World;
+            var container = _game.Container;
 
             container.Resolve<QuickStart>().Start();
             Time.timeScale = PlayTimeScale;
@@ -129,46 +130,191 @@ namespace Pit.Tests.PlayMode
             Assert.That(units.TryGetViewPosition(hero, out var viewPosition), Is.True, "the hero is drawn");
             var heroOnScreen = scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(scene.CameraTarget.position, heroOnScreen), Is.LessThan(CameraTolerance), "the camera follows the hero");
+            AssertDrawnAsShippedWarrior(container, units, hero);
 
-            SaveScreenshot(scene.Camera);
+            var screenshot = _game.Capture(scene.Camera);
+            _game.Save(screenshot, ScreenshotName);
+            Object.Destroy(screenshot);
+
+            // A new hire wears only its class's starting gear: dress the hero in one shipped item per drawn slot for a
+            // picture of the gear (the equipment buffer is written as SimTestWorld.Equip does). With the decisions off and
+            // everyone stopped, the hero stands alone, so no other unit's bar or number covers it, until no number is left
+            // on screen.
+            _game.SetDecisions(false);
+            _decisionsOff = true;
+            StandAlone(world.EntityManager, watched.Index, hero);
+            Dress(world.EntityManager, hero);
+            Time.timeScale = 1f;
+            float lonely = Time.time + LoneWaitSeconds;
+            do
+            {
+                yield return null;
+            }
+            while (numbers.ActiveCount > 0 && Time.time < lonely);
+
+            Assert.That(numbers.ActiveCount, Is.Zero, "the numbers faded for the gear picture");
+            Time.timeScale = 0f;
+            // Zoomed in as far as a player can, for the picture.
+            var rig = container.Resolve<CameraRig>();
+            var config = container.Resolve<PresentationConfig>();
+            rig.Zoom((config.MinZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return null;
+            yield return null;
+            AssertGearShown(units, hero);
+            SaveGearCloseUp(scene.Camera);
             LogAssert.NoUnexpectedReceived();
         }
 
-        private IEnumerator LoadScenes()
+        /// <summary>The hero's view draws the shipped warrior's look, not the fallback mannequin.</summary>
+        private void AssertDrawnAsShippedWarrior(IObjectResolver container, UnitViews units, Entity hero)
         {
-            // Additive, so the test runner's own scene stays; the DevTools bootstrap only runs when the game starts in Main.
-            yield return SceneManager.LoadSceneAsync(MainScenePath, LoadSceneMode.Additive);
-            SceneManager.SetActiveScene(SceneManager.GetSceneByPath(MainScenePath));
-            if (!SceneManager.GetSceneByPath(DevToolsScenePath).isLoaded)
+            var assets = container.Resolve<ContentAssetIndex>();
+            var config = container.Resolve<PresentationConfig>();
+            Assert.That(assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True, "the warrior ships");
+            Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
+            Assert.That(view!.Look, Is.SameAs(warrior!.Look), "the hero's view draws the warrior's look");
+            Assert.That(view.Look, Is.Not.SameAs(config.FallbackLook), "not the fallback");
+            Assert.That(view.Body.sprite, Is.Not.Null, "the body shows a frame");
+        }
+
+        /// <summary>
+        /// Stops every living unit of the location and moves the hero to the walkable cell farthest from the others (at
+        /// least <see cref="LoneDistance"/> cells, with walkable cells all around).
+        /// </summary>
+        private void StandAlone(EntityManager entityManager, int locationIndex, Entity hero)
+        {
+            var location = _game.FindLocation(locationIndex);
+            var grid = _game.NavGrid(location);
+            var living = _game.Living(locationIndex);
+            foreach (var unit in living)
             {
-                yield return SceneManager.LoadSceneAsync(DevToolsScenePath, LoadSceneMode.Additive);
+                if (entityManager.HasComponent<MoveIntent>(unit))
+                {
+                    entityManager.SetComponentEnabled<MoveIntent>(unit, false);
+                }
+            }
+
+            var others = living.Where(unit => unit != hero).Select(unit => entityManager.GetComponentData<LocalTransform>(unit).Position.xy).ToArray();
+            var heroCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(hero).Position.xy);
+            float farthest = -1f;
+            var best = heroCell;
+            for (int y = LoneMargin; y < grid.Size.y - LoneMargin; y++)
+            {
+                for (int x = LoneMargin; x < grid.Size.x - LoneMargin; x++)
+                {
+                    var cell = new int2(x, y);
+                    if (!IsOpen(grid, cell) || !grid.AreConnected(heroCell, cell))
+                    {
+                        continue;
+                    }
+
+                    var position = grid.ToWorld(cell);
+                    float nearest = others.Length > 0 ? others.Min(other => math.distance(other, position)) : float.MaxValue;
+                    if (nearest > farthest)
+                    {
+                        farthest = nearest;
+                        best = cell;
+                    }
+                }
+            }
+
+            Assert.That(farthest, Is.GreaterThanOrEqualTo(LoneDistance), "a free spot for the gear picture");
+            var transform = entityManager.GetComponentData<LocalTransform>(hero);
+            transform.Position = new float3(grid.ToWorld(best), transform.Position.z);
+            entityManager.SetComponentData(hero, transform);
+        }
+
+        /// <summary>Whether a cell and every cell within <see cref="LoneMargin"/> of it are walkable (no wall drawn over the hero).</summary>
+        private bool IsOpen(NavGridView grid, int2 cell)
+        {
+            for (int y = -LoneMargin; y <= LoneMargin; y++)
+            {
+                for (int x = -LoneMargin; x <= LoneMargin; x++)
+                {
+                    if (!grid.IsWalkable(cell + new int2(x, y)))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>
+        /// Writes the gear straight into the hero's EquipmentSlot buffer on the main thread, the change-version blind spot
+        /// the guidelines name (section 5, equipment layers): a main-thread write after the views' last walk and before any
+        /// system runs carries that walk's version and is not seen. Here the order makes it seen: the test resumes after this
+        /// frame's world update (whose systems moved the version past the last walk's, timeScale 0 or not) and before the
+        /// presentation's LateTick walk, so the write is newer than the last walk. Equipping through the item command path
+        /// would need a stash item instance per piece; the item systems are tested on their own.
+        /// </summary>
+        private void Dress(EntityManager entityManager, Entity hero)
+        {
+            var gear = new (EquipmentSlotKind Slot, string Item)[]
+            {
+                (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
+                (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
+            };
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
+            foreach (var (slot, item) in gear)
+            {
+                for (int i = 0; i < equipment.Length; i++)
+                {
+                    if (equipment[i].Kind == slot)
+                    {
+                        var dressed = equipment[i];
+                        dressed.ItemId = new ContentId(item);
+                        dressed.Instance = Entity.Null;
+                        equipment[i] = dressed;
+                        break;
+                    }
+                }
+            }
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
+        }
+
+        private void AssertGearShown(UnitViews units, Entity hero)
+        {
+            Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            {
+                var renderer = view!.Renderers[(int)layer];
+                Assert.That(renderer.enabled && renderer.sprite != null, Is.True, $"the hero's {layer} gear is drawn");
             }
         }
 
-        private DevToolsLifetimeScope? FindScope()
+        /// <summary>The middle of the screen, where the followed hero stands, scaled up so the gear can be seen.</summary>
+        private void SaveGearCloseUp(Camera camera)
         {
-            var scope = Object.FindAnyObjectByType<DevToolsLifetimeScope>();
-            return scope != null && scope.Container != null ? scope : null;
+            var screenshot = _game.Capture(camera);
+            var closeUp = new Texture2D(GearCropWidth * GearCropScale, GearCropHeight * GearCropScale, TextureFormat.RGB24, false);
+            try
+            {
+                int left = (screenshot.width - GearCropWidth) / 2;
+                int bottom = (screenshot.height - GearCropHeight) / 2;
+                for (int y = 0; y < closeUp.height; y++)
+                {
+                    for (int x = 0; x < closeUp.width; x++)
+                    {
+                        closeUp.SetPixel(x, y, screenshot.GetPixel(left + x / GearCropScale, bottom + y / GearCropScale));
+                    }
+                }
+
+                closeUp.Apply();
+                _game.Save(closeUp, GearScreenshotName);
+            }
+            finally
+            {
+                Object.Destroy(screenshot);
+                Object.Destroy(closeUp);
+            }
         }
 
         private void AssertOneViewPerLivingUnit(EntityManager entityManager, int locationIndex, PresentationScene scene, UnitViews units)
         {
-            // The query UnitViews draws: living units of the watched location.
-            using var query = entityManager.CreateEntityQuery(new EntityQueryDesc
-            {
-                All = new[]
-                {
-                    ComponentType.ReadOnly<LocalTransform>(),
-                    ComponentType.ReadOnly<Team>(),
-                    ComponentType.ReadOnly<BodyRadius>(),
-                    ComponentType.ReadOnly<Health>(),
-                    ComponentType.ReadOnly<FinalStats>(),
-                    ComponentType.ReadOnly<LocationId>(),
-                },
-                None = new[] { ComponentType.ReadOnly<Dead>() },
-            });
-            query.SetSharedComponentFilter(new LocationId { Index = locationIndex });
-            using var living = query.ToEntityArray(Allocator.Temp);
+            var living = _game.Living(locationIndex);
             Assert.That(living.Length, Is.GreaterThan(1), "the hero and enemies are in the field");
             foreach (var unit in living)
             {
@@ -184,7 +330,8 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            Assert.That(drawn, Is.EqualTo(living.Length), "one drawn view per living unit, none left over");
+            // Fallen units lie as corpses for a while (CorpseSeconds): drawn, but no unit's view.
+            Assert.That(drawn, Is.EqualTo(living.Length + units.CorpseCount), "one drawn view per living unit and corpse, none left over");
         }
 
         /// <summary>Whether there is exactly one character and its group is in a location.</summary>
@@ -206,38 +353,6 @@ namespace Pit.Tests.PlayMode
             using var characters = query.ToEntityArray(Allocator.Temp);
             Assert.That(characters.Length, Is.EqualTo(1), "Quick start on a new save hires one hero");
             return characters[0];
-        }
-
-        /// <summary>
-        /// Renders the main camera into a texture and writes it to TestResults: a batchmode editor has no Game view for
-        /// ScreenCapture to read.
-        /// </summary>
-        private void SaveScreenshot(Camera camera)
-        {
-            int width = camera.pixelWidth > 0 ? camera.pixelWidth : 1280;
-            int height = camera.pixelHeight > 0 ? camera.pixelHeight : 720;
-            var target = new RenderTexture(width, height, 24);
-            var image = new Texture2D(width, height, TextureFormat.RGB24, false);
-            var previous = RenderTexture.active;
-            try
-            {
-                var request = new RenderPipeline.StandardRequest { destination = target };
-                Assert.That(RenderPipeline.SupportsRenderRequest(camera, request), Is.True, "the render pipeline renders a camera on request");
-                RenderPipeline.SubmitRenderRequest(camera, request);
-                RenderTexture.active = target;
-                image.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                image.Apply();
-                string directory = Path.Combine(Directory.GetParent(Application.dataPath)!.FullName, "TestResults");
-                Directory.CreateDirectory(directory);
-                File.WriteAllBytes(Path.Combine(directory, ScreenshotName), image.EncodeToPNG());
-            }
-            finally
-            {
-                RenderTexture.active = previous;
-                Object.Destroy(image);
-                target.Release();
-                Object.Destroy(target);
-            }
         }
     }
 }

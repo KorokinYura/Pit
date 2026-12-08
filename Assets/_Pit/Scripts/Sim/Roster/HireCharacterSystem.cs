@@ -11,7 +11,8 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Hires characters of known classes into the pool, with level 1 stats from the class (see CharacterFactory). The
+    /// Hires characters of known classes into the pool, with level 1 stats from the class, wearing its starting gear for
+    /// free (see CharacterFactory.CreateNew); the first character of a new game is hired here too. The
     /// first character must be of a starter class; each hire pays EconomyRules.CalculateHireCost from the wallet.
     /// Requests are handled in class and name order, so who is hired when gold runs short never depends on entity indices
     /// (several requests in one tick are a batch; the UI sends one per click).
@@ -79,7 +80,7 @@ namespace Pit.Sim.Roster
 
                 wallet.Gold -= cost;
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
-                characters.Create(ids.Allocate(), request.Name, ref characterClass, stats, config);
+                characters.CreateNew(ids.Allocate(), request.Name, ref characterClass, stats, config);
                 hiredCount++;
             }
 

@@ -91,6 +91,8 @@ namespace Pit.Sim.Content
         public ContentId BasicAttackSkillId;
         public BlobArray<ContentId> SkillIds;
         public BlobArray<LearnableSkillBlob> Learnable;
+        /// <summary>What a new character of the class starts wearing, in definition order.</summary>
+        public BlobArray<StartingGearBlob> StartingGear;
 
         ContentId IContentEntry.Id => Id;
 
@@ -107,6 +109,14 @@ namespace Pit.Sim.Content
 
             return -1;
         }
+    }
+
+    /// <summary>A main-slot item a new character starts wearing, and the equipment layout slot it goes into.</summary>
+    public struct StartingGearBlob
+    {
+        public ContentId ItemId;
+        /// <summary>An EquipmentLayout index: the first slot that fits the item.</summary>
+        public int Slot;
     }
 
     public struct LearnableSkillBlob

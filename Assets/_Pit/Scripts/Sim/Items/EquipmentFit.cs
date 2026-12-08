@@ -47,6 +47,12 @@ namespace Pit.Sim.Items
             }
         }
 
+        /// <summary>Whether a main-hand item of the type needs the off hand empty (a two-handed weapon).</summary>
+        public bool BlocksOffHand(EquipmentType type)
+        {
+            return type == EquipmentType.TwoHandedWeapon;
+        }
+
         /// <summary>
         /// One-handed weapons fit either hand, two-handed weapons the main hand, shields the
         /// off hand; every other type fits the slot kind of the same name.

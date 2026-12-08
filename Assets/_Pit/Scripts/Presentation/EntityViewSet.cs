@@ -8,7 +8,8 @@ namespace Pit.Presentation
     /// <summary>
     /// The pooled views of the entities one read-only query matches in the watched location. Per frame:
     /// <see cref="BeginFrame"/>, <see cref="SelectLocation"/>, <see cref="Get"/> for every entity the query returns,
-    /// <see cref="EndFrame"/>. A view is created when its entity first appears and released when it is not asked for in a
+    /// <see cref="EndFrame"/>. A view can outlive its entity's membership (a corpse): <see cref="TryTake"/>, then
+    /// <see cref="Release"/>. A view is created when its entity first appears and released when it is not asked for in a
     /// frame (gone, or the watched location changed); views are keyed by the whole <see cref="Entity"/>, so a reused
     /// entity index is a new view, and a released entity is never read again. <see cref="Dispose"/> destroys every view,
     /// drawn or pooled (through its <see cref="ViewPool{TView}"/>).
@@ -67,6 +68,21 @@ namespace Pit.Presentation
         public bool TryGet(Entity entity, out TView view)
         {
             return _views.TryGetValue(entity, out view);
+        }
+
+        /// <summary>
+        /// Takes an entity's view out of the set without releasing it: it stays shown and taken, no longer keyed by the
+        /// entity, until the caller hands it to <see cref="Release"/> (or <see cref="Dispose"/> destroys it).
+        /// </summary>
+        public bool TryTake(Entity entity, out TView view)
+        {
+            return _views.Remove(entity, out view);
+        }
+
+        /// <summary>Returns a view taken out with <see cref="TryTake"/> to the pool.</summary>
+        public void Release(TView view)
+        {
+            _pool.Release(view);
         }
 
         /// <summary>Returns the views of entities not drawn this frame to the pool.</summary>

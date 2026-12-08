@@ -1,25 +1,42 @@
+using Pit.ContentAssets;
+using Pit.Presentation.Units;
 using TMPro;
 using UnityEngine;
 
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab): sprites, the number font, colors, sizes, sorting layers, the zoom range, panning and the arrow-key step. Two kinds of tile:
-    /// a ground tile is one unit of the simulation's local positions (snap distance; bodies take their size from the
-    /// footprint, BodyRadius in ground tiles), a screen tile is the width of a grid cell on screen (health bar, loot and number sizes).
+    /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
+    /// classes, enemies and items (on their content assets): the fallback look, the layer orders, sprites, the number font, colors, sizes, sorting
+    /// layers, the zoom range, panning and the arrow-key step. Two kinds of tile: a ground tile is one unit of the
+    /// simulation's local positions (snap distance, steering), a screen tile is the width of a grid cell on screen (move
+    /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
     public sealed class PresentationConfig : ScriptableObject
     {
         [Header("Units")]
-        [Tooltip("Body of every unit, pivot at its feet; tinted by team and scaled as wide as its ground footprint (BodyRadius) on screen.")]
-        public Sprite UnitSprite = null!;
-        public Color CharacterColor;
-        public Color EnemyColor;
+        [Tooltip("The look of a class or enemy without one, and the clip used in place of an incomplete one (no frames, front and back of different lengths, the hit frame outside the attack clip). Must itself be complete.")]
+        public BodyLook FallbackLook = new BodyLook();
         [Tooltip("Sorting layer of unit bodies.")]
         public string UnitLayer = null!;
+        [Tooltip("How a unit's layers sort while it faces the viewer (front right or left), bottom first; each layer exactly once.")]
+        public UnitLayer[] FrontLayerOrder = null!;
+        [Tooltip("How a unit's layers sort while it faces away (back right or left), bottom first; each layer exactly once.")]
+        public UnitLayer[] BackLayerOrder = null!;
+        [Tooltip("A standing unit starts walking when its drawn position moves at least this far (screen tiles) per simulation tick; less keeps it standing (idle, its facing kept).")]
+        public float MoveThreshold;
+        [Tooltip("A walking unit keeps walking while it moves at least this far (screen tiles) per tick; below it stops. At most MoveThreshold: the gap keeps units jostled in a crowd from flickering between walk and idle.")]
+        public float StopThreshold;
+        [Tooltip("A move whose screen x is less than this share of its length keeps the unit's left or right side, and one whose screen y is less keeps its front or back, so walking straight up or across the screen doesn't flip on rounding noise.")]
+        [Range(0f, 0.5f)]
+        public float FacingDeadZone;
         [Tooltip("A unit that moved farther than this (ground tiles) between two observed ticks jumps there instead of sliding.")]
         public float SnapDistance;
+        [Tooltip("How long a fallen unit lies on its die clip's last frame (seconds of scaled time) before it fades.")]
+        public float CorpseSeconds;
+        [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
+        public float CorpseFadeSeconds;
 
         [Header("Health bars")]
         [Tooltip("White, pivot at its left middle; stretched to the bar size.")]

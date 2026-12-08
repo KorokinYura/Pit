@@ -28,5 +28,19 @@ namespace Pit.Sim.Items
                 default: return EquipmentSlotKind.None;
             }
         }
+
+        /// <summary>The first slot of a kind (a ring's first of two), or -1 when the layout has none.</summary>
+        public int SlotOf(EquipmentSlotKind kind)
+        {
+            for (int slot = 0; slot < Count; slot++)
+            {
+                if (KindAt(slot) == kind)
+                {
+                    return slot;
+                }
+            }
+
+            return -1;
+        }
     }
 }

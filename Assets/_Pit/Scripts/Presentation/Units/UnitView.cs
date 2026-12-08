@@ -1,28 +1,51 @@
-using Pit.Sim.Physics;
+using Pit.ContentAssets;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The drawn objects of one unit, the two tick positions it is drawn between and the values last written to its
-    /// objects (a pooled view keeps them, so a write that would change nothing is skipped). Plain data:
-    /// <see cref="UnitViews"/> moves it, <see cref="UnitViewFactory"/> builds and styles it.
+    /// The drawn objects of one unit, the two tick positions it is drawn between, what it shows (look, facing, clip) and
+    /// the values last written to its objects (a pooled view keeps them, so a write that would change nothing is
+    /// skipped). Plain data: <see cref="UnitViews"/> moves and animates it, <see cref="UnitViewFactory"/> builds and
+    /// styles it.
     /// </summary>
     public sealed class UnitView : IView
     {
-        public UnitView(GameObject root, SpriteRenderer body, Transform healthBar, Transform healthFill)
+        /// <param name="renderers">One per <see cref="UnitLayer"/>, by its value; the body first.</param>
+        public UnitView(GameObject root, Transform layers, SpriteRenderer[] renderers, Transform healthBar, Transform healthFill)
         {
             Root = root;
-            Body = body;
+            Layers = layers;
+            Renderers = renderers;
+            Body = renderers[(int)UnitLayer.Body];
             HealthBar = healthBar;
             HealthFill = healthFill;
+            LayerClips = new GearClips?[renderers.Length];
+            LayerTints = new Color[renderers.Length];
         }
 
         /// <summary>Stands at the unit's feet in the view root's space; everything else is its child.</summary>
         public GameObject Root { get; }
 
+        /// <summary>
+        /// The body's sprite layers, sorted as one at the feet (a sorting group); its x scale is -1 for a mirrored facing.
+        /// </summary>
+        public Transform Layers { get; }
+
+        /// <summary>The renderer of each layer, by <see cref="UnitLayer"/> value, all under <see cref="Layers"/>.</summary>
+        public SpriteRenderer[] Renderers { get; }
+
         public SpriteRenderer Body { get; }
+
+        /// <summary>
+        /// The clips each gear layer plays (by <see cref="UnitLayer"/> value), as last applied; null for a hidden layer and
+        /// for the body (it plays <see cref="Look"/>).
+        /// </summary>
+        public GearClips?[] LayerClips { get; }
+
+        /// <summary>Each gear layer's tint as last applied (by <see cref="UnitLayer"/> value).</summary>
+        public Color[] LayerTints { get; }
 
         /// <summary>Back and fill of the health bar, sized and placed above the body.</summary>
         public Transform HealthBar { get; }
@@ -39,11 +62,35 @@ namespace Pit.Presentation.Units
         /// <summary>The tick <see cref="Current"/> was read at.</summary>
         public uint Tick { get; set; }
 
-        /// <summary>The team it is styled for; meaningful once <see cref="Radius"/> is set.</summary>
-        public TeamKind Team { get; set; }
+        /// <summary>The look it is styled for (a complete one); null until it is first styled.</summary>
+        public BodyLook? Look { get; set; }
 
-        /// <summary>The body radius (ground tiles) it is styled for; negative until it is first styled.</summary>
-        public float Radius { get; set; } = -1f;
+        /// <summary>The direction it faces; the layers' mirroring is written with it.</summary>
+        public Facing Facing { get; set; }
+
+        /// <summary>The clip it plays.</summary>
+        public UnitClip Clip { get; set; }
+
+        /// <summary>Where in a looping clip the view runs relative to others (0..1 of a loop), so units don't animate in step.</summary>
+        public float Phase { get; set; }
+
+        /// <summary>When <see cref="Clip"/> started, in the presentation's (scaled) seconds.</summary>
+        public float ClipStart { get; set; }
+
+        /// <summary>The start tick of the swing whose attack clip it played last; null when none since it was taken.</summary>
+        public uint? SwingStart { get; set; }
+
+        /// <summary>The tick that swing lands in: a swing that is gone on a tick before this one was cancelled.</summary>
+        public uint SwingImpact { get; set; }
+
+        /// <summary>Seconds from that swing's start to its impact, when the attack clip shows its hit frame.</summary>
+        public float SecondsToImpact { get; set; }
+
+        /// <summary>
+        /// The frame of <see cref="Clip"/> last written to the body and its shown gear layers; -1 when the next frame must be
+        /// written.
+        /// </summary>
+        public int Frame { get; set; } = -1;
 
         /// <summary>The root's local position as last written.</summary>
         public Vector3 Position { get; set; }

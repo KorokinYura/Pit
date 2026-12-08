@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
@@ -51,6 +52,28 @@ namespace Pit.Tests.Authoring
             Assert.That(content.Classes[0].IsStarter, Is.True);
             Assert.That(content.Classes[0].BasicAttackSkill, Is.EqualTo("slash"));
             Assert.That(content.Classes[0].Skills, Is.EqualTo(new[] { "slash" }));
+        }
+
+        [Test]
+        public void Converter_BakesStartingGear()
+        {
+            var slash = Create<SkillAsset>("slash");
+            var armor = Create<ItemAsset>("cloth_armor");
+            armor.Kind = ItemKind.Equipment;
+            armor.Equipment = EquipmentType.Armor;
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+            warrior.BasicAttack = slash;
+            warrior.Skills.Add(slash);
+            warrior.StartingGear.Add(armor);
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { slash, armor, warrior });
+            Assert.That(content.Classes[0].StartingGear, Is.EqualTo(new[] { "cloth_armor" }));
+
+            using var blob = new ContentBlobBuilder().Build(content);
+            ref var gear = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].StartingGear;
+            Assert.That(gear.Length, Is.EqualTo(1), "the class blob lists the items");
+            Assert.That(gear[0].ItemId, Is.EqualTo(new ContentId("cloth_armor")));
         }
 
         [Test]
@@ -543,6 +566,74 @@ namespace Pit.Tests.Authoring
                 Object.DestroyImmediate(configObject);
                 blob.Dispose();
             }
+        }
+
+        /// <summary>Yura, 2026-12-08: a new character starts in its class's starting gear; the warrior in cloth_armor.</summary>
+        [Test]
+        public void EveryShippedClass_StartingGearFitsMainSlots()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var fit = default(EquipmentFit);
+            var layout = default(EquipmentLayout);
+
+            // The builder rejects gear outside the main slots and two items for one slot.
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
+            int classes = 0;
+            foreach (var asset in assets)
+            {
+                if (asset is not ClassAsset characterClass)
+                {
+                    continue;
+                }
+
+                classes++;
+                foreach (var item in characterClass.StartingGear)
+                {
+                    Assert.That(item, Is.Not.Null, $"{characterClass.name}: no empty starting gear entry");
+                    Assert.That(item.Kind == ItemKind.Equipment && fit.IsMain(item.Equipment), Is.True, $"{characterClass.name}: {item.name} is main-slot equipment");
+                    Assert.That(item.Rank, Is.Zero, $"{characterClass.name}: {item.name} is of the starting rank");
+                }
+            }
+
+            Assert.That(classes, Is.GreaterThan(0));
+            ref var warrior = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))];
+            Assert.That(warrior.StartingGear.Length, Is.EqualTo(1));
+            Assert.That((warrior.StartingGear[0].ItemId, warrior.StartingGear[0].Slot), Is.EqualTo((new ContentId("cloth_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+        }
+
+        /// <summary>
+        /// The shop sells every starting-rank item (economy): every rank-0 main-slot item ships in general_store. Jewelry has
+        /// no rank, so it is not covered by the rule; copper_ring is checked by name (sold as a [builder] addition).
+        /// </summary>
+        [Test]
+        public void GeneralStore_SellsEveryStartingRankItem()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var store = (ShopAsset)assets.Find(asset => asset is ShopAsset && asset.name == "general_store");
+            var fit = default(EquipmentFit);
+            int count = 0;
+            foreach (var asset in assets)
+            {
+                if (asset is ItemAsset { Kind: ItemKind.Equipment, Rank: 0 } item && fit.IsMain(item.Equipment))
+                {
+                    Assert.That(store.Items, Does.Contain(item), $"general_store sells {item.name}");
+                    count++;
+                }
+            }
+
+            Assert.That(count, Is.GreaterThan(0));
+            Assert.That(store.Items.Exists(item => item != null && item.name == "copper_ring"), Is.True, "the jewelry copper_ring, sold by name");
+        }
+
+        /// <summary>Yura, 2026-12-08: the copper ring is sellable like the other shop items.</summary>
+        [Test]
+        public void CopperRing_IsSellable()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var ring = (ItemAsset)assets.Find(asset => asset is ItemAsset && asset.name == "copper_ring");
+
+            Assert.That(ring, Is.Not.Null);
+            Assert.That(ring.IsSellable, Is.True);
         }
 
         /// <summary>A small slice of the test content as assets: a warrior, a rat with its loot, and the field.</summary>

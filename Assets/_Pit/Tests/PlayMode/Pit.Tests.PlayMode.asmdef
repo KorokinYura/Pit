@@ -11,6 +11,8 @@
     "Unity.Entities",
     "Unity.Collections",
     "Unity.Transforms",
+    "Unity.Mathematics",
+    "Unity.Physics",
     "VContainer",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"

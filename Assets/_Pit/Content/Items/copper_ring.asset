@@ -15,7 +15,7 @@ MonoBehaviour:
   Kind: 10
   MaxStack: 1
   Price: 800
-  IsSellable: 0
+  IsSellable: 1
   Rarity: 0
   Equipment: 80
   Rank: 0

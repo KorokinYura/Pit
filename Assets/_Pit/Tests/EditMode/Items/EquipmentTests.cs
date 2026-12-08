@@ -30,6 +30,21 @@ namespace Pit.Tests.Items
         }
 
         [Test]
+        public void Layout_SlotOf_FirstSlotOfTheKind()
+        {
+            var layout = default(EquipmentLayout);
+
+            Assert.That(layout.SlotOf(EquipmentSlotKind.MainHand), Is.EqualTo(0));
+            Assert.That(layout.SlotOf(EquipmentSlotKind.Boots), Is.EqualTo(5));
+            Assert.That(layout.SlotOf(EquipmentSlotKind.Ring), Is.EqualTo(6), "the first of the two rings");
+            Assert.That(layout.SlotOf(EquipmentSlotKind.None), Is.EqualTo(-1), "no slot of that kind");
+            for (int slot = 0; slot < layout.Count; slot++)
+            {
+                Assert.That(layout.KindAt(layout.SlotOf(layout.KindAt(slot))), Is.EqualTo(layout.KindAt(slot)));
+            }
+        }
+
+        [Test]
         public void EquipSword_AddsAttack()
         {
             using var sim = new SimTestWorld();

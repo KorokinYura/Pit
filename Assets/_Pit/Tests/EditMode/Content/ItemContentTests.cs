@@ -90,6 +90,80 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_StartingGear_ListedOnTheClassWithItsSlot()
+        {
+            var definitions = new TestContent().Create();
+            Class(definitions, "warrior").StartingGear.AddRange(new[] { "cloth_armor", "rusty_sword", "wooden_shield" });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var gear = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].StartingGear;
+            var layout = default(EquipmentLayout);
+            Assert.That(gear.Length, Is.EqualTo(3));
+            Assert.That((gear[0].ItemId, gear[0].Slot), Is.EqualTo((new ContentId("cloth_armor"), layout.SlotOf(EquipmentSlotKind.Armor))));
+            Assert.That((gear[1].ItemId, gear[1].Slot), Is.EqualTo((new ContentId("rusty_sword"), layout.SlotOf(EquipmentSlotKind.MainHand))));
+            Assert.That((gear[2].ItemId, gear[2].Slot), Is.EqualTo((new ContentId("wooden_shield"), layout.SlotOf(EquipmentSlotKind.OffHand))));
+            Assert.That(blob.Value.Classes[blob.Value.FindClass(new ContentId("cleric"))].StartingGear.Length, Is.Zero);
+        }
+
+        [Test]
+        public void Build_TwoOneHandedStartingWeapons_TakeBothHands()
+        {
+            var definitions = new TestContent().Create();
+            Class(definitions, "warrior").StartingGear.AddRange(new[] { "rusty_sword", "rusty_sword" });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var gear = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].StartingGear;
+            var layout = default(EquipmentLayout);
+            Assert.That((gear[0].Slot, gear[1].Slot), Is.EqualTo((layout.SlotOf(EquipmentSlotKind.MainHand), layout.SlotOf(EquipmentSlotKind.OffHand))));
+        }
+
+        [Test]
+        public void Builder_RejectsStartingGearOutsideMainSlots()
+        {
+            foreach (var key in new[] { "copper_ring", "rat_tail", "heal_potion" })
+            {
+                var definitions = new TestContent().Create();
+                Class(definitions, "warrior").StartingGear.Add(key);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains(key), key);
+            }
+        }
+
+        /// <summary>Starting gear is basic: of the starting rank (0).</summary>
+        [Test]
+        public void Builder_RejectsStartingGearAboveTheStartingRank()
+        {
+            foreach (var key in new[] { "iron_sword", "iron_helmet" })
+            {
+                var definitions = new TestContent().Create();
+                Class(definitions, "warrior").StartingGear.Add(key);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior").And.Message.Contains(key).And.Message.Contains("rank"), key);
+            }
+        }
+
+        [Test]
+        public void Builder_RejectsTwoStartingItemsForOneSlot()
+        {
+            foreach (var gear in new[] { new[] { "leather_cap", "leather_cap" }, new[] { "rusty_sword", "rusty_sword", "rusty_sword" }, new[] { "club", "wooden_shield" }, new[] { "wooden_shield", "club" } })
+            {
+                var definitions = new TestContent().Create();
+                // A two-handed weapon of the starting rank (the test content's great_axe ranks above it).
+                definitions.Items.Add(new ItemDefinition { Key = "club", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.TwoHandedWeapon, Price = 100 });
+                Class(definitions, "warrior").StartingGear.AddRange(gear);
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("warrior").And.Message.Contains("no free slot"), string.Join(", ", gear));
+            }
+        }
+
+        [Test]
+        public void Builder_RejectsUnknownStartingGear()
+        {
+            var definitions = new TestContent().Create();
+            Class(definitions, "warrior").StartingGear.Add("no_such_item");
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.Collections.Generic.KeyNotFoundException>().With.Message.Contains("no_such_item"));
+        }
+
+        [Test]
         public void EquipmentFit_IsMain()
         {
             var fit = default(EquipmentFit);
@@ -104,6 +178,11 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        private ClassDefinition Class(ContentDefinitions definitions, string key)
+        {
+            return definitions.Classes.Find(characterClass => characterClass.Key == key);
         }
 
         private ItemDefinition Item(ContentDefinitions definitions, string key)

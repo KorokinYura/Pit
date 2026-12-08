@@ -89,6 +89,7 @@ namespace Pit.Authoring
                     GoldCost = entry.GoldCost,
                     Book = entry.Book != null ? entry.Book.name : null,
                 }),
+                StartingGear = KeysOf(asset.StartingGear),
             };
         }
 

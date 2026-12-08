@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
@@ -30,6 +31,66 @@ namespace Pit.Tests.Roster
             Assert.That(bar[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
             Assert.That(bar[0].IsLooped, Is.True);
             Assert.That(bar[1].SkillId.IsNone, Is.True);
+        }
+
+        [Test]
+        public void Hire_WearsClassStartingGear()
+        {
+            using var sim = new SimTestWorld(WarriorStartingIn("cloth_armor"));
+            sim.Hire("first", "warrior");
+            var economy = sim.GetSingleton<EconomyRules>();
+            economy.HireCost = 1000;
+            sim.SetSingleton(economy);
+            sim.Gold = 100000;
+            long cost = economy.CalculateHireCost(1);
+            Assert.That(cost, Is.GreaterThan(0), "precondition: the second hire is paid");
+            var hero = sim.Hire("second", "warrior");
+
+            Assert.That(sim.Gold, Is.EqualTo(100000 - cost), "only the hire is paid; the gear is free");
+            var armor = sim.EntityManager.GetBuffer<EquipmentSlot>(hero)[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor)];
+            Assert.That(armor.ItemId, Is.EqualTo(new ContentId("cloth_armor")));
+            Assert.That(armor.Instance, Is.EqualTo(Entity.Null), "a fresh copy: enhancement 0, like a bought item");
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(hero);
+            Assert.That(Enumerable.Range(0, equipment.Length).Count(slot => !equipment[slot].IsEmpty), Is.EqualTo(1), "nothing else is worn");
+            // Hire ran one tick: the armor's modifiers count from the tick of the hire.
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(hero).Value;
+            Assert.That((stats.Defense, stats.MaxHp), Is.EqualTo((5, 105)), "the armor's modifiers count from the hire");
+        }
+
+        [Test]
+        public void NewGame_FirstCharacter_WearsStartingGear()
+        {
+            using var sim = new SimTestWorld(WarriorStartingIn("cloth_armor"));
+            var hero = sim.Hire("first", "warrior");
+
+            var armor = sim.EntityManager.GetBuffer<EquipmentSlot>(hero)[default(EquipmentLayout).SlotOf(EquipmentSlotKind.Armor)];
+            Assert.That(armor.ItemId, Is.EqualTo(new ContentId("cloth_armor")));
+            Assert.That(sim.EntityManager.GetComponentData<FinalStats>(hero).Value.Defense, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void StartingGear_NotFromGold()
+        {
+            using var sim = new SimTestWorld(WarriorStartingIn("cloth_armor"));
+            // The wallet and the stash exist from the first tick.
+            sim.Tick();
+            long gold = sim.Gold;
+            var hero = sim.Hire("first", "warrior");
+
+            Assert.That(sim.Gold, Is.EqualTo(gold), "the first hire is free and the gear costs nothing");
+            var inventory = sim.EntityManager.GetBuffer<InventorySlot>(hero);
+            Assert.That(Enumerable.Range(0, inventory.Length).All(slot => inventory[slot].Count == 0), Is.True, "nothing goes to the inventory");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.Zero, "nothing goes to the stash");
+        }
+
+        [Test]
+        public void Hire_ClassWithoutStartingGear_WearsNothing()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(hero);
+            Assert.That(Enumerable.Range(0, equipment.Length).All(slot => equipment[slot].IsEmpty), Is.True);
         }
 
         [Test]
@@ -268,6 +329,14 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(sim.EntityManager.HasComponent<ReenterLocation>(group), Is.False);
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+        }
+
+        /// <summary>The test content with the warrior starting in the given gear.</summary>
+        private ContentDefinitions WarriorStartingIn(params string[] gear)
+        {
+            var content = new TestContent().Create();
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").StartingGear.AddRange(gear);
+            return content;
         }
 
         private void AssertNear(float2 actual, float2 expected)

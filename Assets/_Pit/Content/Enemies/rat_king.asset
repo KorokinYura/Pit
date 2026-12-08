@@ -14,19 +14,64 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   Stats:
     MaxHp: 120
-    Attack: 10
+    Attack: 16
     Defense: 2
     DebuffResist: 0
     AttackSpeed: 100
     MoveSpeed: 100
-    CastSpeed: 100
     BasicCritChance: 0
     BasicCritPower: 200
     PhysicalCritChance: 0
     PhysicalCritPower: 200
     MagicCritChance: 0
     MagicCritPower: 200
+    CastSpeed: 100
   BodyRadius: 0.3
+  Look:
+    Idle:
+      Front:
+      - {fileID: 629927836, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 1153230275, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      Back:
+      - {fileID: -911432574, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -2138950701, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      FramesPerSecond: 3
+    Walk:
+      Front:
+      - {fileID: 1218289620, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 783242494, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -1948457251, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -183716023, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      Back:
+      - {fileID: 1203673629, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 146961062, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -973605367, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 199689014, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      FramesPerSecond: 8
+    Attack:
+      Front:
+      - {fileID: -276545737, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -682729196, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 765358818, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -363111014, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      Back:
+      - {fileID: -1495730693, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 1027850563, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 993918585, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 885241651, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Front:
+      - {fileID: -1385090714, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -624220319, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 441662278, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      Back:
+      - {fileID: -1375092480, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: -669460096, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      - {fileID: 205243690, guid: 379ffd63d318eff4fae4ea89964f7cf5, type: 3}
+      FramesPerSecond: 8
+    AttackHitFrame: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   BasicAttack: {fileID: 11400000, guid: e351aaad3490de84bb11d499a55214a2, type: 2}
   Skills:
   - {fileID: 11400000, guid: a68d6e10fcb63b742a4e6f4c4cd1544d, type: 2}

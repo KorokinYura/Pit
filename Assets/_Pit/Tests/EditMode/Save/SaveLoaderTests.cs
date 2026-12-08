@@ -64,6 +64,28 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<FinalStats>(sim.FindCharacter("a")).Value.Attack, Is.EqualTo(12 + 6 + 2));
         }
 
+        /// <summary>Starting gear dresses new hires only; a saved character keeps exactly its saved equipment (Yura, 2026-12-08).</summary>
+        [Test]
+        public void Load_ClassWithStartingGear_SavedCharacterKeepsItsEquipment()
+        {
+            string json;
+            using (var original = new SimTestWorld())
+            {
+                original.Hire("a", "warrior");
+                json = _serializer.Serialize(_writer.Write(original.World));
+            }
+
+            var content = new TestContent().Create();
+            content.Classes.Find(characterClass => characterClass.Key == "warrior").StartingGear.Add("cloth_armor");
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            _loader.Load(sim.World, _serializer.Deserialize(json));
+            sim.Tick();
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(Enumerable.Range(0, equipment.Length).All(slot => equipment[slot].IsEmpty), Is.True, "no armor added on load");
+        }
+
         [Test]
         public void Load_GroupInLocation_ReentersWithFullHealth()
         {

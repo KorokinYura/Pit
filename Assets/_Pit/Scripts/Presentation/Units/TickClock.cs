@@ -50,6 +50,12 @@ namespace Pit.Presentation.Units
             IsNewTick = true;
         }
 
+        /// <summary>How long <paramref name="ticks"/> simulation ticks last, in scaled seconds; 0 before any tick is seen.</summary>
+        public float SecondsOf(uint ticks)
+        {
+            return _ticksPerSecond > 0 ? (float)ticks / _ticksPerSecond : 0f;
+        }
+
         /// <summary>
         /// How far <paramref name="now"/> is from the moment the newest tick was seen to one tick later: 0 there, 1 a tick
         /// later and after; 1 before any tick, so views stand at their newest position.

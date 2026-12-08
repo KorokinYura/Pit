@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-07); M1 done (PR #21); M2 done (PR #22); M3 next.
+**Status:** approved by Yura (2026-12-07); M1 done (PR #21); M2 done (PR #22); M3 done (PR #23); whole-`main` review next.
 
 **Goal:** The game looks like a game: attacks wind up and land at their impact with a damage number (crits bigger), maps are painted with an isometric Tilemap and baked into the nav grid from that one source, and every unit is a layered, animated sprite (idle, walk, attack timed to the impact, die) facing one of 4 diagonal directions, with the six main equipment slots drawn on characters.
 
@@ -22,11 +22,11 @@
 |---|---|---|
 | M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
 | M2 — painted maps | 5–7b | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls; a larger field with grass shades, a road, groves and fence lines in both directions, nearer props drawn over farther ones |
-| M3 — characters | 8–11 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
+| M3 — characters | 8–11c | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped; a new character starts in cloth armor |
 
 ## Global Constraints
 
-- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
+- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint; since Task 11a about 1.5 times as wide) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
 - **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing. An intent with an item ignores its skill's `ImpactTicks` (a consumable stays instant). `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact. The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends, potions included. Damage, crits and heals use the user's stats at the impact. An attack order mid-swing doesn't cancel it (the new target is attacked after). A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - **One definition of "a living unit in this location"** (tech debt from the Plan 03 review): `LivingUnits` (Task 2) replaces the three copies (`SkillExecutionSystem.IsAliveInLocationOf`, `EffectTickSystem`'s source check, `CharacterDeathSystem`'s member check) and is used by the impact check.
 - **Events are read once per new tick.** Presentation reads `HitEvent`, `HealEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
@@ -634,3 +634,92 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 3: Generate the sheets and the atlas; fill the looks.**
 - [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed). A ceiling missed goes to Yura with the profile before anything is optimized.
 - [ ] **Step 5: Commit** `feat: shipped placeholder looks and atlas (Plan 04 Task 11)`. M3's PR follows; then the whole-`main` review by every role.
+
+### Task 11a: Bigger, finer unit looks; shield in front when facing front
+
+**Reviewers:** architecture, design, performance
+
+Skills: `sprite-editor` (slicing, pivots, PPU, through the batchmode script), `manage-sprite-atlas` (the atlas keeps every sheet).
+
+Yura's answers to M3's report (2026-12-08): units should look bigger and finer without changing their physical size, and the shield is drawn in front of the body when the unit faces front.
+
+**Files:**
+- Create (throwaway batchmode script, deleted after): every placeholder unit sheet (`Art/Placeholders/Units/`: `warrior`, `rat`, `rat_king`, `generic`) and gear sheet (`Art/Placeholders/Gear/`) regenerated at twice the pixel resolution with 128 pixels per unit (one pixel-art cell keeps its world size, the art gets twice the detail), point filtering, pivot at the feet, frames still cut at the top of the body (the warrior's keep room for a helmet) so the health bar sits right. Humanoid and rat bodies are drawn about 1.5 times as wide on screen as the projected footprint of their `BodyRadius`; `rat_king` is drawn about twice the size of a `rat` (its `BodyRadius` stays). Gear sheets keep matching the humanoid rig (frame counts per clip and direction, the same frame size and pivot as the warrior). The looks of the shipped classes, enemies and items keep pointing at the regenerated sprites; `UnitsAtlas` still packs them all. The 64-PPU map tiles stay as they are.
+- Unchanged: colliders, `BodyRadius`, pathing, picking (`WorldPointer`'s body-wide circle).
+- Modify: `Assets/_Pit/Presentation/PresentationConfig.asset` `FrontLayerOrder` (off hand above the body, armor, gloves, boots and helmet; main hand stays on top); `BackLayerOrder` keeps the off hand under the body
+- Modify: `Tests/EditMode/Content/LooksTests.cs` (the size check: a body sheet is wider than its projected footprint, about 1.5 times; `rat_king` about twice a `rat`; every sheet at 128 PPU), `UnitLayersTests.cs`
+- Modify: interface-and-graphics.md ("a body is drawn as wide as the footprint, bodies that touch touch on screen" becomes: the look is drawn larger than the body, feet on the body's center; overlapping sprites in a crowd are expected; the shield in front of the body facing front and behind it facing back, replacing "items over the body"), guidelines 5 (the same size rule), guidelines 6 (the 250-view and rendered numbers, re-measured if they change)
+- Test: `LooksTests.cs`, `UnitLayersTests.cs`, `UnitSheets_InTheAtlas`, the 250-view performance tests, the rendered PlayMode test
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void FacingFront_ShieldOverBody()                // shipped config: OffHand sorts above Body, Armor, Gloves, Boots, Helmet; MainHand on top
+[Test] public void FacingBack_ShieldUnderBody()
+[Test] public void ShippedBodies_DrawnLargerThanTheirFootprint()  // about 1.5x the projected footprint
+[Test] public void RatKing_DrawnAboutTwiceARat()
+[Test] public void UnitAndGearSheets_At128PixelsPerUnit()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Regenerate the sheets (editor closed), re-fill the looks if sprite references change, change the layer order.**
+- [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed).
+- [ ] **Step 5: Commit** `feat: bigger finer unit looks, shield in front (Plan 04 Task 11a)`.
+
+### Task 11b: Starting body armor, a stronger rat king, copper ring in the shop
+
+**Reviewers:** architecture, design
+
+Yura's answers to M3's report (2026-12-08).
+
+**Files:**
+- Modify: `ContentAssets/ClassAsset.cs` (`public List<ItemAsset> StartingGear = new List<ItemAsset>();` with a tooltip: main-slot equipment a new character of this class starts wearing), the content converter and `ContentDefinitions.cs` / `ContentBlob.cs` / `ContentBlobBuilder.cs` (the class blob gets its starting gear as item ids and their slots; the builder rejects an entry that is not main-slot equipment or two entries for one slot, as it rejects other bad content), `Content/Classes/warrior.asset` (`StartingGear`: `cloth_armor`)
+- Modify: character creation (`HireCharacterSystem` and the first character of a new game, through one shared path such as the unit factory or a roster rule): a new character is created wearing its class's starting gear fresh and unenhanced, held as a bought item is (no instance entity); no gold is spent and nothing goes to the inventory. Characters in existing saves are untouched (no migration).
+- Modify: `Content/Enemies/rat_king.asset`: raise `rat_king`'s `Attack` (the builder's number, Yura tunes it; Yura asked for a stronger boss instead of a weaker cloth set); any test that pins `rat_king`'s attack
+- Modify: `Content/Shops/general_store.asset` sells the jewelry `copper_ring` too (**[builder]**; the shop sells every starting-rank main-slot item, and jewelry has no rank); tests that count shop entries
+- Modify: `Tests/PlayMode/SliceSmokeTests.cs` if it asserts that the hero wears nothing (the hero now wears `cloth_armor`)
+- Modify: characters-and-progression.md (a new character starts in its class's starting gear, **[Yura, 2026-12-08]**), economy.md (the shop's goods list: `copper_ring`), any design doc that names `rat_king`'s attack (the field name, not the value), `CLAUDE.md` rule 10 (PlayMode has the smoke test and the rendered performance test, both through `tools/run-editmode-tests.ps1`)
+- Test: roster/hire tests, new-game bootstrap tests, content converter and blob tests, `Tests/EditMode/Content/` shipped-content checks
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void Hire_WearsClassStartingGear()               // cloth_armor in the Armor slot, enhancement 0
+[Test] public void NewGame_FirstCharacter_WearsStartingGear()
+[Test] public void StartingGear_NotFromGold()                  // gold unchanged, inventory unchanged
+[Test] public void Converter_BakesStartingGear()               // the class blob lists the items
+[Test] public void Builder_RejectsStartingGearOutsideMainSlots() // and two items for one slot
+[Test] public void EveryShippedClass_StartingGearFitsMainSlots()
+[Test] public void GeneralStore_SellsEveryStartingRankItem()   // every starting-rank main-slot item, and copper_ring
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.** Starting gear is content: no item key appears in code.
+- [ ] **Step 4: Run the touched fixtures and the whole EditMode suite.** Report `rat_king`'s real damage per hit against the warrior at level 1 naked, in the rank-0 kit, and in the full kit with the cloth set (from the shipped stats and `CombatRules`), old and new.
+- [ ] **Step 5: Commit** `feat: starting body armor, stronger rat king, copper ring in shop (Plan 04 Task 11b)`.
+
+### Task 11c: Ring sellable, no shield on the fallen
+
+**Reviewers:** architecture, design
+
+Yura's answers to Task 11a/11b's report (2026-12-08).
+
+**Files:**
+- Modify: `Content/Items/copper_ring.asset` (`IsSellable` on, like the other shop items); any test or doc that pins its flag or lists the unsellable items (economy.md, items-and-enhancement.md only if they mention it)
+- Modify: `Presentation/Units/` (`UnitLayers` and its callers, such as `Corpses` or `UnitAnimator`): the off-hand layer (a shield or an off-hand weapon) is hidden while a unit plays its die clip (a corpse), in both facings, so it no longer stands upright over the fallen body. Presentation only. A pooled view taken afterwards shows its off hand again when its equipment has one.
+- Modify: interface-and-graphics.md ("Character graphics": the off hand is not drawn on a fallen unit, **[Yura, 2026-12-08]**; the off-hand weapon drawn in front of the body facing the viewer like the shield is kept by Yura, **[Yura, 2026-12-08]**)
+- Modify: `docs/plans/roadmap.md`, "Large maps and spawn zones": picking a unit matches its drawn size (today only a small circle at the feet is pickable, for example on the rat king, drawn twice a rat's size) **[Yura, 2026-12-08]**
+- Test: `Tests/EditMode/Presentation/` (corpse and layer tests), `Tests/EditMode/Content/` shipped-content checks, economy sell tests if they pin the ring
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void CopperRing_IsSellable()
+[Test] public void Corpse_OffHandLayerHidden()                 // facing front and facing back
+[Test] public void PooledView_AfterCorpse_ShowsOffHand()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the touched fixtures and the whole EditMode suite.**
+- [ ] **Step 5: Commit** `feat: ring sellable, no shield on the fallen (Plan 04 Task 11c)`.

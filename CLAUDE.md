@@ -15,7 +15,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 7. **All gameplay logic runs in `FixedStepSimulationSystemGroup`**; all locations live in one `World`, told apart by `LocationId` (shared component).
 8. **Presentation and UI are managed** and use VContainer constructor injection. Presentation and debug tools read the world directly with read-only queries on the main thread after the simulation (the read is the snapshot); UI windows get `ObservableData` snapshots. Nothing in presentation, debug tools or UI writes components; their actions go back as request entities through the command senders.
 9. **Assemblies:** `Pit.Sim` knows nothing about `MonoBehaviour`, `GameObject` or UI.
-10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test. One PlayMode smoke test runs through `tools/run-editmode-tests.ps1`.
+10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test. PlayMode has the slice smoke test and the rendered performance test, both run through `tools/run-editmode-tests.ps1`.
 11. Follow the active plan in `docs/plans/` task by task; one task = one commit with its tests green.
 12. Found a new pattern or an exception → update `docs/architecture/dots-guidelines.md` in the same PR.
 13. Changed a game rule (or Yura decided one) → update `docs/design/` in the same PR. Numbers stay in content assets and the config; the design doc names the field instead of copying the value.

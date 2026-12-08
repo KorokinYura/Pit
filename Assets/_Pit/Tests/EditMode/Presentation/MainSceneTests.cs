@@ -154,17 +154,18 @@ namespace Pit.Tests.Presentation
         /// <summary>The shipped unit and health bar look is set and sane; the exact values are the designer's.</summary>
         private void AssertUnitLook(PresentationConfig config)
         {
-            Assert.That(config.UnitSprite, Is.Not.Null);
+            // The fallback look is checked clip by clip in LooksTests.
+            Assert.That(config.FallbackLook, Is.Not.Null);
+            Assert.That(config.MoveThreshold, Is.GreaterThan(0f));
             Assert.That(config.BarSprite, Is.Not.Null);
-            Assert.That(config.CharacterColor.a, Is.GreaterThan(0f));
-            Assert.That(config.EnemyColor.a, Is.GreaterThan(0f));
-            Assert.That(config.CharacterColor, Is.Not.EqualTo(config.EnemyColor), "characters and enemies are told apart");
             Assert.That(config.HealthBarBack.a, Is.GreaterThan(0f));
             Assert.That(config.HealthBarFill.a, Is.GreaterThan(0f));
             Assert.That(config.HealthBarSize.x, Is.GreaterThan(0f));
             Assert.That(config.HealthBarSize.y, Is.GreaterThan(0f));
             Assert.That(config.HealthBarOffset, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
+            Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
         }
