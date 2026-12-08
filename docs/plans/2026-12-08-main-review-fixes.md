@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** approved scope (Yura, 2026-12-08: all five tasks; Task 3 as written, his pick on the decision card). Task 1 runs in the cloud; Tasks 2–5 on Yura's PC through Remote Control.
+**Status:** done (PR pending), 2026-12-08: Tasks 1–5 and 3b plus `fix: milestone review findings` on `claude/project-thread-fp3ym4` (approved scope: Yura, 2026-12-08, all five tasks, Task 3 as written; Task 3b and Task 4's four remembered enemies are his decision-card picks of 16:44 UTC). Task 1 ran in the cloud; Tasks 2–5, 3b and the milestone fix on Yura's PC through Remote Control, Tasks 3–5 without his go between tasks (his override of 15:39 UTC). Open: the guidelines are 118 KB, not under 90 KB (the rest is descriptive text, Yura's call where it goes).
 
 **Goal:** fix what the whole-`main` review of 2026-12-08 (main at 27ac01e) found: open-ground path searches that flood the node budget, rendered performance tests that barely see a tick, missing validation and small code drift, test helpers that leak worlds, and docs that drifted (statuses, copied numbers, a guidelines file grown to 148 KB with measurement logs).
 
-**Architecture:** no new mechanics beyond three behaviour changes Yura ruled: Task 3 changes the A* tie order; Task 3b searches a partial path again at the leg's middle and when the unit is stuck; Task 4 drops an unreachable autobattle target for `UnreachableRetryTicks`. Every other task is validation, tests or docs.
+**Architecture:** no new mechanics beyond three behaviour changes Yura ruled: Task 3 changes the A* tie order; Task 3b searches a partial path again at the leg's middle and when the unit is stuck; Task 4 drops an unreachable autobattle target for `UnreachableRetryTicks`; and one builder ruling of the milestone fix (F0, coordinator, 2026-12-08): after a drop that pushes out an enemy still waiting, the character starts no walk to a new target before `RepathIntervalTicks` have passed since its failed search. Every other task is validation, tests or docs.
 
 **Tech Stack:** Unity 6000.6.11f1, Entities 6.6.0, Burst 2.0.0, Collections 6.6.0, Unity Physics 6.6.0, Unity Test Framework, VContainer 1.19.0.
 
@@ -17,7 +17,7 @@
 ## Global Constraints
 
 - English only in every file; numbers stay in content assets and the config; a design doc names the field, not the value (`CLAUDE.md` rule 13).
-- No gameplay rule changes beyond the ones Yura ruled: Task 3's (which cells an equal-cost search returns), Task 3b's (a partial path searched again at the leg's middle and when stuck) and Task 4's (an unreachable autobattle target dropped for `UnreachableRetryTicks`). Every other existing test stays green unchanged, and any edited test is listed with the reason in the task report.
+- No gameplay rule changes beyond the ones Yura ruled: Task 3's (which cells an equal-cost search returns), Task 3b's (a partial path searched again at the leg's middle and when stuck) and Task 4's (an unreachable autobattle target dropped for `UnreachableRetryTicks`), plus the milestone fix's F0 hold (a builder ruling, `combat.md`). Every other existing test stays green unchanged, and any edited test is listed with the reason in the task report.
 - Determinism stays: same inputs, same results; order by content, never by entity index.
 - A new pattern or exception updates `docs/architecture/dots-guidelines.md` in the same task (rule 12); new measurements go to `docs/architecture/measurements.md` (created in Task 1), not into the guidelines.
 - Performance tests run only through `tools/run-editmode-tests.ps1` with the editor closed; never Play Mode in Yura's editor.
