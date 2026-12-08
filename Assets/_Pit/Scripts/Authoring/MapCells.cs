@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.ContentAssets;
 using Unity.Mathematics;
 
 namespace Pit.Authoring
@@ -8,11 +9,13 @@ namespace Pit.Authoring
     {
         public readonly int2 Size;
         public readonly IReadOnlyList<int2> BlockedCells;
+        public readonly Dictionary<MapTile, List<int2>> ZoneCells;
 
-        public MapCells(int2 size, IReadOnlyList<int2> blockedCells)
+        public MapCells(int2 size, IReadOnlyList<int2> blockedCells, Dictionary<MapTile, List<int2>> zoneCells)
         {
             Size = size;
             BlockedCells = blockedCells;
+            ZoneCells = zoneCells;
         }
     }
 }

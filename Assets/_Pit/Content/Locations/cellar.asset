@@ -13,11 +13,10 @@ MonoBehaviour:
   m_Name: cellar
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
   Map: {fileID: 3918518008669127600, guid: 12559a5ba8cb1cf4d9a6072e9d345819, type: 3}
-  SpawnPoints:
-  - Position:
-      x: 6.5
-      y: 6.5
+  SpawnZones:
+  - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}
     Enemy: {fileID: 11400000, guid: 0d1672623cd773b4ab6c062b2f41eeca, type: 2}
+    Count: 1
     RespawnTicks: 300
   EntryPosition:
     x: 1.5

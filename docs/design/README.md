@@ -14,7 +14,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 
 | File | What it covers |
 |---|---|
-| [world-and-locations.md](world-and-locations.md) | The hub, combat locations, spawning in spawn zones, large maps, groups in locations, travel; planned spawn spread, packs, patrols, painted zones, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
+| [world-and-locations.md](world-and-locations.md) | The hub, combat locations, painted maps and spawn zones, spawning in spawn zones, large maps, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
 | [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes, member order and the group's leader; planned bodies staying in the location until Rejoin |
 | [combat.md](combat.md) | Damage, critical hits, hit timing (swings), heals, buffs and debuffs, enemies, autobattle with each character's search distance, the group's leader and the target modes (defend, focus, spread), damage spread; planned enemy temperament and leash, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, skill upgrades |

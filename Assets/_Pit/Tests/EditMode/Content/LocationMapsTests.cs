@@ -10,12 +10,14 @@ using UnityEngine.Tilemaps;
 namespace Pit.Tests.Content
 {
     /// <summary>
-    /// The painted location maps and the palette to paint them with: every shipped map draws on the scene's projection
-    /// and sorting, and the palette holds the placeholder tiles.
+    /// The painted location maps and the palettes to paint them with: every shipped map draws on the scene's projection
+    /// and sorting, the Placeholders palette holds the placeholder tiles and the Zones palette the zone tiles.
     /// </summary>
     public sealed class LocationMapsTests
     {
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
+        private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
+        private const int ZoneTileCount = 16;
         private const string TilesFolder = "Assets/_Pit/Art/Placeholders/Tiles/";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
         private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
@@ -146,9 +148,12 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(PalettePath).GetComponentsInChildren<Tilemap>())
+            foreach (var path in new[] { PalettePath, ZonePalettePath })
             {
-                paletteTiles.AddRange(PaintedTiles(tilemap).Values);
+                foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
+                {
+                    paletteTiles.AddRange(PaintedTiles(tilemap).Values);
+                }
             }
 
             Assert.That(paletteTiles, Is.Not.Empty);
@@ -159,7 +164,7 @@ namespace Pit.Tests.Content
 
             foreach (var map in ShippedMaps())
             {
-                foreach (var (tilemap, layer) in new[] { (map.Ground, MapLayer.Ground), (map.Walls, MapLayer.Walls), (map.Decor, MapLayer.Decor) })
+                foreach (var (tilemap, layer) in new[] { (map.Ground, MapLayer.Ground), (map.Walls, MapLayer.Walls), (map.Decor, MapLayer.Decor), (map.Zones, MapLayer.Zones) })
                 {
                     foreach (var painted in PaintedTiles(tilemap))
                     {
@@ -172,17 +177,112 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void EveryShippedMap_GroundUnderEveryPropAndWall()
+        public void EveryShippedMap_GroundUnderEveryPropWallAndZone()
         {
             foreach (var map in ShippedMaps())
             {
-                foreach (var tilemap in new[] { map.Walls, map.Decor })
+                foreach (var tilemap in new[] { map.Walls, map.Decor, map.Zones })
                 {
                     foreach (var cell in PaintedTiles(tilemap).Keys)
                     {
                         Assert.That(map.Ground.HasTile(cell), Is.True, $"{map.name} {tilemap.name} {cell}: ground under it");
                     }
                 }
+            }
+        }
+
+        [Test]
+        public void EveryShippedMap_HasZonesTilemapOnOverlay()
+        {
+            foreach (var map in ShippedMaps())
+            {
+                Assert.That(map.Zones, Is.Not.Null, map.name);
+                Assert.That(map.Zones.transform.parent, Is.EqualTo(map.transform), map.name);
+                Assert.That(map.Zones.transform.localPosition, Is.EqualTo(Vector3.zero), map.name);
+                var zones = map.Zones.GetComponent<TilemapRenderer>();
+                Assert.That(zones, Is.Not.Null, map.name);
+                Assert.That(zones.sortingLayerName, Is.EqualTo("Overlay"), $"{map.name}: zones show above the units while painting");
+                Assert.That(zones.enabled, Is.True, $"{map.name}: drawn in the prefab; MapView hides it in play");
+            }
+        }
+
+        [Test]
+        public void EveryShippedCombatLocation_EveryZonePainted()
+        {
+            foreach (var location in ShippedLocations())
+            {
+                var map = location.Map!;
+                var painted = PaintedTiles(map.Zones);
+                var named = new List<TileBase>();
+                if (location.IsHub)
+                {
+                    Assert.That(location.SpawnZones, Is.Empty, "the hub has no zones");
+                    Assert.That(painted, Is.Empty, "the hub's map has no zone tiles");
+                    continue;
+                }
+
+                Assert.That(location.SpawnZones, Is.Not.Empty, location.name);
+                foreach (var zone in location.SpawnZones)
+                {
+                    Assert.That(zone.Tile, Is.Not.Null, location.name);
+                    Assert.That(zone.Enemy, Is.Not.Null, location.name);
+                    var tile = zone.Tile!;
+                    Assert.That(named, Has.No.Member(tile), $"{location.name}: {tile.name} names one zone");
+                    named.Add(tile);
+                    int walkable = 0;
+                    foreach (var cell in painted)
+                    {
+                        if (cell.Value == tile && map.Ground.HasTile(cell.Key) && !map.Walls.HasTile(cell.Key))
+                        {
+                            walkable++;
+                        }
+                    }
+
+                    Assert.That(walkable, Is.GreaterThanOrEqualTo(zone.Count), $"{location.name} {tile.name}: a walkable cell per enemy");
+                }
+
+                foreach (var cell in painted)
+                {
+                    Assert.That(named, Has.Member(cell.Value), $"{location.name} {cell.Key}: {cell.Value.name} is a zone of the location");
+                }
+            }
+        }
+
+        [Test]
+        public void ZonePalette_HasTheZoneTiles()
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<GameObject>(ZonePalettePath);
+            Assert.That(palette, Is.Not.Null, ZonePalettePath);
+            var settings = new List<Object>(AssetDatabase.LoadAllAssetsAtPath(ZonePalettePath)).Find(asset => asset is GridPalette);
+            Assert.That(settings, Is.Not.Null, "the GridPalette sub-asset the Tile Palette window needs");
+            var grid = palette.GetComponent<Grid>();
+            Assert.That(grid, Is.Not.Null);
+            Assert.That(grid.cellLayout, Is.EqualTo(GridLayout.CellLayout.Isometric));
+            Assert.That(grid.cellSize, Is.EqualTo(new Vector3(1f, 0.5f, 1f)));
+            var paletteTiles = new List<TileBase>();
+            foreach (var tilemap in palette.GetComponentsInChildren<Tilemap>())
+            {
+                paletteTiles.AddRange(PaintedTiles(tilemap).Values);
+            }
+
+            // Each zone tile is its own sprite on the floor's diamond, so it covers the cell it marks.
+            var floor = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_tile.asset");
+            var sprites = new List<Sprite>();
+            for (int i = 1; i <= ZoneTileCount; i++)
+            {
+                var name = $"zone_{i:00}_tile";
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
+                Assert.That(tile, Is.Not.Null, name);
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Zones), name);
+                Assert.That(tile.color, Is.EqualTo(Color.white), $"{name}: the color is in the sprite");
+                Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), name);
+                Assert.That(tile.sprite, Is.Not.Null, name);
+                Assert.That(sprites, Has.No.Member(tile.sprite), $"{name}: its own sprite");
+                Assert.That(tile.sprite.rect, Is.EqualTo(floor.sprite.rect), name);
+                Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(floor.sprite.pixelsPerUnit), name);
+                Assert.That(tile.sprite.pivot, Is.EqualTo(floor.sprite.pivot), name);
+                Assert.That(paletteTiles, Has.Member(tile), $"{name} is on the Zones palette");
+                sprites.Add(tile.sprite);
             }
         }
 
@@ -220,17 +320,24 @@ namespace Pit.Tests.Content
         /// <summary>The map prefab of every location in the shipped catalog.</summary>
         private List<LocationMap> ShippedMaps()
         {
-            var maps = new List<LocationMap>();
+            return ShippedLocations().ConvertAll(location => location.Map!);
+        }
+
+        /// <summary>Every location in the shipped catalog, each with its map prefab set.</summary>
+        private List<LocationAsset> ShippedLocations()
+        {
+            var locations = new List<LocationAsset>();
             foreach (var asset in new ShippedContent().LoadCatalog().Assets)
             {
                 if (asset is LocationAsset location)
                 {
                     Assert.That(location.Map, Is.Not.Null, location.name);
-                    maps.Add(location.Map!);
+                    locations.Add(location);
                 }
             }
 
-            return maps;
+            Assert.That(locations, Is.Not.Empty);
+            return locations;
         }
     }
 }

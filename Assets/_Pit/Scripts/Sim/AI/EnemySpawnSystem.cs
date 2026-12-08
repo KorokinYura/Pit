@@ -67,7 +67,7 @@ namespace Pit.Sim.AI
                 {
                     if (state.EntityManager.Exists(slots[s].AliveEnemy))
                     {
-                        held.Add(new int3(slots[s].Zone, slots[s].Cell));
+                        held.TryAdd(new int3(slots[s].Zone, slots[s].Cell));
                     }
                 }
 
@@ -82,7 +82,7 @@ namespace Pit.Sim.AI
                         ref var enemy = ref content.Value.Enemies[content.Value.FindEnemy(zone.EnemyId)];
                         var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
                         slot.Cell = RollCell(ref zone, slot.Zone, held, ref random);
-                        held.Add(new int3(slot.Zone, slot.Cell));
+                        held.TryAdd(new int3(slot.Zone, slot.Cell));
                         var cellCenter = (float2)slot.Cell + 0.5f;
                         slot.AliveEnemy = units.CreateEnemy(ref enemy, location.Index, s, location.Origin + cellCenter, persistentIds.Allocate(), collider);
                     }

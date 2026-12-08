@@ -408,21 +408,65 @@ namespace Pit.Tests.Authoring
             }
         }
 
-        /// <summary>The temporary bridge until the maps carry zones (Large maps Task 8 removes it).</summary>
         [Test]
-        public void SpawnPoint_BecomesOneCellZoneOfOneEnemy()
+        public void Convert_ZoneEntry_GetsItsPaintedCells()
         {
             var assets = CreateFieldContent();
             var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
-            field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(4.2f, 7.9f), Enemy = field.SpawnPoints[0].Enemy, RespawnTicks = 50 });
+            var rat = field.SpawnZones[0].Enemy;
+            var wolves = _maps.CreateZoneTile("zone_02_tile");
+            _maps.PaintZone(field.Map!, wolves, new int2(15, 16), new int2(14, 16), new int2(2, 3), new int2(4, 7));
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = wolves, Enemy = rat, Count = 3, RespawnTicks = 50 });
 
             var zones = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Find(location => location.Key == "field").SpawnZones;
 
-            Assert.That(zones.Count, Is.EqualTo(2));
+            Assert.That(zones.Count, Is.EqualTo(2), "one zone per entry, in entry order");
             Assert.That(zones[0].Cells, Is.EqualTo(new[] { new int2(10, 10) }));
             Assert.That((zones[0].Enemy, zones[0].Count, zones[0].RespawnTicks), Is.EqualTo(("rat", 1, 100)));
-            Assert.That(zones[1].Cells, Is.EqualTo(new[] { new int2(4, 7) }));
-            Assert.That((zones[1].Enemy, zones[1].Count, zones[1].RespawnTicks), Is.EqualTo(("rat", 1, 50)));
+            Assert.That(zones[1].Cells, Is.EqualTo(new[] { new int2(4, 7), new int2(14, 16), new int2(15, 16) }), "its walkable painted cells; (2, 3) is under a wall");
+            Assert.That((zones[1].Enemy, zones[1].Count, zones[1].RespawnTicks), Is.EqualTo(("rat", 3, 50)));
+        }
+
+        [Test]
+        public void Convert_TwoEntriesSameTile_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            var first = field.SpawnZones[0];
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = first.Tile, Enemy = first.Enemy, Count = 2, RespawnTicks = 50 });
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains(first.Tile!.name));
+        }
+
+        [Test]
+        public void Convert_EntryWithoutTile_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Enemy = field.SpawnZones[0].Enemy });
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains("zone 1"));
+        }
+
+        [Test]
+        public void Convert_EntryWithoutEnemy_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            field.SpawnZones[0].Enemy = null;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains("zone_01_tile"));
+        }
+
+        [Test]
+        public void LocationAsset_ZoneEntryDefaults()
+        {
+            var entry = new LocationAsset.SpawnZone();
+
+            Assert.That((entry.Tile, entry.Enemy, entry.Count, entry.RespawnTicks), Is.EqualTo(((MapTile?)null, (EnemyAsset?)null, 1, 100)));
         }
 
         [Test]
@@ -736,7 +780,9 @@ namespace Pit.Tests.Authoring
 
             var field = Create<LocationAsset>("field");
             field.Map = _maps.Create(new int2(20, 20), new int2(2, 3));
-            field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(10.5f, 10.5f), Enemy = rat, RespawnTicks = 100 });
+            var rats = _maps.CreateZoneTile("zone_01_tile");
+            _maps.PaintZone(field.Map, rats, new int2(10, 10));
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = rats, Enemy = rat, Count = 1, RespawnTicks = 100 });
 
             return new ScriptableObject[] { slash, buff, battleCry, bite, warrior, tail, loot, rat, field };
         }
