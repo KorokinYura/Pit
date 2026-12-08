@@ -17,14 +17,14 @@ namespace Pit.Tests.Support
             "grass_clover_tile",
         };
 
-        /// <summary>Blockers: one cell wide, standing on their cell like the wall.</summary>
+        /// <summary>Blockers, standing on their cell like the wall (at least one cell wide, may be wider).</summary>
         public IReadOnlyList<string> Walls { get; } = new[]
         {
             "wall_tile", "tree_tile", "fence_tile", "fence_y_tile", "pine_tile", "birch_tile", "dead_tree_tile", "boulder_tile",
             "log_tile", "stump_tile", "fence_broken_tile", "fence_y_broken_tile", "fence_post_tile",
         };
 
-        /// <summary>Decor that never blocks: one cell wide, standing on its cell like the wall.</summary>
+        /// <summary>Decor that never blocks, standing on its cell like the wall.</summary>
         public IReadOnlyList<string> Decor { get; } = new[]
         {
             "bush_tile", "stone_tile", "pebbles_tile", "flowers_red_tile", "flowers_yellow_tile", "tall_grass_tile", "mushrooms_tile",

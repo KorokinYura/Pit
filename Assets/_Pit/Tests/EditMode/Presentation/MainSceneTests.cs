@@ -127,6 +127,8 @@ namespace Pit.Tests.Presentation
             Assert.That(config.SnapDistance, Is.GreaterThan(0f));
             Assert.That(config.CorpseSeconds, Is.GreaterThanOrEqualTo(0f));
             Assert.That(config.CorpseFadeSeconds, Is.GreaterThan(0f), "a corpse fades out, it doesn't pop");
+            Assert.That(config.PropFadeAlpha, Is.GreaterThan(0f).And.LessThanOrEqualTo(1f), "a prop over a unit fades, never out of sight");
+            Assert.That(config.PropFadeSeconds, Is.GreaterThanOrEqualTo(0f));
             AssertSortingLayerExists(config.UnitLayer);
             AssertSortingLayerExists(config.OverlayLayer);
         }

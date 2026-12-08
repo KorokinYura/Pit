@@ -1,3 +1,4 @@
+using System;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 
@@ -6,9 +7,10 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The presentation classes up to the unit views for a test world and rig, in the loop's order: <see cref="Observe"/>
     /// (watched location, map, clock), then <see cref="Sync"/> (unit views). Later classes of the loop are built on its
-    /// parts by the test that needs them.
+    /// parts by the test that needs them. <see cref="Dispose"/> releases the unit views, then the map (its blend's runtime
+    /// tiles with it), as the container does; dispose it before the rig and the world.
     /// </summary>
-    public sealed class PresentationFrame
+    public sealed class PresentationFrame : IDisposable
     {
         public PresentationFrame(SimTestWorld sim, PresentationRig rig)
         {
@@ -40,6 +42,12 @@ namespace Pit.Tests.Support
         public void Sync(float now)
         {
             Units.Sync(now);
+        }
+
+        public void Dispose()
+        {
+            Units.Dispose();
+            Map.Dispose();
         }
     }
 }

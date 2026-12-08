@@ -396,84 +396,76 @@ namespace Pit.Tests.Performance
             sim.SendGroup(group, "field");
             sim.Observe(group);
             sim.Tick();
-            var frame = new PresentationFrame(sim, rig);
+            using var frame = new PresentationFrame(sim, rig);
             using var fade = new PropFade(frame.Map, frame.Units, frame.Watched, rig.Scene, rig.Config);
-            try
+            float frameSeconds = 1f / FramesPerSecond;
+            int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            float now = 0f;
+            frame.Observe(now);
+            var standing = StandingBehindWalls(frame.Map.Instance!.Walls, unitCount);
+            var units = new Entity[unitCount];
+            units[0] = hero;
+            sim.Teleport(hero, standing[0]);
+            for (int i = 1; i < unitCount; i++)
             {
-                float frameSeconds = 1f / FramesPerSecond;
-                int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
-                float now = 0f;
+                units[i] = sim.SpawnEnemy("rat", "field", standing[i]);
+            }
+
+            sim.Tick();
+            // Settle: views created, every covering prop faded to its alpha.
+            for (int i = 0; i < FramesPerSecond; i++)
+            {
+                now += frameSeconds;
                 frame.Observe(now);
-                var standing = StandingBehindWalls(frame.Map.Instance!.Walls, unitCount);
-                var units = new Entity[unitCount];
-                units[0] = hero;
-                sim.Teleport(hero, standing[0]);
-                for (int i = 1; i < unitCount; i++)
+                frame.Sync(now);
+                fade.Sync(frameSeconds);
+            }
+
+            int fadedAtRest = fade.FadedCount;
+            int writesBefore = fade.Writes;
+            var idleMs = new List<double>();
+            for (int i = 0; i < idleFrames; i++)
+            {
+                now += frameSeconds;
+                frame.Observe(now);
+                frame.Sync(now);
+                long start = Stopwatch.GetTimestamp();
+                fade.Sync(frameSeconds);
+                idleMs.Add(ElapsedMs(start));
+            }
+
+            int idleWrites = fade.Writes - writesBefore;
+            var busyMs = new List<double>();
+            writesBefore = fade.Writes;
+            for (int tick = 0; tick < busyTicks; tick++)
+            {
+                float direction = tick / legTicks % 2 == 0 ? 1f : -1f;
+                foreach (var unit in units)
                 {
-                    units[i] = sim.SpawnEnemy("rat", "field", standing[i]);
+                    sim.Teleport(unit, sim.LocalPosition(unit) + new float2(step * direction, 0f));
                 }
 
                 sim.Tick();
-                // Settle: views created, every covering prop faded to its alpha.
-                for (int i = 0; i < FramesPerSecond; i++)
-                {
-                    now += frameSeconds;
-                    frame.Observe(now);
-                    frame.Sync(now);
-                    fade.Sync(frameSeconds);
-                }
-
-                int fadedAtRest = fade.FadedCount;
-                int writesBefore = fade.Writes;
-                var idleMs = new List<double>();
-                for (int i = 0; i < idleFrames; i++)
+                for (int i = 0; i < framesPerTick; i++)
                 {
                     now += frameSeconds;
                     frame.Observe(now);
                     frame.Sync(now);
                     long start = Stopwatch.GetTimestamp();
                     fade.Sync(frameSeconds);
-                    idleMs.Add(ElapsedMs(start));
+                    busyMs.Add(ElapsedMs(start));
                 }
-
-                int idleWrites = fade.Writes - writesBefore;
-                var busyMs = new List<double>();
-                writesBefore = fade.Writes;
-                for (int tick = 0; tick < busyTicks; tick++)
-                {
-                    float direction = tick / legTicks % 2 == 0 ? 1f : -1f;
-                    foreach (var unit in units)
-                    {
-                        sim.Teleport(unit, sim.LocalPosition(unit) + new float2(step * direction, 0f));
-                    }
-
-                    sim.Tick();
-                    for (int i = 0; i < framesPerTick; i++)
-                    {
-                        now += frameSeconds;
-                        frame.Observe(now);
-                        frame.Sync(now);
-                        long start = Stopwatch.GetTimestamp();
-                        fade.Sync(frameSeconds);
-                        busyMs.Add(ElapsedMs(start));
-                    }
-                }
-
-                int busyWrites = fade.Writes - writesBefore;
-                int visibleCount = frame.Units.Visible.Count;
-                TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units among the shipped field's walls ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
-                Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit drawn");
-                Assert.That(fadedAtRest, Is.GreaterThan(unitCount / 2), "props cover most units at rest");
-                Assert.That(idleWrites, Is.EqualTo(0), "a settled frame writes nothing");
-                Assert.That(busyWrites, Is.GreaterThan(0), "walking units fade props in and out");
-                Assert.That(idleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
-                Assert.That(busyMs.Average(), Is.LessThan(PropFadeCeilingMs), "busy");
             }
-            finally
-            {
-                frame.Units.Dispose();
-                frame.Map.Dispose();
-            }
+
+            int busyWrites = fade.Writes - writesBefore;
+            int visibleCount = frame.Units.Visible.Count;
+            TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units among the shipped field's walls ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
+            Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit drawn");
+            Assert.That(fadedAtRest, Is.GreaterThan(unitCount / 2), "props cover most units at rest");
+            Assert.That(idleWrites, Is.EqualTo(0), "a settled frame writes nothing");
+            Assert.That(busyWrites, Is.GreaterThan(0), "walking units fade props in and out");
+            Assert.That(idleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
+            Assert.That(busyMs.Average(), Is.LessThan(PropFadeCeilingMs), "busy");
         }
 
         [Test]

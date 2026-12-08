@@ -101,7 +101,7 @@ namespace Pit.Tests.Support
         public void Dispose()
         {
             Numbers?.Dispose();
-            Frame?.Units.Dispose();
+            Frame?.Dispose();
             Rig?.Dispose();
             Sim.Dispose();
         }

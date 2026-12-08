@@ -7,7 +7,7 @@ namespace Pit.ContentAssets
     /// <summary>
     /// A tile of a location map: a plain <see cref="Tile"/> that knows which of the map's tilemaps it is painted on. The
     /// bake (MapReader) rejects a map tile on another layer's tilemap and any tile that is not a map tile.
-    /// A ground tile may blend into its neighbors in play (road, dirt): painting shows its own sprite, a full diamond, and
+    /// A ground tile may blend into its neighbors in play (road, dirt, dark and dry grass): painting shows its own sprite, a full diamond, and
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
     /// presentation's GroundBlend). The bake never reads the blend fields.
     /// </summary>

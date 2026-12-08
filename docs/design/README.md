@@ -21,7 +21,7 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned boss keys, loot filter, full inventory indicator |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
 | [quests.md](quests.md) | Objectives, chains, rewards, claiming; planned NPC quest givers and dialog, location and key rewards |
-| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics; planned path display, world map, NPC windows |
+| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics, map graphics (ground blends, see-through props); planned path display, world map, NPC windows |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 

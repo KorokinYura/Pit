@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -18,6 +19,8 @@ namespace Pit.Presentation.Map
         // View units per bucket side: about a prop's width, so a body overlaps a few buckets. A lookup grid, not a look.
         private const float BucketSize = 2f;
 
+        // An instance field (static is kept for const); a profiler recorder finds the marker by its name.
+        private readonly ProfilerMarker _buildMarker = new ProfilerMarker("Pit.PropIndex.Build");
         // Each Walls sprite's rect relative to its cell's center, in the view root's space.
         private readonly Dictionary<Sprite, Rect> _spriteRects = new Dictionary<Sprite, Rect>();
         private Vector3Int[] _cells = Array.Empty<Vector3Int>();
@@ -58,6 +61,7 @@ namespace Pit.Presentation.Map
         /// <summary>Reads <paramref name="walls"/>, whose local space maps into the view root's by <paramref name="toView"/>.</summary>
         public void Build(Tilemap walls, Matrix4x4 toView)
         {
+            using var scope = _buildMarker.Auto();
             Clear();
             var origin = toView.MultiplyPoint3x4(walls.GetCellCenterLocal(Vector3Int.zero));
             _space = new CellSpace(origin,

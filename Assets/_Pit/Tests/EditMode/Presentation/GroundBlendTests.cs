@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -195,6 +197,84 @@ namespace Pit.Tests.Presentation
             _blend.Clear();
 
             Assert.That(Layer(second, _road).GetTile(new Vector3Int(1, 1, 0)) == null, Is.True, "and go with Clear");
+        }
+
+        [Test]
+        public void Blend_NeighboringBlendTiles_MasksPerLayer()
+        {
+            // Road at (1, 1) and dirt at (2, 1): the corners (1, 0) and (1, 1) touch both, each layer counting only its own tile.
+            var map = GrassMap(4);
+            PaintRoad(map, new int2(1, 1));
+            PaintDirt(map, new int2(2, 1));
+
+            _blend.Draw(map);
+
+            var expected = new Dictionary<MapTile, Dictionary<Vector3Int, int>>
+            {
+                [_road] = new Dictionary<Vector3Int, int>
+                {
+                    [new Vector3Int(0, 0, 0)] = 0b1000, [new Vector3Int(1, 0, 0)] = 0b0100,
+                    [new Vector3Int(0, 1, 0)] = 0b0010, [new Vector3Int(1, 1, 0)] = 0b0001,
+                },
+                [_dirt] = new Dictionary<Vector3Int, int>
+                {
+                    [new Vector3Int(1, 0, 0)] = 0b1000, [new Vector3Int(2, 0, 0)] = 0b0100,
+                    [new Vector3Int(1, 1, 0)] = 0b0010, [new Vector3Int(2, 1, 0)] = 0b0001,
+                },
+            };
+            foreach (var blend in expected)
+            {
+                var layer = Layer(map, blend.Key);
+                Assert.That(Drawn(layer).Keys, Is.EquivalentTo(blend.Value.Keys), blend.Key.name);
+                foreach (var corner in blend.Value)
+                {
+                    Assert.That(layer.GetSprite(corner.Key), Is.SameAs(blend.Key.Blend[corner.Value]), $"{blend.Key.name} corner {corner.Key}");
+                }
+            }
+        }
+
+        [Test]
+        public void Blend_PartialBlendSet_DrawsAsPaintedAndWarnsOnce()
+        {
+            var fewSprites = _maps.CreateBlendTile("few_sprites_tile", _grass, blendOrder: 10);
+            Array.Resize(ref fewSprites.Blend, 15);
+            var noUnder = _maps.CreateBlendTile("no_under_tile", _grass, blendOrder: 10);
+            noUnder.Under = null;
+            var warnings = new List<string>();
+            void Collect(string message, string stackTrace, LogType type)
+            {
+                if (type == LogType.Warning)
+                {
+                    warnings.Add(message);
+                }
+            }
+
+            Application.logMessageReceived += Collect;
+            try
+            {
+                LocationMap map = null!;
+                // Two maps drawn in turn, both with the half-set-up tiles.
+                for (int draw = 0; draw < 2; draw++)
+                {
+                    _blend.Clear();
+                    map = GrassMap(3);
+                    map.Ground.SetTile(new Vector3Int(0, 0, 0), fewSprites);
+                    map.Ground.SetTile(new Vector3Int(2, 2, 0), noUnder);
+                    _blend.Draw(map);
+                }
+
+                Assert.That(map.transform.Find("Blend " + fewSprites.name), Is.Null, "no blend for a partial set");
+                Assert.That(map.transform.Find("Blend " + noUnder.name), Is.Null, "no blend without an Under");
+                Assert.That(map.Ground.GetTile(new Vector3Int(0, 0, 0)), Is.SameAs(fewSprites), "drawn as painted");
+                Assert.That(map.Ground.GetTile(new Vector3Int(2, 2, 0)), Is.SameAs(noUnder), "drawn as painted");
+                Assert.That(warnings, Has.Count.EqualTo(2), "logged once per tile");
+                Assert.That(warnings.Count(warning => warning.Contains(fewSprites.name)), Is.EqualTo(1), fewSprites.name);
+                Assert.That(warnings.Count(warning => warning.Contains(noUnder.name)), Is.EqualTo(1), noUnder.name);
+            }
+            finally
+            {
+                Application.logMessageReceived -= Collect;
+            }
         }
 
         /// <summary>A size × size grass map whose Ground renders on the Ground layer at <see cref="GroundOrder"/>.</summary>

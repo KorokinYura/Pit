@@ -63,8 +63,7 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             _fade?.Dispose();
-            _frame?.Units.Dispose();
-            _frame?.Map.Dispose();
+            _frame?.Dispose();
             _rig?.Dispose();
             _sim?.Dispose();
             _fade = null!;
