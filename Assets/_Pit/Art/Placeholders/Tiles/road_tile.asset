@@ -35,3 +35,22 @@ MonoBehaviour:
   m_Flags: 1
   m_ColliderType: 0
   Layer: 0
+  Blend:
+  - {fileID: 21300000, guid: 522a822d8f6f45d2916b1e397f00b9c6, type: 3}
+  - {fileID: 21300000, guid: 4b12a16c4f064b948f71601ac86b2088, type: 3}
+  - {fileID: 21300000, guid: d1bdec7acbfb4919948d9db94cb14873, type: 3}
+  - {fileID: 21300000, guid: 41ad44eecbe74658872f3e04a146a714, type: 3}
+  - {fileID: 21300000, guid: 4ed71bb0d0644b56979a50aa35a92ecf, type: 3}
+  - {fileID: 21300000, guid: 7724d9de0fd14415aa88b9f7e55abcc1, type: 3}
+  - {fileID: 21300000, guid: 7b24376a342949daa6337ae3a177c467, type: 3}
+  - {fileID: 21300000, guid: 5f4a4727a34f4b47ba55323aec21e839, type: 3}
+  - {fileID: 21300000, guid: 3427a98542514bb284216884f9fffb04, type: 3}
+  - {fileID: 21300000, guid: eba08aeedef64c1a9076a927671ff077, type: 3}
+  - {fileID: 21300000, guid: b57eeca0cfa24fd6839fd9f23ca1e916, type: 3}
+  - {fileID: 21300000, guid: 73e4ef96cf784aa796acb1f464bc972b, type: 3}
+  - {fileID: 21300000, guid: d06ae4590b2548d191883fb8e53d3bde, type: 3}
+  - {fileID: 21300000, guid: 9964e55ef8524ae1a2509dba95fbee3a, type: 3}
+  - {fileID: 21300000, guid: 8ef3f24a1f814cdd8277e5cf418a70e6, type: 3}
+  - {fileID: 21300000, guid: 103f8cf134d14cc58b3eba91863d53e5, type: 3}
+  Under: {fileID: 11400000, guid: 00fc5389a778f00458ea7916dc497c61, type: 2}
+  BlendOrder: 30

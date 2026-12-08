@@ -3,27 +3,27 @@ using UnityEngine;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// The one place a presentation object (a pooled view, the drawn map) is destroyed. It skips an object that went with
-    /// its scene already: leaving play mode destroys the scene before the container disposes the views. Outside play mode
-    /// Object.Destroy only logs an error, so it destroys at once there: with domain reload off, Unity clears every live
-    /// pool when it is back in edit mode.
+    /// The one place a presentation object (a pooled view, the drawn map, the drawn map's runtime blend tiles) is
+    /// destroyed. It skips an object that went with its scene already: leaving play mode destroys the scene before the
+    /// container disposes the views. Outside play mode Object.Destroy only logs an error, so it destroys at once there:
+    /// with domain reload off, Unity clears every live pool when it is back in edit mode.
     /// </summary>
     public sealed class ViewDestroyer
     {
-        public void Destroy(GameObject? root)
+        public void Destroy(Object? target)
         {
-            if (root == null)
+            if (target == null)
             {
                 return;
             }
 
             if (Application.isPlaying)
             {
-                Object.Destroy(root);
+                Object.Destroy(target);
             }
             else
             {
-                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(target);
             }
         }
     }

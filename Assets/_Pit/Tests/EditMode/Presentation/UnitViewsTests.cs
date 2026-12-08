@@ -53,7 +53,7 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             // In reverse, and only what SetUp got to build before a throw.
-            _frame?.Units.Dispose();
+            _frame?.Dispose();
             _rig?.Dispose();
             _sim?.Dispose();
             _frame = null!;
@@ -887,7 +887,7 @@ namespace Pit.Tests.Presentation
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
-            var frame = new PresentationFrame(sim, rig);
+            using var frame = new PresentationFrame(sim, rig);
             var group = sim.CreateGroup(sim.Hire("hero", "warrior"));
             sim.SendGroup(group, "field");
             sim.Observe(group);

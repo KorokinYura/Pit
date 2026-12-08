@@ -12,7 +12,8 @@ namespace Pit.Presentation.Map
     /// Draws the watched location's painted map: an instance of its <see cref="LocationAsset.Map"/> prefab under the
     /// scene's map root, so the map's cells are the scene grid's. Replaced only when the watched location changes; the
     /// hub view draws nothing, and so does a location without a map asset, with a warning naming it (once per change).
-    /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play.
+    /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
+    /// tiles (road, dirt, dark and dry grass) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable
@@ -21,14 +22,16 @@ namespace Pit.Presentation.Map
         private readonly PresentationScene _scene;
         private readonly ContentAssetIndex _assets;
         private readonly ViewDestroyer _destroyer;
+        private readonly GroundBlend _blend;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, GroundBlend blend)
         {
             _watched = watched;
             _scene = scene;
             _assets = assets;
             _destroyer = destroyer;
+            _blend = blend;
             // Owned by the world and disposed with it.
             _contentQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
@@ -54,6 +57,7 @@ namespace Pit.Presentation.Map
             {
                 Instance = Object.Instantiate(asset.Map, _scene.MapRoot, false);
                 HideZones(Instance);
+                _blend.Draw(Instance);
             }
             else
             {
@@ -81,6 +85,7 @@ namespace Pit.Presentation.Map
             // Unity's null check: the map may have gone with its scene already.
             _destroyer.Destroy(Instance != null ? Instance.gameObject : null);
             Instance = null;
+            _blend.Clear();
         }
     }
 }

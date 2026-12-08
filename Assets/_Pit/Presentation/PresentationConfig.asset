@@ -80,6 +80,8 @@ MonoBehaviour:
   SnapDistance: 2
   CorpseSeconds: 3
   CorpseFadeSeconds: 1
+  PropFadeAlpha: 0.45
+  PropFadeSeconds: 0.15
   BarSprite: {fileID: 21300000, guid: 133485d18da21cd4c83d3aecaad955d7, type: 3}
   HealthBarBack: {r: 0.1, g: 0.1, b: 0.1, a: 0.85}
   HealthBarFill: {r: 0.3, g: 0.85, b: 0.3, a: 1}
@@ -95,7 +97,7 @@ MonoBehaviour:
   - {r: 1, g: 0.6, b: 0.1, a: 1}
   LootSize: 0.5
   GroundLayer: Ground
-  LootOrder: 1
+  LootOrder: 10
   NumberFont: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   EnemyHitColor: {r: 1, g: 1, b: 1, a: 1}
   EnemyCritColor: {r: 1, g: 0.55, b: 0.1, a: 1}

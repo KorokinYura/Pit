@@ -7,6 +7,8 @@ using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.Tilemaps;
 
 namespace Pit.Tests.Content
 {
@@ -31,6 +33,10 @@ namespace Pit.Tests.Content
         private const float MostBlockedShare = 0.15f;
         // A group arriving at the entry doesn't land among the enemies.
         private const float EntryClearance = 5f;
+        // Decor (Field art Task 4, aimed at 10–12%) covers this share of the walkable cells.
+        private const float LeastDecorShare = 0.08f;
+        private const float MostDecorShare = 0.15f;
+        private const string RoadTile = "road_tile";
 
         private readonly ContentId _rat = new ContentId("rat");
         private readonly ContentId _wolf = new ContentId("wolf");
@@ -265,6 +271,72 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(painted, Is.SupersetOf(new PlaceholderTiles().Outdoor()));
+        }
+
+        /// <summary>Yura, 2026-12-08: the field looks less flat, so decor stands on about a tenth of its walkable cells.</summary>
+        [Test]
+        public void ShippedField_DecorOnAboutATenthOfWalkableCells()
+        {
+            ref var field = ref Field();
+            var decor = _fieldAsset.Map!.Decor;
+
+            int walkable = 0;
+            int decorated = 0;
+            for (int cell = 0; cell < field.Walkable.Length; cell++)
+            {
+                if (field.Walkable[cell])
+                {
+                    walkable++;
+                    decorated += decor.HasTile(new Vector3Int(cell % field.Size.x, cell / field.Size.x, 0)) ? 1 : 0;
+                }
+            }
+
+            Assert.That((float)decorated / walkable, Is.InRange(LeastDecorShare, MostDecorShare));
+        }
+
+        /// <summary>
+        /// The field's roads are at least two cells wide: every road cell lies in a 2×2 block of road cells, so the road's
+        /// blend (drawn on the corners between cells) never thins to a line where it turns or runs diagonally.
+        /// </summary>
+        [Test]
+        public void ShippedField_RoadsAtLeastTwoCellsWide()
+        {
+            var ground = _fieldAsset.Map!.Ground;
+            var narrow = new List<Vector3Int>();
+            int roads = 0;
+            foreach (var cell in ground.cellBounds.allPositionsWithin)
+            {
+                if (!IsRoad(ground, cell))
+                {
+                    continue;
+                }
+
+                roads++;
+                bool inBlock = false;
+                for (int dx = -1; dx <= 0 && !inBlock; dx++)
+                {
+                    for (int dy = -1; dy <= 0 && !inBlock; dy++)
+                    {
+                        var corner = cell + new Vector3Int(dx, dy, 0);
+                        inBlock = IsRoad(ground, corner) && IsRoad(ground, corner + Vector3Int.right)
+                            && IsRoad(ground, corner + Vector3Int.up) && IsRoad(ground, corner + new Vector3Int(1, 1, 0));
+                    }
+                }
+
+                if (!inBlock)
+                {
+                    narrow.Add(cell);
+                }
+            }
+
+            Assert.That(roads, Is.GreaterThan(0), "the field has a road");
+            Assert.That(narrow, Is.Empty, "road cells in no 2x2 block of road");
+        }
+
+        private bool IsRoad(Tilemap ground, Vector3Int cell)
+        {
+            var tile = ground.GetTile(cell);
+            return tile != null && tile.name == RoadTile;
         }
 
         private ref LocationBlob Field()

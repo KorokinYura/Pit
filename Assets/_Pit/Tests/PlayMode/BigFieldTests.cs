@@ -21,11 +21,16 @@ namespace Pit.Tests.PlayMode
     /// start's hero fights in the rat zone by the entry with the AI on, every zone of the field is full (its enemies stand
     /// across the whole map, most of them off screen), and the camera is zoomed out as far as a player can (MaxZoom). After
     /// the measured frames it recalls the watched group to the hub and sends it back with Quick start, and prints the
-    /// frames of both watched-location switches (the field's map is destroyed and instantiated again). Run it through
-    /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
-    /// PlayMode tests it starts the game itself whatever ran before, and leaves the hero's group in the field.
+    /// frames of both watched-location switches (the field's map is destroyed and instantiated again); the switch back into
+    /// the field has a ceiling too. It runs at two screen sizes, the batchmode screen's 640×480 and 1920×1080 (16:9, whose
+    /// orthographic camera shows more of the field's width): the camera's aspect is set to the size's for the test and
+    /// reset in the tear-down. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the
+    /// real save untouched). Like the other PlayMode tests it starts the game itself whatever ran before, and leaves the
+    /// hero's group in the field.
     /// </summary>
     [Category("Performance")]
+    [TestFixture(640, 480)]
+    [TestFixture(1920, 1080)]
     public sealed class BigFieldTests
     {
         private const string FieldKey = "field";
@@ -33,13 +38,25 @@ namespace Pit.Tests.PlayMode
         private const int MeasuredFrames = 600;
         // 60 frames a second.
         private const double FrameCeilingMs = 1000.0 / 60.0;
+        // The worst frame of the switch back into the field (its map instantiated; Yura accepted about 81 ms, 2026-12-08).
+        // 120, not 100: the later fixture's entry measures about 98 ms in a full PlayMode run (controller ruling, 2026-12-08).
+        private const double EntryCeilingMs = 120.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
         // Frames recorded after the watched location changes: the switch's work shows in the frame after the one doing it.
         private const int SwitchFrames = 10;
 
         private readonly GameScenes _game = new GameScenes();
+        private readonly int _width;
+        private readonly int _height;
         private float _timeScale;
+        private Camera? _camera;
+
+        public BigFieldTests(int width, int height)
+        {
+            _width = width;
+            _height = height;
+        }
 
         [SetUp]
         public void SetUp()
@@ -51,6 +68,8 @@ namespace Pit.Tests.PlayMode
         public void TearDown()
         {
             Time.timeScale = _timeScale;
+            _camera?.ResetAspect();
+            _camera = null;
         }
 
         [UnityTest]
@@ -71,16 +90,18 @@ namespace Pit.Tests.PlayMode
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
 
-            var camera = container.Resolve<CameraRig>();
+            var rig = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
-            camera.Zoom((config.MaxZoom - camera.CurrentZoom) / config.ZoomStep);
+            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
             var scene = container.Resolve<PresentationScene>();
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
             var units = container.Resolve<UnitViews>();
             int fieldIndex = watched.Index;
-            using var frames = new RenderedFrames(_game, scene.Camera);
+            using var frames = new RenderedFrames(_game, _camera, _width, _height);
             // Made before the measured frames: making one starts many profiler recorders, which takes a frame of its own.
-            using var switchOut = new RenderedFrames(_game, scene.Camera);
-            using var switchIn = new RenderedFrames(_game, scene.Camera);
+            using var switchOut = new RenderedFrames(_game, _camera, _width, _height);
+            using var switchIn = new RenderedFrames(_game, _camera, _width, _height);
             int fewestViews = int.MaxValue;
             int mostViews = 0;
             for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
@@ -109,8 +130,9 @@ namespace Pit.Tests.PlayMode
             Assert.That(watched.IsLocation, Is.True, "Quick start sent the group back to the field");
 
             double average = frames.FrameMs.Average();
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {camera.CurrentZoom} (MaxZoom), {MeasuredFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {frames.FrameMs.Max():F2} ms; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {MeasuredFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {frames.FrameMs.Max():F2} ms; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
             Assert.That(average, Is.LessThan(FrameCeilingMs));
+            Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
         }
 
         /// <summary>Quick start, sped up, until the watched group is in a location (or the real-time limit passes).</summary>

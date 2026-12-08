@@ -49,6 +49,17 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void WideProp_BlocksOnlyItsCell()
+        {
+            var map = _maps.Create(new int2(6, 4));
+            _maps.Paint(map.Walls, new int2(0, 0), _maps.CreateTile("tree_tile", MapLayer.Walls, 144));
+
+            var cells = new MapReader().Read(map, "field", _noZones);
+
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(0, 0) }), "a prop wider than a cell, at the map's edge so its crown hangs outside the map, blocks its own cell only: the bake never reads sprite bounds");
+        }
+
+        [Test]
         public void DecorTile_StaysWalkable()
         {
             var map = _maps.Create(new int2(4, 3), new int2(3, 2));
