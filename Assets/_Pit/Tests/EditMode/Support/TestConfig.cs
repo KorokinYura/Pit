@@ -64,7 +64,8 @@ namespace Pit.Tests.Support
 
         public DecisionRules CreateDecisionRules()
         {
-            return new DecisionRules { ReturnHomeDistance = 0.2f };
+            // A search distance beyond any test map keeps every existing test's targets; tests of the radius set their own.
+            return new DecisionRules { ReturnHomeDistance = 0.2f, DefaultSearchRadius = 1000f, MinSearchRadius = 3f, MaxSearchRadius = 1000f };
         }
 
         public CombatRules CreateCombatRules()

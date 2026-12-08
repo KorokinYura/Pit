@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -34,6 +35,7 @@ namespace Pit.Sim.Roster
             state.RequireForUpdate<LevelingRules>();
             state.RequireForUpdate<PersistentIdAllocator>();
             state.RequireForUpdate<SimConfig>();
+            state.RequireForUpdate<DecisionRules>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
         }
@@ -44,6 +46,7 @@ namespace Pit.Sim.Roster
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var leveling = SystemAPI.GetSingleton<LevelingRules>();
             var config = SystemAPI.GetSingleton<SimConfig>();
+            var decisions = SystemAPI.GetSingleton<DecisionRules>();
             var economy = SystemAPI.GetSingleton<EconomyRules>();
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
             ref var ids = ref SystemAPI.GetSingletonRW<PersistentIdAllocator>().ValueRW;
@@ -80,7 +83,7 @@ namespace Pit.Sim.Roster
 
                 wallet.Gold -= cost;
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
-                characters.CreateNew(ids.Allocate(), request.Name, ref characterClass, stats, config);
+                characters.CreateNew(ids.Allocate(), request.Name, ref characterClass, stats, config, decisions);
                 hiredCount++;
             }
 

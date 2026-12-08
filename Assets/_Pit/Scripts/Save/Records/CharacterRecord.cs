@@ -13,6 +13,8 @@ namespace Pit.Save.Records
         public long Xp;
         public ControlMode Control;
         public int HealThresholdPercent;
+        /// <summary>Autobattle search distance; a save written before it was kept reads as 0 and loads as the default.</summary>
+        public float SearchRadius;
         /// <summary>Fallen in its group's location (Fallen); a save written before this was kept reads as false.</summary>
         public bool IsFallen;
         /// <summary>How many ticks before the saved Tick the character fell; 0 when it is not fallen.</summary>

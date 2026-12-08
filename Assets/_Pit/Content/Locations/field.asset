@@ -75,6 +75,6 @@ MonoBehaviour:
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
     RespawnTicks: 100
   EntryPosition:
-    x: 1.5
-    y: 1.5
+    x: 7.5
+    y: 5.5
   IsHub: 0

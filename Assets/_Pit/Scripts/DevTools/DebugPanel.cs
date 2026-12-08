@@ -17,7 +17,8 @@ namespace Pit.DevTools
     /// every button. Every frame it collects rejections and advances Quick start;
     /// <see cref="DevToolsConfig.RefreshPerSecond"/> times a second it reads the world, refreshes the texts and rebuilds
     /// only the rows whose set of entities changed. It never writes the world: every button makes exactly one sender call
-    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows), and each display toggle sets one
+    /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows), a search distance slider hands its
+    /// value to <see cref="SearchRadiusEdits"/>, which sends it, and each display toggle sets one
     /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
@@ -29,6 +30,7 @@ namespace Pit.DevTools
         private readonly Recruiter _recruiter;
         private readonly ISimCommandSender _commands;
         private readonly IItemCommandSender _items;
+        private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly CameraRig _camera;
         private readonly PointerBlockers _blockers;
@@ -42,7 +44,7 @@ namespace Pit.DevTools
         private DebugSnapshot? _snapshot;
         private float _nextRefresh;
 
-        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
+        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, SearchRadiusEdits radiusEdits, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
         {
             _document = document;
             _reader = reader;
@@ -51,6 +53,7 @@ namespace Pit.DevTools
             _recruiter = recruiter;
             _commands = commands;
             _items = items;
+            _radiusEdits = radiusEdits;
             _selection = selection;
             _camera = camera;
             _blockers = blockers;
@@ -70,6 +73,11 @@ namespace Pit.DevTools
         {
             _reader.CollectRejections();
             _quickStart.Advance();
+            if (_reader.TryReadTick(out uint tick))
+            {
+                _radiusEdits.Send(tick);
+            }
+
             var layout = _layout ??= TryBuild();
             if (layout == null)
             {
@@ -169,7 +177,7 @@ namespace Pit.DevTools
                 _characters.Clear();
                 foreach (var row in rows)
                 {
-                    var view = CreateCharacterView(row.Entity, layout);
+                    var view = CreateCharacterView(row.Entity, layout, snapshot);
                     view.Root.value = openCharacters.Contains(row.Entity);
                     layout.CharacterList.Add(view.Root);
                     _characters.Add(view);
@@ -182,7 +190,7 @@ namespace Pit.DevTools
                 var row = rows[i];
                 // As Selection takes it: a living member of the watched group, in its location.
                 bool isSelectable = row.Group != Entity.Null && row.Group == watched && row.MaxHealth > 0 && row.Health > 0;
-                _characters[i].Show(row, isSelectable, _selection.Selected == row.Entity, _draft.Contains(row.Entity));
+                _characters[i].Show(row, isSelectable, _selection.Selected == row.Entity, _draft.Contains(row.Entity), !_radiusEdits.IsEditing(row.Entity, snapshot.Tick));
             }
         }
 
@@ -208,9 +216,9 @@ namespace Pit.DevTools
             }
         }
 
-        private CharacterView CreateCharacterView(Entity character, PanelLayout layout)
+        private CharacterView CreateCharacterView(Entity character, PanelLayout layout, DebugSnapshot snapshot)
         {
-            var view = new CharacterView(character);
+            var view = new CharacterView(character, snapshot.MinSearchRadius, snapshot.MaxSearchRadius);
             DisableFocus(view.Root);
             view.Mode.clicked += () => _commands.SetControlMode(character, view.CurrentMode == ControlMode.Auto ? ControlMode.Manual : ControlMode.Auto);
             view.Select.clicked += () =>
@@ -222,6 +230,7 @@ namespace Pit.DevTools
                 }
             };
             view.Unload.clicked += () => _items.Unload(character);
+            view.SearchRadius.RegisterValueChangedCallback(change => _radiusEdits.Want(character, change.newValue));
             view.Draft.RegisterValueChangedCallback(change =>
             {
                 if (change.newValue != _draft.Contains(character))

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -65,6 +66,7 @@ namespace Pit.Tests.Support
                 }
 
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
+                Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 bool isFallen = sim.EntityManager.IsComponentEnabled<Fallen>(character);
                 Add(isFallen ? 1 : 0);
                 Add((ulong)(isFallen ? sim.EntityManager.GetComponentData<Fallen>(character).Tick : 0));

@@ -1,3 +1,4 @@
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -11,7 +12,7 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Records, into a command buffer, a level 1 character in the pool, not fallen: stats from the given base stats, auto
-    /// control, empty inventory and equipment, the default heal threshold, no skill cooldowns, the class skills except the
+    /// control, empty inventory and equipment, the default heal threshold and search distance, no skill cooldowns, the class skills except the
     /// basic attack as known skills, and a skill bar with them, looped, from slot 0. <see cref="CreateNew"/> also dresses
     /// it in its class's starting gear; <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
     /// </summary>
@@ -28,18 +29,18 @@ namespace Pit.Sim.Roster
         /// A newly hired character: it wears fresh copies (no instance, so enhancement 0, as a bought item) of its class's
         /// starting gear, free and outside the inventory; its permanent stats are flagged, so the gear counts from the hire.
         /// </summary>
-        public Entity CreateNew(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config)
+        public Entity CreateNew(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config, in DecisionRules decisions)
         {
-            return Build(persistentId, name, ref characterClass, baseStats, config, true);
+            return Build(persistentId, name, ref characterClass, baseStats, config, decisions, true);
         }
 
         /// <summary>A character with empty equipment, for a caller that restores its own (a loaded save).</summary>
-        public Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config)
+        public Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config, in DecisionRules decisions)
         {
-            return Build(persistentId, name, ref characterClass, baseStats, config, false);
+            return Build(persistentId, name, ref characterClass, baseStats, config, decisions, false);
         }
 
-        private Entity Build(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config, bool wearsStartingGear)
+        private Entity Build(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config, in DecisionRules decisions, bool wearsStartingGear)
         {
             var character = _commands.CreateEntity();
             _commands.AddComponent(character, new PersistentId { Value = persistentId });
@@ -54,6 +55,7 @@ namespace Pit.Sim.Roster
             _commands.AddComponent<Fallen>(character);
             _commands.SetComponentEnabled<Fallen>(character, false);
             _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
+            _commands.AddComponent(character, new SearchRadius { Value = decisions.DefaultSearchRadius });
             // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).
             _commands.AddBuffer<SkillCooldown>(character);
 

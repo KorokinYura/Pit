@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Save;
 using Pit.Save.Records;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -207,6 +208,61 @@ namespace Pit.Tests.Save
             var cooldowns = sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a"));
             Assert.That(cooldowns.Length, Is.EqualTo(1));
             Assert.That(cooldowns[0].ReadyTick, Is.EqualTo(save.Tick + 7));
+        }
+
+        [Test]
+        public void SearchRadius_SavedAndLoaded()
+        {
+            var save = SaveOf(world => world.SetSearchRadius(world.Hire("a", "warrior"), 12.5f));
+            Assert.That(save.Characters.Single().SearchRadius, Is.EqualTo(12.5f));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(12.5f));
+        }
+
+        [Test]
+        public void OldSave_WithoutSearchRadius_LoadsDefault()
+        {
+            var save = SaveOf(world => world.SetSearchRadius(world.Hire("a", "warrior"), 12.5f));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.SearchRadius)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            float expected = sim.GetSingleton<DecisionRules>().DefaultSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_SearchRadiusBelowMin_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().SearchRadius = 1f;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            float expected = sim.GetSingleton<DecisionRules>().MinSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_SearchRadiusAboveMax_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().SearchRadius = 5000f;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            float expected = sim.GetSingleton<DecisionRules>().MaxSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
         }
 
         [Test]

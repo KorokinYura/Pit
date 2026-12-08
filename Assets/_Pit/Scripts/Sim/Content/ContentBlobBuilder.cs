@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Pit.Sim.AI;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Quests;
@@ -29,7 +30,9 @@ namespace Pit.Sim.Content
 
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
-        public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions, EconomyRules economy = default)
+        /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius); its default has no
+        /// search range, so the check is skipped.</param>
+        public BlobAssetReference<ContentBlob> Build(ContentDefinitions definitions, EconomyRules economy = default, DecisionRules decisions = default)
         {
             var ids = new KnownIds
             {
@@ -61,6 +64,7 @@ namespace Pit.Sim.Content
                 BuildShops(ref builder, ref root, definitions.Shops, definitions.Items, ids);
                 BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 RejectBadCrystals(definitions, economy, ids);
+                RejectLongEnemyReach(definitions, decisions);
                 BuildQuests(ref builder, ref root, definitions.Quests, ids);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
@@ -517,6 +521,37 @@ namespace Pit.Sim.Content
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
                 }
+            }
+        }
+
+        /// <summary>
+        /// No enemy's basic attack or enemy-targeted skill may reach beyond <see cref="DecisionRules.MinSearchRadius"/>, so
+        /// nothing hits a character from outside its search distance. Skipped without a search range (the default rules).
+        /// Runs after the skills are resolved, so every key is known.
+        /// </summary>
+        private void RejectLongEnemyReach(ContentDefinitions definitions, DecisionRules decisions)
+        {
+            if (decisions.MinSearchRadius <= 0f)
+            {
+                return;
+            }
+
+            foreach (var enemy in definitions.Enemies)
+            {
+                RejectLongReach(enemy.Key, enemy.BasicAttackSkill, definitions.Skills, decisions.MinSearchRadius);
+                foreach (var skillKey in enemy.Skills)
+                {
+                    RejectLongReach(enemy.Key, skillKey, definitions.Skills, decisions.MinSearchRadius);
+                }
+            }
+        }
+
+        private void RejectLongReach(string enemyKey, string skillKey, List<SkillDefinition> skills, float minSearchRadius)
+        {
+            var skill = skills.Find(definition => definition.Key == skillKey);
+            if (skill.Target == SkillTarget.Enemy && skill.Range > minSearchRadius)
+            {
+                throw new ArgumentOutOfRangeException(nameof(skills), $"Enemy '{enemyKey}' uses '{skillKey}' with Range {skill.Range.ToString(CultureInfo.InvariantCulture)}, beyond MinSearchRadius {minSearchRadius.ToString(CultureInfo.InvariantCulture)}: it would hit characters from outside their search distance.");
             }
         }
 

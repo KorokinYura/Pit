@@ -8,8 +8,9 @@ namespace Pit.Authoring
 {
     /// <summary>
     /// Bakes the game's content catalog into the ContentBlob and the ContentDatabase singleton. Locations are registered
-    /// in the order they appear in the catalog. The content is checked against the economy of the SimConfigAuthoring on
-    /// the same GameObject (the crystal item, its value and recipes that would make crystals).
+    /// in the order they appear in the catalog. The content is checked against the SimConfigAuthoring on the same
+    /// GameObject: its economy (the crystal item, its value and recipes that would make crystals) and its smallest search
+    /// distance (no enemy reaches farther).
     /// </summary>
     public sealed class ContentCatalogAuthoring : MonoBehaviour
     {
@@ -40,9 +41,11 @@ namespace Pit.Authoring
                     }
                 }
 
-                // The content is checked against the economy config next to it: the crystal item and its value.
+                // The content is checked against the config next to it: the crystal item and its value, and enemy reach
+                // against the smallest search distance.
                 var config = GetComponent<SimConfigAuthoring>();
                 var economy = config != null ? config.CreateEconomyRules() : default;
+                var decisions = config != null ? config.CreateDecisionRules() : default;
                 if (config != null)
                 {
                     DependsOn(config.Crystal);
@@ -53,7 +56,7 @@ namespace Pit.Authoring
                 }
 
                 var definitions = new ContentAssetConverter(new MapReader()).Convert(authoring.Catalog.Assets);
-                var blob = new ContentBlobBuilder().Build(definitions, economy);
+                var blob = new ContentBlobBuilder().Build(definitions, economy, decisions);
                 AddBlobAsset(ref blob, out _);
                 AddComponent(GetEntity(TransformUsageFlags.None), new ContentDatabase { Blob = blob });
             }

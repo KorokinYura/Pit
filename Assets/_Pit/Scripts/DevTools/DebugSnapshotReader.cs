@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -31,6 +32,7 @@ namespace Pit.DevTools
         private readonly EntityQuery _wallet;
         private readonly EntityQuery _limit;
         private readonly EntityQuery _leveling;
+        private readonly EntityQuery _decisions;
         private readonly EntityQuery _observed;
         private readonly EntityQuery _content;
         private readonly EntityQuery _characters;
@@ -50,6 +52,7 @@ namespace Pit.DevTools
             _wallet = Query(ComponentType.ReadOnly<PlayerWallet>());
             _limit = Query(ComponentType.ReadOnly<ActiveCharacterLimit>());
             _leveling = Query(ComponentType.ReadOnly<LevelingRules>());
+            _decisions = Query(ComponentType.ReadOnly<DecisionRules>());
             _observed = Query(ComponentType.ReadOnly<ObservedGroup>());
             _content = Query(ComponentType.ReadOnly<ContentDatabase>());
             _characters = Query(
@@ -57,6 +60,7 @@ namespace Pit.DevTools
                 ComponentType.ReadOnly<CharacterName>(),
                 ComponentType.ReadOnly<GroupMember>(),
                 ComponentType.ReadOnly<Control>(),
+                ComponentType.ReadOnly<SearchRadius>(),
                 ComponentType.ReadOnly<PersistentId>(),
                 ComponentType.ReadOnly<InventorySlot>());
             _groups = Query(
@@ -92,15 +96,24 @@ namespace Pit.DevTools
             }
         }
 
+        /// <summary>The world's current simulation tick; false before the clock exists.</summary>
+        public bool TryReadTick(out uint tick)
+        {
+            bool hasClock = _clock.TryGetSingleton<SimClock>(out var clock);
+            tick = clock.Tick;
+            return hasClock;
+        }
+
         public DebugSnapshot Read()
         {
             _clock.TryGetSingleton<SimClock>(out var clock);
             _wallet.TryGetSingleton<PlayerWallet>(out var wallet);
             _limit.TryGetSingleton<ActiveCharacterLimit>(out var limit);
             _observed.TryGetSingleton<ObservedGroup>(out var observed);
+            _decisions.TryGetSingleton<DecisionRules>(out var decisions);
             var rejections = new List<string>(_rejections);
             rejections.Reverse();
-            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), rejections);
+            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), rejections);
         }
 
         private List<CharacterRow> ReadCharacters()
@@ -136,6 +149,7 @@ namespace Pit.DevTools
                     CharacterPlaceOf(group, isFallen),
                     isFallen,
                     _entityManager.GetComponentData<Control>(entity).Mode,
+                    _entityManager.GetComponentData<SearchRadius>(entity).Value,
                     ReadInventory(entity)));
             }
 

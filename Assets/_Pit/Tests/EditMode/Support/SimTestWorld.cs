@@ -271,6 +271,12 @@ namespace Pit.Tests.Support
             Request(new SetHealThresholdRequest { Character = character, Percent = percent });
         }
 
+        /// <summary>Requests a character's autobattle search distance and runs one tick.</summary>
+        public void SetSearchRadius(Entity character, float radius)
+        {
+            Request(new SetSearchRadiusRequest { Character = character, Value = radius });
+        }
+
         /// <summary>Requests learning a skill for a character and runs one tick.</summary>
         public void Learn(Entity character, string skillKey)
         {

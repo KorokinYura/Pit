@@ -24,7 +24,8 @@ namespace Pit.Sim.AI
     /// Writes intents for living characters, per location in registry order, then by PersistentId.
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
-    /// the nearest reachable enemy of its location.
+    /// the nearest reachable enemy of its location. Autobattle looks for enemies and loot only within the character's own
+    /// SearchRadius (edge distance from its body); manual orders ignore it.
     /// An attack order on an enemy that cannot be reached keeps trying until the target dies or leaves; a move order
     /// ends on arrival or when no path leads to the point. Melee range is checked through walls (as for enemies).
     /// A swinging character (Swing enabled) gets no ActionIntent, potions included, until its swing has landed.
@@ -41,7 +42,7 @@ namespace Pit.Sim.AI
         public void OnCreate(ref SystemState state)
         {
             _characters = SystemAPI.QueryBuilder()
-                .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control>()
+                .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control, SearchRadius>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
                 .WithAllRW<ManualOrder>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
@@ -100,6 +101,7 @@ namespace Pit.Sim.AI
                 Healths = SystemAPI.GetComponentLookup<Health>(true),
                 Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
+                SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
@@ -191,23 +193,13 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest living enemy of the location (edge distance, ties by PersistentId) that is within basic attack
-        /// range or whose cell can be reached; Entity.Null when there is none.
+        /// The nearest candidate (edge distance, ties by PersistentId) that is within basic attack range or whose cell can
+        /// be reached; Entity.Null when there is none.
         /// </summary>
         private Entity FindReachableTarget(Entity character, in NavGridView map, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
         {
             var body = context.Body(character);
-            context.Candidates.Clear();
-            for (int i = 0; i < enemies.Length; i++)
-            {
-                context.Candidates.Add(new SensedUnit
-                {
-                    Distance = body.EdgeDistanceTo(context.Body(enemies[i])),
-                    Id = context.PersistentIds[enemies[i]].Value,
-                    Unit = enemies[i],
-                });
-            }
-
+            CollectCandidates(body, enemies, context.SearchRadii[character].Value, ref context);
             context.Candidates.Sort();
             var startCell = map.ToCell(body.Position);
             for (int i = 0; i < context.Candidates.Length; i++)
@@ -223,15 +215,44 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The nearest reachable ground item (ties by PersistentId) the character's inventory can take, but only while no
-        /// living enemy of the location is within LootSafeRadius. Reads the enemy candidates FindReachableTarget just
-        /// sorted, so the check uses current positions rather than the previous tick's physics world.
+        /// The candidates: the living enemies of the location within the character's search radius (edge distance from
+        /// its body), unsorted. Also keeps the nearest distance to any of them, the ones beyond the radius included, for
+        /// LootSafeRadius.
+        /// </summary>
+        private void CollectCandidates(in UnitBody body, NativeArray<Entity> enemies, float searchRadius, ref DecisionContext context)
+        {
+            context.Candidates.Clear();
+            context.NearestEnemyDistance = float.MaxValue;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                float distance = body.EdgeDistanceTo(context.Body(enemies[i]));
+                context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
+                if (distance > searchRadius)
+                {
+                    continue;
+                }
+
+                context.Candidates.Add(new SensedUnit
+                {
+                    Distance = distance,
+                    Id = context.PersistentIds[enemies[i]].Value,
+                    Unit = enemies[i],
+                });
+            }
+        }
+
+        /// <summary>
+        /// The nearest reachable ground item (ties by PersistentId) within the character's search radius (edge distance
+        /// from its body to the item) that its inventory can take, but only while no living enemy of the location, within
+        /// the search radius or not, is within LootSafeRadius. Reads the nearest enemy distance CollectCandidates just
+        /// measured, so the check uses current positions rather than the previous tick's physics world.
         /// </summary>
         private bool TryFindLoot(Entity character, in NavGridView map, NativeArray<Entity> items, ref DecisionContext context, out Entity loot)
         {
             loot = Entity.Null;
             var body = context.Body(character);
-            bool isEnemyNear = context.Candidates.Length > 0 && context.Candidates[0].Distance <= context.LootSafeRadius;
+            float searchRadius = context.SearchRadii[character].Value;
+            bool isEnemyNear = context.NearestEnemyDistance <= context.LootSafeRadius;
             if (items.Length == 0 || isEnemyNear)
             {
                 return false;
@@ -247,7 +268,7 @@ namespace Pit.Sim.AI
                 float distance = math.distance(body.Position, position);
                 ulong id = context.PersistentIds[items[i]].Value;
                 bool isNearer = distance < nearestDistance || (distance == nearestDistance && id < nearestId);
-                if (isNearer && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
+                if (isNearer && body.EdgeDistanceTo(position) <= searchRadius && inventory.CanAcceptAny(context.GroundItems[items[i]].ItemId) && map.AreConnected(startCell, map.ToCell(position)))
                 {
                     loot = items[i];
                     nearestDistance = distance;
@@ -560,11 +581,14 @@ namespace Pit.Sim.AI
             public ComponentLookup<Health> Healths;
             public ComponentLookup<FinalStats> Stats;
             public ComponentLookup<HealThreshold> HealThresholds;
+            public ComponentLookup<SearchRadius> SearchRadii;
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
             public ComponentLookup<Swing> Swings;
             public NativeList<SensedUnit> Candidates;
+            /// <summary>Edge distance to the nearest living enemy of the location, beyond the search radius too; float.MaxValue with none.</summary>
+            public float NearestEnemyDistance;
 
             public UnitBody Body(Entity unit)
             {

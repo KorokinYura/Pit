@@ -24,6 +24,11 @@ namespace Pit.Commands
             _writer.Write(new SetHealThresholdRequest { Character = character, Percent = percent });
         }
 
+        public void SetSearchRadius(Entity character, float radius)
+        {
+            _writer.Write(new SetSearchRadiusRequest { Character = character, Value = radius });
+        }
+
         public void LearnSkill(Entity character, ContentId skillId)
         {
             _writer.Write(new LearnSkillRequest { Character = character, SkillId = skillId });
