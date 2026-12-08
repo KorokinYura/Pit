@@ -153,6 +153,9 @@ namespace Pit.Tests.PlayMode
                 yield return frames.Next(false);
             }
 
+            // PanTo repeats CameraRig.Pan's formula: the drag must have put the camera target over the chosen cell.
+            Assert.That(CellUnderTarget(scene, projection), Is.EqualTo(middle), "the camera target is over the chosen cell");
+
             var cells = OnScreen(scene, projection, reachable);
             Assert.That(cells.Count, Is.GreaterThan(UnitCount), "the screen shows more walkable cells than units");
             SpawnOnScreen(entityManager, location, cells, scene, projection, grid, ref random);
@@ -216,7 +219,7 @@ namespace Pit.Tests.PlayMode
         private List<int2> ScreenOffsets(PresentationScene scene, IsoProjection projection)
         {
             const int reach = 100;
-            var middle = (int2)math.floor(projection.ToLocal(scene.ViewRoot.InverseTransformPoint(scene.CameraTarget.position)));
+            var middle = CellUnderTarget(scene, projection);
             var offsets = new List<int2>();
             for (int y = -reach; y <= reach; y++)
             {
@@ -230,6 +233,12 @@ namespace Pit.Tests.PlayMode
             }
 
             return offsets;
+        }
+
+        /// <summary>The cell under the camera target, the middle of the screen.</summary>
+        private int2 CellUnderTarget(PresentationScene scene, IsoProjection projection)
+        {
+            return (int2)math.floor(projection.ToLocal(scene.ViewRoot.InverseTransformPoint(scene.CameraTarget.position)));
         }
 
         /// <summary>

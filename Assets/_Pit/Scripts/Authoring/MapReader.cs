@@ -17,7 +17,7 @@ namespace Pit.Authoring
     /// </summary>
     public sealed class MapReader
     {
-        /// <param name="zoneTiles">The tiles of the location's zones, one per zone; the result has their cells.</param>
+        /// <param name="zoneTiles">The tiles of the location's zones, one per zone: not null and distinct (ContentAssetConverter checks both); the result has their cells.</param>
         public MapCells Read(LocationMap map, string locationKey, IReadOnlyCollection<MapTile> zoneTiles)
         {
             if (map.Ground == null || map.Walls == null || map.Decor == null || map.Zones == null)

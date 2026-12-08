@@ -4,7 +4,10 @@ using Unity.Mathematics;
 
 namespace Pit.Authoring
 {
-    /// <summary>A painted map as the nav grid needs it: its size and its blocked cells, row by row (y, then x).</summary>
+    /// <summary>
+    /// A painted map as the nav grid and the spawn zones need it: its size, its blocked cells row by row (y, then x), and
+    /// each zone tile's walkable cells (sorted by y, then x).
+    /// </summary>
     public readonly struct MapCells
     {
         public readonly int2 Size;

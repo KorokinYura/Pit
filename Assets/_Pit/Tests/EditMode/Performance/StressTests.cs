@@ -117,17 +117,19 @@ namespace Pit.Tests.Performance
         [Test]
         public void BigField_FourGroups_TickUnderCeiling()
         {
+            // The measured ticks start on a walk order tick (WarmUpTicks is a multiple of OrderIntervalTicks).
+            Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
             using var run = new BigFieldRun();
             run.Run(WarmUpTicks);
             run.RememberExperience();
 
-            var tickMs = run.Measure(MeasuredTicks, out var searches);
+            var tickMs = run.Measure(MeasuredTicks, out var searches, out var livingEnemies);
 
             double average = tickMs.Average();
             var sorted = tickMs.OrderBy(ms => ms).ToArray();
             double p99 = sorted[(int)(sorted.Length * 0.99)];
             int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
-            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} searches closing {searches[worstTick].ClosedCells} cells in it), spawn tick {run.SpawnTickMs:F3} ms");
+            TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it), spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {livingEnemies.Min()}, average {livingEnemies.Average():F1}");
             Assert.That(average, Is.LessThan(TickCeilingMs));
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.SpawnedEnemies, Is.EqualTo(run.ZoneEnemies), "every zone filled on the first tick");
@@ -144,20 +146,22 @@ namespace Pit.Tests.Performance
         [Test]
         public void BigField_PathSearchesPerTick_Printed()
         {
-            using var run = new BigFieldRun();
+            Assert.That(WarmUpTicks % BigFieldRun.OrderIntervalTicks, Is.Zero, "the measured ticks start on a walk order tick");
+            using var run = new BigFieldRun(splitSpawnTick: true);
+            TestContext.WriteLine($"[Stress] big field spawn tick by system (the world's first tick: bootstrap and every zone filled; jobs completed after each system): {run.SpawnTickMs:F3} ms, of it {run.SpawnTickSplit.Values.Sum():F3} ms in the systems (the rest is the split's own work); {Split(run.SpawnTickSplit, 1)}; {run.DescribeWalls()}");
             run.Run(WarmUpTicks);
 
             var bySystem = new Dictionary<string, double>();
             var worstSplit = new Dictionary<string, double>();
-            var tickMs = run.Measure(MeasuredTicks, out var searches, bySystem, worstSplit);
+            var tickMs = run.Measure(MeasuredTicks, out var searches, out _, bySystem, worstSplit);
 
             int searchCount = searches.Sum(tick => tick.Searches);
             long closedCells = searches.Sum(tick => (long)tick.ClosedCells);
-            TestContext.WriteLine($"[Stress] big field path searches per tick over {MeasuredTicks} ticks ({run.Describe()}; MaxSearchNodes {run.MaxSearchNodes}, RepathIntervalTicks {run.RepathIntervalTicks}): " +
-                $"searches {searches.Average(tick => tick.Searches):F2} (most {searches.Max(tick => tick.Searches)}), " +
-                $"closed cells {searches.Average(tick => tick.ClosedCells):F0} (most {searches.Max(tick => tick.ClosedCells)}; most in one search {searches.Max(tick => tick.MostClosedCells)}; {(searchCount > 0 ? closedCells / (double)searchCount : 0.0):F0} per search), " +
+            TestContext.WriteLine($"[Stress] big field path requests per tick over {MeasuredTicks} ticks ({run.Describe()}; MaxSearchNodes {run.MaxSearchNodes}, RepathIntervalTicks {run.RepathIntervalTicks}): " +
+                $"path requests {searches.Average(tick => tick.Searches):F2} (most {searches.Max(tick => tick.Searches)}; a request answered without a search counts too, with 0 cells), " +
+                $"closed cells {searches.Average(tick => tick.ClosedCells):F0} (most {searches.Max(tick => tick.ClosedCells)}; most in one request {searches.Max(tick => tick.MostClosedCells)}; {(searchCount > 0 ? closedCells / (double)searchCount : 0.0):F0} per request), " +
                 $"partial paths {searches.Average(tick => tick.PartialPaths):F2} (most {searches.Max(tick => tick.PartialPaths)}, {searches.Sum(tick => tick.PartialPaths)} in all), " +
-                $"failed paths {searches.Sum(tick => tick.FailedPaths)} in all; ticks with a search closing more than half the budget: {searches.Count(tick => tick.MostClosedCells > run.MaxSearchNodes / 2)}");
+                $"failed paths {searches.Sum(tick => tick.FailedPaths)} in all; ticks with a request closing more than half the budget: {searches.Count(tick => tick.MostClosedCells > run.MaxSearchNodes / 2)}");
             TestContext.WriteLine($"[Stress] big field tick by system (jobs completed after each system, so slower than a plain tick): {tickMs.Average():F3} ms per tick (average), worst {tickMs.Max():F3} ms; average ms per tick: {Split(bySystem, MeasuredTicks)}; worst tick: {Split(worstSplit, 1)}");
 
             foreach (var order in run.OrderCornerToCorner(BigFieldRun.LongOrderTicks))
@@ -612,7 +616,11 @@ namespace Pit.Tests.Performance
             private long[] _xpBefore = Array.Empty<long>();
             private int _tick;
 
-            public BigFieldRun()
+            /// <param name="splitSpawnTick">
+            /// Runs the spawn tick system by system (<see cref="SimTestWorld.TickBySystem"/>) and keeps its split in
+            /// <see cref="SpawnTickSplit"/>; <see cref="SpawnTickMs"/> is then the profiled time, not a plain tick's.
+            /// </param>
+            public BigFieldRun(bool splitSpawnTick = false)
             {
                 ContentDefinitions content;
                 using (var subscene = new SimulationSubscene())
@@ -622,66 +630,85 @@ namespace Pit.Tests.Performance
                     _sim = new SimTestWorld(content, 1, subscene.Find<SimConfigAuthoring>());
                 }
 
-                var field = content.Locations.Find(location => location.Key == FieldKey);
-                ZoneEnemies = field.SpawnZones.Sum(zone => zone.Count);
-                var zones = new[]
+                try
                 {
-                    field.SpawnZones.First(zone => zone.Enemy == "rat"),
-                    field.SpawnZones.First(zone => zone.Enemy == "wolf"),
-                    field.SpawnZones.Last(zone => zone.Enemy == "wolf"),
-                    field.SpawnZones.First(zone => zone.Enemy == "bandit"),
-                };
-                var zoneCells = zones.Select(NearestMiddleFirst).ToArray();
-                _corners = Corners(field);
-                _zoneNames = zones.Select(zone => zone.Enemy).ToArray();
-
-                var stopwatch = Stopwatch.StartNew();
-                _sim.Tick();
-                SpawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
-                SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
-
-                _sim.Gold = 1_000_000_000L;
-                _sim.ActiveCharacterLimit = (zones.Length + 1) * GroupSize;
-                _fighters = new Entity[zones.Length * GroupSize];
-                for (int g = 0; g < zones.Length; g++)
-                {
-                    var members = new Entity[GroupSize];
-                    for (int m = 0; m < GroupSize; m++)
+                    var field = content.Locations.Find(location => location.Key == FieldKey);
+                    ZoneEnemies = field.SpawnZones.Sum(zone => zone.Count);
+                    var zones = new[]
                     {
-                        members[m] = _sim.Hire($"fighter{g}_{m}", "warrior");
-                        _fighters[g * GroupSize + m] = members[m];
+                        field.SpawnZones.First(zone => zone.Enemy == "rat"),
+                        field.SpawnZones.First(zone => zone.Enemy == "wolf"),
+                        field.SpawnZones.Last(zone => zone.Enemy == "wolf"),
+                        field.SpawnZones.First(zone => zone.Enemy == "bandit"),
+                    };
+                    var zoneCells = zones.Select(NearestMiddleFirst).ToArray();
+                    _corners = Corners(field);
+                    _zoneNames = zones.Select(zone => zone.Enemy).ToArray();
+
+                    var stopwatch = Stopwatch.StartNew();
+                    if (splitSpawnTick)
+                    {
+                        _sim.TickBySystem(SpawnTickSplit);
+                    }
+                    else
+                    {
+                        _sim.Tick();
                     }
 
-                    _sim.SendGroup(_sim.CreateGroup(members), FieldKey);
-                }
+                    SpawnTickMs = stopwatch.Elapsed.TotalMilliseconds;
+                    SpawnedEnemies = CountInField(ComponentType.ReadOnly<EnemyUnit>());
 
-                _walkers = Enumerable.Range(0, zones.Length).Select(i => _sim.Hire($"walker{i}", "warrior")).ToArray();
-                Assert.That(_fighters.Concat(_walkers), Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
-                var walkerGroup = _sim.CreateGroup(_walkers);
-                _sim.SendGroup(walkerGroup, FieldKey);
-                _sim.Observe(walkerGroup);
-                foreach (var walker in _walkers)
-                {
-                    _sim.SetControlMode(walker, ControlMode.Manual);
-                }
-
-                for (int g = 0; g < zones.Length; g++)
-                {
-                    for (int m = 0; m < GroupSize; m++)
+                    _sim.Gold = 1_000_000_000L;
+                    _sim.ActiveCharacterLimit = (zones.Length + 1) * GroupSize;
+                    _fighters = new Entity[zones.Length * GroupSize];
+                    for (int g = 0; g < zones.Length; g++)
                     {
-                        _sim.Teleport(_fighters[g * GroupSize + m], (float2)zoneCells[g][m] + 0.5f);
+                        var members = new Entity[GroupSize];
+                        for (int m = 0; m < GroupSize; m++)
+                        {
+                            members[m] = _sim.Hire($"fighter{g}_{m}", "warrior");
+                            _fighters[g * GroupSize + m] = members[m];
+                        }
+
+                        _sim.SendGroup(_sim.CreateGroup(members), FieldKey);
                     }
 
-                    _sim.Teleport(_walkers[g], (float2)zoneCells[g][GroupSize] + 0.5f);
-                }
+                    _walkers = Enumerable.Range(0, zones.Length).Select(i => _sim.Hire($"walker{i}", "warrior")).ToArray();
+                    Assert.That(_fighters.Concat(_walkers), Has.None.EqualTo(Entity.Null), "precondition: every hire was accepted");
+                    var walkerGroup = _sim.CreateGroup(_walkers);
+                    _sim.SendGroup(walkerGroup, FieldKey);
+                    _sim.Observe(walkerGroup);
+                    foreach (var walker in _walkers)
+                    {
+                        _sim.SetControlMode(walker, ControlMode.Manual);
+                    }
 
-                _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
-                var rules = _sim.GetSingleton<MovementRules>();
-                MaxSearchNodes = rules.MaxSearchNodes;
-                RepathIntervalTicks = rules.RepathIntervalTicks;
+                    for (int g = 0; g < zones.Length; g++)
+                    {
+                        for (int m = 0; m < GroupSize; m++)
+                        {
+                            _sim.Teleport(_fighters[g * GroupSize + m], (float2)zoneCells[g][m] + 0.5f);
+                        }
+
+                        _sim.Teleport(_walkers[g], (float2)zoneCells[g][GroupSize] + 0.5f);
+                    }
+
+                    _xp = new XpTotals(_sim.GetSingleton<LevelingRules>());
+                    var rules = _sim.GetSingleton<MovementRules>();
+                    MaxSearchNodes = rules.MaxSearchNodes;
+                    RepathIntervalTicks = rules.RepathIntervalTicks;
+                }
+                catch
+                {
+                    _sim.Dispose();
+                    throw;
+                }
             }
 
             public double SpawnTickMs { get; }
+
+            /// <summary>The spawn tick's milliseconds by system, when it ran split (empty otherwise).</summary>
+            public Dictionary<string, double> SpawnTickSplit { get; } = new Dictionary<string, double>();
 
             public int SpawnedEnemies { get; }
 
@@ -695,6 +722,19 @@ namespace Pit.Tests.Performance
             public string Describe()
             {
                 return $"200×200 shipped field, {SpawnedEnemies} enemies spawned in the field, {_fighters.Length} warriors fighting in zones of {string.Join("/", _zoneNames)}, {_walkers.Length} walkers ordered to the farthest corner every {OrderIntervalTicks} ticks, {UnitCount()} units in the field";
+            }
+
+            /// <summary>How many static wall bodies every location has and how many wall colliders they share.</summary>
+            public string DescribeWalls()
+            {
+                using var query = _sim.EntityManager.CreateEntityQuery(new EntityQueryDesc
+                {
+                    All = new[] { ComponentType.ReadOnly<Unity.Physics.PhysicsCollider>(), ComponentType.ReadOnly<LocationId>() },
+                    None = new[] { ComponentType.ReadOnly<Unity.Physics.PhysicsVelocity>() },
+                });
+                using var colliders = query.ToComponentDataArray<Unity.Physics.PhysicsCollider>(Allocator.Temp);
+                int shared = colliders.ToArray().Select(collider => collider.Value).Distinct().Count();
+                return $"{colliders.Length} wall bodies in all locations sharing {shared} wall colliders";
             }
 
             /// <summary>Runs ticks unmeasured, giving the walkers their orders on the cadence.</summary>
@@ -714,14 +754,16 @@ namespace Pit.Tests.Performance
 
             /// <summary>
             /// Runs and times ticks (walker orders on the cadence, written before a tick and counted in it); each tick's path
-            /// searches come back in <paramref name="searches"/>. With <paramref name="bySystem"/> the ticks run system by
+            /// requests come back in <paramref name="searches"/> and the living enemies in the field after it in
+            /// <paramref name="livingEnemies"/> (counted outside the timing). With <paramref name="bySystem"/> the ticks run system by
             /// system (<see cref="SimTestWorld.TickBySystem"/>), the times summed into it and the slowest tick's split kept in
             /// <paramref name="worstSplit"/>.
             /// </summary>
-            public double[] Measure(int ticks, out PathSearchCounts[] searches, Dictionary<string, double>? bySystem = null, Dictionary<string, double>? worstSplit = null)
+            public double[] Measure(int ticks, out PathSearchCounts[] searches, out int[] livingEnemies, Dictionary<string, double>? bySystem = null, Dictionary<string, double>? worstSplit = null)
             {
                 var tickMs = new double[ticks];
                 searches = new PathSearchCounts[ticks];
+                livingEnemies = new int[ticks];
                 var split = new Dictionary<string, double>();
                 var stopwatch = new Stopwatch();
                 for (int i = 0; i < ticks; i++)
@@ -741,6 +783,7 @@ namespace Pit.Tests.Performance
                     stopwatch.Stop();
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
                     searches[i] = LastSearches();
+                    livingEnemies[i] = LivingEnemies();
                     if (bySystem == null)
                     {
                         continue;
@@ -902,6 +945,19 @@ namespace Pit.Tests.Performance
             private long Experience(Entity character)
             {
                 return _xp.Of(_sim.EntityManager.GetComponentData<Character>(character));
+            }
+
+            /// <summary>The enemies alive in the field.</summary>
+            private int LivingEnemies()
+            {
+                using var query = _sim.EntityManager.CreateEntityQuery(new EntityQueryDesc
+                {
+                    All = new[] { ComponentType.ReadOnly<EnemyUnit>(), ComponentType.ReadOnly<LocationId>() },
+                    // Dead is enableable: None skips the enemies whose Dead is enabled.
+                    None = new[] { ComponentType.ReadOnly<Dead>() },
+                });
+                query.SetSharedComponentFilter(new LocationId { Index = _sim.EntityManager.GetComponentData<Location>(_sim.GetLocation(FieldKey)).Index });
+                return query.CalculateEntityCount();
             }
 
             private int UnitCount()

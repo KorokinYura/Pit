@@ -39,6 +39,7 @@ namespace Pit.Tests.Support
         private readonly float _deltaTime;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly SystemHandle _lookupSource;
+        private readonly Action _updateFixedStep;
         private double _elapsedTime;
 
         public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null)
@@ -52,6 +53,7 @@ namespace Pit.Tests.Support
             // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             _fixedStep.RateManager = null;
+            _updateFixedStep = _fixedStep.Update;
 
             settings ??= new TestConfig();
             var config = settings.CreateSimConfig();
@@ -88,14 +90,7 @@ namespace Pit.Tests.Support
         {
             for (int i = 0; i < count; i++)
             {
-                _elapsedTime += _deltaTime;
-                World.SetTime(new TimeData(_elapsedTime, _deltaTime));
-                _fixedStep.Update();
-                // The game's InitializationSystemGroup does this once per frame; this world has no such group, so
-                // without it every allocation from WorldUpdateAllocator (queries, Unity Physics) would stay for good and
-                // a long run (the balance report's game hours) would grow without bound. The allocator is double
-                // buffered: this rewinds what the step before last allocated.
-                World.Unmanaged.ResetUpdateAllocator();
+                Step(_updateFixedStep);
             }
 
             // Tests read results right away, including the physics world.
@@ -111,16 +106,13 @@ namespace Pit.Tests.Support
         /// </summary>
         public void TickBySystem(IDictionary<string, double> msBySystem)
         {
-            _elapsedTime += _deltaTime;
-            World.SetTime(new TimeData(_elapsedTime, _deltaTime));
             var managed = new Dictionary<SystemHandle, ComponentSystemBase>();
             foreach (var system in World.Systems)
             {
                 managed[system.SystemHandle] = system;
             }
 
-            UpdateBySystem(_fixedStep, managed, msBySystem);
-            World.Unmanaged.ResetUpdateAllocator();
+            Step(() => UpdateBySystem(_fixedStep, managed, msBySystem));
             EntityManager.CompleteAllTrackedJobs();
         }
 
@@ -665,6 +657,19 @@ namespace Pit.Tests.Support
         {
             World.Dispose();
             _content.Dispose();
+        }
+
+        /// <summary>One fixed step: advances the time by one tick, runs <paramref name="update"/>, then resets the update allocator.</summary>
+        private void Step(Action update)
+        {
+            _elapsedTime += _deltaTime;
+            World.SetTime(new TimeData(_elapsedTime, _deltaTime));
+            update();
+            // The game's InitializationSystemGroup does this once per frame; this world has no such group, so
+            // without it every allocation from WorldUpdateAllocator (queries, Unity Physics) would stay for good and
+            // a long run (the balance report's game hours) would grow without bound. The allocator is double
+            // buffered: this rewinds what the step before last allocated.
+            World.Unmanaged.ResetUpdateAllocator();
         }
 
         private void UpdateBySystem(ComponentSystemGroup group, Dictionary<SystemHandle, ComponentSystemBase> managed, IDictionary<string, double> msBySystem)

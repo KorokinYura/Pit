@@ -23,7 +23,8 @@ namespace Pit.Tests.Content
         private const float RatReach = 40f;
         private const float WolfNearest = 60f;
         private const float WolfFarthest = 120f;
-        // The field holds about 150 enemies when every slot is filled.
+        // The built total of every zone's count is checked to lie in [FewestEnemies, MostEnemies]: the plan aimed at about
+        // 150 enemies when every slot is filled; the exact number is still open with Yura.
         private const int FewestEnemies = 120;
         private const int MostEnemies = 180;
         private const float LeastBlockedShare = 0.05f;
@@ -106,8 +107,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Review Focus 1 for every spawn roll: each enemy of a zone spawns on its own cell, so when the nearest rat zone
-        /// has fewer cells beyond DefaultSearchRadius of the entry than rats, a full zone always has a rat in reach.
+        /// Whatever the spawn rolls: each enemy of a zone spawns on its own cell, so when the nearest rat zone has fewer
+        /// cells beyond DefaultSearchRadius of the entry than rats, a full zone always has a rat in reach.
         /// </summary>
         [Test]
         public void ShippedField_NearestRatZone_AlwaysARatInSearchRadius()
