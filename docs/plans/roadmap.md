@@ -35,7 +35,7 @@ Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing,
 
 ## Large maps and spawn zones (after Plan 04 M3)
 
-Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights that stay close" with damage spread, a per-character search distance, the group's leader and its "keep together" setting, picking by drawn size and bounded pathfinding; M2 "the big field" with painted spawn zones, wolves and bandits, the 200×200 field and its measurements). Decisions of 2026-12-08 are in the plan's header and in `docs/design/` (combat, world-and-locations).
+Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights that stay close" with damage spread, a per-character search distance, the group's leader and the group target modes (focus, defend, spread), picking by drawn size and bounded pathfinding; M2 "the big field" with painted spawn zones, wolves and bandits, the 200×200 field and its measurements). Decisions of 2026-12-08 are in the plan's header and in `docs/design/` (combat, world-and-locations).
 
 Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His items:
 
@@ -96,7 +96,7 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
-  - Group target modes for autobattle: focus, defend, spread (design: combat).
+  - Group target modes for autobattle: focus, defend, spread (design: combat). Moved into the large maps plan (Yura, 2026-12-08).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

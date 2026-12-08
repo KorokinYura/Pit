@@ -6,15 +6,15 @@
 
 **Goal:** A combat location can be large (the field becomes about 200×200 cells) and holds several painted spawn zones with different enemies, easy near the entry and harder deeper in; characters on autobattle fight what is near them instead of crossing the map, and gather back to their group when nothing is near; every hit's damage varies a little; pathfinding stays cheap on a map that size; a click hits a unit where it is drawn.
 
-**Architecture:** Spawn points are replaced by spawn zones: a zone is painted with its own tile on a new `Zones` tilemap of the location's map prefab, and the location asset says, per zone tile, which enemy lives there, how many at once and how fast they respawn. The bake turns each zone into the list of its walkable cells; at runtime a location has one spawn slot per enemy a zone holds, and a free slot respawns its enemy at the center of a random walkable cell of the zone (seeded random). `CharacterDecisionSystem` looks for enemies and loot only within each character's own `SearchRadius` (a per-character setting) and, when its group's "keep together" setting is on, fights around its group's leader (the first living member) and walks back to it when there is nothing to do. `CombatRules` rolls a damage spread on each hit after defense. `GridPathfinder` gets persistent scratch memory reused between searches (stamped, never cleared per search) and a node budget, after which it returns a partial path toward the goal. Picking in `WorldPointer` uses the drawn body's sprite bounds.
+**Architecture:** Spawn points are replaced by spawn zones: a zone is painted with its own tile on a new `Zones` tilemap of the location's map prefab, and the location asset says, per zone tile, which enemy lives there, how many at once and how fast they respawn. The bake turns each zone into the list of its walkable cells; at runtime a location has one spawn slot per enemy a zone holds, and a free slot respawns its enemy at the center of a random walkable cell of the zone (seeded random). `CharacterDecisionSystem` looks for enemies and loot only within each character's own `SearchRadius` (a per-character setting) and picks among them by its group's target mode: defend (the default; attackers of the group first) and focus fight around the group's leader (its first living member) and walk back to it when idle, spread gives each member its own enemy and stands when idle. `CombatRules` rolls a damage spread on each hit after defense. `GridPathfinder` gets persistent scratch memory reused between searches (stamped, never cleared per search) and a node budget, after which it returns a partial path toward the goal. Picking in `WorldPointer` uses the drawn body's sprite bounds.
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, Tilemap + 2D Tilemap Extras 9.0.1 (Random Brush), VContainer 1.19, Unity Test Framework (EditMode; PlayMode smoke and rendered performance tests through `tools/run-editmode-tests.ps1`).
 
 **Spec:** `docs/design/` — combat.md ("Hits and damage": damage spread; "Autobattle": search radius and regrouping), world-and-locations.md ("Enemies and spawning", "Large maps with spawn zones"), interface-and-graphics.md (picking a unit), characters-and-progression.md (control modes). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.6, 4.8, 5 and 6 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Large maps and spawn zones".
 
-**Decisions taken for this plan (2026-12-08):** four questions were asked of Yura with the builder's recommendations. (1) **[builder, recommended; Yura's answer pending]** Zones differ in difficulty through their enemies: rats near the entry, wolves deeper, bandits farthest; no difficulty number on a zone and no scaling to the player. (2) **[builder, recommended; Yura's answer pending]** The spread is rolled on the hit after defense; the crit multiplies the spread hit; `MinDamage` stays the floor; damage over time and heals don't spread. (3) **[Yura]** What an idle character does depends on its group's settings; the group's leader is its first member (the UI will let the player reorder members). **[builder; Yura to confirm]** The setting is "keep together" (on by default): members fight around the leader and walk back to it when idle; off: each searches from itself and stands. (4) **[Yura]** Zones are areas of the map such as a clearing with rats by the entry and wolves past a crossroads, apart enough that a character on autobattle doesn't wander over to the next one by itself; zones differ in size and in how many enemies they hold. **[builder]** They are painted on the map (a `Zones` tilemap); spawn points go away (a single boss is a one-cell zone). Also **[Yura]**: each character has its own autobattle setting for how far it looks for the next enemy.
+**Decisions taken for this plan (2026-12-08):** four questions were asked of Yura with the builder's recommendations; his answers: (1) **[Yura]** Zones differ in difficulty through their enemies: rats near the entry, wolves deeper, bandits farthest; no difficulty number on a zone and no scaling to the player. (2) **[Yura]** The spread is rolled on the hit after defense; the crit multiplies the spread hit; `MinDamage` stays the floor; damage over time and heals don't spread. (3) **[Yura]** What an idle character does depends on its group's target mode (focus, defend, spread; planned since 2026-12-05 and built in this plan); the group's leader is its first member (the UI will let the player reorder members). **[builder]** Defend and focus fight around the leader and walk back to it when idle; spread searches from each character and stands. (4) **[Yura]** Zones are areas of the map such as a clearing with rats by the entry and wolves past a crossroads, apart enough that a character on autobattle doesn't wander over to the next one by itself; zones differ in size and in how many enemies they hold. **[builder]** They are painted on the map (a `Zones` tilemap); spawn points go away (a single boss is a one-cell zone). Also **[Yura]**: each character has its own autobattle setting for how far it looks for the next enemy.
 
-**Out of this plan:** packs, patrols and spawn spread around a point (design: world, "Planned: spawn spread, packs and patrols"; a zone's random cell already spreads spawns), rare elite spawns, spots with names for the group report, enemy temperament and leash, group target modes, freezing empty locations (all stay planned in `docs/design/`). Gold only from humanoids stays planned: the new wolf drops gold like the rat for now. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
+**Out of this plan:** packs, patrols and spawn spread around a point (design: world, "Planned: spawn spread, packs and patrols"; a zone's random cell already spreads spawns), rare elite spawns, spots with names for the group report, enemy temperament and leash, freezing empty locations (all stay planned in `docs/design/`). Gold only from humanoids stays planned: the new wolf drops gold like the rat for now. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): per task a fresh implementer subagent (reads the task, `docs/design/`, the guidelines, invokes `superpowers:test-driven-development` and the Unity skills the task names), the reviewers of the task's `**Reviewers:**` line, fixes, one commit, a short report in Russian with `Скиллы: …` and `Ревьюеры: …`, then Yura's go. After the last task: the whole-`main` review by every role.
 
@@ -22,8 +22,8 @@
 
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
-| M1 — fights that stay close | 1–5 | Press Play on today's field: the same attack shows slightly different numbers; on the debug panel each character's search distance is a slider and each group has a "keep together" toggle; with it on, characters fight around the group's first member and come back to it when the area is clear, with it off they stand where they are; a small search distance makes a character ignore rats farther away; a click on the drawn rat king (not only at its feet) attacks it |
-| M2 — the big field | 6–10 | Send a group to the field: a 200×200 map with grass shades, roads, groves and fences; rats right by the entry, wolves farther, a bandit camp at the far end; open `field_map.prefab` and repaint zones with the zone tiles and grass with the mixed-grass brush; the stress test on the big field stays under the tick ceiling |
+| M1 — fights that stay close | 1–6 | Press Play on today's field: the same attack shows slightly different numbers; on the debug panel each character's search distance is a slider and each group has a target mode switch: defend (enemies on a groupmate first, the group fights around its first member and comes back to it when the area is clear), focus (everyone on the first member's target), spread (each its own rat, standing where it is when done); a small search distance makes a character ignore rats farther away; a click on the drawn rat king (not only at its feet) attacks it |
+| M2 — the big field | 7–11 | Send a group to the field: a 200×200 map with grass shades, roads, groves and fences; rats right by the entry, wolves farther, a bandit camp at the far end; open `field_map.prefab` and repaint zones with the zone tiles and grass with the mixed-grass brush; the stress test on the big field stays under the tick ceiling |
 
 ## Global Constraints
 
@@ -38,11 +38,11 @@
 
 ## Review Focus
 
-1. **A freshly sent group on the big field starts fighting.** The entry stands within `DefaultSearchRadius` of a rat zone; otherwise a group arrives and stands forever. → `ShippedField_EntryWithinSearchRadiusOfAZone` in Task 9.
-2. **A character hit by an enemy it isn't looking for** (an enemy's attack reaching farther than `SearchRadius`, or a member at the edge of its group hit in melee): it fights back an enemy within its own basic attack range, and no enemy's attack reaches beyond `SearchRadius`. (A ranged enemy hitting a melee member from beyond the leader's area is not covered; it comes with ranged enemies and the planned "defend" target mode.) → `KeepTogether_EnemyInOwnAttackRange_AlwaysCandidate` in Task 3 and `Build_EnemyRangeAboveMinSearchRadius_Throws` in Task 2.
+1. **A freshly sent group on the big field starts fighting.** The entry stands within `DefaultSearchRadius` of a rat zone; otherwise a group arrives and stands forever. → `ShippedField_EntryWithinSearchRadiusOfAZone` in Task 10.
+2. **A character hit by an enemy it isn't looking for** (an enemy's attack reaching farther than `SearchRadius`, or a member at the edge of its group hit in melee): it fights back an enemy within its own basic attack range, and no enemy's attack reaches beyond `SearchRadius`. (A ranged enemy hitting a melee member from beyond the leader's area is not covered; it comes with ranged enemies.) → `Defend_EnemyInOwnAttackRange_AlwaysCandidate` in Task 3 and `Build_EnemyRangeAboveMinSearchRadius_Throws` in Task 2.
 3. **The leader is unreachable or gone** (dead, recalled, in another region of the map): idle characters stand instead of trying to walk there forever; when the leader dies, the next leader takes over the same tick. → `LeaderUnreachable_Stands`, `LeaderDies_NextMemberLeads_SameTick` in Task 3.
-4. **A partial path** (node budget hit): the unit walks the partial path's end, not a straight line through walls to the target, and replans from there. → `PartialPath_LastWaypointIsPartialEnd_NotTarget`, `PartialPath_ReplansWhenReached` in Task 5.
-5. **A zone whose cells are all occupied, blocked by a repaint, or painted with an unknown tile:** the bake rejects a zone with no walkable cell and a painted zone tile no zone entry names; several enemies may spawn on one cell and physics pushes them apart. → `Build_ZoneWithoutWalkableCell_Throws`, `Read_UnknownZoneTile_Throws`, `ZoneSmallerThanCount_SpawnsAll` in Tasks 6 and 7.
+4. **A partial path** (node budget hit): the unit walks the partial path's end, not a straight line through walls to the target, and replans from there. → `PartialPath_LastWaypointIsPartialEnd_NotTarget`, `PartialPath_ReplansWhenReached` in Task 6.
+5. **A zone whose cells are all occupied, blocked by a repaint, or painted with an unknown tile:** the bake rejects a zone with no walkable cell and a painted zone tile no zone entry names; several enemies may spawn on one cell and physics pushes them apart. → `Build_ZoneWithoutWalkableCell_Throws`, `Read_UnknownZoneTile_Throws`, `ZoneSmallerThanCount_SpawnsAll` in Tasks 7 and 8.
 
 ---
 
@@ -53,48 +53,49 @@ Assets/_Pit/Scripts/
   Sim/Combat/CombatRules.cs                 DamageSpreadPercent, ApplySpread (Task 1)
   Sim/Combat/SkillHits.cs                   spread before the crit roll (Task 1)
   Sim/AI/DecisionRules.cs                   search range (Task 2), RegroupDistance, RegroupStopDistance (Task 3)
+  Sim/AI/EnemyTarget.cs, EnemyDecisionSystem.cs   new: an enemy's current target (Task 3)
   Sim/AI/SearchRadius.cs, SetSearchRadiusSystem.cs   new: the per-character setting (Task 2)
-  Sim/AI/CharacterDecisionSystem.cs         search radius (Task 2), regroup (Task 3)
+  Sim/AI/CharacterDecisionSystem.cs         search radius (Task 2), defend and regroup (Task 3), focus and spread (Task 4)
   Sim/AI/GroupLeaders.cs                    new: the leader of each group in a location (Task 3)
-  Sim/Roster/GroupTactics.cs, SetGroupTacticsSystem.cs   new: the group's "keep together" setting (Task 3)
-  Commands/ICharacterCommandSender.cs, ISimCommandSender.cs   SetSearchRadius (Task 2), SetGroupTactics (Task 3)
+  Sim/Roster/GroupTargetMode.cs, GroupTactics.cs, SetGroupTacticsSystem.cs   new: the group's target mode (Task 3)
+  Commands/ICharacterCommandSender.cs, ISimCommandSender.cs   SetSearchRadius (Task 2), SetGroupTargetMode (Task 3)
   Save/Records/CharacterRecord.cs, GroupRecord.cs, SaveWriter.cs, SaveLoader.cs   the two settings (Tasks 2, 3)
-  DevTools/                                 a search slider per character, a keep-together toggle per group (Tasks 2, 3)
-  Presentation/Input/WorldPointer.cs        picks by drawn bounds (Task 4)
-  Presentation/Units/VisibleUnit.cs, UnitViews.cs, UnitLooks.cs   PickBounds (Task 4)
-  Sim/Navigation/GridPathfinder.cs          scratch + budget + partial result (Task 5)
-  Sim/Navigation/PathScratch.cs             new (Task 5)
-  Sim/Navigation/PathResult.cs              new enum (Task 5)
-  Sim/Movement/MovementRules.cs, UnitMovementSystem.cs, MoveComponents.cs (PathState.IsPartial)   (Task 5)
-  Sim/Content/ContentBlob.cs, ContentDefinitions.cs, ContentBlobBuilder.cs   SpawnZoneBlob replaces SpawnPointBlob (Task 6)
-  Sim/Locations/LocationComponents.cs       SpawnSlotState replaces SpawnPointState (Task 6)
-  Sim/Locations/LocationBootstrapSystem.cs  one slot per zone enemy (Task 6)
-  Sim/AI/EnemySpawnSystem.cs                slots, random zone cell (Task 6)
-  Sim/Units/UnitComponents.cs, UnitFactory.cs   EnemyUnit.SpawnSlotIndex (Task 6)
-  Sim/Progression/EnemyDeathSystem.cs       frees the slot (Task 6)
-  ContentAssets/MapLayer.cs                 MapLayer.Zones (Task 7)
-  ContentAssets/LocationMap.cs              Zones tilemap (Task 7)
-  ContentAssets/LocationAsset.cs            SpawnZones replace SpawnPoints (Task 7)
-  Authoring/MapReader.cs, ContentAssetConverter.cs   zone cells (Task 7)
-  Presentation/Map/MapView.cs               hides the Zones tilemap (Task 7)
-Assets/_Pit/Art/Placeholders/Tiles/         zone_01 … zone_16 tiles (Task 7)
-Assets/_Pit/Art/Palettes/                   Zones palette, GrassMix random brush (Tasks 7, 9)
-Assets/_Pit/Content/Enemies/                wolf.asset, bandit.asset (Task 8)
-Assets/_Pit/Content/LootTables/             wolf_loot.asset, bandit_loot.asset (Task 8)
-Assets/_Pit/Content/Skills/                 wolf_bite.asset, bandit_slash.asset (Task 8)
-Assets/_Pit/Art/Placeholders/Units/         wolf and bandit sheets, in UnitsAtlas (Task 8)
-Assets/_Pit/Content/Locations/              field.asset, cellar.asset zones; Maps/field_map.prefab 200×200 (Tasks 7, 9)
+  DevTools/                                 a search slider per character, a target mode switch per group (Tasks 2, 3)
+  Presentation/Input/WorldPointer.cs        picks by drawn bounds (Task 5)
+  Presentation/Units/VisibleUnit.cs, UnitViews.cs, UnitLooks.cs   PickBounds (Task 5)
+  Sim/Navigation/GridPathfinder.cs          scratch + budget + partial result (Task 6)
+  Sim/Navigation/PathScratch.cs             new (Task 6)
+  Sim/Navigation/PathResult.cs              new enum (Task 6)
+  Sim/Movement/MovementRules.cs, UnitMovementSystem.cs, MoveComponents.cs (PathState.IsPartial)   (Task 6)
+  Sim/Content/ContentBlob.cs, ContentDefinitions.cs, ContentBlobBuilder.cs   SpawnZoneBlob replaces SpawnPointBlob (Task 7)
+  Sim/Locations/LocationComponents.cs       SpawnSlotState replaces SpawnPointState (Task 7)
+  Sim/Locations/LocationBootstrapSystem.cs  one slot per zone enemy (Task 7)
+  Sim/AI/EnemySpawnSystem.cs                slots, random zone cell (Task 7)
+  Sim/Units/UnitComponents.cs, UnitFactory.cs   EnemyUnit.SpawnSlotIndex (Task 7)
+  Sim/Progression/EnemyDeathSystem.cs       frees the slot (Task 7)
+  ContentAssets/MapLayer.cs                 MapLayer.Zones (Task 8)
+  ContentAssets/LocationMap.cs              Zones tilemap (Task 8)
+  ContentAssets/LocationAsset.cs            SpawnZones replace SpawnPoints (Task 8)
+  Authoring/MapReader.cs, ContentAssetConverter.cs   zone cells (Task 8)
+  Presentation/Map/MapView.cs               hides the Zones tilemap (Task 8)
+Assets/_Pit/Art/Placeholders/Tiles/         zone_01 … zone_16 tiles (Task 8)
+Assets/_Pit/Art/Palettes/                   Zones palette, GrassMix random brush (Tasks 8, 10)
+Assets/_Pit/Content/Enemies/                wolf.asset, bandit.asset (Task 9)
+Assets/_Pit/Content/LootTables/             wolf_loot.asset, bandit_loot.asset (Task 9)
+Assets/_Pit/Content/Skills/                 wolf_bite.asset, bandit_slash.asset (Task 9)
+Assets/_Pit/Art/Placeholders/Units/         wolf and bandit sheets, in UnitsAtlas (Task 9)
+Assets/_Pit/Content/Locations/              field.asset, cellar.asset zones; Maps/field_map.prefab 200×200 (Tasks 8, 10)
 Assets/_Pit/Tests/EditMode/…                per task
-Assets/_Pit/Tests/EditMode/Performance/StressTests.cs   big field case (Task 10)
-Assets/_Pit/Tests/PlayMode/BigFieldTests.cs new rendered case (Task 10)
-.gitattributes                              map prefabs -diff (Task 9)
+Assets/_Pit/Tests/EditMode/Performance/StressTests.cs   big field case (Task 11)
+Assets/_Pit/Tests/PlayMode/BigFieldTests.cs new rendered case (Task 11)
+.gitattributes                              map prefabs -diff (Task 10)
 docs/design/combat.md, world-and-locations.md, interface-and-graphics.md, README.md
 docs/architecture/dots-guidelines.md        sections 4.6, 4.8, 5, 6
 ```
 
 ### System order after this plan (only the changes)
 
-`SimCommandGroup`: `SetSearchRadiusSystem` and then `SetGroupTacticsSystem` right after `SetHealThresholdSystem` (Tasks 2, 3), so a setting sent in a frame applies before that tick's decisions. `GroupLeaders` is not a system: `CharacterDecisionSystem` fills it at the start of each location. `EnemySpawnSystem` stays first in `SimInputGroup`; `CharacterDecisionSystem` and `UnitMovementSystem` keep their places.
+`SimCommandGroup`: `SetSearchRadiusSystem` and then `SetGroupTacticsSystem` right after `SetHealThresholdSystem` (Tasks 2, 3); `EnemyTarget` is written by `EnemyDecisionSystem`, which already runs before `CharacterDecisionSystem`, so a setting sent in a frame applies before that tick's decisions. `GroupLeaders` is not a system: `CharacterDecisionSystem` fills it at the start of each location. `EnemySpawnSystem` stays first in `SimInputGroup`; `CharacterDecisionSystem` and `UnitMovementSystem` keep their places.
 
 ---
 
@@ -188,60 +189,103 @@ Yura (2026-12-08): every character has its own autobattle setting for how far fr
 - [ ] **Step 4: Run the whole EditMode suite.**
 - [ ] **Step 5: Commit** `feat: per-character autobattle search distance (Large maps Task 2)`.
 
-### Task 3: Group leader and keeping the group together
+### Task 3: Group leader, target modes and the defend mode
 
 **Reviewers:** architecture, design, performance
 
-Yura (2026-12-08): what an idle character does depends on its group's settings; the group's leader is its first member (the UI will let the player reorder members).
+Yura (2026-12-05, 2026-12-08): each group has a target mode (focus, defend, spread) that also decides what its idle members do; the group's leader is its first member (the UI will let the player reorder members). This task builds the leader, the setting and **defend** (the default); Task 4 adds focus and spread.
 
 **Files:**
-- Create: `Sim/Roster/GroupTactics.cs` (`public struct GroupTactics : IComponentData { public bool KeepTogether; }` on every group; the planned target mode joins it later), `Sim/Roster/SetGroupTacticsSystem.cs`
-- Modify: `Sim/Roster/RosterRequests.cs` (`SetGroupTacticsRequest { Entity Group; bool KeepTogether; }`)
+- Create: `Sim/Roster/GroupTargetMode.cs` (`public enum GroupTargetMode : byte { Defend = 0, Focus = 1, Spread = 2 }`: `Defend` is 0, so a missing field and `default` read as the default mode), `Sim/Roster/GroupTactics.cs` (`public struct GroupTactics : IComponentData { public GroupTargetMode Mode; }` on every group), `Sim/Roster/SetGroupTacticsSystem.cs`
 - Create: `Sim/AI/GroupLeaders.cs` (filled once per location per tick: group → leader; keeps the leader logic out of `CharacterDecisionSystem`, already about 630 lines)
-- Modify: `Sim/AI/DecisionRules.cs` (`RegroupDistance`, `RegroupStopDistance`), `Authoring/SimConfigAuthoring.cs` (defaults 4, 2; throws when stop is above regroup), `Sim/AI/CharacterDecisionSystem.cs`, `Sim/Roster/CreateGroupSystem.cs` and `SaveLoader` (every group gets `GroupTactics`; a new one `KeepTogether = true`), `Commands/ISimCommandSender.cs` + `SimCommandSender.cs` (`void SetGroupTactics(Entity group, bool keepTogether)`), `Save/Records/GroupRecord.cs` (`public bool KeepTogether = true;` with the initializer, so an older save without the field loads it on), writer, loader, `DevTools/` (a "keep together" toggle per group)
-- Modify: `docs/design/combat.md` ("Autobattle": regrouping), `docs/design/characters-and-progression.md` (Groups: the leader is the first member in the group's order; the "keep together" setting; reordering in Plan 05's group window), `docs/design/README.md` (characters and combat rows), roadmap Plan 05 (reorder members, the toggle in the group window)
-- Test: `Tests/EditMode/AI/RegroupTests.cs` (new), save tests, `SimConfigAuthoringTests.cs`, DevTools panel test
+- Create: `Sim/AI/EnemyTarget.cs` (`public struct EnemyTarget : IComponentData { public Entity Value; }` on every enemy, written by `EnemyDecisionSystem` every tick, `Entity.Null` without a target; enemies decide before characters, so it is this tick's)
+- Modify: `Sim/Roster/RosterRequests.cs` (`SetGroupTacticsRequest { Entity Group; GroupTargetMode Mode; }`), `Sim/Roster/CreateGroupSystem.cs` and `SaveLoader` (every group gets `GroupTactics`), `Sim/Units/UnitFactory.cs` (`EnemyTarget` on enemies), `Sim/AI/EnemyDecisionSystem.cs`, `Sim/AI/CharacterDecisionSystem.cs`
+- Modify: `Sim/AI/DecisionRules.cs` (`RegroupDistance`, `RegroupStopDistance`), `Authoring/SimConfigAuthoring.cs` (defaults 4, 2; throws when stop is above regroup)
+- Modify: `Commands/ISimCommandSender.cs` + `SimCommandSender.cs` (`void SetGroupTargetMode(Entity group, GroupTargetMode mode)`), `Save/Records/GroupRecord.cs` (`TargetMode`, missing reads as `Defend`), writer, loader, `DevTools/` (a target mode switch per group: defend, focus, spread)
+- Modify: `docs/design/combat.md` ("Autobattle": the leader and the group target mode become rules; defend here, focus and spread in Task 4), `docs/design/characters-and-progression.md` (Groups: the leader, member order; reordering in Plan 05's group window), `docs/design/README.md`, roadmap (group target modes move from "Later" to this plan; Plan 05: reorder members and the mode in the group window)
+- Test: `Tests/EditMode/AI/GroupLeaderTests.cs`, `DefendModeTests.cs` (new), save tests, `SimConfigAuthoringTests.cs`, DevTools panel test
 
 **Rules [builder] unless marked:**
-- **Leader** of a group: its first member in the group's order. **[Yura, 2026-12-08]** **[builder]** In a location, the first member in order that is alive there; when it dies or leaves, the next one leads from the same tick.
-- **[builder; Yura to confirm that this is the group setting he meant]** With **keep together** on (the default): a member other than the leader skips enemies farther than its `SearchRadius` + `RegroupDistance` from the leader, so the group fights around its leader instead of chain-fighting away; an enemy within the member's own basic attack range is always a candidate (it fights back when hit in melee). With no looped skill to use, no loot and no target, a member farther than `RegroupDistance` from the leader walks to it, stopping at `RegroupStopDistance`; else it stands. A leader its region can't reach (`AreConnected`) is ignored: stand. The leader itself, idle, stands.
-- With keep together off: each character searches only from itself and, idle, stands where it is.
-- Loot is not limited by the leader. Manual control is unchanged (a manual character is not held by the setting, but it is the leader when it is first).
+- **Leader** of a group: its first member in the group's order. **[Yura, 2026-12-08]** In a location, the first member in order that is alive there; when it dies or leaves, the next one leads from the same tick.
+- **Defend** (the default): the candidates (Task 2's, within the character's own `SearchRadius`) that attack a member of the group (`EnemyTarget` is that member) come first, nearest first, then the others, nearest first. A member other than the leader skips enemies farther than its `SearchRadius` + `RegroupDistance` from the leader. Idle (no looped skill to use, no loot, no target), a member farther than `RegroupDistance` from the leader walks to it, stopping at `RegroupStopDistance`; else it stands. The leader, idle, stands.
+- In every mode: an enemy within the character's own basic attack range is always a candidate (it fights back when hit in melee); a leader the character can't reach (`AreConnected`) is ignored (it stands); loot is not limited by the leader; a manual character follows its orders, and is the leader only if it is first.
 
 **Interfaces:**
 - Consumes: `SearchRadius` (Task 2).
-- Produces: `GroupTactics`, `SetGroupTacticsRequest`, `ISimCommandSender.SetGroupTactics`, `GroupLeaders` (`Entity LeaderOf(Entity group)`), `DecisionRules.RegroupDistance/RegroupStopDistance`, `GroupRecord.KeepTogether`.
+- Produces: `GroupTargetMode`, `GroupTactics`, `SetGroupTacticsRequest`, `ISimCommandSender.SetGroupTargetMode`, `GroupLeaders` (`Entity LeaderOf(Entity group)`), `EnemyTarget`, `DecisionRules.RegroupDistance/RegroupStopDistance`, `GroupRecord.TargetMode`.
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
-// RegroupTests
+// GroupLeaderTests
 [Test] public void Leader_IsFirstLivingMemberInOrder()
 [Test] public void LeaderDies_NextMemberLeads_SameTick()                   // Review Focus 3
-[Test] public void KeepTogether_IdleFarFromLeader_WalksToLeader_StopsAtStopDistance()
-[Test] public void KeepTogether_IdleWithinRegroupDistance_Stands()
-[Test] public void KeepTogether_EnemyFarFromLeader_Skipped()
-[Test] public void KeepTogether_EnemyInOwnAttackRange_AlwaysCandidate()   // Review Focus 2
-[Test] public void KeepTogether_DenseZone_MembersFightNearLeader()         // 30 enemies around: no member ends beyond SearchRadius + RegroupDistance + its range from the leader
-[Test] public void KeepTogetherOff_IdleStands_SearchesFromItself()
-[Test] public void ManualCharacter_NotHeldByKeepTogether()                // a manual member walks anywhere; the others follow it only if it is first
 [Test] public void LeaderUnreachable_Stands()                              // Review Focus 3
-[Test] public void Rejoined_WalksToLeader()
-[Test] public void NewGroup_KeepTogetherOn()
-[Test] public void SameSeed_SameDecisions()                                // several groups in one location
+[Test] public void ManualCharacter_LeadsOnlyWhenFirst()
+// DefendModeTests
+[Test] public void Defend_AttackerOfAGroupmateFirst_OverANearerIdleEnemy()
+[Test] public void Defend_EnemyFarFromLeader_Skipped()
+[Test] public void Defend_EnemyInOwnAttackRange_AlwaysCandidate()        // Review Focus 2
+[Test] public void Defend_IdleFarFromLeader_WalksToLeader_StopsAtStopDistance()
+[Test] public void Defend_IdleWithinRegroupDistance_Stands()
+[Test] public void Defend_DenseZone_MembersFightNearLeader()             // 30 enemies around: no member ends beyond SearchRadius + RegroupDistance + its range from the leader
+[Test] public void Defend_Rejoined_WalksToLeader()
+[Test] public void NewGroup_IsDefend()
+[Test] public void EnemyTarget_WrittenEachTick_NullWithoutTarget()
+[Test] public void SameSeed_SameDecisions()                              // several groups in one location
 // save
-[Test] public void KeepTogether_SavedAndLoaded()
-[Test] public void OldSave_WithoutKeepTogether_LoadsOn()
+[Test] public void TargetMode_SavedAndLoaded()
+[Test] public void OldSave_WithoutTargetMode_LoadsDefend()
 // SimConfigAuthoringTests
 [Test] public void CreateDecisionRules_StopAboveRegroup_Throws()
 ```
 
 - [ ] **Step 2: Run, expect failures.**
-- [ ] **Step 3: Implement.** `GroupLeaders` walks each group's `GroupMemberEntry` buffer in order; the regroup move goes through `context.Move(character, position, stopDistance)`.
+- [ ] **Step 3: Implement.** `GroupLeaders` walks each group's `GroupMemberEntry` buffer in order; the regroup move goes through `context.Move(character, position, stopDistance)`. `SetGroupTacticsSystem` sits right after `SetSearchRadiusSystem`.
 - [ ] **Step 4: Run the whole EditMode suite.**
-- [ ] **Step 5: Commit** `feat: group leader and keep-together regrouping (Large maps Task 3)`.
+- [ ] **Step 5: Commit** `feat: group leader, target modes, defend (Large maps Task 3)`.
 
-### Task 4: Picking a unit by its drawn size
+### Task 4: Focus and spread modes
+
+**Reviewers:** architecture, design, performance
+
+**Files:**
+- Modify: `Sim/AI/CharacterDecisionSystem.cs` (and `GroupLeaders.cs`: a per-group record of this tick's leader target and claimed enemies)
+- Modify: `docs/design/combat.md` (focus and spread become rules)
+- Test: `Tests/EditMode/AI/FocusModeTests.cs`, `SpreadModeTests.cs` (new)
+
+**Rules [builder]:**
+- **Focus:** the group's target is its leader's: the leader's manual attack target when it is under manual control, else the target the leader picks by the defend rule. Every other member attacks it while it is reachable (or in basic attack range) and within the member's `SearchRadius` + `RegroupDistance`; otherwise, and while the leader has no target, the member acts as in defend. Idle, as in defend. Leaders decide first: in each location the decision pass handles the groups' leaders before the other characters (both in `PersistentId` order), so the leader's target is this tick's.
+- **Spread:** in group order, each member picks the nearest candidate within its own `SearchRadius` that no earlier member of the group picked this tick; when every candidate is taken, the nearest one. It searches only from itself (no leader limit) and, idle, stands where it is (no regroup).
+- A mode switch applies from the next decision; nothing is stored between ticks except the setting.
+
+**Interfaces:**
+- Consumes: `GroupTactics`, `GroupLeaders`, `EnemyTarget` (Task 3).
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+// FocusModeTests
+[Test] public void Focus_MembersAttackLeadersTarget_NotTheirNearest()
+[Test] public void Focus_ManualLeaderOrder_IsGroupTarget()
+[Test] public void Focus_LeaderTargetOutOfMemberReach_MemberDefends()
+[Test] public void Focus_LeaderIdle_MembersDefend()
+[Test] public void Focus_LeaderDecidesFirst_SameTickTarget()
+// SpreadModeTests
+[Test] public void Spread_ThreeMembersThreeEnemies_ThreeDifferentTargets()
+[Test] public void Spread_MoreMembersThanEnemies_ExtraTakesNearest()
+[Test] public void Spread_IdleStands_NoRegroup()
+[Test] public void Spread_SearchesFromItself_NoLeaderLimit()
+[Test] public void ModeSwitch_AppliesNextTick()
+[Test] public void SameSeed_SameDecisions()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the whole EditMode suite; the stress tests through the script (the leader-first pass must not raise the tick time).**
+- [ ] **Step 5: Commit** `feat: focus and spread group target modes (Large maps Task 4)`.
+
+### Task 5: Picking a unit by its drawn size
 
 **Reviewers:** architecture, design
 
@@ -276,9 +320,9 @@ Yura (2026-12-08): only a small circle at the feet is pickable today, for exampl
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke test through `tools/run-editmode-tests.ps1` (editor closed) or listed as pending.**
-- [ ] **Step 5: Commit** `feat: pick units by their drawn body (Large maps Task 4)`.
+- [ ] **Step 5: Commit** `feat: pick units by their drawn body (Large maps Task 5)`.
 
-### Task 5: Bounded pathfinding without per-search memory
+### Task 6: Bounded pathfinding without per-search memory
 
 **Reviewers:** architecture, design, performance
 
@@ -316,7 +360,7 @@ Today every search allocates and fills three arrays the size of the whole grid (
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** Searches stay single-threaded in `UnitMovementSystem` (one scratch, units in their fixed order).
 - [ ] **Step 4: Run the whole EditMode suite; the stress tests through `tools/run-editmode-tests.ps1` (report the tick times before and after).**
-- [ ] **Step 5: Commit** `feat: bounded pathfinding with reused scratch memory (Large maps Task 5)`.
+- [ ] **Step 5: Commit** `feat: bounded pathfinding with reused scratch memory (Large maps Task 6)`.
 
 M1 ends: the milestone's whole-PR review (architecture, design, performance), its fixes as `fix: milestone review findings`, then the PR with the status lines updated.
 
@@ -324,7 +368,7 @@ M1 ends: the milestone's whole-PR review (architecture, design, performance), it
 
 ## M2 — the big field
 
-### Task 6: Spawn zones in the simulation
+### Task 7: Spawn zones in the simulation
 
 **Reviewers:** architecture, design, performance
 
@@ -332,7 +376,7 @@ M1 ends: the milestone's whole-PR review (architecture, design, performance), it
 - Modify: `Sim/Content/ContentBlob.cs` (`SpawnZoneBlob { BlobArray<int2> Cells; ContentId EnemyId; int Count; int RespawnTicks; }`, `LocationBlob.SpawnZones` replaces `SpawnPoints`), `ContentDefinitions.cs` (`SpawnZoneDefinition { List<int2> Cells; string Enemy; int Count; int RespawnTicks; }`, `LocationDefinition.SpawnZones`), `ContentBlobBuilder.cs` (cells sorted by y, then x, duplicates removed; checks below)
 - Modify: `Sim/Locations/LocationComponents.cs` (`SpawnSlotState { int Zone; Entity AliveEnemy; uint RespawnTick; }` replaces `SpawnPointState`), `LocationBootstrapSystem.cs` (one slot per enemy of every zone, zones in content order), `Sim/AI/EnemySpawnSystem.cs`, `Sim/Units/UnitComponents.cs` + `UnitFactory.cs` (`EnemyUnit.SpawnSlotIndex`), `Sim/Progression/EnemyDeathSystem.cs`
 - Modify: `Tests/EditMode/Support/TestContent.cs` (a helper `Zone(string enemy, int respawnTicks, params int2[] cells)` with count 1 per helper call by default, so the 11 test files with spawn points move over with few changes), every test that builds spawn points
-- Modify: `Authoring/ContentAssetConverter.cs` (the temporary bridge: each spawn point on a location asset becomes a one-cell zone with `Count` 1; removed in Task 7), `Tests/EditMode/Authoring/ContentAssetConverterTests.cs`
+- Modify: `Authoring/ContentAssetConverter.cs` (the temporary bridge: each spawn point on a location asset becomes a one-cell zone with `Count` 1; removed in Task 8), `Tests/EditMode/Authoring/ContentAssetConverterTests.cs`
 - Modify: `docs/design/world-and-locations.md` ("Enemies and spawning" rewritten for zones, the planned section becomes the rule, line 8's fixed location difficulty reworded to difficulty by zone through its enemies, `MaxZoneEnemies` as **[builder]**; every other "spawn point" becomes the enemy's home or its zone: the planned spawn spread, packs, patrols, spots and rare spawns), `combat.md` (return home, temperament, leash: "its home"), `characters-and-progression.md` and `new-game-and-tutorial.md` (their spawn point mentions), guidelines 4.6 (bake checks) and 4.3/4.4 ("a spawn point's `AliveEnemy`" → a spawn slot's; the location entry's "spawn points" → spawn slots), the roadmap's "Enemy spawning" idea under Later (around a zone cell instead of a point)
 - Test: `Tests/EditMode/AI/SpawnZoneTests.cs` (new), `Tests/EditMode/Content/ContentBlobTests.cs`, existing enemy and location tests
 
@@ -366,10 +410,10 @@ Bake checks (`ArgumentException` naming the location key and the zone index): no
 
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement**, moving the existing tests to zones.
-- [ ] **Step 4: Run the whole EditMode suite; the stress tests through the script.** (Shipped content still has spawn points on its assets until Task 7: the converter maps each point to a one-cell zone with count 1 at the point's cell for this task only; Task 7 removes that.)
-- [ ] **Step 5: Commit** `feat: spawn zones replace spawn points in the simulation (Large maps Task 6)`.
+- [ ] **Step 4: Run the whole EditMode suite; the stress tests through the script.** (Shipped content still has spawn points on its assets until Task 8: the converter maps each point to a one-cell zone with count 1 at the point's cell for this task only; Task 8 removes that.)
+- [ ] **Step 5: Commit** `feat: spawn zones replace spawn points in the simulation (Large maps Task 7)`.
 
-### Task 7: Zones painted on the map
+### Task 8: Zones painted on the map
 
 **Reviewers:** architecture, design
 
@@ -377,7 +421,7 @@ Skills: `create-tile-palette-or-rule-tiles` (run as a batchmode script, see Glob
 
 **Files:**
 - Modify: `ContentAssets/MapLayer.cs` (`MapLayer.Zones`), `ContentAssets/LocationMap.cs` (a `Zones` tilemap reference), `ContentAssets/LocationAsset.cs` (`List<SpawnZone> SpawnZones` with `MapTile? Tile; EnemyAsset? Enemy; [Min(1)] int Count = 1; [Min(1)] int RespawnTicks = 100;`; `SpawnPoints` removed)
-- Modify: `Authoring/MapReader.cs` (reads the `Zones` tilemap: cells per zone tile), `ContentAssetConverter.cs` (zone cells = the cells painted with the zone's tile; the point-to-zone bridge of Task 6 removed), the catalog baker's `DependsOn` (the Zones tilemap and its tiles)
+- Modify: `Authoring/MapReader.cs` (reads the `Zones` tilemap: cells per zone tile), `ContentAssetConverter.cs` (zone cells = the cells painted with the zone's tile; the point-to-zone bridge of Task 7 removed), the catalog baker's `DependsOn` (the Zones tilemap and its tiles)
 - Modify: `Presentation/Map/MapView.cs` (disables the instance's `Zones` renderer, so zones are never drawn in play)
 - Create (throwaway batchmode script): `Art/Placeholders/Tiles/zone_01_tile` … `zone_16_tile` (16 `MapTile`s on the `Zones` layer: a translucent colored diamond with its number, hues spread so neighbors differ; the big field needs up to 12 zones) on a new `Zones` palette (`Art/Palettes/Zones.prefab`); a `Zones` tilemap on every shipped map prefab (on `Overlay`, so it shows above units while painting in the prefab); `field.asset` and `cellar.asset` converted: the field's 12 rat points become one zone painted on their 12 cells with `Count` 12; the cellar's rat king becomes a one-cell zone
 - Modify: `docs/design/world-and-locations.md` (painted zones, the bake checks), guidelines 4.6 (zones in maps) and 5 (painting zones: the `Zones` palette and tilemap, not drawn in play)
@@ -386,7 +430,7 @@ Skills: `create-tile-palette-or-rule-tiles` (run as a batchmode script, see Glob
 **Rules [builder]:** a zone is all cells of its tile on the location's `Zones` tilemap; only walkable cells count (a zone tile under a wall is ignored, not an error, so painting a zone over a grove is quick). Each zone tile names one zone of the location. Bake errors (`ArgumentException` naming the location, and the cell and tile where there is one): a zone entry without a tile or enemy, two entries with the same tile, a painted zone tile no entry names, a zone with no walkable cell, a non-`Zones` tile on the `Zones` tilemap or a zone tile on another tilemap, a zone tile without ground under it.
 
 **Interfaces:**
-- Consumes: `SpawnZoneDefinition` (Task 6).
+- Consumes: `SpawnZoneDefinition` (Task 7).
 - Produces: `MapLayer.Zones`, `LocationMap.Zones`, `LocationAsset.SpawnZones`, `MapReader` zone cells (`Dictionary<MapTile, List<int2>>` in its result).
 
 - [ ] **Step 1: Write failing tests**
@@ -412,9 +456,9 @@ Skills: `create-tile-palette-or-rule-tiles` (run as a batchmode script, see Glob
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement** and run the batchmode script; delete it after.
 - [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke test through the script.**
-- [ ] **Step 5: Commit** `feat: spawn zones painted on the map (Large maps Task 7)`.
+- [ ] **Step 5: Commit** `feat: spawn zones painted on the map (Large maps Task 8)`.
 
-### Task 8: Wolves and bandits
+### Task 9: Wolves and bandits
 
 **Reviewers:** architecture, design
 
@@ -440,9 +484,9 @@ Skills: `sprite-editor`, `manage-sprite-atlas` (batchmode script).
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement** (script, then delete it).
 - [ ] **Step 4: Run the whole EditMode suite.**
-- [ ] **Step 5: Commit** `feat: wolves and bandits (Large maps Task 8)`.
+- [ ] **Step 5: Commit** `feat: wolves and bandits (Large maps Task 9)`.
 
-### Task 9: The 200×200 field
+### Task 10: The 200×200 field
 
 **Reviewers:** architecture, design, performance
 
@@ -474,9 +518,9 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement** (script, then delete it).
 - [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke test through the script with a screenshot of the field around the entry.**
-- [ ] **Step 5: Commit** `feat: the 200x200 field with rat, wolf and bandit zones (Large maps Task 9)`.
+- [ ] **Step 5: Commit** `feat: the 200x200 field with rat, wolf and bandit zones (Large maps Task 10)`.
 
-### Task 10: Measured on the big field
+### Task 11: Measured on the big field
 
 **Reviewers:** architecture, performance
 
@@ -500,6 +544,6 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 
 - [ ] **Step 2: Run through `tools/run-editmode-tests.ps1` (editor closed).** Over a ceiling: `superpowers:systematic-debugging`, profile, fix in this task (the likely knobs: `MaxSearchNodes`, `RepathIntervalTicks`, the wall tilemaps' sort mode); a fix that changes a rule goes to Yura first.
 - [ ] **Step 3: Record the numbers in guidelines section 6 and the task report.**
-- [ ] **Step 4: Commit** `test: stress and rendered frame on the big field (Large maps Task 10)`.
+- [ ] **Step 4: Commit** `test: stress and rendered frame on the big field (Large maps Task 11)`.
 
 M2 ends: the milestone's whole-PR review (architecture, design, performance), its fixes, the PR with the status lines updated; then the whole-`main` review of the plan by every role.
