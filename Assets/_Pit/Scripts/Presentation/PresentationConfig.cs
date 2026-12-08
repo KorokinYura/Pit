@@ -67,7 +67,7 @@ namespace Pit.Presentation
         public float LootSize;
         [Tooltip("Sorting layer of ground items, above the floor and below the units.")]
         public string GroundLayer = null!;
-        [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap, so no floor tile covers an item.")]
+        [Tooltip("Order of ground items within their layer; above the order of every map's Ground tilemap and of its blend tilemaps in play (one order above the Ground's per blending tile on the map), so no floor tile or blend covers an item.")]
         public int LootOrder;
 
         [Header("Damage and heal numbers")]

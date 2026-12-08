@@ -129,6 +129,67 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// A map tile blends in play with exactly 16 blend sprites (one per corner mask) or none; a blending tile is a
+        /// ground tile with a ground <see cref="MapTile.Under"/> that does not blend itself, and each blend sprite has the
+        /// floor's diamond, so it lines up on its corner.
+        /// </summary>
+        [Test]
+        public void BlendTiles_SixteenOrNone_WithUnder()
+        {
+            var floor = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_tile.asset");
+            var tiles = AssetDatabase.FindAssets("t:MapTile", new[] { "Assets/_Pit" })
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapTile>(AssetDatabase.GUIDToAssetPath(guid))).ToList();
+
+            Assert.That(tiles, Is.Not.Empty);
+            foreach (var tile in tiles)
+            {
+                Assert.That(tile.Blend, Is.Not.Null, tile.name);
+                Assert.That(tile.Blend.Length, Is.EqualTo(0).Or.EqualTo(16), $"{tile.name}: 16 blend sprites or none");
+                if (tile.Blend.Length == 0)
+                {
+                    Assert.That(tile.Under, Is.Null, $"{tile.name}: Under only with a blend");
+                    continue;
+                }
+
+                Assert.That(tile.Layer, Is.EqualTo(MapLayer.Ground), $"{tile.name}: only ground blends");
+                Assert.That(tile.Under, Is.Not.Null, $"{tile.name}: a blend needs its Under");
+                Assert.That(tile.Under!.Layer, Is.EqualTo(MapLayer.Ground), $"{tile.name}: Under is ground");
+                Assert.That(tile.Under.Blend, Is.Empty, $"{tile.name}: Under does not blend itself");
+                var sprites = new List<Sprite>();
+                for (int mask = 0; mask < 16; mask++)
+                {
+                    var sprite = tile.Blend[mask];
+                    var where = $"{tile.name} blend {mask}";
+                    Assert.That(sprite, Is.Not.Null, where);
+                    Assert.That(sprites, Has.No.Member(sprite), $"{where}: its own sprite");
+                    Assert.That(sprite.rect, Is.EqualTo(floor.sprite.rect), where);
+                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(floor.sprite.pixelsPerUnit), where);
+                    Assert.That(sprite.pivot, Is.EqualTo(floor.sprite.pivot), where);
+                    sprites.Add(sprite);
+                }
+            }
+        }
+
+        [Test]
+        public void RoadAndDirt_HaveBlends()
+        {
+            foreach (var (name, art, under, order) in new[] { ("road_tile", "road", "grass_a_tile", 30), ("dirt_tile", "dirt", "grass_b_tile", 20) })
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
+                Assert.That(tile, Is.Not.Null, name);
+                Assert.That(tile.sprite.name, Is.EqualTo(art), $"{name}: the full tile is what painting shows");
+                Assert.That(tile.Blend.Length, Is.EqualTo(16), name);
+                for (int mask = 0; mask < 16; mask++)
+                {
+                    Assert.That(tile.Blend[mask].name, Is.EqualTo($"{art}_blend_{mask:00}"), $"{name} blend {mask}");
+                }
+
+                Assert.That(tile.Under, Is.SameAs(AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + under + ".asset")), name);
+                Assert.That(tile.BlendOrder, Is.EqualTo(order), name);
+            }
+        }
+
         [Test]
         public void PropTiles_StandOnTheirCellLikeTheWall()
         {

@@ -51,6 +51,29 @@ namespace Pit.Tests.Support
             return tile;
         }
 
+        /// <summary>
+        /// A ground tile that blends in play: 16 blend sprites named <c>{name}_blend_00</c> … <c>_15</c> (64×32, 64 pixels
+        /// per unit, pivoted at their center, like the shipped ones), drawn over <paramref name="under"/>.
+        /// </summary>
+        public MapTile CreateBlendTile(string name, MapTile under, int blendOrder)
+        {
+            var tile = CreateTile(name, MapLayer.Ground);
+            var texture = new Texture2D(64, 32);
+            _created.Add(texture);
+            tile.Blend = new Sprite[16];
+            for (int mask = 0; mask < 16; mask++)
+            {
+                var sprite = Sprite.Create(texture, new Rect(0f, 0f, 64f, 32f), new Vector2(0.5f, 0.5f), 64f);
+                sprite.name = $"{name}_blend_{mask:00}";
+                _created.Add(sprite);
+                tile.Blend[mask] = sprite;
+            }
+
+            tile.Under = under;
+            tile.BlendOrder = blendOrder;
+            return tile;
+        }
+
         /// <summary>A tile that is not a <see cref="MapTile"/>, as the Tile Palette makes from a dragged sprite.</summary>
         public Tile CreatePlainTile(string name)
         {

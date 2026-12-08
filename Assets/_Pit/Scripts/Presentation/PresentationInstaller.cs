@@ -43,6 +43,7 @@ namespace Pit.Presentation
             builder.Register<ViewDestroyer>(Lifetime.Singleton);
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
+            builder.Register<GroundBlend>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<UnitViewFactory>(Lifetime.Singleton);

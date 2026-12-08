@@ -36,12 +36,13 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld();
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer);
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new GroundBlend(_rig.Destroyer));
         }
 
         [TearDown]
         public void DisposeWorld()
         {
+            _map.Dispose();
             _rig.Dispose();
             _sim.Dispose();
         }
@@ -130,17 +131,40 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void DrawnMap_RoadAndDirtBlend_PrefabUntouched()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            var prefab = Asset("field").Map!;
+            var drawn = _map.Instance!;
+            foreach (var name in new[] { "road_tile", "dirt_tile" })
+            {
+                var tile = (MapTile)FindTile(prefab.Ground, name, out var cell);
+                Assert.That(drawn.Ground.GetTile(cell), Is.SameAs(tile.Under), $"{name} at {cell}: its Under is drawn under the blend");
+                Assert.That(prefab.Ground.GetTile(cell), Is.SameAs(tile), $"{name} at {cell}: the prefab is left as painted");
+                var layer = drawn.transform.Find("Blend " + name);
+                Assert.That(layer != null && layer.GetComponent<Tilemap>().GetTile(cell) != null, Is.True, $"{name} at {cell}: blended");
+            }
+        }
+
+        [Test]
         public void LocationSwitch_DestroysOldMap()
         {
             SendAndWatch("a", "field");
             Draw();
             var fieldMap = _map.Instance;
+            FindTile(Asset("field").Map!.Ground, "road_tile", out var roadCell);
+            var blendTile = fieldMap!.transform.Find("Blend road_tile").GetComponent<Tilemap>().GetTile(roadCell);
+            Assert.That(blendTile != null, Is.True);
 
             SendAndWatch("b", "cellar");
             Draw();
 
             Assert.That(_watched.Changed, Is.True);
             Assert.That(fieldMap == null, Is.True, "the field's map is destroyed");
+            Assert.That(blendTile == null, Is.True, "the field's runtime blend tiles are destroyed");
             AssertDrawn("cellar");
         }
 
@@ -275,6 +299,30 @@ namespace Pit.Tests.Presentation
             return asset!;
         }
 
+        /// <summary>The first cell of <paramref name="tilemap"/> holding the tile named <paramref name="name"/>.</summary>
+        private TileBase FindTile(Tilemap tilemap, string name, out Vector3Int cell)
+        {
+            foreach (var position in tilemap.cellBounds.allPositionsWithin)
+            {
+                var tile = tilemap.GetTile(position);
+                if (tile != null && tile.name == name)
+                {
+                    cell = position;
+                    return tile;
+                }
+            }
+
+            Assert.Fail($"no {name} on {tilemap.name}");
+            cell = default;
+            return null!;
+        }
+
+        private int CountTiles(Tilemap tilemap)
+        {
+            var bounds = tilemap.cellBounds;
+            return tilemap.GetTilesRangeCount(bounds.min, bounds.max - Vector3Int.one);
+        }
+
         private void AssertNoMap()
         {
             Assert.That(_map.Instance == null, Is.True);
@@ -296,7 +344,8 @@ namespace Pit.Tests.Presentation
         {
             Assert.That(drawn, Is.Not.SameAs(prefab), "an instance, not the prefab");
             Assert.That(drawn.Ground.cellBounds, Is.EqualTo(prefab.Ground.cellBounds));
-            Assert.That(drawn.Ground.GetUsedTilesCount(), Is.EqualTo(prefab.Ground.GetUsedTilesCount()));
+            // The same cells hold ground; which tile may differ (a blend tile's cells hold its Under in play).
+            Assert.That(CountTiles(drawn.Ground), Is.EqualTo(CountTiles(prefab.Ground)));
             Assert.That(drawn.Walls.cellBounds, Is.EqualTo(prefab.Walls.cellBounds));
             foreach (var cell in prefab.Walls.cellBounds.allPositionsWithin)
             {

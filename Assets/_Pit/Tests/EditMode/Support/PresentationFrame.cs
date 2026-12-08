@@ -13,7 +13,7 @@ namespace Pit.Tests.Support
         public PresentationFrame(SimTestWorld sim, PresentationRig rig)
         {
             Watched = new WatchedLocation(sim.World);
-            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer);
+            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer));
             Clock = new TickClock(sim.World);
             Projection = new IsoProjection(rig.Scene);
             Units = new UnitViews(sim.World, Watched, Projection, Clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, Watched, Projection, Clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);

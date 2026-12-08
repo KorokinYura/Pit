@@ -131,7 +131,7 @@ namespace Pit.Tests.Presentation
             AssertSortingLayerExists(config.OverlayLayer);
         }
 
-        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above every map's floor.</summary>
+        /// <summary>The shipped loot look is set and sane: a color for every rarity, told apart, drawn above every map's floor and its blends.</summary>
         private void AssertLootLook(PresentationConfig config)
         {
             Assert.That(config.LootSprite, Is.Not.Null);
@@ -143,7 +143,17 @@ namespace Pit.Tests.Presentation
                 {
                     var floor = map.Ground.GetComponent<TilemapRenderer>();
                     Assert.That(config.GroundLayer, Is.EqualTo(floor.sortingLayerName), $"the loot shares {map.name}'s floor layer");
-                    Assert.That(config.LootOrder, Is.GreaterThan(floor.sortingOrder), $"loot sorts above {map.name}'s floor");
+                    // In play each blend tile of the floor draws on its own tilemap, one order above the floor and the one before.
+                    var blendTiles = new HashSet<MapTile>();
+                    foreach (var cell in map.Ground.cellBounds.allPositionsWithin)
+                    {
+                        if (map.Ground.GetTile(cell) is MapTile { Blend: { Length: > 0 } } tile)
+                        {
+                            blendTiles.Add(tile);
+                        }
+                    }
+
+                    Assert.That(config.LootOrder, Is.GreaterThan(floor.sortingOrder + blendTiles.Count), $"loot sorts above {map.name}'s floor and its blends");
                 }
             }
 
