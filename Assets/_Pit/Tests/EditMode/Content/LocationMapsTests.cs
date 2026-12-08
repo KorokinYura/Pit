@@ -171,10 +171,16 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Road and dirt blend into the grass, dark grass around the groves and dry grass in the meadows too.</summary>
         [Test]
-        public void RoadAndDirt_HaveBlends()
+        public void BlendingGroundTiles_HaveTheirBlends()
         {
-            foreach (var (name, art, under, order) in new[] { ("road_tile", "road", "grass_a_tile", 30), ("dirt_tile", "dirt", "grass_b_tile", 20) })
+            var blending = new[]
+            {
+                ("road_tile", "road", "grass_a_tile", 30), ("dirt_tile", "dirt", "grass_b_tile", 20),
+                ("grass_dark_tile", "grass_dark", "grass_a_tile", 10), ("grass_dry_tile", "grass_dry", "grass_c_tile", 0),
+            };
+            foreach (var (name, art, under, order) in blending)
             {
                 var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
