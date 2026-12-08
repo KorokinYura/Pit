@@ -207,12 +207,12 @@ Yura (2026-12-05, 2026-12-08): each group has a target mode (focus, defend, spre
 
 **Rules [builder] unless marked:**
 - **Leader** of a group: its first member in the group's order. **[Yura, 2026-12-08]** In a location, the first member in order that is alive there; when it dies or leaves, the next one leads from the same tick.
-- **Defend** (the default): the candidates (Task 2's, within the character's own `SearchRadius`) that attack a member of the group (`EnemyTarget` is that member) come first, nearest first, then the others, nearest first. A member other than the leader skips enemies farther than its `SearchRadius` + `RegroupDistance` from the leader. Idle (no looped skill to use, no loot, no target), a member farther than `RegroupDistance` from the leader walks to it, stopping at `RegroupStopDistance`; else it stands. The leader, idle, stands.
+- **Defend** (the default): a member other than the leader first skips candidates (Task 2's, within its own `SearchRadius`) farther than its `SearchRadius` + `RegroupDistance` from the leader, attackers included (the own-attack-range exemption below still holds). Of what is left, the enemies attacking a member of the group (`EnemyTarget` is that member) come first, nearest first, then the others, nearest first. The picked target is kept apart from the candidate list sorted by distance, so the loot check (`LootSafeRadius`, against the nearest living enemy of the location) never reads a reordered list. Idle (no looped skill to use, no loot, no target), a member farther than `RegroupDistance` from the leader walks to it, stopping at `RegroupStopDistance`; else it stands. The leader, idle, stands.
 - In every mode: an enemy within the character's own basic attack range is always a candidate (it fights back when hit in melee); a leader the character can't reach (`AreConnected`) is ignored (it stands); loot is not limited by the leader; a manual character follows its orders, and is the leader only if it is first.
 
 **Interfaces:**
 - Consumes: `SearchRadius` (Task 2).
-- Produces: `GroupTargetMode`, `GroupTactics`, `SetGroupTacticsRequest`, `ISimCommandSender.SetGroupTargetMode`, `GroupLeaders` (`Entity LeaderOf(Entity group)`), `EnemyTarget`, `DecisionRules.RegroupDistance/RegroupStopDistance`, `GroupRecord.TargetMode`.
+- Produces: `GroupTargetMode`, `GroupTactics`, `SetGroupTacticsRequest`, `ISimCommandSender.SetGroupTargetMode`, `GroupLeaders` (a struct over Temp `NativeHashMap<Entity, GroupTurn>` filled at the start of each location: `GroupTurn { Entity Leader; Entity LeaderTarget; }`; `Entity LeaderOf(Entity group)`; Task 4 adds `LeaderTarget` and a Temp claimed-enemy set per group), `EnemyTarget`, `DecisionRules.RegroupDistance/RegroupStopDistance`, `GroupRecord.TargetMode`.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -228,10 +228,11 @@ Yura (2026-12-05, 2026-12-08): each group has a target mode (focus, defend, spre
 [Test] public void Defend_EnemyInOwnAttackRange_AlwaysCandidate()        // Review Focus 2
 [Test] public void Defend_IdleFarFromLeader_WalksToLeader_StopsAtStopDistance()
 [Test] public void Defend_IdleWithinRegroupDistance_Stands()
-[Test] public void Defend_DenseZone_MembersFightNearLeader()             // 30 enemies around: no member ends beyond SearchRadius + RegroupDistance + its range from the leader
+[Test] public void Defend_DenseZone_PickedTargetsNearLeader()            // 30 enemies around: at every decision, each member's picked target is within SearchRadius + RegroupDistance of the leader or within its own attack range
+[Test] public void Defend_AttackerFarther_StillBlocksLootByNearest()
 [Test] public void Defend_Rejoined_WalksToLeader()
 [Test] public void NewGroup_IsDefend()
-[Test] public void EnemyTarget_WrittenEachTick_NullWithoutTarget()
+[Test] public void EnemyTarget_WrittenEachTick_NullWithoutTarget()     // also null for an enemy walking home
 [Test] public void SameSeed_SameDecisions()                              // several groups in one location
 // save
 [Test] public void TargetMode_SavedAndLoaded()
@@ -250,13 +251,13 @@ Yura (2026-12-05, 2026-12-08): each group has a target mode (focus, defend, spre
 **Reviewers:** architecture, design, performance
 
 **Files:**
-- Modify: `Sim/AI/CharacterDecisionSystem.cs` (and `GroupLeaders.cs`: a per-group record of this tick's leader target and claimed enemies)
+- Modify: `Sim/AI/CharacterDecisionSystem.cs` (leaders first), `GroupLeaders.cs` (fills `GroupTurn.LeaderTarget`; a Temp `NativeParallelMultiHashMap<Entity, Entity>` group → claimed enemies)
 - Modify: `docs/design/combat.md` (focus and spread become rules)
 - Test: `Tests/EditMode/AI/FocusModeTests.cs`, `SpreadModeTests.cs` (new)
 
 **Rules [builder]:**
-- **Focus:** the group's target is its leader's: the leader's manual attack target when it is under manual control, else the target the leader picks by the defend rule. Every other member attacks it while it is reachable (or in basic attack range) and within the member's `SearchRadius` + `RegroupDistance`; otherwise, and while the leader has no target, the member acts as in defend. Idle, as in defend. Leaders decide first: in each location the decision pass handles the groups' leaders before the other characters (both in `PersistentId` order), so the leader's target is this tick's.
-- **Spread:** in group order, each member picks the nearest candidate within its own `SearchRadius` that no earlier member of the group picked this tick; when every candidate is taken, the nearest one. It searches only from itself (no leader limit) and, idle, stands where it is (no regroup).
+- **Focus:** the group's target is its leader's: the leader's manual attack target when it is under manual control, else the target the leader picks by the defend rule. Every other member attacks it while it is reachable (or in its basic attack range), within the member's own `SearchRadius` of the member and within that `SearchRadius` + `RegroupDistance` of the leader; otherwise, and while the leader has no target, the member acts as in defend. Idle, as in defend. Leaders decide first: in each location the decision pass handles the groups' leaders before the other characters (both in `PersistentId` order), so the leader's target is this tick's. A manual leader's order counts only while its group is watched (manual control works only there); otherwise the leader picks by the defend rule.
+- **Spread:** in decision order (the leader first, then the others by `PersistentId`), each member picks the nearest candidate within its own `SearchRadius` that no earlier member of the group picked this tick; when every candidate is taken, the nearest one. It searches only from itself (no leader limit) and, idle, stands where it is (no regroup).
 - A mode switch applies from the next decision; nothing is stored between ticks except the setting.
 
 **Interfaces:**
@@ -271,11 +272,14 @@ Yura (2026-12-05, 2026-12-08): each group has a target mode (focus, defend, spre
 [Test] public void Focus_LeaderTargetOutOfMemberReach_MemberDefends()
 [Test] public void Focus_LeaderIdle_MembersDefend()
 [Test] public void Focus_LeaderDecidesFirst_SameTickTarget()
+[Test] public void Focus_LeaderUnreachable_MembersDefend()
+[Test] public void Focus_ManualLeader_GroupNotWatched_PicksByDefend()
 // SpreadModeTests
 [Test] public void Spread_ThreeMembersThreeEnemies_ThreeDifferentTargets()
 [Test] public void Spread_MoreMembersThanEnemies_ExtraTakesNearest()
 [Test] public void Spread_IdleStands_NoRegroup()
 [Test] public void Spread_SearchesFromItself_NoLeaderLimit()
+[Test] public void Spread_ClaimsFollowDecisionOrder()
 [Test] public void ModeSwitch_AppliesNextTick()
 [Test] public void SameSeed_SameDecisions()
 ```
