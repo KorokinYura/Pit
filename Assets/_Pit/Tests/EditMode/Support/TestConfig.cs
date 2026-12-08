@@ -69,7 +69,7 @@ namespace Pit.Tests.Support
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = 1 };
+            return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
         }
 
         /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>

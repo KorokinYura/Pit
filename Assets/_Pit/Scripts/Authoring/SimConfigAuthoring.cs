@@ -63,6 +63,8 @@ namespace Pit.Authoring
         public int MinSpeedPercent = 10;
         [Min(0)]
         public int MinDamage = 1;
+        [Range(0, 100)]
+        public int DamageSpreadPercent = 10;
         [Min(1)]
         public int HalfChanceResist = 100;
         [Min(1)]
@@ -153,7 +155,7 @@ namespace Pit.Authoring
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = MinDamage };
+            return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
         }
 
         public EffectRules CreateEffectRules()

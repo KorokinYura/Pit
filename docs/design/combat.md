@@ -6,13 +6,13 @@
 - Attack speed shortens the basic attack's cooldown; other skills keep their own cooldown.
 - A hit lands at its swing's impact (see hit timing below; a bow's arrow: see planned bows); there is no miss chance yet. (Planned later: accuracy and dodge, also for physical and magic skills. **[Yura, 2026-12-03]**)
 - Rules math is whole numbers (HP, stats, chances in permille, percents).
-- **Planned (Yura, 2026-12-07): damage spread.** Every hit's outgoing damage varies randomly within ±10%, so the same attack does not always deal the same damage. **[builder]** The spread is a config field, not a number in code; the simulation's seeded random rolls it, so a run stays reproducible. **[Yura, 2026-12-08]** the spread is rolled on the hit after defense (`DamageSpreadPercent`, config), rounded to the nearest whole number and never below `MinDamage`; a crit multiplies the spread hit; damage over time and heals don't spread.
+- **Damage spread (Yura, 2026-12-07; rolled after defense, 2026-12-08).** Every hit's damage varies randomly by a whole percent within ±`DamageSpreadPercent` (config, `CombatRules`; 0 turns it off and draws no random number), so the same attack does not always deal the same damage. The hit is the attack's damage after defense; the spread result is rounded to the nearest whole number (halves up) and never below `MinDamage`. The simulation's seeded random rolls it, so a run stays reproducible. The spread is rolled first and a crit multiplies the spread hit (see critical hits); damage over time and heals don't spread. **[builder]**
 
 ## Critical hits **[Yura, 2026-12-03]**
 
 - Crit chance and crit power exist separately for **basic attacks**, **physical skills** and **magic skills** (six stats). A skill is physical or magic by its `Kind` (`SkillKind`; it also picks the speed that times its hit, see hit timing).
 - Every character starts with the crit stats of its class asset (the crit fields of its base stats; Yura set the same chance and power for all three on the shipped classes); equipment, passive skills and effects change them like any other stat.
-- A crit multiplies the final hit (after defense) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
+- A crit multiplies the final hit (after defense and the damage spread) by the crit power. Crit power never goes below 100%, crit chance never above 100%.
 - **[builder]** Enemies have no crit chance unless their content gives one. Heals and damage over time never crit. Magic skills use the attack stat until a magic attack stat is planned.
 - **[builder]** A crit shows as a bigger damage number (`CritNumberScale` in `PresentationConfig`; see interface and graphics, damage and heal numbers).
 

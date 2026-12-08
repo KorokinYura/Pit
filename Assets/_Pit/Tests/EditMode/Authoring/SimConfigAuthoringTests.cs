@@ -38,12 +38,23 @@ namespace Pit.Tests.Authoring
             expectedConfig.StartingActiveCharacterLimit = 3;
             Assert.That(_authoring.CreateSimConfig(), Is.EqualTo(expectedConfig));
             Assert.That(_authoring.CreateStatRules(), Is.EqualTo(_expected.CreateStatRules()));
-            Assert.That(_authoring.CreateCombatRules(), Is.EqualTo(_expected.CreateCombatRules()));
+            // TestConfig has no damage spread so tests keep their numbers; the game spreads by 10%.
+            var expectedCombat = _expected.CreateCombatRules();
+            expectedCombat.DamageSpreadPercent = 10;
+            Assert.That(_authoring.CreateCombatRules(), Is.EqualTo(expectedCombat));
             Assert.That(_authoring.CreateEffectRules(), Is.EqualTo(_expected.CreateEffectRules()));
             Assert.That(_authoring.CreateLevelingRules(), Is.EqualTo(_expected.CreateLevelingRules()));
             Assert.That(_authoring.CreateMovementRules(), Is.EqualTo(_expected.CreateMovementRules()));
             Assert.That(_authoring.CreateDecisionRules(), Is.EqualTo(_expected.CreateDecisionRules()));
             Assert.That(ChancesOf(_authoring.CreateEnhancementRules()), Is.EqualTo(ChancesOf(_expected.CreateEnhancementRules())));
+        }
+
+        [Test]
+        public void CreateCombatRules_CopiesDamageSpread()
+        {
+            _authoring.DamageSpreadPercent = 25;
+
+            Assert.That(_authoring.CreateCombatRules().DamageSpreadPercent, Is.EqualTo(25));
         }
 
         [Test]

@@ -122,13 +122,14 @@ namespace Pit.Sim.Combat
 
         /// <summary>
         /// Requests the skill's damage, heal and effect for one target, with the user's stats as they are now. A damaging hit
-        /// may crit, rolled with <paramref name="crit"/> (chance x, power y); heals and effects never crit.
+        /// varies by the damage spread (drawn first), then may crit, rolled with <paramref name="crit"/> (chance x, power y); heals and effects never crit.
         /// </summary>
         public void Request(Entity user, Entity target, ref SkillBlob skill, in StatBlock userStats, int2 crit, in CombatRules rules, ref SimRandom random, ref EntityCommandBuffer commands)
         {
             if (skill.DamagePercent > 0)
             {
                 int amount = rules.CalculateDamage(userStats.Attack, skill.DamagePercent, _finalStats[target].Value.Defense);
+                amount = rules.ApplySpread(ref random, amount);
                 bool isCritical = rules.RollCrit(ref random, crit.x);
                 if (isCritical)
                 {
