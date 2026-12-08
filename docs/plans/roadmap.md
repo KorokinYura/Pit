@@ -136,11 +136,11 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 
 Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
-- Weapon skills: each weapon type has its own active and passive skills (design: skills). Goes well with damage types and the second class.
+- Weapon skills: each weapon type has its own active and passive skills (design: skills). They wait until new classes are added, together with the question of who learns which (Yura, 2026-12-08).
 - Control effects (stun, knockback) and more damage over time (bleeding, poison, burning) (design: combat).
-- Block, parry and counter, new stats (design: combat). Goes well with accuracy and dodge.
+- Block, parry and counter (the counter a warrior passive, Yura 2026-12-08), new stats (design: combat). Goes well with accuracy and dodge.
 - Backgrounds for new characters in the character editor (design: characters). Needs the editor (Plan 05).
 - Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Needs exclusive buffs for meals.
 - Settlements and reputation: contracts, a trader whose goods open with reputation (design: world). Needs the friendly NPCs of the final version.
-- Generated dungeons next to the painted locations (design: world). Needs the boss locations' instances.
+- Generated dungeons: locations of their own, entered from the send window (Yura, 2026-12-08), next to the painted locations (design: world). Needs the boss locations' instances and the world map's send window.
 - Weather and night, only the look (design: interface). Presentation only, so it can come at any time.

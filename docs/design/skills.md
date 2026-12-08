@@ -40,7 +40,7 @@
 ## Planned: weapon skills **[Yura, 2026-12-08]**
 
 - Each weapon type (sword, axe, mace, spear, dagger, bow and so on) has its own set of skills, active and passive, so characters of one class play differently by their weapon: a warrior with an axe is not a warrior with a mace. **[Yura]** (Idea taken from Stoneshard's weapon skill trees.)
-- **[builder]** The weapon type is a field of the weapon item. A weapon skill is usable only while the character holds a weapon of its type (in either hand, so a character with two different weapons may use both types' skills) (an active one is not used by autobattle otherwise, a passive one gives nothing otherwise). Weapon skills are learned like class skills (free with a level, for gold or from a skill book) and go on the skill bar like any skill. Who may learn which weapon's skills: see the open questions (README, section 6). The weapon type also picks the hit's physical damage type once damage types exist (see combat).
+- **[builder]** The weapon type is a field of the weapon item. A weapon skill is usable only while the character holds a weapon of its type (in either hand, so a character with two different weapons may use both types' skills) (an active one is not used by autobattle otherwise, a passive one gives nothing otherwise). Weapon skills are learned like class skills (free with a level, for gold or from a skill book) and go on the skill bar like any skill. Weapon skills wait until new classes are added, and who may learn which weapon's skills is decided then (see the open questions, README, section 6). **[Yura, 2026-12-08]** The weapon type also picks the hit's physical damage type once damage types exist (see combat).
 
 ## Planned: skill upgrades
 

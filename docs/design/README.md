@@ -96,8 +96,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 
 Only the questions that are asked and not yet answered. Undecided things are not described anywhere else in this document.
 
-- Weapon skills: can every class learn every weapon type's skills, or does each class have its own list of weapon types? (See skills.)
-- Generated dungeons: how a group gets in (freely, with a key, through a passage) and when a run ends (a boss, a cleared map, a time limit). (See world.)
+- Weapon skills: can every class learn every weapon type's skills, or does each class have its own list of weapon types? Decided when new classes are added. **[Yura, 2026-12-08]** (See skills.)
 - Do crafting, learning a skill and turning in a quest take ingredients, books and brought items from **locked** stash stacks? Today they do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
 - Bows: the arrow's speed, whether it follows its target, what a miss means (the target died, left the location or moved away), and what is checked again when the arrow hits. (See combat.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)
