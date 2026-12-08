@@ -2,14 +2,12 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.App;
-using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using TMPro;
 using Unity.Cinemachine;
-using Unity.Mathematics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -112,47 +110,6 @@ namespace Pit.Tests.Presentation
         {
             // Groups keep fighting while the window is unfocused (design: interface-and-graphics).
             Assert.That(PlayerSettings.runInBackground, Is.True);
-        }
-
-        [Test]
-        public void ShippedField_EveryFloorCellReachable()
-        {
-            var assets = new ShippedContent().LoadCatalog().Assets;
-
-            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
-            try
-            {
-                ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
-                var entryCell = (int2)math.floor(field.EntryPosition);
-                int entryRegion = field.Regions[entryCell.y * field.Size.x + entryCell.x];
-                int blockedCount = 0;
-                for (int cell = 0; cell < field.Walkable.Length; cell++)
-                {
-                    if (!field.Walkable[cell])
-                    {
-                        blockedCount++;
-                        continue;
-                    }
-
-                    Assert.That(field.Regions[cell], Is.EqualTo(entryRegion), $"cell ({cell % field.Size.x}, {cell / field.Size.x}) is cut off");
-                }
-
-                Assert.That(blockedCount, Is.GreaterThan(0), "the field has walls");
-                Assert.That(field.SpawnZones.Length, Is.GreaterThan(0), "the field has spawn zones");
-                for (int z = 0; z < field.SpawnZones.Length; z++)
-                {
-                    ref var zone = ref field.SpawnZones[z];
-                    Assert.That(zone.EnemyId, Is.EqualTo(new ContentId("rat")));
-                    for (int c = 0; c < zone.Cells.Length; c++)
-                    {
-                        Assert.That(math.distance((float2)zone.Cells[c] + 0.5f, field.EntryPosition), Is.GreaterThanOrEqualTo(5f), $"zone {z} cell {zone.Cells[c]}");
-                    }
-                }
-            }
-            finally
-            {
-                blob.Dispose();
-            }
         }
 
         /// <summary>The shipped unit and health bar look is set and sane; the exact values are the designer's.</summary>

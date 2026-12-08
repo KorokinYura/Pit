@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Tests.Support;
 using UnityEditor;
+using UnityEditor.Tilemaps;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 
@@ -18,12 +20,15 @@ namespace Pit.Tests.Content
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
         private const int ZoneTileCount = 16;
-        private const string TilesFolder = "Assets/_Pit/Art/Placeholders/Tiles/";
+        private const string TilesFolder = PlaceholderTiles.Folder;
+        private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
         private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
 
         /// <summary>The order the scene's wall tilemap sorted its tiles in before the maps became prefabs.</summary>
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;
+
+        private readonly PlaceholderTiles _placeholders = new PlaceholderTiles();
 
         [Test]
         public void EveryShippedMap_MatchesSceneGridAndLayers()
@@ -84,13 +89,8 @@ namespace Pit.Tests.Content
                 tiles.AddRange(PaintedTiles(tilemap).Values);
             }
 
-            var expected = new[]
-            {
-                "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile", "bush_tile", "tree_tile", "fence_tile",
-                "fence_y_tile", "road_tile", "grass_a_tile", "grass_b_tile", "grass_c_tile",
-            };
             var placeholders = new List<TileBase>();
-            foreach (var name in expected)
+            foreach (var (name, _) in _placeholders.All())
             {
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
@@ -108,10 +108,15 @@ namespace Pit.Tests.Content
             var floor = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "floor_tile.asset");
             var sprites = new List<Sprite> { floor.sprite };
 
-            // The floor's shades, the grass shades and the road: each its own sprite on the floor's diamond. The color
+            // The floor's shades, the grass shades, the road, dirt and worn grass: each its own sprite on the floor's diamond. The color
             // is in the sprite, not a tile color: looks are content.
-            foreach (var name in new[] { "floor_dark_tile", "floor_light_tile", "grass_a_tile", "grass_b_tile", "grass_c_tile", "road_tile" })
+            foreach (var name in _placeholders.Ground)
             {
+                if (name == "floor_tile")
+                {
+                    continue;
+                }
+
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
                 Assert.That(tile.color, Is.EqualTo(Color.white), name);
@@ -131,8 +136,13 @@ namespace Pit.Tests.Content
 
             // A prop's foot (its pivot) is where the wall's is: the cell's center, the middle of the footprint diamond
             // at the sprite's bottom, so a tall prop rises above its own cell and sorts there.
-            foreach (var name in new[] { "bush_tile", "tree_tile", "fence_tile", "fence_y_tile" })
+            foreach (var name in _placeholders.Walls.Concat(_placeholders.Decor))
             {
+                if (name == "wall_tile")
+                {
+                    continue;
+                }
+
                 var tile = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + name + ".asset");
                 Assert.That(tile, Is.Not.Null, name);
                 Assert.That(tile.sprite, Is.Not.Null, name);
@@ -142,6 +152,32 @@ namespace Pit.Tests.Content
                 Assert.That(tile.sprite.rect.width, Is.EqualTo(wall.sprite.rect.width), $"{name}: one cell wide");
                 Assert.That(tile.sprite.pivot, Is.EqualTo(new Vector2(tile.sprite.rect.width / 2f, wall.sprite.pivot.y)), name);
             }
+        }
+
+        [Test]
+        public void PlaceholderTiles_OnTheirLayers()
+        {
+            foreach (var (name, layer) in _placeholders.All())
+            {
+                var tile = AssetDatabase.LoadAssetAtPath<MapTile>(TilesFolder + name + ".asset");
+                Assert.That(tile, Is.Not.Null, name);
+                Assert.That(tile.Layer, Is.EqualTo(layer), name);
+            }
+        }
+
+        /// <summary>Yura paints mixed grass with one brush: the RandomBrush picks grass a, b or c for each cell.</summary>
+        [Test]
+        public void GrassMixBrush_UsesTheThreeGrassTiles()
+        {
+            var brush = AssetDatabase.LoadAssetAtPath<RandomBrush>(GrassMixPath);
+            Assert.That(brush, Is.Not.Null, GrassMixPath);
+            var grass = new[] { "grass_a_tile", "grass_b_tile", "grass_c_tile" }
+                .Select(name => AssetDatabase.LoadAssetAtPath<TileBase>(TilesFolder + name + ".asset")).ToArray();
+
+            Assert.That(brush.randomTileSetSize, Is.EqualTo(Vector3Int.one), "one cell per pick");
+            Assert.That(brush.randomTileSets.Select(set => set.randomTiles.Single()), Is.EquivalentTo(grass));
+            // What the brush paints with (filled from the sets when the brush loads).
+            Assert.That(brush.randomTileChangeDataSets.Select(set => set.randomTileChangeData.Single().tile), Is.EquivalentTo(grass));
         }
 
         [Test]

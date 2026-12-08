@@ -1,0 +1,310 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pit.Authoring;
+using Pit.ContentAssets;
+using Pit.Sim.AI;
+using Pit.Sim.Content;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.Tests.Content
+{
+    /// <summary>
+    /// The shipped field as built (Large maps Task 10; Yura repaints it freely, so these check the rules of its layout,
+    /// not its cells): a 200×200 map in one walkable region, about a tenth of it blocked, rats by the entry, wolves
+    /// farther, bandits farthest, and zones of different enemies far enough apart that autobattle doesn't wander over.
+    /// </summary>
+    public sealed class ShippedFieldTests
+    {
+        private const string FieldKey = "field";
+        private const int FieldSize = 200;
+        // Rat zones lie within this many cells of the entry, wolf zones between the wolf distances (cell centers).
+        private const float RatReach = 40f;
+        private const float WolfNearest = 60f;
+        private const float WolfFarthest = 120f;
+        // The field holds about 150 enemies when every slot is filled.
+        private const int FewestEnemies = 120;
+        private const int MostEnemies = 180;
+        private const float LeastBlockedShare = 0.05f;
+        private const float MostBlockedShare = 0.15f;
+        // A group arriving at the entry doesn't land among the enemies.
+        private const float EntryClearance = 5f;
+
+        private readonly ContentId _rat = new ContentId("rat");
+        private readonly ContentId _wolf = new ContentId("wolf");
+        private readonly ContentId _bandit = new ContentId("bandit");
+
+        private BlobAssetReference<ContentBlob> _blob;
+        private DecisionRules _rules;
+        private LocationAsset _fieldAsset = null!;
+
+        [OneTimeSetUp]
+        public void BuildShippedContent()
+        {
+            using var subscene = new SimulationSubscene();
+            _rules = subscene.Find<SimConfigAuthoring>().CreateDecisionRules();
+            _blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets));
+            _fieldAsset = FieldAsset(subscene.Catalog);
+        }
+
+        [OneTimeTearDown]
+        public void DisposeShippedContent()
+        {
+            if (_blob.IsCreated)
+            {
+                _blob.Dispose();
+            }
+        }
+
+        [Test]
+        public void ShippedField_Is200x200()
+        {
+            ref var field = ref Field();
+
+            Assert.That(field.Size, Is.EqualTo(new int2(FieldSize, FieldSize)));
+        }
+
+        [Test]
+        public void ShippedField_OneWalkableRegion()
+        {
+            ref var field = ref Field();
+            var entryCell = (int2)math.floor(field.EntryPosition);
+            int entryRegion = field.Regions[entryCell.y * field.Size.x + entryCell.x];
+
+            for (int cell = 0; cell < field.Walkable.Length; cell++)
+            {
+                if (field.Walkable[cell])
+                {
+                    Assert.That(field.Regions[cell], Is.EqualTo(entryRegion), $"cell ({cell % field.Size.x}, {cell / field.Size.x}) is cut off");
+                }
+            }
+        }
+
+        /// <summary>A group sent to the field sees a rat from its entry, or it would stand there forever (rats stay home).</summary>
+        [Test]
+        public void ShippedField_EntryWithinSearchRadiusOfAZone()
+        {
+            ref var field = ref Field();
+
+            float nearest = float.MaxValue;
+            var nearestEnemy = default(ContentId);
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                ref var zone = ref field.SpawnZones[z];
+                float distance = NearestCell(ref zone, field.EntryPosition);
+                if (distance < nearest)
+                {
+                    nearest = distance;
+                    nearestEnemy = zone.EnemyId;
+                }
+            }
+
+            // Center distance: stricter than the edge distance the search uses.
+            Assert.That(nearest, Is.LessThanOrEqualTo(_rules.DefaultSearchRadius));
+            Assert.That(nearestEnemy, Is.EqualTo(_rat), "rats by the entry");
+        }
+
+        /// <summary>
+        /// Review Focus 1 for every spawn roll: each enemy of a zone spawns on its own cell, so when the nearest rat zone
+        /// has fewer cells beyond DefaultSearchRadius of the entry than rats, a full zone always has a rat in reach.
+        /// </summary>
+        [Test]
+        public void ShippedField_NearestRatZone_AlwaysARatInSearchRadius()
+        {
+            ref var field = ref Field();
+
+            int nearestZone = -1;
+            float nearest = float.MaxValue;
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                float distance = NearestCell(ref field.SpawnZones[z], field.EntryPosition);
+                if (field.SpawnZones[z].EnemyId == _rat && distance < nearest)
+                {
+                    nearest = distance;
+                    nearestZone = z;
+                }
+            }
+
+            Assert.That(nearestZone, Is.GreaterThanOrEqualTo(0), "the field has a rat zone");
+            ref var zone = ref field.SpawnZones[nearestZone];
+            int beyond = 0;
+            for (int c = 0; c < zone.Cells.Length; c++)
+            {
+                // Center distance, as above: stricter than the edge distance the search uses.
+                beyond += math.distance((float2)zone.Cells[c] + 0.5f, field.EntryPosition) > _rules.DefaultSearchRadius ? 1 : 0;
+            }
+
+            Assert.That(zone.Cells.Length, Is.GreaterThanOrEqualTo(zone.Count), "a cell per rat");
+            Assert.That(beyond, Is.LessThan(zone.Count), $"zone {nearestZone}: cells beyond the search radius");
+        }
+
+        [Test]
+        public void ShippedField_NoZoneCellAtTheEntry()
+        {
+            ref var field = ref Field();
+
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                Assert.That(NearestCell(ref field.SpawnZones[z], field.EntryPosition), Is.GreaterThanOrEqualTo(EntryClearance), $"zone {z}");
+            }
+        }
+
+        /// <summary>
+        /// A character on autobattle searches DefaultSearchRadius around itself and its group regroups within
+        /// RegroupDistance, so the nearest cells of zones with different enemies lie farther apart than both together.
+        /// </summary>
+        [Test]
+        public void ShippedField_ZonesOfDifferentEnemiesApartByMoreThanDefaultSearch()
+        {
+            ref var field = ref Field();
+            float apart = _rules.DefaultSearchRadius + _rules.RegroupDistance;
+
+            for (int a = 0; a < field.SpawnZones.Length; a++)
+            {
+                for (int b = a + 1; b < field.SpawnZones.Length; b++)
+                {
+                    ref var first = ref field.SpawnZones[a];
+                    ref var second = ref field.SpawnZones[b];
+                    if (first.EnemyId == second.EnemyId)
+                    {
+                        continue;
+                    }
+
+                    float nearest = float.MaxValue;
+                    for (int c = 0; c < second.Cells.Length; c++)
+                    {
+                        nearest = math.min(nearest, NearestCell(ref first, (float2)second.Cells[c] + 0.5f));
+                    }
+
+                    Assert.That(nearest, Is.GreaterThan(apart), $"zones {a} and {b}");
+                }
+            }
+        }
+
+        [Test]
+        public void ShippedField_ZonesByDistance_RatsNearWolvesMidBanditsFar()
+        {
+            ref var field = ref Field();
+            var zonesOf = new Dictionary<ContentId, int>();
+            float farthestWolf = 0f;
+            float nearestBandit = float.MaxValue;
+
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                ref var zone = ref field.SpawnZones[z];
+                zonesOf[zone.EnemyId] = zonesOf.TryGetValue(zone.EnemyId, out int count) ? count + 1 : 1;
+                float nearest = NearestCell(ref zone, field.EntryPosition);
+                float farthest = FarthestCell(ref zone, field.EntryPosition);
+                if (zone.EnemyId == _rat)
+                {
+                    Assert.That(farthest, Is.LessThanOrEqualTo(RatReach), $"rat zone {z}");
+                }
+                else if (zone.EnemyId == _wolf)
+                {
+                    Assert.That(nearest, Is.GreaterThanOrEqualTo(WolfNearest), $"wolf zone {z}");
+                    Assert.That(farthest, Is.LessThanOrEqualTo(WolfFarthest), $"wolf zone {z}");
+                    farthestWolf = math.max(farthestWolf, farthest);
+                }
+                else
+                {
+                    Assert.That(zone.EnemyId, Is.EqualTo(_bandit), $"zone {z}: the field holds rats, wolves and bandits");
+                    nearestBandit = math.min(nearestBandit, nearest);
+                }
+            }
+
+            Assert.That(zonesOf.Keys, Is.EquivalentTo(new[] { _rat, _wolf, _bandit }));
+            Assert.That(nearestBandit, Is.GreaterThan(farthestWolf), "bandits farthest");
+        }
+
+        [Test]
+        public void ShippedField_AboutAHundredFiftyEnemies()
+        {
+            ref var field = ref Field();
+
+            int enemies = 0;
+            for (int z = 0; z < field.SpawnZones.Length; z++)
+            {
+                enemies += field.SpawnZones[z].Count;
+            }
+
+            Assert.That(enemies, Is.InRange(FewestEnemies, MostEnemies));
+        }
+
+        [Test]
+        public void ShippedField_BlockedShareAboutTenPercent()
+        {
+            ref var field = ref Field();
+
+            int blocked = 0;
+            for (int cell = 0; cell < field.Walkable.Length; cell++)
+            {
+                blocked += field.Walkable[cell] ? 0 : 1;
+            }
+
+            Assert.That((float)blocked / field.Walkable.Length, Is.InRange(LeastBlockedShare, MostBlockedShare));
+        }
+
+        /// <summary>Yura, 2026-12-08: the big field looks varied, so every placeholder of the outdoors is painted on it.</summary>
+        [Test]
+        public void ShippedField_PaintsEveryOutdoorTile()
+        {
+            var map = _fieldAsset.Map!;
+            var painted = new HashSet<string>();
+            foreach (var tilemap in new[] { map.Ground, map.Walls, map.Decor })
+            {
+                foreach (var cell in tilemap.cellBounds.allPositionsWithin)
+                {
+                    var tile = tilemap.GetTile(cell);
+                    if (tile != null)
+                    {
+                        painted.Add(tile.name);
+                    }
+                }
+            }
+
+            Assert.That(painted, Is.SupersetOf(new PlaceholderTiles().Outdoor()));
+        }
+
+        private ref LocationBlob Field()
+        {
+            return ref _blob.Value.Locations[_blob.Value.FindLocation(new ContentId(FieldKey))];
+        }
+
+        private LocationAsset FieldAsset(ContentCatalog catalog)
+        {
+            foreach (var asset in catalog.Assets)
+            {
+                if (asset is LocationAsset location && location.name == FieldKey)
+                {
+                    return location;
+                }
+            }
+
+            Assert.Fail("the field ships");
+            return null!;
+        }
+
+        private float NearestCell(ref SpawnZoneBlob zone, float2 position)
+        {
+            float nearest = float.MaxValue;
+            for (int c = 0; c < zone.Cells.Length; c++)
+            {
+                nearest = math.min(nearest, math.distance((float2)zone.Cells[c] + 0.5f, position));
+            }
+
+            return nearest;
+        }
+
+        private float FarthestCell(ref SpawnZoneBlob zone, float2 position)
+        {
+            float farthest = 0f;
+            for (int c = 0; c < zone.Cells.Length; c++)
+            {
+                farthest = math.max(farthest, math.distance((float2)zone.Cells[c] + 0.5f, position));
+            }
+
+            return farthest;
+        }
+    }
+}

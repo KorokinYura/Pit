@@ -22,6 +22,8 @@
     "Unity.InputSystem",
     "UnityEngine.UI",
     "Unity.TextMeshPro",
+    "Unity.2D.Tilemap.Editor",
+    "Unity.2D.Tilemap.Extras.Editor",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

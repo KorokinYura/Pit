@@ -55,3 +55,6 @@
 # Windows batch files need CRLF.
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Map prefabs are large Unity YAML: still text (LF), but no line diffs.
+Assets/_Pit/Content/Locations/Maps/*.prefab -diff

@@ -29,7 +29,8 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The frame time of the shipped field drawn with 250 units, in a rendered play mode run: walls and decor sort every
-    /// tile as a sprite (Individual mode), units walk among them, and the camera shows the whole map. Run it through
+    /// tile as a sprite (Individual mode), units walk among them, and the camera zooms out to MaxZoom (since Large maps
+    /// Task 10 only part of the 200×200 field is on screen there). Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
     /// the world and the loaded scenes, last the whole run, and the order of the fixtures is not guaranteed (Unity's NUnit
     /// takes [Order] on methods only): it starts the game itself whatever ran before (Quick start), and its tear-down gives
@@ -115,7 +116,7 @@ namespace Pit.Tests.PlayMode
             var cells = WalkableCells(grid, characterCell);
             SpawnUpTo(entityManager, location, cells, grid, ref random);
 
-            // The whole map on screen.
+            // Zoomed out as far as a player can: since Large maps Task 10 only part of the field is on screen.
             var camera = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
             camera.Zoom((config.MaxZoom - camera.CurrentZoom) / config.ZoomStep);
@@ -167,7 +168,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells, {walls} wall and {decor} decor tiles) at {width}x{height} pixels, {living} living units walking ({units.Visible.Count} views; only the hero wears gear, the rest are rats), whole map on screen at zoom {camera.CurrentZoom}, {MeasuredFrames} frames, including the harness ordering every unit a new walk every {OrderFrames} frames: {average:F2} ms per frame (average), worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells, {walls} wall and {decor} decor tiles) at {width}x{height} pixels, {living} living units walking ({units.Visible.Count} views; only the hero wears gear, the rest are rats), zoomed out to {camera.CurrentZoom} (MaxZoom), {MeasuredFrames} frames, including the harness ordering every unit a new walk every {OrderFrames} frames: {average:F2} ms per frame (average), worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms");
             Assert.That(living, Is.GreaterThanOrEqualTo(UnitCount), "every unit stayed");
             Assert.That(average, Is.LessThan(FrameCeilingMs));
         }
