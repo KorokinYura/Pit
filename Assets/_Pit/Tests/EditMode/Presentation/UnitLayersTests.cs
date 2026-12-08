@@ -210,6 +210,43 @@ namespace Pit.Tests.Presentation
             Assert.That(Item("wooden_shield").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
         }
 
+        /// <summary>
+        /// The shipped orders (Yura, 2026-12-08): facing the viewer, the shield is drawn in front of the body and every
+        /// armor piece, under the main hand.
+        /// </summary>
+        [Test]
+        public void FacingFront_ShieldOverBody()
+        {
+            DrawArmedWithShippedOrders();
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "precondition: facing the viewer");
+
+            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
+            {
+                Assert.That(shield, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the shield over {layer}");
+            }
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(shield), "the main hand on top");
+        }
+
+        /// <summary>The shipped orders: facing away, the shield is drawn behind the body, the main hand still on top.</summary>
+        [Test]
+        public void FacingBack_ShieldUnderBody()
+        {
+            DrawArmedWithShippedOrders();
+
+            // Local +x goes right and up the screen.
+            StepHero(new float2(0.25f, 0f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
+
+            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
+            Assert.That(shield, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield under the body");
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
+            {
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the main hand over {layer}");
+            }
+        }
+
         [Test]
         public void OrderNamingAnUnknownLayer_LogsAnError_SkipsIt()
         {
@@ -231,7 +268,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void SameOrderBothFacings_TurnWritesNoSorting()
         {
-            // As shipped: one order for both facings.
+            // One order for both facings.
             _rig.Config.BackLayerOrder = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
             _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
@@ -408,6 +445,23 @@ namespace Pit.Tests.Presentation
             Assert.That(heroObject.activeSelf, Is.False, "precondition: back in the pool");
             Assert.That(axe.enabled, Is.False, "the pool's view shows no gear");
             Assert.That(axe.color, Is.EqualTo(Color.white), "and its color is whole again");
+        }
+
+        /// <summary>
+        /// The test rig takes the shipped config's layer orders, the hero holds a sword and a shield, and it is drawn
+        /// standing (facing the viewer).
+        /// </summary>
+        private void DrawArmedWithShippedOrders()
+        {
+            var shipped = new ShippedPresentation().LoadConfig();
+            Assert.That(shipped, Is.Not.Null, "the shipped presentation config");
+            _rig.Config.FrontLayerOrder = (UnitLayer[])shipped.FrontLayerOrder.Clone();
+            _rig.Config.BackLayerOrder = (UnitLayer[])shipped.BackLayerOrder.Clone();
+            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
         }
 
         /// <summary>

@@ -17,11 +17,12 @@ namespace Pit.Tests.Content
     /// <summary>The shipped looks: complete for every class and enemy, and the placeholder sheets cut as the plan says.</summary>
     public sealed class LooksTests
     {
-        private const string PresentationConfigPath = "Assets/_Pit/Presentation/PresentationConfig.asset";
+        private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
+        private const string TileSpritePath = "Assets/_Pit/Art/Placeholders/floor.png";
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
         private const string GearFolder = "Assets/_Pit/Art/Placeholders/Gear/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
-        private const float PlaceholderPixelsPerUnit = 64f;
+        private const float PlaceholderPixelsPerUnit = 128f;
 
         [Test]
         public void EveryShippedClassAndEnemy_HasCompleteLook()
@@ -54,20 +55,6 @@ namespace Pit.Tests.Content
 
             Assert.That(config.FrontLayerOrder, Is.EquivalentTo(layers), "front");
             Assert.That(config.BackLayerOrder, Is.EquivalentTo(layers), "back");
-        }
-
-        /// <summary>
-        /// The off hand is drawn behind the body and the main hand in front of it, both facing the viewer and facing away:
-        /// a character facing right holds its main hand on the near side either way (Task 10's design review).
-        /// </summary>
-        [Test]
-        public void ShippedLayerOrders_OffHandBehindBody_MainHandOnTop()
-        {
-            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
-            var expected = new[] { UnitLayer.OffHand, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.MainHand };
-
-            Assert.That(config.FrontLayerOrder, Is.EqualTo(expected), "front");
-            Assert.That(config.BackLayerOrder, Is.EqualTo(expected), "back");
         }
 
         /// <summary>Every drawn slot (weapon, shield, helmet, armor, gloves, boots) has a shipped item with a look.</summary>
@@ -155,7 +142,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The gear sheets are cut like the warrior's: point filtered, 64 pixels per unit, every frame as big as the body's
+        /// The gear sheets are cut like the warrior's: point filtered, 128 pixels per unit, every frame as big as the body's
         /// matching frame with the same pivot at the feet, so a gear frame lies exactly over its body frame.
         /// </summary>
         [Test]
@@ -254,17 +241,14 @@ namespace Pit.Tests.Content
             Assert.That(expected, Is.Empty, "every placeholder has its content asset");
         }
 
-        /// <summary>
-        /// Point filtered, the placeholders' 64 pixels per unit, pivot at the feet (bottom center), and as wide as the
-        /// body's footprint projects: a ground diameter is √2/2 as wide on screen on the 2:1 grid, so 2·r·√2/2 = r·√2.
-        /// </summary>
+        /// <summary>Point filtered, the placeholders' pixels per unit, pivot at the feet (bottom center).</summary>
         [Test]
-        public void Placeholders_PointFilteredPivotAtFeet_AsWideAsFootprint()
+        public void Placeholders_PointFilteredPivotAtFeet()
         {
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             var looks = ShippedLooks();
             looks.Add(("fallback", config.FallbackLook, -1f));
-            foreach (var (name, look, radius) in looks)
+            foreach (var (name, look, _) in looks)
             {
                 foreach (var sprite in Sprites(look))
                 {
@@ -273,9 +257,92 @@ namespace Pit.Tests.Content
                     Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
                     Assert.That(sprite.pivot.x, Is.EqualTo(sprite.rect.width / 2f).Within(1e-3f), label);
                     Assert.That(sprite.pivot.y, Is.EqualTo(0f).Within(1e-3f), label);
-                    if (radius > 0f)
+                }
+            }
+        }
+
+        /// <summary>
+        /// A body is drawn larger than its physical body (Yura, 2026-12-08): about 1.5 times as wide as its footprint
+        /// projects (a ground diameter is √2/2 as wide on screen on the 2:1 grid, so 2·r·√2/2 = r·√2), and never narrower.
+        /// The rat king is drawn wider still (<see cref="RatKing_DrawnAboutTwiceARat"/>).
+        /// </summary>
+        [Test]
+        public void ShippedBodies_DrawnLargerThanTheirFootprint()
+        {
+            foreach (var (name, look, radius) in ShippedLooks())
+            {
+                float footprint = radius * Mathf.Sqrt(2f);
+                foreach (var sprite in Sprites(look))
+                {
+                    Assert.That(sprite.bounds.size.x / footprint, Is.GreaterThanOrEqualTo(1.4f), $"{name}: {sprite.name}");
+                }
+            }
+
+            foreach (var name in new[] { "warrior", "rat" })
+            {
+                var (_, look, radius) = ShippedLooks().Find(shipped => shipped.Name == name);
+                foreach (var sprite in Sprites(look))
+                {
+                    Assert.That(sprite.bounds.size.x / (radius * Mathf.Sqrt(2f)), Is.EqualTo(1.5f).Within(0.1f), $"{name}: {sprite.name}");
+                }
+            }
+        }
+
+        /// <summary>The rat king is drawn about twice as wide as a rat (Yura, 2026-12-08), though its body radius may match.</summary>
+        [Test]
+        public void RatKing_DrawnAboutTwiceARat()
+        {
+            var looks = ShippedLooks();
+            var rat = looks.Find(shipped => shipped.Name == "rat").Look;
+            var king = looks.Find(shipped => shipped.Name == "rat_king").Look;
+            float ratWidth = rat.Idle.Front[0].bounds.size.x;
+
+            foreach (var sprite in Sprites(king))
+            {
+                Assert.That(sprite.bounds.size.x / ratWidth, Is.EqualTo(2f).Within(0.15f), sprite.name);
+            }
+        }
+
+        /// <summary>
+        /// Every sheet a shipped look (a body, the fallback, an item) is cut from has the placeholders' pixels per unit,
+        /// twice the map tiles' (one art cell keeps its world size, with twice the detail).
+        /// </summary>
+        [Test]
+        public void UnitAndGearSheets_At128PixelsPerUnit()
+        {
+            var tile = AssetDatabase.LoadAssetAtPath<Sprite>(TileSpritePath);
+            Assert.That(tile, Is.Not.Null, "a placeholder map tile");
+            Assert.That(PlaceholderPixelsPerUnit, Is.EqualTo(2f * tile.pixelsPerUnit), "twice the map tiles' pixels per unit");
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            var sprites = new List<Sprite>(Sprites(config.FallbackLook));
+            foreach (var (_, look, _) in ShippedLooks())
+            {
+                sprites.AddRange(Sprites(look));
+            }
+
+            foreach (var item in ShippedMainSlotItems())
+            {
+                sprites.AddRange(Sprites(item.Look.Worn));
+                sprites.AddRange(Sprites(item.Look.OffHand));
+            }
+
+            var sheets = new HashSet<string>();
+            foreach (var sprite in sprites)
+            {
+                sheets.Add(AssetDatabase.GetAssetPath(sprite));
+            }
+
+            Assert.That(sheets, Is.Not.Empty);
+            foreach (var path in sheets)
+            {
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), path);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+                foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
+                {
+                    if (asset is Sprite sprite)
                     {
-                        Assert.That(sprite.bounds.size.x, Is.EqualTo(radius * Mathf.Sqrt(2f)).Within(1f / PlaceholderPixelsPerUnit), label);
+                        Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), $"{path}: {sprite.name}");
                     }
                 }
             }

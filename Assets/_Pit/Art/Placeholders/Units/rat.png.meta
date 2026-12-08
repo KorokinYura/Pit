@@ -126,7 +126,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 64
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -149,7 +149,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -194,9 +194,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 169
-        width: 27
-        height: 16
+        y: 323
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -215,10 +215,10 @@ TextureImporter:
       name: rat_idle_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 169
-        width: 27
-        height: 17
+        x: 84
+        y: 323
+        width: 81
+        height: 41
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -238,9 +238,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 145
-        width: 27
-        height: 16
+        y: 277
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -259,10 +259,10 @@ TextureImporter:
       name: rat_idle_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 145
-        width: 27
-        height: 17
+        x: 84
+        y: 277
+        width: 81
+        height: 41
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -282,9 +282,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 121
-        width: 27
-        height: 16
+        y: 231
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -303,10 +303,10 @@ TextureImporter:
       name: rat_walk_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 121
-        width: 27
-        height: 17
+        x: 84
+        y: 231
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -325,10 +325,10 @@ TextureImporter:
       name: rat_walk_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 121
-        width: 27
-        height: 16
+        x: 167
+        y: 231
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -347,10 +347,10 @@ TextureImporter:
       name: rat_walk_front_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 121
-        width: 27
-        height: 17
+        x: 250
+        y: 231
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -370,9 +370,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 97
-        width: 27
-        height: 16
+        y: 185
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -391,10 +391,10 @@ TextureImporter:
       name: rat_walk_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 97
-        width: 27
-        height: 17
+        x: 84
+        y: 185
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -413,10 +413,10 @@ TextureImporter:
       name: rat_walk_back_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 97
-        width: 27
-        height: 16
+        x: 167
+        y: 185
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -435,10 +435,10 @@ TextureImporter:
       name: rat_walk_back_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 97
-        width: 27
-        height: 17
+        x: 250
+        y: 185
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -458,9 +458,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 73
-        width: 27
-        height: 15
+        y: 139
+        width: 81
+        height: 40
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -479,10 +479,10 @@ TextureImporter:
       name: rat_attack_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 73
-        width: 27
-        height: 15
+        x: 84
+        y: 139
+        width: 81
+        height: 38
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -501,10 +501,10 @@ TextureImporter:
       name: rat_attack_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 73
-        width: 27
-        height: 15
+        x: 167
+        y: 139
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -523,10 +523,10 @@ TextureImporter:
       name: rat_attack_front_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 73
-        width: 27
-        height: 16
+        x: 250
+        y: 139
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -546,9 +546,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 49
-        width: 27
-        height: 15
+        y: 93
+        width: 81
+        height: 40
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -567,10 +567,10 @@ TextureImporter:
       name: rat_attack_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 49
-        width: 27
-        height: 15
+        x: 84
+        y: 93
+        width: 81
+        height: 38
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -589,10 +589,10 @@ TextureImporter:
       name: rat_attack_back_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 49
-        width: 27
-        height: 15
+        x: 167
+        y: 93
+        width: 81
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -611,10 +611,10 @@ TextureImporter:
       name: rat_attack_back_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 49
-        width: 27
-        height: 16
+        x: 250
+        y: 93
+        width: 81
+        height: 42
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -634,9 +634,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 25
-        width: 27
-        height: 11
+        y: 47
+        width: 81
+        height: 37
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -655,10 +655,10 @@ TextureImporter:
       name: rat_die_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 25
-        width: 27
-        height: 12
+        x: 84
+        y: 47
+        width: 81
+        height: 31
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -677,10 +677,10 @@ TextureImporter:
       name: rat_die_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 25
-        width: 27
-        height: 13
+        x: 167
+        y: 47
+        width: 81
+        height: 29
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -701,8 +701,8 @@ TextureImporter:
         serializedVersion: 2
         x: 1
         y: 1
-        width: 27
-        height: 11
+        width: 81
+        height: 37
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -721,10 +721,10 @@ TextureImporter:
       name: rat_die_back_1
       rect:
         serializedVersion: 2
-        x: 30
+        x: 84
         y: 1
-        width: 27
-        height: 12
+        width: 81
+        height: 31
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -743,10 +743,10 @@ TextureImporter:
       name: rat_die_back_2
       rect:
         serializedVersion: 2
-        x: 59
+        x: 167
         y: 1
-        width: 27
-        height: 13
+        width: 81
+        height: 29
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

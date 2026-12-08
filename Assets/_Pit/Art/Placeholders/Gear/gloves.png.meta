@@ -162,7 +162,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 64
+  spritePixelsToUnits: 128
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -185,7 +185,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 0
@@ -230,9 +230,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 323
-        width: 27
-        height: 44
+        y: 939
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -251,10 +251,10 @@ TextureImporter:
       name: gloves_idle_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 323
-        width: 27
-        height: 44
+        x: 84
+        y: 939
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -274,9 +274,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 277
-        width: 27
-        height: 44
+        y: 805
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -295,10 +295,10 @@ TextureImporter:
       name: gloves_idle_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 277
-        width: 27
-        height: 44
+        x: 84
+        y: 805
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -318,9 +318,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 231
-        width: 27
-        height: 44
+        y: 671
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -339,10 +339,10 @@ TextureImporter:
       name: gloves_walk_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 231
-        width: 27
-        height: 44
+        x: 84
+        y: 671
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -361,10 +361,10 @@ TextureImporter:
       name: gloves_walk_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 231
-        width: 27
-        height: 44
+        x: 167
+        y: 671
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -383,10 +383,10 @@ TextureImporter:
       name: gloves_walk_front_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 231
-        width: 27
-        height: 44
+        x: 250
+        y: 671
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -406,9 +406,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 185
-        width: 27
-        height: 44
+        y: 537
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -427,10 +427,10 @@ TextureImporter:
       name: gloves_walk_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 185
-        width: 27
-        height: 44
+        x: 84
+        y: 537
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -449,10 +449,10 @@ TextureImporter:
       name: gloves_walk_back_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 185
-        width: 27
-        height: 44
+        x: 167
+        y: 537
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -471,10 +471,10 @@ TextureImporter:
       name: gloves_walk_back_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 185
-        width: 27
-        height: 44
+        x: 250
+        y: 537
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -494,9 +494,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 139
-        width: 27
-        height: 44
+        y: 403
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -515,10 +515,10 @@ TextureImporter:
       name: gloves_attack_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 139
-        width: 27
-        height: 44
+        x: 84
+        y: 403
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -537,10 +537,10 @@ TextureImporter:
       name: gloves_attack_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 139
-        width: 27
-        height: 44
+        x: 167
+        y: 403
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -559,10 +559,10 @@ TextureImporter:
       name: gloves_attack_front_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 139
-        width: 27
-        height: 44
+        x: 250
+        y: 403
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -582,9 +582,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 93
-        width: 27
-        height: 44
+        y: 269
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -603,10 +603,10 @@ TextureImporter:
       name: gloves_attack_back_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 93
-        width: 27
-        height: 44
+        x: 84
+        y: 269
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -625,10 +625,10 @@ TextureImporter:
       name: gloves_attack_back_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 93
-        width: 27
-        height: 44
+        x: 167
+        y: 269
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -647,10 +647,10 @@ TextureImporter:
       name: gloves_attack_back_3
       rect:
         serializedVersion: 2
-        x: 88
-        y: 93
-        width: 27
-        height: 44
+        x: 250
+        y: 269
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -670,9 +670,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1
-        y: 47
-        width: 27
-        height: 44
+        y: 135
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -691,10 +691,10 @@ TextureImporter:
       name: gloves_die_front_1
       rect:
         serializedVersion: 2
-        x: 30
-        y: 47
-        width: 27
-        height: 44
+        x: 84
+        y: 135
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -713,10 +713,10 @@ TextureImporter:
       name: gloves_die_front_2
       rect:
         serializedVersion: 2
-        x: 59
-        y: 47
-        width: 27
-        height: 44
+        x: 167
+        y: 135
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -737,8 +737,8 @@ TextureImporter:
         serializedVersion: 2
         x: 1
         y: 1
-        width: 27
-        height: 44
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -757,10 +757,10 @@ TextureImporter:
       name: gloves_die_back_1
       rect:
         serializedVersion: 2
-        x: 30
+        x: 84
         y: 1
-        width: 27
-        height: 44
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -779,10 +779,10 @@ TextureImporter:
       name: gloves_die_back_2
       rect:
         serializedVersion: 2
-        x: 59
+        x: 167
         y: 1
-        width: 27
-        height: 44
+        width: 81
+        height: 132
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}

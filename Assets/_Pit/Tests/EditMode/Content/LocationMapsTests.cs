@@ -18,7 +18,7 @@ namespace Pit.Tests.Content
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string TilesFolder = "Assets/_Pit/Art/Placeholders/Tiles/";
         private const string RendererPath = "Assets/Settings/Renderer2D.asset";
-        private const string PresentationConfigPath = "Assets/_Pit/Presentation/PresentationConfig.asset";
+        private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
 
         /// <summary>The order the scene's wall tilemap sorted its tiles in before the maps became prefabs.</summary>
         private const TilemapRenderer.SortOrder WallSortOrder = TilemapRenderer.SortOrder.BottomLeft;

@@ -26,7 +26,7 @@
 
 ## Global Constraints
 
-- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
+- Everything in the Global Constraints of Plans 01–03 still holds, except Plan 03's "body size comes from `BodyRadius`", which Task 8 replaces (a body is drawn at its sprite's size; placeholders are generated as wide as the footprint; since Task 11a about 1.5 times as wide) (English only, DI, `static` only when required, naming, SOLID, no hardcoded balance or look-and-feel, determinism, presentation never writes components, `-pitSaveDir` for every run an agent starts, no Play Mode in Yura's editor).
 - **Hit timing (design: combat, hit timing):** a swing's time to impact is the attack's `ImpactTicks` (content) × 100 / the matching speed (basic attack and physical skills: `AttackSpeed`; magic skills: `CastSpeed`), integer division, never below 1 tick. **[builder, this plan]** An `ImpactTicks` of 0 lands in the tick the swing starts; test content uses it so existing combat tests keep their timing. An intent with an item ignores its skill's `ImpactTicks` (a consumable stays instant). `ImpactTicks` need not be below the cooldown: the next swing starts at the earliest in the tick after the impact. The cooldown starts at the swing's start. At the impact the hit, the heal and the effect land only on targets that are then alive, in the attacker's location, on the side the skill wants and in range (Group skills: living members in the location, range ignored, as today); a living attacker is required. A swing is never interrupted by being hit; an accepted manual move order cancels it. **[builder]** A swinging unit stands still (zero velocity) and its AI starts nothing new until the swing ends, potions included. Damage, crits and heals use the user's stats at the impact. An attack order mid-swing doesn't cancel it (the new target is attacked after). A swing is not saved: after a load its cooldown (saved) stays spent and the hit is lost.
 - **One definition of "a living unit in this location"** (tech debt from the Plan 03 review): `LivingUnits` (Task 2) replaces the three copies (`SkillExecutionSystem.IsAliveInLocationOf`, `EffectTickSystem`'s source check, `CharacterDeathSystem`'s member check) and is used by the impact check.
 - **Events are read once per new tick.** Presentation reads `HitEvent`, `HealEvent` and `UnitDiedEvent` only when `TickClock.IsNewTick`; when several ticks ran in one frame, only the newest tick's events still exist. A number or death animation of a skipped tick is lost, never an error.
@@ -634,6 +634,37 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 3: Generate the sheets and the atlas; fill the looks.**
 - [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed). A ceiling missed goes to Yura with the profile before anything is optimized.
 - [ ] **Step 5: Commit** `feat: shipped placeholder looks and atlas (Plan 04 Task 11)`. M3's PR follows; then the whole-`main` review by every role.
+
+### Task 11a: Bigger, finer unit looks; shield in front when facing front
+
+**Reviewers:** architecture, design, performance
+
+Skills: `sprite-editor` (slicing, pivots, PPU, through the batchmode script), `manage-sprite-atlas` (the atlas keeps every sheet).
+
+Yura's answers to M3's report (2026-12-08): units should look bigger and finer without changing their physical size, and the shield is drawn in front of the body when the unit faces front.
+
+**Files:**
+- Create (throwaway batchmode script, deleted after): every placeholder unit sheet (`Art/Placeholders/Units/`: `warrior`, `rat`, `rat_king`, `generic`) and gear sheet (`Art/Placeholders/Gear/`) regenerated at twice the pixel resolution with 128 pixels per unit (one pixel-art cell keeps its world size, the art gets twice the detail), point filtering, pivot at the feet, frames still cut at the top of the body (the warrior's keep room for a helmet) so the health bar sits right. Humanoid and rat bodies are drawn about 1.5 times as wide on screen as the projected footprint of their `BodyRadius`; `rat_king` is drawn about twice the size of a `rat` (its `BodyRadius` stays). Gear sheets keep matching the humanoid rig (frame counts per clip and direction, the same frame size and pivot as the warrior). The looks of the shipped classes, enemies and items keep pointing at the regenerated sprites; `UnitsAtlas` still packs them all. The 64-PPU map tiles stay as they are.
+- Unchanged: colliders, `BodyRadius`, pathing, picking (`WorldPointer`'s body-wide circle).
+- Modify: `Assets/_Pit/Presentation/PresentationConfig.asset` `FrontLayerOrder` (off hand above the body, armor, gloves, boots and helmet; main hand stays on top); `BackLayerOrder` keeps the off hand under the body
+- Modify: `Tests/EditMode/Content/LooksTests.cs` (the size check: a body sheet is wider than its projected footprint, about 1.5 times; `rat_king` about twice a `rat`; every sheet at 128 PPU), `UnitLayersTests.cs`
+- Modify: interface-and-graphics.md ("a body is drawn as wide as the footprint, bodies that touch touch on screen" becomes: the look is drawn larger than the body, feet on the body's center; overlapping sprites in a crowd are expected; the shield in front of the body facing front and behind it facing back, replacing "items over the body"), guidelines 5 (the same size rule), guidelines 6 (the 250-view and rendered numbers, re-measured if they change)
+- Test: `LooksTests.cs`, `UnitLayersTests.cs`, `UnitSheets_InTheAtlas`, the 250-view performance tests, the rendered PlayMode test
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void FacingFront_ShieldOverBody()                // shipped config: OffHand sorts above Body, Armor, Gloves, Boots, Helmet; MainHand on top
+[Test] public void FacingBack_ShieldUnderBody()
+[Test] public void ShippedBodies_DrawnLargerThanTheirFootprint()  // about 1.5x the projected footprint
+[Test] public void RatKing_DrawnAboutTwiceARat()
+[Test] public void UnitAndGearSheets_At128PixelsPerUnit()
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Regenerate the sheets (editor closed), re-fill the looks if sprite references change, change the layer order.**
+- [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed).
+- [ ] **Step 5: Commit** `feat: bigger finer unit looks, shield in front (Plan 04 Task 11a)`.
 
 ### Task 11b: Starting body armor, a stronger rat king, copper ring in the shop
 
