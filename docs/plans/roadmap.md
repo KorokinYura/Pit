@@ -35,7 +35,7 @@ Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing,
 
 ## Large maps and spawn zones (after Plan 04 M3)
 
-Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights that stay close" with damage spread, search radius and regrouping, picking by drawn size and bounded pathfinding; M2 "the big field" with painted spawn zones, wolves and bandits, the 200×200 field and its measurements). Decisions of 2026-12-08 are in the plan's header and in `docs/design/` (combat, world-and-locations).
+Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights that stay close" with damage spread, a per-character search distance, the group's leader and its "keep together" setting, picking by drawn size and bounded pathfinding; M2 "the big field" with painted spawn zones, wolves and bandits, the 200×200 field and its measurements). Decisions of 2026-12-08 are in the plan's header and in `docs/design/` (combat, world-and-locations).
 
 Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His items:
 
