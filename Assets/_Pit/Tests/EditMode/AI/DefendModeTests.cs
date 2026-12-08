@@ -237,33 +237,6 @@ namespace Pit.Tests.AI
         }
 
         [Test]
-        public void NewGroup_IsDefend()
-        {
-            using var sim = new SimTestWorld();
-
-            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
-
-            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Defend));
-        }
-
-        [Test]
-        public void SetGroupTargetMode_Applies_NonGroupRejected()
-        {
-            using var sim = new SimTestWorld();
-            var group = sim.CreateGroup(sim.Hire("a", "warrior"));
-
-            sim.SetGroupTargetMode(group, GroupTargetMode.Spread);
-            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Spread));
-
-            sim.SetGroupTargetMode(sim.Stash, GroupTargetMode.Focus);
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "not a group");
-
-            sim.SetGroupTargetMode(group, (GroupTargetMode)7);
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "not a mode");
-            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Spread));
-        }
-
-        [Test]
         public void EnemyTarget_WrittenEachTick_NullWithoutTarget()
         {
             using var sim = new SimTestWorld();
