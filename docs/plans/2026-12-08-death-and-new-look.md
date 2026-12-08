@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 not started (a fresh thread starts it).
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #NN); M2 not started (a fresh thread starts it).
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: drawn from the front only, two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
@@ -10,7 +10,7 @@
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, VContainer 1.19, Unity Test Framework (EditMode; PlayMode smoke and rendered performance tests through `tools/run-editmode-tests.ps1`); art: Python 3 + Pillow + NumPy in the cloud (`/mnt/project-files/art/`).
 
-**Spec:** `docs/design/` — characters-and-progression.md ("Death" with "Planned: the body on screen" and "Planned: leader after Rejoin", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
+**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics" with "Dead characters' bodies", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
 
 **Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). (9) **added in M1:** when the whole group dies it stays in its location, every member a body, the location still watchable, until Recall (option B, Task 5b; replaces the wipe returning the group to the hub at once). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
 
@@ -225,7 +225,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 [Test] public void Body_DrawsGear_OffHandHidden()
 [Test] public void EnemyCorpse_StillFades()
 [Test] public void SelectedDies_NextLivingSelected()               // existing rule, with the body on screen
-[Test] public void Sync_NoBodies_NoAllocation()                     // the 250-view performance pattern: an empty query costs nothing
+[Test] public void Sync_NoBodies_NoAllocation()                     // the 250-view performance pattern: an empty query costs one IsEmpty check
 ```
 
 - [ ] **Step 2: Run, expect failures.**
