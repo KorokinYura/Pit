@@ -134,7 +134,7 @@ Ideas for the final version of the game, recorded as planned rules in `docs/desi
 
 ## Wider game (Yura, 2026-12-08)
 
-Ideas taken from Stoneshard, recorded as planned rules in `docs/design/`; plans and their order are not set yet.
+Ideas mostly taken from Stoneshard (generated dungeons and weather are Yura's own), recorded as planned rules in `docs/design/`; plans and their order are not set yet.
 
 - Weapon skills: each weapon type has its own active and passive skills (design: skills). Goes well with damage types and the second class.
 - Control effects (stun, knockback) and more damage over time (bleeding, poison, burning) (design: combat).
@@ -143,4 +143,4 @@ Ideas taken from Stoneshard, recorded as planned rules in `docs/design/`; plans 
 - Alchemy and cooking: potions and meals from ingredients, herb zones on maps (design: items). Needs exclusive buffs for meals.
 - Settlements and reputation: contracts, a trader whose goods open with reputation (design: world). Needs the friendly NPCs of the final version.
 - Generated dungeons next to the painted locations (design: world). Needs the boss locations' instances.
-- Weather and night, only the look (design: interface). Presentation only; can come at any time after the new character look.
+- Weather and night, only the look (design: interface). Presentation only, so it can come at any time.
