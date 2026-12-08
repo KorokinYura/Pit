@@ -61,7 +61,8 @@ namespace Pit.Presentation.Units
             _corpses = corpses;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
-            // The PlayMode tests' GameScenes.Living copies this query: keep the two alike.
+            // The PlayMode tests' GameScenes.Living copies this query: keep the two alike. BodyRadius stays only as a filter
+            // (bodies are picked by their drawn look, not their radius), so the two queries keep matching the same units.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
             {
                 All = new[]
@@ -144,7 +145,6 @@ namespace Pit.Presentation.Units
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
-            var radiusHandle = _entityManager.GetComponentTypeHandle<BodyRadius>(true);
             var healthHandle = _entityManager.GetComponentTypeHandle<Health>(true);
             var statsHandle = _entityManager.GetComponentTypeHandle<FinalStats>(true);
             var groupHandle = _entityManager.GetComponentTypeHandle<GroupMember>(true);
@@ -163,7 +163,6 @@ namespace Pit.Presentation.Units
                 var entities = chunk.GetNativeArray(entityHandle);
                 var transforms = chunk.GetNativeArray(ref transformHandle);
                 var teams = chunk.GetNativeArray(ref teamHandle);
-                var radii = chunk.GetNativeArray(ref radiusHandle);
                 var healths = chunk.GetNativeArray(ref healthHandle);
                 var stats = chunk.GetNativeArray(ref statsHandle);
                 bool isCharacter = chunk.Has(ref characterHandle);
@@ -243,7 +242,7 @@ namespace Pit.Presentation.Units
                     }
 
                     var group = hasGroup ? groups[i].Group : Entity.Null;
-                    _visible.Add(new VisibleUnit(entity, position, radii[i].Value, teams[i].Value, isCharacter, group));
+                    _visible.Add(new VisibleUnit(entity, position, teams[i].Value, isCharacter, group, viewPosition, CalculatePickBounds(view, viewPosition)));
                 }
             }
         }
@@ -296,6 +295,19 @@ namespace Pit.Presentation.Units
             float secondsToImpact = _clock.SecondsOf(swing.ImpactTick - swing.StartTick);
             float elapsed = _clock.SecondsOf(_clock.Tick - swing.StartTick);
             _animator.Swing(view, swing.StartTick, swing.ImpactTick, toTarget, secondsToImpact, elapsed, now);
+        }
+
+        /// <summary>
+        /// The view's look's pick bounds scaled as its layers are (mirroring doesn't change them), standing on the feet
+        /// where they are drawn this frame.
+        /// </summary>
+        private Rect CalculatePickBounds(UnitView view, Vector3 feet)
+        {
+            var bounds = _looks.PickBoundsOf(view.Look!);
+            var scale = view.Layers.localScale;
+            float width = Mathf.Abs(scale.x);
+            float height = Mathf.Abs(scale.y);
+            return new Rect(feet.x + bounds.x * width, feet.y + bounds.y * height, bounds.width * width, bounds.height * height);
         }
 
         private float CalculateHealthFraction(Health health, FinalStats stats)

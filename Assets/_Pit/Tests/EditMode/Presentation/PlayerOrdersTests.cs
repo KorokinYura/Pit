@@ -451,9 +451,7 @@ namespace Pit.Tests.Presentation
 
         private Vector2 BodyCenterOnScreen(Entity unit)
         {
-            var visible = FindVisible(unit);
-            float width = _projection.ToViewWidth(2f * visible.Radius);
-            return _rig.ToScreen(_projection.ToView(visible.LocalPosition) + new Vector3(0f, 0.5f * width, 0f));
+            return _rig.ToScreen(FindVisible(unit).PickBounds.center);
         }
 
         private VisibleUnit FindVisible(Entity unit)
