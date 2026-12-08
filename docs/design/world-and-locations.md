@@ -51,15 +51,15 @@ Content: `Assets/_Pit/Content/Enemies/` (stats, body radius, skills, experience,
 ## Groups in locations
 
 - A group is sent from the hub into a location and arrives instantly at the location's entry point, in formation, with full health. **[builder]**
-- A group farms until the player recalls it or its last living member dies. Recalling is instant and works from anywhere. Fallen members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]**
+- A group farms until the player recalls it or its last living member dies. Recalling is instant and works from anywhere. Dead members come back with Rejoin, at the entry point like a sent group (see characters). **[builder; death and Rejoin: Yura, 2026-12-05]**
 - Different groups can be in different locations at the same time, and several groups may share one location. **[Yura]**
-- Planned: a fallen character no longer goes back to the hub; its body stays in the location until Rejoin (see characters, Death). **[Yura, 2026-12-07]**
+- A character that dies stays in its group's location, dead: its body lies where it died until Rejoin, Recall or the group's return to the hub (see characters, Death). **[Yura, 2026-12-07]**
 
 ## The hub
 
 - The hub is a separate isometric location without combat. **[Yura]** It has the shared stash, the shop, the quest board, the tavern (hiring) and crafting from stash resources. **[Yura]**
 - The player clicks buildings and NPCs to interact with them (take quests, craft, hire). A click opens the building's or NPC's window right away; no character has to walk there. **[Yura]**
-- Characters that are not in a location are "in the hub": in the pool, in a group that waits there, or fallen (dead, waiting for its group to rejoin or return; see characters).
+- Characters that are not in a location are "in the hub": in the pool or in a group that waits there. A dead member of a group in a location is in that location, not in the hub (see characters, Death).
 - Planned: hub buildings can be upgraded (see below). **[Yura, 2026-12-07]**
 
 ## Planned: the world of the final version **[Yura, 2026-12-07]**

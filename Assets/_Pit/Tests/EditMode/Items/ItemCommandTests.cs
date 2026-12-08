@@ -632,6 +632,51 @@ namespace Pit.Tests.Items
             Assert.That(Count(sim, sim.Stash, "rusty_sword"), Is.EqualTo(0));
         }
 
+        /// <summary>A dead member is in its group's location, not in the hub: nothing may be given to it, even from the stash.</summary>
+        [Test]
+        public void Move_FromStashToDeadMember_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            sim.Give(sim.Stash, "rat_tail", 5);
+
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(dead), -1);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character takes no item orders."));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
+            Assert.That(Count(sim, dead, "rat_tail"), Is.EqualTo(0));
+        }
+
+        /// <summary>
+        /// A dead character takes no orders: moves between its own containers and out of them (to the stash) are refused
+        /// and change nothing; only Unload moves its items (UnloadTests).
+        /// </summary>
+        [Test]
+        public void OwnInventoryToEquipment_DeadMember_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            int helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            sim.Put(sim.InventoryOf(dead), 0, "leather_cap", 1);
+            sim.Put(sim.InventoryOf(dead), 1, "rat_tail", 3);
+            sim.Equip(dead, "leather_cap", helmet);
+
+            sim.MoveItem(sim.InventoryOf(dead), 0, sim.EquipmentOf(dead), -1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character takes no item orders."), "inventory to equipment");
+            sim.MoveItem(sim.EquipmentOf(dead), helmet, sim.InventoryOf(dead), -1);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "equipment to inventory");
+            sim.MoveItem(sim.InventoryOf(dead), 1, sim.InventoryOf(dead), 7);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "inside the inventory");
+            sim.MoveItem(sim.InventoryOf(dead), 1, sim.InventoryOf(sim.Stash), -1);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "to the stash");
+
+            AssertSlot(sim, sim.InventoryOf(dead), 0, "leather_cap", 1);
+            AssertSlot(sim, sim.InventoryOf(dead), 1, "rat_tail", 3);
+            AssertSlot(sim, sim.EquipmentOf(dead), helmet, "leather_cap", 1);
+            Assert.That(Get(sim, sim.InventoryOf(dead), 7).IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
+        }
+
         private void CreateMove(SimTestWorld sim, ItemContainerRef from, int fromSlot, ItemContainerRef to, int toSlot)
         {
             var request = sim.EntityManager.CreateEntity();
@@ -658,6 +703,13 @@ namespace Pit.Tests.Items
         private int Rejections(SimTestWorld sim)
         {
             return sim.CountEntitiesWith<CommandRejectedEvent>();
+        }
+
+        /// <summary>The reason of this tick's only rejection.</summary>
+        private string RejectionReason(SimTestWorld sim)
+        {
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            return sim.GetSingleton<CommandRejectedEvent>().Reason.ToString();
         }
 
         private StatBlock Stats(SimTestWorld sim, Entity unit)

@@ -35,8 +35,7 @@ namespace Pit.Sim.Items
                 SystemAPI.GetBufferLookup<EquipmentSlot>(),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true),
-                SystemAPI.GetComponentLookup<Fallen>(true));
+                SystemAPI.GetComponentLookup<Group>(true));
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 

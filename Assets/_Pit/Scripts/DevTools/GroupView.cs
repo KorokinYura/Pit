@@ -70,7 +70,7 @@ namespace Pit.DevTools
         {
             _title.text = $"{string.Join(", ", row.MemberNames)} · {row.Place}{(row.IsWatched ? " · watched" : string.Empty)}";
             Root.EnableInClassList(WatchedClass, row.IsWatched);
-            Rejoin.SetEnabled(row.IsInLocation && row.HasFallen);
+            Rejoin.SetEnabled(row.IsInLocation && row.HasDead);
             foreach (var (mode, button) in Modes)
             {
                 button.SetEnabled(mode != row.TargetMode);

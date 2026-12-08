@@ -8,9 +8,12 @@ namespace Pit.Sim.Items
 {
     /// <summary>
     /// Links instances created by a command buffer to their slots once they are real entities: a slot that still holds
-    /// the same fresh item gets the instance, otherwise the instance is an orphan and is destroyed. EnhanceItemSystem can't
-    /// remap the deferred entity with commands.SetBuffer: that snapshots the whole buffer at record time and would undo the
-    /// direct writes made after it in the same update (used scrolls, crystals, later requests). Hence this one-system delay.
+    /// the same fresh item gets the instance, otherwise the instance is an orphan and is destroyed. The instance is a valid
+    /// entity from record time (no remap at playback), but EnhanceItemSystem doesn't store it in its slot itself: written
+    /// straight into the slot, later requests of the same update would reach an entity that has no chunk until playback
+    /// (its Enhancement lookup, the request's Instance check), and commands.SetBuffer would overwrite the whole buffer at
+    /// playback with the recorded contents, undoing the direct writes made after it (used scrolls, crystals, later
+    /// requests). Hence this one-system delay.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(EnhanceItemSystem))]
@@ -34,8 +37,7 @@ namespace Pit.Sim.Items
                 SystemAPI.GetBufferLookup<EquipmentSlot>(),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true),
-                SystemAPI.GetComponentLookup<Fallen>(true));
+                SystemAPI.GetComponentLookup<Group>(true));
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (link, item, instance) in SystemAPI.Query<RefRO<PendingItemInstance>, RefRO<ItemInstance>>().WithEntityAccess())

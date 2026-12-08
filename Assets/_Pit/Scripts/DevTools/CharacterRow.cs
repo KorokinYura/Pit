@@ -7,7 +7,7 @@ namespace Pit.DevTools
     /// <summary>One character as the debug panel shows it.</summary>
     public sealed class CharacterRow : IEntityRow
     {
-        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isFallen, ControlMode mode, float searchRadius, IReadOnlyList<string> inventory)
+        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isDead, ControlMode mode, float searchRadius, IReadOnlyList<string> inventory)
         {
             Entity = entity;
             Name = name;
@@ -19,7 +19,7 @@ namespace Pit.DevTools
             MaxHealth = maxHealth;
             Group = group;
             Place = place;
-            IsFallen = isFallen;
+            IsDead = isDead;
             Mode = mode;
             SearchRadius = searchRadius;
             Inventory = inventory;
@@ -38,10 +38,10 @@ namespace Pit.DevTools
         /// <summary>Experience needed from this level to the next.</summary>
         public long XpToNext { get; }
 
-        /// <summary>0 outside a location.</summary>
+        /// <summary>0 for a character that is not a unit (pool, hub, dead).</summary>
         public int Health { get; }
 
-        /// <summary>0 outside a location (in the pool or the hub).</summary>
+        /// <summary>0 for a character that is not a unit (pool, hub, dead).</summary>
         public int MaxHealth { get; }
 
         /// <summary>Entity.Null in the pool.</summary>
@@ -49,11 +49,11 @@ namespace Pit.DevTools
 
         public bool IsInPool => Group == Entity.Null;
 
-        /// <summary>"pool", "hub" or the location's key; "hub" for a fallen character.</summary>
+        /// <summary>"pool", "hub" or the location's key; a dead character's is its group's location.</summary>
         public string Place { get; }
 
-        /// <summary>Died in its group's location and waits in the hub, still in the group, until it rejoins.</summary>
-        public bool IsFallen { get; }
+        /// <summary>Fallen: dead in its group's location, its body lying there, still in the group, until it rejoins.</summary>
+        public bool IsDead { get; }
 
         public ControlMode Mode { get; }
 

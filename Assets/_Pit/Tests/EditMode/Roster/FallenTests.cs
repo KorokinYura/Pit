@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -185,6 +186,35 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "learning is for the hub");
             Assert.That(finalStats.MaxHp, Is.EqualTo(110));
             Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(finalStats.MaxHp));
+        }
+
+        /// <summary>
+        /// Rejoin runs before item commands and raises the member in its own playback, so an own inventory → equipment
+        /// move requested in the Rejoin tick finds it alive in the location and equips (a field equip after arrival).
+        /// </summary>
+        [Test]
+        public void Rejoin_WithOwnInventoryToEquipmentMoveInTheSameTick_Equips()
+        {
+            using var sim = new SimTestWorld();
+            var config = sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 3;
+            sim.SetSingleton(config);
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = GroupOf(sim, heroes[0]);
+            Kill(sim, heroes[0]);
+            sim.Tick(3);
+            int helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            sim.Put(sim.InventoryOf(heroes[0]), 0, "leather_cap", 1);
+            var move = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(move, new MoveItemRequest { From = sim.InventoryOf(heroes[0]), FromSlot = 0, ItemId = new ContentId("leather_cap"), To = sim.EquipmentOf(heroes[0]), ToSlot = helmet });
+
+            sim.Rejoin(group);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.False, "rejoined");
+            Assert.That(sim.SeenStack(sim.EquipmentOf(heroes[0]), helmet).ItemId, Is.EqualTo(new ContentId("leather_cap")));
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).IsEmpty, Is.True);
         }
 
         /// <summary>Cooldowns are ready ticks kept on the character: death and Rejoin don't reset them (Yura, 2026-12-06).</summary>
@@ -383,9 +413,12 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
         }
 
-        /// <summary>A fallen character is in the hub: it may take items from the stash like any character there.</summary>
+        /// <summary>
+        /// A fallen character lies in its group's location, not in the hub: it takes no items from the stash until its
+        /// group is back in the hub (here by a recall), where it is alive again like the rest.
+        /// </summary>
         [Test]
-        public void FallenCharacter_TakesItemsInTheHub()
+        public void FallenCharacter_TakesItemsOnlyOnceItsGroupIsInTheHub()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -394,11 +427,14 @@ namespace Pit.Tests.Roster
             sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
 
             sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[0]), 0);
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "a is dead in the arena");
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).IsEmpty, Is.True);
+
+            sim.Recall(GroupOf(sim, heroes[0]));
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[0]), 0);
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).Count, Is.EqualTo(3));
-            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[1]), 0);
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "b is still out in the arena");
         }
 
         /// <summary>Hires warriors with the given names in order, groups them and sends the group to the location.</summary>

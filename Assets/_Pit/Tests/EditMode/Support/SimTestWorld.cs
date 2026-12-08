@@ -238,7 +238,7 @@ namespace Pit.Tests.Support
 
         public ItemContainers CreateItemContainers()
         {
-            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>(), GetLookup<Fallen>());
+            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
         }
 
         /// <summary>The stack a player sees in a slot now (empty for an empty slot or a missing container), as item requests name it.</summary>
@@ -634,6 +634,24 @@ namespace Pit.Tests.Support
         public void Disband(Entity group)
         {
             Request(new DisbandGroupRequest { Group = group });
+        }
+
+        /// <summary>
+        /// Hires warriors "a" and "b", sends them to the arena as one group and kills "a" there; returns "a", dead in the
+        /// arena (fallen, its body lying there) while "b" lives on.
+        /// </summary>
+        public Entity CreateDeadMember()
+        {
+            var dead = Hire("a", "warrior");
+            SendGroup(CreateGroup(dead, Hire("b", "warrior")), "arena");
+            RequestDamage(dead, 100000);
+            Tick();
+            if (!EntityManager.IsComponentEnabled<Fallen>(dead))
+            {
+                throw new NUnit.Framework.AssertionException("Setup: \"a\" did not die.");
+            }
+
+            return dead;
         }
 
         public void Observe(Entity group)

@@ -273,7 +273,7 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void RejoinButton_GroupWithFallenInALocation_SendsOneRejoin()
+        public void RejoinButton_GroupWithDeadInALocation_SendsOneRejoin()
         {
             var a = _sim.Hire("a", "warrior");
             var b = _sim.Hire("b", "warrior");
@@ -283,6 +283,8 @@ namespace Pit.Tests.DevTools
             _sim.Tick();
 
             StartPanel();
+            Assert.That(CharacterViews()[0].text, Is.EqualTo("a · warrior · Lv 1 · field · dead"));
+            Assert.That(CharacterViews()[0].Query<Label>().ToList().ConvertAll(label => label.text), Does.Contain("HP: dead"));
             var rejoin = RejoinButtonOf(0);
             Assert.That(rejoin.enabledSelf, Is.True);
             Click(rejoin);
@@ -318,7 +320,7 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void RejoinButton_GroupInHubOrWithoutFallen_Disabled()
+        public void RejoinButton_GroupInHubOrWithoutDead_Disabled()
         {
             _sim.CreateGroup(_sim.Hire("a", "warrior"));
             WatchInField(_sim.Hire("b", "warrior"));
@@ -326,7 +328,7 @@ namespace Pit.Tests.DevTools
             StartPanel();
 
             Assert.That(RejoinButtonOf(0).enabledSelf, Is.False, "in the hub");
-            Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody fallen");
+            Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody dead");
         }
 
         /// <summary>

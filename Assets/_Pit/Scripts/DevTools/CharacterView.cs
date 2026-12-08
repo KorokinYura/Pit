@@ -65,9 +65,9 @@ namespace Pit.DevTools
         public void Show(CharacterRow row, bool isSelectable, bool isSelected, bool isDrafted, bool showsSearchRadius)
         {
             CurrentMode = row.Mode;
-            Root.text = $"{row.Name} · {row.ClassKey} · Lv {row.Level} · {row.Place}{(row.IsFallen ? " · fallen" : string.Empty)}";
+            Root.text = $"{row.Name} · {row.ClassKey} · Lv {row.Level} · {row.Place}{(row.IsDead ? " · dead" : string.Empty)}";
             _progress.text = $"XP {row.Xp} / {row.XpToNext}";
-            _health.text = row.MaxHealth > 0 ? $"HP {row.Health} / {row.MaxHealth}" : "HP: not in a location";
+            _health.text = row.IsDead ? "HP: dead" : row.MaxHealth > 0 ? $"HP {row.Health} / {row.MaxHealth}" : "HP: not in a location";
             Mode.text = row.Mode == ControlMode.Auto ? "Autobattle → manual" : "Manual → autobattle";
             Select.text = isSelected ? "Selected" : "Select";
             Select.SetEnabled(isSelectable && !isSelected);

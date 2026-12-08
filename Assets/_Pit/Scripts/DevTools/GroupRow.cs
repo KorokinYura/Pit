@@ -7,20 +7,20 @@ namespace Pit.DevTools
     /// <summary>One group as the debug panel shows it.</summary>
     public sealed class GroupRow : IEntityRow
     {
-        public GroupRow(Entity entity, IReadOnlyList<string> memberNames, string place, bool isInLocation, bool hasFallen, bool isWatched, GroupTargetMode targetMode)
+        public GroupRow(Entity entity, IReadOnlyList<string> memberNames, string place, bool isInLocation, bool hasDead, bool isWatched, GroupTargetMode targetMode)
         {
             TargetMode = targetMode;
             Entity = entity;
             MemberNames = memberNames;
             Place = place;
             IsInLocation = isInLocation;
-            HasFallen = hasFallen;
+            HasDead = hasDead;
             IsWatched = isWatched;
         }
 
         public Entity Entity { get; }
 
-        /// <summary>In the group's member order; a fallen member's name is followed by " (fallen)".</summary>
+        /// <summary>In the group's member order; a dead (fallen) member's name is followed by " (dead)".</summary>
         public IReadOnlyList<string> MemberNames { get; }
 
         /// <summary>"hub" or the location's key.</summary>
@@ -28,8 +28,8 @@ namespace Pit.DevTools
 
         public bool IsInLocation { get; }
 
-        /// <summary>At least one member is fallen.</summary>
-        public bool HasFallen { get; }
+        /// <summary>At least one member is dead (fallen).</summary>
+        public bool HasDead { get; }
 
         public bool IsWatched { get; }
 
