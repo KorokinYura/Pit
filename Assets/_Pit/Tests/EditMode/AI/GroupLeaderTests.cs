@@ -1,6 +1,5 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
-using Pit.Sim.Content;
 using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -12,7 +11,8 @@ using Unity.Transforms;
 namespace Pit.Tests.AI
 {
     /// <summary>
-    /// A group's leader is its first member in the group's order that is alive in the location; an idle member farther
+    /// A group's leader is its first member in the group's order that is alive in the location and not on its way back
+    /// after a Rejoin (Rejoining), or the first living one when every living member is on its way; an idle member farther
     /// than RegroupDistance from it walks to it. Bodies are 0.3 in radius; no enemies, so every member is idle.
     /// </summary>
     public sealed class GroupLeaderTests
@@ -64,9 +64,47 @@ namespace Pit.Tests.AI
         }
 
         [Test]
+        public void Leader_SkipsMemberOnItsWayBack()
+        {
+            using var sim = new SimTestWorld();
+            SetRegroup(sim, 2f, 1f);
+            var (a, b, c) = SpreadThree(sim);
+            // Test setup: a is on its way back to its group (as after a Rejoin) and far from everyone.
+            sim.EntityManager.SetComponentEnabled<Rejoining>(a, true);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(b), Is.False, "b leads and stands");
+            Assert.That(MoveTarget(sim, a), Is.EqualTo(Position(sim, b)), "a walks to b");
+            Assert.That(MoveTarget(sim, c), Is.EqualTo(Position(sim, b)), "c walks to b");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(a), Is.True, "a is still on its way");
+        }
+
+        [Test]
+        public void Leader_EveryLivingMemberOnItsWayBack_FirstLeads()
+        {
+            using var sim = new SimTestWorld();
+            SetRegroup(sim, 2f, 1f);
+            var (a, b, c) = SpreadThree(sim);
+            foreach (var member in new[] { a, b, c })
+            {
+                sim.EntityManager.SetComponentEnabled<Rejoining>(member, true);
+            }
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(a), Is.False, "the first living member is back at once");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(a), Is.False, "a leads and stands");
+            Assert.That(MoveTarget(sim, b), Is.EqualTo(Position(sim, a)), "b walks to a");
+            Assert.That(MoveTarget(sim, c), Is.EqualTo(Position(sim, a)), "c walks to a");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(b), Is.True, "b is still far from a");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Rejoining>(c), Is.True, "c is still far from a");
+        }
+
+        [Test]
         public void LeaderUnreachable_Stands()
         {
-            using var sim = new SimTestWorld(FieldWithPocket());
+            using var sim = new SimTestWorld(new TestContent().CreateFieldWithPocket());
             SetRegroup(sim, 2f, 1f);
             var leader = sim.Hire("leader", "warrior");
             var member = sim.Hire("member", "warrior");
@@ -121,25 +159,19 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Test content whose field has no spawn zone and a one-cell pocket at (15, 15) walled in on every side.</summary>
-        private ContentDefinitions FieldWithPocket()
+        /// <summary>Group [a, b, c] in the arena, standing in three corners: a at the entry, b and c far from it and from each other.</summary>
+        private (Entity A, Entity B, Entity C) SpreadThree(SimTestWorld sim)
         {
-            var content = new TestContent().Create();
-            var field = content.Locations.Find(l => l.Key == "field");
-            field.SpawnZones.Clear();
-            for (int x = 14; x <= 16; x++)
-            {
-                for (int y = 14; y <= 16; y++)
-                {
-                    if (x != 15 || y != 15)
-                    {
-                        field.BlockedCells.Add(new int2(x, y));
-                    }
-                }
-            }
-
-            return content;
+            var a = sim.Hire("a", "warrior");
+            var b = sim.Hire("b", "warrior");
+            var c = sim.Hire("c", "warrior");
+            sim.SendGroup(sim.CreateGroup(a, b, c), "arena");
+            sim.Teleport(a, new float2(1.5f, 1.5f));
+            sim.Teleport(b, new float2(8.5f, 8.5f));
+            sim.Teleport(c, new float2(1.5f, 8.5f));
+            return (a, b, c);
         }
+
 
         private void SetRegroup(SimTestWorld sim, float distance, float stopDistance)
         {

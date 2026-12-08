@@ -14,7 +14,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Brings the fallen members of a group that is in a location back to life there: each one fallen for at least
     /// SimConfig.RejoinDelayTicks becomes a unit placed in formation around the entry point with full health, as a sent
-    /// group arrives (EntryFormation), and its body is gone (FallenMembers.Raise); members fallen more recently stay
+    /// group arrives (EntryFormation), and its body is gone (FallenMembers.Raise); it starts on its way back to its group
+    /// (Rejoining, ended by RejoinArrivalSystem), so it does not lead before it is back. Members fallen more recently stay
     /// fallen. Rejected when the group is in the hub, has no fallen member or none past the delay. Runs after sends and
     /// recalls, so it sees where their groups ended up, and before every other command of the tick (ObserveGroupSystem
     /// comes right after it), so hub-only commands see the rejoined members out in the location and nothing changes their
@@ -127,6 +128,7 @@ namespace Pit.Sim.Roster
                 for (int i = 0; i < arriving.Length; i++)
                 {
                     fallenMembers.Raise(arriving[i]);
+                    commands.SetComponentEnabled<Rejoining>(arriving[i], true);
                 }
 
                 rejoined.Add(group);

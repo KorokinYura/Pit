@@ -54,7 +54,7 @@ Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before th
 
 Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rule. A dead character's body stays in the location until Rejoin, gets no experience and can't take hub actions (design: characters, "Death"). It changes `Fallen`, Rejoin, recall and wipe handling, and the save.
 
-**[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (today a first member that comes back leads again at once; no code for this in the Large maps plan).
+**[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (built in Death Task 3).
 
 **[Yura, 2026-12-08]** Added to the same plan: every unit redrawn in the reference style (Stoneshard screenshots, style only): drawn from the front only, a bare male and a bare female body on one rig with hair, beard and skin tone per character (gear and hair drawn once), a drawn cloak slot and a hood as headgear, and the enemies redrawn. Patrols and packs stay later (a pack always helps its own). Plan: `2026-12-08-death-and-new-look.md`.
 

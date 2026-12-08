@@ -21,7 +21,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position, swing),
+    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, on its way back after a Rejoin, health, position, swing),
     /// every group (target mode), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
@@ -70,6 +70,7 @@ namespace Pit.Tests.Support
                 bool isFallen = sim.EntityManager.IsComponentEnabled<Fallen>(character);
                 Add(isFallen ? 1 : 0);
                 Add((ulong)(isFallen ? sim.EntityManager.GetComponentData<Fallen>(character).Tick : 0));
+                Add(sim.EntityManager.IsComponentEnabled<Rejoining>(character) ? 1 : 0);
                 AddUnitState(sim, character);
             }
 

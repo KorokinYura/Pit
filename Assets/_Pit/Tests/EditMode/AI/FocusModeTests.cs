@@ -142,7 +142,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Focus_LeaderUnreachable_MembersDefend()
         {
-            using var sim = FocusWorld(FieldWithPocket());
+            using var sim = FocusWorld(new TestContent().CreateFieldWithPocket());
             var (leader, member) = Pair(sim, "field");
             var group = GroupOf(sim, leader);
             sim.Observe(group);
@@ -215,25 +215,6 @@ namespace Pit.Tests.AI
             return sim.EntityManager.GetComponentData<GroupMember>(character).Group;
         }
 
-        /// <summary>Test content whose field has no spawn zone and a one-cell pocket at (15, 15) walled in on every side.</summary>
-        private ContentDefinitions FieldWithPocket()
-        {
-            var content = new TestContent().Create();
-            var field = content.Locations.Find(l => l.Key == "field");
-            field.SpawnZones.Clear();
-            for (int x = 14; x <= 16; x++)
-            {
-                for (int y = 14; y <= 16; y++)
-                {
-                    if (x != 15 || y != 15)
-                    {
-                        field.BlockedCells.Add(new int2(x, y));
-                    }
-                }
-            }
-
-            return content;
-        }
 
         private void SetRegroup(SimTestWorld sim, float distance, float stopDistance)
         {

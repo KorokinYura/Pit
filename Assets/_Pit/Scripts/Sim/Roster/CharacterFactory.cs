@@ -11,7 +11,7 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Records, into a command buffer, a level 1 character in the pool, not fallen: stats from the given base stats, auto
+    /// Records, into a command buffer, a level 1 character in the pool, not fallen and not on its way back (Rejoining): stats from the given base stats, auto
     /// control, empty inventory and equipment, the default heal threshold and search distance, no skill cooldowns, the class skills except the
     /// basic attack as known skills, and a skill bar with them, looped, from slot 0. <see cref="CreateNew"/> also dresses
     /// it in its class's starting gear; <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
@@ -54,6 +54,8 @@ namespace Pit.Sim.Roster
             _commands.AddComponent(character, new GroupMember { Group = Entity.Null });
             _commands.AddComponent<Fallen>(character);
             _commands.SetComponentEnabled<Fallen>(character, false);
+            _commands.AddComponent<Rejoining>(character);
+            _commands.SetComponentEnabled<Rejoining>(character, false);
             _commands.AddComponent(character, new HealThreshold { Percent = config.DefaultHealThresholdPercent });
             _commands.AddComponent(character, new SearchRadius { Value = decisions.DefaultSearchRadius });
             // Ready ticks of used skills; kept across trips into and out of locations (Yura, 2026-12-06).

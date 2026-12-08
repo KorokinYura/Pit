@@ -62,6 +62,17 @@ namespace Pit.Sim.Roster
         public Entity Body;
     }
 
+    /// <summary>
+    /// Enabled while the character, back from a Rejoin, is on its way to its group: it leads only when every living
+    /// member of its group is on its way (GroupLeaders) and, on autobattle, decides as a member in defend mode.
+    /// RejoinGroupSystem enables it on each arriving member; RejoinArrivalSystem disables it once the member is back with
+    /// its group; FallenMembers.Fall, RecallGroupSystem and the wipe (CharacterDeathSystem) disable it when the member
+    /// stops being a unit. Added disabled at hire (CharacterFactory). Not saved: after a load nobody is on the way.
+    /// </summary>
+    public struct Rejoining : IComponentData, IEnableableComponent
+    {
+    }
+
     public enum ManualOrderKind
     {
         None = 0,

@@ -2,7 +2,7 @@ using Unity.Entities;
 
 namespace Pit.Sim.AI
 {
-    /// <summary>Singleton with values the AI decision systems share.</summary>
+    /// <summary>Singleton with values the AI decision systems share, and the rules they decide by.</summary>
     public struct DecisionRules : IComponentData
     {
         /// <summary>An idle enemy farther than this from its home walks back.</summary>
@@ -28,5 +28,14 @@ namespace Pit.Sim.AI
         /// (DroppedTarget); at least 1.
         /// </summary>
         public int UnreachableRetryTicks;
+
+        /// <summary>
+        /// Whether a member this far from its leader (edge distance) is with its group: an idle one farther away walks
+        /// back to it (KeepToLeader), and one on its way back after a Rejoin is back once within (RejoinArrivalSystem).
+        /// </summary>
+        public bool IsWithinRegroup(float edgeDistance)
+        {
+            return edgeDistance <= RegroupDistance;
+        }
     }
 }

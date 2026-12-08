@@ -16,7 +16,8 @@ namespace Pit.Sim.Progression
     /// are recalculated at once, so they can be sent or rejoin on the next tick with their real full health. Each stays
     /// in its group as fallen (Fallen, with this tick), its body lying where it died (FallenMembers.Fall), while another
     /// member of the group is alive in its location; when no member is, the whole group is back in the hub and nobody in
-    /// it is fallen (FallenMembers.Raise removes the earlier bodies). Level, experience and inventory are kept.
+    /// it is fallen (FallenMembers.Raise removes the earlier bodies) or on its way back after a Rejoin (Rejoining). Level,
+    /// experience and inventory are kept.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(EnemyDeathSystem))]
@@ -92,6 +93,9 @@ namespace Pit.Sim.Progression
                     {
                         fallenMembers.Raise(members[m].Character);
                     }
+
+                    // The members dying now never fell, so Fall did not end their way back.
+                    commands.SetComponentEnabled<Rejoining>(members[m].Character, false);
                 }
 
                 commands.SetComponent(group, new Group { Location = Entity.Null });

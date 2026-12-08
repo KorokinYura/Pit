@@ -22,7 +22,10 @@ namespace Pit.Sim.Roster
             _fallen = fallen;
         }
 
-        /// <summary>The character falls in this tick, its body lying at <paramref name="position"/> in the location.</summary>
+        /// <summary>
+        /// The character falls in this tick, its body lying at <paramref name="position"/> in the location; a member on its
+        /// way back after a Rejoin is on its way no more.
+        /// </summary>
         public void Fall(Entity character, uint tick, int locationIndex, float2 position)
         {
             var body = _commands.CreateEntity();
@@ -33,6 +36,7 @@ namespace Pit.Sim.Roster
             // https://docs.unity3d.com/Packages/com.unity.entities@6.6/manual/systems-entity-command-buffers.html
             _commands.SetComponent(character, new Fallen { Tick = tick, Body = body });
             _commands.SetComponentEnabled<Fallen>(character, true);
+            _commands.SetComponentEnabled<Rejoining>(character, false);
         }
 
         /// <summary>The character is fallen no more; its body, if it has one (none right after a load), is gone.</summary>

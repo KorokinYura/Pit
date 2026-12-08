@@ -43,10 +43,13 @@ namespace Pit.Tests.Core
         }
 
         /// <summary>
-        /// Characters decide after enemies, so they read this tick's EnemyTarget (defend); a swing starts before it lands,
-        /// and lands before effect ticks.
+        /// Characters decide after enemies, so they read this tick's EnemyTarget (defend), and after the rejoin arrivals,
+        /// so a member back with its group leads in that tick's decisions; a swing starts before it lands, and lands
+        /// before effect ticks.
         /// </summary>
         [TestCase(typeof(CharacterDecisionSystem), typeof(EnemyDecisionSystem))]
+        [TestCase(typeof(RejoinArrivalSystem), typeof(EnemyDecisionSystem))]
+        [TestCase(typeof(CharacterDecisionSystem), typeof(RejoinArrivalSystem))]
         [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
         [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
         public void InputAndActionGroups_DecisionsAndSwingsHaveFixedSlots(Type later, Type earlier)
