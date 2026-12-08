@@ -9,8 +9,8 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 01 — Unity DOTS foundation and core simulation | done (plan PRs #3, #4; code PR #5) |
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
-| 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); whole-`main` review next |
-| Large maps and spawn zones | after Plan 04 M3 (Yura, 2026-12-07), not written yet |
+| 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
+| Large maps and spawn zones | plan written (`2026-12-08-large-maps-and-spawn-zones.md`), waiting for Yura's approval; M1 "fights that stay close", M2 "the big field" |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -34,6 +34,8 @@ Plan: `2026-12-07-04-presentation.md` (three milestones: hits land on the swing,
 - Done in M3 "characters" (PR #23): layered sprite views facing 4 diagonal directions (2 drawn, mirrored), idle and walk, an attack clip whose hit frame meets the impact, a die clip and a fading corpse; the six main equipment slots drawn from each character's equipment (looks on class, enemy and item assets; design: interface-and-graphics); placeholder sheets for every shipped class, enemy and main-slot item in one sprite atlas; a cloth armor, gloves and boots set in the general store (**[Yura, 2026-12-07]**); the view sync and a rendered wall-dense field measured. (The second class comes with the class and skill content plan.)
 
 ## Large maps and spawn zones (after Plan 04 M3)
+
+Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights that stay close" with damage spread, search radius and regrouping, picking by drawn size and bounded pathfinding; M2 "the big field" with painted spawn zones, wolves and bandits, the 200×200 field and its measurements). Decisions of 2026-12-08 are in the plan's header and in `docs/design/` (combat, world-and-locations).
 
 Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His items:
 
