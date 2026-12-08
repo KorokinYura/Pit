@@ -584,7 +584,8 @@ namespace Pit.Tests.Performance
 
         private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection)
         {
-            return new UnitViews(sim.World, watched, projection, clock, new UnitViewFactory(rig.Scene, rig.Config), rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, projection, clock, rig.Animator, rig.Layers, rig.Config), rig.Config, rig.Destroyer);
+            var factory = new UnitViewFactory(rig.Scene, rig.Config, projection);
+            return new UnitViews(sim.World, watched, projection, clock, factory, rig.Looks, rig.Layers, rig.Animator, new Corpses(sim.World, watched, factory, clock, rig.Animator, rig.Layers, rig.Config), new Bodies(sim.World, watched, clock, factory, rig.Looks, rig.Layers, rig.Animator, rig.Destroyer), rig.Config, rig.Destroyer);
         }
 
         /// <summary>How many of the characters' views draw the shipped warrior's look with their four gear layers shown.</summary>

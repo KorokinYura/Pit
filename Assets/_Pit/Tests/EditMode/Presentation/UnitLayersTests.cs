@@ -34,6 +34,7 @@ namespace Pit.Tests.Presentation
         private TickClock _clock = null!;
         private IsoProjection _projection = null!;
         private UnitLayers _layers = null!;
+        private Bodies _bodies = null!;
         private UnitViews _views = null!;
         private BodyLook _warrior = null!;
         private Entity _hero;
@@ -72,8 +73,11 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _layers = new UnitLayers(assets, _rig.Config);
             var animator = new UnitAnimator(_rig.Config, _layers);
-            var corpses = new Corpses(_sim.World, _watched, _projection, _clock, animator, _layers, _rig.Config);
-            _views = new UnitViews(_sim.World, _watched, _projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config), new UnitLooks(assets, _rig.Config), _layers, animator, corpses, _rig.Config, _rig.Destroyer);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
+            var corpses = new Corpses(_sim.World, _watched, factory, _clock, animator, _layers, _rig.Config);
+            var looks = new UnitLooks(assets, _rig.Config);
+            _bodies = new Bodies(_sim.World, _watched, _clock, factory, looks, _layers, animator, _rig.Destroyer);
+            _views = new UnitViews(_sim.World, _watched, _projection, _clock, factory, looks, _layers, animator, corpses, _bodies, _rig.Config, _rig.Destroyer);
 
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
@@ -85,6 +89,7 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             _views?.Dispose();
+            _bodies?.Dispose();
             _rig?.Dispose();
             _sim?.Dispose();
             foreach (var created in _created)
@@ -94,6 +99,7 @@ namespace Pit.Tests.Presentation
 
             _created.Clear();
             _views = null!;
+            _bodies = null!;
             _rig = null!;
             _sim = null!;
         }
@@ -255,7 +261,7 @@ namespace Pit.Tests.Presentation
             _rig.Config.FrontLayerOrder = order;
             LogAssert.Expect(LogType.Error, new Regex("FrontLayerOrder"));
             var layers = new UnitLayers(_rig.Assets, _rig.Config);
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
 

@@ -24,10 +24,12 @@ namespace Pit.Tests.Presentation
         private Entity _b;
         private Entity _c;
         private Entity _group;
+        private float _now;
 
         [SetUp]
         public void CreateWorld()
         {
+            _now = 100f;
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _watched = new WatchedLocation(_sim.World);
@@ -105,14 +107,20 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void SelectedDies_SelectsNextLiving()
+        public void SelectedDies_NextLivingSelected()
         {
-            Sync();
+            // The views drawn too, so the dead member's body lies on screen.
+            using var rig = new PresentationRig();
+            using var frame = new PresentationFrame(_sim, rig);
+            DrawAndSync(frame);
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "precondition: a is selected");
 
             _sim.RequestDamage(_a, 100000);
-            TickUntilBackInHub(_a);
-            Sync();
+            _sim.Tick();
+            DrawAndSync(frame);
 
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_a), Is.True, "precondition: a is dead in the field");
+            Assert.That(frame.Bodies.Count, Is.EqualTo(1), "precondition: its body lies on screen");
             Assert.That(_selection.Selected, Is.EqualTo(_b));
         }
 
@@ -192,6 +200,15 @@ namespace Pit.Tests.Presentation
         {
             _watched.Refresh();
             _selection.Sync();
+        }
+
+        /// <summary>One frame of the loop's order with the views: the watched location, map and clock, the views, then the selection.</summary>
+        private void DrawAndSync(PresentationFrame frame)
+        {
+            _now += 1f;
+            frame.Observe(_now);
+            frame.Sync(_now);
+            Sync();
         }
 
         private void TickUntilBackInHub(Entity character)

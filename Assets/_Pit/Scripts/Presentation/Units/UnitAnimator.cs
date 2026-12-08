@@ -87,6 +87,17 @@ namespace Pit.Presentation.Units
             Play(view, UnitClip.Die, now, isNew: true);
         }
 
+        /// <summary>
+        /// A view just taken for a fallen character's body (its look applied), facing <paramref name="facing"/>: the die
+        /// clip from its first frame when it is <paramref name="isFalling"/>, else held on its last frame at once.
+        /// </summary>
+        public void Lie(UnitView view, Facing facing, bool isFalling, float now)
+        {
+            view.SwingStart = null;
+            Turn(view, facing, isNew: true);
+            Play(view, UnitClip.Die, isFalling ? now : now - DieSeconds(view), isNew: true);
+        }
+
         /// <summary>How long the view's die clip plays before it holds its last frame.</summary>
         public float DieSeconds(UnitView view)
         {

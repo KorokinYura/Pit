@@ -1,0 +1,385 @@
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation.Input;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.Presentation
+{
+    /// <summary>
+    /// A dead character's body on screen: the watched group of the hero and "b" in the field, with the shipped looks; the
+    /// hero dies while "b" lives on, so the hero's body lies in the field.
+    /// </summary>
+    public sealed class BodiesTests
+    {
+        // TestConfig runs 10 ticks per second.
+        private const float TickSeconds = 0.1f;
+        private readonly EquipmentLayout _layout = default;
+
+        private SimTestWorld _sim = null!;
+        private PresentationRig _rig = null!;
+        private PresentationFrame _frame = null!;
+        private Entity _hero;
+        private Entity _other;
+        private Entity _group;
+        private float _now;
+
+        [SetUp]
+        public void CreateWorld()
+        {
+            _now = 100f;
+            _sim = new SimTestWorld();
+            _sim.DisableDecisions();
+            _rig = new PresentationRig();
+            _frame = new PresentationFrame(_sim, _rig);
+            _hero = _sim.Hire("hero", "warrior");
+            _other = _sim.Hire("b", "warrior");
+            _group = _sim.CreateGroup(_hero, _other);
+            _sim.SendGroup(_group, "field");
+            _sim.Observe(_group);
+            _sim.Teleport(_hero, new float2(8.5f, 6.5f));
+            _sim.Teleport(_other, new float2(3.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+        }
+
+        [TearDown]
+        public void DisposeWorld()
+        {
+            // In reverse, and only what SetUp got to build before a throw.
+            _frame?.Dispose();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            _frame = null!;
+            _rig = null!;
+            _sim = null!;
+        }
+
+        [Test]
+        public void Death_SeenTick_PlaysDie_ThenLies_NoFade()
+        {
+            // Walking toward -x turns the hero away from its first facing (front right).
+            StepHero(new float2(-0.5f, 0f), 3);
+            var facing = UnitView(_hero).Facing;
+            Assert.That(facing, Is.Not.EqualTo(Facing.FrontRight), "precondition: the hero turned");
+            var heroPosition = _sim.LocalPosition(_hero);
+
+            float diedAt = Kill(_hero);
+
+            var body = BodyOf(_hero);
+            var view = BodyView(body);
+            var look = Warrior();
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1));
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "a character with a body leaves no corpse");
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the body is drawn once");
+            Assert.That(view.Facing, Is.EqualTo(facing), "falls facing as the unit faced");
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Die));
+            Assert.That(view.Body.sprite, Is.SameAs(DieFrames(look.Die, facing)[0]), "die from its first frame");
+            Assert.That(Vector3.Distance(view.Root.transform.localPosition, _frame.Projection.ToView(heroPosition)), Is.LessThan(1e-3f), "where it fell");
+
+            float dieSeconds = look.Die.Front.Length / look.Die.FramesPerSecond;
+            DrawAt(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
+
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "still lying");
+            Assert.That(view.Root.activeSelf, Is.True);
+            var frames = DieFrames(look.Die, facing);
+            Assert.That(view.Body.sprite, Is.SameAs(frames[frames.Length - 1]), "on the die clip's last frame");
+            Assert.That(view.Body.color, Is.EqualTo(look.Tint), "no fade");
+        }
+
+        [Test]
+        public void Body_FirstSeen_DrawnOnLastDieFrame()
+        {
+            var stranger = _sim.Hire("stranger", "warrior");
+            var otherGroup = _sim.CreateGroup(stranger);
+            _sim.SendGroup(otherGroup, "cellar");
+            _sim.Observe(otherGroup);
+            DrawAtAlpha(1f);
+            Kill(_hero);
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(0), "precondition: the body lies in a location not watched");
+
+            _sim.Observe(_group);
+            DrawAtAlpha(1f);
+
+            var view = BodyView(BodyOf(_hero));
+            var die = Warrior().Die;
+            Assert.That(view.Clip, Is.EqualTo(UnitClip.Die));
+            Assert.That(view.Body.sprite, Is.SameAs(die.Front[die.Front.Length - 1]), "lying at once, facing front right");
+        }
+
+        [Test]
+        public void Body_NotPickable_NoHealthBar()
+        {
+            var pointer = new WorldPointer(_rig.Scene, _frame.Projection, _frame.Watched, _frame.Units);
+            var middle = _rig.Scene.ViewRoot.TransformPoint(_frame.Projection.ToView(new float2(8.5f, 6.5f)));
+            _rig.Scene.Camera.transform.position = new Vector3(middle.x, middle.y, -10f);
+            _rig.Scene.Camera.orthographicSize = 12f;
+            var heroBody = _rig.ToScreen(FindVisible(_hero).PickBounds.center);
+            Assert.That(pointer.Pick(heroBody).Unit, Is.EqualTo(_hero), "precondition: the living hero is picked");
+
+            Kill(_hero);
+
+            var view = BodyView(BodyOf(_hero));
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.False, "no health bar");
+            foreach (var unit in _frame.Units.Visible)
+            {
+                Assert.That(unit.Entity, Is.Not.EqualTo(_hero), "the dead hero is no visible unit");
+            }
+
+            var hit = pointer.Pick(heroBody);
+            Assert.That(hit.Kind, Is.Not.EqualTo(PointerHitKind.OwnCharacter));
+            Assert.That(hit.Unit, Is.Not.EqualTo(_hero));
+        }
+
+        [Test]
+        public void Body_Gone_ViewReleased_PooledViewClean()
+        {
+            _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            Kill(_hero);
+            var view = BodyView(BodyOf(_hero));
+            Assert.That(view.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "precondition: the body draws its sword");
+
+            _sim.Rejoin(_group);
+            DrawAtAlpha(1f);
+
+            Assert.That(_sim.Bodies(), Is.Empty, "precondition: Rejoin took the body away");
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
+            Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.Body.color, Is.EqualTo(Warrior().Tint));
+            for (int layer = 0; layer < view.Renderers.Length; layer++)
+            {
+                if (layer != (int)UnitLayer.Body)
+                {
+                    Assert.That(view.Renderers[layer].enabled, Is.False, $"no gear on {(UnitLayer)layer}");
+                }
+            }
+
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count), "only the living are drawn");
+        }
+
+        [Test]
+        public void Body_DrawsGear_OffHandHidden()
+        {
+            _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
+
+            Kill(_hero);
+
+            var view = BodyView(BodyOf(_hero));
+            var mainHand = view.Renderers[(int)UnitLayer.MainHand];
+            Assert.That(mainHand.enabled, Is.True);
+            Assert.That(DieFrames(Item("iron_sword").Look.Worn.Die, view.Facing), Has.Member(mainHand.sprite), "the sword lies with the body");
+            Assert.That(view.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield is not drawn");
+        }
+
+        [Test]
+        public void EnemyCorpse_StillFades()
+        {
+            Kill(_hero);
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 3.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            _sim.RequestDamage(rat, 1000);
+            _sim.Tick();
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "the rat lies as a corpse");
+
+            var die = Warrior().Die;
+            var ratDie = Rat().Die;
+            float lastSeconds = Mathf.Max(ratDie.Front.Length / ratDie.FramesPerSecond, die.Front.Length / die.FramesPerSecond);
+            DrawAt(diedAt + lastSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
+
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "the rat's corpse faded and is gone");
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "the hero's body still lies");
+        }
+
+        [Test]
+        public void FallingBody_WatchAnotherLocation_ViewRestored_BackLyingStill()
+        {
+            var strangers = _sim.CreateGroup(_sim.Hire("stranger", "warrior"));
+            _sim.SendGroup(strangers, "cellar");
+            _sim.Equip(_hero, "iron_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            float diedAt = Kill(_hero);
+            var body = BodyOf(_hero);
+            var view = BodyView(body);
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(1), "precondition: the die clip plays");
+            Assert.That(view.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "precondition: the body draws its sword");
+
+            _sim.Observe(strangers);
+            DrawAt(diedAt + 0.01f);
+
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
+            Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
+            Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
+            Assert.That(view.Renderers[(int)UnitLayer.MainHand].enabled, Is.False, "no gear");
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "no longer animated");
+
+            _sim.Observe(_group);
+            DrawAt(diedAt + 0.02f);
+
+            var back = BodyView(body);
+            var die = Warrior().Die;
+            Assert.That(back.Body.sprite, Is.SameAs(die.Front[die.Front.Length - 1]), "lying on the last die frame at once");
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "a body first seen lying is not animated");
+        }
+
+        [Test]
+        public void Sync_BodiesLying_NoAllocation()
+        {
+            // One body lying in the watched field, one in the cellar.
+            var strangers = _sim.CreateGroup(_sim.Hire("s1", "warrior"), _sim.Hire("s2", "warrior"));
+            _sim.SendGroup(strangers, "cellar");
+            Kill(_sim.FindCharacter("s1"));
+            float diedAt = Kill(_hero);
+            Assert.That(_sim.Bodies(), Has.Length.EqualTo(2), "precondition: two bodies");
+            var die = Warrior().Die;
+            DrawAt(diedAt + die.Front.Length / die.FramesPerSecond + 1f);
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "precondition: the field's body is drawn");
+            Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "precondition: the fall is over");
+            int walks = _frame.Bodies.Walks;
+
+            for (int i = 0; i < 3; i++)
+            {
+                _sim.Tick();
+                _now += 1f;
+                _frame.Observe(_now);
+                Assert.That(_frame.Clock.IsNewTick, Is.True, "precondition: a new tick");
+                Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
+            }
+
+            Assert.That(_frame.Bodies.Walks, Is.EqualTo(walks + 3), "every new tick walked the bodies");
+            Assert.That(_frame.Bodies.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Sync_NoBodies_NoAllocation()
+        {
+            Assert.That(_sim.Bodies(), Is.Empty, "precondition: no body anywhere");
+            int walks = _frame.Bodies.Walks;
+
+            for (int i = 0; i < 3; i++)
+            {
+                _sim.Tick();
+                _now += 1f;
+                _frame.Observe(_now);
+                Assert.That(_frame.Clock.IsNewTick, Is.True, "precondition: a new tick");
+                Assert.That(() => _frame.Sync(_now), Is.Not.AllocatingGCMemory());
+            }
+
+            Assert.That(_frame.Bodies.Walks, Is.EqualTo(walks), "an empty body query is never walked");
+        }
+
+        /// <summary>Kills a character in the next tick and draws that tick's first frame; the frame's time.</summary>
+        private float Kill(Entity character)
+        {
+            _sim.RequestDamage(character, 100000);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.True, "precondition: fallen");
+            float diedAt = _now + 1f;
+            DrawAt(diedAt);
+            return diedAt;
+        }
+
+        private void StepHero(float2 step, int ticks)
+        {
+            for (int i = 0; i < ticks; i++)
+            {
+                _sim.Teleport(_hero, _sim.LocalPosition(_hero) + step);
+                _sim.Tick();
+                DrawAtAlpha(0.5f);
+            }
+        }
+
+        private void DrawAt(float time)
+        {
+            _now = time;
+            _frame.Observe(time);
+            _frame.Sync(time);
+        }
+
+        private void DrawAtAlpha(float alpha)
+        {
+            _now += 1f;
+            _frame.Observe(_now);
+            _frame.Sync(_now + alpha * TickSeconds);
+        }
+
+        private Entity BodyOf(Entity character)
+        {
+            var body = _sim.EntityManager.GetComponentData<Fallen>(character).Body;
+            Assert.That(body, Is.Not.EqualTo(Entity.Null), $"{character} has a body");
+            return body;
+        }
+
+        private UnitView BodyView(Entity body)
+        {
+            Assert.That(_frame.Bodies.TryGetView(body, out var view), Is.True, $"{body} has a view");
+            return view!;
+        }
+
+        private UnitView UnitView(Entity unit)
+        {
+            Assert.That(_frame.Units.TryGetView(unit, out var view), Is.True, $"{unit} has a view");
+            return view!;
+        }
+
+        private VisibleUnit FindVisible(Entity entity)
+        {
+            foreach (var unit in _frame.Units.Visible)
+            {
+                if (unit.Entity == entity)
+                {
+                    return unit;
+                }
+            }
+
+            throw new AssertionException($"{entity} is not visible.");
+        }
+
+        private Sprite[] DieFrames(SpriteClip die, Facing facing)
+        {
+            return facing == Facing.BackLeft || facing == Facing.BackRight ? die.Back : die.Front;
+        }
+
+        private BodyLook Warrior()
+        {
+            Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var asset), Is.True);
+            return asset!.Look;
+        }
+
+        private BodyLook Rat()
+        {
+            Assert.That(_rig.Assets.TryGetEnemy(new ContentId("rat"), out var asset), Is.True);
+            return asset!.Look;
+        }
+
+        private ItemAsset Item(string key)
+        {
+            Assert.That(_rig.Assets.TryGetItem(new ContentId(key), out var asset), Is.True, key);
+            return asset!;
+        }
+
+        private int ActiveViewCount()
+        {
+            int count = 0;
+            foreach (Transform child in _rig.Scene.ViewRoot)
+            {
+                count += child.gameObject.activeSelf ? 1 : 0;
+            }
+
+            return count;
+        }
+    }
+}

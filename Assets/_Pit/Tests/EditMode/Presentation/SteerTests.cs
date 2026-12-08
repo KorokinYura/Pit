@@ -37,7 +37,8 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             var projection = new IsoProjection(_rig.Scene);
-            _units = new UnitViews(_sim.World, _watched, projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config), _rig.Looks, _rig.Layers, _rig.Animator, new Corpses(_sim.World, _watched, projection, _clock, _rig.Animator, _rig.Layers, _rig.Config), _rig.Config, _rig.Destroyer);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, projection);
+            _units = new UnitViews(_sim.World, _watched, projection, _clock, factory, _rig.Looks, _rig.Layers, _rig.Animator, new Corpses(_sim.World, _watched, factory, _clock, _rig.Animator, _rig.Layers, _rig.Config), new Bodies(_sim.World, _watched, _clock, factory, _rig.Looks, _rig.Layers, _rig.Animator, _rig.Destroyer), _rig.Config, _rig.Destroyer);
             _selection = new Selection(_sim.World, _watched);
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
             var pointer = new WorldPointer(_rig.Scene, projection, _watched, _units);

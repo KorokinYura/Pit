@@ -51,6 +51,7 @@ namespace Pit.Presentation
             builder.Register<UnitLayers>(Lifetime.Singleton);
             builder.Register<UnitAnimator>(Lifetime.Singleton);
             builder.Register<Corpses>(Lifetime.Singleton);
+            builder.Register<Bodies>(Lifetime.Singleton);
             builder.Register<UnitViews>(Lifetime.Singleton);
             builder.Register<PropFade>(Lifetime.Singleton);
             builder.Register<HitNumbers>(Lifetime.Singleton);

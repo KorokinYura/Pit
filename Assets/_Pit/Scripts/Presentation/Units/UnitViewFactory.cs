@@ -1,26 +1,31 @@
 using System;
 using Pit.ContentAssets;
+using Pit.Presentation.Map;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// Builds unit views under the view root and styles them for a look. A body is drawn at its sprites' own size (pivot
-    /// at the feet); health bar sizes are in screen tiles, one screen tile being the width of a grid cell.
+    /// Builds unit views under the view root, styles them for a look and places a view that stands still (a corpse, a
+    /// fallen character's body). A body is drawn at its sprites' own size (pivot at the feet); health bar sizes are in
+    /// screen tiles, one screen tile being the width of a grid cell.
     /// </summary>
     public sealed class UnitViewFactory
     {
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
+        private readonly IsoProjection _projection;
         // Read once: every view gets one renderer per layer, named after it.
         private readonly UnitLayer[] _kinds;
         private readonly string[] _names;
 
-        public UnitViewFactory(PresentationScene scene, PresentationConfig config)
+        public UnitViewFactory(PresentationScene scene, PresentationConfig config, IsoProjection projection)
         {
             _scene = scene;
             _config = config;
+            _projection = projection;
             _kinds = (UnitLayer[])Enum.GetValues(typeof(UnitLayer));
             _names = Array.ConvertAll(_kinds, kind => kind.ToString());
         }
@@ -87,6 +92,19 @@ namespace Pit.Presentation.Units
             float bodyTop = look.Idle.Front[0].bounds.max.y;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
+        }
+
+        /// <summary>
+        /// Puts a view that no longer follows a unit at <paramref name="position"/> (local to the watched location): both
+        /// tick positions there, so nothing interpolates, and its root written there once.
+        /// </summary>
+        public void PlaceStill(UnitView view, float2 position)
+        {
+            view.Previous = position;
+            view.Current = position;
+            var viewPosition = _projection.ToView(position);
+            view.Root.transform.localPosition = viewPosition;
+            view.Position = viewPosition;
         }
 
         private SpriteRenderer CreateRenderer(string name, Transform parent, Sprite? sprite, Color color)

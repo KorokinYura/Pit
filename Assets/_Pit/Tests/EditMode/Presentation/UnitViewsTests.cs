@@ -711,6 +711,47 @@ namespace Pit.Tests.Presentation
             Assert.That(hit.Unit, Is.Not.EqualTo(rat));
         }
 
+        [Test]
+        public void CharacterWithABody_NoCorpse_UnitViewReleased()
+        {
+            var fallen = _sim.Hire("fallen", "warrior");
+            var pair = _sim.CreateGroup(fallen, _sim.Hire("living", "warrior"));
+            _sim.SendGroup(pair, "field");
+            _sim.Observe(pair);
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            var fallenObject = ViewOf(fallen);
+
+            _sim.RequestDamage(fallen, 100000);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(fallen), Is.True, "precondition: it lies in the field, its group's other member alive");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "its body is drawn instead");
+            Assert.That(_frame.Units.TryGetView(fallen, out _), Is.False);
+            Assert.That(fallenObject.activeSelf, Is.False, "the unit's view went back to the pool");
+            Assert.That(_frame.Units.BodyCount, Is.EqualTo(1));
+            Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the body, drawn once");
+        }
+
+        [Test]
+        public void WipedGroupInTheWatchedLocation_LastDeath_StillACorpse()
+        {
+            var other = _sim.Hire("other", "warrior");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            _sim.RequestDamage(other, 100000);
+            _sim.Tick();
+            DrawAtAlpha(0f);
+
+            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(other), Is.False, "precondition: the wiped group went to the hub");
+            Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "its last death lies and fades as before");
+            Assert.That(_frame.Units.BodyCount, Is.EqualTo(0));
+        }
+
         // Outside play mode (as here, and as when Unity has just left it) Object.Destroy logs an error.
         [Test]
         public void Dispose_DestroysDrawnAndPooledViewsWithoutErrors()
@@ -1021,8 +1062,8 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
-            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, new Corpses(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, _rig.Animator, _rig.Layers, _rig.Config), _rig.Config, _rig.Destroyer);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _frame.Projection);
+            return new UnitViews(_sim.World, _frame.Watched, _frame.Projection, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, new Corpses(_sim.World, _frame.Watched, factory, _frame.Clock, _rig.Animator, _rig.Layers, _rig.Config), new Bodies(_sim.World, _frame.Watched, _frame.Clock, factory, new UnitLooks(assets, _rig.Config), _rig.Layers, _rig.Animator, _rig.Destroyer), _rig.Config, _rig.Destroyer);
         }
 
         private ClassAsset ShippedClass(string key)
