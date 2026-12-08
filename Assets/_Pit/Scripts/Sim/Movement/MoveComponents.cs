@@ -16,10 +16,26 @@ namespace Pit.Sim.Movement
         /// </summary>
         public bool PathFailed;
         /// <summary>
-        /// The search ran out of its node budget: the path ends short of the target, its last waypoint is that end, and
-        /// the unit searches again once it gets there (not at <see cref="RepathTick"/>; sooner only when the target moves
-        /// more than MovementRules.RetargetDistance from <see cref="PlannedTarget"/>). Not a failure.
+        /// The search ran out of its node budget: the path ends short of the target and its last waypoint is that end. The
+        /// unit searches again once it has walked half the leg (<see cref="HalfLegLength"/>) or reached its end, when the
+        /// target moves more than MovementRules.RetargetDistance from <see cref="PlannedTarget"/>, or at
+        /// <see cref="RepathTick"/> only when it made no progress since the last check (<see cref="ProgressRemaining"/>).
+        /// Not a failure.
         /// </summary>
         public bool IsPartial;
+        /// <summary>
+        /// Partial path only: half the leg's length along its waypoints, from where it was planned. Once the way left is
+        /// at most this (and MovementRules.RepathIntervalTicks have passed since <see cref="SearchTick"/>), the leg's middle
+        /// is passed and the unit searches again. 0 when the search led to the previous leg's end again (a dead end deeper
+        /// than the budget): the unit then walks to the end instead of halving the leg again.
+        /// </summary>
+        public float HalfLegLength;
+        /// <summary>Partial path only: the leg's end, the last waypoint (a cell center), compared with the next leg's.</summary>
+        public float2 PartialEnd;
+        /// <summary>
+        /// Partial path only: the way left along the waypoints at the last progress check (the plan, then every
+        /// <see cref="RepathTick"/>). Less than MovementRules.StuckDistance shorter at the next check means no progress.
+        /// </summary>
+        public float ProgressRemaining;
     }
 }

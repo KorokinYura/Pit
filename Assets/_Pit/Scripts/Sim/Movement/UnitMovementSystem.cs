@@ -20,10 +20,11 @@ namespace Pit.Sim.Movement
     /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
     /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact.
-    /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path: the unit walks to its end (the last
-    /// waypoint stays that cell's center, not the target) and searches again from there; on the way it searches again
-    /// only when the target moves (not at RepathTick), so a long walk in legs costs one search per leg. Searches run one
-    /// at a time and share one PathScratch, sized to the largest location's grid.
+    /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path toward its end (the last waypoint stays
+    /// that cell's center, not the target); the unit searches again once it has walked half the leg (or reached its end),
+    /// when the target moves, or at RepathTick only when it made no progress along the leg (StuckDistance), so a long walk
+    /// costs about one search per half-leg. Searches run one at a time and share one PathScratch, sized to the largest
+    /// location's grid.
     /// A moving unit waits while a moving unit with a smaller PersistentId touches it from ahead, so crowds in narrow
     /// passages file through instead of wedging. Units are processed per location in registry order, then by
     /// PersistentId, so the result is deterministic.
@@ -200,10 +201,21 @@ namespace Pit.Sim.Movement
             float reachDistance = math.max(step.Rules.WaypointReachDistance, speed * step.DeltaTime);
 
             var path = _paths[unit];
-            bool isPartialEndReached = path.IsPartial && waypoints.Length > 0
-                && math.distance(body.Position, waypoints[waypoints.Length - 1].Position) <= reachDistance;
-            if (isPartialEndReached || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
+            bool isPartialDue = false;
+            if (path.IsPartial && waypoints.Length > 0)
             {
+                uint repathTick = path.RepathTick;
+                isPartialDue = CheckPartialLeg(ref path, body.Position, waypoints, reachDistance, step);
+                if (!isPartialDue && path.RepathTick != repathTick)
+                {
+                    // The unit progressed: its progress check moved on to the next RepathTick, without a search.
+                    _paths[unit] = path;
+                }
+            }
+
+            if (isPartialDue || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
+            {
+                var previous = path;
                 var result = new GridPathfinder().FindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition),
                     step.Rules.MaxSearchNodes, ref _scratch, ref step.Cells);
                 // A partial search that got no nearer than the start cell leaves nothing to walk: treated as failed.
@@ -216,16 +228,28 @@ namespace Pit.Sim.Movement
                     PathFailed = isFailed,
                     IsPartial = result == PathResult.Partial && !isFailed,
                 };
-                _paths[unit] = path;
                 Count(path, _scratch.LastClosedCount);
                 if (isFailed)
                 {
+                    _paths[unit] = path;
                     EndMove(unit, waypoints);
                     return;
                 }
 
                 var end = path.IsPartial ? map.ToWorld(step.Cells[step.Cells.Length - 1]) : intent.TargetPosition;
                 step.Smoother.Smooth(body.Position, end, map, step.Cells, body.Radius, ref waypoints);
+                if (path.IsPartial)
+                {
+                    float legLength = CalculateRemainingLength(body.Position, waypoints);
+                    // The same end as the last leg's is a dead end deeper than the budget: walking to it (the end rule)
+                    // instead of halving the leg again keeps full-budget searches from bunching in front of it.
+                    bool isSameEnd = previous.IsPartial && math.all(previous.PartialEnd == end);
+                    path.HalfLegLength = isSameEnd ? 0f : legLength / 2f;
+                    path.ProgressRemaining = legLength;
+                    path.PartialEnd = end;
+                }
+
+                _paths[unit] = path;
             }
             else if (waypoints.Length == 0)
             {
@@ -265,8 +289,58 @@ namespace Pit.Sim.Movement
         }
 
         /// <summary>
+        /// True when a partial leg is due a new search: the unit reached its end; the way left along its waypoints is at
+        /// most HalfLegLength and RepathIntervalTicks have passed since the last search (the leg's middle is passed, so the
+        /// next search starts before a pocket at the leg's end); or RepathTick came and the rules call the unit stuck. At
+        /// RepathTick a unit that made progress is not due, and its next check (RepathTick, ProgressRemaining) is set in
+        /// <paramref name="path"/> for the caller to write.
+        /// </summary>
+        private bool CheckPartialLeg(ref PathState path, float2 position, DynamicBuffer<PathWaypoint> waypoints,
+            float reachDistance, in StepContext step)
+        {
+            if (math.distance(position, waypoints[waypoints.Length - 1].Position) <= reachDistance)
+            {
+                return true;
+            }
+
+            float remaining = CalculateRemainingLength(position, waypoints);
+            bool isMiddlePassed = remaining <= path.HalfLegLength
+                && step.Tick >= path.SearchTick + (uint)step.Rules.RepathIntervalTicks;
+            if (isMiddlePassed)
+            {
+                return true;
+            }
+
+            if (step.Tick < path.RepathTick)
+            {
+                return false;
+            }
+
+            if (step.Rules.IsStuck(path.ProgressRemaining, remaining))
+            {
+                return true;
+            }
+
+            path.RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks;
+            path.ProgressRemaining = remaining;
+            return false;
+        }
+
+        /// <summary>The way left: from the position to the first waypoint, then along the waypoints to the last.</summary>
+        private float CalculateRemainingLength(float2 position, DynamicBuffer<PathWaypoint> waypoints)
+        {
+            float length = math.distance(position, waypoints[0].Position);
+            for (int i = 1; i < waypoints.Length; i++)
+            {
+                length += math.distance(waypoints[i - 1].Position, waypoints[i].Position);
+            }
+
+            return length;
+        }
+
+        /// <summary>
         /// Due when the target moved more than RetargetDistance from the planned one, at RepathTick (except on a partial
-        /// path, which is searched again at its end instead), or when a unit with no failed search has no path.
+        /// path, which CheckPartialLeg decides), or when a unit with no failed search has no path.
         /// </summary>
         private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)
         {

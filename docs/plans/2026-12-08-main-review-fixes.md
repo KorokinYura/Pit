@@ -97,7 +97,31 @@
 
 - [ ] `SimTestWorld`'s constructor disposes the World and the blob when anything after `new World` throws (test: a content that fails the bake leaves `World.All` as it was).
 - [ ] Every listed helper that creates a `SimTestWorld` and does more work before returning it disposes it on throw (the `WithoutDecisions` try/catch pattern).
-- [ ] `SimTestWorld.WithoutDecisions` (static) becomes a constructor option (`decisions: false`, `ticks`); its 16 callers are updated.
+- [ ] `SimTestWorld.WithoutDecisions` (static) becomes a constructor option (`decisions: false`, `ticks`); its 15 callers are updated.
 - [ ] Run the full EditMode suite. Commit `test: test worlds disposed on a failed setup (Review fixes Task 5)`.
+
+### Task 3b: Partial paths: a stuck unit searches again, and a leg is searched again at its middle
+
+**Reviewers:** architecture, design, performance
+
+**Decision (Yura, 2026-12-08 16:44 UTC, decision card "Как доделать новый поиск пути для дальних походов?" ("How to finish the new path search for long walks?"), his pick "Вытаскивать + пересчёт на середине" ("pull out + re-search at the middle"): "Застрявший юнит снова ищет путь по таймеру; дальний путь пересчитывается на середине отрезка, не заходя в 'карман'" ("a stuck unit searches again on the timer; a long path is searched again at the middle of its leg instead of walking into the pocket")).** Follow-up to Task 3 (commit 7cc6ada), which made a Partial path with an unchanged target searched again only at its end (or when the target moves). Two effects came out of Task 3:
+- (A) The big field's walker 0 arrives in 1408 ticks instead of 1169, because the end of each leg can lie in a pocket in front of an obstacle. With the tie order alone it took 1162.
+- (B) A unit on a Partial path whose target does not move no longer searches on a timer, so a unit pushed into a wall corner stays stuck until the next order.
+
+**Files:** `Assets/_Pit/Scripts/Sim/Movement/UnitMovementSystem.cs` (`ShouldReplan` and the partial-path state it needs), `PathState` if it needs a field, tests in `Assets/_Pit/Tests/EditMode/Movement/` and `Performance/StressTests.cs`, `docs/design/world-and-locations.md` line 10, guidelines 4.8, `docs/architecture/measurements.md`, and this plan (add this task's section after Task 5).
+
+- [ ] Failing tests first:
+  - `PartialPath_Stuck_SearchesAgainOnTimer`: a unit on a Partial path with an unchanged target that makes no progress (for example held against a wall, or its body blocked) searches again at `RepathTick`.
+  - `PartialPath_Progressing_NoTimerSearch`: a unit on a Partial path walking normally does not search at `RepathTick`; the Task 3 test `PartialPath_TargetUnchanged_NoSearchBeforeEnd` stays green or is adjusted to the middle rule, with the reason given.
+  - `PartialPath_SearchedAgainAtMiddle`: a unit on a Partial path with an unchanged target searches again once it has walked about half of the leg, measured along the path's waypoints or as the builder defines it (say how), before it reaches the leg's end.
+- [ ] (B) **Stuck.** On a Partial path, `RepathTick` makes a search due again only when the unit made no progress since the last check. The builder defines "no progress" with a config field or an existing one, for example distance moved since the last `RepathTick` below a threshold. Name the field and validate it. Complete paths and failed paths keep their current rules.
+- [ ] (A) **Middle of the leg.** A Partial path whose target did not change is due once the unit has passed the middle of the leg, so the next search starts before the pocket at the leg's end. It is still due at the leg's end, and still when the target moves. One search per half-leg at most; no per-tick searching.
+- [ ] Determinism stays (no entity-index order). No allocations, Burst stays.
+- [ ] Measurements, before (current head) and after, in `measurements.md`, through `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` with the editor closed:
+  - the big field's long orders: ticks to arrive per walker (walker 0 was 1169 before Task 3 and 1408 after);
+  - `BigField_PathSearchesPerTick_Printed`: closed cells per tick (605 after Task 3) and the worst tick.
+  - Every long order still arrives within `LongOrderTicks`.
+- [ ] Update design `world-and-locations.md` line 10. The "What the player sees" sentence about walking into the pocket changes. Name fields, not values (rule 13), and tag the rule **[Yura, 2026-12-08]**. Update guidelines 4.8.
+- [ ] Run the Movement and Navigation EditMode tests, the full EditMode suite, the performance run and the PlayMode run. Commit `perf: partial paths searched again at the middle and when stuck (Review fixes Task 3b)`.
 
 Left as tech debt in the roadmap (not in this plan): split `CharacterDecisionSystem` (manual-order following into a struct next to `TargetPick`, with the Plan 03 `SaveLoader` split), off-screen view culling, `EffectTickSystem` read-write access to every unit's buffers, `UnitSensor`'s per-call Temp list. `DeathSystem`'s change filter is not re-proposed: measured with no gain and reverted in `2026-12-07-kill-credit-and-performance.md`.

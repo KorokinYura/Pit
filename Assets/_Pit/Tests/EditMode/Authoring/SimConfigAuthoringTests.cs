@@ -157,6 +157,42 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateMovementRules_CopiesStuckDistance()
+        {
+            _authoring.StuckDistance = 0.08f;
+
+            Assert.That(_authoring.CreateMovementRules().StuckDistance, Is.EqualTo(0.08f));
+        }
+
+        [Test]
+        public void CreateMovementRules_StuckDistanceNotAboveZero_Throws()
+        {
+            _authoring.StuckDistance = 0f;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("StuckDistance"));
+        }
+
+        /// <summary>
+        /// The slowest unit (MinSpeedPercent of BaseMoveSpeed) walks this far in RepathIntervalTicks; a StuckDistance not
+        /// below it would take every slowed unit for a stuck one.
+        /// </summary>
+        [Test]
+        public void CreateMovementRules_StuckDistanceNotBelowSlowestWalk_Throws()
+        {
+            _authoring.BaseMoveSpeed = 2.5f;
+            _authoring.MinSpeedPercent = 10;
+            _authoring.RepathIntervalTicks = 5;
+            _authoring.TicksPerSecond = 10;
+            _authoring.StuckDistance = 0.125f;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException
+                .With.Message.Contains("StuckDistance").And.Message.Contains("MinSpeedPercent"));
+
+            _authoring.StuckDistance = 0.12f;
+            Assert.That(_authoring.CreateMovementRules().StuckDistance, Is.EqualTo(0.12f));
+        }
+
+        [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {
             _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };

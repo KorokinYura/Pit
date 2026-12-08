@@ -88,9 +88,12 @@ namespace Pit.Authoring
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
-        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again from its end.")]
+        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again once past the leg's middle, at its end, or when stuck (StuckDistance).")]
         [Min(1)]
         public int MaxSearchNodes = 8000;
+        [Tooltip("A unit on a partial path whose way left along it shrank by less than this since the last repath check made no progress (held against a wall or blocked) and searches again. Above 0, and below what the slowest unit (MinSpeedPercent of BaseMoveSpeed) walks in RepathIntervalTicks, so a slowed unit is not taken for a stuck one; keep it well below, so a slowest unit that waits a tick or two of the interval still counts as progressing.")]
+        [Min(0.001f)]
+        public float StuckDistance = 0.05f;
 
         [Header("AI")]
         [Min(0f)]
@@ -196,12 +199,21 @@ namespace Pit.Authoring
             return new LevelingRules { XpBase = XpBase };
         }
 
-        /// <summary>Throws ArgumentException unless MaxSearchNodes ≥ 1.</summary>
+        /// <summary>
+        /// Throws ArgumentException unless MaxSearchNodes ≥ 1 and 0 &lt; StuckDistance &lt; the slowest unit's walk in
+        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond).
+        /// </summary>
         public MovementRules CreateMovementRules()
         {
             if (MaxSearchNodes < 1)
             {
                 throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
+            }
+
+            float slowestWalk = BaseMoveSpeed * MinSpeedPercent / 100f * RepathIntervalTicks / TicksPerSecond;
+            if (!(StuckDistance > 0f && StuckDistance < slowestWalk))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 < StuckDistance ({StuckDistance}) < BaseMoveSpeed ({BaseMoveSpeed}) * MinSpeedPercent ({MinSpeedPercent}) / 100 * RepathIntervalTicks ({RepathIntervalTicks}) / TicksPerSecond ({TicksPerSecond}) = {slowestWalk}, so a slowed unit is not taken for a stuck one.");
             }
 
             return new MovementRules
@@ -214,6 +226,7 @@ namespace Pit.Authoring
                 SensorMargin = SensorMargin,
                 FormationGap = FormationGap,
                 MaxSearchNodes = MaxSearchNodes,
+                StuckDistance = StuckDistance,
             };
         }
 

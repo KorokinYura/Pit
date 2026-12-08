@@ -974,7 +974,7 @@ namespace Pit.Tests.Performance
                 var endTicks = Enumerable.Repeat(-1, _walkers.Length).ToArray();
                 var partialTicks = new int[_walkers.Length];
                 var searchTicks = new int[_walkers.Length];
-                var repathTicks = _walkers.Select(walker => _sim.EntityManager.GetComponentData<PathState>(walker).RepathTick).ToArray();
+                var lastSearchTicks = _walkers.Select(walker => _sim.EntityManager.GetComponentData<PathState>(walker).SearchTick).ToArray();
                 var closest = starts.Select((start, i) => math.distance(start, targets[i])).ToArray();
                 for (int tick = 1; tick <= maxTicks && endTicks.Contains(-1); tick++)
                 {
@@ -988,9 +988,10 @@ namespace Pit.Tests.Performance
 
                         var path = _sim.EntityManager.GetComponentData<PathState>(_walkers[i]);
                         partialTicks[i] += path.IsPartial ? 1 : 0;
-                        // Every search sets a new RepathTick (its own tick plus the interval).
-                        searchTicks[i] += path.RepathTick != repathTicks[i] ? 1 : 0;
-                        repathTicks[i] = path.RepathTick;
+                        // Every search sets SearchTick to its own tick; RepathTick also moves on without a search on a
+                        // partial path that made progress, so it can't tell searches apart.
+                        searchTicks[i] += path.SearchTick != lastSearchTicks[i] ? 1 : 0;
+                        lastSearchTicks[i] = path.SearchTick;
                         closest[i] = math.min(closest[i], math.distance(_sim.LocalPosition(_walkers[i]), targets[i]));
                         if (_sim.EntityManager.GetComponentData<ManualOrder>(_walkers[i]).Kind == ManualOrderKind.None)
                         {
