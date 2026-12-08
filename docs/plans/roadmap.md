@@ -12,6 +12,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
 | Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" done (PR #26); whole-`main` review next |
 | Field art pass | done (PR pending): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
+| Map tile atlas | its own small task, not planned yet (asked by Yura, 2026-12-08): one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |

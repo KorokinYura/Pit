@@ -37,10 +37,14 @@ namespace Pit.Tests.PlayMode
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
     /// the world and the loaded scenes, last the whole run, and the order of the fixtures is not guaranteed (Unity's NUnit
     /// takes [Order] on methods only): it starts the game itself whatever ran before (Quick start), and its tear-down gives
-    /// the world back as it found it (decisions on, its rats gone, no walk orders left, the camera following again), so
-    /// <see cref="SliceSmokeTests"/> may run before or after it.
+    /// the world back as it found it (decisions on, its rats gone, no walk orders left, the camera following again, its
+    /// aspect the screen's), so <see cref="SliceSmokeTests"/> may run before or after it. It runs at two screen sizes, the
+    /// batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
+    /// chosen, so the wider screen shows, picks and fills more cells.
     /// </summary>
     [Category("Performance")]
+    [TestFixture(640, 480)]
+    [TestFixture(1920, 1080)]
     public sealed class WallDenseFieldTests
     {
         private const string FieldKey = "field";
@@ -63,10 +67,19 @@ namespace Pit.Tests.PlayMode
         private const float ScreenMargin = 0.1f;
 
         private readonly List<Entity> _spawned = new List<Entity>();
+        private readonly int _width;
+        private readonly int _height;
         private float _timeScale;
         private bool _decisionsOff;
         private int _locationIndex = -1;
-        private CameraRig? _camera;
+        private CameraRig? _rig;
+        private Camera? _camera;
+
+        public WallDenseFieldTests(int width, int height)
+        {
+            _width = width;
+            _height = height;
+        }
 
         [SetUp]
         public void SetUp()
@@ -90,7 +103,9 @@ namespace Pit.Tests.PlayMode
                 _locationIndex = -1;
             }
 
-            _camera?.Follow();
+            _rig?.Follow();
+            _rig = null;
+            _camera?.ResetAspect();
             _camera = null;
         }
 
@@ -130,15 +145,18 @@ namespace Pit.Tests.PlayMode
             var characterCell = grid.ToCell(entityManager.GetComponentData<LocalTransform>(FindCharacter(entityManager, watched.Index)).Position.xy);
 
             // Zoomed out as far as a player can, then panned to where the screen shows the most props.
-            _camera = container.Resolve<CameraRig>();
+            _rig = container.Resolve<CameraRig>();
             var config = container.Resolve<PresentationConfig>();
             var scene = container.Resolve<PresentationScene>();
             var projection = container.Resolve<IsoProjection>();
             var drawnMap = container.Resolve<MapView>().Instance;
             Assert.That(drawnMap, Is.Not.Null, "the field's map is drawn");
             var map = drawnMap!;
-            using var frames = new RenderedFrames(_game, scene.Camera);
-            _camera.Zoom((config.MaxZoom - _camera.CurrentZoom) / config.ZoomStep);
+            // The screen's aspect before anything reads what is on screen.
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            _rig.Zoom((config.MaxZoom - _rig.CurrentZoom) / config.ZoomStep);
             for (int frame = 0; frame < SettleFrames; frame++)
             {
                 yield return frames.Next(false);
@@ -187,7 +205,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_camera.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {MeasuredFrames} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {MeasuredFrames} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             Assert.That(average, Is.LessThan(FrameCeilingMs));
         }
@@ -201,9 +219,10 @@ namespace Pit.Tests.PlayMode
             var camera = scene.Camera;
             var offset = scene.ViewRoot.TransformPoint(projection.ToView((float2)cell + 0.5f)) - scene.CameraTarget.position;
             // Pan moves the target by minus the dragged screen distance in world units, times PanSpeed.
+            // pixelHeight is the batchmode screen's (480) at both sizes, not the render target's: Pan uses it too, so they agree.
             float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight * config.PanSpeed;
             var drag = new Vector2(-Vector3.Dot(offset, camera.transform.right), -Vector3.Dot(offset, camera.transform.up)) / worldPerPixel;
-            _camera!.Pan(drag);
+            _rig!.Pan(drag);
         }
 
         /// <summary>The cells whose centers the camera shows, away from the screen's edges.</summary>

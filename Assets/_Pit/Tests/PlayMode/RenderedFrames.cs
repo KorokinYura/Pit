@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using NUnit.Framework;
 using Unity.Profiling;
 using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
@@ -12,8 +13,9 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.PlayMode
 {
     /// <summary>
-    /// The rendered frames of a performance test: every frame renders the main camera into a texture, as the game view
-    /// would (a batchmode editor has no Game view, so nothing else renders it), and a measured frame records its time
+    /// The rendered frames of a performance test: every frame renders the main camera into a texture of the given screen
+    /// size, as the game view would (a batchmode editor has no Game view, so nothing else renders it; the test sets the
+    /// camera's aspect to the size's, checked here), and a measured frame records its time
     /// (<see cref="Time.unscaledDeltaTime"/>), the render call's time and the render counters (batches, draw calls,
     /// SetPass calls; 0 where the editor does not count them), and the main profiler markers of the frame (the player loop's
     /// phases, the system groups, Pit's own markers, garbage collection, shader and asset loading), so the slowest frame can
@@ -30,12 +32,13 @@ namespace Pit.Tests.PlayMode
         private readonly List<(string Name, ProfilerRecorder Recorder)> _markers = new List<(string, ProfilerRecorder)>();
         private readonly List<double[]> _markerMs = new List<double[]>();
 
-        public RenderedFrames(GameScenes game, Camera camera)
+        public RenderedFrames(GameScenes game, Camera camera, int width, int height)
         {
+            Assert.That(camera.aspect, Is.EqualTo((float)width / height).Within(1e-4f), $"the camera shows a {width}x{height} screen's aspect");
             _game = game;
             _camera = camera;
-            Width = camera.pixelWidth > 0 ? camera.pixelWidth : 1280;
-            Height = camera.pixelHeight > 0 ? camera.pixelHeight : 720;
+            Width = width;
+            Height = height;
             _target = new RenderTexture(Width, Height, 24);
             _batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
