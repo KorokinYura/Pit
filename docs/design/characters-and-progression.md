@@ -3,6 +3,7 @@
 ## Roster and hiring
 
 - The player hires characters in the tavern through a character editor; appearance (skin, face, hair) is built from the same sprite layers as gear. **[Yura]** (Planned: the editor comes with the UI.)
+- Every new character (each hire, the free first character of a new game included) starts wearing its class's starting gear: basic main-slot equipment, fresh (not enhanced), free, worn rather than put in the inventory. **[Yura, 2026-12-08]** The list per class: `StartingGear` on the class asset; the content build rejects an item that is not main-slot equipment, one above the starting rank (basic gear is rank 0), or one that finds no free slot next to the items listed before it. **[builder]** Characters already in a save keep exactly their saved equipment. **[Yura, 2026-12-08]**
 - A hired character lives for the whole game. Characters not assigned to a group stay in the **pool** in the hub.
 - Hiring costs the same for every new character, and the cost is deliberately high early on. The first character is free. **[Yura]** Values: `HireCost`, `FreeHires` (config).
 - Only **starter classes** (`IsStarter` on the class) can be picked for the first character: they are self-sufficient solo, which lowers the entry barrier. **[Yura]** Planned: the first character is created in the character editor when a new game starts, not in the tavern, and the tutorial follows (see [new-game-and-tutorial.md](new-game-and-tutorial.md)). **[Yura, 2026-12-07]**

@@ -19,7 +19,7 @@ MonoBehaviour:
   - 3
   UnloadEveryMinutes: 10
   Scenarios:
-  - Name: field L1 bare
+  - Name: field L1 starting gear
     Location: {fileID: 11400000, guid: 748a0f023d52aaa4fae474890d26243c, type: 2}
     Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
     Characters: 1
@@ -43,7 +43,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: 4d5b5cedde29cf442a491e23fea140c0, type: 2}
     - {fileID: 11400000, guid: eb082612e13311e4680e7c6737a1037a, type: 2}
     - {fileID: 11400000, guid: 3156c090163e050419a241c39430d92d, type: 2}
-  - Name: cellar L1 bare
+  - Name: cellar L1 starting gear
     Location: {fileID: 11400000, guid: 7537ed7df613e0149b082ec011dd54da, type: 2}
     Class: {fileID: 11400000, guid: fbac4a7924dc21f4bb0a3b05ea3ff36f, type: 2}
     Characters: 1

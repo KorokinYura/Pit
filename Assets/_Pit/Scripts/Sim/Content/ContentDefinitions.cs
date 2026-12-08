@@ -38,6 +38,8 @@ namespace Pit.Sim.Content
         public List<string> Skills = new List<string>();
         /// <summary>Learned later in the hub; none of them is also in <see cref="Skills"/>.</summary>
         public List<LearnableSkillDefinition> Learnable = new List<LearnableSkillDefinition>();
+        /// <summary>Main-slot equipment a new character of the class starts wearing; at most one item per slot.</summary>
+        public List<string> StartingGear = new List<string>();
     }
 
     /// <summary>A skill a class learns in the hub: free when it costs no gold and needs no book.</summary>

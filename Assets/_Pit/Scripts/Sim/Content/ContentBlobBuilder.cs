@@ -51,7 +51,7 @@ namespace Pit.Sim.Content
             try
             {
                 ref var root = ref builder.ConstructRoot<ContentBlob>();
-                BuildClasses(ref builder, ref root, definitions.Classes, ids);
+                BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
@@ -70,7 +70,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void BuildClasses(ref BlobBuilder builder, ref ContentBlob root, List<ClassDefinition> definitions, KnownIds ids)
+        private void BuildClasses(ref BlobBuilder builder, ref ContentBlob root, List<ClassDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = SortById(definitions, characterClass => characterClass.Key);
             var array = builder.Allocate(ref root.Classes, sorted.Count);
@@ -90,7 +90,67 @@ namespace Pit.Sim.Content
                 BuildSkillIds(ref builder, ref entry.SkillIds, definition.Skills, ids, definition.Key);
                 RejectPassive(definition.BasicAttackSkill, definition.Skills, ids, definition.Key);
                 BuildLearnable(ref builder, ref entry, definition, ids);
+                BuildStartingGear(ref builder, ref entry, definition, itemDefinitions, ids);
             }
+        }
+
+        /// <summary>
+        /// Starting gear is basic main-slot equipment (the starting rank); each item takes the first free layout slot it
+        /// fits, a two-handed weapon only with the off hand free and nothing in the off hand next to it (the game's hand
+        /// rule, EquipmentFit.BlocksOffHand). An item with no such slot left is rejected, so the gear never needs two items
+        /// in one slot.
+        /// </summary>
+        private void BuildStartingGear(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, List<ItemDefinition> itemDefinitions, KnownIds ids)
+        {
+            var layout = default(EquipmentLayout);
+            var fit = default(EquipmentFit);
+            var worn = new EquipmentType[layout.Count];
+            var gear = builder.Allocate(ref entry.StartingGear, definition.StartingGear.Count);
+            for (int g = 0; g < definition.StartingGear.Count; g++)
+            {
+                var key = definition.StartingGear[g];
+                var itemId = ResolveRequired(key, ids.Items, "item", definition.Key);
+                var item = itemDefinitions.Find(candidate => candidate.Key == key);
+                if (item.Kind != ItemKind.Equipment || !fit.IsMain(item.Equipment))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}', which is not main-slot equipment.");
+                }
+
+                if (item.Rank > 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}' of rank {item.Rank}; starting gear is of the starting rank (0).");
+                }
+
+                int slot = FindFreeSlot(item.Equipment, worn, layout, fit);
+                if (slot < 0)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}', but no free slot fits it next to the gear listed before it.");
+                }
+
+                worn[slot] = item.Equipment;
+                gear[g] = new StartingGearBlob { ItemId = itemId, Slot = slot };
+            }
+        }
+
+        private int FindFreeSlot(EquipmentType type, EquipmentType[] worn, EquipmentLayout layout, EquipmentFit fit)
+        {
+            int offHand = layout.SlotOf(EquipmentSlotKind.OffHand);
+            bool isOffHandBlocked = fit.BlocksOffHand(worn[layout.SlotOf(EquipmentSlotKind.MainHand)]);
+            if (fit.BlocksOffHand(type) && worn[offHand] != EquipmentType.None)
+            {
+                return -1;
+            }
+
+            for (int slot = 0; slot < layout.Count; slot++)
+            {
+                bool isBlockedHand = slot == offHand && isOffHandBlocked;
+                if (worn[slot] == EquipmentType.None && !isBlockedHand && fit.Fits(type, layout.KindAt(slot)))
+                {
+                    return slot;
+                }
+            }
+
+            return -1;
         }
 
         /// <summary>Learnable skills are not class skills, each listed once, from level 1, at a non-negative cost, with a SkillBook if any.</summary>

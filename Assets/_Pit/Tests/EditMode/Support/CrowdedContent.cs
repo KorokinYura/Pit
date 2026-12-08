@@ -45,10 +45,9 @@ namespace Pit.Tests.Support
                 Skills = new List<string> { "slash", "battle_cry" },
             });
 
-            // Test stand-ins for the shipped cloth armor and boots: the same keys, so the shipped looks draw them and the view
-            // stress tests can dress characters in four drawn pieces (the test content has a shipped weapon and helmet, not
-            // these). Their stats and prices are the test's own, not the shipped ones.
-            content.Items.Add(new ItemDefinition { Key = "cloth_armor", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Armor, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
+            // A test stand-in for the shipped cloth boots: the same key, so the shipped looks draw it and the view stress tests
+            // can dress characters in four drawn pieces (the test content has a shipped weapon, helmet and cloth_armor, not
+            // boots). Its stats and price are the test's own, not the shipped ones.
             content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
 
             int columns = (int)math.ceil(math.sqrt(enemiesPerLocation));

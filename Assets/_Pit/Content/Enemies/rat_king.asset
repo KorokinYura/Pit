@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
   Stats:
     MaxHp: 120
-    Attack: 10
+    Attack: 16
     Defense: 2
     DebuffResist: 0
     AttackSpeed: 100

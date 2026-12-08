@@ -12,7 +12,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Records, into a command buffer, a level 1 character in the pool, not fallen: stats from the given base stats, auto
     /// control, empty inventory and equipment, the default heal threshold, no skill cooldowns, the class skills except the
-    /// basic attack as known skills, and a skill bar with them, looped, from slot 0.
+    /// basic attack as known skills, and a skill bar with them, looped, from slot 0. <see cref="CreateNew"/> also dresses
+    /// it in its class's starting gear; <see cref="Create"/> leaves it bare for a caller that fills the equipment itself.
     /// </summary>
     public struct CharacterFactory
     {
@@ -23,7 +24,22 @@ namespace Pit.Sim.Roster
             _commands = commands;
         }
 
+        /// <summary>
+        /// A newly hired character: it wears fresh copies (no instance, so enhancement 0, as a bought item) of its class's
+        /// starting gear, free and outside the inventory; its permanent stats are flagged, so the gear counts from the hire.
+        /// </summary>
+        public Entity CreateNew(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config)
+        {
+            return Build(persistentId, name, ref characterClass, baseStats, config, true);
+        }
+
+        /// <summary>A character with empty equipment, for a caller that restores its own (a loaded save).</summary>
         public Entity Create(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config)
+        {
+            return Build(persistentId, name, ref characterClass, baseStats, config, false);
+        }
+
+        private Entity Build(ulong persistentId, in FixedString64Bytes name, ref ClassBlob characterClass, in StatBlock baseStats, in SimConfig config, bool wearsStartingGear)
         {
             var character = _commands.CreateEntity();
             _commands.AddComponent(character, new PersistentId { Value = persistentId });
@@ -44,7 +60,7 @@ namespace Pit.Sim.Roster
             var inventory = _commands.AddBuffer<InventorySlot>(character);
             inventory.Resize(config.InventorySlotCount, NativeArrayOptions.ClearMemory);
 
-            AddEquipment(character);
+            AddEquipment(character, ref characterClass, wearsStartingGear);
             AddKnownSkills(character, ref characterClass);
             AddSkillBar(character, ref characterClass, config.SkillBarSlotCount);
             return character;
@@ -62,7 +78,8 @@ namespace Pit.Sim.Roster
             }
         }
 
-        private void AddEquipment(Entity character)
+        /// <summary>Every layout slot, empty or with the starting gear (the builder checked that each item fits its slot).</summary>
+        private void AddEquipment(Entity character, ref ClassBlob characterClass, bool wearsStartingGear)
         {
             var layout = default(EquipmentLayout);
             var equipment = _commands.AddBuffer<EquipmentSlot>(character);
@@ -72,8 +89,15 @@ namespace Pit.Sim.Roster
                 equipment[slot] = new EquipmentSlot { Kind = layout.KindAt(slot) };
             }
 
+            int worn = wearsStartingGear ? characterClass.StartingGear.Length : 0;
+            for (int g = 0; g < worn; g++)
+            {
+                var gear = characterClass.StartingGear[g];
+                equipment[gear.Slot] = new EquipmentSlot { Kind = layout.KindAt(gear.Slot), ItemId = gear.ItemId };
+            }
+
             _commands.AddComponent<PermanentStatsChanged>(character);
-            _commands.SetComponentEnabled<PermanentStatsChanged>(character, false);
+            _commands.SetComponentEnabled<PermanentStatsChanged>(character, worn > 0);
         }
 
         private void AddSkillBar(Entity character, ref ClassBlob characterClass, int slotCount)

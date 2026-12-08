@@ -136,9 +136,10 @@ namespace Pit.Tests.PlayMode
             _game.Save(screenshot, ScreenshotName);
             Object.Destroy(screenshot);
 
-            // A new hire wears nothing: dress the hero in one shipped item per drawn slot for a picture of the gear (the
-            // equipment buffer is written as SimTestWorld.Equip does). With the decisions off and everyone stopped, the
-            // hero stands alone, so no other unit's bar or number covers it, until no number is left on screen.
+            // A new hire wears only its class's starting gear: dress the hero in one shipped item per drawn slot for a
+            // picture of the gear (the equipment buffer is written as SimTestWorld.Equip does). With the decisions off and
+            // everyone stopped, the hero stands alone, so no other unit's bar or number covers it, until no number is left
+            // on screen.
             _game.SetDecisions(false);
             _decisionsOff = true;
             StandAlone(world.EntityManager, watched.Index, hero);

@@ -22,7 +22,7 @@
 |---|---|---|
 | M1 — hits land on the swing | 1–4 | Press Play: damage numbers pop a moment after an attack starts (white on enemies, orange and bigger for crits, red on characters), heals show green numbers; the debug panel switches damage and heal numbers off, and the choice survives a restart; a move order cancels a swing |
 | M2 — painted maps | 5–7b | Open a location's map prefab, paint walls with the tile palette, press Play: the units walk around the new walls; paint bushes as decor, trees and fences as walls; a larger field with grass shades, a road, groves and fence lines in both directions, nearer props drawn over farther ones |
-| M3 — characters | 8–11 | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped |
+| M3 — characters | 8–11b | Units are animated sprites facing 4 directions: idle, walk, a swing whose hit frame meets the damage number, a death; a character's weapon, shield, helmet, armor, gloves and boots are drawn and change when re-equipped; a new character starts in cloth armor |
 
 ## Global Constraints
 
@@ -634,3 +634,35 @@ Skills: `manage-sprite-atlas` (V2 atlas, batchmode), `sprite-editor` (slicing an
 - [ ] **Step 3: Generate the sheets and the atlas; fill the looks.**
 - [ ] **Step 4: Run the whole EditMode suite, `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` and `-Platform PlayMode`** (editor closed). A ceiling missed goes to Yura with the profile before anything is optimized.
 - [ ] **Step 5: Commit** `feat: shipped placeholder looks and atlas (Plan 04 Task 11)`. M3's PR follows; then the whole-`main` review by every role.
+
+### Task 11b: Starting body armor, a stronger rat king, copper ring in the shop
+
+**Reviewers:** architecture, design
+
+Yura's answers to M3's report (2026-12-08).
+
+**Files:**
+- Modify: `ContentAssets/ClassAsset.cs` (`public List<ItemAsset> StartingGear = new List<ItemAsset>();` with a tooltip: main-slot equipment a new character of this class starts wearing), the content converter and `ContentDefinitions.cs` / `ContentBlob.cs` / `ContentBlobBuilder.cs` (the class blob gets its starting gear as item ids and their slots; the builder rejects an entry that is not main-slot equipment or two entries for one slot, as it rejects other bad content), `Content/Classes/warrior.asset` (`StartingGear`: `cloth_armor`)
+- Modify: character creation (`HireCharacterSystem` and the first character of a new game, through one shared path such as the unit factory or a roster rule): a new character is created wearing its class's starting gear fresh and unenhanced, held as a bought item is (no instance entity); no gold is spent and nothing goes to the inventory. Characters in existing saves are untouched (no migration).
+- Modify: `Content/Enemies/rat_king.asset`: raise `rat_king`'s `Attack` (the builder's number, Yura tunes it; Yura asked for a stronger boss instead of a weaker cloth set); any test that pins `rat_king`'s attack
+- Modify: `Content/Shops/general_store.asset` sells the jewelry `copper_ring` too (**[builder]**; the shop sells every starting-rank main-slot item, and jewelry has no rank); tests that count shop entries
+- Modify: `Tests/PlayMode/SliceSmokeTests.cs` if it asserts that the hero wears nothing (the hero now wears `cloth_armor`)
+- Modify: characters-and-progression.md (a new character starts in its class's starting gear, **[Yura, 2026-12-08]**), economy.md (the shop's goods list: `copper_ring`), any design doc that names `rat_king`'s attack (the field name, not the value), `CLAUDE.md` rule 10 (PlayMode has the smoke test and the rendered performance test, both through `tools/run-editmode-tests.ps1`)
+- Test: roster/hire tests, new-game bootstrap tests, content converter and blob tests, `Tests/EditMode/Content/` shipped-content checks
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void Hire_WearsClassStartingGear()               // cloth_armor in the Armor slot, enhancement 0
+[Test] public void NewGame_FirstCharacter_WearsStartingGear()
+[Test] public void StartingGear_NotFromGold()                  // gold unchanged, inventory unchanged
+[Test] public void Converter_BakesStartingGear()               // the class blob lists the items
+[Test] public void Builder_RejectsStartingGearOutsideMainSlots() // and two items for one slot
+[Test] public void EveryShippedClass_StartingGearFitsMainSlots()
+[Test] public void GeneralStore_SellsEveryStartingRankItem()   // every starting-rank main-slot item, and copper_ring
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.** Starting gear is content: no item key appears in code.
+- [ ] **Step 4: Run the touched fixtures and the whole EditMode suite.** Report `rat_king`'s real damage per hit against the warrior at level 1 naked, in the rank-0 kit, and in the full kit with the cloth set (from the shipped stats and `CombatRules`), old and new.
+- [ ] **Step 5: Commit** `feat: starting body armor, stronger rat king, copper ring in shop (Plan 04 Task 11b)`.

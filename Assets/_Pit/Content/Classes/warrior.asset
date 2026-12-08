@@ -108,3 +108,5 @@ MonoBehaviour:
     Level: 3
     GoldCost: 0
     Book: {fileID: 0}
+  StartingGear:
+  - {fileID: 11400000, guid: 71d61fafdaada1f4a91f6d64cc3ee873, type: 2}
