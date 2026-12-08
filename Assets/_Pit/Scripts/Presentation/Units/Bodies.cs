@@ -186,7 +186,7 @@ namespace Pit.Presentation.Units
             }
 
             _layers.HideOffHand(view);
-            var facing = Facing.FrontRight;
+            var facing = Facing.Right;
             bool isFalling = false;
             if (_victims.Contains(character) && unitViews.TryGet(character, out var unitView))
             {

@@ -18,6 +18,6 @@ namespace Pit.ContentAssets
         public Color Tint = Color.white;
 
         /// <summary>The attack clip is complete and <see cref="AttackHitFrame"/> is one of its frames.</summary>
-        public bool IsAttackComplete => Attack.IsComplete && AttackHitFrame >= 0 && AttackHitFrame < Attack.Front.Length;
+        public bool IsAttackComplete => Attack.IsComplete && AttackHitFrame >= 0 && AttackHitFrame < Attack.Frames.Length;
     }
 }

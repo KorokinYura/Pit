@@ -6,34 +6,22 @@ namespace Pit.Presentation.Units
     public readonly struct FacingRules
     {
         /// <summary>
-        /// The facing of a body that moved by <paramref name="screenDelta"/>: right when x ≥ 0, back when y &gt; 0. A move
-        /// shorter than <paramref name="threshold"/> keeps <paramref name="previous"/>; a move whose x (or y) is less than
-        /// <paramref name="deadZone"/> of its length keeps the previous side (or front/back), so a straight vertical (or
-        /// horizontal) move doesn't flip on rounding noise.
+        /// The facing of a body that moved by <paramref name="screenDelta"/>: right when x &gt; 0, left when x &lt; 0. A move
+        /// shorter than <paramref name="threshold"/> keeps <paramref name="previous"/>, and so does a move whose x is at
+        /// most <paramref name="deadZone"/> of its length (x = 0 always), so a straight vertical move never flips.
         /// </summary>
         public Facing From(Vector2 screenDelta, Facing previous, float threshold, float deadZone)
         {
             float length = screenDelta.magnitude;
-            if (length < threshold || length <= 0f)
+            if (length < threshold || length <= 0f || Mathf.Abs(screenDelta.x) <= deadZone * length)
             {
                 return previous;
             }
 
-            float margin = deadZone * length;
-            bool isRight = Mathf.Abs(screenDelta.x) >= margin ? screenDelta.x >= 0f : !IsMirrored(previous);
-            bool isBack = Mathf.Abs(screenDelta.y) >= margin ? screenDelta.y > 0f : IsBack(previous);
-            if (isBack)
-            {
-                return isRight ? Facing.BackRight : Facing.BackLeft;
-            }
-
-            return isRight ? Facing.FrontRight : Facing.FrontLeft;
+            return screenDelta.x > 0f ? Facing.Right : Facing.Left;
         }
 
-        /// <summary>The left facings are the right ones' mirror images.</summary>
-        public bool IsMirrored(Facing facing) => facing == Facing.FrontLeft || facing == Facing.BackLeft;
-
-        /// <summary>The back facings draw the clips' back frames.</summary>
-        public bool IsBack(Facing facing) => facing == Facing.BackRight || facing == Facing.BackLeft;
+        /// <summary>Left is the drawn right side's mirror image.</summary>
+        public bool IsMirrored(Facing facing) => facing == Facing.Left;
     }
 }

@@ -29,46 +29,29 @@ MonoBehaviour:
   BodyRadius: 0.39
   Look:
     Idle:
-      Front:
+      Frames:
       - {fileID: -78133669, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: -1896399899, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      Back:
-      - {fileID: -710996828, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: -1515507828, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       FramesPerSecond: 3
     Walk:
-      Front:
+      Frames:
       - {fileID: 12276064, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 1457691260, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 329610650, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: -123528048, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      Back:
-      - {fileID: -1926493809, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: -2085630909, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: 1087814357, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: -525219928, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       FramesPerSecond: 8
     Attack:
-      Front:
+      Frames:
       - {fileID: -679607407, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 1109910320, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: -852441534, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 516716091, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      Back:
-      - {fileID: 1437131497, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: 2112208081, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: 1549404777, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: 1598848650, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       FramesPerSecond: 10
     Die:
-      Front:
+      Frames:
       - {fileID: -692055572, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 1257800096, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       - {fileID: 378871203, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      Back:
-      - {fileID: 1038538189, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: -2109488631, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
-      - {fileID: 856997267, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}

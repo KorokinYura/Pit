@@ -63,8 +63,7 @@ namespace Pit.Tests.Support
                 Tint = new Color(0.8f, 0.8f, 0.8f),
             };
             Config.UnitLayer = "Units";
-            Config.FrontLayerOrder = new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
-            Config.BackLayerOrder = new[] { UnitLayer.OffHand, UnitLayer.MainHand, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet };
+            Config.LayerOrder = new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
             Config.MoveThreshold = 0.05f;
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;
@@ -159,14 +158,13 @@ namespace Pit.Tests.Support
             return Track(Sprite.Create(texture, new Rect(0f, 0f, 4f, 4f), pivot, 4f));
         }
 
-        /// <summary>A clip of distinct generated frames (pivot at the feet), as many back frames as front ones.</summary>
+        /// <summary>A clip of distinct generated frames (pivot at the feet).</summary>
         public SpriteClip CreateClip(int frames)
         {
-            var clip = new SpriteClip { Front = new Sprite[frames], Back = new Sprite[frames] };
+            var clip = new SpriteClip { Frames = new Sprite[frames] };
             for (int i = 0; i < frames; i++)
             {
-                clip.Front[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));
-                clip.Back[i] = CreateSprite(Color.gray, new Vector2(0.5f, 0f));
+                clip.Frames[i] = CreateSprite(Color.white, new Vector2(0.5f, 0f));
             }
 
             return clip;

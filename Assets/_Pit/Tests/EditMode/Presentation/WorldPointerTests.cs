@@ -107,7 +107,7 @@ namespace Pit.Tests.Presentation
             var king = _sim.SpawnEnemy("rat_king", "field", new float2(8.5f, 8.5f));
             _sim.Tick();
             Draw();
-            var sprite = _rig.Looks.ForEnemy(new ContentId("rat_king")).Idle.Front[0].bounds;
+            var sprite = _rig.Looks.ForEnemy(new ContentId("rat_king")).Idle.Frames[0].bounds;
             var feet = FeetInView(king);
             var bounds = FindVisible(king).PickBounds;
             Assert.That(bounds.xMin, Is.EqualTo(feet.x + sprite.min.x).Within(1e-4f));

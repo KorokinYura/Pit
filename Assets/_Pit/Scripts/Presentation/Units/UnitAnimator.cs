@@ -6,7 +6,7 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// What a unit view shows of its look: the facing and clip from its drawn movement and its swings, and the clip's
     /// frame over time, on the body and on every shown gear layer (the same clip and frame; <see cref="UnitLayers"/>).
-    /// Writes the sprites only when the frame, the front/back side, the look or the gear changed. Looping clips
+    /// Writes the sprites only when the frame, the look or the gear changed (a turn only mirrors). Looping clips
     /// (idle, walk) run at a phase taken from the entity index, so units that start together don't animate in step;
     /// clips played once (attack, die) start at their first frame and a new tick's move neither turns them nor switches
     /// them to walk or idle: attack plays out facing its target (then the view stands) unless its swing is cancelled or,
@@ -26,12 +26,12 @@ namespace Pit.Presentation.Units
             CheckThresholds();
         }
 
-        /// <summary>A view just taken for a unit (its look applied): facing front right, idle, at the index's phase.</summary>
+        /// <summary>A view just taken for a unit (its look applied): facing right, idle, at the index's phase.</summary>
         public void Begin(UnitView view, int entityIndex, float now)
         {
             view.Phase = Phase(entityIndex);
             view.SwingStart = null;
-            Turn(view, Facing.FrontRight, isNew: true);
+            Turn(view, Facing.Right, isNew: true);
             Play(view, UnitClip.Idle, now, isNew: true);
         }
 
@@ -102,7 +102,7 @@ namespace Pit.Presentation.Units
         public float DieSeconds(UnitView view)
         {
             var die = view.Look!.Die;
-            return die.Front.Length / die.FramesPerSecond;
+            return die.Frames.Length / die.FramesPerSecond;
         }
 
         /// <summary>Shows the clip's frame for now, written only when it changed.</summary>
@@ -121,9 +121,7 @@ namespace Pit.Presentation.Units
                 return;
             }
 
-            bool isBack = _facing.IsBack(view.Facing);
-            var clip = ClipOf(view.Look!, view.Clip);
-            view.Body.sprite = isBack ? clip.Back[frame] : clip.Front[frame];
+            view.Body.sprite = ClipOf(view.Look!, view.Clip).Frames[frame];
             // Gear clips are as long as the body's (checked when applied), so they show the body's frame.
             var layerClips = view.LayerClips;
             for (int layer = 0; layer < layerClips.Length; layer++)
@@ -131,8 +129,7 @@ namespace Pit.Presentation.Units
                 var gear = layerClips[layer];
                 if (gear != null)
                 {
-                    var gearClip = ClipOf(gear, view.Clip);
-                    view.Renderers[layer].sprite = isBack ? gearClip.Back[frame] : gearClip.Front[frame];
+                    view.Renderers[layer].sprite = ClipOf(gear, view.Clip).Frames[frame];
                 }
             }
 
@@ -148,11 +145,11 @@ namespace Pit.Presentation.Units
             switch (view.Clip)
             {
                 case UnitClip.Attack:
-                    return _player.AttackFrame(clip.Front.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
+                    return _player.AttackFrame(clip.Frames.Length, look.AttackHitFrame, clip.FramesPerSecond, elapsed, view.SecondsToImpact);
                 case UnitClip.Die:
-                    return _player.OnceFrame(clip.Front.Length, clip.FramesPerSecond, elapsed);
+                    return _player.OnceFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
                 default:
-                    return _player.LoopFrame(clip.Front.Length, clip.FramesPerSecond, elapsed);
+                    return _player.LoopFrame(clip.Frames.Length, clip.FramesPerSecond, elapsed);
             }
         }
 
@@ -170,6 +167,10 @@ namespace Pit.Presentation.Units
             }
         }
 
+        /// <summary>
+        /// Mirrors the view for a facing; a turn shows the same sprites, so it writes none. A view just taken
+        /// (<paramref name="isNew"/>) also gets its layers sorted.
+        /// </summary>
         private void Turn(UnitView view, Facing facing, bool isNew)
         {
             if (!isNew && facing == view.Facing)
@@ -177,16 +178,10 @@ namespace Pit.Presentation.Units
                 return;
             }
 
-            if (isNew || _facing.IsMirrored(facing) != _facing.IsMirrored(view.Facing))
+            view.Layers.localScale = new Vector3(_facing.IsMirrored(facing) ? -1f : 1f, 1f, 1f);
+            if (isNew)
             {
-                view.Layers.localScale = new Vector3(_facing.IsMirrored(facing) ? -1f : 1f, 1f, 1f);
-            }
-
-            // Mirroring alone shows the same sprite; only the other side's frames (and layer order) need a write.
-            if (isNew || _facing.IsBack(facing) != _facing.IsBack(view.Facing))
-            {
-                _layers.Order(view, facing);
-                view.Frame = -1;
+                _layers.Order(view);
             }
 
             view.Facing = facing;
@@ -204,7 +199,7 @@ namespace Pit.Presentation.Units
             if (clip == UnitClip.Idle || clip == UnitClip.Walk)
             {
                 var played = ClipOf(view.Look!, clip);
-                view.ClipStart -= view.Phase * played.Front.Length / played.FramesPerSecond;
+                view.ClipStart -= view.Phase * played.Frames.Length / played.FramesPerSecond;
             }
 
             view.Frame = -1;

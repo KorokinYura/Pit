@@ -48,13 +48,47 @@ namespace Pit.Tests.Content
         }
 
         [Test]
-        public void ShippedLayerOrders_HoldEveryLayerOnce()
+        public void ShippedLayerOrder_HoldsEveryLayerOnce()
         {
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             var layers = (UnitLayer[])System.Enum.GetValues(typeof(UnitLayer));
 
-            Assert.That(config.FrontLayerOrder, Is.EquivalentTo(layers), "front");
-            Assert.That(config.BackLayerOrder, Is.EquivalentTo(layers), "back");
+            Assert.That(config.LayerOrder, Is.EquivalentTo(layers));
+        }
+
+        /// <summary>
+        /// The one layer order is the former front order (Yura, 2026-12-08: units are drawn from the front only), kept
+        /// through the rename and saved under its new name, the back order gone: every layer once, the shield in front of
+        /// the body and every armor piece, the main hand on top.
+        /// </summary>
+        [Test]
+        public void Config_LayerOrder_MigratedFromFrontLayerOrder()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            string yaml = File.ReadAllText(PresentationConfigPath);
+            var order = new List<UnitLayer>(config.LayerOrder);
+
+            Assert.That(order, Is.EquivalentTo((UnitLayer[])System.Enum.GetValues(typeof(UnitLayer))), "every layer once");
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet })
+            {
+                Assert.That(order.IndexOf(UnitLayer.OffHand), Is.GreaterThan(order.IndexOf(layer)), $"the off hand over {layer}");
+            }
+
+            Assert.That(order[^1], Is.EqualTo(UnitLayer.MainHand), "the main hand on top");
+            Assert.That(yaml, Does.Contain("\n  LayerOrder:"), "saved under its new name");
+            Assert.That(yaml, Does.Not.Contain("FrontLayerOrder").And.Not.Contain("BackLayerOrder"));
+        }
+
+        [Test]
+        public void Clip_NoBackFrames_IsComplete()
+        {
+            using var rig = new PresentationRig();
+            var clip = rig.CreateClip(3);
+
+            Assert.That(clip.IsComplete, Is.True, "frames from one side only");
+            Assert.That(new SpriteClip().IsComplete, Is.False, "no frames");
+            clip.Frames[1] = null!;
+            Assert.That(clip.IsComplete, Is.False, "a missing frame");
         }
 
         /// <summary>Every drawn slot (weapon, shield, helmet, armor, gloves, boots) has a shipped item with a look.</summary>
@@ -122,7 +156,7 @@ namespace Pit.Tests.Content
                     AssertFitsRig(item.Look.OffHand, warrior, $"{item.name}: off hand");
                 }
 
-                Assert.That(AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Front[0]), Does.StartWith(GearFolder), $"{item.name}: a gear placeholder sheet");
+                Assert.That(AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]), Does.StartWith(GearFolder), $"{item.name}: a gear placeholder sheet");
                 Assert.That(item.Look.Tint.a, Is.EqualTo(1f), $"{item.name}: tint is opaque");
                 Assert.That(tints.TryAdd(item.Look.Tint, item.name), Is.True, $"{item.name} has a tint of its own (same as {(tints.TryGetValue(item.Look.Tint, out var other) ? other : "")})");
             }
@@ -160,16 +194,15 @@ namespace Pit.Tests.Content
 
                     foreach (var (gear, body) in new[] { (clips.Idle, warrior.Idle), (clips.Walk, warrior.Walk), (clips.Attack, warrior.Attack), (clips.Die, warrior.Die) })
                     {
-                        for (int i = 0; i < body.Front.Length; i++)
+                        for (int i = 0; i < body.Frames.Length; i++)
                         {
-                            foreach (var (sprite, bodySprite) in new[] { (gear.Front[i], body.Front[i]), (gear.Back[i], body.Back[i]) })
-                            {
-                                string label = $"{item.name}: {sprite.name}";
-                                Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
-                                Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
-                                Assert.That(sprite.rect.size, Is.EqualTo(bodySprite.rect.size), label);
-                                Assert.That(sprite.pivot, Is.EqualTo(bodySprite.pivot), label);
-                            }
+                            var sprite = gear.Frames[i];
+                            var bodySprite = body.Frames[i];
+                            string label = $"{item.name}: {sprite.name}";
+                            Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
+                            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
+                            Assert.That(sprite.rect.size, Is.EqualTo(bodySprite.rect.size), label);
+                            Assert.That(sprite.pivot, Is.EqualTo(bodySprite.pivot), label);
                         }
                     }
                 }
@@ -223,19 +256,12 @@ namespace Pit.Tests.Content
                     continue;
                 }
 
-                Assert.That(look.Idle.Front, Has.Length.EqualTo(2), name);
-                Assert.That(look.Walk.Front, Has.Length.EqualTo(4), name);
-                Assert.That(look.Attack.Front, Has.Length.EqualTo(4), name);
+                Assert.That(look.Idle.Frames, Has.Length.EqualTo(2), name);
+                Assert.That(look.Walk.Frames, Has.Length.EqualTo(4), name);
+                Assert.That(look.Attack.Frames, Has.Length.EqualTo(4), name);
                 Assert.That(look.AttackHitFrame, Is.EqualTo(2), name);
-                Assert.That(look.Die.Front, Has.Length.EqualTo(3), name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Front[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
-                foreach (var clip in new[] { look.Idle, look.Walk, look.Attack, look.Die })
-                {
-                    for (int i = 0; i < clip.Front.Length; i++)
-                    {
-                        Assert.That(clip.Back[i], Is.Not.SameAs(clip.Front[i]), $"{name}: front and back frames differ");
-                    }
-                }
+                Assert.That(look.Die.Frames, Has.Length.EqualTo(3), name);
+                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
             }
 
             Assert.That(expected, Is.Empty, "every placeholder has its content asset");
@@ -297,15 +323,15 @@ namespace Pit.Tests.Content
         public void ShippedLooks_WolfAndBandit_Complete()
         {
             var looks = ShippedLooks();
-            float ratWidth = looks.Find(shipped => shipped.Name == "rat").Look.Idle.Front[0].bounds.size.x;
-            float warriorWidth = looks.Find(shipped => shipped.Name == "warrior").Look.Idle.Front[0].bounds.size.x;
+            float ratWidth = looks.Find(shipped => shipped.Name == "rat").Look.Idle.Frames[0].bounds.size.x;
+            float warriorWidth = looks.Find(shipped => shipped.Name == "warrior").Look.Idle.Frames[0].bounds.size.x;
 
             foreach (var (name, width) in new[] { ("wolf", 1.3f * ratWidth), ("bandit", warriorWidth) })
             {
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 AssertComplete(look, name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Front[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
+                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
@@ -322,7 +348,7 @@ namespace Pit.Tests.Content
             var looks = ShippedLooks();
             var rat = looks.Find(shipped => shipped.Name == "rat").Look;
             var king = looks.Find(shipped => shipped.Name == "rat_king").Look;
-            float ratWidth = rat.Idle.Front[0].bounds.size.x;
+            float ratWidth = rat.Idle.Frames[0].bounds.size.x;
 
             foreach (var sprite in Sprites(king))
             {
@@ -377,7 +403,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The enemy sheets' frames are cut at the body's top (no transparent rows above it), so the health bar, placed
-        /// above the first idle front frame's top, sits right above the body. The warrior's frames keep room above the
+        /// above the first idle frame's top, sits right above the body. The warrior's frames keep room above the
         /// head for the helmet layer.
         /// </summary>
         [Test]
@@ -420,17 +446,17 @@ namespace Pit.Tests.Content
             var body = rig.Config.FallbackLook;
             var gear = new GearClips
             {
-                Idle = rig.CreateClip(body.Idle.Front.Length),
-                Walk = rig.CreateClip(body.Walk.Front.Length - 1),
-                Attack = rig.CreateClip(body.Attack.Front.Length),
+                Idle = rig.CreateClip(body.Idle.Frames.Length),
+                Walk = rig.CreateClip(body.Walk.Frames.Length - 1),
+                Attack = rig.CreateClip(body.Attack.Frames.Length),
                 Die = new SpriteClip(),
             };
 
             Assert.That(gear.Misfits(body), Is.EqualTo(new[] { "Walk", "Die" }));
             Assert.That(gear.Fits(body), Is.False);
 
-            gear.Walk = rig.CreateClip(body.Walk.Front.Length);
-            gear.Die = rig.CreateClip(body.Die.Front.Length);
+            gear.Walk = rig.CreateClip(body.Walk.Frames.Length);
+            gear.Die = rig.CreateClip(body.Die.Frames.Length);
 
             Assert.That(gear.Misfits(body), Is.Empty);
             Assert.That(gear.Fits(body), Is.True);
@@ -438,7 +464,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// Every shipped main-slot item's look fits the humanoid rig: its worn clips (and the off-hand clips of every
-        /// one-handed weapon) have as many frames per clip and direction as the warrior's body. An item with no frames at
+        /// one-handed weapon) have as many frames per clip as the warrior's body. An item with no frames at
         /// all in a clip set has no look of that kind and is not drawn, which is no rig mismatch (whether every item has a
         /// look is checked apart).
         /// </summary>
@@ -481,8 +507,7 @@ namespace Pit.Tests.Content
 
             foreach (var (gear, body, clip) in new[] { (clips.Idle, rig.Idle, "idle"), (clips.Walk, rig.Walk, "walk"), (clips.Attack, rig.Attack, "attack"), (clips.Die, rig.Die, "die") })
             {
-                Assert.That(gear.Front, Has.Length.EqualTo(body.Front.Length), $"{name} {clip} front frames");
-                Assert.That(gear.Back, Has.Length.EqualTo(body.Back.Length), $"{name} {clip} back frames");
+                Assert.That(gear.Frames, Has.Length.EqualTo(body.Frames.Length), $"{name} {clip} frames");
                 Assert.That(gear.IsComplete, Is.True, $"{name} {clip}: no missing sprite");
             }
 
@@ -516,12 +541,7 @@ namespace Pit.Tests.Content
         {
             foreach (var clip in new[] { clips.Idle, clips.Walk, clips.Attack, clips.Die })
             {
-                foreach (var sprite in clip.Front)
-                {
-                    yield return sprite;
-                }
-
-                foreach (var sprite in clip.Back)
+                foreach (var sprite in clip.Frames)
                 {
                     yield return sprite;
                 }
@@ -552,12 +572,7 @@ namespace Pit.Tests.Content
         {
             foreach (var clip in new[] { look.Idle, look.Walk, look.Attack, look.Die })
             {
-                foreach (var sprite in clip.Front)
-                {
-                    yield return sprite;
-                }
-
-                foreach (var sprite in clip.Back)
+                foreach (var sprite in clip.Frames)
                 {
                     yield return sprite;
                 }

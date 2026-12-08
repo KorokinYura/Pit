@@ -1,24 +1,24 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pit.ContentAssets
 {
     /// <summary>
-    /// One animation of a body: its frames as seen from the front and from the back (both drawn facing right; the left
-    /// directions are mirrored), played at <see cref="FramesPerSecond"/>.
+    /// One animation of a body: its frames, drawn from the front facing right (facing left is their mirror image),
+    /// played at <see cref="FramesPerSecond"/>.
     /// </summary>
     [Serializable]
     public sealed class SpriteClip
     {
-        [Tooltip("Frames seen from the front (the unit walks toward the viewer), facing right, pivot at the feet.")]
-        public Sprite[] Front = Array.Empty<Sprite>();
-        [Tooltip("Frames seen from the back, as many as the front ones.")]
-        public Sprite[] Back = Array.Empty<Sprite>();
+        [Tooltip("Frames seen from the front (three-quarters toward the viewer), facing right, pivot at the feet.")]
+        [FormerlySerializedAs("Front")]
+        public Sprite[] Frames = Array.Empty<Sprite>();
         [Min(0.01f)]
         public float FramesPerSecond = 8f;
 
-        /// <summary>At least one frame, as many back frames as front ones, none missing, and a positive frame rate.</summary>
-        public bool IsComplete => Front.Length > 0 && Back.Length == Front.Length && FramesPerSecond > 0f && AllSet(Front) && AllSet(Back);
+        /// <summary>At least one frame, none missing, and a positive frame rate.</summary>
+        public bool IsComplete => Frames.Length > 0 && FramesPerSecond > 0f && AllSet(Frames);
 
         private bool AllSet(Sprite[] frames)
         {

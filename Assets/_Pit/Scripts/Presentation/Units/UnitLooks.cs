@@ -54,14 +54,14 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// Where a click hits a body drawn with the look, relative to its feet and unscaled: the bounds of the look's first
-        /// idle front frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
+        /// idle frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
         /// change; read once per look.
         /// </summary>
         public Rect PickBoundsOf(in BodyLook look)
         {
             if (!_pickBounds.TryGetValue(look, out var bounds))
             {
-                var sprite = look.Idle.Front[0].bounds;
+                var sprite = look.Idle.Frames[0].bounds;
                 bounds = new Rect(sprite.min.x, sprite.min.y, sprite.size.x, sprite.size.y);
                 _pickBounds.Add(look, bounds);
             }
@@ -90,7 +90,7 @@ namespace Pit.Presentation.Units
             AddIfIncomplete(incomplete, "Die", fallback.Die);
             if (incomplete.Count > 0)
             {
-                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, front and back of different lengths, or the hit frame outside the attack clip. Units drawn with them will fail.");
+                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or the hit frame outside the attack clip. Units drawn with them will fail.");
             }
         }
 
@@ -138,7 +138,7 @@ namespace Pit.Presentation.Units
                 return look;
             }
 
-            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, front and back of different lengths, or the hit frame outside the attack clip; drawn with the fallback look's.");
+            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or the hit frame outside the attack clip; drawn with the fallback look's.");
             return complete;
         }
 

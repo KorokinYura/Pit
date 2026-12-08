@@ -66,7 +66,7 @@ namespace Pit.Tests.Presentation
             _catalog.Assets.Add(bare);
             // A walk one frame shorter than the warrior's.
             var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon);
-            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Front.Length - 1);
+            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
 
             var assets = new ContentAssetIndex(_catalog);
             _watched = new WatchedLocation(_sim.World);
@@ -153,20 +153,20 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            // Local -y goes right and down the screen: front right, unmirrored.
+            // Local -y goes right and down the screen: facing right, unmirrored.
             StepHero(new float2(0f, -0.25f), 1);
             var view = ViewFor(_hero);
             var sword = Item("rusty_sword").Look.Worn;
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: walking");
             float start = view.ClipStart;
-            for (int i = 0; i < _warrior.Walk.Front.Length; i++)
+            for (int i = 0; i < _warrior.Walk.Frames.Length; i++)
             {
                 _views.Sync(start + (i + 0.5f) / _warrior.Walk.FramesPerSecond);
-                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Walk.Front[i]), $"precondition: body walk frame {i}");
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Walk.Front[i]), $"walk frame {i}");
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Walk.Frames[i]), $"precondition: body walk frame {i}");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Walk.Frames[i]), $"walk frame {i}");
             }
 
-            // A swing at a rat up the local y: back left, the attack clip's back frames.
+            // A swing at a rat up the local y: facing left, mirrored, the same frames.
             var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(_hero) + new float2(0f, 2f));
             _sim.Tick();
             uint tick = _sim.CurrentTick;
@@ -175,7 +175,7 @@ namespace Pit.Tests.Presentation
             float swingStart = _now + 1f;
             DrawAt(swingStart);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: attacking");
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: facing the rat");
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: facing the rat");
             var seen = new HashSet<int>();
             for (float time = swingStart; view.Clip == UnitClip.Attack; time += 0.01f)
             {
@@ -187,130 +187,51 @@ namespace Pit.Tests.Presentation
 
                 int frame = view.Frame;
                 seen.Add(frame);
-                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Back[frame]), "precondition: the body's attack frame");
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Back[frame]), $"attack frame {frame}");
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Frames[frame]), "precondition: the body's attack frame");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Frames[frame]), $"attack frame {frame}");
             }
 
-            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Front.Length), "every attack frame was checked");
-        }
-
-        [Test]
-        public void FacingBack_UsesBackLayerOrder()
-        {
-            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
-            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            AssertOrder(_rig.Config.FrontLayerOrder);
-            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.GreaterThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield in front of a body facing the viewer");
-
-            // Local +x goes right and up the screen.
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
-
-            AssertOrder(_rig.Config.BackLayerOrder);
-            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield behind a body facing away");
-            Assert.That(Item("wooden_shield").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Frames.Length), "every attack frame was checked");
         }
 
         /// <summary>
-        /// The shipped orders (Yura, 2026-12-08): facing the viewer, the shield is drawn in front of the body and every
-        /// armor piece, under the main hand.
+        /// The shipped order (Yura, 2026-12-08): units are drawn from the front only, so the shield is drawn in front of
+        /// the body and every armor piece, under the main hand, whichever way the character walks; a turn only mirrors.
         /// </summary>
         [Test]
-        public void FacingFront_ShieldOverBody()
+        public void Layers_OneOrder_ShieldAlwaysInFront()
         {
-            DrawArmedWithShippedOrders();
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "precondition: facing the viewer");
+            DrawArmedWithShippedOrder();
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "precondition: a new view faces right");
+            AssertOrder(_rig.Config.LayerOrder);
+            AssertShieldInFront("facing right");
+            int written = _layers.SortingWrites;
 
-            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
-            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
-            {
-                Assert.That(shield, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the shield over {layer}");
-            }
+            // Local +y goes left and up the screen.
+            StepHero(new float2(0f, 0.25f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: turned left");
 
-            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(shield), "the main hand on top");
-        }
-
-        /// <summary>The shipped orders: facing away, the shield is drawn behind the body, the main hand still on top.</summary>
-        [Test]
-        public void FacingBack_ShieldUnderBody()
-        {
-            DrawArmedWithShippedOrders();
-
-            // Local +x goes right and up the screen.
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
-
-            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
-            Assert.That(shield, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield under the body");
-            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
-            {
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the main hand over {layer}");
-            }
+            Assert.That(_layers.SortingWrites, Is.EqualTo(written), "a turn writes no sorting");
+            AssertOrder(_rig.Config.LayerOrder);
+            AssertShieldInFront("walking left and up the screen");
         }
 
         [Test]
         public void OrderNamingAnUnknownLayer_LogsAnError_SkipsIt()
         {
-            var order = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
+            var order = (UnitLayer[])_rig.Config.LayerOrder.Clone();
             order[^1] = (UnitLayer)99;
-            _rig.Config.FrontLayerOrder = order;
-            LogAssert.Expect(LogType.Error, new Regex("FrontLayerOrder"));
+            _rig.Config.LayerOrder = order;
+            LogAssert.Expect(LogType.Error, new Regex("LayerOrder"));
             var layers = new UnitLayers(_rig.Assets, _rig.Config);
             var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
 
-            Assert.DoesNotThrow(() => layers.Order(view, Facing.FrontRight));
+            Assert.DoesNotThrow(() => layers.Order(view));
 
             Assert.That(view.Renderers[(int)order[1]].sortingOrder, Is.EqualTo(1), "the known layers are still sorted");
             LogAssert.NoUnexpectedReceived();
-        }
-
-        [Test]
-        public void SameOrderBothFacings_TurnWritesNoSorting()
-        {
-            // One order for both facings.
-            _rig.Config.BackLayerOrder = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
-            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            int written = _layers.SortingWrites;
-            Assert.That(written, Is.GreaterThan(0), "precondition: a new view's layers were sorted");
-
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
-
-            Assert.That(_layers.SortingWrites, Is.EqualTo(written), "no layer's sorting changed, so none was written");
-            AssertOrder(_rig.Config.BackLayerOrder);
-            Assert.That(Item("rusty_sword").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.MainHand).sprite), "the back frames are still drawn");
-        }
-
-        [Test]
-        public void OtherOrderFacingBack_WritesTheChangedSortings()
-        {
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            int written = _layers.SortingWrites;
-            var front = _rig.Config.FrontLayerOrder;
-            var back = _rig.Config.BackLayerOrder;
-            int changed = 0;
-            for (int i = 0; i < front.Length; i++)
-            {
-                changed += System.Array.IndexOf(back, front[i]) != i ? 1 : 0;
-            }
-
-            Assert.That(changed, Is.GreaterThan(0), "precondition: the test orders differ");
-
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
-
-            Assert.That(_layers.SortingWrites - written, Is.EqualTo(changed), "only the layers whose place changed");
-            AssertOrder(back);
         }
 
         [Test]
@@ -397,7 +318,7 @@ namespace Pit.Tests.Presentation
             var ironSword = Item("iron_sword").Look;
             AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
             AssertShows(_hero, UnitLayer.OffHand, ironSword.OffHand.Idle);
-            Assert.That(ironSword.Worn.Idle.Front, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+            Assert.That(ironSword.Worn.Idle.Frames, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
         }
 
         [Test]
@@ -442,9 +363,9 @@ namespace Pit.Tests.Presentation
             Assert.That(_views.CorpseCount, Is.EqualTo(0), "precondition: no corpse");
             var body = BodyViewOf(_hero);
             var axe = body.Renderers[(int)UnitLayer.MainHand];
-            Assert.That(Item("great_axe").Look.Worn.Die.Front, Has.Member(axe.sprite), "the axe falls with the body");
+            Assert.That(Item("great_axe").Look.Worn.Die.Frames, Has.Member(axe.sprite), "the axe falls with the body");
 
-            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
             Assert.That(axe.enabled, Is.True, "still lying with the body");
             Assert.That(axe.color, Is.EqualTo(tint), "no fade");
@@ -461,7 +382,7 @@ namespace Pit.Tests.Presentation
         [TestCase(true, "wooden_shield")]
         [TestCase(false, "iron_sword")]
         [TestCase(true, "iron_sword")]
-        public void Body_OffHandLayerHidden(bool isBackFacing, string offHand)
+        public void Body_OffHandLayerHidden(bool isMirrored, string offHand)
         {
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
@@ -472,10 +393,11 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            if (isBackFacing)
+            if (isMirrored)
             {
-                StepHero(new float2(0.25f, 0f), 2);
-                Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
+                // Local -x goes left and down the screen.
+                StepHero(new float2(-0.25f, 0f), 2);
+                Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: facing left");
             }
 
             Assert.That(Renderer(_hero, UnitLayer.OffHand).enabled, Is.True, $"precondition: the {offHand} is drawn");
@@ -485,15 +407,15 @@ namespace Pit.Tests.Presentation
             float diedAt = _now + 1f;
             DrawAt(diedAt);
             var body = BodyViewOf(_hero);
-            if (isBackFacing)
+            if (isMirrored)
             {
-                Assert.That(body.Facing, Is.EqualTo(Facing.BackRight), "falls facing away, as the hero faced");
+                Assert.That(body.Facing, Is.EqualTo(Facing.Left), "falls facing left, as the hero faced");
             }
 
             Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, $"{offHand} hidden on the body");
             Assert.That(body.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "the rest of the gear stays");
 
-            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
             Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "still hidden while it lies");
         }
@@ -526,15 +448,14 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The test rig takes the shipped config's layer orders, the hero holds a sword and a shield, and it is drawn
-        /// standing (facing the viewer).
+        /// The test rig takes the shipped config's layer order, the hero holds a sword and a shield, and it is drawn
+        /// standing (facing right).
         /// </summary>
-        private void DrawArmedWithShippedOrders()
+        private void DrawArmedWithShippedOrder()
         {
             var shipped = new ShippedPresentation().LoadConfig();
             Assert.That(shipped, Is.Not.Null, "the shipped presentation config");
-            _rig.Config.FrontLayerOrder = (UnitLayer[])shipped.FrontLayerOrder.Clone();
-            _rig.Config.BackLayerOrder = (UnitLayer[])shipped.BackLayerOrder.Clone();
+            _rig.Config.LayerOrder = (UnitLayer[])shipped.LayerOrder.Clone();
             _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
@@ -583,10 +504,10 @@ namespace Pit.Tests.Presentation
         {
             return new GearClips
             {
-                Idle = _rig.CreateClip(_warrior.Idle.Front.Length),
-                Walk = _rig.CreateClip(_warrior.Walk.Front.Length),
-                Attack = _rig.CreateClip(_warrior.Attack.Front.Length),
-                Die = _rig.CreateClip(_warrior.Die.Front.Length),
+                Idle = _rig.CreateClip(_warrior.Idle.Frames.Length),
+                Walk = _rig.CreateClip(_warrior.Walk.Frames.Length),
+                Attack = _rig.CreateClip(_warrior.Attack.Frames.Length),
+                Die = _rig.CreateClip(_warrior.Die.Frames.Length),
             };
         }
 
@@ -620,7 +541,19 @@ namespace Pit.Tests.Presentation
         {
             var renderer = Renderer(unit, layer);
             Assert.That(renderer.enabled, Is.True, $"{layer} shown");
-            Assert.That(clip.Front, Has.Member(renderer.sprite), $"{layer} plays the clip");
+            Assert.That(clip.Frames, Has.Member(renderer.sprite), $"{layer} plays the clip");
+        }
+
+        /// <summary>The shield over the body and every armor piece, the main hand over the shield.</summary>
+        private void AssertShieldInFront(string label)
+        {
+            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
+            {
+                Assert.That(shield, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"{label}: the shield over {layer}");
+            }
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(shield), $"{label}: the main hand on top");
         }
 
         private void AssertOrder(UnitLayer[] order)

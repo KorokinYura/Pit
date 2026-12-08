@@ -57,7 +57,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void MirrorOnlyFlip_KeepsTheWrittenFrame()
+        public void Turn_OnlyMirrors_KeepsTheWrittenFrame()
         {
             var view = CreateView(0);
             Move(view, new Vector2(0.2f, -0.1f));
@@ -68,17 +68,18 @@ namespace Pit.Tests.Presentation
 
             Move(view, new Vector2(-0.2f, -0.1f));
 
-            Assert.That(view.Facing, Is.EqualTo(Facing.FrontLeft));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left));
             Assert.That(view.Layers.localScale.x, Is.EqualTo(-1f));
-            Assert.That(view.Frame, Is.EqualTo(frame), "a mirror-only turn needs no new sprite");
+            Assert.That(view.Frame, Is.EqualTo(frame), "a turn only mirrors: no new sprite");
             Assert.That(view.Body.sprite, Is.SameAs(sprite));
 
+            // Up the screen there is no other side to draw: the same frames, still mirrored.
             Move(view, new Vector2(-0.2f, 0.1f));
 
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
-            Assert.That(view.Frame, Is.EqualTo(-1), "a turn to the back writes the back frame");
-            _animator.Animate(view, _now);
-            Assert.That(_rig.Config.FallbackLook.Walk.Back, Has.Member(view.Body.sprite));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left));
+            Assert.That(view.Layers.localScale.x, Is.EqualTo(-1f));
+            Assert.That(view.Frame, Is.EqualTo(frame), "walking up the screen writes no new sprite");
+            Assert.That(view.Body.sprite, Is.SameAs(sprite));
         }
 
         [Test]
@@ -86,13 +87,13 @@ namespace Pit.Tests.Presentation
         {
             var view = CreateView(0);
             _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: faces the target");
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
 
             // Pushed down and to the right, well past the walk threshold.
             Move(view, new Vector2(0.4f, -0.2f));
 
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
         }
 
@@ -101,7 +102,7 @@ namespace Pit.Tests.Presentation
         {
             var view = CreateView(0);
             _animator.Swing(view, startTick: 1, impactTick: 5, toTarget: new Vector2(-0.3f, 0.15f), secondsToImpact: 0.4f, elapsed: 0f, now: _now);
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: faces the target");
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: faces the target");
             _now += 0.45f;
             _animator.Animate(view, _now);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: the clip's tail after the impact still plays");
@@ -110,7 +111,7 @@ namespace Pit.Tests.Presentation
             Move(view, new Vector2(0.4f, -0.2f));
 
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "no gliding on the attack clip's tail");
-            Assert.That(view.Facing, Is.EqualTo(Facing.FrontRight));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Right));
         }
 
         [Test]
@@ -124,7 +125,7 @@ namespace Pit.Tests.Presentation
             Move(view, new Vector2(1f, -0.5f).normalized * between);
 
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "a nudge below the start threshold is no walk");
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left));
         }
 
         [Test]
@@ -161,7 +162,7 @@ namespace Pit.Tests.Presentation
             }
 
             Assert.That(phases, Has.Count.EqualTo(8), "every index its own phase");
-            Assert.That(sprites, Is.EquivalentTo(_rig.Config.FallbackLook.Idle.Front), "units that appear together show different idle frames");
+            Assert.That(sprites, Is.EquivalentTo(_rig.Config.FallbackLook.Idle.Frames), "units that appear together show different idle frames");
         }
 
         [Test]

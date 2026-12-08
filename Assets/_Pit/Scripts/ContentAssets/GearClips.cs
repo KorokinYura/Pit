@@ -34,11 +34,11 @@ namespace Pit.ContentAssets
             return misfits;
         }
 
-        private bool IsBlank(SpriteClip? clip) => clip == null || (clip.Front.Length == 0 && clip.Back.Length == 0);
+        private bool IsBlank(SpriteClip? clip) => clip == null || clip.Frames.Length == 0;
 
         private void AddIfMisfit(List<string> misfits, string name, SpriteClip? clip, SpriteClip body)
         {
-            if (clip == null || !clip.IsComplete || clip.Front.Length != body.Front.Length)
+            if (clip == null || !clip.IsComplete || clip.Frames.Length != body.Frames.Length)
             {
                 misfits.Add(name);
             }

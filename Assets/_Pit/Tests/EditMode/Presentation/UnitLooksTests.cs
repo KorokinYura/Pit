@@ -33,12 +33,12 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void PickBounds_FromFirstIdleFrontFrame()
+        public void PickBounds_FromFirstIdleFrame()
         {
             using var rig = new PresentationRig();
             var idle = rig.CreateClip(2);
             // One unit square: off-center pivot on the first frame only.
-            idle.Front[0] = rig.CreateSprite(Color.white, new Vector2(0.25f, 0.1f));
+            idle.Frames[0] = rig.CreateSprite(Color.white, new Vector2(0.25f, 0.1f));
             var look = new BodyLook { Idle = idle, Walk = rig.CreateClip(4), Attack = rig.CreateClip(2), Die = rig.CreateClip(3) };
 
             var bounds = rig.Looks.PickBoundsOf(look);
@@ -49,9 +49,9 @@ namespace Pit.Tests.Presentation
             Assert.That(bounds.height, Is.EqualTo(1f).Within(1e-5f));
 
             var king = rig.Looks.ForEnemy(new ContentId("rat_king"));
-            var sprite = king.Idle.Front[0].bounds;
+            var sprite = king.Idle.Frames[0].bounds;
             var kingBounds = rig.Looks.PickBoundsOf(king);
-            Assert.That(kingBounds.min, Is.EqualTo((Vector2)sprite.min), "the shipped rat king's first idle front frame");
+            Assert.That(kingBounds.min, Is.EqualTo((Vector2)sprite.min), "the shipped rat king's first idle frame");
             Assert.That(kingBounds.size, Is.EqualTo((Vector2)sprite.size));
         }
 

@@ -13,14 +13,13 @@ namespace Pit.Presentation.Units
     /// hand, helmet, armor, gloves, boots), with its look's worn clips; a one-handed weapon in the off hand with its look's
     /// off-hand clips. An item without a look (no frames in those clips) is not drawn; one whose clips don't match the
     /// body's frame counts is not drawn either and logged once. Each item is checked once per body look and remembered.
-    /// Also sorts a view's layers by the facing (<see cref="PresentationConfig.FrontLayerOrder"/>,
-    /// <see cref="PresentationConfig.BackLayerOrder"/>). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
+    /// Also sorts a view's layers by <see cref="PresentationConfig.LayerOrder"/>, one order whichever way the unit faces
+    /// (units are drawn from the front only). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
     /// </summary>
     public sealed class UnitLayers
     {
         private readonly ContentAssetIndex _assets;
         private readonly PresentationConfig _config;
-        private readonly FacingRules _facing = default;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
         private readonly Dictionary<(ContentId Item, bool IsOffHand, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, bool, BodyLook), WornGear>();
         // What Apply shows on each layer, filled per call.
@@ -32,14 +31,13 @@ namespace Pit.Presentation.Units
             _config = config;
             int count = Enum.GetValues(typeof(UnitLayer)).Length;
             _shown = new WornGear[count];
-            CheckOrder(config.FrontLayerOrder, nameof(PresentationConfig.FrontLayerOrder), count);
-            CheckOrder(config.BackLayerOrder, nameof(PresentationConfig.BackLayerOrder), count);
+            CheckOrder(config.LayerOrder, count);
         }
 
         /// <summary>How many times equipment was applied to a view: the sync re-reads it only when it can have changed.</summary>
         public int AppliedCount { get; private set; }
 
-        /// <summary>How many layer sortings were written: only the ones that change (one order for both facings writes none on a turn).</summary>
+        /// <summary>How many layer sortings were written: only the ones that change (a pooled view taken again writes none).</summary>
         public int SortingWrites { get; private set; }
 
         /// <summary>
@@ -90,10 +88,13 @@ namespace Pit.Presentation.Units
             Show(view, (int)UnitLayer.OffHand, _hidden);
         }
 
-        /// <summary>Sorts the view's layers for a facing: the facing's order from the config, bottom first; writes only the changed ones.</summary>
-        public void Order(UnitView view, Facing facing)
+        /// <summary>
+        /// Sorts the view's layers by the config's order, bottom first; writes only the changed ones. Called when a view
+        /// is taken: a turn only mirrors, so the order never changes after that.
+        /// </summary>
+        public void Order(UnitView view)
         {
-            var order = _facing.IsBack(facing) ? _config.BackLayerOrder : _config.FrontLayerOrder;
+            var order = _config.LayerOrder;
             if (order == null)
             {
                 return;
@@ -229,9 +230,9 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// An order must name every layer once (and nothing else), or some layer's sorting is left as it was: an error says so.
+        /// The order must name every layer once (and nothing else), or some layer's sorting is left as it was: an error says so.
         /// </summary>
-        private void CheckOrder(UnitLayer[]? order, string name, int count)
+        private void CheckOrder(UnitLayer[]? order, int count)
         {
             var seen = new HashSet<UnitLayer>();
             bool isValid = order != null && order.Length == count;
@@ -245,7 +246,7 @@ namespace Pit.Presentation.Units
 
             if (!isValid)
             {
-                Debug.LogError($"PresentationConfig.{name} must name every unit layer exactly once ({string.Join(", ", Enum.GetNames(typeof(UnitLayer)))}); units are drawn with their layers out of order.");
+                Debug.LogError($"PresentationConfig.{nameof(PresentationConfig.LayerOrder)} must name every unit layer exactly once ({string.Join(", ", Enum.GetNames(typeof(UnitLayer)))}); units are drawn with their layers out of order.");
             }
         }
 

@@ -254,7 +254,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view just taken for a unit: styled for its look, standing at the newest position, facing front right, idle
+        /// A view just taken for a unit: styled for its look, standing at the newest position, facing right, idle
         /// (its loop phase from the entity index).
         /// </summary>
         private void Start(UnitView view, int entityIndex, BodyLook look, float2 position, float now)
