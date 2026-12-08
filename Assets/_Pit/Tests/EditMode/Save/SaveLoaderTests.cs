@@ -286,6 +286,21 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
         }
 
+        /// <summary>As for the target mode: the loader takes any SaveGame, so it checks the control mode itself.</summary>
+        [Test]
+        public void Load_UnknownControlMode_AutoWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().Control = (ControlMode)5;
+            using var sim = new SimTestWorld();
+            sim.Tick();
+
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<Control>(sim.FindCharacter("a")).Mode, Is.EqualTo(ControlMode.Auto));
+        }
+
         [Test]
         public void Load_SearchRadiusBelowMin_ClampedWithWarning()
         {

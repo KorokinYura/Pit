@@ -211,6 +211,7 @@ namespace Pit.Sim.Movement
                 path = new PathState
                 {
                     RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks,
+                    SearchTick = step.Tick,
                     PlannedTarget = intent.TargetPosition,
                     PathFailed = isFailed,
                     IsPartial = result == PathResult.Partial && !isFailed,

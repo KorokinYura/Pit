@@ -11,7 +11,7 @@ using Unity.Mathematics;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// Applies the player's control requests: control mode changes always (resetting the manual order), move and attack
+    /// Applies the player's control requests: changes to a known control mode always (resetting the manual order), move and attack
     /// orders only for a manually controlled character of the observed group that is in a location; anything else is
     /// rejected. An accepted move order cancels the character's swing (its cooldown stays spent); an attack order or a
     /// mode change does not. Mode changes are applied before orders, so both can arrive in the same tick. Each kind is handled in
@@ -63,6 +63,13 @@ namespace Pit.Sim.AI
                 if (!SystemAPI.HasComponent<Control>(request.Character))
                 {
                     rejections.Reject("Character does not exist.");
+                    continue;
+                }
+
+                // Every value of the ControlMode enum: a new mode must be added here, or it is rejected.
+                if (request.Mode != ControlMode.Auto && request.Mode != ControlMode.Manual)
+                {
+                    rejections.Reject("Unknown control mode.");
                     continue;
                 }
 

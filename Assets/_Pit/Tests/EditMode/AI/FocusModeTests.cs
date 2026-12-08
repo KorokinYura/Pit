@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
+using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -69,6 +70,36 @@ namespace Pit.Tests.AI
 
             Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, leaderTarget)), "precondition: the leader's target");
             Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, own)), "out of its reach: it defends");
+        }
+
+        /// <summary>
+        /// The member's path to the leader's target fails (a budget of one cell), while the leader fights it in reach: the
+        /// member drops it and picks as it does when the leader has no target (defend).
+        /// </summary>
+        [Test]
+        public void Focus_LeaderTargetUnreachable_MemberPicksOwn()
+        {
+            using var sim = FocusWorld();
+            var (leader, member) = Pair(sim, "arena");
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, new float2(8.5f, 1.5f));
+            // Within the leader's slash; 6.5 from the member's edge.
+            var leaderTarget = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 2.4f));
+            // 2.4 from the member's edge.
+            var own = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 4.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+
+            sim.Tick();
+            var path = sim.EntityManager.GetComponentData<PathState>(member);
+            Assert.That(path.PathFailed, Is.True, "precondition: the member's path to the leader's target failed");
+            Assert.That(path.PlannedTarget, Is.EqualTo(Position(sim, leaderTarget)), "precondition: it went for the leader's target");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, own)), "it picks its own, as in defend");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(leader), Is.False, "the leader still fights its target in reach");
         }
 
         [Test]

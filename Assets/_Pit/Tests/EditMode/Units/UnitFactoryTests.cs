@@ -82,8 +82,9 @@ namespace Pit.Tests.Units
                 commands.Playback(entities);
                 commands.Dispose();
 
-                AssertTypes(entities, character, UnitTypes().Append(typeof(ManualOrder)));
+                AssertTypes(entities, character, UnitTypes().Append(typeof(ManualOrder)).Append(typeof(DroppedTarget)));
                 Assert.That(entities.GetComponentData<ManualOrder>(character), Is.EqualTo(new ManualOrder()));
+                Assert.That(entities.GetComponentData<DroppedTarget>(character).Enemies.Length, Is.EqualTo(0));
                 AssertUnitValues(entities, character, position, home, TeamKind.Players, 0.4f, collider, 55);
             }
             finally

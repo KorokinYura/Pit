@@ -110,6 +110,9 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
+        [Min(1)]
+        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to four such enemies). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
+        public int UnreachableRetryTicks = 100;
 
         [Header("Economy")]
         [Min(0)]
@@ -172,8 +175,14 @@ namespace Pit.Authoring
             return new StatRules { MinSpeedPercent = MinSpeedPercent };
         }
 
+        /// <summary>Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100.</summary>
         public CombatRules CreateCombatRules()
         {
+            if (DamageSpreadPercent < 0 || DamageSpreadPercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= DamageSpreadPercent ({DamageSpreadPercent}) <= 100.");
+            }
+
             return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
         }
 
@@ -210,7 +219,7 @@ namespace Pit.Authoring
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance.
+        /// RegroupStopDistance ≤ RegroupDistance and UnreachableRetryTicks ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -224,6 +233,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs RegroupStopDistance ({RegroupStopDistance}) <= RegroupDistance ({RegroupDistance}).");
             }
 
+            if (UnreachableRetryTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs UnreachableRetryTicks ({UnreachableRetryTicks}) >= 1.");
+            }
+
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
@@ -232,6 +246,7 @@ namespace Pit.Authoring
                 MaxSearchRadius = MaxSearchRadius,
                 RegroupDistance = RegroupDistance,
                 RegroupStopDistance = RegroupStopDistance,
+                UnreachableRetryTicks = UnreachableRetryTicks,
             };
         }
 

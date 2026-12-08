@@ -257,7 +257,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_LastWaypointIsPartialEnd_NotTarget()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var hero = Party(sim, 1)[0];
             var start = sim.LocalPosition(hero);
             var target = new float2(55.5f, 1.5f);
@@ -282,7 +282,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_ReplansWhenReached()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             // No timed replans: only reaching a partial end may search again.
             var rules = sim.GetSingleton<MovementRules>();
             rules.RepathIntervalTicks = 100_000;
@@ -311,7 +311,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_TargetUnchanged_NoSearchBeforeEnd()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var rules = sim.GetSingleton<MovementRules>();
             var hero = Party(sim, 1)[0];
             var target = new float2(55.5f, 5.5f);
@@ -365,7 +365,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_TargetMoved_SearchesAtOnce()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var rules = sim.GetSingleton<MovementRules>();
             var hero = Party(sim, 1)[0];
             var target = new float2(55.5f, 5.5f);
@@ -391,7 +391,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_NoProgress_Fails()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 1);
+            sim.SetSearchBudget(1);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
@@ -433,7 +433,7 @@ namespace Pit.Tests.Movement
         public void LastSearches_CountsTheTicksSearches()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
@@ -456,7 +456,7 @@ namespace Pit.Tests.Movement
         public void LastSearches_CountsFailedPaths()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 1);
+            sim.SetSearchBudget(1);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
@@ -487,13 +487,6 @@ namespace Pit.Tests.Movement
         {
             var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
             return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).Scratch;
-        }
-
-        private void SetSearchBudget(SimTestWorld sim, int maxSearchNodes)
-        {
-            var rules = sim.GetSingleton<MovementRules>();
-            rules.MaxSearchNodes = maxSearchNodes;
-            sim.SetSingleton(rules);
         }
 
         private ContentDefinitions ArenaOfSize(int width, int height)

@@ -7,6 +7,8 @@ namespace Pit.Sim.Movement
     public struct PathState : IComponentData
     {
         public uint RepathTick;
+        /// <summary>The tick of the last search (one that answered without a search included).</summary>
+        public uint SearchTick;
         public float2 PlannedTarget;
         /// <summary>
         /// The last search toward <see cref="PlannedTarget"/> found no path, or ran out of MovementRules.MaxSearchNodes

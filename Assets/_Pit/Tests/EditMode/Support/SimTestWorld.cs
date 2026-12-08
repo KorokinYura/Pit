@@ -11,6 +11,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
@@ -120,6 +121,21 @@ namespace Pit.Tests.Support
         {
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
             return query.GetSingleton<T>();
+        }
+
+        /// <summary>Sets MovementRules.MaxSearchNodes, how many cells one path search may close (1 fails every search).</summary>
+        public void SetSearchBudget(int maxSearchNodes)
+        {
+            var rules = GetSingleton<MovementRules>();
+            rules.MaxSearchNodes = maxSearchNodes;
+            SetSingleton(rules);
+        }
+
+        /// <summary>What the latest tick's path searches cost (UnitMovementSystem.LastSearches).</summary>
+        public PathSearchCounts LastPathSearches()
+        {
+            var handle = World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
+            return World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
         }
 
         /// <summary>Replaces a singleton's value, e.g. other economy rules before the first tick.</summary>

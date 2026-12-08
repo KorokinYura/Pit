@@ -275,10 +275,15 @@ namespace Pit.Tests.Presentation
             return FindVisible(unit).Feet;
         }
 
-        /// <summary>The width of a unit's footprint on screen: the diameter of the old pick circle.</summary>
+        /// <summary>
+        /// The width of a unit's footprint on screen, the diameter of the old pick circle: the horizontal extent of its
+        /// projected ground circle, the length of the projection's x row times the diameter.
+        /// </summary>
         private float FootprintWidth(Entity unit)
         {
-            return _projection.ToViewWidth(2f * _sim.EntityManager.GetComponentData<BodyRadius>(unit).Value);
+            var axes = _projection.Axes();
+            float diameter = 2f * _sim.EntityManager.GetComponentData<BodyRadius>(unit).Value;
+            return diameter * math.sqrt(axes.AlongX.x * axes.AlongX.x + axes.AlongY.x * axes.AlongY.x);
         }
 
         /// <summary>A unit's pick area relative to its feet.</summary>

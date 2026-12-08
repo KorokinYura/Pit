@@ -281,6 +281,7 @@ namespace Pit.Sim.Content
         private void BuildEnemies(ref BlobBuilder builder, ref ContentBlob root, List<EnemyDefinition> definitions, KnownIds ids)
         {
             var sorted = SortById(definitions, enemy => enemy.Key);
+            RejectSharedLootTables(sorted);
             var array = builder.Allocate(ref root.Enemies, sorted.Count);
             for (int i = 0; i < sorted.Count; i++)
             {
@@ -636,6 +637,29 @@ namespace Pit.Sim.Content
             if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.CastSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
             {
                 throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
+            }
+        }
+
+        /// <summary>
+        /// Every enemy type has its own loot table, so one enemy's drops are tuned without touching another's: an enemy
+        /// without one, or two enemies with the same one, throw ArgumentException naming the enemy keys.
+        /// </summary>
+        private void RejectSharedLootTables(List<EnemyDefinition> enemies)
+        {
+            var owners = new Dictionary<string, string>();
+            foreach (var enemy in enemies)
+            {
+                if (string.IsNullOrEmpty(enemy.LootTable))
+                {
+                    throw new ArgumentException($"Enemy '{enemy.Key}' has no loot table; every enemy type needs its own.", nameof(enemies));
+                }
+
+                if (owners.TryGetValue(enemy.LootTable!, out var owner))
+                {
+                    throw new ArgumentException($"Enemies '{owner}' and '{enemy.Key}' share the loot table '{enemy.LootTable}'; every enemy type needs its own.", nameof(enemies));
+                }
+
+                owners.Add(enemy.LootTable!, enemy.Key);
             }
         }
 

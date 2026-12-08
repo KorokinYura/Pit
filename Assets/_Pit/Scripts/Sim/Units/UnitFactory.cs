@@ -45,6 +45,7 @@ namespace Pit.Sim.Units
             if (team == TeamKind.Players)
             {
                 state.Add(ComponentType.ReadWrite<ManualOrder>());
+                state.Add(ComponentType.ReadWrite<DroppedTarget>());
             }
 
             _commands.AddComponent(unit, new ComponentTypeSet(state));
@@ -73,6 +74,7 @@ namespace Pit.Sim.Units
             body.Add(ComponentType.ReadWrite<LocationId>());
             var state = StateTypes();
             state.Add(ComponentType.ReadWrite<ManualOrder>());
+            state.Add(ComponentType.ReadWrite<DroppedTarget>());
             _commands.RemoveComponent(unit, new ComponentTypeSet(body));
             _commands.RemoveComponent(unit, new ComponentTypeSet(state));
         }
@@ -121,7 +123,7 @@ namespace Pit.Sim.Units
             };
         }
 
-        /// <summary>The combat and intent state of a unit in a location, without the players' ManualOrder.</summary>
+        /// <summary>The combat and intent state of a unit in a location, without the players' ManualOrder and DroppedTarget.</summary>
         private FixedList128Bytes<ComponentType> StateTypes()
         {
             return new FixedList128Bytes<ComponentType>

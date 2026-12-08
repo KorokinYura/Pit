@@ -124,7 +124,7 @@ namespace Pit.Tests.Support
                 XpReward = 100,
                 GoldMin = 10,
                 GoldMax = 20,
-                LootTable = "rat_loot",
+                LootTable = "rat_king_loot",
                 AggroRange = 6f,
             });
         }
@@ -157,6 +157,15 @@ namespace Pit.Tests.Support
             content.LootTables.Add(new LootTableDefinition
             {
                 Key = "rat_loot",
+                Entries = new List<LootEntryDefinition>
+                {
+                    new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 },
+                    new LootEntryDefinition { Item = "rusty_sword", ChancePermille = 100, Min = 1, Max = 1 },
+                },
+            });
+            content.LootTables.Add(new LootTableDefinition
+            {
+                Key = "rat_king_loot",
                 Entries = new List<LootEntryDefinition>
                 {
                     new LootEntryDefinition { Item = "rat_tail", ChancePermille = 1000, Min = 1, Max = 1 },

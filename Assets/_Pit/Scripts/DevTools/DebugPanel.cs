@@ -165,6 +165,12 @@ namespace Pit.DevTools
             var rows = snapshot.Characters;
             if (!SameEntities(rows, _characters))
             {
+                if (!snapshot.HasSearchRange)
+                {
+                    // New rows would get an empty slider range: the rows wait for a frame that has DecisionRules.
+                    return;
+                }
+
                 var openCharacters = new HashSet<Entity>();
                 foreach (var view in _characters)
                 {

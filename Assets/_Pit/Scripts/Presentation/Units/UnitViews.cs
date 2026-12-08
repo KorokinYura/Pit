@@ -61,15 +61,13 @@ namespace Pit.Presentation.Units
             _corpses = corpses;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
-            // The PlayMode tests' GameScenes.Living copies this query: keep the two alike. BodyRadius stays only as a filter
-            // (bodies are picked by their drawn look, not their radius), so the two queries keep matching the same units.
+            // Team, Dead and LocationId are the living-unit definition (LivingUnits); the rest is what a view reads.
             _query = _entityManager.CreateEntityQuery(new EntityQueryDesc
             {
                 All = new[]
                 {
                     ComponentType.ReadOnly<LocalTransform>(),
                     ComponentType.ReadOnly<Team>(),
-                    ComponentType.ReadOnly<BodyRadius>(),
                     ComponentType.ReadOnly<Health>(),
                     ComponentType.ReadOnly<FinalStats>(),
                     ComponentType.ReadOnly<LocationId>(),
