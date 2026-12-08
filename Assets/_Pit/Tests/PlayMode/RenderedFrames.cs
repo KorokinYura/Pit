@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.Core;
+using Unity.Entities;
 using Unity.Profiling;
 using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
@@ -19,13 +21,25 @@ namespace Pit.Tests.PlayMode
     /// (<see cref="Time.unscaledDeltaTime"/>), the render call's time and the render counters (batches, draw calls,
     /// SetPass calls; 0 where the editor does not count them), and the main profiler markers of the frame (the player loop's
     /// phases, the system groups, Pit's own markers, garbage collection, shader and asset loading), so the slowest frame can
-    /// be split by what took its time.
+    /// be split by what took its time. A measured frame also records whether the simulation ticked in it (the
+    /// <see cref="SimClock"/> tick changed since the previous frame): on a fast machine most frames have no fixed tick, so
+    /// an average over all frames hides the tick's cost, and the tests assert on the tick frames.
     /// </summary>
     public sealed class RenderedFrames : IDisposable
     {
+        /// <summary>The tick frames a test measures before it asserts.</summary>
+        public const int TickFrames = 300;
+        /// <summary>
+        /// The most frames a test measures while waiting for <see cref="TickFrames"/> tick frames: at 10 ticks a second,
+        /// 300 tick frames fit in 20 000 frames up to about 660 frames a second (the tests set no targetFrameRate or vSync).
+        /// </summary>
+        public const int MaxFrames = 20000;
+
         private readonly GameScenes _game;
+        private readonly EntityQuery _clock;
         private readonly Camera _camera;
         private readonly RenderTexture _target;
+        private uint _lastTick;
         private ProfilerRecorder _batches;
         private ProfilerRecorder _drawCalls;
         private ProfilerRecorder _setPassCalls;
@@ -37,6 +51,8 @@ namespace Pit.Tests.PlayMode
             Assert.That(camera.aspect, Is.EqualTo((float)width / height).Within(1e-4f), $"the camera shows a {width}x{height} screen's aspect");
             _game = game;
             _camera = camera;
+            _clock = game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            _lastTick = ReadTick();
             Width = width;
             Height = height;
             _target = new RenderTexture(Width, Height, 24);
@@ -70,6 +86,15 @@ namespace Pit.Tests.PlayMode
         public List<long> SetPassCalls { get; } = new List<long>();
 
         /// <summary>
+        /// Per measured frame, whether the simulation ticked in it. Valid only for a set whose <see cref="Next"/> runs every
+        /// frame: a frame it skips folds its tick into the next one it measures (the switch sets of <c>BigFieldTests</c>
+        /// start a frame late, so their flags are not used).
+        /// </summary>
+        public List<bool> IsTickFrame { get; } = new List<bool>();
+
+        public int TickFrameCount { get; private set; }
+
+        /// <summary>
         /// Renders the camera and lets one frame pass; a measured frame records its time, read in the next frame (a frame's
         /// own work shows in the delta time that follows it).
         /// </summary>
@@ -79,11 +104,18 @@ namespace Pit.Tests.PlayMode
             _game.Render(_camera, _target);
             double rendered = (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency;
             yield return null;
+            // The simulation runs at the end of the Update phase, after this coroutine resumes: a tick read here is the
+            // one of the frame the delta time below covers.
+            uint tick = ReadTick();
+            bool isTick = tick != _lastTick;
+            _lastTick = tick;
             if (!isMeasured)
             {
                 yield break;
             }
 
+            IsTickFrame.Add(isTick);
+            TickFrameCount += isTick ? 1 : 0;
             FrameMs.Add(Time.unscaledDeltaTime * 1000.0);
             RenderMs.Add(rendered);
             Batches.Add(_batches.LastValue);
@@ -92,11 +124,55 @@ namespace Pit.Tests.PlayMode
             _markerMs.Add(_markers.Select(marker => marker.Recorder.LastValue / 1e6).ToArray());
         }
 
-        /// <summary>The 99th percentile of the measured frames, in milliseconds.</summary>
-        public double P99Ms()
+        /// <summary>
+        /// Whether fewer than <see cref="TickFrames"/> tick frames are measured yet; fails once <see cref="MaxFrames"/>
+        /// frames are measured without them.
+        /// </summary>
+        public bool NeedsTickFrames()
         {
-            var sorted = FrameMs.OrderBy(ms => ms).ToArray();
+            if (TickFrameCount >= TickFrames)
+            {
+                return false;
+            }
+
+            Assert.That(FrameMs.Count, Is.LessThan(MaxFrames), $"{TickFrames} frames with a simulation tick within {MaxFrames} measured frames (got {TickFrameCount})");
+            return true;
+        }
+
+        /// <summary>The times of the measured frames the simulation ticked in, in milliseconds.</summary>
+        public List<double> TickFrameMs()
+        {
+            return FrameMs.Where((ms, i) => IsTickFrame[i]).ToList();
+        }
+
+        /// <summary>The times of the measured frames without a tick, in milliseconds.</summary>
+        public List<double> OtherFrameMs()
+        {
+            return FrameMs.Where((ms, i) => !IsTickFrame[i]).ToList();
+        }
+
+        /// <summary>The 99th percentile of some frame times, in milliseconds.</summary>
+        public double P99Ms(List<double> frameMs)
+        {
+            var sorted = frameMs.OrderBy(ms => ms).ToArray();
             return sorted[(int)(sorted.Length * 0.99)];
+        }
+
+        /// <summary>
+        /// The tick and other frames' counts, averages and p99, the worst frame, and the garbage collection time (GC.*
+        /// markers) of the five slowest tick frames, for the printout.
+        /// </summary>
+        public string TickSplit()
+        {
+            const int slowest = 5;
+            var tickMs = TickFrameMs();
+            var otherMs = OtherFrameMs();
+            int worst = FrameMs.IndexOf(FrameMs.Max());
+            string other = otherMs.Count > 0 ? $"average {otherMs.Average():F2} ms, p99 {P99Ms(otherMs):F2} ms" : "none";
+            var gcMarkers = Enumerable.Range(0, _markers.Count).Where(i => _markers[i].Name.StartsWith("GC.")).ToArray();
+            var slowestTicks = Enumerable.Range(0, FrameMs.Count).Where(i => IsTickFrame[i]).OrderByDescending(i => FrameMs[i]).Take(slowest);
+            string gc = string.Join(", ", slowestTicks.Select(i => $"{FrameMs[i]:F2} ms with GC {gcMarkers.Sum(marker => _markerMs[i][marker]):F2} ms"));
+            return $"{tickMs.Count} tick frames: average {tickMs.Average():F2} ms, p99 {P99Ms(tickMs):F2} ms; {otherMs.Count} other frames: {other}; worst frame {FrameMs[worst]:F2} ms ({(IsTickFrame[worst] ? "a tick frame" : "no tick")}); the {slowest} slowest tick frames: {gc}";
         }
 
         /// <summary>The render counters' averages and most, for the printout.</summary>
@@ -120,6 +196,7 @@ namespace Pit.Tests.PlayMode
 
         public void Dispose()
         {
+            _clock.Dispose();
             foreach (var marker in _markers)
             {
                 marker.Recorder.Dispose();
@@ -130,6 +207,11 @@ namespace Pit.Tests.PlayMode
             _setPassCalls.Dispose();
             _target.Release();
             Object.Destroy(_target);
+        }
+
+        private uint ReadTick()
+        {
+            return _clock.GetSingleton<SimClock>().Tick;
         }
 
         /// <summary>The markers a frame is split by: the player loop and its phases, system groups and systems, Pit's markers, GC, shader and asset work.</summary>

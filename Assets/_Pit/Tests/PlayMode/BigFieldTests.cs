@@ -22,11 +22,12 @@ namespace Pit.Tests.PlayMode
     /// across the whole map, most of them off screen), and the camera is zoomed out as far as a player can (MaxZoom). After
     /// the measured frames it recalls the watched group to the hub and sends it back with Quick start, and prints the
     /// frames of both watched-location switches (the field's map is destroyed and instantiated again); the switch back into
-    /// the field has a ceiling too. It runs at two screen sizes, the batchmode screen's 640×480 and 1920×1080 (16:9, whose
-    /// orthographic camera shows more of the field's width): the camera's aspect is set to the size's for the test and
-    /// reset in the tear-down. Run it through tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the
-    /// real save untouched). Like the other PlayMode tests it starts the game itself whatever ran before, and leaves the
-    /// hero's group in the field.
+    /// the field has a ceiling too. After the warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of
+    /// them hold a simulation tick and asserts on those (their average and p99). It runs at two screen sizes, the
+    /// batchmode screen's 640×480 and 1920×1080 (16:9, whose orthographic camera shows more of the field's width): the
+    /// camera's aspect is set to the size's for the test and reset in the tear-down. Run it through
+    /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
+    /// PlayMode tests it starts the game itself whatever ran before, and leaves the hero's group in the field.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -35,11 +36,15 @@ namespace Pit.Tests.PlayMode
     {
         private const string FieldKey = "field";
         private const int WarmUpFrames = 120;
-        private const int MeasuredFrames = 600;
-        // 60 frames a second.
+        // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
+        // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the worst measured p99 (15.6 ms
+        // at 1920x1080 in the second of two runs, 2026-12-08; the first measured 10.4 and 11.3 ms; measurements.md).
+        private const double TickFrameP99CeilingMs = 24.0;
         // The worst frame of the switch back into the field (its map instantiated; Yura accepted about 81 ms, 2026-12-08).
-        // 120, not 100: the later fixture's entry measures about 98 ms in a full PlayMode run (controller ruling, 2026-12-08).
+        // 120, not 100: the later fixture's entry measured about 98 ms in full PlayMode runs (controller ruling, 2026-12-08);
+        // since the switch recorder sets are made after the measured frames (Review fixes Task 2) both entries measure 75 to
+        // 81 ms (measurements.md). The value waits for Yura's OK.
         private const double EntryCeilingMs = 120.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
@@ -99,12 +104,9 @@ namespace Pit.Tests.PlayMode
             var units = container.Resolve<UnitViews>();
             int fieldIndex = watched.Index;
             using var frames = new RenderedFrames(_game, _camera, _width, _height);
-            // Made before the measured frames: making one starts many profiler recorders, which takes a frame of its own.
-            using var switchOut = new RenderedFrames(_game, _camera, _width, _height);
-            using var switchIn = new RenderedFrames(_game, _camera, _width, _height);
             int fewestViews = int.MaxValue;
             int mostViews = 0;
-            for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 yield return frames.Next(frame >= WarmUpFrames);
                 if (frame >= WarmUpFrames)
@@ -120,6 +122,12 @@ namespace Pit.Tests.PlayMode
             Assert.That(map, Is.Not.Null, "the field's map is drawn");
             var size = map!.Ground.cellBounds.size;
 
+            // Made after the measured frames, so their recorders do not run during them; making one starts many profiler
+            // recorders, which takes a frame of its own, so one unmeasured frame passes before the switches.
+            using var switchOut = new RenderedFrames(_game, _camera, _width, _height);
+            using var switchIn = new RenderedFrames(_game, _camera, _width, _height);
+            yield return frames.Next(false);
+
             // The switches: recalled to the hub (the field's map destroyed), then sent back by Quick start (instantiated again).
             using var observedQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
             container.Resolve<ISimCommandSender>().RecallGroup(observedQuery.GetSingleton<ObservedGroup>().Group);
@@ -129,9 +137,12 @@ namespace Pit.Tests.PlayMode
             yield return SwitchFramesAfter(switchIn, () => watched.IsLocation);
             Assert.That(watched.IsLocation, Is.True, "Quick start sent the group back to the field");
 
-            double average = frames.FrameMs.Average();
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {MeasuredFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {frames.FrameMs.Max():F2} ms; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
-            Assert.That(average, Is.LessThan(FrameCeilingMs));
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
         }
 

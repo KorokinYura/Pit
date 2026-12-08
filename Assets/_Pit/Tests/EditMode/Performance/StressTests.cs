@@ -40,6 +40,8 @@ namespace Pit.Tests.Performance
         private const double PropFadeCeilingMs = 0.5;
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
         private const double ViewSyncWorstCeilingMs = 15.0;
+        // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
+        private const double BigFieldWorstTickCeilingMs = 20.0;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int GearPerCharacter = 4;
@@ -135,6 +137,7 @@ namespace Pit.Tests.Performance
             int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
             TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it), spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {livingEnemies.Min()}, average {livingEnemies.Average():F1}");
             Assert.That(average, Is.LessThan(TickCeilingMs));
+            Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.SpawnedEnemies, Is.EqualTo(run.ZoneEnemies), "every zone filled on the first tick");
             Assert.That(searches.Sum(tick => tick.Searches), Is.GreaterThan(0), "units searched paths");
