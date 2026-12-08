@@ -51,6 +51,8 @@ Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before th
 
 Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rule. A dead character's body stays in the location until Rejoin, gets no experience and can't take hub actions (design: characters, "Planned: bodies stay in the location"). It changes `Fallen`, Rejoin, recall and wipe handling, and the save.
 
+**[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (today a first member that comes back leads again at once; no code for this in the Large maps plan).
+
 ## Plan 05 — UI and hub
 
 - Group panel (HP bars, "in combat" icon, click to watch), moved here from Plan 04 so it is built once on the window architecture (Yura, 2026-12-07).

@@ -550,4 +550,34 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 - [ ] **Step 3: Record the numbers in guidelines section 6 and the task report.**
 - [ ] **Step 4: Commit** `test: stress and rendered frame on the big field (Large maps Task 11)`.
 
+### Task 11b: Spread reserves a manual member's target
+
+**Reviewers:** architecture, design, performance
+
+**Origin:** Yura, 2026-12-08 (answer to M1's open question 4, "spread mode doesn't reserve a manual member's target": reserve it).
+
+**Files:**
+- Modify: `Sim/AI/CharacterDecisionSystem.cs` (before a location's members decide, claim the attack target of each manual-control member of a spread group in `GroupLeaders`, in `PersistentId` order; a target that is no longer a living enemy of that location claims nothing)
+- Modify: `docs/design/combat.md` ("Spread": the rule below)
+- Modify: `docs/plans/roadmap.md` (under "Death: bodies stay in the location": **[Yura, 2026-12-08]** a rejoined first member first walks to its group and the next living member leads meanwhile; no code in this plan)
+- Test: `Tests/EditMode/AI/SpreadModeTests.cs`
+
+**Rule [Yura, 2026-12-08]:** in a group's spread target mode, a member under manual control whose current attack target is an enemy reserves that enemy exactly like an autobattle member's pick does, so the group's autobattle members pick another enemy when one is available; when no other candidate is available they fall back as spread does today (they may share the reserved enemy).
+
+**Constraints:** no new random draws; deterministic order (claims collected in the existing member order); no allocation per tick beyond the existing containers.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void Spread_ManualMemberTarget_Reserved()                     // manual member attacks enemy A; an autobattle member with A and B in range picks B
+[Test] public void Spread_ManualTargetOnlyEnemy_AutobattleStillAttacks()     // only A exists: the autobattle member still attacks A (fallback as today)
+[Test] public void Spread_ManualMemberWithoutAttackTarget_ReservesNothing()  // manual member moving/idle: nothing reserved
+[Test] public void Focus_And_Defend_Unchanged_ByManualTarget()               // other modes keep today's picks
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the whole EditMode suite through `tools/run-editmode-tests.ps1` (editor closed), the stress tests included.**
+- [ ] **Step 5: Commit** `feat: spread mode reserves a manual member's target (Large maps Task 11b)`.
+
 M2 ends: the milestone's whole-PR review (architecture, design, performance), its fixes, the PR with the status lines updated; then the whole-`main` review of the plan by every role.

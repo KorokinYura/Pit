@@ -23,7 +23,8 @@ namespace Pit.Sim.AI
     /// <summary>
     /// Writes intents for living characters, per location in registry order; in a location the groups' leaders decide
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
-    /// of this tick (GroupLeaders).
+    /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
+    /// claimed for their spread groups (ReserveManualTarget).
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
     /// a reachable enemy of its location picked by the group's target mode (TargetPick), else, idle, it keeps to its
@@ -148,6 +149,11 @@ namespace Pit.Sim.AI
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
                 context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living);
+                for (int i = 0; i < characters.Length; i++)
+                {
+                    ReserveManualTarget(characters[i], ref context);
+                }
+
                 // Two passes over the PersistentId order: the groups' leaders, then everyone else.
                 for (int i = 0; i < characters.Length; i++)
                 {
@@ -178,6 +184,27 @@ namespace Pit.Sim.AI
             groups.Dispose();
         }
 
+        /// <summary>
+        /// Spread: a manually controlled character that follows its orders (IsFollowingOrders) and is ordered to attack a
+        /// living enemy of this location claims that enemy for its group before anyone decides, as an autobattle pick
+        /// would, so the group's autobattle members take other enemies while any is left.
+        /// </summary>
+        private void ReserveManualTarget(Entity character, ref DecisionContext context)
+        {
+            var order = context.ManualOrders[character];
+            if (order.Kind != ManualOrderKind.Attack || !context.IsFollowingOrders(character))
+            {
+                return;
+            }
+
+            var group = context.GroupMembers[character].Group;
+            bool isSpread = context.Tactics.TryGetComponent(group, out var tactics) && tactics.Mode == GroupTargetMode.Spread;
+            if (isSpread && IsLivingEnemyHere(character, order.Target, ref context))
+            {
+                context.Leaders.Claim(group, order.Target);
+            }
+        }
+
         private void Decide(Entity character, in NavGridView map, NativeArray<Entity> enemies, NativeArray<Entity> items, ref DecisionContext context)
         {
             int classIndex = context.Content.Value.FindClass(context.Characters[character].ClassId);
@@ -190,8 +217,7 @@ namespace Pit.Sim.AI
 
             ref var characterClass = ref context.Content.Value.Classes[classIndex];
             ref var basicAttack = ref context.Content.Value.Skills[context.Content.Value.FindSkill(characterClass.BasicAttackSkillId)];
-            bool isObserved = context.ObservedGroup != Entity.Null && context.GroupMembers[character].Group == context.ObservedGroup;
-            if (isObserved && context.Controls[character].Mode == ControlMode.Manual)
+            if (context.IsFollowingOrders(character))
             {
                 FollowManualOrder(character, ref basicAttack, ref context);
                 return;
@@ -686,6 +712,12 @@ namespace Pit.Sim.AI
             public bool IsLeader(Entity character)
             {
                 return Leaders.IsLeader(character, GroupMembers[character].Group);
+            }
+
+            /// <summary>Manually controlled and in the observed group: it follows its ManualOrder instead of autobattle.</summary>
+            public bool IsFollowingOrders(Entity character)
+            {
+                return ObservedGroup != Entity.Null && GroupMembers[character].Group == ObservedGroup && Controls[character].Mode == ControlMode.Manual;
             }
 
             public UnitBody Body(Entity unit)
