@@ -2,6 +2,8 @@ using NUnit.Framework;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -67,33 +69,107 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Pick_AboveTheFeet_HitsTheBodyNotTheGround()
+        public void ClickOnHead_PicksUnit()
         {
-            var rat = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
+            _sim.Teleport(_hero, new float2(6.5f, 6.5f));
             _sim.Tick();
             Draw();
-            var unit = FindVisible(rat);
-            float width = _projection.ToViewWidth(2f * unit.Radius);
-            // Near the top of the drawn body: well outside the unit's ground circle.
-            var top = _projection.ToView(unit.LocalPosition) + new Vector3(0f, 0.9f * width, 0f);
+            var bounds = FindVisible(_hero).PickBounds;
+            // Near the top of the drawn body: well above the old footprint-wide circle on the feet.
+            var head = new Vector3(bounds.center.x, bounds.yMax - 0.05f * bounds.height, 0f);
+            Assert.That(head.y, Is.GreaterThan(FeetInView(_hero).y + FootprintWidth(_hero)), "precondition: above the footprint-wide circle");
 
-            var hit = _pointer.Pick(_rig.ToScreen(top));
+            var hit = _pointer.Pick(_rig.ToScreen(head));
 
-            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Enemy));
-            Assert.That(hit.Unit, Is.EqualTo(rat));
+            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.OwnCharacter));
+            Assert.That(hit.Unit, Is.EqualTo(_hero));
         }
 
         [Test]
-        public void Pick_OverlappingBodies_NearestCenter()
+        public void ClickBesideSprite_IsGround()
         {
-            var first = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
-            var second = _sim.SpawnEnemy("rat", "field", new float2(5.7f, 12.5f));
+            _sim.Teleport(_hero, new float2(15.5f, 15.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
+            _sim.Tick();
+            Draw();
+            var bounds = FindVisible(rat).PickBounds;
+            var beside = new Vector3(bounds.xMax + 0.05f * bounds.width, bounds.center.y, 0f);
+
+            var hit = _pointer.Pick(_rig.ToScreen(beside));
+
+            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Ground));
+            Assert.That(hit.Unit, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void RatKing_PickedOverItsWholeDrawnBody()
+        {
+            var king = _sim.SpawnEnemy("rat_king", "field", new float2(8.5f, 8.5f));
+            _sim.Tick();
+            Draw();
+            var sprite = _rig.Looks.ForEnemy(new ContentId("rat_king")).Idle.Front[0].bounds;
+            var feet = FeetInView(king);
+            var bounds = FindVisible(king).PickBounds;
+            Assert.That(bounds.xMin, Is.EqualTo(feet.x + sprite.min.x).Within(1e-4f));
+            Assert.That(bounds.yMin, Is.EqualTo(feet.y + sprite.min.y).Within(1e-4f));
+            Assert.That(bounds.size.x, Is.EqualTo(sprite.size.x).Within(1e-4f));
+            Assert.That(bounds.size.y, Is.EqualTo(sprite.size.y).Within(1e-4f));
+            // At three quarters of its drawn height: outside the old footprint-wide circle on the feet.
+            var point = new Vector3(bounds.center.x, bounds.yMin + 0.75f * bounds.height, 0f);
+            float radius = 0.5f * FootprintWidth(king);
+            Assert.That(Vector2.Distance(point, new Vector2(feet.x, feet.y + radius)), Is.GreaterThan(radius), "precondition: outside the footprint-wide circle");
+
+            var hit = _pointer.Pick(_rig.ToScreen(point));
+
+            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Enemy));
+            Assert.That(hit.Unit, Is.EqualTo(king));
+        }
+
+        [Test]
+        public void Overlap_FrontUnitWins()
+        {
+            // The rat behind is spawned first, so it has the smaller entity index: the lower feet win over the index.
+            var back = _sim.SpawnEnemy("rat", "field", new float2(5.7f, 12.5f));
+            var front = _sim.SpawnEnemy("rat", "field", new float2(5.5f, 12.5f));
             // No tick: physics would push the bodies apart.
             Draw();
-            Assert.That(math.distance(_sim.LocalPosition(first), _sim.LocalPosition(second)), Is.LessThan(2f * FindVisible(first).Radius), "precondition: the bodies overlap");
+            Assert.That(back.Index, Is.LessThan(front.Index), "precondition: the rat behind has the smaller index");
+            Assert.That(FeetInView(front).y, Is.LessThan(FeetInView(back).y), "precondition: the front rat's feet are lower on screen");
+            var shared = Overlap(FindVisible(back).PickBounds, FindVisible(front).PickBounds);
 
-            Assert.That(_pointer.Pick(BodyCenterOnScreen(second)).Unit, Is.EqualTo(second));
-            Assert.That(_pointer.Pick(BodyCenterOnScreen(first)).Unit, Is.EqualTo(first));
+            Assert.That(_pointer.Pick(_rig.ToScreen(shared)).Unit, Is.EqualTo(front), "the lower feet");
+
+            var first = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            var second = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            Draw();
+            var smaller = first.Index < second.Index ? first : second;
+            var same = FindVisible(first).PickBounds.center;
+
+            Assert.That(_pointer.Pick(_rig.ToScreen(same)).Unit, Is.EqualTo(smaller), "the same feet: the smaller index");
+        }
+
+        [Test]
+        public void MirroredUnit_SameArea()
+        {
+            _sim.Teleport(_hero, new float2(15.5f, 15.5f));
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            Draw();
+            var unmirrored = Relative(rat);
+
+            // A step left on screen turns the rat to face left: its layers are mirrored.
+            _sim.Teleport(rat, new float2(8.2f, 6.8f));
+            _sim.Tick();
+            Draw();
+            Assert.That(_units.TryGetView(rat, out var view), Is.True);
+            Assert.That(view!.Layers.localScale.x, Is.LessThan(0f), "precondition: the rat is drawn mirrored");
+
+            var mirrored = Relative(rat);
+
+            Assert.That(mirrored.x, Is.EqualTo(unmirrored.x).Within(1e-4f));
+            Assert.That(mirrored.y, Is.EqualTo(unmirrored.y).Within(1e-4f));
+            Assert.That(mirrored.width, Is.EqualTo(unmirrored.width).Within(1e-4f));
+            Assert.That(mirrored.height, Is.EqualTo(unmirrored.height).Within(1e-4f));
         }
 
         [Test]
@@ -108,15 +184,19 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void Pick_OnOtherGroupsCharacter_Ground()
+        public void OtherGroupCharacter_StillGround()
         {
             var stranger = _sim.Hire("stranger", "warrior");
             var otherGroup = _sim.CreateGroup(stranger);
             _sim.SendGroup(otherGroup, "field");
             _sim.Teleport(stranger, new float2(6.5f, 6.5f));
+            _sim.Teleport(_hero, new float2(15.5f, 15.5f));
             _sim.Tick();
             Draw();
-            var screen = BodyCenterOnScreen(stranger);
+            var bounds = FindVisible(stranger).PickBounds;
+            // The head: inside the bigger drawn area, outside the old footprint-wide circle.
+            var head = new Vector3(bounds.center.x, bounds.yMax - 0.05f * bounds.height, 0f);
+            var screen = _rig.ToScreen(head);
 
             var hit = _pointer.Pick(screen);
 
@@ -137,10 +217,11 @@ namespace Pit.Tests.Presentation
             var rat = _sim.SpawnEnemy("rat", "field", new float2(5.6f, 12.5f));
             // No tick: physics would push the bodies apart.
             Draw();
-            Assert.That(math.distance(FindVisible(stranger).LocalPosition, FindVisible(rat).LocalPosition), Is.LessThan(0.2f), "precondition: the bodies overlap");
+            var shared = Overlap(FindVisible(stranger).PickBounds, FindVisible(rat).PickBounds);
+            Assert.That(FeetInView(stranger).y, Is.LessThan(FeetInView(rat).y), "precondition: the stranger is drawn in front");
 
-            // The stranger's body center is nearer than the rat's, but a stranger is never a target.
-            var hit = _pointer.Pick(BodyCenterOnScreen(stranger));
+            // The stranger is in front of the rat, but a stranger is never a target.
+            var hit = _pointer.Pick(_rig.ToScreen(shared));
 
             Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.Enemy));
             Assert.That(hit.Unit, Is.EqualTo(rat));
@@ -182,12 +263,41 @@ namespace Pit.Tests.Presentation
             _units.Sync(_now);
         }
 
-        /// <summary>The screen point of the middle of a unit's drawn body: a body-wide circle standing on its feet.</summary>
+        /// <summary>The screen point of the middle of a unit's pick area (its drawn body).</summary>
         private Vector2 BodyCenterOnScreen(Entity unit)
         {
-            var visible = FindVisible(unit);
-            float width = _projection.ToViewWidth(2f * visible.Radius);
-            return _rig.ToScreen(_projection.ToView(visible.LocalPosition) + new Vector3(0f, 0.5f * width, 0f));
+            return _rig.ToScreen(FindVisible(unit).PickBounds.center);
+        }
+
+        /// <summary>Where a unit's feet are drawn this frame, in the view root's space.</summary>
+        private Vector2 FeetInView(Entity unit)
+        {
+            return FindVisible(unit).Feet;
+        }
+
+        /// <summary>The width of a unit's footprint on screen: the diameter of the old pick circle.</summary>
+        private float FootprintWidth(Entity unit)
+        {
+            return _projection.ToViewWidth(2f * _sim.EntityManager.GetComponentData<BodyRadius>(unit).Value);
+        }
+
+        /// <summary>A unit's pick area relative to its feet.</summary>
+        private Rect Relative(Entity unit)
+        {
+            var bounds = FindVisible(unit).PickBounds;
+            var feet = FeetInView(unit);
+            return new Rect(bounds.x - feet.x, bounds.y - feet.y, bounds.width, bounds.height);
+        }
+
+        /// <summary>The middle of two overlapping areas.</summary>
+        private Vector3 Overlap(Rect first, Rect second)
+        {
+            float xMin = Mathf.Max(first.xMin, second.xMin);
+            float xMax = Mathf.Min(first.xMax, second.xMax);
+            float yMin = Mathf.Max(first.yMin, second.yMin);
+            float yMax = Mathf.Min(first.yMax, second.yMax);
+            Assert.That(xMin < xMax && yMin < yMax, Is.True, "precondition: the areas overlap");
+            return new Vector3(0.5f * (xMin + xMax), 0.5f * (yMin + yMax), 0f);
         }
 
         private VisibleUnit FindVisible(Entity unit)

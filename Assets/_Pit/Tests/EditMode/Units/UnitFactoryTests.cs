@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -46,7 +47,7 @@ namespace Pit.Tests.Units
 
                 AssertTypes(entities, enemy, UnitTypes().Concat(new[]
                 {
-                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown),
+                    typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget),
                 }));
                 Assert.That(entities.GetComponentData<PersistentId>(enemy).Value, Is.EqualTo(42UL));
                 Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnPointIndex = 2 }));
@@ -55,6 +56,7 @@ namespace Pit.Tests.Units
                 Assert.That(entities.GetBuffer<StatModifier>(enemy).Length, Is.EqualTo(0));
                 Assert.That(entities.IsComponentEnabled<StatsDirty>(enemy), Is.True);
                 Assert.That(entities.GetBuffer<SkillCooldown>(enemy).Length, Is.EqualTo(0));
+                Assert.That(entities.GetComponentData<EnemyTarget>(enemy).Value, Is.EqualTo(Entity.Null));
                 AssertUnitValues(entities, enemy, position, position, TeamKind.Enemies, rat.BodyRadius, collider, rat.Stats.MaxHp);
             }
             finally

@@ -9,7 +9,7 @@ namespace Pit.Presentation.Units
     /// The look a unit is drawn with: its class's or enemy's look from the content assets, with
     /// <see cref="PresentationConfig.FallbackLook"/> for content without an asset and in place of each incomplete clip
     /// (an attack clip whose hit frame is outside it takes the fallback's hit frame too). Each look is checked once and
-    /// remembered; a substitution is logged once per look.
+    /// remembered; a substitution is logged once per look. Each look's pick bounds are read once too.
     /// </summary>
     public sealed class UnitLooks
     {
@@ -17,6 +17,8 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, BodyLook> _enemies = new Dictionary<ContentId, BodyLook>();
+        // By reference: a look is a content asset's object or the fallback, never rebuilt while the presentation runs.
+        private readonly Dictionary<BodyLook, Rect> _pickBounds = new Dictionary<BodyLook, Rect>();
 
         public UnitLooks(ContentAssetIndex assets, PresentationConfig config)
         {
@@ -48,6 +50,23 @@ namespace Pit.Presentation.Units
             }
 
             return look;
+        }
+
+        /// <summary>
+        /// Where a click hits a body drawn with the look, relative to its feet and unscaled: the bounds of the look's first
+        /// idle front frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
+        /// change; read once per look.
+        /// </summary>
+        public Rect PickBoundsOf(in BodyLook look)
+        {
+            if (!_pickBounds.TryGetValue(look, out var bounds))
+            {
+                var sprite = look.Idle.Front[0].bounds;
+                bounds = new Rect(sprite.min.x, sprite.min.y, sprite.size.x, sprite.size.y);
+                _pickBounds.Add(look, bounds);
+            }
+
+            return bounds;
         }
 
         /// <summary>The fallback stands in for broken looks, so it must be complete itself: an error names what it lacks.</summary>

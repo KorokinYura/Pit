@@ -251,6 +251,119 @@ namespace Pit.Tests.Movement
             }
         }
 
+        [Test]
+        public void PartialPath_LastWaypointIsPartialEnd_NotTarget()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 20);
+            var hero = Party(sim, 1)[0];
+            var start = sim.LocalPosition(hero);
+            var target = new float2(55.5f, 1.5f);
+            sim.OrderMove(hero, target);
+
+            sim.Tick();
+
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.IsPartial, Is.True);
+            Assert.That(path.PathFailed, Is.False, "a partial path is not a failure");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True);
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            // Waypoints are world positions; the location starts at a whole-number origin.
+            var end = waypoints[waypoints.Length - 1].Position - sim.ToWorld(Arena, float2.zero);
+            Assert.That(end, Is.Not.EqualTo(target), "the target does not replace the partial end");
+            Assert.That(math.frac(end), Is.EqualTo(new float2(0.5f, 0.5f)), "the partial end is a cell center");
+            Assert.That(math.distance(end, target), Is.LessThan(math.distance(start, target)), "the partial end is nearer the target");
+            Assert.That(Velocity(sim, hero).x, Is.GreaterThan(0f));
+        }
+
+        [Test]
+        public void PartialPath_ReplansWhenReached()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 20);
+            // No timed replans: only reaching a partial end may search again.
+            var rules = sim.GetSingleton<MovementRules>();
+            rules.RepathIntervalTicks = 100_000;
+            sim.SetSingleton(rules);
+            var hero = Party(sim, 1)[0];
+            var target = new float2(55.5f, 5.5f);
+            sim.OrderMove(hero, target);
+
+            int partialPlans = 0;
+            for (int tick = 0; tick < 400 && sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                sim.Tick();
+                partialPlans += sim.EntityManager.GetComponentData<PathState>(hero).IsPartial ? 1 : 0;
+            }
+
+            Assert.That(partialPlans, Is.GreaterThan(0), "the walk was planned in partial paths");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "arrived");
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>A budget of 1 closes only the start cell: nothing nearer the target to walk to, so the move fails.</summary>
+        [Test]
+        public void PartialPath_NoProgress_Fails()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 1);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(55.5f, 1.5f));
+
+            sim.Tick();
+
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.PathFailed, Is.True);
+            Assert.That(path.IsPartial, Is.False);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+            Assert.That(math.length(Velocity(sim, hero)), Is.LessThan(1e-5f));
+        }
+
+        [Test]
+        public void NoTempAllocationPerSearch()
+        {
+            using var sim = NewSim(ArenaOfSize(200, 200));
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(150.5f, 120.5f));
+            sim.Tick();
+            var before = Scratch(sim);
+            Assert.That(before.Capacity, Is.GreaterThanOrEqualTo(200 * 200));
+
+            for (int i = 0; i < 10; i++)
+            {
+                // A new target every tick forces a new search.
+                sim.OrderMove(hero, new float2(150.5f - (i + 1) * 5, 120.5f));
+                sim.Tick();
+            }
+
+            var after = Scratch(sim);
+            Assert.That(after.Costs.Equals(before.Costs), Is.True, "costs: same memory");
+            Assert.That(after.Parents.Equals(before.Parents), Is.True, "parents: same memory");
+            Assert.That(after.Stamps.Equals(before.Stamps), Is.True, "stamps: same memory");
+            Assert.That(after.ClosedStamps.Equals(before.ClosedStamps), Is.True, "closed stamps: same memory");
+            Assert.That(after.LastStamp, Is.GreaterThanOrEqualTo(before.LastStamp + 10), "every tick searched");
+        }
+
+        private PathScratch Scratch(SimTestWorld sim)
+        {
+            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
+            return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).Scratch;
+        }
+
+        private void SetSearchBudget(SimTestWorld sim, int maxSearchNodes)
+        {
+            var rules = sim.GetSingleton<MovementRules>();
+            rules.MaxSearchNodes = maxSearchNodes;
+            sim.SetSingleton(rules);
+        }
+
+        private ContentDefinitions ArenaOfSize(int width, int height)
+        {
+            var content = new TestContent().Create();
+            content.Locations.Find(l => l.Key == Arena).Size = new int2(width, height);
+            return content;
+        }
+
         /// <summary>Ticks while checking that a unit walking toward +y never moves back.</summary>
         private void TickNeverTurningBack(SimTestWorld sim, Entity unit, int ticks)
         {

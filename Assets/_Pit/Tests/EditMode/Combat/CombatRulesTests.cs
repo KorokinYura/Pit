@@ -1,9 +1,11 @@
 using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Mathematics;
+using Random = Unity.Mathematics.Random;
 
 namespace Pit.Tests.Combat
 {
@@ -109,9 +111,78 @@ namespace Pit.Tests.Combat
             Assert.That(Combat().CritOf(stats, isBasicAttack, kind), Is.EqualTo(new int2(chance, power)));
         }
 
-        private CombatRules Combat()
+        [Test]
+        public void ApplySpread_ZeroSpread_DrawsNothing()
         {
-            return new TestConfig().CreateCombatRules();
+            var random = new SimRandom { Value = new Random(7) };
+            var before = random.Value.state;
+
+            Assert.That(Combat().ApplySpread(ref random, 100), Is.EqualTo(100));
+            Assert.That(random.Value.state, Is.EqualTo(before));
+        }
+
+        [Test]
+        public void ApplySpread_StaysWithinPercent()
+        {
+            var rules = Combat(spread: 10);
+            var random = new SimRandom { Value = new Random(7) };
+            int lowest = int.MaxValue;
+            int highest = int.MinValue;
+
+            for (int i = 0; i < 10_000; i++)
+            {
+                int damage = rules.ApplySpread(ref random, 100);
+                lowest = math.min(lowest, damage);
+                highest = math.max(highest, damage);
+            }
+
+            Assert.That((lowest, highest), Is.EqualTo((90, 110)));
+        }
+
+        [Test]
+        public void ApplySpread_RoundsHalfUp()
+        {
+            var rules = Combat(spread: 10);
+            var random = new SimRandom { Value = new Random(7) };
+            var seen = new System.Collections.Generic.HashSet<int>();
+
+            for (int i = 0; i < 2000; i++)
+            {
+                seen.Add(rules.ApplySpread(ref random, 12));
+            }
+
+            Assert.That(seen, Is.EquivalentTo(new[] { 11, 12, 13 }));
+        }
+
+        [Test]
+        public void ApplySpread_NeverBelowMinDamage()
+        {
+            var rules = Combat(spread: 50);
+            var random = new SimRandom { Value = new Random(7) };
+
+            for (int i = 0; i < 1000; i++)
+            {
+                Assert.That(rules.ApplySpread(ref random, 1), Is.GreaterThanOrEqualTo(1));
+            }
+        }
+
+        [Test]
+        public void ApplySpread_LargeDamage_NoOverflow()
+        {
+            var rules = Combat(spread: 100);
+            var random = new SimRandom { Value = new Random(7) };
+
+            for (int i = 0; i < 1000; i++)
+            {
+                Assert.That(rules.ApplySpread(ref random, int.MaxValue), Is.LessThanOrEqualTo(int.MaxValue).And.GreaterThanOrEqualTo(1));
+            }
+        }
+
+        private CombatRules Combat(int spread = 0)
+        {
+            var rules = new TestConfig().CreateCombatRules();
+            rules.DamageSpreadPercent = spread;
+            return rules;
         }
     }
 }

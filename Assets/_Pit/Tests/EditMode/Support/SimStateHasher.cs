@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -21,7 +22,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position, swing),
-    /// every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// every group (target mode), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing), spawn point timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit.
@@ -65,10 +66,17 @@ namespace Pit.Tests.Support
                 }
 
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
+                Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 bool isFallen = sim.EntityManager.IsComponentEnabled<Fallen>(character);
                 Add(isFallen ? 1 : 0);
                 Add((ulong)(isFallen ? sim.EntityManager.GetComponentData<Fallen>(character).Tick : 0));
                 AddUnitState(sim, character);
+            }
+
+            foreach (var group in SortedByPersistentId<Group>(sim))
+            {
+                Add(sim.EntityManager.GetComponentData<PersistentId>(group).Value);
+                Add((ulong)TargetModeOf(sim, group));
             }
 
             foreach (var instance in SortedByPersistentId<ItemInstance>(sim))
@@ -186,6 +194,12 @@ namespace Pit.Tests.Support
 
             var group = sim.EntityManager.GetComponentData<ObservedGroup>(observed).Group;
             return sim.EntityManager.HasComponent<PersistentId>(group) ? sim.EntityManager.GetComponentData<PersistentId>(group).Value : 0;
+        }
+
+        /// <summary>A group's target mode; Defend for a group without <see cref="GroupTactics"/>, as the decisions read it.</summary>
+        private GroupTargetMode TargetModeOf(SimTestWorld sim, Entity group)
+        {
+            return sim.EntityManager.HasComponent<GroupTactics>(group) ? sim.EntityManager.GetComponentData<GroupTactics>(group).Mode : GroupTargetMode.Defend;
         }
 
         /// <summary>An instance's PersistentId, 0 for a plain item; entity indices never enter the hash.</summary>

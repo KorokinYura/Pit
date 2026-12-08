@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Unity.Mathematics;
@@ -87,6 +88,23 @@ namespace Pit.Tests.Content
             var definitions = new TestContent().Create();
             definitions.Skills[0].Effect = "missing_fx";
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<KeyNotFoundException>().With.Message.Contains("missing_fx"));
+        }
+
+        [Test]
+        public void Build_EnemyRangeAboveMinSearchRadius_Throws()
+        {
+            var rules = new DecisionRules { DefaultSearchRadius = 8f, MinSearchRadius = 3f, MaxSearchRadius = 20f };
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(new TestContent().Create(), default, rules).Dispose(), "bites reach 0.5");
+
+            var longBite = new TestContent().Create();
+            longBite.Skills.Find(skill => skill.Key == "bite").Range = 3.5f;
+            Assert.That(() => new ContentBlobBuilder().Build(longBite, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("bite"), "a basic attack");
+
+            var longPoison = new TestContent().Create();
+            longPoison.Skills.Find(skill => skill.Key == "poison_bite").Range = 3.5f;
+            Assert.That(() => new ContentBlobBuilder().Build(longPoison, default, rules), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_king"), "an enemy-targeted skill");
+
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(longPoison).Dispose(), "default rules skip the check");
         }
 
         [Test]

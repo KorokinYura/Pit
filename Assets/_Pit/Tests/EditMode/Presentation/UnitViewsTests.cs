@@ -80,7 +80,14 @@ namespace Pit.Tests.Presentation
             var hero = FindVisible(_hero);
             Assert.That(hero.IsCharacter, Is.True);
             Assert.That(hero.Team, Is.EqualTo(TeamKind.Players));
-            Assert.That(hero.Radius, Is.EqualTo(_sim.EntityManager.GetComponentData<BodyRadius>(_hero).Value));
+            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            var feet = _frame.Projection.ToView(hero.LocalPosition);
+            Assert.That(hero.Feet.x, Is.EqualTo(feet.x).Within(1e-5f), "drawn at the newest tick's position at alpha 1");
+            Assert.That(hero.Feet.y, Is.EqualTo(feet.y).Within(1e-5f));
+            Assert.That(hero.PickBounds.x, Is.EqualTo(feet.x + bounds.x).Within(1e-5f), "the look's pick bounds on the feet");
+            Assert.That(hero.PickBounds.y, Is.EqualTo(feet.y + bounds.y).Within(1e-5f));
+            Assert.That(hero.PickBounds.width, Is.EqualTo(bounds.width).Within(1e-5f));
+            Assert.That(hero.PickBounds.height, Is.EqualTo(bounds.height).Within(1e-5f));
             Assert.That(math.distance(hero.LocalPosition, _sim.LocalPosition(_hero)), Is.LessThan(1e-5f));
             Assert.That(FindVisible(rat).IsCharacter, Is.False);
             Assert.That(FindVisible(rat).Team, Is.EqualTo(TeamKind.Enemies));
@@ -100,6 +107,36 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(0.5f);
 
             AssertViewAt(_hero, math.lerp(before, after, 0.5f));
+        }
+
+        [Test]
+        public void WalkingUnit_PickedWhereItIsDrawn()
+        {
+            var pointer = new WorldPointer(_rig.Scene, _frame.Projection, _frame.Watched, _frame.Units);
+            var middle = _rig.Scene.ViewRoot.TransformPoint(_frame.Projection.ToView(new float2(10f, 10f)));
+            _rig.Scene.Camera.transform.position = new Vector3(middle.x, middle.y, -10f);
+            _rig.Scene.Camera.orthographicSize = 12f;
+            _sim.OrderMove(_hero, new float2(15.5f, 1.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+            _sim.Tick();
+            DrawAtAlpha(0.5f);
+            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            Assert.That(_frame.Units.TryGetViewPosition(_hero, out var drawnFeet), Is.True);
+            var drawn = new Rect(drawnFeet.x + bounds.x, drawnFeet.y + bounds.y, bounds.width, bounds.height);
+            var newestFeet = _frame.Projection.ToView(_sim.LocalPosition(_hero));
+            var newest = new Rect(newestFeet.x + bounds.x, newestFeet.y + bounds.y, bounds.width, bounds.height);
+            // The drawn area's corner trailing the move: inside the drawn sprite, outside the newest tick's area.
+            var step = newest.center - drawn.center;
+            var trailing = new Vector2(
+                step.x > 0f ? drawn.xMin + 0.01f * drawn.width : drawn.xMax - 0.01f * drawn.width,
+                step.y > 0f ? drawn.yMin + 0.01f * drawn.height : drawn.yMax - 0.01f * drawn.height);
+            Assert.That(newest.Contains(trailing), Is.False, "precondition: outside the newest tick's area");
+
+            var hit = pointer.Pick(_rig.ToScreen(trailing));
+
+            Assert.That(hit.Kind, Is.EqualTo(PointerHitKind.OwnCharacter));
+            Assert.That(hit.Unit, Is.EqualTo(_hero));
         }
 
         [Test]
@@ -659,10 +696,8 @@ namespace Pit.Tests.Presentation
             var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
             _sim.Tick();
             DrawAtAlpha(1f);
-            // The middle of the drawn body: a body-wide circle standing on the feet.
-            var visible = FindVisible(rat);
-            float width = _frame.Projection.ToViewWidth(2f * visible.Radius);
-            var ratBody = _rig.ToScreen(_frame.Projection.ToView(visible.LocalPosition) + new Vector3(0f, 0.5f * width, 0f));
+            // The middle of the drawn body.
+            var ratBody = _rig.ToScreen(FindVisible(rat).PickBounds.center);
             Assert.That(pointer.Pick(ratBody).Unit, Is.EqualTo(rat), "precondition: the living rat is picked");
 
             _sim.RequestDamage(rat, 1000);

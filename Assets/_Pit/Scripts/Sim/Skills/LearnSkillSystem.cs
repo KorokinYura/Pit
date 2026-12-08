@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -18,7 +19,7 @@ namespace Pit.Sim.Skills
     /// Requests are applied by character PersistentId, then skill id.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(SetHealThresholdSystem))]
+    [UpdateAfter(typeof(SetGroupTacticsSystem))]
     public partial struct LearnSkillSystem : ISystem
     {
         private EntityQuery _requests;

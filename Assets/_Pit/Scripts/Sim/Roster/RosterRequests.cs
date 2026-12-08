@@ -92,4 +92,18 @@ namespace Pit.Sim.Roster
         public Entity Character;
         public int Percent;
     }
+
+    /// <summary>Sets a character's SearchRadius, anywhere; clamped to the config's range.</summary>
+    public struct SetSearchRadiusRequest : IComponentData
+    {
+        public Entity Character;
+        public float Value;
+    }
+
+    /// <summary>Sets a group's autobattle target mode, anywhere.</summary>
+    public struct SetGroupTacticsRequest : IComponentData
+    {
+        public Entity Group;
+        public GroupTargetMode Mode;
+    }
 }

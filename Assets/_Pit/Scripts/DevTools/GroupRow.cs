@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Roster;
 using Unity.Entities;
 
 namespace Pit.DevTools
@@ -6,8 +7,9 @@ namespace Pit.DevTools
     /// <summary>One group as the debug panel shows it.</summary>
     public sealed class GroupRow : IEntityRow
     {
-        public GroupRow(Entity entity, IReadOnlyList<string> memberNames, string place, bool isInLocation, bool hasFallen, bool isWatched)
+        public GroupRow(Entity entity, IReadOnlyList<string> memberNames, string place, bool isInLocation, bool hasFallen, bool isWatched, GroupTargetMode targetMode)
         {
+            TargetMode = targetMode;
             Entity = entity;
             MemberNames = memberNames;
             Place = place;
@@ -30,5 +32,7 @@ namespace Pit.DevTools
         public bool HasFallen { get; }
 
         public bool IsWatched { get; }
+
+        public GroupTargetMode TargetMode { get; }
     }
 }

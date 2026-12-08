@@ -4,6 +4,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Save;
 using Pit.Save.Records;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -207,6 +208,108 @@ namespace Pit.Tests.Save
             var cooldowns = sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a"));
             Assert.That(cooldowns.Length, Is.EqualTo(1));
             Assert.That(cooldowns[0].ReadyTick, Is.EqualTo(save.Tick + 7));
+        }
+
+        [Test]
+        public void SearchRadius_SavedAndLoaded()
+        {
+            var save = SaveOf(world => world.SetSearchRadius(world.Hire("a", "warrior"), 12.5f));
+            Assert.That(save.Characters.Single().SearchRadius, Is.EqualTo(12.5f));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(12.5f));
+        }
+
+        [Test]
+        public void OldSave_WithoutSearchRadius_LoadsDefault()
+        {
+            var save = SaveOf(world => world.SetSearchRadius(world.Hire("a", "warrior"), 12.5f));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.SearchRadius)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            float expected = sim.GetSingleton<DecisionRules>().DefaultSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void TargetMode_SavedAndLoaded()
+        {
+            var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Spread));
+            Assert.That(save.Groups.Single().TargetMode, Is.EqualTo(GroupTargetMode.Spread));
+            Assert.That(_serializer.Serialize(save), Does.Contain("\"Spread\""), "written as a name");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Spread));
+        }
+
+        [Test]
+        public void OldSave_WithoutTargetMode_LoadsDefend()
+        {
+            var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Focus));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var group in olderJson[nameof(SaveGame.Groups)]!.Children<JObject>())
+            {
+                Assert.That(group.Remove(nameof(GroupRecord.TargetMode)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
+        }
+
+        /// <summary>
+        /// The serializer already refuses an integer or an unknown name in the JSON; the loader takes any SaveGame, so it
+        /// checks the value itself.
+        /// </summary>
+        [Test]
+        public void Load_UnknownTargetMode_DefendWithWarning()
+        {
+            var save = SaveOf(world => world.CreateGroup(world.Hire("a", "warrior")));
+            save.Groups.Single().TargetMode = (GroupTargetMode)7;
+            using var sim = new SimTestWorld();
+            sim.Tick();
+
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
+        }
+
+        [Test]
+        public void Load_SearchRadiusBelowMin_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().SearchRadius = 1f;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            float expected = sim.GetSingleton<DecisionRules>().MinSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_SearchRadiusAboveMax_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters.Single().SearchRadius = 5000f;
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            float expected = sim.GetSingleton<DecisionRules>().MaxSearchRadius;
+            Assert.That(sim.EntityManager.GetComponentData<SearchRadius>(sim.FindCharacter("a")).Value, Is.EqualTo(expected));
         }
 
         [Test]

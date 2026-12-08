@@ -10,7 +10,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
 | 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
-| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close", M2 "the big field" |
+| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" next |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -39,7 +39,7 @@ Plan: `2026-12-08-large-maps-and-spawn-zones.md` (two milestones: M1 "fights tha
 
 Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before the death change, which only has to come before Plan 05). His items:
 
-- Damage spread: every hit's outgoing damage varies by ±10% (design: combat, hits and damage).
+- Damage spread: every hit's outgoing damage varies by ±`DamageSpreadPercent` (design: combat, hits and damage).
 - A limited enemy search distance for characters on autobattle (design: combat, autobattle).
 - Several spawn zones with different enemies on one map (design: world-and-locations, "Planned: large maps with spawn zones").
 - The map painted in the same plan: the field at about 200×200 cells with the zones.
@@ -55,7 +55,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 - Group panel (HP bars, "in combat" icon, click to watch), moved here from Plan 04 so it is built once on the window architecture (Yura, 2026-12-07).
 - Window architecture (from Cradle) with VContainer; the hub as an isometric location with clickable buildings.
-- Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor (no first-hire tutorial: the new-game tutorial of the final version replaces it, Yura 2026-12-07), crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold.
+- Stash (sorting and search, it is unlimited), shop (grouped by rank, selling and dismantling only from the stash, the buyback list), quest board (live progress per objective, claiming), tavern with the simple character editor (no first-hire tutorial: the new-game tutorial of the final version replaces it, Yura 2026-12-07), crafting window (uses `ItemCraftedEvent`), skill learning window, per-character heal threshold and autobattle search distance (a character window; the debug panel's search distance slider stands in until then). The group window: reorder a group's members (the first leads) and choose its autobattle target mode (the debug panel's mode switch stands in until then); plan it together with the groups window idea below (its group settings), so it is one window, not two.
 - Skill bar with right-click looping, manual one-shot use of slots, item icons dimmed while none are left, the autobattle toggle.
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
@@ -96,7 +96,6 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - Ideas from Yura (2026-12-05), order not set:
   - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
-  - Group target modes for autobattle: focus, defend, spread (design: combat). Moved into the large maps plan (Yura, 2026-12-08).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).

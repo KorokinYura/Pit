@@ -186,6 +186,7 @@ MonoBehaviour:
   YieldDistance: 0.1
   SensorMargin: 1
   FormationGap: 0.2
+  MaxSearchNodes: 8000
   ReturnHomeDistance: 0.2
   StartingGold: 0
   HireCost: 1000

@@ -54,6 +54,7 @@ namespace Pit.Tests.Support
                 YieldDistance = 0.1f,
                 SensorMargin = 1f,
                 FormationGap = 0.2f,
+                MaxSearchNodes = 8000,
             };
         }
 
@@ -64,12 +65,22 @@ namespace Pit.Tests.Support
 
         public DecisionRules CreateDecisionRules()
         {
-            return new DecisionRules { ReturnHomeDistance = 0.2f };
+            // A search distance beyond any test map keeps every existing test's targets; tests of the radius set their own.
+            // The regroup distances are the game's.
+            return new DecisionRules
+            {
+                ReturnHomeDistance = 0.2f,
+                DefaultSearchRadius = 1000f,
+                MinSearchRadius = 3f,
+                MaxSearchRadius = 1000f,
+                RegroupDistance = 4f,
+                RegroupStopDistance = 2f,
+            };
         }
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = 1 };
+            return new CombatRules { MinDamage = 1, DamageSpreadPercent = 0 };
         }
 
         /// <summary>The plan's chance table: +0…+4 safe, then 60%, 40%, 10% per two levels.</summary>

@@ -7,7 +7,7 @@ namespace Pit.DevTools
     /// <summary>One character as the debug panel shows it.</summary>
     public sealed class CharacterRow : IEntityRow
     {
-        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isFallen, ControlMode mode, IReadOnlyList<string> inventory)
+        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isFallen, ControlMode mode, float searchRadius, IReadOnlyList<string> inventory)
         {
             Entity = entity;
             Name = name;
@@ -21,6 +21,7 @@ namespace Pit.DevTools
             Place = place;
             IsFallen = isFallen;
             Mode = mode;
+            SearchRadius = searchRadius;
             Inventory = inventory;
         }
 
@@ -55,6 +56,9 @@ namespace Pit.DevTools
         public bool IsFallen { get; }
 
         public ControlMode Mode { get; }
+
+        /// <summary>How far autobattle looks for enemies and loot (edge distance).</summary>
+        public float SearchRadius { get; }
 
         /// <summary>Non-empty slots in slot order: "rat_tail ×12", with " (locked)" after a locked one.</summary>
         public IReadOnlyList<string> Inventory { get; }

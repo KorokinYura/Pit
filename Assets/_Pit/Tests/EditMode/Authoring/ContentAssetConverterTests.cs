@@ -537,6 +537,35 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void ShippedSubscene_EnemiesReachNoFartherThanTheShippedMinSearchRadius()
+        {
+            using var subscene = new SimulationSubscene();
+            var rules = subscene.Find<SimConfigAuthoring>().CreateDecisionRules();
+
+            // Throws if an enemy's basic attack or enemy-targeted skill reaches beyond MinSearchRadius.
+            Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets), default, rules).Dispose());
+        }
+
+        /// <summary>A group sent to the field sees a rat from its entry, or it would stand there forever (rats stay home).</summary>
+        [Test]
+        public void ShippedField_SpawnPointWithinDefaultSearchRadiusOfEntry()
+        {
+            using var subscene = new SimulationSubscene();
+            float searchRadius = subscene.Find<SimConfigAuthoring>().CreateDecisionRules().DefaultSearchRadius;
+            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets));
+            ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
+
+            float nearest = float.MaxValue;
+            for (int i = 0; i < field.SpawnPoints.Length; i++)
+            {
+                nearest = math.min(nearest, math.distance(field.SpawnPoints[i].Position, field.EntryPosition));
+            }
+
+            // Center distance: stricter than the edge distance the search uses.
+            Assert.That(nearest, Is.LessThanOrEqualTo(searchRadius));
+        }
+
+        [Test]
         public void ShippedContentAssets_HaveItemsEconomyAndQuests()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Pit.Sim.Roster;
 
 namespace Pit.Save.Records
 {
@@ -9,5 +10,7 @@ namespace Pit.Save.Records
         public List<ulong> Members = new List<ulong>();
         /// <summary>The content id of the location the group is in; 0 = the hub.</summary>
         public int LocationId;
+        /// <summary>The group's autobattle target mode; a save without it reads as Defend.</summary>
+        public GroupTargetMode TargetMode;
     }
 }

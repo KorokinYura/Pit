@@ -68,6 +68,7 @@ namespace Pit.Sim.Roster
                 var group = commands.CreateEntity();
                 commands.AddComponent(group, new PersistentId { Value = ids.ValueRW.Allocate() });
                 commands.AddComponent(group, new Group { Location = Entity.Null });
+                commands.AddComponent(group, new GroupTactics { Mode = GroupTargetMode.Defend });
                 var entries = commands.AddBuffer<GroupMemberEntry>(group);
                 for (int i = 0; i < requested.Length; i++)
                 {

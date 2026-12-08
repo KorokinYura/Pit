@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using Pit.Save.Records;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -83,6 +85,7 @@ namespace Pit.Save
             private readonly List<string> _warnings;
             private readonly BlobAssetReference<ContentBlob> _content;
             private readonly SimConfig _config;
+            private readonly DecisionRules _decisions;
             private readonly Dictionary<ulong, ItemInstanceRecord> _instances = new Dictionary<ulong, ItemInstanceRecord>();
             private readonly HashSet<ulong> _usedInstances = new HashSet<ulong>();
             /// <summary>PersistentIds of every loaded character, group and item instance.</summary>
@@ -108,6 +111,7 @@ namespace Pit.Save
                 _warnings = warnings;
                 _content = GetSingleton<ContentDatabase>().Blob;
                 _config = GetSingleton<SimConfig>();
+                _decisions = GetSingleton<DecisionRules>();
             }
 
             public void Run(SaveGame save)
@@ -212,10 +216,11 @@ namespace Pit.Save
                 var name = new FixedString64Bytes();
                 name.CopyFromTruncated(record.Name ?? string.Empty);
                 var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-                var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, _config);
+                var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, _config, _decisions);
                 _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
                 _commands.SetComponent(character, new Control { Mode = record.Control });
                 _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
+                _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
 
                 var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
                 RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
@@ -229,6 +234,38 @@ namespace Pit.Save
                 {
                     _fallen.Add(character, record);
                 }
+            }
+
+            /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Defend, with a warning.</summary>
+            private GroupTargetMode TargetModeOf(GroupRecord record)
+            {
+                if (Enum.IsDefined(typeof(GroupTargetMode), record.TargetMode))
+                {
+                    return record.TargetMode;
+                }
+
+                Warn($"Group {record.Id} has an unknown target mode {(int)record.TargetMode}; it is loaded as {GroupTargetMode.Defend}.");
+                return GroupTargetMode.Defend;
+            }
+
+            /// <summary>
+            /// 0 (a save written before the distance was kept) or not a number loads as the default, silently; any other
+            /// value outside MinSearchRadius…MaxSearchRadius is clamped into it, with a warning.
+            /// </summary>
+            private float SearchRadiusOf(CharacterRecord record)
+            {
+                if (record.SearchRadius == 0f || float.IsNaN(record.SearchRadius))
+                {
+                    return _decisions.DefaultSearchRadius;
+                }
+
+                float radius = Math.Clamp(record.SearchRadius, _decisions.MinSearchRadius, _decisions.MaxSearchRadius);
+                if (radius != record.SearchRadius)
+                {
+                    Warn($"Character '{record.Name}' has a search distance of {record.SearchRadius.ToString(CultureInfo.InvariantCulture)}; it is loaded as {radius.ToString(CultureInfo.InvariantCulture)}.");
+                }
+
+                return radius;
             }
 
             private int HealThresholdOf(CharacterRecord record)
@@ -591,6 +628,7 @@ namespace Pit.Save
                 _groups.Add(record.Id, group);
                 _commands.AddComponent(group, new PersistentId { Value = record.Id });
                 _commands.AddComponent(group, new Group { Location = Entity.Null });
+                _commands.AddComponent(group, new GroupTactics { Mode = TargetModeOf(record) });
                 var entries = _commands.AddBuffer<GroupMemberEntry>(group);
                 foreach (var character in members)
                 {

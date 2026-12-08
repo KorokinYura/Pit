@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pit.Save.Records;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -63,6 +64,7 @@ namespace Pit.Save
                     Xp = data.Xp,
                     Control = entities.GetComponentData<Control>(character).Mode,
                     HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
+                    SearchRadius = entities.GetComponentData<SearchRadius>(character).Value,
                     IsFallen = entities.IsComponentEnabled<Fallen>(character),
                 };
                 if (record.IsFallen)
@@ -179,6 +181,7 @@ namespace Pit.Save
                 {
                     Id = entities.GetComponentData<PersistentId>(group).Value,
                     LocationId = LocationIdOf(entities, group, pendingSends),
+                    TargetMode = entities.HasComponent<GroupTactics>(group) ? entities.GetComponentData<GroupTactics>(group).Mode : GroupTargetMode.Defend,
                 };
                 foreach (var member in members)
                 {

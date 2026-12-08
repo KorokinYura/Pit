@@ -1,3 +1,4 @@
+using System;
 using Pit.ContentAssets;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -63,6 +64,8 @@ namespace Pit.Authoring
         public int MinSpeedPercent = 10;
         [Min(0)]
         public int MinDamage = 1;
+        [Range(0, 100)]
+        public int DamageSpreadPercent = 10;
         [Min(1)]
         public int HalfChanceResist = 100;
         [Min(1)]
@@ -85,10 +88,28 @@ namespace Pit.Authoring
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
+        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again from its end.")]
+        [Min(1)]
+        public int MaxSearchNodes = 8000;
 
         [Header("AI")]
         [Min(0f)]
         public float ReturnHomeDistance = 0.2f;
+        [Min(0f)]
+        [Tooltip("A new character's autobattle search distance: how far from its body (edge distance) it looks for enemies and loot.")]
+        public float DefaultSearchRadius = 8f;
+        [Min(0f)]
+        [Tooltip("The smallest search distance a character can set; no enemy attack or enemy-targeted skill may reach farther (checked at bake). Above 0.")]
+        public float MinSearchRadius = 3f;
+        [Min(0f)]
+        [Tooltip("The largest search distance a character can set.")]
+        public float MaxSearchRadius = 20f;
+        [Min(0f)]
+        [Tooltip("Defend: a member other than the leader skips enemies farther than its search distance + this from the leader, and walks back to the leader when idle and farther than this (edge distances).")]
+        public float RegroupDistance = 4f;
+        [Min(0f)]
+        [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
+        public float RegroupStopDistance = 2f;
 
         [Header("Economy")]
         [Min(0)]
@@ -153,7 +174,7 @@ namespace Pit.Authoring
 
         public CombatRules CreateCombatRules()
         {
-            return new CombatRules { MinDamage = MinDamage };
+            return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
         }
 
         public EffectRules CreateEffectRules()
@@ -166,8 +187,14 @@ namespace Pit.Authoring
             return new LevelingRules { XpBase = XpBase };
         }
 
+        /// <summary>Throws ArgumentException unless MaxSearchNodes ≥ 1.</summary>
         public MovementRules CreateMovementRules()
         {
+            if (MaxSearchNodes < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
+            }
+
             return new MovementRules
             {
                 BaseMoveSpeed = BaseMoveSpeed,
@@ -177,12 +204,35 @@ namespace Pit.Authoring
                 YieldDistance = YieldDistance,
                 SensorMargin = SensorMargin,
                 FormationGap = FormationGap,
+                MaxSearchNodes = MaxSearchNodes,
             };
         }
 
+        /// <summary>
+        /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
+        /// RegroupStopDistance ≤ RegroupDistance.
+        /// </summary>
         public DecisionRules CreateDecisionRules()
         {
-            return new DecisionRules { ReturnHomeDistance = ReturnHomeDistance };
+            if (!(MinSearchRadius > 0f && MinSearchRadius <= DefaultSearchRadius && DefaultSearchRadius <= MaxSearchRadius))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 < MinSearchRadius ({MinSearchRadius}) <= DefaultSearchRadius ({DefaultSearchRadius}) <= MaxSearchRadius ({MaxSearchRadius}).");
+            }
+
+            if (!(RegroupStopDistance <= RegroupDistance))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs RegroupStopDistance ({RegroupStopDistance}) <= RegroupDistance ({RegroupDistance}).");
+            }
+
+            return new DecisionRules
+            {
+                ReturnHomeDistance = ReturnHomeDistance,
+                DefaultSearchRadius = DefaultSearchRadius,
+                MinSearchRadius = MinSearchRadius,
+                MaxSearchRadius = MaxSearchRadius,
+                RegroupDistance = RegroupDistance,
+                RegroupStopDistance = RegroupStopDistance,
+            };
         }
 
         public EconomyRules CreateEconomyRules()

@@ -12,6 +12,9 @@ namespace Pit.Sim.Combat
         /// <summary>Lowest damage a hit with a non-zero damage percent deals, however high the defense.</summary>
         public int MinDamage;
 
+        /// <summary>How far a hit's damage varies, in percent either way (0 to 100); 0 means every hit deals its exact damage.</summary>
+        public int DamageSpreadPercent;
+
         /// <summary>
         /// attack * damagePercent / 100 - defense, at least MinDamage and at most int.MaxValue (computed wide, so large
         /// stats never overflow); a skill without damage deals 0.
@@ -25,6 +28,23 @@ namespace Pit.Sim.Combat
 
             long damage = (long)attack * damagePercent / 100 - defense;
             return (int)math.clamp(damage, MinDamage, int.MaxValue);
+        }
+
+        /// <summary>
+        /// A hit's damage varied by a random whole percent within +-DamageSpreadPercent, rounded half up, never below MinDamage
+        /// and at most int.MaxValue (computed wide). A spread of 0 returns <paramref name="damage"/> without drawing from
+        /// <paramref name="random"/>, so content without a spread leaves every other random sequence unchanged.
+        /// </summary>
+        public int ApplySpread(ref SimRandom random, int damage)
+        {
+            if (DamageSpreadPercent <= 0)
+            {
+                return damage;
+            }
+
+            int percent = random.Value.NextInt(-DamageSpreadPercent, DamageSpreadPercent + 1);
+            long spread = ((long)damage * (100 + percent) + 50) / 100;
+            return (int)math.clamp(spread, MinDamage, int.MaxValue);
         }
 
         /// <summary>healAmount + maxHp * healPercent / 100, at least 1 for a skill that heals; 0 for one that doesn't.</summary>
