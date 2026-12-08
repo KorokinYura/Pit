@@ -14,7 +14,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Field art pass | done (PR #27): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
 | Main review fixes (after Large maps and Field art) | done (PR #28; `2026-12-08-main-review-fixes.md`, one milestone, Tasks 1–5 and 3b): the fixes of the whole-`main` review of 2026-12-08. Order: this fix PR first, then the death change (before Plan 05) |
 | Map tile atlas | not planned yet, order not set (asked by Yura, 2026-12-08), its own small task: one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
-| Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`); M1 "bodies stay" done (PR #NN, with Task 5b: a wiped group lies in its location until Recall, Yura 2026-12-08); M2 "the new character look" and M3 "the enemies redrawn" not started |
+| Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`); M1 "bodies stay" done (PR #31, with Task 5b: a wiped group lies in its location until Recall, Yura 2026-12-08); M2 "the new character look" and M3 "the enemies redrawn" not started |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
