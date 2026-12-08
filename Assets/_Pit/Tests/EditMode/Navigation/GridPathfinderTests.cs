@@ -96,21 +96,70 @@ namespace Pit.Tests.Navigation
             Assert.That(Search(Blocked(size, diagonal.ToArray()), (5, 5), (6, 6), LargeBudget, out _), Is.EqualTo(PathResult.NotFound), "across a diagonal fence's corner");
         }
 
-        /// <summary>Paths recorded from the unbounded search before the budget and the reused scratch existed.</summary>
+        /// <summary>
+        /// Paths recorded from the unbounded search before the budget and the reused scratch existed (ties then went to the
+        /// node inserted first). Since ties go toward the goal (Review fixes Task 3) the cells may differ, but every path is
+        /// as short: the same number of cells and the same cost.
+        /// </summary>
         [Test]
-        public void UnderBudget_SameCellsAsBefore()
+        public void UnderBudget_SameLengthAsBefore()
         {
-            Assert.That(Find(Open(10), (0, 0), (7, 3)), Is.EqualTo(Cells((1, 0), (2, 0), (3, 0), (4, 0), (5, 1), (6, 2), (7, 3))), "open 10");
-            Assert.That(Find(AroundWallMap(), (1, 1), (8, 1)), Is.EqualTo(Cells(
-                (2, 2), (3, 3), (4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (5, 8), (6, 8), (6, 7), (6, 6), (6, 5), (6, 4), (6, 3), (7, 2), (8, 1))), "around a wall");
-            Assert.That(Find(MazeMap(), (0, 0), (11, 11)), Is.EqualTo(Cells(
+            AssertSameLength(Open(10), (0, 0), (7, 3), Cells((1, 0), (2, 0), (3, 0), (4, 0), (5, 1), (6, 2), (7, 3)), "open 10");
+            AssertSameLength(AroundWallMap(), (1, 1), (8, 1), Cells(
+                (2, 2), (3, 3), (4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (5, 8), (6, 8), (6, 7), (6, 6), (6, 5), (6, 4), (6, 3), (7, 2), (8, 1)), "around a wall");
+            AssertSameLength(MazeMap(), (0, 0), (11, 11), Cells(
                 (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (2, 9), (3, 9), (4, 8), (4, 7), (4, 6), (4, 5), (4, 4),
-                (4, 3), (4, 2), (5, 2), (6, 2), (6, 3), (6, 4), (6, 5), (6, 6), (7, 7), (7, 8), (7, 9), (8, 9), (9, 9), (10, 10), (11, 11))), "maze");
-            Assert.That(Find(Open(20), (19, 0), (0, 13)), Is.EqualTo(Cells(
+                (4, 3), (4, 2), (5, 2), (6, 2), (6, 3), (6, 4), (6, 5), (6, 6), (7, 7), (7, 8), (7, 9), (8, 9), (9, 9), (10, 10), (11, 11)), "maze");
+            AssertSameLength(Open(20), (19, 0), (0, 13), Cells(
                 (18, 0), (17, 0), (16, 0), (15, 0), (14, 0), (13, 0), (12, 1), (11, 2), (10, 3), (9, 4), (8, 5), (7, 6), (6, 7), (5, 8), (4, 9),
-                (3, 10), (2, 11), (1, 12), (0, 13))), "open 20");
-            Assert.That(Find(BoxMap(), (12, 7), (2, 7)), Is.EqualTo(Cells(
-                (11, 8), (10, 9), (10, 10), (9, 10), (8, 10), (7, 10), (6, 10), (5, 10), (4, 9), (3, 8), (2, 7))), "around an open box");
+                (3, 10), (2, 11), (1, 12), (0, 13)), "open 20");
+            AssertSameLength(BoxMap(), (12, 7), (2, 7), Cells(
+                (11, 8), (10, 9), (10, 10), (9, 10), (8, 10), (7, 10), (6, 10), (5, 10), (4, 9), (3, 8), (2, 7)), "around an open box");
+        }
+
+        /// <summary>
+        /// On open ground every cell of the band between start and goal has the same score; ties toward the goal walk
+        /// straight down it instead of closing the band (about 10 000 cells with the old first-inserted tie order).
+        /// </summary>
+        [Test]
+        public void OpenGround_LongDiagonal_ClosesFewCells()
+        {
+            var start = new int2(0, 0);
+            var goal = new int2(199, 100);
+
+            var result = SearchCounting(Open(200), start, goal, out var cells, out int closedCount);
+
+            Assert.That(result, Is.EqualTo(PathResult.Found));
+            Assert.That(cells.Length, Is.EqualTo(199), "one cell per step of the longer axis");
+            Assert.That(PathCost(start, cells), Is.EqualTo(OctileCost(start, goal)), "a shortest path");
+            Assert.That(closedCount, Is.LessThan(1000));
+        }
+
+        /// <summary>
+        /// A 31 × 31 map with a fence of 30 cells across y = 15 and its gap at x = 22: the path must go through the gap.
+        /// The cell count was recorded from the search before ties went toward the goal (first inserted first); the cost is
+        /// the derived optimum (that run stopped at the count), which the old A* returned too, its heuristic being consistent.
+        /// </summary>
+        [Test]
+        public void FenceAcross_PathStillShortest()
+        {
+            var fence = new List<(int x, int y)>();
+            for (int x = 0; x < 31; x++)
+            {
+                if (x != 22)
+                {
+                    fence.Add((x, 15));
+                }
+            }
+
+            var map = Blocked(31, fence.ToArray());
+            var start = new int2(5, 3);
+            var cells = Find(map, (start.x, start.y), (8, 28));
+
+            Assert.That(cells, Does.Contain(new int2(22, 15)), "through the gap");
+            Assert.That(cells.Length, Is.EqualTo(33), "same number of cells as the old search");
+            // 17 steps to (22, 14), straight through the gap (no corner cutting) to (22, 16), 14 steps to the goal.
+            Assert.That(PathCost(start, cells), Is.EqualTo(422), "same cost as the old search");
         }
 
         [Test]
@@ -329,6 +378,60 @@ namespace Pit.Tests.Navigation
                 path.Dispose();
                 scratch.Dispose();
             }
+        }
+
+        private void AssertSameLength(NavGridView map, (int x, int y) start, (int x, int y) goal, int2[] before, string label)
+        {
+            var cells = Find(map, start, goal);
+            var from = new int2(start.x, start.y);
+            Assert.That(cells.Length, Is.EqualTo(before.Length), $"{label}: cells");
+            Assert.That(PathCost(from, cells), Is.EqualTo(PathCost(from, before)), $"{label}: cost");
+            Assert.That(cells[cells.Length - 1], Is.EqualTo(new int2(goal.x, goal.y)), $"{label}: ends at the goal");
+            foreach (var cell in cells)
+            {
+                Assert.That(map.IsWalkable(cell), Is.True, $"{label}: cell {cell}");
+            }
+        }
+
+        /// <summary>One unbounded search with its own fresh scratch memory, also giving how many cells it closed.</summary>
+        private PathResult SearchCounting(NavGridView map, int2 start, int2 goal, out int2[] cells, out int closedCount)
+        {
+            var scratch = new PathScratch(map.Size.x * map.Size.y);
+            var path = new NativeList<int2>(Allocator.Temp);
+            try
+            {
+                var result = new GridPathfinder().FindPath(map, start, goal, LargeBudget, ref scratch, ref path);
+                cells = path.AsArray().ToArray();
+                closedCount = scratch.LastClosedCount;
+                return result;
+            }
+            finally
+            {
+                path.Dispose();
+                scratch.Dispose();
+            }
+        }
+
+        /// <summary>A path's cost in the pathfinder's units: 10 per straight step, 14 per diagonal one.</summary>
+        private int PathCost(int2 start, int2[] cells)
+        {
+            int cost = 0;
+            var previous = start;
+            foreach (var cell in cells)
+            {
+                var step = math.abs(cell - previous);
+                Assert.That(math.cmax(step), Is.EqualTo(1), $"{cell} follows {previous}");
+                cost += step.x + step.y == 2 ? 14 : 10;
+                previous = cell;
+            }
+
+            return cost;
+        }
+
+        private int OctileCost(int2 from, int2 to)
+        {
+            var delta = math.abs(to - from);
+            return 10 * math.cmax(delta) + 4 * math.cmin(delta);
         }
 
         private int2[] Cells(params (int x, int y)[] cells)

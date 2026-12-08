@@ -148,7 +148,8 @@ namespace Pit.Tests.Performance
         /// The same field, measured system by system: the path searches per tick (searches, closed cells, partial and failed
         /// paths; average and most), where the tick's time goes (average and the worst tick), and what partial paths do to a
         /// long order: each walker put on a corner of the field (the walkable cell nearest it) and ordered once to the
-        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed.
+        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every walker
+        /// must arrive within that limit: a walker left short fails the test instead of only being printed.
         /// </summary>
         [Test]
         public void BigField_PathSearchesPerTick_Printed()
@@ -171,12 +172,17 @@ namespace Pit.Tests.Performance
                 $"failed paths {searches.Sum(tick => tick.FailedPaths)} in all; ticks with a request closing more than half the budget: {searches.Count(tick => tick.MostClosedCells > run.MaxSearchNodes / 2)}");
             TestContext.WriteLine($"[Stress] big field tick by system (jobs completed after each system, so slower than a plain tick): {tickMs.Average():F3} ms per tick (average), worst {tickMs.Max():F3} ms; average ms per tick: {Split(bySystem, MeasuredTicks)}; worst tick: {Split(worstSplit, 1)}");
 
-            foreach (var order in run.OrderCornerToCorner(BigFieldRun.LongOrderTicks))
+            var orders = run.OrderCornerToCorner(BigFieldRun.LongOrderTicks).ToArray();
+            foreach (var order in orders)
             {
-                TestContext.WriteLine($"[Stress] big field long order: {order}");
+                TestContext.WriteLine($"[Stress] big field long order: {order.Description}");
             }
 
             Assert.That(searchCount, Is.GreaterThan(0), "units searched paths");
+            for (int i = 0; i < orders.Length; i++)
+            {
+                Assert.That(orders[i].Arrived, Is.True, $"walker {i} arrives within {BigFieldRun.LongOrderTicks} ticks: {orders[i].Description}");
+            }
         }
 
         [Test]
@@ -948,9 +954,10 @@ namespace Pit.Tests.Performance
 
             /// <summary>
             /// Puts walker i on corner i and orders it once to the opposite corner, then ticks until every order has ended
-            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk.
+            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk and whether
+            /// it arrived (its order ended within <see cref="ArrivalDistance"/> of the corner).
             /// </summary>
-            public IEnumerable<string> OrderCornerToCorner(int maxTicks)
+            public IEnumerable<(string Description, bool Arrived)> OrderCornerToCorner(int maxTicks)
             {
                 for (int i = 0; i < _walkers.Length; i++)
                 {
@@ -996,10 +1003,11 @@ namespace Pit.Tests.Performance
                 {
                     var position = _sim.LocalPosition(_walkers[i]);
                     float left = math.distance(position, targets[i]);
+                    bool arrived = endTicks[i] >= 0 && left <= ArrivalDistance;
                     string outcome = endTicks[i] < 0 ? $"still walking after {maxTicks} ticks"
                         : left <= ArrivalDistance ? $"arrived in {endTicks[i]} ticks"
                         : $"order ended {left:F1} cells short in {endTicks[i]} ticks (path failed: {_sim.EntityManager.GetComponentData<PathState>(_walkers[i]).PathFailed})";
-                    yield return $"walker {i} from {starts[i]} to {targets[i]} ({math.distance(starts[i], targets[i]):F0} cells straight): {outcome}; ended at {position}, closest {closest[i]:F1} cells; searched in {searchTicks[i]} ticks, on a partial path in {partialTicks[i]} ticks";
+                    yield return (Description: $"walker {i} from {starts[i]} to {targets[i]} ({math.distance(starts[i], targets[i]):F0} cells straight): {outcome}; ended at {position}, closest {closest[i]:F1} cells; searched in {searchTicks[i]} ticks, on a partial path in {partialTicks[i]} ticks", Arrived: arrived);
                 }
             }
 

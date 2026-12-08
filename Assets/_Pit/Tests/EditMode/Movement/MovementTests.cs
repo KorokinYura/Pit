@@ -4,9 +4,11 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -301,6 +303,89 @@ namespace Pit.Tests.Movement
             Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
         }
 
+        /// <summary>
+        /// A leg of a partial path takes far longer than RepathIntervalTicks; with the target standing still, a new search
+        /// runs only once the unit reaches the partial end, never at RepathTick on the way.
+        /// </summary>
+        [Test]
+        public void PartialPath_TargetUnchanged_NoSearchBeforeEnd()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(55.5f, 5.5f);
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).IsPartial, Is.True, "the first plan is partial");
+            float reachDistance = StepReachDistance(sim, hero) + 1e-3f;
+
+            int searches = 0;
+            int longestLeg = 0;
+            int legTicks = 0;
+            for (int tick = 0; tick < 600 && sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                var path = sim.EntityManager.GetComponentData<PathState>(hero);
+                var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+                var partialEnd = waypoints.Length > 0 ? waypoints[waypoints.Length - 1].Position : float2.zero;
+                var position = sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy;
+                bool wasPartial = path.IsPartial && waypoints.Length > 0;
+
+                sim.Tick();
+                legTicks++;
+                if (LastSearches(sim).Searches == 0)
+                {
+                    continue;
+                }
+
+                if (!wasPartial)
+                {
+                    // The last leg is a complete path, still replanned at RepathTick.
+                    continue;
+                }
+
+                searches++;
+                // Searched again only at the partial end (within the step reach distance of it).
+                Assert.That(math.distance(position, partialEnd), Is.LessThanOrEqualTo(reachDistance), $"tick {tick}: searched again before the partial end");
+                longestLeg = math.max(longestLeg, legTicks);
+                legTicks = 0;
+            }
+
+            Assert.That(searches, Is.GreaterThan(0), "walked in legs");
+            Assert.That(longestLeg, Is.GreaterThan(rules.RepathIntervalTicks), "a leg outlasts the repath interval");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "arrived");
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>
+        /// The moved-target rule still holds on a partial path: a target moved more than RetargetDistance before the partial
+        /// end is searched for at once, in the same tick.
+        /// </summary>
+        [Test]
+        public void PartialPath_TargetMoved_SearchesAtOnce()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            SetSearchBudget(sim, 20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(55.5f, 5.5f);
+            sim.OrderMove(hero, target);
+            sim.Tick(4);
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            Assert.That(path.IsPartial, Is.True, "precondition: on a partial path");
+            Assert.That(math.distance(sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy, waypoints[waypoints.Length - 1].Position),
+                Is.GreaterThan(StepReachDistance(sim, hero)), "precondition: mid-leg, not at the partial end");
+
+            var moved = new float2(55.5f, 8.5f);
+            Assert.That(math.distance(moved, target), Is.GreaterThan(rules.RetargetDistance), "precondition: moved past RetargetDistance");
+            sim.OrderMove(hero, moved);
+            sim.Tick();
+
+            Assert.That(LastSearches(sim).Searches, Is.EqualTo(1), "searched in the tick the target moved");
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PlannedTarget, Is.EqualTo(sim.ToWorld(Arena, moved)));
+        }
+
         /// <summary>A budget of 1 closes only the start cell: nothing nearer the target to walk to, so the move fails.</summary>
         [Test]
         public void PartialPath_NoProgress_Fails()
@@ -381,6 +466,15 @@ namespace Pit.Tests.Movement
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.FailedPaths, Is.EqualTo(1));
             Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
+        }
+
+        /// <summary>The unit's step reach distance, as UnitMovementSystem computes it: a waypoint within one step is passed.</summary>
+        private float StepReachDistance(SimTestWorld sim, Entity unit)
+        {
+            var rules = sim.GetSingleton<MovementRules>();
+            float deltaTime = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            float speed = rules.CalculateMoveSpeed(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MoveSpeed);
+            return math.max(rules.WaypointReachDistance, speed * deltaTime);
         }
 
         private PathSearchCounts LastSearches(SimTestWorld sim)

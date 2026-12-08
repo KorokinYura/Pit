@@ -15,7 +15,8 @@ namespace Pit.Sim.Movement
         public bool PathFailed;
         /// <summary>
         /// The search ran out of its node budget: the path ends short of the target, its last waypoint is that end, and
-        /// the unit searches again once it gets there. Not a failure.
+        /// the unit searches again once it gets there (not at <see cref="RepathTick"/>; sooner only when the target moves
+        /// more than MovementRules.RetargetDistance from <see cref="PlannedTarget"/>). Not a failure.
         /// </summary>
         public bool IsPartial;
     }

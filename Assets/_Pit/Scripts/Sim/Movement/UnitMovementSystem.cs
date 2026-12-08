@@ -21,8 +21,9 @@ namespace Pit.Sim.Movement
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
     /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact.
     /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path: the unit walks to its end (the last
-    /// waypoint stays that cell's center, not the target) and searches again from there. Searches run one at a time and
-    /// share one PathScratch, sized to the largest location's grid.
+    /// waypoint stays that cell's center, not the target) and searches again from there; on the way it searches again
+    /// only when the target moves (not at RepathTick), so a long walk in legs costs one search per leg. Searches run one
+    /// at a time and share one PathScratch, sized to the largest location's grid.
     /// A moving unit waits while a moving unit with a smaller PersistentId touches it from ahead, so crowds in narrow
     /// passages file through instead of wedging. Units are processed per location in registry order, then by
     /// PersistentId, so the result is deterministic.
@@ -262,9 +263,14 @@ namespace Pit.Sim.Movement
             _searches.FailedPaths += path.PathFailed ? 1 : 0;
         }
 
+        /// <summary>
+        /// Due when the target moved more than RetargetDistance from the planned one, at RepathTick (except on a partial
+        /// path, which is searched again at its end instead), or when a unit with no failed search has no path.
+        /// </summary>
         private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)
         {
-            bool isDue = step.Tick >= path.RepathTick || math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
+            bool isTargetMoved = math.distance(targetPosition, path.PlannedTarget) > step.Rules.RetargetDistance;
+            bool isDue = isTargetMoved || (!path.IsPartial && step.Tick >= path.RepathTick);
             return isDue || (waypointCount == 0 && !path.PathFailed);
         }
 

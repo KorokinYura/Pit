@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08); M1 done (PR #25); M2 done (PR #26); whole-main review next.
+**Status:** approved by Yura (2026-12-08); M1 done (PR #25); M2 done (PR #26); whole-main review next. Review fixes Task 3 (`2026-12-08-main-review-fixes.md`, Yura, 2026-12-08) replaced the Global Constraint "same cells, same tie order": equal scores now go toward the goal, so paths keep their length but not always their cells, and a partial path is searched again only at its end or when its target moves.
 
 **Goal:** A combat location can be large (the field becomes about 200×200 cells) and holds several painted spawn zones with different enemies, easy near the entry and harder deeper in; characters on autobattle fight what is near them instead of crossing the map, and gather back to their group when nothing is near; every hit's damage varies a little; pathfinding stays cheap on a map that size; a click hits a unit where it is drawn.
 
