@@ -14,7 +14,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Field art pass | done (PR #27): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
 | Main review fixes (after Large maps and Field art) | done (PR #28; `2026-12-08-main-review-fixes.md`, one milestone, Tasks 1–5 and 3b): the fixes of the whole-`main` review of 2026-12-08. Order: this fix PR first, then the death change (before Plan 05) |
 | Map tile atlas | not planned yet, order not set (asked by Yura, 2026-12-08), its own small task: one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
-| Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
+| Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`), not started: M1 "bodies stay", M2 "the new character look", M3 "the enemies redrawn" |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
@@ -50,11 +50,13 @@ Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before th
 
 **[builder]** What a map that large needs besides: pathfinding that scales with it (no scratch memory for the whole grid on every search, a bounded search) and a stress test on a 200×200 map against the tick ceiling; the field's spawns, entry and invariant tests updated; possibly spawn spread and packs (design: world-and-locations, "Planned: spawn spread, packs and patrols"); a tile brush that mixes the grass shades (built in M2: `GrassMix`).
 
-## Death: bodies stay in the location (before Plan 05)
+## Death and the new look (before Plan 05)
 
 Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rule. A dead character's body stays in the location until Rejoin, gets no experience and can't take hub actions (design: characters, "Planned: bodies stay in the location"). It changes `Fallen`, Rejoin, recall and wipe handling, and the save.
 
 **[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (today a first member that comes back leads again at once; no code for this in the Large maps plan).
+
+**[Yura, 2026-12-08]** Added to the same plan: every unit redrawn in the reference style (Stoneshard screenshots, style only): drawn from the front only, a bare male and a bare female body on one rig with hair, beard and skin tone per character (gear and hair drawn once), a drawn cloak slot and a hood as headgear, and the enemies redrawn. Patrols and packs stay later (a pack always helps its own). Plan: `2026-12-08-death-and-new-look.md`.
 
 ## Plan 05 — UI and hub
 

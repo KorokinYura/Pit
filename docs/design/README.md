@@ -15,13 +15,13 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 | File | What it covers |
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, painted maps and spawn zones, spawning in spawn zones, large maps, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, freezing empty locations, hub building upgrades |
-| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes, member order and the group's leader; planned bodies staying in the location until Rejoin |
+| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death, control modes, member order and the group's leader; planned bodies staying in the location until Rejoin, the leader after Rejoin, each character's appearance |
 | [combat.md](combat.md) | Damage, critical hits, hit timing (swings), heals, buffs and debuffs, enemies, autobattle with each character's search distance, the group's leader and the target modes (defend, focus, spread), damage spread; planned enemy temperament and leash, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, skill upgrades |
-| [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned boss keys, loot filter, full inventory indicator |
+| [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting; planned cloak slot and hood, boss keys, loot filter, full inventory indicator |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies |
 | [quests.md](quests.md) | Objectives, chains, rewards, claiming; planned NPC quest givers and dialog, location and key rewards |
-| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics, map graphics (ground blends, see-through props); planned path display, world map, NPC windows |
+| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics, map graphics (ground blends, see-through props); planned new character look (one drawn side, bare body with hair and beard layers, cloak, redrawn enemies, bodies lying until Rejoin), path display, world map, NPC windows |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
