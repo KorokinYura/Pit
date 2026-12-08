@@ -21,6 +21,8 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine.Tilemaps;
+using Vector3Int = UnityEngine.Vector3Int;
 
 namespace Pit.Tests.Performance
 {
@@ -34,6 +36,8 @@ namespace Pit.Tests.Performance
         private const double TickCeilingMs = 10.0;   // one tenth of the 100 ms tick interval (Global Constraints)
         private const double SpawnTickCeilingMs = 10.0;   // the first tick of the world, the mass spawn
         private const double ViewSyncCeilingMs = 2.0;
+        // PropFade.Sync for 250 drawn units among the shipped field's walls, idle or busy ([builder]).
+        private const double PropFadeCeilingMs = 0.5;
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
         private const double ViewSyncWorstCeilingMs = 15.0;
         // The game's cadence: rendered frames per second.
@@ -364,6 +368,114 @@ namespace Pit.Tests.Performance
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
         }
 
+        /// <summary>
+        /// Fading props over 250 units standing among the shipped field's walls (each one cell behind a Walls tile, so a tree
+        /// or wall covers it), the field's map drawn through MapView: <see cref="PropFade.Sync"/> alone is timed, at the game's
+        /// cadence (60 frames a second, the unit views synced untimed before it). Idle: nobody moves and every fade has
+        /// settled, so the frames only find the covering props and write nothing. Busy: everyone walks 3 cells along x and
+        /// back (teleported a step per tick), through the props around them, so cells fade in and out every frame.
+        /// </summary>
+        [Test]
+        public void PropFade_250UnitsAmongWalls_UnderCeiling()
+        {
+            const int unitCount = 250;
+            const int idleFrames = 300;
+            const int legTicks = 12;
+            const int busyTicks = 4 * legTicks;
+            const float step = 0.25f;
+            var content = new TestContent().Create();
+            var field = content.Locations.Find(location => location.Key == "field");
+            // The shipped field's size, so the units stand inside the location the drawn map covers; no spawns.
+            field.Size = new int2(200, 200);
+            field.SpawnZones.Clear();
+            using var sim = new SimTestWorld(content);
+            using var rig = new PresentationRig();
+            sim.DisableDecisions();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.Observe(group);
+            sim.Tick();
+            var frame = new PresentationFrame(sim, rig);
+            using var fade = new PropFade(frame.Map, frame.Units, frame.Watched, rig.Scene, rig.Config);
+            try
+            {
+                float frameSeconds = 1f / FramesPerSecond;
+                int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
+                float now = 0f;
+                frame.Observe(now);
+                var standing = StandingBehindWalls(frame.Map.Instance!.Walls, unitCount);
+                var units = new Entity[unitCount];
+                units[0] = hero;
+                sim.Teleport(hero, standing[0]);
+                for (int i = 1; i < unitCount; i++)
+                {
+                    units[i] = sim.SpawnEnemy("rat", "field", standing[i]);
+                }
+
+                sim.Tick();
+                // Settle: views created, every covering prop faded to its alpha.
+                for (int i = 0; i < FramesPerSecond; i++)
+                {
+                    now += frameSeconds;
+                    frame.Observe(now);
+                    frame.Sync(now);
+                    fade.Sync(frameSeconds);
+                }
+
+                int fadedAtRest = fade.FadedCount;
+                int writesBefore = fade.Writes;
+                var idleMs = new List<double>();
+                for (int i = 0; i < idleFrames; i++)
+                {
+                    now += frameSeconds;
+                    frame.Observe(now);
+                    frame.Sync(now);
+                    long start = Stopwatch.GetTimestamp();
+                    fade.Sync(frameSeconds);
+                    idleMs.Add(ElapsedMs(start));
+                }
+
+                int idleWrites = fade.Writes - writesBefore;
+                var busyMs = new List<double>();
+                writesBefore = fade.Writes;
+                for (int tick = 0; tick < busyTicks; tick++)
+                {
+                    float direction = tick / legTicks % 2 == 0 ? 1f : -1f;
+                    foreach (var unit in units)
+                    {
+                        sim.Teleport(unit, sim.LocalPosition(unit) + new float2(step * direction, 0f));
+                    }
+
+                    sim.Tick();
+                    for (int i = 0; i < framesPerTick; i++)
+                    {
+                        now += frameSeconds;
+                        frame.Observe(now);
+                        frame.Sync(now);
+                        long start = Stopwatch.GetTimestamp();
+                        fade.Sync(frameSeconds);
+                        busyMs.Add(ElapsedMs(start));
+                    }
+                }
+
+                int busyWrites = fade.Writes - writesBefore;
+                int visibleCount = frame.Units.Visible.Count;
+                TestContext.WriteLine($"[Stress] prop fade, {visibleCount} units among the shipped field's walls ({FramesPerSecond} frames per second): idle {idleMs.Average():F4} ms per sync (average, {idleMs.Count} frames, worst {idleMs.Max():F4} ms, {fadedAtRest} cells faded at rest, {idleWrites} writes), busy {busyMs.Average():F4} ms per sync (average, {busyMs.Count} frames, worst {busyMs.Max():F4} ms, {busyWrites} writes)");
+                Assert.That(visibleCount, Is.EqualTo(unitCount), "every unit drawn");
+                Assert.That(fadedAtRest, Is.GreaterThan(unitCount / 2), "props cover most units at rest");
+                Assert.That(idleWrites, Is.EqualTo(0), "a settled frame writes nothing");
+                Assert.That(busyWrites, Is.GreaterThan(0), "walking units fade props in and out");
+                Assert.That(idleMs.Average(), Is.LessThan(PropFadeCeilingMs), "idle");
+                Assert.That(busyMs.Average(), Is.LessThan(PropFadeCeilingMs), "busy");
+            }
+            finally
+            {
+                frame.Units.Dispose();
+                frame.Map.Dispose();
+            }
+        }
+
         [Test]
         public void LootViews_NoChange_SkipsWork()
         {
@@ -504,6 +616,38 @@ namespace Pit.Tests.Performance
             }
 
             return count;
+        }
+
+        /// <summary>
+        /// Where <paramref name="count"/> units stand one cell behind (x + 1, y + 1) a Walls tile whose own cell there is free,
+        /// spread evenly over the map's such tiles in cell order; cell centers, in local positions.
+        /// </summary>
+        private float2[] StandingBehindWalls(Tilemap walls, int count)
+        {
+            var bounds = walls.cellBounds;
+            var end = bounds.max - Vector3Int.one;
+            int tileCount = walls.GetTilesRangeCount(bounds.min, end);
+            var cells = new Vector3Int[tileCount];
+            var tiles = new TileBase[tileCount];
+            tileCount = walls.GetTilesRangeNonAlloc(bounds.min, end, cells, tiles);
+            var free = new List<float2>();
+            for (int i = 0; i < tileCount; i++)
+            {
+                var behind = cells[i] + new Vector3Int(1, 1, 0);
+                if (!walls.HasTile(behind))
+                {
+                    free.Add(new float2(behind.x + 0.5f, behind.y + 0.5f));
+                }
+            }
+
+            Assert.That(free.Count, Is.GreaterThanOrEqualTo(count), "precondition: enough walls to stand behind");
+            var standing = new float2[count];
+            for (int i = 0; i < count; i++)
+            {
+                standing[i] = free[i * free.Count / count];
+            }
+
+            return standing;
         }
 
         /// <summary>One rendered frame at <paramref name="now"/>: refresh and clock as the loop does, then the timed view sync.</summary>

@@ -7,7 +7,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
-    /// classes, enemies and items (on their content assets): the fallback look, the layer orders, sprites, the number font, colors, sizes, sorting
+    /// classes, enemies and items (on their content assets): the fallback look, the layer orders, the prop fade, sprites, the number font, colors, sizes, sorting
     /// layers, the zoom range, panning and the arrow-key step. Two kinds of tile: a ground tile is one unit of the
     /// simulation's local positions (snap distance, steering), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
@@ -37,6 +37,14 @@ namespace Pit.Presentation
         public float CorpseSeconds;
         [Tooltip("How long a fallen unit takes to fade out after lying (seconds of scaled time); then it is gone.")]
         public float CorpseFadeSeconds;
+
+        [Header("Map")]
+        [Tooltip("The alpha a Walls prop (a tree crown, a wall) fades to while it is drawn over a unit behind it; 1 keeps it opaque.")]
+        [Range(0f, 1f)]
+        public float PropFadeAlpha;
+        [Tooltip("How long a full fade takes, from opaque to PropFadeAlpha and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
+        [Min(0f)]
+        public float PropFadeSeconds;
 
         [Header("Health bars")]
         [Tooltip("White, pivot at its left middle; stretched to the bar size.")]

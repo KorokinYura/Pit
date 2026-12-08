@@ -70,6 +70,8 @@ namespace Pit.Tests.Support
             Config.SnapDistance = 2f;
             Config.CorpseSeconds = 1f;
             Config.CorpseFadeSeconds = 0.5f;
+            Config.PropFadeAlpha = 0.45f;
+            Config.PropFadeSeconds = 0.15f;
             Config.BarSprite = CreateSprite(Color.white, new Vector2(0f, 0.5f));
             Config.HealthBarBack = Color.black;
             Config.HealthBarFill = Color.green;
