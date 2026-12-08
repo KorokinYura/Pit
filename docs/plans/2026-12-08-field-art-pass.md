@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** asked by Yura (2026-12-08, "давай" on the field art sample); one milestone, one PR.
+**Status:** done (PR pending). Asked by Yura on 2026-12-08 (his go on the field art sample); one milestone, one PR.
 
 **Goal:** The field's tiles are redrawn in the style Yura chose (Stoneshard-like pixel art: leafy crowns lit from the upper left, muted olive greens, warm browns, soft ground shadows), roads and dirt patches blend softly into the grass, and a tree crown that hides a unit turns see-through.
 
