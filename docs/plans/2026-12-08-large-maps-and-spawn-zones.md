@@ -12,7 +12,7 @@
 
 **Spec:** `docs/design/` — combat.md ("Hits and damage": damage spread; "Autobattle": search radius and regrouping), world-and-locations.md ("Enemies and spawning", "Large maps with spawn zones"), interface-and-graphics.md (picking a unit), characters-and-progression.md (control modes). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md` (sections 4.6, 4.8, 5 and 6 are extended by this plan). Roadmap: `docs/plans/roadmap.md`, "Large maps and spawn zones".
 
-**Decisions taken for this plan (2026-12-08):** asked of Yura in the plan's thread, each with the builder's recommendation; this plan is written on the recommendations, and the PR's report lists which ones Yura confirmed or changed. (1) Zones differ in difficulty through their enemies: rats near the entry, wolves deeper, bandits farthest; no difficulty number on a zone and no scaling to the player. (2) The spread is rolled on the hit after defense; the crit multiplies the spread hit; `MinDamage` stays the floor; damage over time and heals don't spread. (3) A character on autobattle with nothing to do walks back toward its group's leader when it is farther than `RegroupDistance`, else stands. (4) Zones are painted on the map (a `Zones` tilemap), not listed as coordinates; spawn points go away (a single boss is a one-cell zone).
+**Decisions taken for this plan (2026-12-08):** asked of Yura in the plan's thread, each with the builder's recommendation; this plan is written on the recommendations, and the PR's report lists which ones Yura confirmed or changed. (1) Zones differ in difficulty through their enemies: rats near the entry, wolves deeper, bandits farthest; no difficulty number on a zone and no scaling to the player. (2) The spread is rolled on the hit after defense; the crit multiplies the spread hit; `MinDamage` stays the floor; damage over time and heals don't spread. (3) A character on autobattle with nothing to do walks back toward its group's leader when it is farther than `RegroupDistance`, else stands; added by the plan's review: members other than the leader fight only enemies near the leader too, so a group doesn't drift apart in a dense zone. (4) Zones are painted on the map (a `Zones` tilemap), not listed as coordinates; spawn points go away (a single boss is a one-cell zone).
 
 **Out of this plan:** packs, patrols and spawn spread around a point (design: world, "Planned: spawn spread, packs and patrols"; a zone's random cell already spreads spawns), rare elite spawns, spots with names for the group report, enemy temperament and leash, group target modes, freezing empty locations (all stay planned in `docs/design/`). Gold only from humanoids stays planned: the new wolf drops gold like the rat for now. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
 
@@ -39,7 +39,7 @@
 ## Review Focus
 
 1. **A freshly sent group on the big field starts fighting.** The entry stands within `SearchRadius` of a rat zone; otherwise a group arrives and stands forever. → `ShippedField_EntryWithinSearchRadiusOfAZone` in Task 8.
-2. **A character chasing an enemy toward the edge of its search radius** keeps its current target while the target is alive and reachable (it re-picks only among enemies in radius, and its target counts while it stays within `SearchRadius` plus its basic attack range), so a fleeing or pushed target is not dropped every other tick. → `TargetLeavingRadiusWhileEngaged_Kept_UntilOutOfReach` in Task 2.
+2. **A character hit by an enemy it isn't looking for** (an enemy's attack reaching farther than `SearchRadius`, or a member at the edge of its group): it must fight back, not stand while it is hit. → `EnemyInAttackRange_AlwaysCandidate` in Task 2 and `Build_EnemyRangeAboveSearchRadius_Throws` in Task 2.
 3. **The leader is unreachable or gone** (dead, recalled, in another region of the map): idle characters stand instead of trying to walk there forever; when the leader dies, the next leader takes over the same tick. → `LeaderUnreachable_Stands`, `LeaderDies_NextLowestIdLeads` in Task 2.
 4. **A partial path** (node budget hit): the unit walks the partial path's end, not a straight line through walls to the target, and replans from there. → `PartialPath_LastWaypointIsPartialEnd_NotTarget`, `PartialPath_ReplansWhenReached` in Task 4.
 5. **A zone whose cells are all occupied, blocked by a repaint, or painted with an unknown tile:** the bake rejects a zone with no walkable cell and a painted zone tile no zone entry names; several enemies may spawn on one cell and physics pushes them apart. → `Build_ZoneWithoutWalkableCell_Throws`, `Read_UnknownZoneTile_Throws`, `ZoneSmallerThanCount_SpawnsAll` in Tasks 5 and 6.
@@ -60,19 +60,19 @@ Assets/_Pit/Scripts/
   Sim/Navigation/GridPathfinder.cs          scratch + budget + partial result (Task 4)
   Sim/Navigation/PathScratch.cs             new (Task 4)
   Sim/Navigation/PathResult.cs              new enum (Task 4)
-  Sim/Movement/MovementRules.cs, UnitMovementSystem.cs, Sim/Units/UnitComponents.cs (PathState.IsPartial)   (Task 4)
+  Sim/Movement/MovementRules.cs, UnitMovementSystem.cs, MoveComponents.cs (PathState.IsPartial)   (Task 4)
   Sim/Content/ContentBlob.cs, ContentDefinitions.cs, ContentBlobBuilder.cs   SpawnZoneBlob replaces SpawnPointBlob (Task 5)
   Sim/Locations/LocationComponents.cs       SpawnSlotState replaces SpawnPointState (Task 5)
   Sim/Locations/LocationBootstrapSystem.cs  one slot per zone enemy (Task 5)
   Sim/AI/EnemySpawnSystem.cs                slots, random zone cell (Task 5)
   Sim/Units/UnitComponents.cs, UnitFactory.cs   EnemyUnit.SpawnSlotIndex (Task 5)
   Sim/Progression/EnemyDeathSystem.cs       frees the slot (Task 5)
-  ContentAssets/MapTile.cs                  MapLayer.Zones (Task 6)
+  ContentAssets/MapLayer.cs                 MapLayer.Zones (Task 6)
   ContentAssets/LocationMap.cs              Zones tilemap (Task 6)
   ContentAssets/LocationAsset.cs            SpawnZones replace SpawnPoints (Task 6)
   Authoring/MapReader.cs, ContentAssetConverter.cs   zone cells (Task 6)
   Presentation/Map/MapView.cs               hides the Zones tilemap (Task 6)
-Assets/_Pit/Art/Placeholders/Tiles/         zone_a … zone_h tiles (Task 6)
+Assets/_Pit/Art/Placeholders/Tiles/         zone_01 … zone_16 tiles (Task 6)
 Assets/_Pit/Art/Palettes/                   Zones palette, GrassMix random brush (Tasks 6, 8)
 Assets/_Pit/Content/Enemies/                wolf.asset, bandit.asset (Task 7)
 Assets/_Pit/Content/LootTables/             wolf_loot.asset, bandit_loot.asset (Task 7)
@@ -138,13 +138,16 @@ None: `EnemySpawnSystem` stays first in `SimInputGroup`; `CharacterDecisionSyste
 **Files:**
 - Modify: `Sim/AI/DecisionRules.cs` (`SearchRadius`, `RegroupDistance`, `RegroupStopDistance`, floats, edge distances), `Authoring/SimConfigAuthoring.cs` (defaults 8, 4, 2; `[Min(0)]`), `Tests/EditMode/Support/TestConfig.cs` (`SearchRadius` 1000, regroup off by a `RegroupDistance` of 1000)
 - Create: `Sim/AI/GroupLeaders.cs`: a struct filled once per location per tick (group entity → leader entity) from the location's living characters, used by `CharacterDecisionSystem` (keeps the system from growing past its 600 lines; part of the roadmap's "split `CharacterDecisionSystem`" debt)
-- Modify: `Sim/AI/CharacterDecisionSystem.cs`
+- Modify: `Sim/AI/CharacterDecisionSystem.cs`, `Sim/Content/ContentBlobBuilder.cs` (the range check), `Authoring/ContentCatalogAuthoring.cs` (passes the `DecisionRules` beside it, like `EconomyRules`)
 - Modify: `docs/design/combat.md` ("Autobattle": search radius, loot within the radius, regrouping; the planned paragraph becomes the rule), `docs/design/characters-and-progression.md` (groups: the leader, one line)
 - Test: `Tests/EditMode/AI/CharacterSearchTests.cs` (new), `Tests/EditMode/AI/RegroupTests.cs` (new), `SimConfigAuthoringTests.cs`
 
 **Rules (design, [builder] unless marked):**
-- An autobattle character's candidates are the living enemies of its location within `SearchRadius` (edge distance) that are within basic attack range or reachable, nearest first, ties by `PersistentId`, as today. Its current target (the enemy its last decision engaged) stays a candidate while alive, reachable and within `SearchRadius` + its basic attack range, so a target pushed or walking off the edge is not dropped tick by tick.
-- Loot is picked up only within `SearchRadius` too (same edge distance from the body), with `LootSafeRadius` unchanged.
+- An autobattle character's candidates are the living enemies of its location within `SearchRadius` (edge distance) that are within basic attack range or reachable, nearest first, ties by `PersistentId`, as today; it re-picks every decision as today (no stored target: it walks toward its target, so a target rarely leaves the radius, and if it does the nearest one in radius is picked).
+- A member that is not its group's leader also skips enemies farther than `SearchRadius` + `RegroupDistance` from the leader, so a group in a dense zone fights around its leader instead of chain-fighting away member by member. An enemy within the character's own basic attack range is always a candidate (it fights back when hit in melee, wherever the leader is).
+- `ContentBlobBuilder.Build` takes the `DecisionRules` (as it takes `EconomyRules`; default rules skip the check) and rejects an enemy whose basic attack or enemy-targeted skill range is above `SearchRadius`, so no enemy can hit a character from outside the radius.
+- Loot is picked up only within `SearchRadius` too (same edge distance from the body). `LootSafeRadius` is checked against every living enemy of the location, before the radius filter, as today.
+- `SimConfigAuthoring.CreateDecisionRules` throws `ArgumentException` when `RegroupStopDistance` is above `RegroupDistance`.
 - **Leader** of a group in a location: the lowest-`PersistentId` living member in that location under manual control while the group is watched (the one the player walks); otherwise the lowest-`PersistentId` living member there.
 - With no looped skill to use, no loot and no target, an autobattle character that is not the leader and is farther than `RegroupDistance` (edge distance) from the leader walks to it, stopping at `RegroupStopDistance`; otherwise it stands (move intent off). A leader that its region can't reach (`AreConnected`) is ignored: stand. **[Yura's call pending: recommended answer 3]**
 - Enemies are unchanged (aggro range, return home).
@@ -159,7 +162,8 @@ None: `EnemySpawnSystem` stays first in `SimInputGroup`; `CharacterDecisionSyste
 [Test] public void EnemyOutsideRadius_Ignored_CharacterStands()
 [Test] public void EnemyInsideRadius_Attacked()
 [Test] public void NearestInsideRadius_Wins_FartherOutsideIgnored()
-[Test] public void TargetLeavingRadiusWhileEngaged_Kept_UntilOutOfReach()   // Review Focus 2
+[Test] public void EnemyInAttackRange_AlwaysCandidate()                   // Review Focus 2: a member at the leader's far side, hit in melee
+[Test] public void LootSafeRadius_CountsEnemiesOutsideSearchRadius()       // LootSafeRadius above SearchRadius: no pickup with an enemy near
 [Test] public void LootOutsideRadius_NotPickedUp()
 [Test] public void ManualCharacter_OrdersIgnoreRadius()                    // a manual attack order on a far enemy still walks there
 // RegroupTests
@@ -171,9 +175,14 @@ None: `EnemySpawnSystem` stays first in `SimInputGroup`; `CharacterDecisionSyste
 [Test] public void LeaderDies_NextLowestIdLeads()                          // Review Focus 3, same tick
 [Test] public void LeaderUnreachable_Stands()                              // Review Focus 3, walls split the map
 [Test] public void Leader_IdleStands()
+[Test] public void DenseZone_MembersFightNearLeader()                      // 30 enemies around: no member ends farther than SearchRadius + RegroupDistance + its range from the leader
+[Test] public void Rejoined_WalksToLeader()                                // arrives at the entry, regroups to the leader in a far zone
 [Test] public void SameSeed_SameDecisions()                                // determinism with several groups in one location
 // SimConfigAuthoringTests
 [Test] public void CreateDecisionRules_CopiesSearchAndRegroup()
+[Test] public void CreateDecisionRules_StopAboveRegroup_Throws()
+// ContentBlobTests
+[Test] public void Build_EnemyRangeAboveSearchRadius_Throws()
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -228,7 +237,7 @@ Today every search allocates and fills three arrays the size of the whole grid (
 - Create: `Sim/Navigation/PathScratch.cs` (`Costs`, `Parents` (int), `Stamps` (uint, the search a cell's cost belongs to), `ClosedStamps` (uint), the open heap (`NativeList<OpenNode>`), all `Allocator.Persistent`; `EnsureCapacity(int cellCount)`, `Dispose()`; `uint BeginSearch()` that clears the stamps only when the counter wraps)
 - Create: `Sim/Navigation/PathResult.cs` (`enum PathResult { NotFound, Found, Partial }`)
 - Modify: `Sim/Navigation/GridPathfinder.cs` (`PathResult FindPath(in NavGridView map, int2 start, int2 goal, int maxSearchNodes, ref PathScratch scratch, ref NativeList<int2> cells)` replaces `TryFindPath`)
-- Modify: `Sim/Movement/MovementRules.cs` (`MaxSearchNodes`, int), `Authoring/SimConfigAuthoring.cs` (default 8000, `[Min(1)]`), `Sim/Movement/UnitMovementSystem.cs` (owns one `PathScratch`, sized in `OnUpdate` to the largest location's cell count when that grows, disposed in `OnDestroy`), `Sim/Units/UnitComponents.cs` (`PathState.IsPartial`)
+- Modify: `Sim/Movement/MovementRules.cs` (`MaxSearchNodes`, int), `Authoring/SimConfigAuthoring.cs` (default 8000, `[Min(1)]`), `Sim/Movement/UnitMovementSystem.cs` (owns one `PathScratch`, sized in `OnUpdate` to the largest location's cell count when that grows, disposed in `OnDestroy`), `Sim/Movement/MoveComponents.cs` (`PathState.IsPartial`; a partial path is not `PathFailed`, so `FollowMoveOrder` does not treat it as unreachable)
 - Modify: guidelines 4.8 (paths: scratch, budget, partial paths)
 - Test: `Tests/EditMode/Navigation/GridPathfinderTests.cs`, `Tests/EditMode/Movement/` (partial path movement)
 
@@ -271,13 +280,14 @@ M1 ends: the milestone's whole-PR review (architecture, design, performance), it
 **Files:**
 - Modify: `Sim/Content/ContentBlob.cs` (`SpawnZoneBlob { BlobArray<int2> Cells; ContentId EnemyId; int Count; int RespawnTicks; }`, `LocationBlob.SpawnZones` replaces `SpawnPoints`), `ContentDefinitions.cs` (`SpawnZoneDefinition { List<int2> Cells; string Enemy; int Count; int RespawnTicks; }`, `LocationDefinition.SpawnZones`), `ContentBlobBuilder.cs` (cells sorted by y, then x, duplicates removed; checks below)
 - Modify: `Sim/Locations/LocationComponents.cs` (`SpawnSlotState { int Zone; Entity AliveEnemy; uint RespawnTick; }` replaces `SpawnPointState`), `LocationBootstrapSystem.cs` (one slot per enemy of every zone, zones in content order), `Sim/AI/EnemySpawnSystem.cs`, `Sim/Units/UnitComponents.cs` + `UnitFactory.cs` (`EnemyUnit.SpawnSlotIndex`), `Sim/Progression/EnemyDeathSystem.cs`
-- Modify: `Tests/EditMode/Support/TestContent.cs` (a helper `Zone(string enemy, int respawnTicks, params int2[] cells)` with count 1 per helper call by default, so the 7 files with spawn points move over with few changes), every test that builds spawn points
-- Modify: `docs/design/world-and-locations.md` ("Enemies and spawning" rewritten for zones; the planned section becomes the rule), guidelines 4.6 (bake checks)
+- Modify: `Tests/EditMode/Support/TestContent.cs` (a helper `Zone(string enemy, int respawnTicks, params int2[] cells)` with count 1 per helper call by default, so the 11 test files with spawn points move over with few changes), every test that builds spawn points
+- Modify: `Authoring/ContentAssetConverter.cs` (the temporary bridge: each spawn point on a location asset becomes a one-cell zone with `Count` 1; removed in Task 6), `Tests/EditMode/Authoring/ContentAssetConverterTests.cs`
+- Modify: `docs/design/world-and-locations.md` ("Enemies and spawning" rewritten for zones, the planned section becomes the rule, line 8's fixed location difficulty reworded to difficulty by zone through its enemies, `MaxZoneEnemies` as **[builder]**; every other "spawn point" becomes the enemy's home or its zone: the planned spawn spread, packs, patrols, spots and rare spawns), `combat.md` (return home, temperament, leash: "its home"), `characters-and-progression.md` and `new-game-and-tutorial.md` (their spawn point mentions), guidelines 4.6 (bake checks)
 - Test: `Tests/EditMode/AI/SpawnZoneTests.cs` (new), `Tests/EditMode/Content/ContentBlobTests.cs`, existing enemy and location tests
 
-**Rules [builder]:** a zone holds `Count` enemies of one type at once. Each enemy has a slot; a free slot whose respawn tick has come spawns its enemy at the center of a random cell of the zone (`SimRandom`, uniform over the zone's baked cells, which are all walkable); the enemy's home is that cell's center. When it dies, its slot waits `RespawnTicks` and rolls a new cell. On the first tick every slot spawns. Several enemies may share a cell (physics pushes them apart).
+**Rules [builder]:** a zone holds `Count` enemies of one type at once. Each enemy has a slot; a free slot whose respawn tick has come spawns its enemy at the center of a random cell of the zone (`SimRandom`, uniform over the zone's baked cells, which are all walkable; a one-cell zone draws nothing); the enemy's home is that cell's center. When it dies, its slot waits `RespawnTicks` and rolls a new cell. On the first tick every slot spawns. Several enemies may share a cell (physics pushes them apart).
 
-Bake checks (`ArgumentException` naming the location key and the zone index): no cells, a cell off walkable ground, `Count < 1`, `RespawnTicks < 1`, an unknown enemy, more than `MaxZoneEnemies` (code limit 1000 per zone, against content typos).
+Bake checks (`ArgumentException` naming the location key and the zone index): no cells, a cell off walkable ground, `Count < 1`, `RespawnTicks < 1`, an unknown enemy, a zone in the hub, more than `MaxZoneEnemies` (code limit 1000 per zone, against content typos).
 
 **Interfaces:**
 - Produces: `SpawnZoneBlob`, `SpawnZoneDefinition`, `SpawnSlotState`, `EnemyUnit.SpawnSlotIndex`; `TestContent.Zone(...)`.
@@ -292,7 +302,7 @@ Bake checks (`ArgumentException` naming the location key and the zone index): no
 [Test] public void Death_SlotRespawnsAfterRespawnTicks()
 [Test] public void Respawn_RollsANewCell()                       // over many deaths several cells are used
 [Test] public void ZoneSmallerThanCount_SpawnsAll()              // 1 cell, count 4: four enemies; Review Focus 5
-[Test] public void OneCellZone_SpawnsLikeAPoint()                // the cellar's rat king case
+[Test] public void OneCellZone_SpawnsLikeAPoint_DrawsNothing()   // the cellar's rat king case; random state unchanged
 [Test] public void SameSeed_SameSpawnCells()
 // ContentBlobTests
 [Test] public void Build_ZoneWithoutWalkableCell_Throws()        // Review Focus 5
@@ -300,6 +310,7 @@ Bake checks (`ArgumentException` naming the location key and the zone index): no
 [Test] public void Build_ZoneCountBelowOne_Throws()
 [Test] public void Build_ZoneUnknownEnemy_Throws()
 [Test] public void Build_ZoneCellsSortedAndDistinct()
+[Test] public void Build_ZoneInHub_Throws()
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -314,10 +325,10 @@ Bake checks (`ArgumentException` naming the location key and the zone index): no
 Skills: `create-tile-palette-or-rule-tiles` (run as a batchmode script, see Global Constraints).
 
 **Files:**
-- Modify: `ContentAssets/MapTile.cs` (`MapLayer.Zones`), `ContentAssets/LocationMap.cs` (a `Zones` tilemap reference), `ContentAssets/LocationAsset.cs` (`List<SpawnZone> SpawnZones` with `MapTile? Tile; EnemyAsset? Enemy; [Min(1)] int Count = 1; [Min(1)] int RespawnTicks = 100;`; `SpawnPoints` removed)
+- Modify: `ContentAssets/MapLayer.cs` (`MapLayer.Zones`), `ContentAssets/LocationMap.cs` (a `Zones` tilemap reference), `ContentAssets/LocationAsset.cs` (`List<SpawnZone> SpawnZones` with `MapTile? Tile; EnemyAsset? Enemy; [Min(1)] int Count = 1; [Min(1)] int RespawnTicks = 100;`; `SpawnPoints` removed)
 - Modify: `Authoring/MapReader.cs` (reads the `Zones` tilemap: cells per zone tile), `ContentAssetConverter.cs` (zone cells = the cells painted with the zone's tile; the point-to-zone bridge of Task 5 removed), the catalog baker's `DependsOn` (the Zones tilemap and its tiles)
 - Modify: `Presentation/Map/MapView.cs` (disables the instance's `Zones` renderer, so zones are never drawn in play)
-- Create (throwaway batchmode script): `Art/Placeholders/Tiles/zone_a_tile` … `zone_h_tile` (8 `MapTile`s on the `Zones` layer: a translucent colored diamond each, clearly different hues) on a new `Zones` palette (`Art/Palettes/Zones.prefab`); a `Zones` tilemap on every shipped map prefab (on `Overlay`, so it shows above units while painting in the prefab); `field.asset` and `cellar.asset` converted: each old spawn point becomes a one-cell zone painted with its own zone tile (field: its 12 rats as one zone painted on their 12 cells with count 12; cellar: the rat king as a one-cell zone)
+- Create (throwaway batchmode script): `Art/Placeholders/Tiles/zone_01_tile` … `zone_16_tile` (16 `MapTile`s on the `Zones` layer: a translucent colored diamond with its number, hues spread so neighbors differ; the big field needs up to 12 zones) on a new `Zones` palette (`Art/Palettes/Zones.prefab`); a `Zones` tilemap on every shipped map prefab (on `Overlay`, so it shows above units while painting in the prefab); `field.asset` and `cellar.asset` converted: the field's 12 rat points become one zone painted on their 12 cells with `Count` 12; the cellar's rat king becomes a one-cell zone
 - Modify: `docs/design/world-and-locations.md` (painted zones, the bake checks), guidelines 4.6 (zones in maps) and 5 (painting zones: the `Zones` palette and tilemap, not drawn in play)
 - Test: `Tests/EditMode/Authoring/MapReaderTests.cs`, `ContentAssetConverterTests.cs`, `Tests/EditMode/Content/LocationMapsTests.cs`, `MapViewTests.cs`
 
@@ -364,7 +375,7 @@ Skills: `sprite-editor`, `manage-sprite-atlas` (batchmode script).
 - Modify: `docs/design/world-and-locations.md` (shipped enemies list), `docs/design/combat.md` if a rule changes (none expected)
 - Test: `Tests/EditMode/Content/LooksTests.cs` (new looks complete, sizes, ppu), `ItemContentTests.cs`/`ContentBlobTests.cs` (shipped content bakes; each enemy its own loot table)
 
-**Starting numbers [builder, content; Yura tunes]:** wolf: MaxHp 70, Attack 10, Defense 2, AggroRange 6, experience 45, gold 2–5, loot: a wolf pelt resource (new item `wolf_pelt`, `IsSellable` with a low `Price`, `MaxStack` like other resources) and a small chance of a rank-1 item. Bandit: MaxHp 140, Attack 15, Defense 5, AggroRange 6, experience 100, gold 6–14, loot: rank-1 and rank-2 equipment at small chances, health potions. Rat (30/6/0, 20 experience) and the rat king stay. The order rat < wolf < bandit in HP, attack and rewards is tested, not the values.
+**Starting numbers [builder, content; Yura tunes]:** wolf: MaxHp 70, Attack 10, Defense 2, AggroRange 6, experience 45, gold 2–5, loot: a wolf pelt resource (new item `wolf_pelt`, `IsSellable` with a low `Price`, `MaxStack` like other resources) and a small chance of a rank-1 item. Bandit: MaxHp 140, Attack 15, Defense 5, AggroRange 6, experience 100, gold 6–14, loot: rank-1 and rank-2 equipment at small chances, health potions. The rat and the rat king stay as they are. The order rat < wolf < bandit in HP, attack and rewards is tested, not the values.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -392,7 +403,7 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 - Modify: `docs/design/world-and-locations.md` (the field: size, zones near and far), guidelines 5 (the GrassMix brush)
 - Test: `Tests/EditMode/Content/LocationMapsTests.cs`, `Tests/EditMode/Content/ShippedFieldTests.cs` (new), tests that pin the old field (`ShippedContent` users, the converter's location count tests: they check the shipped list, not 34×34)
 
-**Layout [builder; Yura repaints freely afterwards]:** ground: mixed grass (random a/b/c, seeded in the script so reruns match), a road from the entry across the map with a branch to each zone group; border of trees two cells deep; groves (tree clusters) and fence lines spread between zones, about 10% of cells blocked overall, every walkable cell in one region (tested); bushes on `Decor`. Entry near the (8, 8) corner. Zones (about 150 enemies): 5 rat zones of 8–12 within 40 cells of the entry, the nearest within `SearchRadius` of it; 4 wolf zones of 8–10 between 60 and 120 cells away; a bandit camp (2–3 zones of 6–8, inside a fenced clearing with two openings) in the far corner. Respawn: rats as today (`RespawnTicks` 100), wolves 150, bandits 300.
+**Layout [builder; Yura repaints freely afterwards]:** ground: mixed grass (random a/b/c, seeded in the script so reruns match), a road from the entry across the map with a branch to each zone group; border of trees two cells deep; groves (tree clusters) and fence lines spread between zones, about 10% of cells blocked overall, every walkable cell in one region (tested); bushes on `Decor`. Entry near the (8, 8) corner. Zones (about 150 enemies): 5 rat zones of 8–12 within 40 cells of the entry, the nearest within `SearchRadius` of it; 4 wolf zones of 8–10 between 60 and 120 cells away; a bandit camp (2–3 zones of 6–8, inside a fenced clearing with two openings) in the far corner. Respawn: rat zones as the field's rats today, wolves about 1.5 times that, bandits about 3 times.
 
 - [ ] **Step 1: Write failing tests**
 
@@ -429,7 +440,7 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 [Test] public void BigField_FourGroups_TickUnderCeiling()
 // the shipped field: all zones full (about 150 enemies), four groups of four tanks fighting in four different zones,
 // one character per group ordered across the map every 50 ticks (long paths, partial paths), 600 measured ticks:
-// average < TickCeilingMs (10), spawn tick < SpawnTickCeilingMs, p99 and worst printed
+// average < TickCeilingMs, spawn tick < SpawnTickCeilingMs, p99 and worst printed
 [Test] public void BigField_PathSearchesPerTick_Printed()   // searches, expanded cells and partial paths per tick, printed for the report
 // BigFieldTests (PlayMode, rendered)
 [UnityTest] public IEnumerator BigField_WatchedGroupInRatZone_FrameUnderCeiling()   // the ceiling of section 6's rendered case
