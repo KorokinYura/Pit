@@ -321,9 +321,7 @@ namespace Pit.Tests.Quests
 
         private SimTestWorld Started()
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            return sim;
+            return new SimTestWorld(ticks: 1);
         }
 
         /// <summary>Records a quest as completed, as claiming it does.</summary>

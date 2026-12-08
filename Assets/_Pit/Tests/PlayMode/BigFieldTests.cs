@@ -44,7 +44,7 @@ namespace Pit.Tests.PlayMode
         // The worst frame of the switch back into the field (its map instantiated; Yura accepted about 81 ms, 2026-12-08).
         // 120, not 100: the later fixture's entry measured about 98 ms in full PlayMode runs (controller ruling, 2026-12-08);
         // since the switch recorder sets are made after the measured frames (Review fixes Task 2) both entries measure 75 to
-        // 81 ms (measurements.md). The value waits for Yura's OK.
+        // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08.
         private const double EntryCeilingMs = 120.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;

@@ -494,10 +494,18 @@ namespace Pit.Tests.Items
         /// <summary>A world after its first tick whose stash holds the item in slot 0 and the scrolls in slot 1.</summary>
         private SimTestWorld StashWith(string itemKey, int itemCount, string scrollKey, int scrollCount, uint seed = 1)
         {
-            var sim = new SimTestWorld(seed: seed);
-            sim.Tick();
-            sim.Give(sim.Stash, itemKey, itemCount);
-            sim.Give(sim.Stash, scrollKey, scrollCount);
+            var sim = new SimTestWorld(seed: seed, ticks: 1);
+            try
+            {
+                sim.Give(sim.Stash, itemKey, itemCount);
+                sim.Give(sim.Stash, scrollKey, scrollCount);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

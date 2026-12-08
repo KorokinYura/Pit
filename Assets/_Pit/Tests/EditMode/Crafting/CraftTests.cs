@@ -258,11 +258,18 @@ namespace Pit.Tests.Crafting
         /// <summary>A world after its first tick with these stacks in the stash, in order.</summary>
         private SimTestWorld StashWith(params (string Item, int Count)[] stacks)
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            foreach (var (item, count) in stacks)
+            var sim = new SimTestWorld(ticks: 1);
+            try
             {
-                sim.Give(sim.Stash, item, count);
+                foreach (var (item, count) in stacks)
+                {
+                    sim.Give(sim.Stash, item, count);
+                }
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
             }
 
             return sim;

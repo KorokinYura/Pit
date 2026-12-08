@@ -696,9 +696,17 @@ namespace Pit.Tests.Save
         /// <summary>A fresh world after its bootstrap tick with the save loaded into it.</summary>
         private SimTestWorld LoadedWorld(string json, out SaveLoadReport report)
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            report = _loader.Load(sim.World, _serializer.Deserialize(json));
+            var sim = new SimTestWorld(ticks: 1);
+            try
+            {
+                report = _loader.Load(sim.World, _serializer.Deserialize(json));
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

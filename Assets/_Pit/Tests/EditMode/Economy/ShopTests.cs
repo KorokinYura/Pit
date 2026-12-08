@@ -369,9 +369,17 @@ namespace Pit.Tests.Economy
         /// <summary>A world after its first tick (the stash and wallet exist) with this much gold.</summary>
         private SimTestWorld StartWithGold(long gold)
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            sim.Gold = gold;
+            var sim = new SimTestWorld(ticks: 1);
+            try
+            {
+                sim.Gold = gold;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

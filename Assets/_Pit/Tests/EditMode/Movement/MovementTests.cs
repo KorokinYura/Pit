@@ -333,7 +333,7 @@ namespace Pit.Tests.Movement
 
                 sim.Tick();
                 legTicks++;
-                if (LastSearches(sim).Searches == 0)
+                if (sim.LastPathSearches().Searches == 0)
                 {
                     continue;
                 }
@@ -382,7 +382,7 @@ namespace Pit.Tests.Movement
             sim.OrderMove(hero, moved);
             sim.Tick();
 
-            Assert.That(LastSearches(sim).Searches, Is.EqualTo(1), "searched in the tick the target moved");
+            Assert.That(sim.LastPathSearches().Searches, Is.EqualTo(1), "searched in the tick the target moved");
             Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PlannedTarget, Is.EqualTo(sim.ToWorld(Arena, moved)));
         }
 
@@ -439,7 +439,7 @@ namespace Pit.Tests.Movement
 
             sim.Tick();
 
-            var counts = LastSearches(sim);
+            var counts = sim.LastPathSearches();
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.ClosedCells, Is.EqualTo(20));
             Assert.That(counts.MostClosedCells, Is.EqualTo(20));
@@ -449,7 +449,7 @@ namespace Pit.Tests.Movement
             // The partial end lies several cells ahead and no replan is due: nothing searched in this tick.
             sim.Tick();
 
-            Assert.That(LastSearches(sim).Searches, Is.Zero, "the next tick starts a new count");
+            Assert.That(sim.LastPathSearches().Searches, Is.Zero, "the next tick starts a new count");
         }
 
         [Test]
@@ -462,7 +462,7 @@ namespace Pit.Tests.Movement
 
             sim.Tick();
 
-            var counts = LastSearches(sim);
+            var counts = sim.LastPathSearches();
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.FailedPaths, Is.EqualTo(1));
             Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
@@ -475,12 +475,6 @@ namespace Pit.Tests.Movement
             float deltaTime = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
             float speed = rules.CalculateMoveSpeed(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MoveSpeed);
             return math.max(rules.WaypointReachDistance, speed * deltaTime);
-        }
-
-        private PathSearchCounts LastSearches(SimTestWorld sim)
-        {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
         }
 
         private PathScratch Scratch(SimTestWorld sim)

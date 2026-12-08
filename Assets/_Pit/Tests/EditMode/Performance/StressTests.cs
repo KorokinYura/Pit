@@ -927,7 +927,7 @@ namespace Pit.Tests.Performance
 
                     stopwatch.Stop();
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
-                    searches[i] = LastSearches();
+                    searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
                     if (bySystem == null)
                     {
@@ -1081,12 +1081,6 @@ namespace Pit.Tests.Performance
                 var cells = zone.Cells.OrderBy(cell => math.distance((float2)cell, mean)).ToArray();
                 Assert.That(cells.Length, Is.GreaterThan(GroupSize), "precondition: a cell for each fighter and the walker");
                 return cells;
-            }
-
-            private PathSearchCounts LastSearches()
-            {
-                var handle = _sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
-                return _sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
             }
 
             private long Experience(Entity character)
