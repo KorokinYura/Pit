@@ -39,6 +39,18 @@ namespace Pit.Tests.Support
             return tile;
         }
 
+        /// <summary>A tile whose sprite is <paramref name="spriteWidth"/> pixels wide, 64 pixels per unit, pivoted at its foot.</summary>
+        public MapTile CreateTile(string name, MapLayer layer, int spriteWidth)
+        {
+            var tile = CreateTile(name, layer);
+            var texture = new Texture2D(spriteWidth, 64);
+            _created.Add(texture);
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, spriteWidth, 64f), new Vector2(0.5f, 0.25f), 64f);
+            _created.Add(sprite);
+            tile.sprite = sprite;
+            return tile;
+        }
+
         /// <summary>A tile that is not a <see cref="MapTile"/>, as the Tile Palette makes from a dragged sprite.</summary>
         public Tile CreatePlainTile(string name)
         {

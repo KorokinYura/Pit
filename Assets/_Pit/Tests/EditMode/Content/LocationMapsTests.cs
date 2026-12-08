@@ -135,7 +135,9 @@ namespace Pit.Tests.Content
             var wall = AssetDatabase.LoadAssetAtPath<Tile>(TilesFolder + "wall_tile.asset");
 
             // A prop's foot (its pivot) is where the wall's is: the cell's center, the middle of the footprint diamond
-            // at the sprite's bottom, so a tall prop rises above its own cell and sorts there.
+            // at the sprite's bottom, so a tall prop rises above its own cell and sorts there. A prop may be wider than
+            // its cell (a crown, a boulder), centered on the foot; blocking stays one cell (the bake never reads sprites).
+            // The rule: a Walls prop is at least one cell wide; a Decor prop (a stone, mushrooms) may be narrower.
             foreach (var name in _placeholders.Walls.Concat(_placeholders.Decor))
             {
                 if (name == "wall_tile")
@@ -149,7 +151,12 @@ namespace Pit.Tests.Content
                 Assert.That(tile.color, Is.EqualTo(Color.white), name);
                 Assert.That(tile.colliderType, Is.EqualTo(Tile.ColliderType.None), $"{name}: blocking comes from the Walls tilemap, not a collider");
                 Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(wall.sprite.pixelsPerUnit), name);
-                Assert.That(tile.sprite.rect.width, Is.EqualTo(wall.sprite.rect.width), $"{name}: one cell wide");
+                if (_placeholders.Walls.Contains(name))
+                {
+                    Assert.That(tile.sprite.rect.width, Is.GreaterThanOrEqualTo(wall.sprite.rect.width), $"{name}: a wall prop is at least one cell wide");
+                }
+
+                Assert.That(tile.sprite.rect.width % 2f, Is.EqualTo(0f), $"{name}: an even number of pixels, so the foot sits on a pixel edge");
                 Assert.That(tile.sprite.pivot, Is.EqualTo(new Vector2(tile.sprite.rect.width / 2f, wall.sprite.pivot.y)), name);
             }
         }
