@@ -304,11 +304,7 @@ namespace Pit.Tests.Content
             {
                 (d => Location(d, "arena").Size = new int2(0, 10), "arena"),
                 (d => Location(d, "arena").Size = new int2(-2, -3), "arena"),
-                (d => Location(d, "field").BlockedCells.Add(new int2(10, 10)), "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(25f, 3f), "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(-0.5f, 3f), "field"),
-                (d => Location(d, "field").SpawnPoints[0].RespawnTicks = 0, "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(float.NaN, 3f), "field"),
+                (d => Location(d, "field").BlockedCells.Add(new int2(20, 10)), "field"),
                 (d => Location(d, "arena").EntryPosition = new float2(10.5f, 1.5f), "arena"),
                 (d => Location(d, "arena").EntryPosition = new float2(float.NaN, 1.5f), "arena"),
                 (d => Location(d, "arena").BlockedCells.Add(new int2(1, 1)), "arena"),
@@ -326,6 +322,102 @@ namespace Pit.Tests.Content
             ref var arena = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("arena"))];
             Assert.That(arena.Walkable[3 * 10 + 2], Is.False);
             Assert.That(arena.Walkable[0], Is.True);
+        }
+
+        [Test]
+        public void Build_ZoneWithoutWalkableCell_Throws()
+        {
+            AssertZoneThrows(zone => zone.Cells.Clear());
+        }
+
+        [Test]
+        public void Build_ZoneCellBlocked_Throws()
+        {
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(3, 3)), field => field.BlockedCells.Add(new int2(3, 3)));
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(20, 3)));
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(-1, 3)));
+        }
+
+        [Test]
+        public void Build_ZoneCountBelowOne_Throws()
+        {
+            AssertZoneThrows(zone => zone.Count = 0);
+            AssertZoneThrows(zone => zone.Count = -1);
+        }
+
+        [Test]
+        public void Build_ZoneRespawnTicksBelowOne_Throws()
+        {
+            AssertZoneThrows(zone => zone.RespawnTicks = 0);
+        }
+
+        [Test]
+        public void Build_ZoneOverMaxEnemies_Throws()
+        {
+            AssertZoneThrows(zone => zone.Count = ContentBlobBuilder.MaxZoneEnemies + 1);
+        }
+
+        [Test]
+        public void Build_ZoneOfMaxEnemies_Builds()
+        {
+            var definitions = new TestContent().Create();
+            var zone = new TestContent().Zone("rat", 100, new int2(3, 3));
+            zone.Count = ContentBlobBuilder.MaxZoneEnemies;
+            Location(definitions, "field").SpawnZones.Add(zone);
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].SpawnZones[1].Count, Is.EqualTo(ContentBlobBuilder.MaxZoneEnemies));
+        }
+
+        [Test]
+        public void Build_ZoneUnknownEnemy_Throws()
+        {
+            AssertZoneThrows(zone => zone.Enemy = "wolf");
+            AssertZoneThrows(zone => zone.Enemy = string.Empty);
+        }
+
+        [Test]
+        public void Build_ZoneCellsSortedAndDistinct()
+        {
+            var definitions = new TestContent().Create();
+            Location(definitions, "field").SpawnZones.Add(new TestContent().Zone("rat_king", 300, new int2(3, 2), new int2(1, 5), new int2(2, 2), new int2(3, 2), new int2(0, 5)));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var zone = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].SpawnZones[1];
+            var cells = new int2[zone.Cells.Length];
+            for (int c = 0; c < cells.Length; c++)
+            {
+                cells[c] = zone.Cells[c];
+            }
+
+            Assert.That(cells, Is.EqualTo(new[] { new int2(2, 2), new int2(3, 2), new int2(0, 5), new int2(1, 5) }));
+            Assert.That(zone.EnemyId, Is.EqualTo(new ContentId("rat_king")));
+            Assert.That(zone.Count, Is.EqualTo(1));
+            Assert.That(zone.RespawnTicks, Is.EqualTo(300));
+        }
+
+        [Test]
+        public void Build_ZoneInHub_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Location(definitions, "hub").SpawnZones.Add(new TestContent().Zone("rat", 100, new int2(3, 3)));
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'hub'").And.Message.Contains("zone 0"));
+        }
+
+        /// <summary>Adds a valid second zone to the field, breaks it, and expects the bake to name the field and zone 1.</summary>
+        private void AssertZoneThrows(System.Action<SpawnZoneDefinition> breakZone, System.Action<LocationDefinition>? breakField = null)
+        {
+            var definitions = new TestContent().Create();
+            var field = Location(definitions, "field");
+            var zone = new TestContent().Zone("rat", 100, new int2(4, 4));
+            field.SpawnZones.Add(zone);
+            breakZone(zone);
+            breakField?.Invoke(field);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains("zone 1"));
         }
 
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception

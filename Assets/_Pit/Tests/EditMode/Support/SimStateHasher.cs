@@ -23,7 +23,7 @@ namespace Pit.Tests.Support
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
     /// (level, xp, inventory with locks, equipment, known skills, heal threshold, fallen and its tick, health, position, swing),
     /// every group (target mode), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
-    /// every enemy (location, health, position, effects, cooldowns, swing), spawn point timers, every ground item, the random
+    /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit.
     /// Two runs with equal hashes played out the same.
@@ -94,10 +94,13 @@ namespace Pit.Tests.Support
 
             foreach (var location in SortedByLocationIndex(sim))
             {
-                foreach (var point in sim.EntityManager.GetBuffer<SpawnPointState>(location))
+                foreach (var slot in sim.EntityManager.GetBuffer<SpawnSlotState>(location))
                 {
-                    Add((ulong)point.RespawnTick);
-                    Add(point.AliveEnemy == Entity.Null ? 0 : 1);
+                    Add(slot.Zone);
+                    Add(slot.Cell.x);
+                    Add(slot.Cell.y);
+                    Add((ulong)slot.RespawnTick);
+                    Add(slot.AliveEnemy == Entity.Null ? 0 : 1);
                 }
             }
 

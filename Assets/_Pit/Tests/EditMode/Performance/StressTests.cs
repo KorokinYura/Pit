@@ -114,7 +114,7 @@ namespace Pit.Tests.Performance
             const int otherEnemyCount = 249;
             var content = new CrowdedContent().Create(2, otherEnemyCount, _locationSize);
             // crowd0 holds only the measured characters; crowd1 keeps its rats for the location switch.
-            content.Locations.Find(location => location.Key == "crowd0").SpawnPoints.Clear();
+            content.Locations.Find(location => location.Key == "crowd0").SpawnZones.Clear();
             using var sim = new SimTestWorld(content);
             using var rig = new PresentationRig();
             sim.Tick();
@@ -236,7 +236,7 @@ namespace Pit.Tests.Performance
         /// <summary>
         /// A fighting crowd with the AI on, so the measured frames play swings, deaths and corpses: 8 sturdy geared warriors
         /// among 242 rats (250 units at the start). Corpses are drawn on top of the living views and are not counted among
-        /// the 250; a fallen rat respawns only after its spawn point's delay, so fewer than 250 live in later frames (the
+        /// the 250; a fallen rat respawns only after its spawn slot's delay, so fewer than 250 live in later frames (the
         /// fewest is printed).
         /// </summary>
         [Test]

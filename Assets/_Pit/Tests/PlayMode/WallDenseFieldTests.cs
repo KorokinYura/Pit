@@ -220,7 +220,7 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Spawns rats (not tied to a spawn point) on random walkable cells until the location holds 250 living units, and
+        /// Spawns rats (not tied to a spawn slot) on random walkable cells until the location holds 250 living units, and
         /// remembers them for the tear-down.
         /// </summary>
         private void SpawnUpTo(EntityManager entityManager, Location location, List<int2> cells, NavGridView grid, ref Random random)

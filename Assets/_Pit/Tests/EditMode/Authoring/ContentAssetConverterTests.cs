@@ -397,7 +397,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(rat.LootTableId, Is.EqualTo(new ContentId("rat_loot")));
                 ref var field = ref blob.Value.Locations[blob.Value.LocationOrder[0]];
                 Assert.That(field.Id, Is.EqualTo(new ContentId("field")));
-                Assert.That(field.SpawnPoints[0].EnemyId, Is.EqualTo(new ContentId("rat")));
+                Assert.That(field.SpawnZones[0].EnemyId, Is.EqualTo(new ContentId("rat")));
                 Assert.That(field.Walkable[3 * field.Size.x + 2], Is.False, "blocked cell (2, 3)");
                 ref var buff = ref blob.Value.Effects[blob.Value.FindEffect(new ContentId("battle_cry_fx"))];
                 Assert.That(buff.Modifiers[0].Percent, Is.EqualTo(20));
@@ -406,6 +406,23 @@ namespace Pit.Tests.Authoring
             {
                 blob.Dispose();
             }
+        }
+
+        /// <summary>The temporary bridge until the maps carry zones (Large maps Task 8 removes it).</summary>
+        [Test]
+        public void SpawnPoint_BecomesOneCellZoneOfOneEnemy()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(4.2f, 7.9f), Enemy = field.SpawnPoints[0].Enemy, RespawnTicks = 50 });
+
+            var zones = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Find(location => location.Key == "field").SpawnZones;
+
+            Assert.That(zones.Count, Is.EqualTo(2));
+            Assert.That(zones[0].Cells, Is.EqualTo(new[] { new int2(10, 10) }));
+            Assert.That((zones[0].Enemy, zones[0].Count, zones[0].RespawnTicks), Is.EqualTo(("rat", 1, 100)));
+            Assert.That(zones[1].Cells, Is.EqualTo(new[] { new int2(4, 7) }));
+            Assert.That((zones[1].Enemy, zones[1].Count, zones[1].RespawnTicks), Is.EqualTo(("rat", 1, 50)));
         }
 
         [Test]
@@ -435,7 +452,7 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void ShippedSpawnPointsAndEntries_OnWalkableCells()
+        public void ShippedZonesAndEntries_OnWalkableCells()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
 
@@ -447,9 +464,13 @@ namespace Pit.Tests.Authoring
                 ref var location = ref blob.Value.Locations[l];
                 var key = location.Key.ToString();
                 Assert.That(IsWalkable(ref location, location.EntryPosition), Is.True, key + " entry");
-                for (int s = 0; s < location.SpawnPoints.Length; s++)
+                for (int z = 0; z < location.SpawnZones.Length; z++)
                 {
-                    Assert.That(IsWalkable(ref location, location.SpawnPoints[s].Position), Is.True, $"{key} spawn point {s}");
+                    ref var cells = ref location.SpawnZones[z].Cells;
+                    for (int c = 0; c < cells.Length; c++)
+                    {
+                        Assert.That(IsWalkable(ref location, (float2)cells[c] + 0.5f), Is.True, $"{key} zone {z} cell {cells[c]}");
+                    }
                 }
             }
         }
@@ -548,7 +569,7 @@ namespace Pit.Tests.Authoring
 
         /// <summary>A group sent to the field sees a rat from its entry, or it would stand there forever (rats stay home).</summary>
         [Test]
-        public void ShippedField_SpawnPointWithinDefaultSearchRadiusOfEntry()
+        public void ShippedField_RatZoneCellWithinDefaultSearchRadiusOfEntry()
         {
             using var subscene = new SimulationSubscene();
             float searchRadius = subscene.Find<SimConfigAuthoring>().CreateDecisionRules().DefaultSearchRadius;
@@ -556,9 +577,18 @@ namespace Pit.Tests.Authoring
             ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
 
             float nearest = float.MaxValue;
-            for (int i = 0; i < field.SpawnPoints.Length; i++)
+            for (int z = 0; z < field.SpawnZones.Length; z++)
             {
-                nearest = math.min(nearest, math.distance(field.SpawnPoints[i].Position, field.EntryPosition));
+                ref var zone = ref field.SpawnZones[z];
+                if (zone.EnemyId != new ContentId("rat"))
+                {
+                    continue;
+                }
+
+                for (int c = 0; c < zone.Cells.Length; c++)
+                {
+                    nearest = math.min(nearest, math.distance((float2)zone.Cells[c] + 0.5f, field.EntryPosition));
+                }
             }
 
             // Center distance: stricter than the edge distance the search uses.

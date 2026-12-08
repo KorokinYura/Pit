@@ -50,7 +50,7 @@ namespace Pit.Tests.Units
                     typeof(PersistentId), typeof(EnemyUnit), typeof(BaseStats), typeof(FinalStats), typeof(StatModifier), typeof(StatsDirty), typeof(SkillCooldown), typeof(EnemyTarget),
                 }));
                 Assert.That(entities.GetComponentData<PersistentId>(enemy).Value, Is.EqualTo(42UL));
-                Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnPointIndex = 2 }));
+                Assert.That(entities.GetComponentData<EnemyUnit>(enemy), Is.EqualTo(new EnemyUnit { DefinitionId = rat.Id, SpawnSlotIndex = 2 }));
                 Assert.That(entities.GetComponentData<BaseStats>(enemy).Value, Is.EqualTo(rat.Stats));
                 Assert.That(entities.GetComponentData<FinalStats>(enemy).Value, Is.EqualTo(rat.Stats));
                 Assert.That(entities.GetBuffer<StatModifier>(enemy).Length, Is.EqualTo(0));

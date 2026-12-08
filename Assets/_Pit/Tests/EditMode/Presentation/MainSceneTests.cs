@@ -138,11 +138,15 @@ namespace Pit.Tests.Presentation
                 }
 
                 Assert.That(blockedCount, Is.GreaterThan(0), "the field has walls");
-                Assert.That(field.SpawnPoints.Length, Is.GreaterThan(0), "the field has spawn points");
-                for (int i = 0; i < field.SpawnPoints.Length; i++)
+                Assert.That(field.SpawnZones.Length, Is.GreaterThan(0), "the field has spawn zones");
+                for (int z = 0; z < field.SpawnZones.Length; z++)
                 {
-                    Assert.That(field.SpawnPoints[i].EnemyId, Is.EqualTo(new ContentId("rat")));
-                    Assert.That(math.distance(field.SpawnPoints[i].Position, field.EntryPosition), Is.GreaterThanOrEqualTo(5f), $"spawn point {i}");
+                    ref var zone = ref field.SpawnZones[z];
+                    Assert.That(zone.EnemyId, Is.EqualTo(new ContentId("rat")));
+                    for (int c = 0; c < zone.Cells.Length; c++)
+                    {
+                        Assert.That(math.distance((float2)zone.Cells[c] + 0.5f, field.EntryPosition), Is.GreaterThanOrEqualTo(5f), $"zone {z} cell {zone.Cells[c]}");
+                    }
                 }
             }
             finally

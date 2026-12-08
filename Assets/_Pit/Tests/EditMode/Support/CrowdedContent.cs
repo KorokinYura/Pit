@@ -21,13 +21,13 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// <paramref name="locationCount"/> locations of <paramref name="size"/> cells, each with
-        /// <paramref name="enemiesPerLocation"/> rats on a square grid of spawn points (row by row, as many columns as the
+        /// <paramref name="enemiesPerLocation"/> rats, each in its own one-cell spawn zone, on a square grid (row by row, as many columns as the
         /// count's square root rounded up, laid out as a square of that many rows spread over each axis; 26 rats in 30×30
-        /// cells stand 4 cells apart).
+        /// cells stand 4 cells apart; a zone takes the cell its grid point falls in).
         /// </summary>
         /// <param name="walled">
         /// Wall rows at y = 6, 12, 18 and 24 across the whole width except a 2-cell gap, at the right end on rows 6 and 18 and
-        /// at the left end on rows 12 and 24 (a serpentine); spawn points that would stand in a wall row move to the centre of the cell above it.
+        /// at the left end on rows 12 and 24 (a serpentine); a grid point that would stand in a wall row moves to the cell above it.
         /// </param>
         public ContentDefinitions Create(int locationCount, int enemiesPerLocation, int2 size, bool walled = false)
         {
@@ -50,6 +50,7 @@ namespace Pit.Tests.Support
             // boots). Its stats and price are the test's own, not the shipped ones.
             content.Items.Add(new ItemDefinition { Key = "cloth_boots", Kind = ItemKind.Equipment, MaxStack = 1, Equipment = EquipmentType.Boots, Price = 250, Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = 1 } } });
 
+            var testContent = new TestContent();
             int columns = (int)math.ceil(math.sqrt(enemiesPerLocation));
             var spacing = columns > 1 ? (new float2(size) - FirstSpawn - LastSpawnMargin) / (columns - 1) : float2.zero;
             for (int l = 0; l < locationCount; l++)
@@ -68,12 +69,7 @@ namespace Pit.Tests.Support
                         position.y = math.floor(position.y) + 1.5f;
                     }
 
-                    location.SpawnPoints.Add(new SpawnPointDefinition
-                    {
-                        Position = position,
-                        Enemy = "rat",
-                        RespawnTicks = 100,
-                    });
+                    location.SpawnZones.Add(testContent.Zone("rat", 100, (int2)math.floor(position)));
                 }
 
                 content.Locations.Add(location);

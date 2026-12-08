@@ -14,7 +14,7 @@ using Unity.Transforms;
 namespace Pit.Sim.Locations
 {
     /// <summary>
-    /// Creates every location from content once: the location entity, its spawn point states, static wall bodies
+    /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
     /// (one box per horizontal run of blocked cells plus four boundary boxes), then the registry and the
     /// ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
@@ -66,10 +66,13 @@ namespace Pit.Sim.Locations
                 });
                 commands.AddSharedComponent(location, new LocationId { Index = index });
 
-                var spawnStates = commands.AddBuffer<SpawnPointState>(location);
-                for (int s = 0; s < definition.SpawnPoints.Length; s++)
+                var slots = commands.AddBuffer<SpawnSlotState>(location);
+                for (int zone = 0; zone < definition.SpawnZones.Length; zone++)
                 {
-                    spawnStates.Add(new SpawnPointState { AliveEnemy = Entity.Null, RespawnTick = 1 });
+                    for (int enemy = 0; enemy < definition.SpawnZones[zone].Count; enemy++)
+                    {
+                        slots.Add(new SpawnSlotState { Zone = zone, AliveEnemy = Entity.Null, RespawnTick = 1 });
+                    }
                 }
 
                 CreateWalls(ref commands, ref colliders, ref definition, origin, index);

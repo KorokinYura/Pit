@@ -52,13 +52,25 @@ namespace Pit.Tests.Locations
         }
 
         [Test]
-        public void SpawnPointStates_MatchContent()
+        public void SpawnSlots_OnePerEnemyOfEveryZone_InContentOrder()
         {
-            using var sim = new SimTestWorld();
+            var testContent = new TestContent();
+            var content = testContent.Create();
+            var kings = testContent.Zone("rat_king", 300, new int2(3, 3));
+            kings.Count = 2;
+            content.Locations.Find(l => l.Key == "field").SpawnZones.Add(kings);
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<Pit.Sim.AI.EnemySpawnSystem>();
             sim.Tick();
-            var spawns = sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"));
-            Assert.That(spawns.Length, Is.EqualTo(1));
-            Assert.That(spawns[0].RespawnTick, Is.EqualTo(1u));
+
+            var slots = sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("field"));
+            Assert.That(slots.Length, Is.EqualTo(3));
+            for (int s = 0; s < slots.Length; s++)
+            {
+                Assert.That(slots[s], Is.EqualTo(new SpawnSlotState { Zone = s == 0 ? 0 : 1, AliveEnemy = Unity.Entities.Entity.Null, RespawnTick = 1 }), $"slot {s}");
+            }
+
+            Assert.That(sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("arena")).Length, Is.EqualTo(0));
         }
     }
 }

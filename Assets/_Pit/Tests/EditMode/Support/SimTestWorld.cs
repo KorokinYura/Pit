@@ -420,7 +420,7 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentData(unit, LocalTransform.FromPosition(new float3(position, 0f)));
         }
 
-        /// <summary>Creates an enemy unit (not tied to a spawn point) at a local position and returns it.</summary>
+        /// <summary>Creates an enemy unit (not tied to a spawn slot) at a local position and returns it.</summary>
         public Entity SpawnEnemy(string enemyKey, string locationKey, float2 localPosition)
         {
             var location = EntityManager.GetComponentData<Location>(GetLocation(locationKey));

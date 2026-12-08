@@ -32,7 +32,7 @@
 
 ## Enemies
 
-- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its spawn point. **[builder]**
+- An enemy attacks the nearest living character within its aggro range that it can walk to or hit from where it stands (a character behind walls is ignored unless a skill reaches it): it uses its first ready enemy-targeted skill in range (its skills, then the basic attack; skills aimed at itself or allies are never used); in range with everything on cooldown it waits in place; otherwise it walks up to basic attack range. Without a target it walks back to its home (the center of the cell of its zone it spawned on; see world-and-locations). **[builder]**
 
 ### Planned: temperament **[Yura, 2026-12-05]**
 
@@ -40,8 +40,8 @@
   - **Aggressive** (today's behavior): attacks any character within its aggro range.
   - **Passive:** ignores characters until one of them attacks it, then fights back against that character.
 - **Social** is a separate flag that combines with either: when a character attacks an enemy within the social enemy's assist range (`AssistRange`, content), the social enemy joins the fight against that character, even if it is passive.
-- **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its spawn point.
-- **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its spawn point drops its target and walks back to the point; while walking back it picks no new target. **[builder]** It does not heal on the way back.
+- **[builder]** A character "attacks" an enemy when its hit or its debuff attempt reaches the enemy (a debuff that fails to land still counts). A passive enemy that fought back calms down once its attacker is dead or out of its aggro range, and walks back to its home.
+- **Leash** **[Yura, 2026-12-05]**: an enemy that gets farther than `LeashRange` (content, per enemy type) from its home drops its target and walks back home; while walking back it picks no new target. **[builder]** It does not heal on the way back.
 - Postponed (Yura, 2026-12-05): fleeing at low health. Other temperaments may come later.
 
 ## Hit timing **[Yura, 2026-12-05]**

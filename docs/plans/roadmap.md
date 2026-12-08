@@ -94,7 +94,7 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:
-  - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
+  - Enemy spawning: a random spot around a zone cell instead of a point, packs of several enemies in one zone, patrols near the enemy's home cell (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).

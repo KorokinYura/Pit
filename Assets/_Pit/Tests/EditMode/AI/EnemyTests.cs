@@ -30,11 +30,11 @@ namespace Pit.Tests.AI
 
             var rat = SingleEnemy(sim, "rat");
             Assert.That(math.distance(sim.LocalPosition(rat), _ratHome), Is.LessThan(1e-3f));
-            Assert.That(sim.EntityManager.GetComponentData<EnemyUnit>(rat).SpawnPointIndex, Is.EqualTo(0));
-            Assert.That(sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0].AliveEnemy, Is.EqualTo(rat));
+            Assert.That(sim.EntityManager.GetComponentData<EnemyUnit>(rat).SpawnSlotIndex, Is.EqualTo(0));
+            Assert.That(sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("field"))[0].AliveEnemy, Is.EqualTo(rat));
 
             sim.Tick(5);
-            Assert.That(CountEnemies(sim, "rat"), Is.EqualTo(1), "an occupied spawn point does not spawn again");
+            Assert.That(CountEnemies(sim, "rat"), Is.EqualTo(1), "an occupied spawn slot does not spawn again");
         }
 
         [Test]

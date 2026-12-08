@@ -17,7 +17,7 @@ namespace Pit.Sim.Units
         public float Value;
     }
 
-    /// <summary>World position the unit returns to (entry point for characters, spawn point for enemies).</summary>
+    /// <summary>World position the unit returns to (entry point for characters, the center of the spawn cell for enemies).</summary>
     public struct HomePosition : IComponentData
     {
         public float2 Value;
@@ -66,8 +66,8 @@ namespace Pit.Sim.Units
     public struct EnemyUnit : IComponentData
     {
         public ContentId DefinitionId;
-        /// <summary>Index into the location's spawn points; -1 for an enemy not created by a spawn point.</summary>
-        public int SpawnPointIndex;
+        /// <summary>Index into the location's SpawnSlotState buffer; -1 for an enemy not created by a spawn zone.</summary>
+        public int SpawnSlotIndex;
     }
 
     public enum SkillUseResult

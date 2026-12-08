@@ -233,9 +233,17 @@ namespace Pit.Authoring
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };
+            // Temporary bridge until the maps carry zones (Large maps Task 8 replaces it): each spawn point becomes a
+            // one-cell zone of one enemy at the point's cell.
             foreach (var spawnPoint in asset.SpawnPoints)
             {
-                definition.SpawnPoints.Add(new SpawnPointDefinition { Position = spawnPoint.Position, Enemy = KeyOf(spawnPoint.Enemy), RespawnTicks = spawnPoint.RespawnTicks });
+                definition.SpawnZones.Add(new SpawnZoneDefinition
+                {
+                    Cells = new List<int2> { (int2)math.floor(spawnPoint.Position) },
+                    Enemy = KeyOf(spawnPoint.Enemy),
+                    Count = 1,
+                    RespawnTicks = spawnPoint.RespawnTicks,
+                });
             }
 
             return definition;
