@@ -93,4 +93,20 @@ Why: per-cell edges keep the diamond staircase (mocked). A dual grid draws terra
 - [ ] **Step 2:** Run, expect failures. **Step 3:** Implement. **Step 4:** Whole EditMode suite; PlayMode rendered tests and smoke through the script, numbers after.
 - [ ] **Step 5: Commit** `feat: tree crowns fade over the units they hide (Field art Task 3)`.
 
-The milestone ends with the whole-PR review (architecture, performance), its fixes as `fix: milestone review findings`, and the status: this plan's Status line and its row in `docs/plans/roadmap.md`.
+### Task 4: Ground variety and detail on the field
+
+**Reviewers:** architecture, design, performance
+
+Asked by Yura (2026-12-08: "more visual detail so the field looks less flat"; fence variants "for example a broken one"; the field's roads read well with the blends).
+
+**Files:**
+- Create (art, already generated on the art branch, PNG + `.meta`): `grass_dark.png`, `grass_dry.png` with `grass_dark_blend_00` … `_15`, `grass_dry_blend_00` … `_15` (64×32, pivot center, `_00` fully transparent); `grass_leaves.png`, `grass_twigs.png`, `grass_clover.png` (ground variants, 64×32, pivot center); `fern.png` (64×52), `branch.png` (64×40) (decor, pivot (w/2, 16 px)); `fence_broken.png`, `fence_y_broken.png`, `fence_post.png` (64×72, pivot (32, 16)).
+- Create: `MapTile` assets in `Art/Placeholders/Tiles` on the Placeholders palette, listed in the tests' `PlaceholderTiles`: Ground `grass_dark_tile` (Blend = `grass_dark_blend_00` … `_15`, Under `grass_a_tile`, BlendOrder 10), `grass_dry_tile` (Blend = `grass_dry_blend_00` … `_15`, Under `grass_c_tile`, BlendOrder 0), `grass_leaves_tile`, `grass_twigs_tile`, `grass_clover_tile` (plain variants); Decor `fern_tile`, `branch_tile`; Walls `fence_broken_tile`, `fence_y_broken_tile`, `fence_post_tile`. The GrassMix brush stays as it is.
+- Modify: the field map prefab by a throwaway seeded batchmode script (editor closed, deleted after): ground `grass_dark` in a 1–3 cell band around groves and tree clusters (never on road or dirt); `grass_dry` meadow patches in open grass by smooth seeded noise, about 12–18% of the open grass; about 12% of the remaining plain grass cells become leaves (preferably near trees), twigs or clover; decor added so roughly 10–12% of walkable cells hold decor (ferns near groves, branches, more tall grass, bushes, flowers, stones); the field's roads are 2 cells wide everywhere (ground only); about 1 in 5 fence cells becomes a broken fence of the same direction, and a lone post stands where a fence line ends (all of them block their cell as fences do, so no gap opens). Walls otherwise, zones, entry, the blocked share and the one-region rule stay unchanged.
+- Modify: `Tests/EditMode/Content/LocationMapsTests.cs` (the new tiles: layers, palette, blend sets of 16 with the floor's rect, ppu and pivot and an `Under`), the shipped-field tests (the field uses each new ground kind and each fence variant; decor stays within 8–15% of walkable cells; roads at least 2 cells wide); existing `ShippedFieldTests` stay green.
+- Modify: guidelines section 5 painting text (the new tiles and what they are for).
+
+- [ ] **Step 1:** Write the failing tile and field tests. **Step 2:** Create the tiles and wire the palette. **Step 3:** Repaint the field by the seeded script. **Step 4:** Whole EditMode suite; PlayMode rendered `BigField` and `WallDense` (decor is Individual-mode sorted) and the smoke screenshot of the field around the entry; a missed ceiling goes to the report as a question with numbers before thinning the decor.
+- [ ] **Step 5: Commit** `feat: ground variety and detail on the field (Field art Task 4)`.
+
+The milestone ends with the whole-PR review (architecture, design, performance) over Tasks 1–4, its fixes as `fix: milestone review findings`, and the status: this plan's Status line and its row in `docs/plans/roadmap.md`.
