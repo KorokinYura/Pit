@@ -11,5 +11,11 @@ namespace Pit.ContentAssets
 
         /// <summary>Drawn only, never blocks, standing on ground: a bush.</summary>
         Decor = 20,
+
+        /// <summary>
+        /// Marks a cell of a spawn zone, standing on ground; each zone tile names one zone of its location. Read at bake
+        /// time and never drawn in play.
+        /// </summary>
+        Zones = 30,
     }
 }

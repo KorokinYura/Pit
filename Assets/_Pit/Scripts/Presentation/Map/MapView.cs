@@ -3,6 +3,7 @@ using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
 
 namespace Pit.Presentation.Map
@@ -11,6 +12,7 @@ namespace Pit.Presentation.Map
     /// Draws the watched location's painted map: an instance of its <see cref="LocationAsset.Map"/> prefab under the
     /// scene's map root, so the map's cells are the scene grid's. Replaced only when the watched location changes; the
     /// hub view draws nothing, and so does a location without a map asset, with a warning naming it (once per change).
+    /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play.
     /// Without the content singleton the watched location freezes and the map stays as drawn.
     /// </summary>
     public sealed class MapView : IDisposable
@@ -51,6 +53,7 @@ namespace Pit.Presentation.Map
             if (_assets.TryGetLocation(location.Id, out var asset) && asset.Map != null)
             {
                 Instance = Object.Instantiate(asset.Map, _scene.MapRoot, false);
+                HideZones(Instance);
             }
             else
             {
@@ -62,6 +65,15 @@ namespace Pit.Presentation.Map
         public void Dispose()
         {
             Clear();
+        }
+
+        /// <summary>Zones are painted for the bake and shown while painting the prefab; play never draws them.</summary>
+        private void HideZones(LocationMap map)
+        {
+            if (map.Zones != null && map.Zones.TryGetComponent<TilemapRenderer>(out var zones))
+            {
+                zones.enabled = false;
+            }
         }
 
         private void Clear()

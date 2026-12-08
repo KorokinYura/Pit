@@ -10,7 +10,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
 | 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
-| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" next |
+| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" done (PR #26); whole-`main` review next |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -41,15 +41,17 @@ Yura (2026-12-07): one plan right after Plan 04's M3 (so **[builder]** before th
 
 - Damage spread: every hit's outgoing damage varies by ±`DamageSpreadPercent` (design: combat, hits and damage).
 - A limited enemy search distance for characters on autobattle (design: combat, autobattle).
-- Several spawn zones with different enemies on one map (design: world-and-locations, "Planned: large maps with spawn zones").
+- Several spawn zones with different enemies on one map (design: world-and-locations, "Large maps with spawn zones").
 - The map painted in the same plan: the field at about 200×200 cells with the zones.
 - Picking a unit matches its drawn size: today only a small circle at the feet is pickable, for example on the rat king, drawn twice a rat's size. **[Yura, 2026-12-08]**
 
-**[builder]** What a map that large needs besides: pathfinding that scales with it (no scratch memory for the whole grid on every search, a bounded search) and a stress test on a 200×200 map against the tick ceiling; the field's spawns, entry and invariant tests updated; possibly spawn spread and packs (design: world-and-locations, "Planned: spawn spread, packs and patrols"); a tile brush that mixes the grass shades.
+**[builder]** What a map that large needs besides: pathfinding that scales with it (no scratch memory for the whole grid on every search, a bounded search) and a stress test on a 200×200 map against the tick ceiling; the field's spawns, entry and invariant tests updated; possibly spawn spread and packs (design: world-and-locations, "Planned: spawn spread, packs and patrols"); a tile brush that mixes the grass shades (built in M2: `GrassMix`).
 
 ## Death: bodies stay in the location (before Plan 05)
 
 Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rule. A dead character's body stays in the location until Rejoin, gets no experience and can't take hub actions (design: characters, "Planned: bodies stay in the location"). It changes `Fallen`, Rejoin, recall and wipe handling, and the save.
+
+**[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (today a first member that comes back leads again at once; no code for this in the Large maps plan).
 
 ## Plan 05 — UI and hub
 
@@ -94,7 +96,7 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:
-  - Enemy spawning: a random spot around the spawn point, packs of several enemies on one point, patrols near the point (design: world).
+  - Enemy spawning: a random spot around a zone cell instead of a point, packs of several enemies in one zone, patrols near the enemy's home cell (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
   - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Yura's numbers for the content: trophies get `MaxStack` 999 in their content asset and are cheap (design: economy).

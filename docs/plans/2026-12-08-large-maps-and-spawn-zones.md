@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08); M1 done (PR #25); M2 next.
+**Status:** approved by Yura (2026-12-08); M1 done (PR #25); M2 done (PR #26); whole-main review next.
 
 **Goal:** A combat location can be large (the field becomes about 200×200 cells) and holds several painted spawn zones with different enemies, easy near the entry and harder deeper in; characters on autobattle fight what is near them instead of crossing the map, and gather back to their group when nothing is near; every hit's damage varies a little; pathfinding stays cheap on a map that size; a click hits a unit where it is drawn.
 
@@ -14,7 +14,7 @@
 
 **Decisions taken for this plan (2026-12-08):** four questions were asked of Yura with the builder's recommendations; his answers: (1) **[Yura]** Zones differ in difficulty through their enemies: rats near the entry, wolves deeper, bandits farthest; no difficulty number on a zone and no scaling to the player. (2) **[Yura]** The spread is rolled on the hit after defense; the crit multiplies the spread hit; `MinDamage` stays the floor; damage over time and heals don't spread. (3) **[Yura]** What an idle character does depends on its group's target mode (focus, defend, spread; planned since 2026-12-05 and built in this plan); the group's leader is its first member (the UI will let the player reorder members). **[builder]** Defend and focus fight around the leader and walk back to it when idle; spread searches from each character and stands. (4) **[Yura]** Zones are areas of the map such as a clearing with rats by the entry and wolves past a crossroads, apart enough that a character on autobattle doesn't wander over to the next one by itself; zones differ in size and in how many enemies they hold. **[builder]** They are painted on the map (a `Zones` tilemap); spawn points go away (a single boss is a one-cell zone). Also **[Yura]**: each character has its own autobattle setting for how far it looks for the next enemy.
 
-**Out of this plan:** packs, patrols and spawn spread around a point (design: world, "Planned: spawn spread, packs and patrols"; a zone's random cell already spreads spawns), rare elite spawns, spots with names for the group report, enemy temperament and leash, freezing empty locations (all stay planned in `docs/design/`). Gold only from humanoids stays planned: the new wolf drops gold like the rat for now. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
+**Out of this plan:** packs, patrols and spawn spread around a point (design: world, "Planned: spawn spread, packs and patrols"; the spread stays planned, around the zone cell a spawn rolls), rare elite spawns, spots with names for the group report, enemy temperament and leash, freezing empty locations (all stay planned in `docs/design/`). Gold only from humanoids stays planned: the new wolf drops gold like the rat for now. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
 
 **Where it runs:** on Yura's PC (`E:\MyProjects\Pit`) through a Remote Control session. The session only coordinates (`CLAUDE.md`, Process): per task a fresh implementer subagent (reads the task, `docs/design/`, the guidelines, invokes `superpowers:test-driven-development` and the Unity skills the task names), the reviewers of the task's `**Reviewers:**` line, fixes, one commit, a short report in Russian with `Скиллы: …` and `Ревьюеры: …`, then Yura's go. After the last task: the whole-`main` review by every role.
 
@@ -549,5 +549,35 @@ Skills: `create-tile-palette-or-rule-tiles` (batchmode script).
 - [ ] **Step 2: Run through `tools/run-editmode-tests.ps1` (editor closed).** Over a ceiling: `superpowers:systematic-debugging`, profile, fix in this task (the likely knobs: `MaxSearchNodes`, `RepathIntervalTicks`, the wall tilemaps' sort mode); a fix that changes a rule goes to Yura first.
 - [ ] **Step 3: Record the numbers in guidelines section 6 and the task report.**
 - [ ] **Step 4: Commit** `test: stress and rendered frame on the big field (Large maps Task 11)`.
+
+### Task 11b: Spread reserves a manual member's target
+
+**Reviewers:** architecture, design, performance
+
+**Origin:** Yura, 2026-12-08 (answer to M1's open question 4, "spread mode doesn't reserve a manual member's target": reserve it).
+
+**Files:**
+- Modify: `Sim/AI/CharacterDecisionSystem.cs` (before a location's members decide, claim the attack target of each manual-control member of a spread group in `GroupLeaders`, in `PersistentId` order; a target that is no longer a living enemy of that location claims nothing)
+- Modify: `docs/design/combat.md` ("Spread": the rule below)
+- Modify: `docs/plans/roadmap.md` (under "Death: bodies stay in the location": **[Yura, 2026-12-08]** a rejoined first member first walks to its group and the next living member leads meanwhile; no code in this plan)
+- Test: `Tests/EditMode/AI/SpreadModeTests.cs`
+
+**Rule [Yura, 2026-12-08]:** in a group's spread target mode, a member under manual control whose current attack target is an enemy reserves that enemy exactly like an autobattle member's pick does, so the group's autobattle members pick another enemy when one is available; when no other candidate is available they fall back as spread does today (they may share the reserved enemy).
+
+**Constraints:** no new random draws; deterministic order (claims collected in the existing member order); no allocation per tick beyond the existing containers.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void Spread_ManualMemberTarget_Reserved()                     // manual member attacks enemy A; an autobattle member with A and B in range picks B
+[Test] public void Spread_ManualTargetOnlyEnemy_AutobattleStillAttacks()     // only A exists: the autobattle member still attacks A (fallback as today)
+[Test] public void Spread_ManualMemberWithoutAttackTarget_ReservesNothing()  // manual member moving/idle: nothing reserved
+[Test] public void Focus_And_Defend_Unchanged_ByManualTarget()               // other modes keep today's picks
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.**
+- [ ] **Step 4: Run the whole EditMode suite through `tools/run-editmode-tests.ps1` (editor closed), the stress tests included.**
+- [ ] **Step 5: Commit** `feat: spread mode reserves a manual member's target (Large maps Task 11b)`.
 
 M2 ends: the milestone's whole-PR review (architecture, design, performance), its fixes, the PR with the status lines updated; then the whole-`main` review of the plan by every role.

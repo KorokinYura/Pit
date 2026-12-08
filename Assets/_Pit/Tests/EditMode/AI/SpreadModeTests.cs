@@ -121,6 +121,72 @@ namespace Pit.Tests.AI
         }
 
         [Test]
+        public void Spread_ManualMemberTarget_Reserved()
+        {
+            using var sim = SpreadWorld();
+            // The manual member is not the leader: it decides after the leader, yet its target is reserved first.
+            var (leader, manual) = ManualPair(sim, GroupTargetMode.Spread);
+            var ordered = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+            var other = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 8.5f));
+            sim.OrderManualAttack(manual, ordered);
+
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, manual), Is.EqualTo(Position(sim, ordered)), "precondition: the manual member follows its order");
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, other)), "the leader leaves the reserved rat");
+        }
+
+        [Test]
+        public void Spread_ManualTargetOnlyEnemy_AutobattleStillAttacks()
+        {
+            using var sim = SpreadWorld();
+            var (leader, manual) = ManualPair(sim, GroupTargetMode.Spread);
+            var ordered = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+            sim.OrderManualAttack(manual, ordered);
+
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, ordered)), "nothing else to take: it shares the reserved rat");
+        }
+
+        [Test]
+        public void Spread_ManualMemberWithoutAttackTarget_ReservesNothing()
+        {
+            using var sim = SpreadWorld();
+            var (leader, manual) = ManualPair(sim, GroupTargetMode.Spread);
+            var near = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(4.5f, 8.5f));
+            // Idle without an order, the manual member hits the rat in its reach, which reserves nothing.
+            sim.Teleport(manual, new float2(4.5f, 2.2f));
+
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, near)), "idle: the leader takes its nearest");
+
+            sim.OrderManualMove(manual, new float2(8.5f, 4.5f));
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, near)), "moving: the leader takes its nearest");
+        }
+
+        [Test]
+        public void Focus_And_Defend_Unchanged_ByManualTarget()
+        {
+            foreach (var mode in new[] { GroupTargetMode.Focus, GroupTargetMode.Defend })
+            {
+                using var sim = SpreadWorld();
+                var (leader, manual) = ManualPair(sim, mode);
+                var ordered = sim.SpawnEnemy("rat", "arena", new float2(4.5f, 1.5f));
+                sim.SpawnEnemy("rat", "arena", new float2(4.5f, 8.5f));
+                sim.OrderManualAttack(manual, ordered);
+
+                sim.Tick();
+
+                Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, ordered)), $"{mode}: the leader takes its nearest");
+            }
+        }
+
+        [Test]
         public void ModeSwitch_AppliesNextTick()
         {
             using var sim = SpreadWorld();
@@ -197,6 +263,20 @@ namespace Pit.Tests.AI
             sim.SendGroup(group, "arena");
             sim.SetGroupTargetMode(group, mode);
             return members;
+        }
+
+        /// <summary>
+        /// A watched group in the mode: an autobattle leader at (1.5, 1.5) and a manually controlled member at (2.5, 1.5)
+        /// in the arena.
+        /// </summary>
+        private (Entity Leader, Entity Manual) ManualPair(SimTestWorld sim, GroupTargetMode mode)
+        {
+            var members = Group(sim, mode, "leader", "manual");
+            sim.Observe(sim.EntityManager.GetComponentData<GroupMember>(members[0]).Group);
+            sim.SetControlMode(members[1], ControlMode.Manual);
+            sim.Teleport(members[0], new float2(1.5f, 1.5f));
+            sim.Teleport(members[1], new float2(2.5f, 1.5f));
+            return (members[0], members[1]);
         }
 
         private void SetRegroup(SimTestWorld sim, float distance, float stopDistance)

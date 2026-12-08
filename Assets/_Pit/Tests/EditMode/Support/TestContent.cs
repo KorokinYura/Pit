@@ -271,17 +271,23 @@ namespace Pit.Tests.Support
                 Key = "field",
                 Size = new int2(20, 20),
                 EntryPosition = entry,
-                SpawnPoints = new List<SpawnPointDefinition> { new SpawnPointDefinition { Position = new float2(10.5f, 10.5f), Enemy = "rat", RespawnTicks = 100 } },
+                SpawnZones = new List<SpawnZoneDefinition> { Zone("rat", 100, new int2(10, 10)) },
             });
             content.Locations.Add(new LocationDefinition
             {
                 Key = "cellar",
                 Size = new int2(12, 12),
                 EntryPosition = entry,
-                SpawnPoints = new List<SpawnPointDefinition> { new SpawnPointDefinition { Position = new float2(6.5f, 6.5f), Enemy = "rat_king", RespawnTicks = 300 } },
+                SpawnZones = new List<SpawnZoneDefinition> { Zone("rat_king", 300, new int2(6, 6)) },
             });
             content.Locations.Add(new LocationDefinition { Key = "arena", Size = new int2(10, 10), EntryPosition = entry });
             content.Locations.Add(new LocationDefinition { Key = "hub", Size = new int2(8, 8), EntryPosition = entry, IsHub = true });
+        }
+
+        /// <summary>A spawn zone of one enemy (set <see cref="SpawnZoneDefinition.Count"/> for more) over the given cells.</summary>
+        public SpawnZoneDefinition Zone(string enemy, int respawnTicks, params int2[] cells)
+        {
+            return new SpawnZoneDefinition { Enemy = enemy, Count = 1, RespawnTicks = respawnTicks, Cells = new List<int2>(cells) };
         }
     }
 }

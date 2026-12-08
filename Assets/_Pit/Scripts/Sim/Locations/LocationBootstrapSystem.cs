@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -14,15 +15,17 @@ using Unity.Transforms;
 namespace Pit.Sim.Locations
 {
     /// <summary>
-    /// Creates every location from content once: the location entity, its spawn point states, static wall bodies
-    /// (one box per horizontal run of blocked cells plus four boundary boxes), then the registry and the
-    /// ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
+    /// Creates every location from content once: the location entity, its spawn slots (one per enemy of every zone), static wall bodies
+    /// (one box per horizontal run of blocked cells plus four boundary boxes; walls of one size share a collider), then the
+    /// registry and the ObservedGroup singleton (hub view) and the PlayerWallet with the starting gold.
     /// Location i (in content definition order) gets registry index i and origin (i * LocationSpacing, 0).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SimClockSystem))]
     public partial struct LocationBootstrapSystem : ISystem
     {
+        private EntityArchetype _wallArchetype;
+
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
@@ -30,6 +33,14 @@ namespace Pit.Sim.Locations
             state.RequireForUpdate<ColliderLibrary>();
             state.RequireForUpdate<SimConfig>();
             state.RequireForUpdate<EconomyRules>();
+            // A wall is created with its whole archetype (PhysicsWorldIndex keeps its default 0, LocationId gets its
+            // value after): at most one chunk move per wall (setting its LocationId) instead of four archetype moves.
+            Span<ComponentType> wallTypes = stackalloc ComponentType[4];
+            wallTypes[0] = ComponentType.ReadWrite<LocalTransform>();
+            wallTypes[1] = ComponentType.ReadWrite<PhysicsCollider>();
+            wallTypes[2] = ComponentType.ReadWrite<PhysicsWorldIndex>();
+            wallTypes[3] = ComponentType.ReadWrite<LocationId>();
+            _wallArchetype = state.EntityManager.CreateArchetype(wallTypes);
         }
 
         [BurstCompile]
@@ -66,10 +77,13 @@ namespace Pit.Sim.Locations
                 });
                 commands.AddSharedComponent(location, new LocationId { Index = index });
 
-                var spawnStates = commands.AddBuffer<SpawnPointState>(location);
-                for (int s = 0; s < definition.SpawnPoints.Length; s++)
+                var slots = commands.AddBuffer<SpawnSlotState>(location);
+                for (int zone = 0; zone < definition.SpawnZones.Length; zone++)
                 {
-                    spawnStates.Add(new SpawnPointState { AliveEnemy = Entity.Null, RespawnTick = 1 });
+                    for (int enemy = 0; enemy < definition.SpawnZones[zone].Count; enemy++)
+                    {
+                        slots.Add(new SpawnSlotState { Zone = zone, AliveEnemy = Entity.Null, RespawnTick = 1 });
+                    }
                 }
 
                 CreateWalls(ref commands, ref colliders, ref definition, origin, index);
@@ -122,11 +136,10 @@ namespace Pit.Sim.Locations
 
         private void CreateWall(ref EntityCommandBuffer commands, ref ColliderLibraryEditor colliders, float2 worldCenter, float2 boxSize, int index)
         {
-            var wall = commands.CreateEntity();
-            commands.AddComponent(wall, LocalTransform.FromPosition(new float3(worldCenter, 0f)));
-            commands.AddComponent(wall, new PhysicsCollider { Value = colliders.CreateWallBox(boxSize) });
-            commands.AddSharedComponent(wall, new PhysicsWorldIndex { Value = 0 });
-            commands.AddSharedComponent(wall, new LocationId { Index = index });
+            var wall = commands.CreateEntity(_wallArchetype);
+            commands.SetComponent(wall, LocalTransform.FromPosition(new float3(worldCenter, 0f)));
+            commands.SetComponent(wall, new PhysicsCollider { Value = colliders.GetWallBox(boxSize) });
+            commands.SetSharedComponent(wall, new LocationId { Index = index });
         }
     }
 }

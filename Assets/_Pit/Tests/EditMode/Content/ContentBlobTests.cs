@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Pit.Tests.Content
@@ -272,6 +274,52 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].GoldMax, Is.EqualTo(0));
         }
 
+        /// <summary>Every enemy type has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
+        [Test]
+        public void ShippedEnemies_EachHasItsOwnLootTable()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var owners = new Dictionary<ContentId, string>();
+
+            foreach (var key in new[] { "rat", "rat_king", "wolf", "bandit" })
+            {
+                Assert.That(content.FindEnemy(new ContentId(key)), Is.GreaterThanOrEqualTo(0), $"{key} ships");
+            }
+
+            for (int i = 0; i < content.Enemies.Length; i++)
+            {
+                ref var enemy = ref content.Enemies[i];
+                string key = enemy.Key.ToString();
+                Assert.That(enemy.LootTableId, Is.Not.EqualTo(default(ContentId)), $"{key} has a loot table");
+                Assert.That(content.FindLootTable(enemy.LootTableId), Is.GreaterThanOrEqualTo(0), $"{key}: its loot table ships");
+                Assert.That(owners.TryAdd(enemy.LootTableId, key), Is.True, $"{key} shares its loot table with {(owners.TryGetValue(enemy.LootTableId, out var other) ? other : "")}");
+            }
+        }
+
+        /// <summary>The field's enemies get harder from rat to wolf to bandit: hit points, attack, experience and the gold range strictly rise.</summary>
+        [Test]
+        public void ShippedEnemies_DifficultyOrder_RatWolfBandit()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var order = new[] { "rat", "wolf", "bandit" };
+
+            for (int i = 1; i < order.Length; i++)
+            {
+                int weaker = content.FindEnemy(new ContentId(order[i - 1]));
+                int stronger = content.FindEnemy(new ContentId(order[i]));
+                Assert.That(weaker, Is.GreaterThanOrEqualTo(0), $"{order[i - 1]} ships");
+                Assert.That(stronger, Is.GreaterThanOrEqualTo(0), $"{order[i]} ships");
+                string pair = $"{order[i - 1]} < {order[i]}";
+                Assert.That(content.Enemies[stronger].Stats.MaxHp, Is.GreaterThan(content.Enemies[weaker].Stats.MaxHp), $"{pair}: MaxHp");
+                Assert.That(content.Enemies[stronger].Stats.Attack, Is.GreaterThan(content.Enemies[weaker].Stats.Attack), $"{pair}: Attack");
+                Assert.That(content.Enemies[stronger].XpReward, Is.GreaterThan(content.Enemies[weaker].XpReward), $"{pair}: experience");
+                Assert.That(content.Enemies[stronger].GoldMin, Is.GreaterThan(content.Enemies[weaker].GoldMin), $"{pair}: GoldMin");
+                Assert.That(content.Enemies[stronger].GoldMax, Is.GreaterThan(content.Enemies[weaker].GoldMax), $"{pair}: GoldMax");
+            }
+        }
+
         [Test]
         public void Build_BadSkillNumbers_Throws()
         {
@@ -304,11 +352,7 @@ namespace Pit.Tests.Content
             {
                 (d => Location(d, "arena").Size = new int2(0, 10), "arena"),
                 (d => Location(d, "arena").Size = new int2(-2, -3), "arena"),
-                (d => Location(d, "field").BlockedCells.Add(new int2(10, 10)), "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(25f, 3f), "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(-0.5f, 3f), "field"),
-                (d => Location(d, "field").SpawnPoints[0].RespawnTicks = 0, "field"),
-                (d => Location(d, "field").SpawnPoints[0].Position = new float2(float.NaN, 3f), "field"),
+                (d => Location(d, "field").BlockedCells.Add(new int2(20, 10)), "field"),
                 (d => Location(d, "arena").EntryPosition = new float2(10.5f, 1.5f), "arena"),
                 (d => Location(d, "arena").EntryPosition = new float2(float.NaN, 1.5f), "arena"),
                 (d => Location(d, "arena").BlockedCells.Add(new int2(1, 1)), "arena"),
@@ -328,6 +372,102 @@ namespace Pit.Tests.Content
             Assert.That(arena.Walkable[0], Is.True);
         }
 
+        [Test]
+        public void Build_ZoneWithoutWalkableCell_Throws()
+        {
+            AssertZoneThrows(zone => zone.Cells.Clear());
+        }
+
+        [Test]
+        public void Build_ZoneCellBlocked_Throws()
+        {
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(3, 3)), field => field.BlockedCells.Add(new int2(3, 3)));
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(20, 3)));
+            AssertZoneThrows(zone => zone.Cells.Add(new int2(-1, 3)));
+        }
+
+        [Test]
+        public void Build_ZoneCountBelowOne_Throws()
+        {
+            AssertZoneThrows(zone => zone.Count = 0);
+            AssertZoneThrows(zone => zone.Count = -1);
+        }
+
+        [Test]
+        public void Build_ZoneRespawnTicksBelowOne_Throws()
+        {
+            AssertZoneThrows(zone => zone.RespawnTicks = 0);
+        }
+
+        [Test]
+        public void Build_ZoneOverMaxEnemies_Throws()
+        {
+            AssertZoneThrows(zone => zone.Count = ContentBlobBuilder.MaxZoneEnemies + 1);
+        }
+
+        [Test]
+        public void Build_ZoneOfMaxEnemies_Builds()
+        {
+            var definitions = new TestContent().Create();
+            var zone = new TestContent().Zone("rat", 100, new int2(3, 3));
+            zone.Count = ContentBlobBuilder.MaxZoneEnemies;
+            Location(definitions, "field").SpawnZones.Add(zone);
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].SpawnZones[1].Count, Is.EqualTo(ContentBlobBuilder.MaxZoneEnemies));
+        }
+
+        [Test]
+        public void Build_ZoneUnknownEnemy_Throws()
+        {
+            AssertZoneThrows(zone => zone.Enemy = "wolf");
+            AssertZoneThrows(zone => zone.Enemy = string.Empty);
+        }
+
+        [Test]
+        public void Build_ZoneCellsSortedAndDistinct()
+        {
+            var definitions = new TestContent().Create();
+            Location(definitions, "field").SpawnZones.Add(new TestContent().Zone("rat_king", 300, new int2(3, 2), new int2(1, 5), new int2(2, 2), new int2(3, 2), new int2(0, 5)));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var zone = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))].SpawnZones[1];
+            var cells = new int2[zone.Cells.Length];
+            for (int c = 0; c < cells.Length; c++)
+            {
+                cells[c] = zone.Cells[c];
+            }
+
+            Assert.That(cells, Is.EqualTo(new[] { new int2(2, 2), new int2(3, 2), new int2(0, 5), new int2(1, 5) }));
+            Assert.That(zone.EnemyId, Is.EqualTo(new ContentId("rat_king")));
+            Assert.That(zone.Count, Is.EqualTo(1));
+            Assert.That(zone.RespawnTicks, Is.EqualTo(300));
+        }
+
+        [Test]
+        public void Build_ZoneInHub_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Location(definitions, "hub").SpawnZones.Add(new TestContent().Zone("rat", 100, new int2(3, 3)));
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'hub'").And.Message.Contains("zone 0"));
+        }
+
+        /// <summary>Adds a valid second zone to the field, breaks it, and expects the bake to name the field and zone 1.</summary>
+        private void AssertZoneThrows(System.Action<SpawnZoneDefinition> breakZone, System.Action<LocationDefinition>? breakField = null)
+        {
+            var definitions = new TestContent().Create();
+            var field = Location(definitions, "field");
+            var zone = new TestContent().Zone("rat", 100, new int2(4, 4));
+            field.SpawnZones.Add(zone);
+            breakZone(zone);
+            breakField?.Invoke(field);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains("zone 1"));
+        }
+
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception
         {
             for (int i = 0; i < cases.Length; i++)
@@ -336,6 +476,11 @@ namespace Pit.Tests.Content
                 cases[i].Break(definitions);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
             }
+        }
+
+        private BlobAssetReference<ContentBlob> BuildShipped()
+        {
+            return new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets));
         }
 
         private EnemyDefinition Rat(ContentDefinitions definitions)

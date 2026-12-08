@@ -10,8 +10,8 @@ using Unity.Entities;
 namespace Pit.Sim.Progression
 {
     /// <summary>
-    /// Removes dead enemies once rewards and loot are handed out, and starts their spawn point's respawn timer
-    /// (an enemy not created by a spawn point has none).
+    /// Removes dead enemies once rewards and loot are handed out, and starts their spawn slot's respawn timer (the
+    /// zone's RespawnTicks; an enemy not created by a spawn zone has no slot).
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(LootDropSystem))]
@@ -37,7 +37,7 @@ namespace Pit.Sim.Progression
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
             var locations = SystemAPI.GetComponentLookup<Location>(true);
-            var spawnStates = SystemAPI.GetBufferLookup<SpawnPointState>();
+            var spawnSlots = SystemAPI.GetBufferLookup<SpawnSlotState>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
 
             var enemies = _deadEnemies.ToEntityArray(Allocator.Temp);
@@ -45,16 +45,19 @@ namespace Pit.Sim.Progression
             {
                 var enemy = enemies[i];
                 commands.DestroyEntity(enemy);
-                int point = SystemAPI.GetComponent<EnemyUnit>(enemy).SpawnPointIndex;
-                if (point < 0)
+                int slotIndex = SystemAPI.GetComponent<EnemyUnit>(enemy).SpawnSlotIndex;
+                if (slotIndex < 0)
                 {
                     continue;
                 }
 
                 var locationEntity = registry.GetLocation(state.EntityManager.GetSharedComponent<LocationId>(enemy).Index);
-                ref var spawnPoint = ref content.Value.Locations[locations[locationEntity].ContentIndex].SpawnPoints[point];
-                var states = spawnStates[locationEntity];
-                states[point] = new SpawnPointState { AliveEnemy = Entity.Null, RespawnTick = tick + (uint)spawnPoint.RespawnTicks };
+                var slots = spawnSlots[locationEntity];
+                var slot = slots[slotIndex];
+                ref var zone = ref content.Value.Locations[locations[locationEntity].ContentIndex].SpawnZones[slot.Zone];
+                slot.AliveEnemy = Entity.Null;
+                slot.RespawnTick = tick + (uint)zone.RespawnTicks;
+                slots[slotIndex] = slot;
             }
 
             enemies.Dispose();

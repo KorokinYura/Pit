@@ -13,68 +13,56 @@ MonoBehaviour:
   m_Name: field
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
   Map: {fileID: 5029317939675770810, guid: d06d8ebcbea46ff4dbbddd6e03470c27, type: 3}
-  SpawnPoints:
-  - Position:
-      x: 10.5
-      y: 10.5
+  SpawnZones:
+  - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 6
     RespawnTicks: 100
-  - Position:
-      x: 4.5
-      y: 17.5
+  - Tile: {fileID: 11400000, guid: 96809fdc28099af43a1e7f2817ea44b4, type: 2}
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 14
     RespawnTicks: 100
-  - Position:
-      x: 22.5
-      y: 4.5
+  - Tile: {fileID: 11400000, guid: 4f98fb19824165046a596bc3112c5557, type: 2}
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 13
     RespawnTicks: 100
-  - Position:
-      x: 30.5
-      y: 13.5
+  - Tile: {fileID: 11400000, guid: d400b9c9bf7c384499131d32d110c705, type: 2}
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 14
     RespawnTicks: 100
-  - Position:
-      x: 12.5
-      y: 19.5
+  - Tile: {fileID: 11400000, guid: 927547cc856b82c4784e9c569248de4e, type: 2}
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
+    Count: 14
     RespawnTicks: 100
-  - Position:
-      x: 7.5
-      y: 31.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 23.5
-      y: 23.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 31.5
-      y: 31.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 17.5
-      y: 31.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 19.5
-      y: 13.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 13.5
-      y: 2.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
-  - Position:
-      x: 12.5
-      y: 26.5
-    Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}
-    RespawnTicks: 100
+  - Tile: {fileID: 11400000, guid: 4c3784c39c8060d41b3b4ec686fc1833, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 10
+    RespawnTicks: 150
+  - Tile: {fileID: 11400000, guid: 6353b1cdf001fc240b5a2f84c8bde5a2, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 9
+    RespawnTicks: 150
+  - Tile: {fileID: 11400000, guid: dcbd92f7b99381e478ca8b28a2e88674, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 10
+    RespawnTicks: 150
+  - Tile: {fileID: 11400000, guid: 3a1a9dcd02362e44986e3a24710b8992, type: 2}
+    Enemy: {fileID: 11400000, guid: ac0cfde7dafe5ec43b4c88f58a0d4bf6, type: 2}
+    Count: 10
+    RespawnTicks: 150
+  - Tile: {fileID: 11400000, guid: 8a581cb52908b1f46ad3812ba7ce4c28, type: 2}
+    Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
+    Count: 8
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: ecd38df02a2dab742832d086ac8fde72, type: 2}
+    Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
+    Count: 7
+    RespawnTicks: 300
+  - Tile: {fileID: 11400000, guid: e6056221f256a974482d75161666d47a, type: 2}
+    Enemy: {fileID: 11400000, guid: b8c470873b277a84da3248173ca1d5e8, type: 2}
+    Count: 8
+    RespawnTicks: 300
   EntryPosition:
-    x: 7.5
-    y: 5.5
+    x: 8.5
+    y: 8.5
   IsHub: 0

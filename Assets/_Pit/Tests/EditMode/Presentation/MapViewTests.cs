@@ -13,6 +13,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
 using VContainer;
 using VContainer.Unity;
 
@@ -111,6 +112,21 @@ namespace Pit.Tests.Presentation
                 var unitCenter = _rig.Scene.ViewRoot.TransformPoint(projection.ToView(cell + new float2(0.5f, 0.5f)));
                 Assert.That(Vector3.Distance(tileCenter, unitCenter), Is.LessThan(1e-4f), $"cell {cell}: {tileCenter} vs {unitCenter}");
             }
+        }
+
+        [Test]
+        public void DrawnMap_ZonesHidden()
+        {
+            SendAndWatch("a", "field");
+
+            Draw();
+
+            // Zones are painted for the bake and shown while painting the prefab, never drawn in play.
+            var drawn = _map.Instance!.Zones.GetComponent<TilemapRenderer>();
+            Assert.That(drawn, Is.Not.Null);
+            Assert.That(drawn.enabled, Is.False);
+            Assert.That(Asset("field").Map!.Zones.GetComponent<TilemapRenderer>().enabled, Is.True, "the prefab is left as painted");
+            Assert.That(_map.Instance.Ground.GetComponent<TilemapRenderer>().enabled, Is.True, "the other layers are drawn");
         }
 
         [Test]

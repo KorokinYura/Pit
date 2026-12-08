@@ -7,21 +7,25 @@ namespace Pit.ContentAssets
 {
     /// <summary>
     /// A location definition; its key is the asset name. Positions are local to the location, one unit per tile. Its
-    /// walkable cells come only from its painted <see cref="Map"/> prefab; spawn points and the entry stay here.
+    /// walkable cells and the cells of its spawn zones come only from its painted <see cref="Map"/> prefab; each
+    /// <see cref="SpawnZone"/> here names its zone tile (painted on the map's Zones tilemap) with the enemy it holds,
+    /// how many at once and its respawn time. The entry stays here.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Location")]
     public sealed class LocationAsset : ScriptableObject
     {
         public LocationMap? Map;
-        public List<SpawnPoint> SpawnPoints = new List<SpawnPoint>();
+        public List<SpawnZone> SpawnZones = new List<SpawnZone>();
         public float2 EntryPosition = new float2(1.5f, 1.5f);
         public bool IsHub;
 
         [Serializable]
-        public sealed class SpawnPoint
+        public sealed class SpawnZone
         {
-            public float2 Position;
+            public MapTile? Tile;
             public EnemyAsset? Enemy;
+            [Min(1)]
+            public int Count = 1;
             [Min(1)]
             public int RespawnTicks = 100;
         }

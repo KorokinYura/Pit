@@ -43,6 +43,7 @@ namespace Pit.Sim.Movement
         private ComponentLookup<Swing> _swings;
         private BufferLookup<PathWaypoint> _waypoints;
         private PathScratch _scratch;
+        private PathSearchCounts _searches;
 
         /// <summary>
         /// Read-only diagnostics: a copy of the search memory every unit's path search reuses (one search at a time, units
@@ -50,6 +51,9 @@ namespace Pit.Sim.Movement
         /// LastStamp does not follow the system's, so a search through it would leave stamps that corrupt later searches.
         /// </summary>
         public readonly PathScratch Scratch => _scratch;
+
+        /// <summary>Read-only diagnostics: what the latest update's path searches cost. Never used for work.</summary>
+        public readonly PathSearchCounts LastSearches => _searches;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -114,6 +118,7 @@ namespace Pit.Sim.Movement
             };
             var comparer = new PersistentIdComparer(_persistentIds);
             EnsureScratchFits(content, registry);
+            _searches = default;
 
             for (int index = 0; index < registry.Count; index++)
             {
@@ -210,6 +215,7 @@ namespace Pit.Sim.Movement
                     IsPartial = result == PathResult.Partial && !isFailed,
                 };
                 _paths[unit] = path;
+                Count(path, _scratch.LastClosedCount);
                 if (isFailed)
                 {
                     EndMove(unit, waypoints);
@@ -245,6 +251,15 @@ namespace Pit.Sim.Movement
             }
 
             SetVelocity(unit, direction * speed);
+        }
+
+        private void Count(in PathState path, int closedCells)
+        {
+            _searches.Searches++;
+            _searches.ClosedCells += closedCells;
+            _searches.MostClosedCells = math.max(_searches.MostClosedCells, closedCells);
+            _searches.PartialPaths += path.IsPartial ? 1 : 0;
+            _searches.FailedPaths += path.PathFailed ? 1 : 0;
         }
 
         private bool ShouldReplan(in PathState path, float2 targetPosition, int waypointCount, in StepContext step)

@@ -28,7 +28,8 @@ namespace Pit.Sim.AI
         /// Defend: the nearest enemy attacking a member of the group (its EnemyTarget is that member), else the nearest.
         /// Focus: the leader's target while it is a reachable candidate and the character keeps to that leader
         /// (<paramref name="keepsToLeader"/>), else as defend. Spread: the nearest enemy no earlier member of the group
-        /// picked this tick, else the nearest; the pick is claimed for the group.
+        /// picked this tick (or a manual member of it is ordered to attack), else the nearest; the pick is claimed for the
+        /// group.
         /// </summary>
         public Entity Pick(GroupTargetMode mode, Entity group, bool keepsToLeader, NativeList<SensedUnit> candidates, in TargetReach reach, ref GroupLeaders leaders)
         {

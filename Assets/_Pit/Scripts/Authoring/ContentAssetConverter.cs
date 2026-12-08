@@ -11,8 +11,8 @@ namespace Pit.Authoring
     /// <summary>
     /// Turns content assets into the simulation's content definitions. A definition's key is its asset's name and
     /// asset references become keys, so ContentBlobBuilder resolves and validates them as usual. Locations keep the
-    /// order of the asset list, which is the order of location registry indices; a location's size and blocked cells
-    /// come from its painted map (<see cref="MapReader"/>).
+    /// order of the asset list, which is the order of location registry indices; a location's size, blocked cells and
+    /// spawn zone cells come from its painted map (<see cref="MapReader"/>), each zone's cells from its tile.
     /// </summary>
     public sealed class ContentAssetConverter
     {
@@ -224,7 +224,8 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Location '{asset.name}' has no map: set its Map to its LocationMap prefab.", nameof(asset));
             }
 
-            var cells = _mapReader.Read(asset.Map, asset.name);
+            var zoneTiles = ZoneTiles(asset);
+            var cells = _mapReader.Read(asset.Map, asset.name, zoneTiles);
             var definition = new LocationDefinition
             {
                 Key = asset.name,
@@ -233,12 +234,48 @@ namespace Pit.Authoring
                 EntryPosition = asset.EntryPosition,
                 IsHub = asset.IsHub,
             };
-            foreach (var spawnPoint in asset.SpawnPoints)
+            // A zone is the walkable cells painted with its tile on the map's Zones tilemap.
+            for (int i = 0; i < asset.SpawnZones.Count; i++)
             {
-                definition.SpawnPoints.Add(new SpawnPointDefinition { Position = spawnPoint.Position, Enemy = KeyOf(spawnPoint.Enemy), RespawnTicks = spawnPoint.RespawnTicks });
+                var zone = asset.SpawnZones[i];
+                definition.SpawnZones.Add(new SpawnZoneDefinition
+                {
+                    Cells = new List<int2>(cells.ZoneCells[zoneTiles[i]]),
+                    Enemy = KeyOf(zone.Enemy),
+                    Count = zone.Count,
+                    RespawnTicks = zone.RespawnTicks,
+                });
             }
 
             return definition;
+        }
+
+        /// <summary>The tile of each spawn zone entry, in entry order; every entry needs a tile and an enemy, and no two entries share a tile.</summary>
+        private List<MapTile> ZoneTiles(LocationAsset asset)
+        {
+            var tiles = new List<MapTile>(asset.SpawnZones.Count);
+            for (int i = 0; i < asset.SpawnZones.Count; i++)
+            {
+                var zone = asset.SpawnZones[i];
+                if (zone.Tile == null)
+                {
+                    throw new ArgumentException($"Location '{asset.name}' spawn zone {i} has no tile; set it to the zone tile painted on its map's Zones tilemap.", nameof(asset));
+                }
+
+                if (zone.Enemy == null)
+                {
+                    throw new ArgumentException($"Location '{asset.name}' spawn zone {i} ('{zone.Tile.name}') has no enemy; set the enemy it spawns.", nameof(asset));
+                }
+
+                if (tiles.Contains(zone.Tile))
+                {
+                    throw new ArgumentException($"Location '{asset.name}' spawn zone {i} uses '{zone.Tile.name}', which an earlier zone uses too; each zone tile names one zone.", nameof(asset));
+                }
+
+                tiles.Add(zone.Tile);
+            }
+
+            return tiles;
         }
 
         private List<StatModifier> ToModifiers(List<StatModifierEntry> entries)

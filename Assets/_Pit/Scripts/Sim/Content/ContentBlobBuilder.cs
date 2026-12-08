@@ -28,6 +28,9 @@ namespace Pit.Sim.Content
         /// <summary>The longest skill swing in ticks: a guard against overflowing tick math, not a balance value.</summary>
         public const int MaxImpactTicks = 10000;
 
+        /// <summary>The most enemies one spawn zone holds: a guard against content typos, not a balance value.</summary>
+        public const int MaxZoneEnemies = 1000;
+
         /// <param name="economy">The economy config the content is checked against (the crystal item and its value); its
         /// default configures no crystal item, so no crystal checks run.</param>
         /// <param name="decisions">The AI config enemy reach is checked against (MinSearchRadius); its default has no
@@ -778,28 +781,69 @@ namespace Pit.Sim.Content
 
             BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
 
-            var spawnPoints = builder.Allocate(ref entry.SpawnPoints, definition.SpawnPoints.Count);
-            for (int s = 0; s < definition.SpawnPoints.Count; s++)
+            var zones = builder.Allocate(ref entry.SpawnZones, definition.SpawnZones.Count);
+            for (int z = 0; z < definition.SpawnZones.Count; z++)
             {
-                var spawn = definition.SpawnPoints[s];
-                if (!IsOnWalkableCell(spawn.Position, walkable, definition.Size) || spawn.RespawnTicks < 1)
-                {
-                    throw new ArgumentOutOfRangeException(nameof(definition), $"Spawn point {s} of location '{definition.Key}' must stand on a walkable cell and respawn after at least 1 tick.");
-                }
+                BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, ids);
+            }
+        }
 
-                spawnPoints[s] = new SpawnPointBlob
+        /// <summary>
+        /// A zone's cells are baked sorted by y, then x, without repeats, so the spawn roll (an index into them) never
+        /// depends on the order they were painted or listed in.
+        /// </summary>
+        private void BuildSpawnZone(ref BlobBuilder builder, ref SpawnZoneBlob target, SpawnZoneDefinition zone, int index, LocationDefinition location, BlobBuilderArray<bool> walkable, KnownIds ids)
+        {
+            string name = $"Spawn zone {index} of location '{location.Key}'";
+            if (location.IsHub)
+            {
+                throw new ArgumentException($"{name}: the hub has no enemies.");
+            }
+
+            if (zone.Count < 1 || zone.Count > MaxZoneEnemies || zone.RespawnTicks < 1)
+            {
+                throw new ArgumentException($"{name} needs 1 <= Count <= {MaxZoneEnemies} and RespawnTicks >= 1 (it has {zone.Count} and {zone.RespawnTicks}).");
+            }
+
+            var enemyId = string.IsNullOrEmpty(zone.Enemy) ? default : new ContentId(zone.Enemy);
+            if (!ids.Enemies.Contains(enemyId))
+            {
+                throw new ArgumentException($"{name} spawns '{zone.Enemy}', which is not a known enemy.");
+            }
+
+            var cells = new List<int2>(new HashSet<int2>(zone.Cells));
+            cells.Sort((a, b) => a.y != b.y ? a.y.CompareTo(b.y) : a.x.CompareTo(b.x));
+            if (cells.Count == 0)
+            {
+                throw new ArgumentException($"{name} has no cells.");
+            }
+
+            foreach (var cell in cells)
+            {
+                if (!IsWalkableCell(cell, walkable, location.Size))
                 {
-                    Position = spawn.Position,
-                    EnemyId = ResolveRequired(spawn.Enemy, ids.Enemies, "enemy", definition.Key),
-                    RespawnTicks = spawn.RespawnTicks,
-                };
+                    throw new ArgumentException($"{name} has cell {cell}, which is not walkable ground inside its map.");
+                }
+            }
+
+            target.EnemyId = enemyId;
+            target.Count = zone.Count;
+            target.RespawnTicks = zone.RespawnTicks;
+            var baked = builder.Allocate(ref target.Cells, cells.Count);
+            for (int c = 0; c < cells.Count; c++)
+            {
+                baked[c] = cells[c];
             }
         }
 
         private bool IsOnWalkableCell(float2 position, BlobBuilderArray<bool> walkable, int2 size)
         {
-            var cell = (int2)math.floor(position);
-            bool isInside = math.all(math.isfinite(position)) && cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
+            return math.all(math.isfinite(position)) && IsWalkableCell((int2)math.floor(position), walkable, size);
+        }
+
+        private bool IsWalkableCell(int2 cell, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            bool isInside = cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y;
             return isInside && walkable[cell.y * size.x + cell.x];
         }
 

@@ -185,7 +185,7 @@ namespace Pit.Tests.AI
             Assert.That(sim.EntityManager.Exists(reachable), Is.False, "the walled-in rat is nearer but unreachable");
         }
 
-        /// <summary>Test content whose field spawn point (10.5, 10.5) is enclosed by walls.</summary>
+        /// <summary>Test content whose field rat zone (its one cell (10, 10)) is enclosed by walls.</summary>
         private ContentDefinitions FieldWithWalledInSpawn()
         {
             var content = new TestContent().Create();

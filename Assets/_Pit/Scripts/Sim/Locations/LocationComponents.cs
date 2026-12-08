@@ -21,10 +21,19 @@ namespace Pit.Sim.Locations
         public int Index;
     }
 
-    /// <summary>Runtime state of one spawn point; same order as LocationBlob.SpawnPoints.</summary>
-    public struct SpawnPointState : IBufferElementData
+    /// <summary>
+    /// Runtime state of one enemy of a spawn zone: one slot per enemy of every zone of the location, zones in
+    /// LocationBlob.SpawnZones order, a zone's slots side by side.
+    /// </summary>
+    public struct SpawnSlotState : IBufferElementData
     {
+        /// <summary>Index into LocationBlob.SpawnZones.</summary>
+        public int Zone;
+        /// <summary>The slot's living enemy; a slot whose enemy no longer exists is free.</summary>
         public Entity AliveEnemy;
+        /// <summary>The zone cell its enemy spawned on (its home); held only while that enemy lives.</summary>
+        public int2 Cell;
+        /// <summary>A free slot spawns from this tick on.</summary>
         public uint RespawnTick;
     }
 }

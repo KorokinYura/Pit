@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e6fe3e331bd77446ae36aed8cd2ee9d, type: 3}
+  m_Name: wolf
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EnemyAsset
+  Stats:
+    MaxHp: 70
+    Attack: 10
+    Defense: 2
+    DebuffResist: 0
+    AttackSpeed: 100
+    MoveSpeed: 100
+    BasicCritChance: 0
+    BasicCritPower: 200
+    PhysicalCritChance: 0
+    PhysicalCritPower: 200
+    MagicCritChance: 0
+    MagicCritPower: 200
+    CastSpeed: 100
+  BodyRadius: 0.39
+  Look:
+    Idle:
+      Front:
+      - {fileID: -78133669, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -1896399899, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      Back:
+      - {fileID: -710996828, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -1515507828, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      FramesPerSecond: 3
+    Walk:
+      Front:
+      - {fileID: 12276064, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1457691260, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 329610650, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -123528048, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      Back:
+      - {fileID: -1926493809, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -2085630909, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1087814357, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -525219928, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      FramesPerSecond: 8
+    Attack:
+      Front:
+      - {fileID: -679607407, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1109910320, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -852441534, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 516716091, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      Back:
+      - {fileID: 1437131497, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 2112208081, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1549404777, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1598848650, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      FramesPerSecond: 10
+    Die:
+      Front:
+      - {fileID: -692055572, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 1257800096, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 378871203, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      Back:
+      - {fileID: 1038538189, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: -2109488631, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      - {fileID: 856997267, guid: 505259e2f05db5a489cbef41b4833294, type: 3}
+      FramesPerSecond: 8
+    AttackHitFrame: 2
+    Tint: {r: 1, g: 1, b: 1, a: 1}
+  BasicAttack: {fileID: 11400000, guid: 8b9247b789c0cc743962eca099da1b6a, type: 2}
+  Skills: []
+  XpReward: 45
+  GoldMin: 2
+  GoldMax: 5
+  LootTable: {fileID: 11400000, guid: 2f1117712b6e54042b2609f3f49dbb2b, type: 2}
+  AggroRange: 6

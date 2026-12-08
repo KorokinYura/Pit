@@ -121,12 +121,12 @@ namespace Pit.Tests.AI
             }
         }
 
-        /// <summary>Test content whose field has no spawn point and a one-cell pocket at (15, 15) walled in on every side.</summary>
+        /// <summary>Test content whose field has no spawn zone and a one-cell pocket at (15, 15) walled in on every side.</summary>
         private ContentDefinitions FieldWithPocket()
         {
             var content = new TestContent().Create();
             var field = content.Locations.Find(l => l.Key == "field");
-            field.SpawnPoints.Clear();
+            field.SpawnZones.Clear();
             for (int x = 14; x <= 16; x++)
             {
                 for (int y = 14; y <= 16; y++)

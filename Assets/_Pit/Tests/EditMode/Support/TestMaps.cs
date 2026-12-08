@@ -10,8 +10,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// Location maps built in code like the shipped prefabs: an isometric grid with cell size (1, 0.5, 1), a
-    /// <see cref="LocationMap"/> and its Ground, Walls and Decor tilemaps, painted with a <see cref="MapTile"/> of each
-    /// tilemap's layer. Everything it created is destroyed on Dispose.
+    /// <see cref="LocationMap"/> and its Ground, Walls, Decor and Zones tilemaps, painted with a <see cref="MapTile"/> of
+    /// each tilemap's layer. Everything it created is destroyed on Dispose.
     /// </summary>
     public sealed class TestMaps : IDisposable
     {
@@ -59,6 +59,7 @@ namespace Pit.Tests.Support
             map.Ground = CreateTilemap("Ground", root.transform);
             map.Walls = CreateTilemap("Walls", root.transform);
             map.Decor = CreateTilemap("Decor", root.transform);
+            map.Zones = CreateTilemap("Zones", root.transform);
             return map;
         }
 
@@ -87,6 +88,17 @@ namespace Pit.Tests.Support
         public void PaintWall(LocationMap map, int2 cell) => Paint(map.Walls, cell, WallTile);
 
         public void PaintDecor(LocationMap map, int2 cell) => Paint(map.Decor, cell, DecorTile);
+
+        /// <summary>A zone tile, as zone_01_tile … zone_16_tile of the Zones palette.</summary>
+        public MapTile CreateZoneTile(string name) => CreateTile(name, MapLayer.Zones);
+
+        public void PaintZone(LocationMap map, MapTile zoneTile, params int2[] cells)
+        {
+            foreach (var cell in cells)
+            {
+                Paint(map.Zones, cell, zoneTile);
+            }
+        }
 
         public void Paint(Tilemap tilemap, int2 cell, TileBase tile) => tilemap.SetTile(new Vector3Int(cell.x, cell.y, 0), tile);
 

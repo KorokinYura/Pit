@@ -32,12 +32,14 @@ namespace Pit.Authoring
                     DependsOn(asset);
                     if (asset is LocationAsset location && location.Map != null)
                     {
-                        // MapReader reads the map's three tilemaps and the layer of every tile painted on them, so the bake
-                        // depends on each of them and on each tile asset as well as on the map.
+                        // MapReader reads the map's four tilemaps and the layer of every tile painted on them, so the bake
+                        // depends on each of them and on each tile asset as well as on the map. The zone entries' tiles
+                        // come in with the location asset.
                         DependsOn(location.Map);
                         DependsOnTiles(location.Map.Ground);
                         DependsOnTiles(location.Map.Walls);
                         DependsOnTiles(location.Map.Decor);
+                        DependsOnTiles(location.Map.Zones);
                     }
                 }
 

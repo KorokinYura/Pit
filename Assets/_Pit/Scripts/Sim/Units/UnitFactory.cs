@@ -78,7 +78,7 @@ namespace Pit.Sim.Units
         }
 
         /// <summary>Creates an enemy unit with full health at <paramref name="position"/>, which is also its home.</summary>
-        public Entity CreateEnemy(ref EnemyBlob enemy, int locationIndex, int spawnPointIndex, float2 position, ulong persistentId, BlobAssetReference<Collider> collider)
+        public Entity CreateEnemy(ref EnemyBlob enemy, int locationIndex, int spawnSlotIndex, float2 position, ulong persistentId, BlobAssetReference<Collider> collider)
         {
             var unit = _commands.CreateEntity();
             var enemyTypes = new FixedList128Bytes<ComponentType>
@@ -95,7 +95,7 @@ namespace Pit.Sim.Units
             // StatsDirty is added enabled, so the first tick recalculates FinalStats.
             _commands.AddComponent(unit, new ComponentTypeSet(enemyTypes));
             _commands.SetComponent(unit, new PersistentId { Value = persistentId });
-            _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnPointIndex = spawnPointIndex });
+            _commands.SetComponent(unit, new EnemyUnit { DefinitionId = enemy.Id, SpawnSlotIndex = spawnSlotIndex });
             _commands.SetComponent(unit, new BaseStats { Value = enemy.Stats });
             _commands.SetComponent(unit, new FinalStats { Value = enemy.Stats });
             AddUnitComponents(unit, locationIndex, position, position, TeamKind.Enemies, enemy.BodyRadius, collider, enemy.Stats.MaxHp);

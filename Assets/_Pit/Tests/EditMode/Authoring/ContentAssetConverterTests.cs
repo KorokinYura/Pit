@@ -397,7 +397,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(rat.LootTableId, Is.EqualTo(new ContentId("rat_loot")));
                 ref var field = ref blob.Value.Locations[blob.Value.LocationOrder[0]];
                 Assert.That(field.Id, Is.EqualTo(new ContentId("field")));
-                Assert.That(field.SpawnPoints[0].EnemyId, Is.EqualTo(new ContentId("rat")));
+                Assert.That(field.SpawnZones[0].EnemyId, Is.EqualTo(new ContentId("rat")));
                 Assert.That(field.Walkable[3 * field.Size.x + 2], Is.False, "blocked cell (2, 3)");
                 ref var buff = ref blob.Value.Effects[blob.Value.FindEffect(new ContentId("battle_cry_fx"))];
                 Assert.That(buff.Modifiers[0].Percent, Is.EqualTo(20));
@@ -406,6 +406,67 @@ namespace Pit.Tests.Authoring
             {
                 blob.Dispose();
             }
+        }
+
+        [Test]
+        public void Convert_ZoneEntry_GetsItsPaintedCells()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            var rat = field.SpawnZones[0].Enemy;
+            var wolves = _maps.CreateZoneTile("zone_02_tile");
+            _maps.PaintZone(field.Map!, wolves, new int2(15, 16), new int2(14, 16), new int2(2, 3), new int2(4, 7));
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = wolves, Enemy = rat, Count = 3, RespawnTicks = 50 });
+
+            var zones = new ContentAssetConverter(new MapReader()).Convert(assets).Locations.Find(location => location.Key == "field").SpawnZones;
+
+            Assert.That(zones.Count, Is.EqualTo(2), "one zone per entry, in entry order");
+            Assert.That(zones[0].Cells, Is.EqualTo(new[] { new int2(10, 10) }));
+            Assert.That((zones[0].Enemy, zones[0].Count, zones[0].RespawnTicks), Is.EqualTo(("rat", 1, 100)));
+            Assert.That(zones[1].Cells, Is.EqualTo(new[] { new int2(4, 7), new int2(14, 16), new int2(15, 16) }), "its walkable painted cells; (2, 3) is under a wall");
+            Assert.That((zones[1].Enemy, zones[1].Count, zones[1].RespawnTicks), Is.EqualTo(("rat", 3, 50)));
+        }
+
+        [Test]
+        public void Convert_TwoEntriesSameTile_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            var first = field.SpawnZones[0];
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = first.Tile, Enemy = first.Enemy, Count = 2, RespawnTicks = 50 });
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains(first.Tile!.name));
+        }
+
+        [Test]
+        public void Convert_EntryWithoutTile_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Enemy = field.SpawnZones[0].Enemy });
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains("zone 1"));
+        }
+
+        [Test]
+        public void Convert_EntryWithoutEnemy_Throws()
+        {
+            var assets = CreateFieldContent();
+            var field = (LocationAsset)System.Array.Find(assets, asset => asset.name == "field");
+            field.SpawnZones[0].Enemy = null;
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(assets), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains("zone_01_tile"));
+        }
+
+        [Test]
+        public void LocationAsset_ZoneEntryDefaults()
+        {
+            var entry = new LocationAsset.SpawnZone();
+
+            Assert.That((entry.Tile, entry.Enemy, entry.Count, entry.RespawnTicks), Is.EqualTo(((MapTile?)null, (EnemyAsset?)null, 1, 100)));
         }
 
         [Test]
@@ -435,7 +496,7 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
-        public void ShippedSpawnPointsAndEntries_OnWalkableCells()
+        public void ShippedZonesAndEntries_OnWalkableCells()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
 
@@ -447,9 +508,13 @@ namespace Pit.Tests.Authoring
                 ref var location = ref blob.Value.Locations[l];
                 var key = location.Key.ToString();
                 Assert.That(IsWalkable(ref location, location.EntryPosition), Is.True, key + " entry");
-                for (int s = 0; s < location.SpawnPoints.Length; s++)
+                for (int z = 0; z < location.SpawnZones.Length; z++)
                 {
-                    Assert.That(IsWalkable(ref location, location.SpawnPoints[s].Position), Is.True, $"{key} spawn point {s}");
+                    ref var cells = ref location.SpawnZones[z].Cells;
+                    for (int c = 0; c < cells.Length; c++)
+                    {
+                        Assert.That(IsWalkable(ref location, (float2)cells[c] + 0.5f), Is.True, $"{key} zone {z} cell {cells[c]}");
+                    }
                 }
             }
         }
@@ -544,25 +609,6 @@ namespace Pit.Tests.Authoring
 
             // Throws if an enemy's basic attack or enemy-targeted skill reaches beyond MinSearchRadius.
             Assert.DoesNotThrow(() => new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets), default, rules).Dispose());
-        }
-
-        /// <summary>A group sent to the field sees a rat from its entry, or it would stand there forever (rats stay home).</summary>
-        [Test]
-        public void ShippedField_SpawnPointWithinDefaultSearchRadiusOfEntry()
-        {
-            using var subscene = new SimulationSubscene();
-            float searchRadius = subscene.Find<SimConfigAuthoring>().CreateDecisionRules().DefaultSearchRadius;
-            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(subscene.Catalog.Assets));
-            ref var field = ref blob.Value.Locations[blob.Value.FindLocation(new ContentId("field"))];
-
-            float nearest = float.MaxValue;
-            for (int i = 0; i < field.SpawnPoints.Length; i++)
-            {
-                nearest = math.min(nearest, math.distance(field.SpawnPoints[i].Position, field.EntryPosition));
-            }
-
-            // Center distance: stricter than the edge distance the search uses.
-            Assert.That(nearest, Is.LessThanOrEqualTo(searchRadius));
         }
 
         [Test]
@@ -706,7 +752,9 @@ namespace Pit.Tests.Authoring
 
             var field = Create<LocationAsset>("field");
             field.Map = _maps.Create(new int2(20, 20), new int2(2, 3));
-            field.SpawnPoints.Add(new LocationAsset.SpawnPoint { Position = new float2(10.5f, 10.5f), Enemy = rat, RespawnTicks = 100 });
+            var rats = _maps.CreateZoneTile("zone_01_tile");
+            _maps.PaintZone(field.Map, rats, new int2(10, 10));
+            field.SpawnZones.Add(new LocationAsset.SpawnZone { Tile = rats, Enemy = rat, Count = 1, RespawnTicks = 100 });
 
             return new ScriptableObject[] { slash, buff, battleCry, bite, warrior, tail, loot, rat, field };
         }

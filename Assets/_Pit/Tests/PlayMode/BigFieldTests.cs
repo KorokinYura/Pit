@@ -1,0 +1,145 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Commands;
+using Pit.DevTools;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.TestTools;
+using VContainer;
+
+namespace Pit.Tests.PlayMode
+{
+    /// <summary>
+    /// The frame time of the shipped 200×200 field as it is played (Large maps Task 11), in a rendered play mode run: Quick
+    /// start's hero fights in the rat zone by the entry with the AI on, every zone of the field is full (its enemies stand
+    /// across the whole map, most of them off screen), and the camera is zoomed out as far as a player can (MaxZoom). After
+    /// the measured frames it recalls the watched group to the hub and sends it back with Quick start, and prints the
+    /// frames of both watched-location switches (the field's map is destroyed and instantiated again). Run it through
+    /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
+    /// PlayMode tests it starts the game itself whatever ran before, and leaves the hero's group in the field.
+    /// </summary>
+    [Category("Performance")]
+    public sealed class BigFieldTests
+    {
+        private const string FieldKey = "field";
+        private const int WarmUpFrames = 120;
+        private const int MeasuredFrames = 600;
+        // 60 frames a second.
+        private const double FrameCeilingMs = 1000.0 / 60.0;
+        private const float EntrySeconds = 30f;
+        private const float EntryTimeScale = 4f;
+        // Frames recorded after the watched location changes: the switch's work shows in the frame after the one doing it.
+        private const int SwitchFrames = 10;
+
+        private readonly GameScenes _game = new GameScenes();
+        private float _timeScale;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _timeScale = Time.timeScale;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = _timeScale;
+        }
+
+        [UnityTest]
+        public IEnumerator BigField_WatchedGroupInRatZone_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var entityManager = _game.World.EntityManager;
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            var quickStart = container.Resolve<QuickStart>();
+            yield return EnterField(quickStart, watched);
+            Assert.That(watched.IsLocation, Is.True, "Quick start got the hero into the field");
+            var location = _game.FindLocation(watched.Index);
+            Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
+
+            var camera = container.Resolve<CameraRig>();
+            var config = container.Resolve<PresentationConfig>();
+            camera.Zoom((config.MaxZoom - camera.CurrentZoom) / config.ZoomStep);
+            var scene = container.Resolve<PresentationScene>();
+            var units = container.Resolve<UnitViews>();
+            int fieldIndex = watched.Index;
+            using var frames = new RenderedFrames(_game, scene.Camera);
+            // Made before the measured frames: making one starts many profiler recorders, which takes a frame of its own.
+            using var switchOut = new RenderedFrames(_game, scene.Camera);
+            using var switchIn = new RenderedFrames(_game, scene.Camera);
+            int fewestViews = int.MaxValue;
+            int mostViews = 0;
+            for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
+            {
+                yield return frames.Next(frame >= WarmUpFrames);
+                if (frame >= WarmUpFrames)
+                {
+                    fewestViews = Mathf.Min(fewestViews, units.Visible.Count);
+                    mostViews = Mathf.Max(mostViews, units.Visible.Count);
+                }
+            }
+
+            Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field (nobody died)");
+            int living = _game.Living(fieldIndex).Length;
+            var map = container.Resolve<MapView>().Instance;
+            Assert.That(map, Is.Not.Null, "the field's map is drawn");
+            var size = map!.Ground.cellBounds.size;
+
+            // The switches: recalled to the hub (the field's map destroyed), then sent back by Quick start (instantiated again).
+            using var observedQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
+            container.Resolve<ISimCommandSender>().RecallGroup(observedQuery.GetSingleton<ObservedGroup>().Group);
+            yield return SwitchFramesAfter(switchOut, () => !watched.IsLocation);
+            Assert.That(watched.IsLocation, Is.False, "the recalled group is in the hub");
+            quickStart.Start();
+            yield return SwitchFramesAfter(switchIn, () => watched.IsLocation);
+            Assert.That(watched.IsLocation, Is.True, "Quick start sent the group back to the field");
+
+            double average = frames.FrameMs.Average();
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {camera.CurrentZoom} (MaxZoom), {MeasuredFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {frames.FrameMs.Max():F2} ms; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            Assert.That(average, Is.LessThan(FrameCeilingMs));
+        }
+
+        /// <summary>Quick start, sped up, until the watched group is in a location (or the real-time limit passes).</summary>
+        private IEnumerator EnterField(QuickStart quickStart, WatchedLocation watched)
+        {
+            quickStart.Start();
+            Time.timeScale = EntryTimeScale;
+            float deadline = Time.realtimeSinceStartup + EntrySeconds;
+            while (!watched.IsLocation && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Time.timeScale = 1f;
+        }
+
+        /// <summary>Measures the frames until <paramref name="isSwitched"/> (or the real-time limit) and <see cref="SwitchFrames"/> more.</summary>
+        private IEnumerator SwitchFramesAfter(RenderedFrames frames, System.Func<bool> isSwitched)
+        {
+            float deadline = Time.realtimeSinceStartup + EntrySeconds;
+            while (!isSwitched() && Time.realtimeSinceStartup < deadline)
+            {
+                yield return frames.Next(true);
+            }
+
+            for (int frame = 0; frame < SwitchFrames; frame++)
+            {
+                yield return frames.Next(true);
+            }
+        }
+    }
+}

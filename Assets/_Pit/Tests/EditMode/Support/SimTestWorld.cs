@@ -39,6 +39,7 @@ namespace Pit.Tests.Support
         private readonly float _deltaTime;
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly SystemHandle _lookupSource;
+        private readonly Action _updateFixedStep;
         private double _elapsedTime;
 
         public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null)
@@ -52,6 +53,7 @@ namespace Pit.Tests.Support
             // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
             _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             _fixedStep.RateManager = null;
+            _updateFixedStep = _fixedStep.Update;
 
             settings ??= new TestConfig();
             var config = settings.CreateSimConfig();
@@ -88,17 +90,29 @@ namespace Pit.Tests.Support
         {
             for (int i = 0; i < count; i++)
             {
-                _elapsedTime += _deltaTime;
-                World.SetTime(new TimeData(_elapsedTime, _deltaTime));
-                _fixedStep.Update();
-                // The game's InitializationSystemGroup does this once per frame; this world has no such group, so
-                // without it every allocation from WorldUpdateAllocator (queries, Unity Physics) would stay for good and
-                // a long run (the balance report's game hours) would grow without bound. The allocator is double
-                // buffered: this rewinds what the step before last allocated.
-                World.Unmanaged.ResetUpdateAllocator();
+                Step(_updateFixedStep);
             }
 
             // Tests read results right away, including the physics world.
+            EntityManager.CompleteAllTrackedJobs();
+        }
+
+        /// <summary>
+        /// One tick like <see cref="Tick"/>, run system by system, adding each one's milliseconds to
+        /// <paramref name="msBySystem"/> (keyed by the system's name): the fixed-step group's systems in its update order,
+        /// Pit's own groups opened up (they only update their systems), every other group (Unity Physics', Transforms')
+        /// timed whole. Jobs are completed after each system, so the work a system schedules counts as its own. For
+        /// profiling only: the completes change what runs in parallel, so the sum is not the plain tick's time.
+        /// </summary>
+        public void TickBySystem(IDictionary<string, double> msBySystem)
+        {
+            var managed = new Dictionary<SystemHandle, ComponentSystemBase>();
+            foreach (var system in World.Systems)
+            {
+                managed[system.SystemHandle] = system;
+            }
+
+            Step(() => UpdateBySystem(_fixedStep, managed, msBySystem));
             EntityManager.CompleteAllTrackedJobs();
         }
 
@@ -420,7 +434,7 @@ namespace Pit.Tests.Support
             EntityManager.SetComponentData(unit, LocalTransform.FromPosition(new float3(position, 0f)));
         }
 
-        /// <summary>Creates an enemy unit (not tied to a spawn point) at a local position and returns it.</summary>
+        /// <summary>Creates an enemy unit (not tied to a spawn slot) at a local position and returns it.</summary>
         public Entity SpawnEnemy(string enemyKey, string locationKey, float2 localPosition)
         {
             var location = EntityManager.GetComponentData<Location>(GetLocation(locationKey));
@@ -643,6 +657,40 @@ namespace Pit.Tests.Support
         {
             World.Dispose();
             _content.Dispose();
+        }
+
+        /// <summary>One fixed step: advances the time by one tick, runs <paramref name="update"/>, then resets the update allocator.</summary>
+        private void Step(Action update)
+        {
+            _elapsedTime += _deltaTime;
+            World.SetTime(new TimeData(_elapsedTime, _deltaTime));
+            update();
+            // The game's InitializationSystemGroup does this once per frame; this world has no such group, so
+            // without it every allocation from WorldUpdateAllocator (queries, Unity Physics) would stay for good and
+            // a long run (the balance report's game hours) would grow without bound. The allocator is double
+            // buffered: this rewinds what the step before last allocated.
+            World.Unmanaged.ResetUpdateAllocator();
+        }
+
+        private void UpdateBySystem(ComponentSystemGroup group, Dictionary<SystemHandle, ComponentSystemBase> managed, IDictionary<string, double> msBySystem)
+        {
+            group.SortSystems();
+            using var systems = group.GetAllSystems();
+            foreach (var handle in systems)
+            {
+                if (managed.TryGetValue(handle, out var system) && system is ComponentSystemGroup child && child.GetType().Namespace?.StartsWith("Pit.") == true)
+                {
+                    UpdateBySystem(child, managed, msBySystem);
+                    continue;
+                }
+
+                long start = System.Diagnostics.Stopwatch.GetTimestamp();
+                handle.Update(World.Unmanaged);
+                EntityManager.CompleteAllTrackedJobs();
+                double ms = (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+                string name = World.Unmanaged.ResolveSystemStateRef(handle).DebugName.ToString();
+                msBySystem[name] = (msBySystem.TryGetValue(name, out double sum) ? sum : 0.0) + ms;
+            }
         }
 
         /// <summary>Creates a request entity and runs one tick so it is handled.</summary>

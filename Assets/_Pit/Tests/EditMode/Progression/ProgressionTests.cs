@@ -113,7 +113,7 @@ namespace Pit.Tests.Progression
             Kill(sim, rat);
             uint deathTick = sim.CurrentTick;
             Assert.That(sim.EntityManager.Exists(rat), Is.False);
-            Assert.That(sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0].RespawnTick, Is.EqualTo(deathTick + 100));
+            Assert.That(sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("field"))[0].RespawnTick, Is.EqualTo(deathTick + 100));
 
             sim.Tick(99);
             Assert.That(Rats(sim).Length, Is.EqualTo(0));
@@ -128,18 +128,18 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void EnemyWithoutSpawnPoint_RemovedWithoutTouchingSpawnPoints()
+        public void EnemyWithoutSpawnSlot_RemovedWithoutTouchingSpawnSlots()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
             sim.Tick();
             var extra = sim.SpawnEnemy("rat", "field", new float2(3.5f, 3.5f));
-            var before = sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0];
+            var before = sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("field"))[0];
 
             Kill(sim, extra);
 
             Assert.That(sim.EntityManager.Exists(extra), Is.False);
-            var after = sim.EntityManager.GetBuffer<SpawnPointState>(sim.GetLocation("field"))[0];
+            var after = sim.EntityManager.GetBuffer<SpawnSlotState>(sim.GetLocation("field"))[0];
             Assert.That(after.AliveEnemy, Is.EqualTo(before.AliveEnemy));
             Assert.That(after.RespawnTick, Is.EqualTo(before.RespawnTick));
         }

@@ -288,10 +288,13 @@ namespace Pit.Sim.Content
         ContentId IContentEntry.Id => Id;
     }
 
-    public struct SpawnPointBlob
+    /// <summary>A spawn zone: <see cref="Count"/> enemies of one type, each at the center of a random cell of the zone.</summary>
+    public struct SpawnZoneBlob
     {
-        public float2 Position;
+        /// <summary>Walkable cells, sorted by y, then x, without repeats: the list the spawn roll picks from.</summary>
+        public BlobArray<int2> Cells;
         public ContentId EnemyId;
+        public int Count;
         public int RespawnTicks;
     }
 
@@ -304,7 +307,8 @@ namespace Pit.Sim.Content
         public BlobArray<bool> Walkable;
         /// <summary>Connected region of each cell (index as Walkable); -1 for blocked cells. Equal labels = reachable.</summary>
         public BlobArray<int> Regions;
-        public BlobArray<SpawnPointBlob> SpawnPoints;
+        /// <summary>In content order; the location's spawn slots follow it (LocationBootstrapSystem).</summary>
+        public BlobArray<SpawnZoneBlob> SpawnZones;
         public float2 EntryPosition;
         public bool IsHub;
 

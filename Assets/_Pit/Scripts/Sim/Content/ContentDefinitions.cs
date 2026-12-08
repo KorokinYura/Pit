@@ -205,11 +205,17 @@ namespace Pit.Sim.Content
         public List<LootEntryDefinition> Entries = new List<LootEntryDefinition>();
     }
 
-    public sealed class SpawnPointDefinition
+    /// <summary>
+    /// An area of a location holding <see cref="Count"/> enemies of one type at once; each spawns, and respawns
+    /// <see cref="RespawnTicks"/> after its death, at the center of a random cell of the zone.
+    /// </summary>
+    public sealed class SpawnZoneDefinition
     {
-        /// <summary>Local to the location.</summary>
-        public float2 Position;
+        /// <summary>Nav grid cells, all walkable; order and repeats don't matter (the bake sorts them and drops repeats).</summary>
+        public List<int2> Cells = new List<int2>();
         public string Enemy = string.Empty;
+        /// <summary>1…ContentBlobBuilder.MaxZoneEnemies; may exceed the number of cells (enemies share cells).</summary>
+        public int Count = 1;
         public int RespawnTicks;
     }
 
@@ -219,7 +225,8 @@ namespace Pit.Sim.Content
         /// <summary>Nav grid size in cells; one cell is one tile and one world unit.</summary>
         public int2 Size;
         public List<int2> BlockedCells = new List<int2>();
-        public List<SpawnPointDefinition> SpawnPoints = new List<SpawnPointDefinition>();
+        /// <summary>None in the hub.</summary>
+        public List<SpawnZoneDefinition> SpawnZones = new List<SpawnZoneDefinition>();
         /// <summary>Local to the location.</summary>
         public float2 EntryPosition;
         public bool IsHub;
