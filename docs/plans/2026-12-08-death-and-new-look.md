@@ -6,11 +6,11 @@
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: drawn from the front only, two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
-**Architecture:** A dead character stops being a unit as today, and a small **body** entity (`Body`, with `LocalTransform` and `LocationId`, like a `GroundItem`) is created where it died; `Fallen` keeps the death tick and points at the body. One struct, `FallenMembers`, is the only place that makes a member fallen (creates its body) or raises it (destroys the body), used by death, wipe, Rejoin, Recall and the load. `ItemContainers.IsInHub` no longer counts a fallen character as in the hub. An enableable `Rejoining` tag keeps a rejoined member from leading until it reaches its group (`GroupLeaders.Fill` skips it, `RejoinArrivalSystem` clears it). Presentation draws bodies with a new `Bodies` class keyed by body entities. For the new look, facing drops to two values (right, mirrored left), clips lose their back frames, an `Appearance` component (body type, hairstyle, beard, skin tone as content ids from an `AppearanceAsset`) is saved and drawn as extra layers, both bodies share one rig so gear and hair are drawn once (Yura: clothes are not fitted to the body), and the cloak is a twelfth equipment slot drawn on two layers. The art is drawn in the cloud by a seeded Python generator (as the field art was), shown to Yura as a sample first, and handed to the PC through git.
+**Architecture:** A dead character stops being a unit as today, and a small **body** entity (`FallenBody`, with `LocalTransform` and `LocationId`, like a `GroundItem`) is created where it died; `Fallen` keeps the death tick and points at the body. One struct, `FallenMembers`, is the only place that makes a member fallen (creates its body) or raises it (destroys the body), used by death, wipe, Rejoin, Recall and the load. `ItemContainers.IsInHub` no longer counts a fallen character as in the hub. An enableable `Rejoining` tag keeps a rejoined member from leading until it reaches its group (`GroupLeaders.Fill` skips it, `RejoinArrivalSystem` clears it). Presentation draws bodies with a new `Bodies` class keyed by body entities. For the new look, facing drops to two values (right, mirrored left), clips lose their back frames, an `Appearance` component (body type, hairstyle, beard, skin tone as content ids from an `AppearanceAsset`) is saved and drawn as extra layers, both bodies share one rig so gear and hair are drawn once (Yura: clothes are not fitted to the body), and the cloak is a twelfth equipment slot drawn on two layers. The art is drawn in the cloud by a seeded Python generator (as the field art was), shown to Yura as a sample first, and handed to the PC through git.
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, VContainer 1.19, Unity Test Framework (EditMode; PlayMode smoke and rendered performance tests through `tools/run-editmode-tests.ps1`); art: Python 3 + Pillow + NumPy in the cloud (`/mnt/project-files/art/`).
 
-**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: bodies stay in the location" with "The body" and "Leader after Rejoin", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death: bodies stay in the location". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
+**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: bodies stay in the location" with "The body" and "Leader after Rejoin", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
 
 **Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
 
@@ -33,7 +33,7 @@
 - **Old saves stay valid:** the equipment layout only grows by appending (the cloak is index 11); a save without `Appearance` loads the first option of each list with no warning; a save's fallen members load as fallen with bodies at the entry. Shipped content is never renamed (appearance options included).
 - **Every new number is config or content:** `RegroupDistance` (existing) decides arrival; appearance options in `AppearanceAsset`; the cloak's and hood's stats and prices on their item assets; layer order in `PresentationConfig.LayerOrder`; frame counts and rates in the looks.
 - **A roll that cannot change the result draws nothing:** a list with one option draws no random number at a hire, so tests with one option of each keep every other random sequence.
-- **No body leaks:** at the end of every tick, every `Body` entity's character is fallen with `Fallen.Body` pointing back at it, and every fallen character has exactly one body in its group's location. A test helper asserts this after every tick of the Task 1 soak test.
+- **No body leaks:** at the end of every tick, every `FallenBody` entity's character is fallen with `Fallen.Body` pointing back at it, and every fallen member of a group **in a location** has exactly one body there. The one exception: right after a load, a hub group waiting to reenter (`ReenterLocation`) has fallen members without bodies until its send places them (Task 4). A test helper asserts this after every tick of the Task 1 soak test.
 - **Art:** Pit's own sprites in the references' style, never traced or copied; drawn by a seeded, reproducible generator kept in `/mnt/project-files/art/units/` (not in the repo); unit and gear sheets stay at 128 pixels per unit, a humanoid about 1.5 times its footprint (existing `LooksTests`); every sheet is packed into `UnitsAtlas`.
 - **Performance ceilings stay:** simulation tick under 10 ms (EditMode stress tests) and the rendered ceilings in `docs/architecture/measurements.md`; more layers per character must not push them over.
 
@@ -51,7 +51,7 @@
 
 ```
 Assets/_Pit/Scripts/
-  Sim/Roster/Body.cs                        new: Body { Entity Character } (Task 1)
+  Sim/Roster/FallenBody.cs                  new: FallenBody { Entity Character } (Task 1)
   Sim/Roster/FallenMembers.cs               new: Fall / Raise, the only writer of Fallen and bodies (Task 1)
   Sim/Roster/CharacterComponents.cs         Fallen gets Entity Body (Task 1); Rejoining tag (Task 3)
   Sim/Progression/CharacterDeathSystem.cs   bodies instead of the hub (Task 1)
@@ -92,19 +92,19 @@ Assets/_Pit/Content/Items/cloth_cloak.asset, cloth_hood.asset   new (Task 7)
 Yura (2026-12-07, 2026-12-08): a dead character's body stays in the location until Rejoin; Recall and the group's wipe bring everyone back alive.
 
 **Files:**
-- Create: `Sim/Roster/Body.cs` (`public struct Body : IComponentData { public Entity Character; }`; the entity also has `LocalTransform` and `LocationId`, no collider, no `PersistentId`: bodies are not saved, the load makes them again, Task 4)
-- Create: `Sim/Roster/FallenMembers.cs` (a struct over an `EntityCommandBuffer` and `ComponentLookup<Fallen>`; the only code that enables or disables `Fallen` and creates or destroys bodies)
+- Create: `Sim/Roster/FallenBody.cs` (`public struct FallenBody : IComponentData { public Entity Character; }`, named apart from `BodyLook` and the unit view's body layer; the entity also has `LocalTransform` and `LocationId`, no collider, no `PersistentId`: bodies are not saved, the load makes them again, Task 4)
+- Create: `Sim/Roster/FallenMembers.cs` (a struct over an `EntityCommandBuffer` and `ComponentLookup<Fallen>`; the only simulation code that enables or disables `Fallen` and creates or destroys bodies; the one exception is `SaveLoader.RestoreFallen`, which restores `Fallen.Tick` with no body, see Task 4)
 - Modify: `Sim/Roster/CharacterComponents.cs` (`Fallen { uint Tick; Entity Body; }`, doc comment: dead in its group's location, its body lying there), `Sim/Progression/CharacterDeathSystem.cs` (reads the dying unit's `LocalTransform` and `LocationId` before `RemoveUnitComponents`; a member with a living groupmate falls through `FallenMembers.Fall`; a wipe raises every fallen member through `Raise`), `Sim/Roster/RejoinGroupSystem.cs`, `RecallGroupSystem.cs`, `DisbandGroupSystem.cs` (all through `Raise`)
 - Test: `Tests/EditMode/Roster/BodyTests.cs` (new), `FallenTests.cs` (updated: no "back to the hub"), `Tests/EditMode/Support/SimTestWorld.cs` (`AssertNoBodyLeaks()` for the Global Constraint)
 
 **Interfaces:**
-- Produces: `Body`; `Fallen.Body`; `FallenMembers(EntityCommandBuffer commands, ComponentLookup<Fallen> fallen)` with `void Fall(Entity character, uint tick, int locationIndex, float2 position)` (creates the body, sets `Fallen { Tick, Body }`, enables it) and `void Raise(Entity character)` (destroys `Fallen.Body` when it is not `Entity.Null`, disables `Fallen`, clears `Body`); a fallen character's body is found through `Fallen.Body` only (no query by character).
+- Produces: `FallenBody`; `Fallen.Body`; `FallenMembers(EntityCommandBuffer commands, ComponentLookup<Fallen> fallen)` with `void Fall(Entity character, uint tick, int locationIndex, float2 position)` (creates the body, sets `Fallen { Tick, Body }`, enables it) and `void Raise(Entity character)` (destroys `Fallen.Body` when it is not `Entity.Null`, disables `Fallen`, clears `Body`); a fallen character's body is found through `Fallen.Body` only (no query by character).
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
 // BodyTests
-[Test] public void Death_WithLivingGroupmate_BodyWhereItDied()        // one Body, same LocationId and position, Fallen.Body points at it
+[Test] public void Death_WithLivingGroupmate_BodyWhereItDied()        // one FallenBody, same LocationId and position, Fallen.Body points at it
 [Test] public void Body_IsNoUnit_NotTargeted_NoCollider()           // enemies ignore it; no PhysicsCollider; a unit walks through its spot
 [Test] public void TwoDieSameTick_OneAlive_TwoBodies()
 [Test] public void LastMemberDies_GroupInHub_NoBodies()              // the earlier fallen member's body is gone too
@@ -113,6 +113,7 @@ Yura (2026-12-07, 2026-12-08): a dead character's body stays in the location unt
 [Test] public void SameTickDeathAndRecall_NoBody()                   // Review Focus 1
 [Test] public void Soak_DeathsRejoinsRecalls_NoBodyLeaks()           // Review Focus 1: 2 groups, seeded deaths, Rejoin and Recall every few ticks, AssertNoBodyLeaks each tick
 [Test] public void DeadMember_GetsNoKillXp()                          // unchanged rule, pinned for the new state
+[Test] public void Raise_WithoutBody_OnlyClearsFallen()             // a fallen member right after a load (Body is Entity.Null)
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -125,22 +126,23 @@ Yura (2026-12-07, 2026-12-08): a dead character's body stays in the location unt
 **Reviewers:** architecture, design
 
 **Files:**
-- Modify: `Sim/Items/ItemContainers.cs` (`IsInHub`: the stash, or a character with no group or whose group is in no location; the `Fallen` lookup and constructor parameter go away), every system constructing it (`BuyItemSystem`, `BuybackItemSystem`, `SellItemSystem`, `LearnSkillSystem`, `DismantleItemSystem`, `EnhanceItemSystem`, `UnloadInventorySystem`, `SetItemLockSystem`, `ItemCommandSystem`, `AttachItemInstanceSystem`)
+- Modify: `Sim/Items/ItemContainers.cs` (`IsInHub`: the stash, or a character with no group or whose group is in no location; the `Fallen` lookup and constructor parameter go away), every place constructing it (`BuyItemSystem`, `BuybackItemSystem`, `SellItemSystem`, `LearnSkillSystem`, `DismantleItemSystem`, `EnhanceItemSystem`, `UnloadInventorySystem`, `SetItemLockSystem`, `ItemCommandSystem`, `AttachItemInstanceSystem`, `Tests/EditMode/Support/SimTestWorld.cs`); `ItemCommandSystem` keeps its own read-only `ComponentLookup<Fallen>` for the refusal below
+- Modify: `docs/architecture/dots-guidelines.md` (the line saying `ItemContainers.IsInHub` counts a fallen character)
 - Modify: `DevTools/DebugSnapshotReader.cs` (a fallen member's place is its group's location, the suffix ` (dead)`), `CharacterView.cs` (` · dead`), `GroupRow`/`GroupView` (`HasFallen` → `HasDead`, Rejoin enabled as today)
 - Modify: `docs/design/characters-and-progression.md` ("Death" rewritten to the new rules, the "Planned: bodies stay" section folded into it; Rejoin, Recall and the wipe as built), `docs/design/interface-and-graphics.md` (only the debug panel line if it names "fallen"), `docs/design/README.md`
-- Test: `Tests/EditMode/Items/HubActionsTests.cs` (new or the existing hub-check tests), `DevTools/DebugSnapshotReaderTests.cs`, `DebugPanelTests.cs`
+- Test: `Tests/EditMode/Items/ItemCommandTests.cs`, `Economy/` shop tests, `Skills/` learn tests, `DevTools/DebugSnapshotReaderTests.cs`, `DebugPanelTests.cs`
 
 - [ ] **Step 1: Write failing tests**
 
 ```csharp
 [Test] public void HubActions_OnDeadMember_Refused()     // Review Focus 2: move an item into it from the stash, buy into it, enhance its gear, learn a skill: each refused, nothing changes
 [Test] public void Unload_DeadMember_Works()             // Review Focus 2
-[Test] public void OwnInventoryToEquipment_DeadMember_Refused()   // a dead character takes no orders: moves between its own containers are refused too
+[Test] public void OwnInventoryToEquipment_DeadMember_Refused()   // [builder] a dead character takes no orders: moves between its own containers and out of them (to the stash) are refused; only Unload moves its items
 [Test] public void Snapshot_DeadMember_PlaceIsLocation_SuffixDead()
 ```
 
 - [ ] **Step 2: Run, expect failures.**
-- [ ] **Step 3: Implement.** `OwnInventoryToEquipment_DeadMember_Refused`: `ItemCommandSystem` refuses any move whose container owner is fallen (a dead character takes no orders; the unload is its own system and is unaffected).
+- [ ] **Step 3: Implement.** `ItemCommandSystem` refuses any move whose source or target container owner is fallen (the unload is its own system and is unaffected). The rule is in the design (characters, the Planned death section, **[builder]**).
 - [ ] **Step 4: Run the whole EditMode suite.**
 - [ ] **Step 5: Commit** `feat: the dead stay out of the hub (Death Task 2)`.
 
@@ -152,10 +154,11 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 
 **Files:**
 - Modify: `Sim/Roster/CharacterComponents.cs` (`public struct Rejoining : IComponentData, IEnableableComponent {}`), `CharacterFactory.cs` (added, disabled), `RejoinGroupSystem.cs` (enabled on each arriving member), `FallenMembers`/`RecallGroupSystem`/`CharacterDeathSystem` (disabled when the member falls, is recalled, or its group wipes)
-- Create: `Sim/AI/RejoinArrivalSystem.cs` (Burst; for each enabled `Rejoining` character alive in a location: the acting leader is the group's first living member without the tag; with none, or when the character is within `DecisionRules.RegroupDistance` of it (edge distance, as regrouping measures), the tag is disabled)
-- Modify: `Sim/AI/GroupLeaders.cs` (`Fill` picks the first living member without `Rejoining`, falling back to the first living one), `Sim/AI/CharacterDecisionSystem.cs` (a rejoining character on autobattle decides with the defend mode and as a non-leader, whatever its group's mode)
+- Create: `Sim/AI/RejoinArrivalSystem.cs` (Burst, `[UpdateInGroup(typeof(SimInputGroup))]`, after `EnemyDecisionSystem`, before `CharacterDecisionSystem`; per location it fills a `GroupLeaders` from the tags as they stand, then collects every rejoining character that arrived (its group has no other leader, or it is within `DecisionRules.RegroupDistance` of `LeaderOf(group)`, edge distance as regrouping measures), and only then disables their tags (collect first, then write: the result never depends on iteration order))
+- Modify: `Sim/AI/GroupLeaders.cs` (`Fill(..., ComponentLookup<Rejoining> rejoining)` picks the first living member without an enabled `Rejoining`, falling back to the first living one; the one place this rule lives, used by both systems), `Sim/AI/CharacterDecisionSystem.cs` (a rejoining character on autobattle decides with the defend mode and as a non-leader, whatever its group's mode)
 - Modify: `docs/design/combat.md` (leader paragraph: the Planned sentence becomes the rule), `docs/design/characters-and-progression.md` ("Leader after Rejoin" as built)
-- Test: `Tests/EditMode/AI/RejoinLeaderTests.cs` (new), `GroupLeaderTests.cs`
+- Modify: `docs/architecture/dots-guidelines.md` (4.3 system order: `RejoinArrivalSystem`)
+- Test: `Tests/EditMode/AI/RejoinLeaderTests.cs` (new), `GroupLeaderTests.cs`, `SystemOrderTests` (the new system's place)
 
 - [ ] **Step 1: Write failing tests**
 
@@ -163,6 +166,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 [Test] public void RejoinedFirst_SecondLeads_UntilWithinRegroupDistance()
 [Test] public void RejoinedFirst_WalksToLeader_InSpreadModeToo()
 [Test] public void RejoinedFirst_Arrives_LeadsAgain_SameTick()
+[Test] public void TwoRejoined_ArrivalIndependentOfOrder()          // group [A, B, C], A and B rejoining: same result whatever the query order
 [Test] public void Rejoined_OthersDie_LeadsAtOnce()                   // Review Focus 3
 [Test] public void Rejoined_LeaderUnreachable_OtherStillLeads()       // Review Focus 3: no path to the leader: it stands, the other keeps leading, no exception
 [Test] public void Recall_ClearsRejoining()                           // Review Focus 3
@@ -182,7 +186,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 **[builder]** After a load a dead member stays dead and lies at the location's entry point, with the time it has waited kept.
 
 **Files:**
-- Modify: `Sim/Roster/SendGroupSystem.cs` (a sent group's fallen members, possible only for a group reentering after a load, get a body through `FallenMembers.Fall` at the entry point's formation spot they would have taken, keeping their `Fallen.Tick`), `Save/SaveLoader.cs` (`RestoreFallen` keeps setting `Tick`; `Body` stays `Entity.Null` until the send), `Save/SaveWriter.cs` (unchanged record; checked)
+- Modify: `Sim/Roster/EntryFormation.cs` (`Place(NativeArray<Entity> arriving, in Location location, NativeArray<Entity> lying, NativeList<float2> lyingSpots)`: one formation for both lists, spacing over every member, the living placed as units first, then one spot per lying member returned for its body; the old `Place` calls it with an empty `lying`), `Sim/Roster/SendGroupSystem.cs` (a sent group's fallen members, possible only for a group reentering after a load, get a body through `FallenMembers.Fall` at their returned spots, keeping their `Fallen.Tick`), `Save/SaveLoader.cs` (`RestoreFallen` keeps setting `Tick`; `Body` stays `Entity.Null` until the send), `Save/SaveWriter.cs` (unchanged record; checked)
 - Modify: `docs/design/README.md` section 5 ("Saving": dead members lie at the entry after a load)
 - Test: `Tests/EditMode/Save/SaveLoaderTests.cs`
 
@@ -205,9 +209,9 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 **Reviewers:** architecture, design, performance
 
 **Files:**
-- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`; synced before `Corpses`): for each `Body` entity in the watched location (read-only query, read on a new tick or a watched-location change): a view keyed by the body entity; when the body's character died in the newest tick and its unit view is still in the set, that view is taken (`TryTake`) and plays die from frame 0, else a pooled view is taken, styled from the character (`Character.ClassId` look, `EquipmentSlot` gear) and set on the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; when the body entity is gone, the view is restored and released
-- Modify: `Presentation/Units/Corpses.cs` (skips a victim whose view `Bodies` took this frame), `UnitViews.cs`, `PresentationInstaller.cs`
-- Modify: `docs/architecture/presentation.md` ("Swings and deaths on screen": bodies), `docs/design/interface-and-graphics.md` (the corpse lines 60–61: enemies only; characters lie until their body is gone, see "Planned: the new character look", the bodies bullet moves into the current rules)
+- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`, disposed with it): its own `EntityViewSet<UnitView>` over a read-only query of `FallenBody` + `LocalTransform` + `LocationId` (views from `UnitViewFactory`, its own pool, never mixed with the unit views'), synced on a new tick or a watched-location change: a new view is styled from the body's character (`Character.ClassId` look, `EquipmentSlot` gear) and, when that character's `UnitDiedEvent` is in the newest tick, plays die from frame 0 facing as the unit's view faced (read with `TryGet`, never taken), else shows the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; a body gone → its view is restored and released by its set
+- Modify: `Presentation/Units/Corpses.cs` (skips a victim whose `Fallen` is enabled: a character with a body; its unit view is released as any gone entity's, so nothing is drawn twice; a wiped group's last death is unchanged), `UnitViews.cs`, `PresentationInstaller.cs`
+- Modify: `docs/architecture/presentation.md` ("Swings and deaths on screen": bodies), `docs/design/interface-and-graphics.md` (corpse line 60: enemies only, characters lie until their body is gone; in line 61 only the sentence about a rejoined character next to its own fading body goes, the wipe sentence stays; the bodies bullet of "Planned: the new character look" moves into the current rules)
 - Test: `Tests/EditMode/Presentation/BodiesTests.cs` (new), `UnitViewsTests.cs`, `SelectionTests.cs`
 
 - [ ] **Step 1: Write failing tests**
@@ -234,13 +238,13 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 
 ### Task 6: One drawn side
 
-**Reviewers:** architecture, design
+**Reviewers:** architecture, design, performance
 
 Yura (2026-12-08): units are drawn from the front only; left is the mirror of right.
 
 **Files:**
 - Modify: `Presentation/Units/Facing.cs` (`enum Facing { Right, Left }`), `FacingRules.cs` (`From` uses the screen x only, keeps the previous side under the threshold and within `FacingDeadZone`; `IsBack` removed), `UnitAnimator.cs` (no front/back turn), `UnitLayers.cs` (one order, applied when a view is taken), `PresentationConfig.cs` (`LayerOrder` replaces `FrontLayerOrder` with `[FormerlySerializedAs("FrontLayerOrder")]`; `BackLayerOrder` removed)
-- Modify: `ContentAssets/SpriteClip.cs` (`Frames` with `[FormerlySerializedAs("Front")]`; `Back` removed; `IsComplete` without it), `GearClips.cs`, `BodyLook.cs`, `LooksTests`, the placeholder look assets (their back frames simply stop being referenced; the sheets are replaced in Tasks 10–12)
+- Modify: `ContentAssets/SpriteClip.cs` (`Frames` with `[FormerlySerializedAs("Front")]`; `Back` removed; `IsComplete` without it), `GearClips.cs`, `BodyLook.cs`, every reader of `Front` (`Presentation/Units/UnitViewFactory.cs`, `UnitLooks.cs`, `UnitAnimator.cs`, `UnitLayers.cs`), `LooksTests`, the placeholder look assets (their back frames simply stop being referenced; the sheets are replaced in Tasks 10–12)
 - Modify: `docs/design/interface-and-graphics.md` (the 4-direction rules, the shield and off hand behind the body while facing away, become the one-side rule), `docs/architecture/presentation.md`
 - Test: `FacingTests.cs`, `UnitAnimatorTests.cs`, `UnitLayersTests.cs`, `LooksTests.cs`
 
@@ -251,7 +255,7 @@ Yura (2026-12-08): units are drawn from the front only; left is the mirror of ri
 [Test] public void From_LeftMove_Left_Mirrored()
 [Test] public void Layers_OneOrder_ShieldAlwaysInFront()
 [Test] public void Clip_NoBackFrames_IsComplete()
-[Test] public void Config_LayerOrder_MigratedFromFrontLayerOrder()   // the scene's PresentationConfig keeps its order
+[Test] public void Config_LayerOrder_MigratedFromFrontLayerOrder()   // Assets/_Pit/Presentation/PresentationConfig.asset keeps its order
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -261,16 +265,16 @@ Yura (2026-12-08): units are drawn from the front only; left is the mirror of ri
 
 ### Task 7: The cloak slot and the hood
 
-**Reviewers:** architecture, design
+**Reviewers:** architecture, design, performance
 
 Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood is helmet-slot headgear.
 
 **Files:**
-- Modify: `Sim/Content/EquipmentSlotKind.cs` (`Cloak = 100`), `EquipmentType.cs` (`Cloak = 110`), `Sim/Items/EquipmentLayout.cs` (`Count` 12, index 11 is `Cloak`), `EquipmentFit.cs` (`Cloak` fits `Cloak`; `IsMain` includes it), save (11-slot saves load with an empty cloak)
-- Modify: `ContentAssets/GearLook.cs` (`Over` clips: drawn on the second cloak layer; empty for every other item), `Presentation/Units/UnitLayer.cs` (append `Cloak`, `CloakOver`), `UnitLayers.cs` (a cloak's `Worn` on `Cloak`, its `Over` on `CloakOver`), the scene's `PresentationConfig.LayerOrder` (bottom first: `Cloak`, `Body`, `Boots`, `Armor`, `Gloves`, `CloakOver`, `Helmet`, `OffHand`, `MainHand`; Task 8b inserts hair and beard)
+- Modify: `Sim/Content/EquipmentSlotKind.cs` (`Cloak = 100`), `EquipmentType.cs` (`Cloak = 110`), `Sim/Items/EquipmentLayout.cs` (`Count` 12, index 11 is `Cloak`), `EquipmentFit.cs` (`Cloak` fits `Cloak`; `IsMain` includes it; `ScrollCategoryOf(Cloak)` is `Armor`: armor scrolls enhance it **[builder]**), save (11-slot saves load with an empty cloak)
+- Modify: `ContentAssets/GearLook.cs` (`Over` clips: drawn on the second cloak layer; empty for every other item), `Presentation/Units/UnitLayer.cs` (append `Cloak`, `CloakOver`), `UnitLayers.cs` (a cloak's `Worn` on `Cloak`, its `Over` on `CloakOver`), `Assets/_Pit/Presentation/PresentationConfig.asset` `LayerOrder` (bottom first: `Cloak`, `Body`, `Boots`, `Armor`, `Gloves`, `CloakOver`, `Helmet`, `OffHand`, `MainHand`; Task 8b inserts hair and beard)
 - Create: `Content/Items/cloth_cloak.asset` (rank 0, `Cloak`, a small `Defense` bonus, price like `cloth_gloves`), `cloth_hood.asset` (rank 0, `Helmet`, like `leather_cap` but weaker), both in the general store's list; placeholder gear sheets for both drawn by the cloud generator in the current placeholder style (the real art comes in Task 10)
 - Modify: `docs/design/items-and-enhancement.md` (the cloak and hood as built: twelve slots, seven main ones; shipped item list), `interface-and-graphics.md` (cloak layers as built)
-- Test: `Tests/EditMode/Items/EquipmentTests.cs`, `Save/SaveLoaderTests.cs`, `Presentation/UnitLayersTests.cs`, `Content/ContentBuildTests.cs`
+- Test: `Tests/EditMode/Items/EquipmentTests.cs`, `Save/SaveLoaderTests.cs`, `Presentation/UnitLayersTests.cs`, `Content/ItemContentTests.cs`, `Economy/EconomyContentTests.cs`
 
 - [ ] **Step 1: Write failing tests**
 
@@ -295,10 +299,10 @@ Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood 
 
 **Files:**
 - Create: `Sim/Roster/Appearance.cs` (`public enum BodyType : byte { Male = 0, Female = 1 }`; `public struct Appearance : IComponentData { public BodyType Body; public ContentId Hair; public ContentId Beard; public ContentId Skin; }`, `Beard` default for none and always default on a female body), `SetAppearanceSystem.cs` (handles `SetAppearanceRequest { Entity Character; Appearance Value; }`: rejects an unknown option or a beard on a female body)
-- Create: `ContentAssets/AppearanceAsset.cs` (lists of options, each with a `Key`: `Hairstyles`, `Beards`, `SkinTones` (a `Color` each); the looks are added in Task 8b), `Content/Appearance/appearance.asset` (4 hairstyles, 3 beards, 4 skin tones; keys like `hair_short`, never renamed), the blob part (`AppearanceOptions`: the ids of each list) through `ContentBlobBuilder`, `ContentCatalog` reference
-- Modify: `Sim/Roster/CharacterFactory.cs` and `HireCharacterSystem.cs` (a hire rolls body, hair, beard (male only; "no beard" is one of the beard choices) and skin with `SimRandom`; a list of one draws nothing), `Commands/ICharacterCommandSender.cs` + `CharacterCommandSender.cs` (`void SetAppearance(Entity character, Appearance appearance)`), `Save/Records/CharacterRecord.cs` (`Body`, `Hair`, `Beard`, `Skin`; missing or unknown → the first option, female body with a beard → none; unknown logs a warning, missing doesn't), writer, loader, `DevTools/` (per character: body, hair, beard, skin pickers)
-- Modify: `docs/design/characters-and-progression.md` ("Planned: appearance" as built)
-- Test: `Tests/EditMode/Roster/AppearanceTests.cs` (new), save tests, DevTools tests, content build tests
+- Create: `ContentAssets/AppearanceAsset.cs` (lists of options, each with a `Key`: `Hairstyles`, `Beards`, `SkinTones` (a `Color` each); no "none" entry: no beard is the default `ContentId`; the looks are added in Task 8b), `Content/Appearance/appearance.asset` (4 hairstyles, 3 beards, 4 skin tones; keys like `hair_short`, never renamed), the blob part `AppearanceOptions` (the ids of each list, and `Appearance Roll(ref SimRandom random)`: body, hairstyle, skin, and for a male body a beard or none with equal chances; a choice of one draws nothing) through `Sim/Content/ContentDefinitions.cs`, `ContentBlob.cs`, `ContentBlobBuilder.cs` (rejects an empty hairstyle or skin tone list and a duplicate key, naming the asset), `Authoring/ContentAssetConverter.cs` (a `case AppearanceAsset`), `ContentCatalog` reference
+- Modify: `Sim/Roster/HireCharacterSystem.cs` (a hire calls `AppearanceOptions.Roll` and passes the result to `CharacterFactory`, which only adds it: the factory is also used by the loader), `SetAppearanceSystem` handles several requests of a tick in `PersistentId` order and rejects a second one for the same character (guidelines 4.2), `Commands/ICharacterCommandSender.cs` + `CharacterCommandSender.cs` (`void SetAppearance(Entity character, Appearance appearance)`), `Save/Records/CharacterRecord.cs` (`Body`, `Hair`, `Beard`, `Skin`; missing → male body, the first hairstyle and skin tone, no beard, no warning; an unknown option → that default with a warning; a female body with a beard → none, with a warning), writer, loader, `DevTools/` (per character: body, hair, beard, skin pickers)
+- Modify: `docs/design/characters-and-progression.md` ("Planned: appearance" as built), `docs/architecture/dots-guidelines.md` (4.3: `SetAppearanceSystem`'s place and the hire's appearance roll among the random rolls)
+- Test: `Tests/EditMode/Roster/AppearanceTests.cs` (new), save tests, DevTools tests, `Content/ContentBlobTests.cs`, `SystemOrderTests`
 
 - [ ] **Step 1: Write failing tests**
 
@@ -311,6 +315,8 @@ Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood 
 [Test] public void Appearance_SavedAndLoaded()
 [Test] public void OldSave_NoAppearance_LoadsFirstOptions()    // Review Focus 4, no warning
 [Test] public void Build_DuplicateAppearanceKey_Throws()
+[Test] public void Build_EmptyHairstylesOrSkinTones_Throws()
+[Test] public void SetAppearance_TwoRequestsSameTick_SecondRejected()
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -324,7 +330,7 @@ Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood 
 
 **Files:**
 - Modify: `ContentAssets/AppearanceAsset.cs` (`MaleBody` and `FemaleBody` `BodyLook`s on one shared rig: equal frame counts per clip, checked by the content tests; each hairstyle and beard a `GearClips`, drawn once), `GearLook` unchanged (gear is drawn once and fits both bodies, Yura 2026-12-08), `ClassAsset.cs` (the class look is used only by units without an appearance; characters draw the appearance's body)
-- Modify: `Presentation/Units/UnitLayer.cs` (append `Hair`, `Beard`), `UnitLooks.cs` (a character's body look by `Appearance.Body`; incomplete → fallback, as today), `UnitLayers.cs` (hair and beard layers; hair hidden while the helmet slot holds an item with a look; beard drawn always), `UnitViewFactory.cs` (skin tone as the body layer's tint), `UnitViews.cs` (reads `Appearance` like `EquipmentSlot`: on a new view or a chunk change), scene `PresentationConfig.LayerOrder` (bottom first: `Cloak`, `Body`, `Boots`, `Armor`, `Gloves`, `CloakOver`, `Beard`, `Hair`, `Helmet`, `OffHand`, `MainHand`)
+- Modify: `Presentation/Units/UnitLayer.cs` (append `Hair`, `Beard`), `UnitLooks.cs` (a character's body look by `Appearance.Body`; incomplete → fallback, as today), `UnitLayers.cs` (hair and beard layers; hair hidden while the helmet slot holds an item with a look; beard drawn always), `UnitViewFactory.cs` (skin tone as the body layer's tint), `UnitViews.cs` (reads `Appearance` like `EquipmentSlot`: on a new view or a chunk change), `Bodies.cs` (a dead character's body is drawn with its appearance too), `PresentationConfig.asset` `LayerOrder` (bottom first: `Cloak`, `Body`, `Boots`, `Armor`, `Gloves`, `CloakOver`, `Beard`, `Hair`, `Helmet`, `OffHand`, `MainHand`)
 - Placeholder art until Task 10: both bodies use today's warrior sheet; one placeholder hairstyle and beard sheet from the cloud generator
 - Modify: `docs/architecture/presentation.md` (appearance layers), `docs/design/interface-and-graphics.md` (body, hair and beard as built)
 - Test: `UnitLayersTests.cs`, `UnitLooksTests.cs`, `UnitViewsTests.cs`, `LooksTests.cs`
@@ -341,6 +347,7 @@ Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood 
 [Test] public void Bodies_ShareRig_SameFrameCounts()            // LooksTests: the female body's clips match the male body's frame counts
 [Test] public void Enemy_NoAppearance_ClassicLook()
 [Test] public void UnchangedAppearance_NotReapplied()           // AppliedCount
+[Test] public void Body_DrawsAppearance()                       // a dead female character lies with her body, hair and skin tone
 ```
 
 - [ ] **Step 2: Run, expect failures.**
@@ -348,11 +355,11 @@ Yura (2026-12-08): a new drawn slot, the cloak, hanging behind the back; a hood 
 - [ ] **Step 4: Run the whole EditMode suite; the 250-view performance test.**
 - [ ] **Step 5: Commit** `feat: bodies, hair and beards drawn per character (New look Task 8b)`.
 
-### Task 9: The art sample (cloud, Yura's go)
+### Task 9: The art sample (cloud; Yura's art gate, no commit)
 
-**Reviewers:** design
+**Reviewers:** none (no diff): Yura reviews the sample; his go opens Task 10.
 
-A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choice; `sprite-editor` guidance for frame layout) writes the generator in `/mnt/project-files/art/units/` (`rig.py`: one humanoid skeleton with joint positions per frame, shared by both bodies; `body.py`, `hair.py`, `gear.py`: each layer drawn on the rig, so every layer matches the body's frames; `units_art.py <outdir>` writes every sheet plus `manifest.json` with each frame's rect and pivot; seeded and reproducible). Frames: idle 4, walk 6, attack 5 (hit frame 3), die 4, facing right, pivot at the feet, 128 pixels per unit, about 1.5 times the footprint of the warrior's `BodyRadius`.
+A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choice; `sprite-editor` guidance for frame layout) writes the generator in `/mnt/project-files/art/units/` (`rig.py`: one humanoid skeleton with joint positions per frame, shared by both bodies; `body.py`, `hair.py`, `gear.py`: each layer drawn on the rig, so every layer matches the body's frames; `units_art.py <outdir>` writes every sheet plus `manifest.json` with each frame's rect and pivot; seeded and reproducible). Frames (generator input; the counts and `AttackHitFrame` end up on the looks, Yura may change them after the sample): starting with idle 4, walk 6, attack 5 with `AttackHitFrame` 2 (counted from 0), die 4, facing right, pivot at the feet, 128 pixels per unit, about 1.5 times the footprint of the warrior's `BodyRadius`.
 
 - [ ] **Step 1:** Draw the sample: both bare bodies, one hairstyle on each, one beard, the cloth armor and the cloth cloak, idle and walk; a mock scene of four characters on the field art (`field_scene.py` style).
 - [ ] **Step 2:** Post the previews in the thread (scaled 4× and at game size) and wait for Yura's notes; repeat until he says the style is right. Record his notes in `art-style` project memory.
@@ -373,7 +380,7 @@ A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choi
 
 ### Task 11: Rat, rat king and wolf
 
-**Reviewers:** design, performance
+**Reviewers:** architecture, design, performance
 
 - [ ] **Step 1 (cloud):** Generate a single rat (not a swarm), the rat king (a big rat, clearly a boss, about twice a rat as today) and the wolf (about 1.3 times a rat's width as today), four clips each, front only; post a preview and wait for Yura's notes.
 - [ ] **Step 2 (PC):** Import as in Task 10, fill the enemy looks, remove the old sheets.
@@ -381,12 +388,12 @@ A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choi
 
 ### Task 12: The bandit on the humanoid body
 
-**Reviewers:** architecture, design
+**Reviewers:** architecture, design, performance
 
 **[builder]** The bandit is drawn on the male humanoid body with its own outfit and weapon flattened into its sheet; each bandit gets a hairstyle and beard picked from its `PersistentId` (presentation only, never saved), so bandits look different.
 
 **Files:**
-- Modify: `ContentAssets/EnemyAsset.cs` (`UsesAppearance`: draws hair and beard layers from the appearance asset, male body), `Presentation/Units/UnitLayers.cs` (an enemy with `UsesAppearance` gets hair and beard by a stable hash of its `PersistentId` over the lists)
+- Modify: `ContentAssets/EnemyAsset.cs` (`UsesAppearance`: draws hair and beard layers from the appearance asset, male body), `Presentation/Units/UnitViews.cs` (reads `PersistentId` for such enemies when a view is taken), `UnitLayers.cs` (hair and beard by `math.hash` of the `PersistentId` over the lists; beard or none)
 - Test: `UnitLayersTests.cs` (`Bandit_HairByPersistentId_Stable`, `Bandit_DifferentIds_CanDiffer`)
 
 - [ ] **Step 1 (cloud):** Generate the bandit sheet (outfit and weapon on the male body, no hair or beard of its own); preview; Yura's notes.
