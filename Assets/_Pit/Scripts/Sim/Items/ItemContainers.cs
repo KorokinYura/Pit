@@ -140,7 +140,8 @@ namespace Pit.Sim.Items
 
         /// <summary>
         /// The stash always is; a character is while it is in no group or its group is in no location. A fallen member is
-        /// not: it lies dead in its group's location.
+        /// not: it lies dead in its group's location (but for the tick after a load before its group's send; hub actions
+        /// therefore ask TakesHubActions).
         /// </summary>
         public bool IsInHub(in ItemContainerRef container)
         {
@@ -155,6 +156,16 @@ namespace Pit.Sim.Items
             }
 
             return !_groups.TryGetComponent(member.Group, out var group) || group.Location == Entity.Null;
+        }
+
+        /// <summary>
+        /// Whether the container's owner takes hub actions (buying into it, enhancing in it, learning): it is in the hub
+        /// and not dead. A fallen member is in a hub group only right after a load, before its group's send lays its body
+        /// at the entry; everywhere else IsInHub already refuses it.
+        /// </summary>
+        public bool TakesHubActions(in ItemContainerRef container, ComponentLookup<Fallen> fallen)
+        {
+            return IsInHub(container) && !(fallen.HasComponent(container.Owner) && fallen.IsComponentEnabled(container.Owner));
         }
 
         private void TrimEmptyTail(DynamicBuffer<InventorySlot> inventory)

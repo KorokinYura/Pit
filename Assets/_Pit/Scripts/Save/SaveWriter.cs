@@ -214,8 +214,8 @@ namespace Pit.Save
 
         /// <summary>
         /// Send requests not handled yet, by group; of several for one group, the lowest location id, which SendGroupSystem
-        /// tries first. A target it would reject (the hub, an unknown location) is written as is: the loader then warns or
-        /// the reentry is rejected, and the group stays in the hub.
+        /// tries first. A target it would reject (the hub, an unknown location) is written as is: the loader then warns and
+        /// keeps the group in the hub, its dead members living.
         /// </summary>
         private Dictionary<Entity, int> PendingSends(EntityManager entities)
         {

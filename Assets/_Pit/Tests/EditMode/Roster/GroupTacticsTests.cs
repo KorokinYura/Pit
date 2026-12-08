@@ -75,8 +75,8 @@ namespace Pit.Tests.Roster
             var first = reversed ? GroupTargetMode.Spread : GroupTargetMode.Focus;
             var second = reversed ? GroupTargetMode.Focus : GroupTargetMode.Spread;
 
-            Queue(sim, new SetGroupTacticsRequest { Group = group, Mode = first });
-            Queue(sim, new SetGroupTacticsRequest { Group = group, Mode = second });
+            sim.Queue(new SetGroupTacticsRequest { Group = group, Mode = first });
+            sim.Queue(new SetGroupTacticsRequest { Group = group, Mode = second });
             sim.Tick();
 
             Assert.That(ModeOf(sim, group), Is.EqualTo(GroupTargetMode.Spread));
@@ -86,12 +86,6 @@ namespace Pit.Tests.Roster
         private GroupTargetMode ModeOf(SimTestWorld sim, Entity group)
         {
             return sim.EntityManager.GetComponentData<GroupTactics>(group).Mode;
-        }
-
-        private void Queue<T>(SimTestWorld sim, T request) where T : unmanaged, IComponentData
-        {
-            var entity = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(entity, request);
         }
     }
 }

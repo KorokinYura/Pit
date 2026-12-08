@@ -12,7 +12,7 @@ namespace Pit.Sim.Economy
 {
     /// <summary>
     /// Buys items from a shop into an inventory in the hub (a character's or the stash) for Price × Count gold. An
-    /// unknown shop, an item it doesn't sell, a bad count, a target outside the hub or not an inventory, too little gold
+    /// unknown shop, an item it doesn't sell, a bad count, a target outside the hub, dead or not an inventory, too little gold
     /// or room is rejected with gold and containers untouched. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -43,6 +43,7 @@ namespace Pit.Sim.Economy
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -65,7 +66,7 @@ namespace Pit.Sim.Economy
                 }
 
                 var target = request.Target;
-                if (target.Kind != ContainerKind.Inventory || !containers.Exists(target) || !containers.IsInHub(target))
+                if (target.Kind != ContainerKind.Inventory || !containers.Exists(target) || !containers.TakesHubActions(target, fallen))
                 {
                     rejections.Reject("Items can only be bought into an inventory in the hub.");
                     continue;

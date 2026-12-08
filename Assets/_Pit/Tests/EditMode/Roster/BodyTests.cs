@@ -33,7 +33,7 @@ namespace Pit.Tests.Roster
 
             Kill(sim, heroes[0]);
 
-            var bodies = Bodies(sim);
+            var bodies = sim.Bodies();
             Assert.That(bodies.Length, Is.EqualTo(1));
             var body = bodies[0];
             Assert.That(sim.EntityManager.GetComponentData<FallenBody>(body).Character, Is.EqualTo(heroes[0]));
@@ -55,7 +55,7 @@ namespace Pit.Tests.Roster
             sim.Teleport(heroes[1], new float2(1.5f, 8.5f));
             sim.Tick();
             Kill(sim, heroes[0]);
-            var body = Bodies(sim)[0];
+            var body = sim.Bodies()[0];
 
             Assert.That(sim.EntityManager.HasComponent<PhysicsCollider>(body), Is.False);
             Assert.That(sim.EntityManager.HasComponent<Team>(body), Is.False, "not a unit");
@@ -85,7 +85,7 @@ namespace Pit.Tests.Roster
             sim.RequestDamage(heroes[1], 1000);
             sim.Tick();
 
-            Assert.That(Bodies(sim).Length, Is.EqualTo(2));
+            Assert.That(sim.Bodies().Length, Is.EqualTo(2));
             for (int i = 0; i < 2; i++)
             {
                 var body = sim.EntityManager.GetComponentData<Fallen>(heroes[i]).Body;
@@ -102,12 +102,12 @@ namespace Pit.Tests.Roster
             var heroes = SendParty(sim, "arena", "a", "b");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
-            Assert.That(Bodies(sim).Length, Is.EqualTo(1), "precondition: a's body lies there");
+            Assert.That(sim.Bodies().Length, Is.EqualTo(1), "precondition: a's body lies there");
 
             Kill(sim, heroes[1]);
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
-            Assert.That(Bodies(sim), Is.Empty, "a's earlier body is gone too");
+            Assert.That(sim.Bodies(), Is.Empty, "a's earlier body is gone too");
             AssertRaised(sim, heroes);
             sim.AssertNoBodyLeaks();
         }
@@ -122,7 +122,7 @@ namespace Pit.Tests.Roster
             sim.Teleport(heroes[1], new float2(8.5f, 8.5f));
             sim.Tick();
             Kill(sim, heroes[0]);
-            var body = Bodies(sim)[0];
+            var body = sim.Bodies()[0];
 
             sim.Rejoin(group);
 
@@ -141,12 +141,12 @@ namespace Pit.Tests.Roster
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
             Kill(sim, heroes[1]);
-            Assert.That(Bodies(sim).Length, Is.EqualTo(2), "precondition: two bodies lie there");
+            Assert.That(sim.Bodies().Length, Is.EqualTo(2), "precondition: two bodies lie there");
 
             sim.Recall(group);
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
-            Assert.That(Bodies(sim), Is.Empty);
+            Assert.That(sim.Bodies(), Is.Empty);
             AssertRaised(sim, heroes);
             Assert.That(heroes.Any(hero => sim.EntityManager.HasComponent<LocalTransform>(hero)), Is.False, "nobody is a unit in the hub");
             sim.AssertNoBodyLeaks();
@@ -168,7 +168,7 @@ namespace Pit.Tests.Roster
             sim.Recall(group);
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
-            Assert.That(Bodies(sim), Is.Empty);
+            Assert.That(sim.Bodies(), Is.Empty);
             AssertRaised(sim, heroes);
             sim.AssertNoBodyLeaks();
         }
@@ -200,7 +200,7 @@ namespace Pit.Tests.Roster
                     {
                         if (roll < 30)
                         {
-                            AddRequest(sim, new SendGroupRequest { Group = group, LocationId = new ContentId(locationKeys[p]) });
+                            sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId(locationKeys[p]) });
                         }
 
                         continue;
@@ -213,19 +213,19 @@ namespace Pit.Tests.Roster
 
                     if (roll >= 20 && roll < 35)
                     {
-                        AddRequest(sim, new RejoinGroupRequest { Group = group });
+                        sim.Queue(new RejoinGroupRequest { Group = group });
                     }
 
                     if (roll >= 28 && roll < 33)
                     {
-                        AddRequest(sim, new RecallGroupRequest { Group = group });
+                        sim.Queue(new RecallGroupRequest { Group = group });
                     }
                 }
 
                 var wasInLocation = parties.Select(party => sim.EntityManager.GetComponentData<Group>(GroupOf(sim, party[0])).Location != Entity.Null).ToArray();
                 sim.Tick();
                 sim.AssertNoBodyLeaks();
-                mostBodies = math.max(mostBodies, Bodies(sim).Length);
+                mostBodies = math.max(mostBodies, sim.Bodies().Length);
                 for (int p = 0; p < parties.Length; p++)
                 {
                     bool isInHub = sim.EntityManager.GetComponentData<Group>(GroupOf(sim, parties[p][0])).Location == Entity.Null;
@@ -251,7 +251,7 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.Exists(rat), Is.False, "precondition: the rat died");
             Assert.That(sim.EntityManager.GetComponentData<Character>(heroes[0]).Xp, Is.EqualTo(0), "dead members get no share");
             Assert.That(sim.EntityManager.GetComponentData<Character>(heroes[1]).Xp, Is.EqualTo(20));
-            Assert.That(Bodies(sim).Length, Is.EqualTo(1), "a's body still lies there");
+            Assert.That(sim.Bodies().Length, Is.EqualTo(1), "a's body still lies there");
         }
 
         /// <summary>Right after a load a fallen member has no body yet (Body is Entity.Null): raising it only clears Fallen.</summary>
@@ -291,24 +291,10 @@ namespace Pit.Tests.Roster
             return sim.EntityManager.GetComponentData<Location>(sim.GetLocation(locationKey)).Index;
         }
 
-        private Entity[] Bodies(SimTestWorld sim)
-        {
-            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FallenBody>());
-            using var bodies = query.ToEntityArray(Allocator.Temp);
-            return bodies.ToArray();
-        }
-
         private void Kill(SimTestWorld sim, Entity unit)
         {
             sim.RequestDamage(unit, 1000);
             sim.Tick();
-        }
-
-        /// <summary>A request for the next tick, without ticking, so several can share one tick.</summary>
-        private void AddRequest<T>(SimTestWorld sim, T request) where T : unmanaged, IComponentData
-        {
-            var entity = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(entity, request);
         }
 
         private void AssertRaised(SimTestWorld sim, params Entity[] characters)
