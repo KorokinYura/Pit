@@ -10,7 +10,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
 | 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
-| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" done (PR pending); whole-`main` review next |
+| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" done (PR #26); whole-`main` review next |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
