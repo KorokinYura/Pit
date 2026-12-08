@@ -24,6 +24,11 @@ namespace Pit.Sim.Movement
         public float SensorMargin;
         /// <summary>Gap between neighbouring bodies when a group is placed in formation at a location's entry point.</summary>
         public float FormationGap;
+        /// <summary>
+        /// How many cells one path search may close (expand). A search that runs out first returns a partial path toward
+        /// the target; the unit walks it and searches again from its end.
+        /// </summary>
+        public int MaxSearchNodes;
 
         /// <summary>World units per second for a MoveSpeed stat given in percent.</summary>
         public float CalculateMoveSpeed(int moveSpeedPercent)

@@ -8,7 +8,15 @@ namespace Pit.Sim.Movement
     {
         public uint RepathTick;
         public float2 PlannedTarget;
-        /// <summary>The last search toward <see cref="PlannedTarget"/> found no path; it is not retried before RepathTick.</summary>
+        /// <summary>
+        /// The last search toward <see cref="PlannedTarget"/> found no path, or ran out of MovementRules.MaxSearchNodes
+        /// without getting nearer than the start cell (no progress within the budget); it is not retried before RepathTick.
+        /// </summary>
         public bool PathFailed;
+        /// <summary>
+        /// The search ran out of its node budget: the path ends short of the target, its last waypoint is that end, and
+        /// the unit searches again once it gets there. Not a failure.
+        /// </summary>
+        public bool IsPartial;
     }
 }

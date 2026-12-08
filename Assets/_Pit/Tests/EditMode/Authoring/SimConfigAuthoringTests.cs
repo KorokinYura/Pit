@@ -112,6 +112,22 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateMovementRules_CopiesSearchBudget()
+        {
+            _authoring.MaxSearchNodes = 123;
+
+            Assert.That(_authoring.CreateMovementRules().MaxSearchNodes, Is.EqualTo(123));
+        }
+
+        [Test]
+        public void CreateMovementRules_SearchBudgetBelowOne_Throws()
+        {
+            _authoring.MaxSearchNodes = 0;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("MaxSearchNodes"));
+        }
+
+        [Test]
         public void Enhancement_ChancesClampedToTheTable()
         {
             _authoring.EnhanceSuccessChancePermille = new[] { 2000, -5, 500 };

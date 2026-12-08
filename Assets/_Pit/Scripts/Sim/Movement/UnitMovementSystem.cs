@@ -20,6 +20,9 @@ namespace Pit.Sim.Movement
     /// out of walls and each other. A unit with an enabled MoveIntent follows a smoothed A* path, replanned when the
     /// target moves, the repath interval passes or it has none; on arrival or without a path the intent is disabled. A
     /// swinging unit (Swing enabled) stands still and keeps its MoveIntent and path for after the impact.
+    /// A search that runs out of MovementRules.MaxSearchNodes gives a partial path: the unit walks to its end (the last
+    /// waypoint stays that cell's center, not the target) and searches again from there. Searches run one at a time and
+    /// share one PathScratch, sized to the largest location's grid.
     /// A moving unit waits while a moving unit with a smaller PersistentId touches it from ahead, so crowds in narrow
     /// passages file through instead of wedging. Units are processed per location in registry order, then by
     /// PersistentId, so the result is deterministic.
@@ -39,6 +42,14 @@ namespace Pit.Sim.Movement
         private ComponentLookup<PhysicsVelocity> _velocities;
         private ComponentLookup<Swing> _swings;
         private BufferLookup<PathWaypoint> _waypoints;
+        private PathScratch _scratch;
+
+        /// <summary>
+        /// Read-only diagnostics: a copy of the search memory every unit's path search reuses (one search at a time, units
+        /// in their fixed order), for checking it is not reallocated. Never search with it or dispose it: the copy's
+        /// LastStamp does not follow the system's, so a search through it would leave stamps that corrupt later searches.
+        /// </summary>
+        public readonly PathScratch Scratch => _scratch;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -69,6 +80,13 @@ namespace Pit.Sim.Movement
             _velocities = state.GetComponentLookup<PhysicsVelocity>();
             _swings = state.GetComponentLookup<Swing>(true);
             _waypoints = state.GetBufferLookup<PathWaypoint>();
+            _scratch = new PathScratch(0);
+        }
+
+        [BurstCompile]
+        public void OnDestroy(ref SystemState state)
+        {
+            _scratch.Dispose();
         }
 
         [BurstCompile]
@@ -95,6 +113,7 @@ namespace Pit.Sim.Movement
                 Neighbors = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
             var comparer = new PersistentIdComparer(_persistentIds);
+            EnsureScratchFits(content, registry);
 
             for (int index = 0; index < registry.Count; index++)
             {
@@ -114,6 +133,19 @@ namespace Pit.Sim.Movement
             _units.ResetFilter();
             step.Cells.Dispose();
             step.Neighbors.Dispose();
+        }
+
+        /// <summary>Grows the search memory to the largest open location's grid; it is reallocated only when that grows.</summary>
+        private void EnsureScratchFits(BlobAssetReference<ContentBlob> content, in LocationLookup registry)
+        {
+            int largest = 0;
+            for (int index = 0; index < registry.Count; index++)
+            {
+                var size = content.Value.Locations[_locations[registry.GetLocation(index)].ContentIndex].Size;
+                largest = math.max(largest, size.x * size.y);
+            }
+
+            _scratch.EnsureCapacity(largest);
         }
 
         private void UpdateLookups(ref SystemState state)
@@ -155,22 +187,37 @@ namespace Pit.Sim.Movement
                 return;
             }
 
-            if (ShouldReplan(_paths[unit], intent.TargetPosition, waypoints.Length, step))
+            // Capped so the step never carries the body past its stop point.
+            float speed = math.min(step.Rules.CalculateMoveSpeed(_finalStats[unit].Value.MoveSpeed), distanceToStop / step.DeltaTime);
+
+            // A waypoint within one step is passed now, otherwise the body would step over it and turn back.
+            float reachDistance = math.max(step.Rules.WaypointReachDistance, speed * step.DeltaTime);
+
+            var path = _paths[unit];
+            bool isPartialEndReached = path.IsPartial && waypoints.Length > 0
+                && math.distance(body.Position, waypoints[waypoints.Length - 1].Position) <= reachDistance;
+            if (isPartialEndReached || ShouldReplan(path, intent.TargetPosition, waypoints.Length, step))
             {
-                bool found = new GridPathfinder().TryFindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition), ref step.Cells);
-                _paths[unit] = new PathState
+                var result = new GridPathfinder().FindPath(map, map.ToCell(body.Position), map.ToCell(intent.TargetPosition),
+                    step.Rules.MaxSearchNodes, ref _scratch, ref step.Cells);
+                // A partial search that got no nearer than the start cell leaves nothing to walk: treated as failed.
+                bool isFailed = result == PathResult.NotFound || (result == PathResult.Partial && step.Cells.Length == 0);
+                path = new PathState
                 {
                     RepathTick = step.Tick + (uint)step.Rules.RepathIntervalTicks,
                     PlannedTarget = intent.TargetPosition,
-                    PathFailed = !found,
+                    PathFailed = isFailed,
+                    IsPartial = result == PathResult.Partial && !isFailed,
                 };
-                if (!found)
+                _paths[unit] = path;
+                if (isFailed)
                 {
                     EndMove(unit, waypoints);
                     return;
                 }
 
-                step.Smoother.Smooth(body.Position, intent.TargetPosition, map, step.Cells, body.Radius, ref waypoints);
+                var end = path.IsPartial ? map.ToWorld(step.Cells[step.Cells.Length - 1]) : intent.TargetPosition;
+                step.Smoother.Smooth(body.Position, end, map, step.Cells, body.Radius, ref waypoints);
             }
             else if (waypoints.Length == 0)
             {
@@ -179,14 +226,12 @@ namespace Pit.Sim.Movement
                 return;
             }
 
-            // The last waypoint is the target itself; it follows a target that moved less than RetargetDistance.
-            waypoints[waypoints.Length - 1] = new PathWaypoint { Position = intent.TargetPosition };
+            if (!path.IsPartial)
+            {
+                // The last waypoint is the target itself; it follows a target that moved less than RetargetDistance.
+                waypoints[waypoints.Length - 1] = new PathWaypoint { Position = intent.TargetPosition };
+            }
 
-            // Capped so the step never carries the body past its stop point.
-            float speed = math.min(step.Rules.CalculateMoveSpeed(_finalStats[unit].Value.MoveSpeed), distanceToStop / step.DeltaTime);
-
-            // A waypoint within one step is passed now, otherwise the body would step over it and turn back.
-            float reachDistance = math.max(step.Rules.WaypointReachDistance, speed * step.DeltaTime);
             while (waypoints.Length > 1 && math.distance(body.Position, waypoints[0].Position) <= reachDistance)
             {
                 waypoints.RemoveAt(0);

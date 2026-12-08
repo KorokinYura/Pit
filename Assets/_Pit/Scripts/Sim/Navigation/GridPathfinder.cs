@@ -6,61 +6,84 @@ namespace Pit.Sim.Navigation
     /// <summary>
     /// A* over a location's walkability grid. 8 directions in a fixed order, cost 10 straight / 14 diagonal,
     /// octile heuristic, no corner cutting. Only walls block; units are separated by physics.
-    /// Deterministic: open-set ties go to the node inserted first. Burst-compatible; scratch memory is Temp.
+    /// Deterministic: open-set ties go to the node inserted first. At most <c>maxSearchNodes</c> cells are closed
+    /// (expanded); when the budget runs out first the result is <see cref="PathResult.Partial"/>, a path to the closed
+    /// cell with the lowest estimate to the goal (ties: the one closed first). Burst-compatible; all memory comes from a
+    /// reused <see cref="PathScratch"/>, so a search touches only the cells it reaches.
     /// </summary>
     public struct GridPathfinder
     {
         private const int StraightCost = 10;
         private const int DiagonalCost = 14;
 
-        public bool TryFindPath(in NavGridView map, int2 startCell, int2 goalCell, ref NativeList<int2> cells)
+        /// <summary>
+        /// Fills <paramref name="cells"/> with the path's cells after the start, ending at the goal (Found) or at the
+        /// partial end (Partial); empty when NotFound or when the start is the goal. Grows the scratch if the map has
+        /// more cells than it holds.
+        /// </summary>
+        public PathResult FindPath(in NavGridView map, int2 startCell, int2 goalCell, int maxSearchNodes, ref PathScratch scratch, ref NativeList<int2> cells)
         {
             cells.Clear();
             if (math.all(startCell == goalCell))
             {
-                return true;
+                return PathResult.Found;
             }
 
             var size = map.Size;
             if (!map.IsWalkable(goalCell) || math.any(startCell < 0) || math.any(startCell >= size))
             {
-                return false;
+                return PathResult.NotFound;
             }
 
-            int cellCount = size.x * size.y;
-            var costs = new NativeArray<int>(cellCount, Allocator.Temp);
-            var parents = new NativeArray<int>(cellCount, Allocator.Temp);
-            var closed = new NativeArray<bool>(cellCount, Allocator.Temp);
-            var open = new NativeList<OpenNode>(64, Allocator.Temp);
-            for (int i = 0; i < cellCount; i++)
-            {
-                costs[i] = int.MaxValue;
-                parents[i] = -1;
-            }
+            scratch.EnsureCapacity(size.x * size.y);
+            uint stamp = scratch.BeginSearch();
+            var costs = scratch.Costs;
+            var parents = scratch.Parents;
+            var stamps = scratch.Stamps;
+            var closed = scratch.ClosedStamps;
 
             int startIndex = startCell.y * size.x + startCell.x;
             int goalIndex = goalCell.y * size.x + goalCell.x;
             int sequence = 0;
             costs[startIndex] = 0;
-            Push(ref open, new OpenNode { Index = startIndex, Score = Estimate(startCell, goalCell), Sequence = sequence++ });
+            parents[startIndex] = -1;
+            stamps[startIndex] = stamp;
+            Push(ref scratch.Open, new OpenNode { Index = startIndex, Score = Estimate(startCell, goalCell), Sequence = sequence++ });
 
-            bool found = false;
-            while (open.Length > 0)
+            var result = PathResult.NotFound;
+            int closedCount = 0;
+            int nearestIndex = startIndex;
+            int nearestEstimate = int.MaxValue;
+            while (scratch.Open.Length > 0)
             {
-                var node = Pop(ref open);
-                if (closed[node.Index])
+                var node = Pop(ref scratch.Open);
+                if (closed[node.Index] == stamp)
                 {
                     continue;
                 }
 
                 if (node.Index == goalIndex)
                 {
-                    found = true;
+                    result = PathResult.Found;
                     break;
                 }
 
-                closed[node.Index] = true;
+                if (closedCount >= maxSearchNodes)
+                {
+                    result = PathResult.Partial;
+                    break;
+                }
+
+                closed[node.Index] = stamp;
+                closedCount++;
                 var cell = new int2(node.Index % size.x, node.Index / size.x);
+                int estimate = Estimate(cell, goalCell);
+                if (estimate < nearestEstimate)
+                {
+                    nearestEstimate = estimate;
+                    nearestIndex = node.Index;
+                }
+
                 for (int direction = 0; direction < 8; direction++)
                 {
                     var step = Direction(direction);
@@ -77,38 +100,37 @@ namespace Pit.Sim.Navigation
                     }
 
                     int nextIndex = next.y * size.x + next.x;
-                    if (closed[nextIndex])
+                    if (closed[nextIndex] == stamp)
                     {
                         continue;
                     }
 
                     int cost = costs[node.Index] + (diagonal ? DiagonalCost : StraightCost);
-                    if (cost >= costs[nextIndex])
+                    if (stamps[nextIndex] == stamp && cost >= costs[nextIndex])
                     {
                         continue;
                     }
 
                     costs[nextIndex] = cost;
                     parents[nextIndex] = node.Index;
-                    Push(ref open, new OpenNode { Index = nextIndex, Score = cost + Estimate(next, goalCell), Sequence = sequence++ });
+                    stamps[nextIndex] = stamp;
+                    Push(ref scratch.Open, new OpenNode { Index = nextIndex, Score = cost + Estimate(next, goalCell), Sequence = sequence++ });
                 }
             }
 
-            if (found)
+            if (result == PathResult.NotFound)
             {
-                for (int index = goalIndex; index != startIndex; index = parents[index])
-                {
-                    cells.Add(new int2(index % size.x, index / size.x));
-                }
-
-                Reverse(ref cells);
+                return result;
             }
 
-            costs.Dispose();
-            parents.Dispose();
-            closed.Dispose();
-            open.Dispose();
-            return found;
+            int endIndex = result == PathResult.Found ? goalIndex : nearestIndex;
+            for (int index = endIndex; index != startIndex; index = parents[index])
+            {
+                cells.Add(new int2(index % size.x, index / size.x));
+            }
+
+            Reverse(ref cells);
+            return result;
         }
 
         private int Estimate(int2 from, int2 to)
@@ -193,7 +215,8 @@ namespace Pit.Sim.Navigation
             return top;
         }
 
-        private struct OpenNode
+        /// <summary>An open-heap entry; public only so <see cref="PathScratch"/> can hold the heap.</summary>
+        public struct OpenNode
         {
             public int Index;
             public int Score;

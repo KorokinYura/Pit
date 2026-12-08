@@ -54,6 +54,7 @@ namespace Pit.Tests.Support
                 YieldDistance = 0.1f,
                 SensorMargin = 1f,
                 FormationGap = 0.2f,
+                MaxSearchNodes = 8000,
             };
         }
 

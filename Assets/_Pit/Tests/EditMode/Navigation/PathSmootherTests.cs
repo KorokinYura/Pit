@@ -91,9 +91,10 @@ namespace Pit.Tests.Navigation
             var map = new NavGridView(content, location.ContentIndex, location.Origin);
 
             var cells = new NativeList<int2>(Allocator.Temp);
+            var scratch = new PathScratch(map.Size.x * map.Size.y);
             try
             {
-                Assert.That(new GridPathfinder().TryFindPath(map, map.ToCell(start), map.ToCell(goal), ref cells), Is.True);
+                Assert.That(new GridPathfinder().FindPath(map, map.ToCell(start), map.ToCell(goal), int.MaxValue, ref scratch, ref cells), Is.EqualTo(PathResult.Found));
 
                 var agent = sim.EntityManager.CreateEntity();
                 var waypoints = sim.EntityManager.AddBuffer<PathWaypoint>(agent);
@@ -111,6 +112,7 @@ namespace Pit.Tests.Navigation
             finally
             {
                 cells.Dispose();
+                scratch.Dispose();
             }
         }
     }

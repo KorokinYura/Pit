@@ -88,6 +88,9 @@ namespace Pit.Authoring
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
+        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again from its end.")]
+        [Min(1)]
+        public int MaxSearchNodes = 8000;
 
         [Header("AI")]
         [Min(0f)]
@@ -184,8 +187,14 @@ namespace Pit.Authoring
             return new LevelingRules { XpBase = XpBase };
         }
 
+        /// <summary>Throws ArgumentException unless MaxSearchNodes ≥ 1.</summary>
         public MovementRules CreateMovementRules()
         {
+            if (MaxSearchNodes < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
+            }
+
             return new MovementRules
             {
                 BaseMoveSpeed = BaseMoveSpeed,
@@ -195,6 +204,7 @@ namespace Pit.Authoring
                 YieldDistance = YieldDistance,
                 SensorMargin = SensorMargin,
                 FormationGap = FormationGap,
+                MaxSearchNodes = MaxSearchNodes,
             };
         }
 

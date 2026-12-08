@@ -10,6 +10,9 @@ namespace Pit.Tests.Navigation
 {
     public sealed class GridPathfinderTests
     {
+        /// <summary>More closed cells than any test map has: the search is never cut short.</summary>
+        private const int LargeBudget = 1_000_000;
+
         private readonly List<BlobAssetReference<ContentBlob>> _blobs = new List<BlobAssetReference<ContentBlob>>();
 
         [TearDown]
@@ -36,35 +39,35 @@ namespace Pit.Tests.Navigation
         }
 
         [Test]
-        public void StartIsGoal_EmptyTrue()
+        public void StartIsGoal_EmptyFound()
         {
-            Assert.That(TryFind(Open(10), (2, 2), (2, 2), out var cells), Is.True);
+            Assert.That(Search(Open(10), (2, 2), (2, 2), LargeBudget, out var cells), Is.EqualTo(PathResult.Found));
             Assert.That(cells, Is.Empty);
         }
 
         [Test]
         public void Wall_NoPath()
         {
-            Assert.That(TryFind(WallColumn(10, x: 5), (0, 0), (9, 0), out _), Is.False);
+            Assert.That(Search(WallColumn(10, x: 5), (0, 0), (9, 0), LargeBudget, out _), Is.EqualTo(PathResult.NotFound));
         }
 
         [Test]
         public void NoCornerCutting()
         {
-            Assert.That(TryFind(Blocked(3, (1, 0), (0, 1)), (0, 0), (1, 1), out _), Is.False);
+            Assert.That(Search(Blocked(3, (1, 0), (0, 1)), (0, 0), (1, 1), LargeBudget, out _), Is.EqualTo(PathResult.NotFound));
         }
 
         [Test]
-        public void UnwalkableGoal_False()
+        public void UnwalkableGoal_NotFound()
         {
-            Assert.That(TryFind(Blocked(5, (4, 4)), (0, 0), (4, 4), out _), Is.False);
+            Assert.That(Search(Blocked(5, (4, 4)), (0, 0), (4, 4), LargeBudget, out _), Is.EqualTo(PathResult.NotFound));
         }
 
         [Test]
         public void AroundWall_PathEndsAtGoalAndAvoidsWall()
         {
             var map = Blocked(10, (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5), (5, 6), (5, 7));
-            Assert.That(TryFind(map, (1, 1), (8, 1), out var cells), Is.True);
+            var cells = Find(map, (1, 1), (8, 1));
             Assert.That(cells[cells.Length - 1], Is.EqualTo(new int2(8, 1)));
             foreach (var cell in cells)
             {
@@ -87,36 +90,244 @@ namespace Pit.Tests.Navigation
                 diagonal.Add((i, size - 1 - i));
             }
 
-            Assert.That(TryFind(Blocked(size, alongX.ToArray()), (6, 2), (5, 9), out _), Is.False, "fence along x");
-            Assert.That(TryFind(Blocked(size, alongY.ToArray()), (2, 6), (9, 5), out _), Is.False, "fence along y");
-            Assert.That(TryFind(Blocked(size, diagonal.ToArray()), (2, 2), (9, 9), out _), Is.False, "fence on a map diagonal");
-            Assert.That(TryFind(Blocked(size, diagonal.ToArray()), (5, 5), (6, 6), out _), Is.False, "across a diagonal fence's corner");
+            Assert.That(Search(Blocked(size, alongX.ToArray()), (6, 2), (5, 9), LargeBudget, out _), Is.EqualTo(PathResult.NotFound), "fence along x");
+            Assert.That(Search(Blocked(size, alongY.ToArray()), (2, 6), (9, 5), LargeBudget, out _), Is.EqualTo(PathResult.NotFound), "fence along y");
+            Assert.That(Search(Blocked(size, diagonal.ToArray()), (2, 2), (9, 9), LargeBudget, out _), Is.EqualTo(PathResult.NotFound), "fence on a map diagonal");
+            Assert.That(Search(Blocked(size, diagonal.ToArray()), (5, 5), (6, 6), LargeBudget, out _), Is.EqualTo(PathResult.NotFound), "across a diagonal fence's corner");
+        }
+
+        /// <summary>Paths recorded from the unbounded search before the budget and the reused scratch existed.</summary>
+        [Test]
+        public void UnderBudget_SameCellsAsBefore()
+        {
+            Assert.That(Find(Open(10), (0, 0), (7, 3)), Is.EqualTo(Cells((1, 0), (2, 0), (3, 0), (4, 0), (5, 1), (6, 2), (7, 3))), "open 10");
+            Assert.That(Find(AroundWallMap(), (1, 1), (8, 1)), Is.EqualTo(Cells(
+                (2, 2), (3, 3), (4, 4), (4, 5), (4, 6), (4, 7), (4, 8), (5, 8), (6, 8), (6, 7), (6, 6), (6, 5), (6, 4), (6, 3), (7, 2), (8, 1))), "around a wall");
+            Assert.That(Find(MazeMap(), (0, 0), (11, 11)), Is.EqualTo(Cells(
+                (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), (2, 9), (3, 9), (4, 8), (4, 7), (4, 6), (4, 5), (4, 4),
+                (4, 3), (4, 2), (5, 2), (6, 2), (6, 3), (6, 4), (6, 5), (6, 6), (7, 7), (7, 8), (7, 9), (8, 9), (9, 9), (10, 10), (11, 11))), "maze");
+            Assert.That(Find(Open(20), (19, 0), (0, 13)), Is.EqualTo(Cells(
+                (18, 0), (17, 0), (16, 0), (15, 0), (14, 0), (13, 0), (12, 1), (11, 2), (10, 3), (9, 4), (8, 5), (7, 6), (6, 7), (5, 8), (4, 9),
+                (3, 10), (2, 11), (1, 12), (0, 13))), "open 20");
+            Assert.That(Find(BoxMap(), (12, 7), (2, 7)), Is.EqualTo(Cells(
+                (11, 8), (10, 9), (10, 10), (9, 10), (8, 10), (7, 10), (6, 10), (5, 10), (4, 9), (3, 8), (2, 7))), "around an open box");
+        }
+
+        [Test]
+        public void BudgetExceeded_ReturnsPartialTowardGoal()
+        {
+            var start = new int2(10, 10);
+            var goal = new int2(190, 150);
+
+            Assert.That(Search(Open(200), (start.x, start.y), (goal.x, goal.y), 50, out var cells), Is.EqualTo(PathResult.Partial));
+
+            Assert.That(cells, Is.Not.Empty);
+            var end = cells[cells.Length - 1];
+            Assert.That(math.distance(end, goal), Is.LessThan(math.distance(start, goal)), "ends nearer the goal than the start");
+            var previous = start;
+            foreach (var cell in cells)
+            {
+                Assert.That(math.cmax(math.abs(cell - previous)), Is.EqualTo(1), $"{cell} follows {previous}");
+                previous = cell;
+            }
+        }
+
+        [Test]
+        public void BudgetExceeded_Deterministic()
+        {
+            var map = BigWallMap();
+
+            Assert.That(Search(map, (20, 100), (180, 100), 300, out var first), Is.EqualTo(PathResult.Partial));
+            Assert.That(Search(map, (20, 100), (180, 100), 300, out var second), Is.EqualTo(PathResult.Partial));
+
+            Assert.That(second, Is.EqualTo(first));
+        }
+
+        [Test]
+        public void ReusedScratch_ManySearches_SameAsFresh()
+        {
+            var maps = new[] { Open(20), MazeMap(), BoxMap(), BigWallMap(), WallColumn(10, x: 5) };
+            var random = new Random(7);
+            var scratch = new PathScratch(0);
+            var cells = new NativeList<int2>(Allocator.Temp);
+            try
+            {
+                for (int search = 0; search < 500; search++)
+                {
+                    var map = maps[search % maps.Length];
+                    var start = random.NextInt2(int2.zero, map.Size);
+                    var goal = random.NextInt2(int2.zero, map.Size);
+                    int budget = search % 3 == 0 ? 40 : LargeBudget;
+
+                    var reused = new GridPathfinder().FindPath(map, start, goal, budget, ref scratch, ref cells);
+                    var fresh = Search(map, (start.x, start.y), (goal.x, goal.y), budget, out var freshCells);
+
+                    Assert.That(reused, Is.EqualTo(fresh), $"search {search}: {start} -> {goal}");
+                    Assert.That(cells.AsArray().ToArray(), Is.EqualTo(freshCells), $"search {search}: {start} -> {goal}");
+                }
+            }
+            finally
+            {
+                cells.Dispose();
+                scratch.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Early searches leave small stamps (1, 2, 3) in the cells they reached. Once the counter wraps, the new searches
+        /// get those same numbers again, so without clearing they would take the old costs and closed cells as their own.
+        /// </summary>
+        [Test]
+        public void StampWrap_ClearsAndStaysCorrect()
+        {
+            var open = Open(15);
+            var box = BoxMap();
+            var scratch = new PathScratch(15 * 15);
+            var cells = new NativeList<int2>(Allocator.Temp);
+            try
+            {
+                new GridPathfinder().FindPath(open, new int2(0, 0), new int2(14, 14), LargeBudget, ref scratch, ref cells);
+                new GridPathfinder().FindPath(open, new int2(14, 0), new int2(0, 14), LargeBudget, ref scratch, ref cells);
+                new GridPathfinder().FindPath(open, new int2(12, 7), new int2(2, 7), LargeBudget, ref scratch, ref cells);
+                scratch.LastStamp = uint.MaxValue - 1;
+
+                var searches = new[]
+                {
+                    (start: new int2(12, 7), goal: new int2(2, 7)),
+                    (start: new int2(0, 0), goal: new int2(14, 14)),
+                    (start: new int2(14, 0), goal: new int2(0, 14)),
+                    (start: new int2(12, 7), goal: new int2(2, 7)),
+                };
+                for (int search = 0; search < searches.Length; search++)
+                {
+                    var (start, goal) = searches[search];
+                    var reused = new GridPathfinder().FindPath(box, start, goal, LargeBudget, ref scratch, ref cells);
+                    var fresh = Search(box, (start.x, start.y), (goal.x, goal.y), LargeBudget, out var freshCells);
+
+                    Assert.That(reused, Is.EqualTo(fresh), $"search {search}: {start} -> {goal}");
+                    Assert.That(cells.AsArray().ToArray(), Is.EqualTo(freshCells), $"search {search}: {start} -> {goal}");
+                }
+
+                Assert.That(scratch.LastStamp, Is.EqualTo(3u), "the counter wrapped past uint.MaxValue and restarted at 1");
+                for (int i = 0; i < scratch.Capacity; i++)
+                {
+                    Assert.That(scratch.Stamps[i], Is.LessThanOrEqualTo(scratch.LastStamp), $"stamp of cell {i}");
+                    Assert.That(scratch.ClosedStamps[i], Is.LessThanOrEqualTo(scratch.LastStamp), $"closed stamp of cell {i}");
+                }
+            }
+            finally
+            {
+                cells.Dispose();
+                scratch.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Start (2, 2), goal (12, 12), (3, 3) blocked: (3, 2) and (2, 3) share the lowest estimate. +x comes first in
+        /// the direction order, so (3, 2) is closed first, and a budget of 3 (start, (3, 2), (2, 3)) ends the path there.
+        /// </summary>
+        [Test]
+        public void BudgetExceeded_TieGoesToCellClosedFirst()
+        {
+            Assert.That(Search(Blocked(15, (3, 3)), (2, 2), (12, 12), 3, out var cells), Is.EqualTo(PathResult.Partial));
+
+            Assert.That(cells, Is.EqualTo(Cells((3, 2))));
+        }
+
+        [Test]
+        public void ScratchGrows_ForLargerMap()
+        {
+            var scratch = new PathScratch(10 * 10);
+            try
+            {
+                var small = scratch.Costs;
+                scratch.EnsureCapacity(5 * 5);
+                Assert.That(scratch.Costs.Equals(small), Is.True, "a smaller map keeps the memory");
+                Assert.That(scratch.Capacity, Is.EqualTo(100));
+
+                scratch.EnsureCapacity(200 * 200);
+                Assert.That(scratch.Capacity, Is.EqualTo(40_000));
+
+                var cells = new NativeList<int2>(Allocator.Temp);
+                var result = new GridPathfinder().FindPath(Open(200), new int2(0, 0), new int2(199, 199), LargeBudget, ref scratch, ref cells);
+                Assert.That(result, Is.EqualTo(PathResult.Found));
+                Assert.That(cells[cells.Length - 1], Is.EqualTo(new int2(199, 199)));
+                cells.Dispose();
+            }
+            finally
+            {
+                scratch.Dispose();
+            }
         }
 
         private int2[] Find(NavGridView map, (int x, int y) start, (int x, int y) goal)
         {
-            Assert.That(TryFind(map, start, goal, out var cells), Is.True);
+            Assert.That(Search(map, start, goal, LargeBudget, out var cells), Is.EqualTo(PathResult.Found));
             return cells;
         }
 
-        private bool TryFind(NavGridView map, (int x, int y) start, (int x, int y) goal, out int2[] cells)
+        /// <summary>One search with its own fresh scratch memory.</summary>
+        private PathResult Search(NavGridView map, (int x, int y) start, (int x, int y) goal, int budget, out int2[] cells)
         {
+            var scratch = new PathScratch(map.Size.x * map.Size.y);
             var path = new NativeList<int2>(Allocator.Temp);
             try
             {
-                var found = new GridPathfinder().TryFindPath(map, new int2(start.x, start.y), new int2(goal.x, goal.y), ref path);
+                var result = new GridPathfinder().FindPath(map, new int2(start.x, start.y), new int2(goal.x, goal.y), budget, ref scratch, ref path);
                 cells = path.AsArray().ToArray();
-                return found;
+                return result;
             }
             finally
             {
                 path.Dispose();
+                scratch.Dispose();
             }
+        }
+
+        private int2[] Cells(params (int x, int y)[] cells)
+        {
+            var result = new int2[cells.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                result[i] = new int2(cells[i].x, cells[i].y);
+            }
+
+            return result;
         }
 
         private NavGridView Open(int size)
         {
             return Blocked(size);
+        }
+
+        private NavGridView AroundWallMap()
+        {
+            return Blocked(10, (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5), (5, 6), (5, 7));
+        }
+
+        private NavGridView MazeMap()
+        {
+            return Blocked(12,
+                (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6), (2, 7), (2, 8),
+                (5, 3), (5, 4), (5, 5), (5, 6), (5, 7), (5, 8), (5, 9), (5, 10), (5, 11),
+                (8, 0), (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 6), (8, 7), (8, 8), (9, 8), (10, 8));
+        }
+
+        private NavGridView BoxMap()
+        {
+            return Blocked(15, (6, 5), (7, 5), (8, 5), (9, 5), (6, 6), (6, 7), (6, 8), (6, 9), (7, 9), (8, 9), (9, 9));
+        }
+
+        /// <summary>200 × 200 with a wall at x = 100 from y = 20 to y = 179.</summary>
+        private NavGridView BigWallMap()
+        {
+            var cells = new List<(int x, int y)>();
+            for (int y = 20; y < 180; y++)
+            {
+                cells.Add((100, y));
+            }
+
+            return Blocked(200, cells.ToArray());
         }
 
         private NavGridView WallColumn(int size, int x)
