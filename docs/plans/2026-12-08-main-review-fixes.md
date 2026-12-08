@@ -71,11 +71,13 @@
 - [ ] `UnitMovementSystem`: a Partial path whose `PlannedTarget` did not change is not due at `RepathTick`; it is due when the unit reaches the partial end, or the target moved (the existing moved-target rule).
 - [ ] Run the Navigation and Movement EditMode tests, then the performance run; record `BigField_PathSearchesPerTick_Printed` and the big field worst tick before and after in `measurements.md`. Update design line 10 and guidelines 4.8. Commit `perf: path search ties toward the goal (Review fixes Task 3)`.
 
-### Task 4: Validation and small code fixes
+### Task 4: Validation, small code fixes and unreachable autobattle targets
 
-**Reviewers:** architecture, design
+**Reviewers:** architecture, design, performance
 
-**Files:** as named per step, plus their tests.
+**Files:** as named per step, plus their tests; `docs/design/combat.md` (autobattle) and `world-and-locations.md` line 10 for the new rule.
+
+- [ ] **Unreachable autobattle target (Yura, 2026-12-08: "давай").** Today a character on autobattle whose path search to its target fails (the way around is longer than `MaxSearchNodes`) stands at the obstacle and searches again every `RepathIntervalTicks` until the target dies or moves away. New rule: when the character's path to its autobattle target fails, it drops that target and picks another enemy, and it does not pick the dropped enemy again for `UnreachableRetryTicks` (new `DecisionRules` field in `SimConfigAuthoring`, validated ≥ 1; the builder picks the default and says why). One remembered enemy per character is enough (a new component, not saved; content order rules unchanged). In focus mode a member that skips the leader's target picks as it does when the leader has no target. Failing tests first: `Autobattle_PathFails_PicksAnotherEnemy`, `Autobattle_DroppedTarget_NotPickedUntilRetryTicks`, `Autobattle_DroppedTarget_PickedAgainAfterRetryTicks`, `Focus_LeaderTargetUnreachable_MemberPicksOwn`. Design docs: the rule in combat (autobattle) tagged **[Yura, 2026-12-08]**, and `world-and-locations.md` line 10 no longer says the character stands at the obstacle.
 
 - [ ] `SimConfigAuthoring.CreateCombatRules` throws unless 0 ≤ `DamageSpreadPercent` ≤ 100 (test in `SimConfigAuthoringTests`).
 - [ ] `ManualCommandSystem` rejects a `ControlMode` other than `Auto`/`Manual` with a `CommandRejectedEvent` "Unknown control mode." (test); `SaveLoader` loads an undefined `Control` as `Auto` with a warning, as `TargetModeOf` does (test).
@@ -85,7 +87,7 @@
 - [ ] Remove `IsoProjection.ToViewWidth` and its test; `WorldPointerTests`' old-footprint helper computes the width itself.
 - [ ] `GameScenes.Living` (PlayMode) is built from the `LivingUnits` definition (`Team`, `Dead` disabled, `LocationId`); drop `BodyRadius` from the `UnitViews` query and its comment.
 - [ ] The debug panel does not rebuild character rows in a frame without `DecisionRules` (test in DevTools tests).
-- [ ] Run the touched EditMode tests and the PlayMode run. Commit `fix: validation and small code fixes (Review fixes Task 4)`.
+- [ ] Run the touched EditMode tests and the PlayMode run. Commit `fix: validation, small code fixes and unreachable autobattle targets (Review fixes Task 4)`.
 
 ### Task 5: Test hygiene
 
