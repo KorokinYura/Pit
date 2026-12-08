@@ -124,4 +124,16 @@
 - [ ] Update design `world-and-locations.md` line 10. The "What the player sees" sentence about walking into the pocket changes. Name fields, not values (rule 13), and tag the rule **[Yura, 2026-12-08]**. Update guidelines 4.8.
 - [ ] Run the Movement and Navigation EditMode tests, the full EditMode suite, the performance run and the PlayMode run. Commit `perf: partial paths searched again at the middle and when stuck (Review fixes Task 3b)`.
 
+### Task 6: Area write-ups out of the guidelines
+
+**Reviewers:** design, architecture
+
+Asked by Yura on 2026-12-08 after the milestone review ("вынеси если это имеет смысл"): every implementer and reviewer reads the whole guidelines file, but the long descriptive write-ups serve only tasks in one area.
+
+**Files:** `docs/architecture/dots-guidelines.md`; create `docs/architecture/presentation.md`, `docs/architecture/maps.md`, `docs/architecture/balance-report.md` (names may differ if the content splits otherwise); `CLAUDE.md` only if it names a moved section; any doc or agent file (`.claude/agents/`) that points at a moved passage.
+
+- [ ] Move, verbatim, the descriptive write-ups (how a system works in detail, walkthroughs, the history of a decision) of presentation (section 5), map painting and the map build script, and the balance report out of the guidelines into the area docs. The guidelines keep every rule (must / never / always, order, ownership, assembly boundaries, red flags) in one or two sentences each, plus a pointer line "Details: `docs/architecture/<area>.md`" where a section lost text. No rule is dropped or weakened; nothing moved is reworded beyond joining sentences.
+- [ ] Each new doc starts with one line saying which tasks read it (e.g. "Read before work on presentation, views or the debug panel"). `CLAUDE.md`'s "Before any code work" line names the area docs as read-when-touching.
+- [ ] Verify: `wc -c docs/architecture/*.md` (guidelines target under 90 000 bytes, report the result either way); every pointer resolves; `grep -c` of "never"/"must" in the guidelines before vs after plus the area docs shows no rule lost. Commit `docs: area write-ups out of the guidelines (Review fixes Task 6)`.
+
 Left as tech debt in the roadmap (not in this plan): split `CharacterDecisionSystem` (manual-order following into a struct next to `TargetPick`, with the Plan 03 `SaveLoader` split), off-screen view culling, `EffectTickSystem` read-write access to every unit's buffers, `UnitSensor`'s per-call Temp list. `DeathSystem`'s change filter is not re-proposed: measured with no gain and reverted in `2026-12-07-kill-credit-and-performance.md`.
