@@ -274,6 +274,24 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].GoldMax, Is.EqualTo(0));
         }
 
+        [Test]
+        public void Build_EnemyWithoutLootTable_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).LootTable = null;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'rat'"));
+        }
+
+        [Test]
+        public void Build_EnemiesSharingLootTable_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Enemies.Find(enemy => enemy.Key == "rat_king").LootTable = Rat(definitions).LootTable;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'rat'").And.Message.Contains("'rat_king'"));
+        }
+
         /// <summary>Every enemy type has its own loot table (design rule), so one enemy's drops are tuned without touching another's.</summary>
         [Test]
         public void ShippedEnemies_EachHasItsOwnLootTable()

@@ -4,9 +4,11 @@ using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Movement;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -26,6 +28,16 @@ namespace Pit.Tests.Movement
         public void MoveSpeed_ScalesWithPercent()
         {
             Assert.That(new TestConfig().CreateMovementRules().CalculateMoveSpeed(200), Is.EqualTo(5f));
+        }
+
+        [Test]
+        public void IsStuck_WhenWayLeftShrankLessThanStuckDistance()
+        {
+            var rules = new MovementRules { StuckDistance = 0.05f };
+
+            Assert.That(rules.IsStuck(10f, 9.97f), Is.True, "0.03 progress");
+            Assert.That(rules.IsStuck(10f, 10.5f), Is.True, "pushed back");
+            Assert.That(rules.IsStuck(10f, 9.9f), Is.False, "0.1 progress");
         }
 
         [Test]
@@ -255,7 +267,7 @@ namespace Pit.Tests.Movement
         public void PartialPath_LastWaypointIsPartialEnd_NotTarget()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var hero = Party(sim, 1)[0];
             var start = sim.LocalPosition(hero);
             var target = new float2(55.5f, 1.5f);
@@ -280,8 +292,8 @@ namespace Pit.Tests.Movement
         public void PartialPath_ReplansWhenReached()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
-            // No timed replans: only reaching a partial end may search again.
+            sim.SetSearchBudget(20);
+            // No timed replans: only a partial leg's middle or end (the unit walks freely, so never stuck) may search again.
             var rules = sim.GetSingleton<MovementRules>();
             rules.RepathIntervalTicks = 100_000;
             sim.SetSingleton(rules);
@@ -301,12 +313,280 @@ namespace Pit.Tests.Movement
             Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
         }
 
+        /// <summary>
+        /// Half a leg of a partial path takes far longer than RepathIntervalTicks; with the target standing still and the
+        /// unit walking freely, a new search runs only once the unit has passed the leg's middle, never at RepathTick before.
+        /// </summary>
+        [Test]
+        public void PartialPath_TargetUnchanged_NoSearchBeforeMiddle()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(55.5f, 5.5f);
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, target);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).IsPartial, Is.True, "the first plan is partial");
+            float legLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+
+            int searches = 0;
+            int longestLeg = 0;
+            int legTicks = 0;
+            for (int tick = 0; tick < 600 && sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                var path = sim.EntityManager.GetComponentData<PathState>(hero);
+                var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+                var position = WorldPosition(sim, hero);
+                float remaining = RemainingLength(position, waypoints);
+                bool wasPartial = path.IsPartial && waypoints.Length > 0;
+
+                sim.Tick();
+                legTicks++;
+                if (sim.LastPathSearches().Searches == 0)
+                {
+                    continue;
+                }
+
+                // The next leg was planned from where the unit stood before this tick.
+                float nextLegLength = RemainingLength(position, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+                if (wasPartial)
+                {
+                    searches++;
+                    Assert.That(remaining, Is.LessThanOrEqualTo(legLength / 2f + 1e-3f), $"tick {tick}: searched again before the leg's middle");
+                    longestLeg = math.max(longestLeg, legTicks);
+                }
+
+                // A complete last leg is still replanned at RepathTick.
+                legLength = nextLegLength;
+                legTicks = 0;
+            }
+
+            Assert.That(searches, Is.GreaterThan(0), "walked in legs");
+            Assert.That(longestLeg, Is.GreaterThan(rules.RepathIntervalTicks), "half a leg outlasts the repath interval");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "arrived");
+            Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
+        }
+
+        /// <summary>
+        /// A unit on a partial path that makes no progress along it (held in place here) searches again at RepathTick, and
+        /// again one interval later, though its target never moved.
+        /// </summary>
+        [Test]
+        public void PartialPath_Stuck_SearchesAgainOnTimer()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var held = sim.LocalPosition(hero);
+            sim.OrderMove(hero, new float2(55.5f, 5.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(planned.IsPartial, Is.True, "precondition: on a partial path");
+
+            var searchTicks = new List<uint>();
+            for (int tick = 0; tick < rules.RepathIntervalTicks * 2; tick++)
+            {
+                sim.Teleport(hero, held);
+                sim.Tick();
+                if (sim.LastPathSearches().Searches > 0)
+                {
+                    searchTicks.Add(sim.EntityManager.GetComponentData<PathState>(hero).SearchTick);
+                }
+            }
+
+            uint interval = (uint)rules.RepathIntervalTicks;
+            Assert.That(searchTicks, Is.EqualTo(new[] { planned.RepathTick, planned.RepathTick + interval }), "searched at each RepathTick while held");
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).IsPartial, Is.True, "still a partial path");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "still walking");
+        }
+
+        /// <summary>A unit walking a partial path freely is not searched again at RepathTick before the leg's middle.</summary>
+        [Test]
+        public void PartialPath_Progressing_NoTimerSearch()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, new float2(55.5f, 5.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(planned.IsPartial, Is.True, "precondition: on a partial path");
+            float legLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+
+            int searches = 0;
+            for (int tick = 0; tick < rules.RepathIntervalTicks * 3; tick++)
+            {
+                sim.Tick();
+                searches += sim.LastPathSearches().Searches;
+            }
+
+            Assert.That(sim.CurrentTick, Is.GreaterThan(planned.RepathTick + (uint)rules.RepathIntervalTicks), "precondition: RepathTick passed twice");
+            float remaining = RemainingLength(WorldPosition(sim, hero), sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            Assert.That(remaining, Is.GreaterThan(legLength / 2f), "precondition: the leg's middle not reached yet");
+            Assert.That(searches, Is.Zero, "no search at RepathTick while the unit progresses");
+        }
+
+        /// <summary>
+        /// A partial path whose target stands still is searched again once the unit has walked half the leg (its length
+        /// along the waypoints, from where it was planned), well before the leg's end.
+        /// </summary>
+        [Test]
+        public void PartialPath_SearchedAgainAtMiddle()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var hero = Party(sim, 1)[0];
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, new float2(55.5f, 5.5f));
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).IsPartial, Is.True, "precondition: on a partial path");
+            float legLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            float step = StepReachDistance(sim, hero);
+
+            for (int tick = 0; tick < 400; tick++)
+            {
+                var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+                var position = WorldPosition(sim, hero);
+                float remaining = RemainingLength(position, waypoints);
+                float toEnd = math.distance(position, waypoints[waypoints.Length - 1].Position);
+
+                sim.Tick();
+                if (sim.LastPathSearches().Searches == 0)
+                {
+                    continue;
+                }
+
+                Assert.That(toEnd, Is.GreaterThan(step), "searched again before the leg's end");
+                Assert.That(remaining, Is.LessThanOrEqualTo(legLength / 2f + 1e-3f), "searched again once half the leg was walked");
+                Assert.That(remaining, Is.GreaterThan(legLength / 2f - 2f * step), "searched again as soon as half the leg was walked");
+                return;
+            }
+
+            Assert.Fail("never searched again");
+        }
+
+        /// <summary>
+        /// The tick half of the dead-end guard: a short leg whose middle is passed within RepathIntervalTicks of its search
+        /// is not searched again before SearchTick + RepathIntervalTicks (the leg's end not reached yet).
+        /// </summary>
+        [Test]
+        public void PartialPath_MiddlePassedEarly_NoSearchBeforeRepathInterval()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var hero = Party(sim, 1)[0];
+            var start = WorldPosition(sim, hero);
+            sim.OrderMove(hero, new float2(55.5f, 5.5f));
+            sim.Tick();
+            var planned = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(planned.IsPartial, Is.True, "precondition: on a partial path");
+            float legLength = RemainingLength(start, sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+            float step = StepReachDistance(sim, hero);
+            int middleTicks = (int)math.ceil(legLength / 2f / step);
+            int endTicks = (int)math.floor((legLength - step) / step);
+            Assert.That(endTicks - middleTicks, Is.GreaterThan(4), "precondition: the leg's end is several ticks past its middle");
+            // The guard lifts between the middle and the end.
+            int interval = (middleTicks + endTicks) / 2;
+            var rules = sim.GetSingleton<MovementRules>();
+            rules.RepathIntervalTicks = interval;
+            sim.SetSingleton(rules);
+
+            uint middlePassedTick = 0;
+            for (int tick = 0; tick < endTicks; tick++)
+            {
+                sim.Tick();
+                if (sim.LastPathSearches().Searches > 0)
+                {
+                    Assert.That(middlePassedTick, Is.Not.Zero, "precondition: the middle was passed before the search");
+                    Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).SearchTick, Is.EqualTo(planned.SearchTick + (uint)interval),
+                        "searched again once RepathIntervalTicks passed since the search, not when the middle was passed");
+                    Assert.That(middlePassedTick, Is.LessThan(planned.SearchTick + (uint)interval), "precondition: the middle was passed early");
+                    return;
+                }
+
+                float remaining = RemainingLength(WorldPosition(sim, hero), sim.EntityManager.GetBuffer<PathWaypoint>(hero));
+                if (middlePassedTick == 0 && remaining <= planned.HalfLegLength)
+                {
+                    middlePassedTick = sim.CurrentTick;
+                }
+            }
+
+            Assert.Fail("never searched again");
+        }
+
+        /// <summary>
+        /// The moved-target rule still holds on a partial path: a target moved more than RetargetDistance before the partial
+        /// end is searched for at once, in the same tick.
+        /// </summary>
+        [Test]
+        public void PartialPath_TargetMoved_SearchesAtOnce()
+        {
+            using var sim = NewSim(ArenaOfSize(60, 10));
+            sim.SetSearchBudget(20);
+            var rules = sim.GetSingleton<MovementRules>();
+            var hero = Party(sim, 1)[0];
+            var target = new float2(55.5f, 5.5f);
+            sim.OrderMove(hero, target);
+            sim.Tick(4);
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            var waypoints = sim.EntityManager.GetBuffer<PathWaypoint>(hero);
+            Assert.That(path.IsPartial, Is.True, "precondition: on a partial path");
+            Assert.That(math.distance(sim.EntityManager.GetComponentData<LocalTransform>(hero).Position.xy, waypoints[waypoints.Length - 1].Position),
+                Is.GreaterThan(StepReachDistance(sim, hero)), "precondition: mid-leg, not at the partial end");
+
+            var moved = new float2(55.5f, 8.5f);
+            Assert.That(math.distance(moved, target), Is.GreaterThan(rules.RetargetDistance), "precondition: moved past RetargetDistance");
+            sim.OrderMove(hero, moved);
+            sim.Tick();
+
+            Assert.That(sim.LastPathSearches().Searches, Is.EqualTo(1), "searched in the tick the target moved");
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PlannedTarget, Is.EqualTo(sim.ToWorld(Arena, moved)));
+        }
+
+        /// <summary>
+        /// A wall across the arena with its only gap at the far edge: the way around is longer than the budget, so every
+        /// search ends at the same cell in front of the wall (a dead end deeper than the budget). The first plan and the
+        /// search at the first leg's middle are the only partial searches (bound: 2), since the middle search returns the
+        /// same end and the unit then walks to it; there the search gets no nearer and fails. Without the guard the legs
+        /// would halve (searches at ℓ/2, ℓ/4, …) and bunch full-budget searches in front of the wall.
+        /// </summary>
+        [Test]
+        public void PartialPath_DeadEndDeeperThanBudget_BoundedSearches()
+        {
+            var content = ArenaOfSize(60, 10);
+            content.Locations.Find(l => l.Key == Arena).BlockedCells.AddRange(Enumerable.Range(0, 9).Select(y => new int2(20, y)));
+            using var sim = NewSim(content);
+            sim.SetSearchBudget(40);
+            var hero = Party(sim, 1)[0];
+            sim.OrderMove(hero, new float2(50.5f, 1.5f));
+
+            int partialSearches = 0;
+            int failedSearches = 0;
+            for (int tick = 0; tick < 400 && sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                sim.Tick();
+                var counts = sim.LastPathSearches();
+                partialSearches += counts.PartialPaths;
+                failedSearches += counts.FailedPaths;
+            }
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "the order ended at the wall");
+            Assert.That(failedSearches, Is.EqualTo(1), "the search from the dead end fails");
+            Assert.That(partialSearches, Is.InRange(1, 2), "the first plan and at most one search at the first leg's middle");
+            Assert.That(sim.LocalPosition(hero).x, Is.GreaterThan(18f), "walked up to the wall");
+        }
+
         /// <summary>A budget of 1 closes only the start cell: nothing nearer the target to walk to, so the move fails.</summary>
         [Test]
         public void PartialPath_NoProgress_Fails()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 1);
+            sim.SetSearchBudget(1);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
@@ -348,13 +628,13 @@ namespace Pit.Tests.Movement
         public void LastSearches_CountsTheTicksSearches()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 20);
+            sim.SetSearchBudget(20);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
             sim.Tick();
 
-            var counts = LastSearches(sim);
+            var counts = sim.LastPathSearches();
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.ClosedCells, Is.EqualTo(20));
             Assert.That(counts.MostClosedCells, Is.EqualTo(20));
@@ -364,42 +644,56 @@ namespace Pit.Tests.Movement
             // The partial end lies several cells ahead and no replan is due: nothing searched in this tick.
             sim.Tick();
 
-            Assert.That(LastSearches(sim).Searches, Is.Zero, "the next tick starts a new count");
+            Assert.That(sim.LastPathSearches().Searches, Is.Zero, "the next tick starts a new count");
         }
 
         [Test]
         public void LastSearches_CountsFailedPaths()
         {
             using var sim = NewSim(ArenaOfSize(60, 10));
-            SetSearchBudget(sim, 1);
+            sim.SetSearchBudget(1);
             var hero = Party(sim, 1)[0];
             sim.OrderMove(hero, new float2(55.5f, 1.5f));
 
             sim.Tick();
 
-            var counts = LastSearches(sim);
+            var counts = sim.LastPathSearches();
             Assert.That(counts.Searches, Is.EqualTo(1));
             Assert.That(counts.FailedPaths, Is.EqualTo(1));
             Assert.That(counts.PartialPaths, Is.Zero, "a partial search with no progress counts as failed");
         }
 
-        private PathSearchCounts LastSearches(SimTestWorld sim)
+        /// <summary>The unit's step reach distance, as UnitMovementSystem computes it: a waypoint within one step is passed.</summary>
+        private float StepReachDistance(SimTestWorld sim, Entity unit)
         {
-            var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
-            return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
+            var rules = sim.GetSingleton<MovementRules>();
+            float deltaTime = 1f / sim.GetSingleton<SimConfig>().TicksPerSecond;
+            float speed = rules.CalculateMoveSpeed(sim.EntityManager.GetComponentData<FinalStats>(unit).Value.MoveSpeed);
+            return math.max(rules.WaypointReachDistance, speed * deltaTime);
+        }
+
+        /// <summary>The length of the path still ahead: from the position to the first waypoint, then along the waypoints.</summary>
+        private float RemainingLength(float2 position, DynamicBuffer<PathWaypoint> waypoints)
+        {
+            float length = math.distance(position, waypoints[0].Position);
+            for (int i = 1; i < waypoints.Length; i++)
+            {
+                length += math.distance(waypoints[i - 1].Position, waypoints[i].Position);
+            }
+
+            return length;
+        }
+
+        /// <summary>The unit's world position, the frame its waypoints are in.</summary>
+        private float2 WorldPosition(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy;
         }
 
         private PathScratch Scratch(SimTestWorld sim)
         {
             var handle = sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
             return sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).Scratch;
-        }
-
-        private void SetSearchBudget(SimTestWorld sim, int maxSearchNodes)
-        {
-            var rules = sim.GetSingleton<MovementRules>();
-            rules.MaxSearchNodes = maxSearchNodes;
-            sim.SetSingleton(rules);
         }
 
         private ContentDefinitions ArenaOfSize(int width, int height)
@@ -423,9 +717,7 @@ namespace Pit.Tests.Movement
         /// <summary>A test world without AI decisions, so the tests' move orders are the only intents.</summary>
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
-            var sim = new SimTestWorld(content);
-            sim.DisableDecisions();
-            return sim;
+            return new SimTestWorld(content, decisions: false);
         }
 
         /// <summary>Hires warriors, groups them and sends the group to the arena (entry (1.5, 1.5)).</summary>

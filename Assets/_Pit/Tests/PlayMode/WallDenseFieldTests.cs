@@ -40,7 +40,8 @@ namespace Pit.Tests.PlayMode
     /// the world back as it found it (decisions on, its rats gone, no walk orders left, the camera following again, its
     /// aspect the screen's), so <see cref="SliceSmokeTests"/> may run before or after it. It runs at two screen sizes, the
     /// batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
-    /// chosen, so the wider screen shows, picks and fills more cells.
+    /// chosen, so the wider screen shows, picks and fills more cells. After the warm-up it measures frames until
+    /// <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts on those (their average and p99).
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -51,11 +52,13 @@ namespace Pit.Tests.PlayMode
         private const string EnemyKey = "rat";
         private const int UnitCount = 250;
         private const int WarmUpFrames = 120;
-        private const int MeasuredFrames = 600;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
-        // 60 frames a second.
+        // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
+        // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
+        // (24.8 ms at 1920x1080, 22.8 ms at 640x480, 2026-12-08; measurements.md).
+        private const double TickFrameP99CeilingMs = 38.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
 
@@ -184,7 +187,7 @@ namespace Pit.Tests.PlayMode
             int decor = CountTiles(map.Decor, screen);
 
             var renderMs = frames.RenderMs;
-            for (int frame = 0; frame < WarmUpFrames + MeasuredFrames; frame++)
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 // Harness work inside the measured frames: new walk targets on screen for its rats, then their (short) paths.
                 if (frame % OrderFrames == 0)
@@ -200,14 +203,17 @@ namespace Pit.Tests.PlayMode
             int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
             var units = container.Resolve<UnitViews>();
             var size = map.Ground.cellBounds.size;
-            double average = frameMs.Average();
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
             double worst = frameMs.Max();
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {MeasuredFrames} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {average:F2} ms per frame (average), p99 {frames.P99Ms():F2} ms, worst {worst:F2} ms ({worstAfterOrder} frames after a walk order); of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {frameMs.Count} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
-            Assert.That(average, Is.LessThan(FrameCeilingMs));
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
         }
 
         /// <summary>

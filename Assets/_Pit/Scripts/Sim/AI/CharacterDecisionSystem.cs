@@ -28,7 +28,9 @@ namespace Pit.Sim.AI
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
     /// a reachable enemy of its location picked by the group's target mode (TargetPick), else, idle, it keeps to its
-    /// group's leader (defend and focus) or stands (spread).
+    /// group's leader (defend and focus) or stands (spread). An enemy its path to failed is dropped for a while
+    /// (DropUnreachable); with more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target waits for
+    /// the failed search's RepathTick (IsWalkHeld).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body);
     /// manual orders ignore it. Target modes (DecisionRules.RegroupDistance, RegroupStopDistance): see
     /// CollectCandidates, TargetPick and KeepToLeader.
@@ -51,7 +53,7 @@ namespace Pit.Sim.AI
             _characters = SystemAPI.QueryBuilder()
                 .WithAll<Character, PersistentId, LocalTransform, BodyRadius, LocationId, Control, SearchRadius>()
                 .WithAll<GroupMember, SkillBarSlot, SkillCooldown, ActiveEffect, InventorySlot>()
-                .WithAllRW<ManualOrder>()
+                .WithAllRW<ManualOrder, DroppedTarget>()
                 .WithPresentRW<MoveIntent, ActionIntent>()
                 .WithPresent<Swing>()
                 .WithDisabled<Dead>()
@@ -83,16 +85,19 @@ namespace Pit.Sim.AI
             var radii = SystemAPI.GetComponentLookup<BodyRadius>(true);
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var teams = SystemAPI.GetComponentLookup<Team>(true);
+            var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var movement = SystemAPI.GetSingleton<MovementRules>();
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
                 Rules = SystemAPI.GetSingleton<DecisionRules>(),
                 Tick = SystemAPI.GetSingleton<SimClock>().Tick,
-                ReachDistance = SystemAPI.GetSingleton<MovementRules>().WaypointReachDistance,
+                ReachDistance = movement.WaypointReachDistance,
+                RetargetDistance = movement.RetargetDistance,
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, SystemAPI.GetSingleton<MovementRules>().SensorMargin, persistentIds, dead, radii, transforms),
+                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms),
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,
@@ -100,7 +105,7 @@ namespace Pit.Sim.AI
                 Teams = teams,
                 Characters = SystemAPI.GetComponentLookup<Character>(true),
                 Controls = SystemAPI.GetComponentLookup<Control>(true),
-                GroupMembers = SystemAPI.GetComponentLookup<GroupMember>(true),
+                GroupMembers = groupMembers,
                 GroupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true),
                 SkillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true),
                 Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
@@ -114,11 +119,12 @@ namespace Pit.Sim.AI
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
+                DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
                 ActionIntents = SystemAPI.GetComponentLookup<ActionIntent>(),
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
-                Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), SystemAPI.GetComponentLookup<GroupMember>(true)),
+                Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
                 Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
             var groups = _groups.ToEntityArray(Allocator.Temp);
@@ -256,7 +262,7 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            Engage(character, target, ref basicAttack, ref context);
+            Engage(character, target, ref basicAttack, !IsWalkHeld(character, ref context), ref context);
         }
 
         /// <summary>
@@ -283,7 +289,8 @@ namespace Pit.Sim.AI
         private Entity FindReachableTarget(Entity character, Entity group, GroupTargetMode mode, Entity leader, in NavGridView map, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
         {
             var body = context.Body(character);
-            CollectCandidates(body, enemies, context.SearchRadii[character].Value, basicAttackRange, leader, ref context);
+            DropUnreachable(character, body, enemies, basicAttackRange, ref context);
+            CollectCandidates(character, body, enemies, basicAttackRange, leader, ref context);
             context.Candidates.Sort();
             var reach = new TargetReach(map, body.Position, basicAttackRange, context.Transforms);
             return context.Picks.Pick(mode, group, leader != Entity.Null, context.Candidates, reach, ref context.Leaders);
@@ -292,13 +299,16 @@ namespace Pit.Sim.AI
         /// <summary>
         /// The candidates, unsorted: the living enemies of the location within the character's search radius (edge
         /// distance from its body), minus, with a <paramref name="leader"/> to keep to, those farther than the search
-        /// radius + RegroupDistance from the leader's body; an enemy within basic attack range is always one. Reach is
-        /// left to the pick (TargetReach), which checks it only as far as it walks the sorted list. Also keeps the nearest
-        /// distance to any living enemy of the location, the skipped ones included, for LootSafeRadius.
+        /// radius + RegroupDistance from the leader's body, and minus its DroppedTarget until its RetryTick; an enemy
+        /// within basic attack range is always one. Reach is left to the pick (TargetReach), which checks it only as far
+        /// as it walks the sorted list. Also keeps the nearest distance to any living enemy of the location, the skipped
+        /// ones included, for LootSafeRadius.
         /// </summary>
-        private void CollectCandidates(in UnitBody body, NativeArray<Entity> enemies, float searchRadius, float basicAttackRange, Entity leader, ref DecisionContext context)
+        private void CollectCandidates(Entity character, in UnitBody body, NativeArray<Entity> enemies, float basicAttackRange, Entity leader, ref DecisionContext context)
         {
             context.Candidates.Clear();
+            float searchRadius = context.SearchRadii[character].Value;
+            var dropped = context.DroppedTargets[character].Enemies;
             context.NearestEnemyDistance = float.MaxValue;
             bool keepsToLeader = leader != Entity.Null;
             var leaderBody = keepsToLeader ? context.Body(leader) : default;
@@ -309,7 +319,7 @@ namespace Pit.Sim.AI
                 float distance = body.EdgeDistanceTo(enemyBody);
                 context.NearestEnemyDistance = math.min(context.NearestEnemyDistance, distance);
                 bool isInReach = distance <= basicAttackRange;
-                if (!isInReach && (distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash)))
+                if (!isInReach && (distance > searchRadius || (keepsToLeader && leaderBody.EdgeDistanceTo(enemyBody) > leash) || IsDropped(dropped, enemies[i], context.Tick)))
                 {
                     continue;
                 }
@@ -321,6 +331,122 @@ namespace Pit.Sim.AI
                     Unit = enemies[i],
                 });
             }
+        }
+
+        /// <summary>Whether the enemy is among the dropped ones and its RetryTick has not come yet.</summary>
+        private bool IsDropped(in FixedList64Bytes<DroppedEnemy> dropped, Entity enemy, uint tick)
+        {
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (dropped[i].Enemy == enemy && tick < dropped[i].RetryTick)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Unreachable target: when the character's path search of the previous tick failed (PathState.SearchTick, so a
+        /// failure counts once), the living enemy of the location out of basic attack range nearest the point it searched
+        /// for, within RetargetDistance of it (ties by PersistentId), joins the character's DroppedTarget until
+        /// UnreachableRetryTicks have passed (Remember); a drop that pushes out an entry still waiting sets
+        /// DroppedTarget.HoldTick to the failed search's RepathTick. Runs before the candidates are collected, so the new
+        /// drop and an entry it replaced count already in this decision, and no spread claim or focus target names a
+        /// dropped enemy.
+        /// </summary>
+        private void DropUnreachable(Entity character, in UnitBody body, NativeArray<Entity> enemies, float basicAttackRange, ref DecisionContext context)
+        {
+            var path = context.Paths[character];
+            if (!path.PathFailed || path.SearchTick + 1 != context.Tick)
+            {
+                return;
+            }
+
+            var nearest = Entity.Null;
+            ulong nearestId = ulong.MaxValue;
+            float nearestDistance = context.RetargetDistance;
+            for (int i = 0; i < enemies.Length; i++)
+            {
+                var enemyBody = context.Body(enemies[i]);
+                if (body.EdgeDistanceTo(enemyBody) <= basicAttackRange)
+                {
+                    continue;
+                }
+
+                float distance = math.distance(enemyBody.Position, path.PlannedTarget);
+                ulong id = context.PersistentIds[enemies[i]].Value;
+                bool isNearer = nearest == Entity.Null
+                    ? distance <= nearestDistance
+                    : distance < nearestDistance || (distance == nearestDistance && id < nearestId);
+                if (isNearer)
+                {
+                    nearest = enemies[i];
+                    nearestId = id;
+                    nearestDistance = distance;
+                }
+            }
+
+            if (nearest == Entity.Null)
+            {
+                return;
+            }
+
+            var dropped = context.DroppedTargets[character];
+            bool isWaitingPushedOut = Remember(ref dropped.Enemies, new DroppedEnemy
+            {
+                Enemy = nearest,
+                RetryTick = context.Tick + (uint)context.Rules.UnreachableRetryTicks,
+            }, context.Tick);
+            if (isWaitingPushedOut)
+            {
+                dropped.HoldTick = path.RepathTick;
+            }
+
+            context.DroppedTargets[character] = dropped;
+        }
+
+        /// <summary>
+        /// Adds the drop, or renews the enemy's entry if it has one; when all DroppedTarget.Capacity entries are taken, it
+        /// replaces the one with the smallest RetryTick (the oldest drop, or one whose wait is over; ties: the first).
+        /// True when the replaced entry was still waiting for its RetryTick.
+        /// </summary>
+        private bool Remember(ref FixedList64Bytes<DroppedEnemy> dropped, DroppedEnemy drop, uint tick)
+        {
+            int slot = -1;
+            for (int i = 0; i < dropped.Length; i++)
+            {
+                if (dropped[i].Enemy == drop.Enemy)
+                {
+                    dropped[i] = drop;
+                    return false;
+                }
+
+                if (slot < 0 || dropped[i].RetryTick < dropped[slot].RetryTick)
+                {
+                    slot = i;
+                }
+            }
+
+            if (dropped.Length < DroppedTarget.Capacity)
+            {
+                dropped.Add(drop);
+                return false;
+            }
+
+            bool isWaiting = tick < dropped[slot].RetryTick;
+            dropped[slot] = drop;
+            return isWaiting;
+        }
+
+        /// <summary>
+        /// More unreachable enemies than DroppedTarget.Capacity: the last search failed and its drop pushed out an enemy
+        /// still waiting (DroppedTarget.HoldTick), so no walk toward a new target starts before that search's RepathTick.
+        /// </summary>
+        private bool IsWalkHeld(Entity character, ref DecisionContext context)
+        {
+            return context.Paths[character].PathFailed && context.Tick < context.DroppedTargets[character].HoldTick;
         }
 
         /// <summary>
@@ -576,8 +702,11 @@ namespace Pit.Sim.AI
             return false;
         }
 
-        /// <summary>Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range.</summary>
-        private void Engage(Entity character, Entity target, ref SkillBlob basicAttack, ref DecisionContext context)
+        /// <summary>
+        /// Basic attack when in range and ready, hold when in range on cooldown, otherwise walk into range, or stand when
+        /// <paramref name="mayWalk"/> is false (IsWalkHeld).
+        /// </summary>
+        private void Engage(Entity character, Entity target, ref SkillBlob basicAttack, bool mayWalk, ref DecisionContext context)
         {
             var targetBody = context.Body(target);
             if (context.Body(character).EdgeDistanceTo(targetBody) <= basicAttack.Range)
@@ -588,6 +717,12 @@ namespace Pit.Sim.AI
                     context.Act(character, basicAttack.Id, target);
                 }
 
+                return;
+            }
+
+            if (!mayWalk)
+            {
+                context.MoveIntents.SetComponentEnabled(character, false);
                 return;
             }
 
@@ -614,7 +749,7 @@ namespace Pit.Sim.AI
                             context.Leaders.SetLeaderTarget(group, order.Target);
                         }
 
-                        Engage(character, order.Target, ref basicAttack, ref context);
+                        Engage(character, order.Target, ref basicAttack, true, ref context);
                         return;
                     }
 
@@ -672,6 +807,8 @@ namespace Pit.Sim.AI
             public int LocationIndex;
             public uint Tick;
             public float ReachDistance;
+            /// <summary>MovementRules.RetargetDistance: how near the goal of a failed search an enemy is dropped (DropUnreachable).</summary>
+            public float RetargetDistance;
             public float LootSafeRadius;
             public Entity ObservedGroup;
             public BlobAssetReference<ContentBlob> Content;
@@ -698,6 +835,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<HealThreshold> HealThresholds;
             public ComponentLookup<SearchRadius> SearchRadii;
             public ComponentLookup<ManualOrder> ManualOrders;
+            public ComponentLookup<DroppedTarget> DroppedTargets;
             public ComponentLookup<MoveIntent> MoveIntents;
             public ComponentLookup<ActionIntent> ActionIntents;
             public ComponentLookup<Swing> Swings;

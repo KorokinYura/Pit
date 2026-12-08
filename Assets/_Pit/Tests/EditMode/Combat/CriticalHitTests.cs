@@ -184,9 +184,7 @@ namespace Pit.Tests.Combat
 
         private SimTestWorld NewSim(ContentDefinitions content, uint seed = 1)
         {
-            var sim = new SimTestWorld(content, seed);
-            sim.DisableDecisions();
-            return sim;
+            return new SimTestWorld(content, seed, decisions: false);
         }
 
         /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>

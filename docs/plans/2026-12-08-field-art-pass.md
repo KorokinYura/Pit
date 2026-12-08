@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** done (PR pending). Asked by Yura on 2026-12-08 (his go on the field art sample); one milestone, one PR.
+**Status:** done (PR #27). Asked by Yura on 2026-12-08 (his go on the field art sample); one milestone, one PR.
 
 **Decisions after the milestone (Yura, 2026-12-08):** (1) see-through props replace the 12-07 "no see-through" rule; (2) every living unit triggers the fade, and the fade holds in every location (the cellar's walls fade too), as built; (3) the ~81 ms switch into the field is fine for now, and `BigFieldTests` asserts a 120 ms ceiling on its worst frame (first 100 ms, raised to 120 ms because the session's later entry, in the second fixture of a full PlayMode run, measures about 98 ms); (4) a sprite atlas for the map tiles comes as its own task (roadmap), not now; (5) the decor density (about a tenth of the walkable cells) is fine; (6) the rendered tests also run at 1920×1080 (16:9). Landed as the follow-up commit "test: field entry ceiling and a 16:9 rendered run (Field art follow-ups)".
 

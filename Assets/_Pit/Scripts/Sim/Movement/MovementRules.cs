@@ -26,9 +26,24 @@ namespace Pit.Sim.Movement
         public float FormationGap;
         /// <summary>
         /// How many cells one path search may close (expand). A search that runs out first returns a partial path toward
-        /// the target; the unit walks it and searches again from its end.
+        /// the target; the unit walks it and searches again past the leg's middle, at its end, or when stuck
+        /// (<see cref="StuckDistance"/>).
         /// </summary>
         public int MaxSearchNodes;
+        /// <summary>
+        /// A unit on a partial path whose way left along it shrank by less than this since the last RepathTick made no
+        /// progress (held against a wall or blocked) and searches again; a progressing one is not searched at RepathTick.
+        /// </summary>
+        public float StuckDistance;
+
+        /// <summary>
+        /// True when the way left along a partial path shrank by less than <see cref="StuckDistance"/> from
+        /// <paramref name="lastRemaining"/> (the last progress check) to <paramref name="remaining"/>: no progress.
+        /// </summary>
+        public bool IsStuck(float lastRemaining, float remaining)
+        {
+            return lastRemaining - remaining < StuckDistance;
+        }
 
         /// <summary>World units per second for a MoveSpeed stat given in percent.</summary>
         public float CalculateMoveSpeed(int moveSpeedPercent)

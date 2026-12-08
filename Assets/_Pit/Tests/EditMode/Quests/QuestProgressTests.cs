@@ -341,9 +341,17 @@ namespace Pit.Tests.Quests
 
         private SimTestWorld Started()
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            sim.DisableDecisions();
+            var sim = new SimTestWorld(ticks: 1);
+            try
+            {
+                sim.DisableDecisions();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 

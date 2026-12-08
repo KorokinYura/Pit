@@ -24,16 +24,6 @@ namespace Pit.Presentation.Map
             return _scene.ViewRoot.InverseTransformPoint(grid.transform.TransformPoint(gridPosition));
         }
 
-        /// <summary>
-        /// The width in the view root's space of a ground circle with this local diameter (in tiles): the horizontal extent
-        /// of its projected ellipse, the length of the projection's x row times the diameter.
-        /// </summary>
-        public float ToViewWidth(float localDiameter)
-        {
-            var axes = Axes();
-            return localDiameter * math.sqrt(axes.AlongX.x * axes.AlongX.x + axes.AlongY.x * axes.AlongY.x);
-        }
-
         /// <summary>The view steps of the two local axes, for mapping local moves and the screen tile.</summary>
         public ViewAxes Axes()
         {

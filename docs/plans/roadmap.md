@@ -10,9 +10,10 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | 02 — items and economy | done (plan PR #6; code PR #7) |
 | 03 — playable slice | done (`2026-12-03-03-playable-slice.md`; M1 PR #10, M2 PR #11, M3 PR #15) |
 | 04 — presentation | done (`2026-12-07-04-presentation.md`, approved 2026-12-07; M1 "hits land on the swing" PR #21, M2 "painted maps" PR #22, M3 "characters" PR #23); the whole-`main` review after it was skipped (Yura, 2026-12-08) |
-| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); M1 "fights that stay close" done (PR #25), M2 "the big field" done (PR #26); whole-`main` review next |
-| Field art pass | done (PR pending): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
-| Map tile atlas | its own small task, not planned yet (asked by Yura, 2026-12-08): one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
+| Large maps and spawn zones | plan approved by Yura (2026-12-08, `2026-12-08-large-maps-and-spawn-zones.md`); done (M1 "fights that stay close" PR #25, M2 "the big field" PR #26) |
+| Field art pass | done (PR #27): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
+| Main review fixes (after Large maps and Field art) | done (PR #28; `2026-12-08-main-review-fixes.md`, one milestone, Tasks 1–5 and 3b): the fixes of the whole-`main` review of 2026-12-08. Order: this fix PR first, then the death change (before Plan 05) |
+| Map tile atlas | not planned yet, order not set (asked by Yura, 2026-12-08), its own small task: one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
 | Death: bodies stay in the location | before Plan 05 (Yura, 2026-12-07), not written yet |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
@@ -74,7 +75,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
-- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 600 lines).
+- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 920 lines since the 2026-12-08 review fixes).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
 - `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
@@ -82,6 +83,16 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
 - `ShouldYield` sorts where it needs no sort.
 - `QuestProgressSystem` and `LootDropSystem` have no order between them.
+
+### Tech debt from the 2026-12-08 main review
+
+Found by the whole-`main` review after the Large maps plan (`2026-12-08-main-review-fixes.md`) and deferred.
+
+- Off-screen view culling: every unit of the watched location gets a view, on screen or not.
+- `EffectTickSystem` takes read-write access to every unit's buffers, not only those of units with active effects.
+- `UnitSensor` builds a Temp list on every call.
+- No stress case covers failed or partial path searches: a wall pocket, a wedged group, five or more unreachable enemies.
+- More than `DroppedTarget.Capacity` unreachable enemies: capped at main's rate (F0 of the review fixes: at most one failed search per `RepathIntervalTicks` per character); a stress case is still needed.
 
 ## Class and skill content
 

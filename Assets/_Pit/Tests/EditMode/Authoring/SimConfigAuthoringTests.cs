@@ -63,6 +63,35 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateCombatRules_DamageSpreadOutsideZeroToHundred_Throws()
+        {
+            _authoring.DamageSpreadPercent = -1;
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DamageSpreadPercent"), "below 0");
+
+            _authoring.DamageSpreadPercent = 101;
+            Assert.That(() => _authoring.CreateCombatRules(), Throws.ArgumentException.With.Message.Contains("DamageSpreadPercent"), "above 100");
+
+            _authoring.DamageSpreadPercent = 100;
+            Assert.That(_authoring.CreateCombatRules().DamageSpreadPercent, Is.EqualTo(100), "100 is valid");
+        }
+
+        [Test]
+        public void CreateDecisionRules_CopiesUnreachableRetryTicks()
+        {
+            _authoring.UnreachableRetryTicks = 37;
+
+            Assert.That(_authoring.CreateDecisionRules().UnreachableRetryTicks, Is.EqualTo(37));
+        }
+
+        [Test]
+        public void CreateDecisionRules_UnreachableRetryTicksBelowOne_Throws()
+        {
+            _authoring.UnreachableRetryTicks = 0;
+
+            Assert.That(() => _authoring.CreateDecisionRules(), Throws.ArgumentException.With.Message.Contains("UnreachableRetryTicks"));
+        }
+
+        [Test]
         public void CreateDecisionRules_CopiesSearchRange()
         {
             _authoring.DefaultSearchRadius = 5f;
@@ -125,6 +154,42 @@ namespace Pit.Tests.Authoring
             _authoring.MaxSearchNodes = 0;
 
             Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("MaxSearchNodes"));
+        }
+
+        [Test]
+        public void CreateMovementRules_CopiesStuckDistance()
+        {
+            _authoring.StuckDistance = 0.08f;
+
+            Assert.That(_authoring.CreateMovementRules().StuckDistance, Is.EqualTo(0.08f));
+        }
+
+        [Test]
+        public void CreateMovementRules_StuckDistanceNotAboveZero_Throws()
+        {
+            _authoring.StuckDistance = 0f;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException.With.Message.Contains("StuckDistance"));
+        }
+
+        /// <summary>
+        /// The slowest unit (MinSpeedPercent of BaseMoveSpeed) walks this far in RepathIntervalTicks; a StuckDistance not
+        /// below it would take every slowed unit for a stuck one.
+        /// </summary>
+        [Test]
+        public void CreateMovementRules_StuckDistanceNotBelowSlowestWalk_Throws()
+        {
+            _authoring.BaseMoveSpeed = 2.5f;
+            _authoring.MinSpeedPercent = 10;
+            _authoring.RepathIntervalTicks = 5;
+            _authoring.TicksPerSecond = 10;
+            _authoring.StuckDistance = 0.125f;
+
+            Assert.That(() => _authoring.CreateMovementRules(), Throws.ArgumentException
+                .With.Message.Contains("StuckDistance").And.Message.Contains("MinSpeedPercent"));
+
+            _authoring.StuckDistance = 0.12f;
+            Assert.That(_authoring.CreateMovementRules().StuckDistance, Is.EqualTo(0.12f));
         }
 
         [Test]

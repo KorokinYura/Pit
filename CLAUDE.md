@@ -4,7 +4,7 @@ Pit is an isometric 2D party RPG in Unity. Code foundation: **Unity DOTS (Entiti
 
 Game rules: `docs/design/` (start with its `README.md`). Order of plans: `docs/plans/roadmap.md`.
 
-Before any code work, read `docs/architecture/dots-guidelines.md`. Short version:
+Before any code work, read `docs/architecture/dots-guidelines.md` (and, when touching their area, `presentation.md`, `maps.md` or `balance-report.md` next to it). Short version:
 
 1. **Don't write what DOTS already provides.** Entities, systems, update order, queries, fixed tick, transforms, physics (collisions, spatial queries), random, math, containers and multithreading come from DOTS. We write only: the navigation grid, A* and path smoothing, steering (setting velocities), AI, game rules, saving, 2D presentation, UI.
 2. **Components are data** (unmanaged `struct`), **systems are logic** (`partial struct : ISystem` + `[BurstCompile]`). No "module" classes with logic.
@@ -23,7 +23,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md`. Short version
 ## Process (required)
 
 - **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
-- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the skills it invokes and the code it touches). Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
+- **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the area doc of what it touches, the skills it invokes and the code it touches). Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
 - **Reviewers (Yura, 2026-12-06):** the project agents `pit-architecture-reviewer`, `pit-design-reviewer` and `pit-performance-reviewer` (`.claude/agents/`; the table and `**Reviewers:**` lines use the middle word; a `ui` one comes with Plan 05) replace subagent-driven-development's general-purpose task reviewer: each gets the skill's task-review prompt and adds its lens. Reviewers of one task may run in parallel. A plan task's `**Reviewers:**` line overrides the table. A milestone's whole-PR review uses the table on the whole diff (the union of the roles its tasks touched). A fix-loop re-review is run by the reviewer(s) whose findings were fixed (coordinator, 2026-12-07). A session that does not list the agents dispatches a general-purpose reviewer on `opus` (or a cheaper model for a small re-review) with the agent file's body prepended to its prompt and told it is read-only.
 
 | The diff touches | Reviewers |

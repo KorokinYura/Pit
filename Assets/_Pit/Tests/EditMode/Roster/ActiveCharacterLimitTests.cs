@@ -68,9 +68,17 @@ namespace Pit.Tests.Roster
         private SimTestWorld Started()
         {
             var sim = new SimTestWorld();
-            sim.Tick();
-            sim.DisableDecisions();
-            return sim;
+            try
+            {
+                sim.Tick();
+                sim.DisableDecisions();
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
         }
 
         private void Kill(SimTestWorld sim, Entity killer, string enemyKey, string locationKey, int count)

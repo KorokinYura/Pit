@@ -19,7 +19,7 @@ namespace Pit.Tests.Support
 
         public HitNumbersStage()
         {
-            Sim = SimTestWorld.WithoutDecisions();
+            Sim = new SimTestWorld(decisions: false);
             try
             {
                 Rig = new PresentationRig();

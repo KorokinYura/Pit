@@ -106,6 +106,22 @@ namespace Pit.Tests.DevTools
             Assert.That(root.Query<VisualElement>(className: GroupView.Class).ToList().Count, Is.EqualTo(1));
         }
 
+        /// <summary>
+        /// In a frame without DecisionRules (a rebaked config subscene streams in again) the search range can't be read, so
+        /// no character row is built with an empty slider range; the rows wait for a frame that has it.
+        /// </summary>
+        [Test]
+        public void Tick_WithoutDecisionRules_DoesNotBuildCharacterRows()
+        {
+            _sim.Hire("a", "warrior");
+            using var rules = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
+            _sim.EntityManager.RemoveComponent<DecisionRules>(rules.GetSingletonEntity());
+
+            StartPanel();
+
+            Assert.That(CharacterViews(), Is.Empty);
+        }
+
         [Test]
         public void QuickStartButton_DoubleClick_HiresOnce()
         {

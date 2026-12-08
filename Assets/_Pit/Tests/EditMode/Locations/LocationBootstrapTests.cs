@@ -131,7 +131,7 @@ namespace Pit.Tests.Locations
                 new int2(5, 7), new int2(6, 7), new int2(7, 7),
                 new int2(1, 2), new int2(2, 2),
             });
-            return SimTestWorld.WithoutDecisions(content, ticks: 1);
+            return new SimTestWorld(content, decisions: false, ticks: 1);
         }
 
         /// <summary>Every wall body (a collider without a velocity) of every location.</summary>

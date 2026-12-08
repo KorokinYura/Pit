@@ -246,9 +246,17 @@ namespace Pit.Tests.Economy
 
         private SimTestWorld StashWith(string itemKey, int count)
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            sim.Give(sim.Stash, itemKey, count);
+            var sim = new SimTestWorld(ticks: 1);
+            try
+            {
+                sim.Give(sim.Stash, itemKey, count);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 
@@ -256,13 +264,22 @@ namespace Pit.Tests.Economy
         private SimTestWorld EnhancedSword(int level)
         {
             var sim = StashWith("iron_sword", 1);
-            sim.Give(sim.Stash, "weapon_scroll", level);
-            for (int i = 0; i < level; i++)
+            try
             {
-                sim.Enhance(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(sim.Stash), 1);
+                sim.Give(sim.Stash, "weapon_scroll", level);
+                for (int i = 0; i < level; i++)
+                {
+                    sim.Enhance(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(sim.Stash), 1);
+                }
+
+                Assert.That(sim.EntityManager.GetComponentData<Enhancement>(StashSlot(sim, 0).Instance).Level, Is.EqualTo(level));
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
             }
 
-            Assert.That(sim.EntityManager.GetComponentData<Enhancement>(StashSlot(sim, 0).Instance).Level, Is.EqualTo(level));
             return sim;
         }
 

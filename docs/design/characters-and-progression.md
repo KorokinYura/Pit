@@ -58,3 +58,4 @@ Replaces the rule above that a fallen character goes back to the hub.
 - Manual control works only for the watched group. A manually controlled character that the camera does not watch behaves as on autobattle. **[builder]**
 - Under manual control the player walks a character to a point and orders attacks; see interface for the controls and combat for autobattle.
 - A character on autobattle takes no orders from the player; it has to be switched to manual control first. **[Yura, 2026-12-04]**
+- A save whose control mode for a character is unknown loads that character on autobattle, with a warning. **[builder]**

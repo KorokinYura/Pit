@@ -110,10 +110,10 @@ namespace Pit.DevTools
             _wallet.TryGetSingleton<PlayerWallet>(out var wallet);
             _limit.TryGetSingleton<ActiveCharacterLimit>(out var limit);
             _observed.TryGetSingleton<ObservedGroup>(out var observed);
-            _decisions.TryGetSingleton<DecisionRules>(out var decisions);
+            bool hasDecisions = _decisions.TryGetSingleton<DecisionRules>(out var decisions);
             var rejections = new List<string>(_rejections);
             rejections.Reverse();
-            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), rejections);
+            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), rejections);
         }
 
         private List<CharacterRow> ReadCharacters()

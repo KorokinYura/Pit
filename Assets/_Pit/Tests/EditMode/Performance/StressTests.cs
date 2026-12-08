@@ -40,6 +40,8 @@ namespace Pit.Tests.Performance
         private const double PropFadeCeilingMs = 0.5;
         // A loose bound on one frame's view sync: catches a frame that redoes work for every view, not noise.
         private const double ViewSyncWorstCeilingMs = 15.0;
+        // A loose bound on the big field's worst measured tick: the walkers' long searches land on one tick.
+        private const double BigFieldWorstTickCeilingMs = 20.0;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
         private const int GearPerCharacter = 4;
@@ -135,6 +137,7 @@ namespace Pit.Tests.Performance
             int worstTick = Array.IndexOf(tickMs, sorted[sorted.Length - 1]);
             TestContext.WriteLine($"[Stress] big field ({run.Describe()}): {average:F3} ms per tick (average), p99 {p99:F3} ms, worst {sorted[sorted.Length - 1]:F3} ms (measured tick {worstTick}, {worstTick % BigFieldRun.OrderIntervalTicks} ticks after a walk order, {searches[worstTick].Searches} path requests closing {searches[worstTick].ClosedCells} cells in it), spawn tick {run.SpawnTickMs:F3} ms; living enemies in the field during the measured ticks: fewest {livingEnemies.Min()}, average {livingEnemies.Average():F1}");
             Assert.That(average, Is.LessThan(TickCeilingMs));
+            Assert.That(sorted[sorted.Length - 1], Is.LessThan(BigFieldWorstTickCeilingMs), "the worst tick");
             Assert.That(run.SpawnTickMs, Is.LessThan(SpawnTickCeilingMs), "the spawn tick");
             Assert.That(run.SpawnedEnemies, Is.EqualTo(run.ZoneEnemies), "every zone filled on the first tick");
             Assert.That(searches.Sum(tick => tick.Searches), Is.GreaterThan(0), "units searched paths");
@@ -145,7 +148,8 @@ namespace Pit.Tests.Performance
         /// The same field, measured system by system: the path searches per tick (searches, closed cells, partial and failed
         /// paths; average and most), where the tick's time goes (average and the worst tick), and what partial paths do to a
         /// long order: each walker put on a corner of the field (the walkable cell nearest it) and ordered once to the
-        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed.
+        /// opposite one, then ticked until every order ended or <see cref="BigFieldRun.LongOrderTicks"/> passed. Every walker
+        /// must arrive within that limit: a walker left short fails the test instead of only being printed.
         /// </summary>
         [Test]
         public void BigField_PathSearchesPerTick_Printed()
@@ -168,12 +172,17 @@ namespace Pit.Tests.Performance
                 $"failed paths {searches.Sum(tick => tick.FailedPaths)} in all; ticks with a request closing more than half the budget: {searches.Count(tick => tick.MostClosedCells > run.MaxSearchNodes / 2)}");
             TestContext.WriteLine($"[Stress] big field tick by system (jobs completed after each system, so slower than a plain tick): {tickMs.Average():F3} ms per tick (average), worst {tickMs.Max():F3} ms; average ms per tick: {Split(bySystem, MeasuredTicks)}; worst tick: {Split(worstSplit, 1)}");
 
-            foreach (var order in run.OrderCornerToCorner(BigFieldRun.LongOrderTicks))
+            var orders = run.OrderCornerToCorner(BigFieldRun.LongOrderTicks).ToArray();
+            foreach (var order in orders)
             {
-                TestContext.WriteLine($"[Stress] big field long order: {order}");
+                TestContext.WriteLine($"[Stress] big field long order: {order.Description}");
             }
 
             Assert.That(searchCount, Is.GreaterThan(0), "units searched paths");
+            for (int i = 0; i < orders.Length; i++)
+            {
+                Assert.That(orders[i].Arrived, Is.True, $"walker {i} arrives within {BigFieldRun.LongOrderTicks} ticks: {orders[i].Description}");
+            }
         }
 
         [Test]
@@ -918,7 +927,7 @@ namespace Pit.Tests.Performance
 
                     stopwatch.Stop();
                     tickMs[i] = stopwatch.Elapsed.TotalMilliseconds;
-                    searches[i] = LastSearches();
+                    searches[i] = _sim.LastPathSearches();
                     livingEnemies[i] = LivingEnemies();
                     if (bySystem == null)
                     {
@@ -945,9 +954,10 @@ namespace Pit.Tests.Performance
 
             /// <summary>
             /// Puts walker i on corner i and orders it once to the opposite corner, then ticks until every order has ended
-            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk.
+            /// (arrived, or given up as unreachable) or <paramref name="maxTicks"/> passed; describes each walk and whether
+            /// it arrived (its order ended within <see cref="ArrivalDistance"/> of the corner).
             /// </summary>
-            public IEnumerable<string> OrderCornerToCorner(int maxTicks)
+            public IEnumerable<(string Description, bool Arrived)> OrderCornerToCorner(int maxTicks)
             {
                 for (int i = 0; i < _walkers.Length; i++)
                 {
@@ -964,7 +974,7 @@ namespace Pit.Tests.Performance
                 var endTicks = Enumerable.Repeat(-1, _walkers.Length).ToArray();
                 var partialTicks = new int[_walkers.Length];
                 var searchTicks = new int[_walkers.Length];
-                var repathTicks = _walkers.Select(walker => _sim.EntityManager.GetComponentData<PathState>(walker).RepathTick).ToArray();
+                var lastSearchTicks = _walkers.Select(walker => _sim.EntityManager.GetComponentData<PathState>(walker).SearchTick).ToArray();
                 var closest = starts.Select((start, i) => math.distance(start, targets[i])).ToArray();
                 for (int tick = 1; tick <= maxTicks && endTicks.Contains(-1); tick++)
                 {
@@ -978,9 +988,10 @@ namespace Pit.Tests.Performance
 
                         var path = _sim.EntityManager.GetComponentData<PathState>(_walkers[i]);
                         partialTicks[i] += path.IsPartial ? 1 : 0;
-                        // Every search sets a new RepathTick (its own tick plus the interval).
-                        searchTicks[i] += path.RepathTick != repathTicks[i] ? 1 : 0;
-                        repathTicks[i] = path.RepathTick;
+                        // Every search sets SearchTick to its own tick; RepathTick also moves on without a search on a
+                        // partial path that made progress, so it can't tell searches apart.
+                        searchTicks[i] += path.SearchTick != lastSearchTicks[i] ? 1 : 0;
+                        lastSearchTicks[i] = path.SearchTick;
                         closest[i] = math.min(closest[i], math.distance(_sim.LocalPosition(_walkers[i]), targets[i]));
                         if (_sim.EntityManager.GetComponentData<ManualOrder>(_walkers[i]).Kind == ManualOrderKind.None)
                         {
@@ -993,10 +1004,11 @@ namespace Pit.Tests.Performance
                 {
                     var position = _sim.LocalPosition(_walkers[i]);
                     float left = math.distance(position, targets[i]);
+                    bool arrived = endTicks[i] >= 0 && left <= ArrivalDistance;
                     string outcome = endTicks[i] < 0 ? $"still walking after {maxTicks} ticks"
                         : left <= ArrivalDistance ? $"arrived in {endTicks[i]} ticks"
                         : $"order ended {left:F1} cells short in {endTicks[i]} ticks (path failed: {_sim.EntityManager.GetComponentData<PathState>(_walkers[i]).PathFailed})";
-                    yield return $"walker {i} from {starts[i]} to {targets[i]} ({math.distance(starts[i], targets[i]):F0} cells straight): {outcome}; ended at {position}, closest {closest[i]:F1} cells; searched in {searchTicks[i]} ticks, on a partial path in {partialTicks[i]} ticks";
+                    yield return (Description: $"walker {i} from {starts[i]} to {targets[i]} ({math.distance(starts[i], targets[i]):F0} cells straight): {outcome}; ended at {position}, closest {closest[i]:F1} cells; searched in {searchTicks[i]} ticks, on a partial path in {partialTicks[i]} ticks", Arrived: arrived);
                 }
             }
 
@@ -1070,12 +1082,6 @@ namespace Pit.Tests.Performance
                 var cells = zone.Cells.OrderBy(cell => math.distance((float2)cell, mean)).ToArray();
                 Assert.That(cells.Length, Is.GreaterThan(GroupSize), "precondition: a cell for each fighter and the walker");
                 return cells;
-            }
-
-            private PathSearchCounts LastSearches()
-            {
-                var handle = _sim.World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
-                return _sim.World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
             }
 
             private long Experience(Entity character)

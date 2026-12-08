@@ -187,6 +187,7 @@ MonoBehaviour:
   SensorMargin: 1
   FormationGap: 0.2
   MaxSearchNodes: 8000
+  StuckDistance: 0.05
   ReturnHomeDistance: 0.2
   StartingGold: 0
   HireCost: 1000

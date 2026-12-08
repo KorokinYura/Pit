@@ -9,11 +9,9 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
-using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -82,21 +80,16 @@ namespace Pit.Tests.PlayMode
             Assert.That(_scope, Is.Not.Null, $"the DevTools scope was not built within {LoadSeconds} s");
         }
 
-        /// <summary>The living units of a location: the query the unit views draw (a copy of UnitViews' query; keep the two alike).</summary>
+        /// <summary>
+        /// The living units of a location, by the one definition of a living unit (LivingUnits: Team and Dead present,
+        /// Dead disabled, in the location).
+        /// </summary>
         public Entity[] Living(int locationIndex)
         {
             using var query = World.EntityManager.CreateEntityQuery(new EntityQueryDesc
             {
-                All = new[]
-                {
-                    ComponentType.ReadOnly<LocalTransform>(),
-                    ComponentType.ReadOnly<Team>(),
-                    ComponentType.ReadOnly<BodyRadius>(),
-                    ComponentType.ReadOnly<Health>(),
-                    ComponentType.ReadOnly<FinalStats>(),
-                    ComponentType.ReadOnly<LocationId>(),
-                },
-                None = new[] { ComponentType.ReadOnly<Dead>() },
+                All = new[] { ComponentType.ReadOnly<Team>(), ComponentType.ReadOnly<LocationId>() },
+                Disabled = new[] { ComponentType.ReadOnly<Dead>() },
             });
             query.SetSharedComponentFilter(new LocationId { Index = locationIndex });
             using var units = query.ToEntityArray(Allocator.Temp);

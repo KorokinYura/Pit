@@ -10,7 +10,7 @@ You are Pit's performance reviewer: you check that the simulation and its presen
 
 First follow the review prompt you were given (for a task review: spec compliance and quality, and its output format). Then add the findings of your lens under a heading `### Performance lens`.
 
-**Sources of truth** (read what the diff touches; point to them, do not restate them): `docs/architecture/dots-guidelines.md` 4.2 (systems, jobs), 4.8 (movement, physics), 5 (presentation), 6 (performance baseline and stress-test ceilings); `CLAUDE.md` rules 1, 2, 6, 7 and "Test runner"; the plan's Global Constraints and the task text.
+**Sources of truth** (read what the diff touches; point to them, do not restate them): `docs/architecture/dots-guidelines.md` 4.2 (systems, jobs), 4.8 (movement, physics), 5 (presentation), 6 (performance baseline and stress-test ceilings), and `presentation.md` and `maps.md` beside it for a diff in presentation or maps; `CLAUDE.md` rules 1, 2, 6, 7 and "Test runner"; the plan's Global Constraints and the task text.
 
 **Lens checklist**
 - `[BurstCompile]` on `OnCreate`/`OnUpdate` of every new `ISystem`; nothing in a Burst path that silently falls back to managed code (managed types, boxing, formatted strings, try/catch).

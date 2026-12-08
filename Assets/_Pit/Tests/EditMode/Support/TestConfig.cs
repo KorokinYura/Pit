@@ -55,6 +55,7 @@ namespace Pit.Tests.Support
                 SensorMargin = 1f,
                 FormationGap = 0.2f,
                 MaxSearchNodes = 8000,
+                StuckDistance = 0.05f,
             };
         }
 
@@ -66,7 +67,7 @@ namespace Pit.Tests.Support
         public DecisionRules CreateDecisionRules()
         {
             // A search distance beyond any test map keeps every existing test's targets; tests of the radius set their own.
-            // The regroup distances are the game's.
+            // The regroup distances and the unreachable retry time are the game's.
             return new DecisionRules
             {
                 ReturnHomeDistance = 0.2f,
@@ -75,6 +76,7 @@ namespace Pit.Tests.Support
                 MaxSearchRadius = 1000f,
                 RegroupDistance = 4f,
                 RegroupStopDistance = 2f,
+                UnreachableRetryTicks = 100,
             };
         }
 

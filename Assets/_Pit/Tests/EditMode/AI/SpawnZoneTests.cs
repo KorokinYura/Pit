@@ -24,7 +24,7 @@ namespace Pit.Tests.AI
             var content = ArenaWith(
                 Zone("rat", 100, 3, new int2(2, 2), new int2(3, 2), new int2(4, 2)),
                 Zone("rat_king", 100, 5, new int2(6, 6), new int2(7, 6)));
-            using var sim = SimTestWorld.WithoutDecisions(content, 1);
+            using var sim = new SimTestWorld(content, ticks: 1, decisions: false);
 
             Assert.That(EnemiesIn(sim, Arena, "rat").Length, Is.EqualTo(3));
             Assert.That(EnemiesIn(sim, Arena, "rat_king").Length, Is.EqualTo(5));
@@ -41,7 +41,7 @@ namespace Pit.Tests.AI
         public void Enemy_SpawnsOnACellCenterOfItsZone()
         {
             var centers = new[] { new float2(2.5f, 2.5f), new float2(5.5f, 3.5f), new float2(7.5f, 7.5f) };
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 1, 1, new int2(2, 2), new int2(5, 3), new int2(7, 7))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 1, 1, new int2(2, 2), new int2(5, 3), new int2(7, 7))), ticks: 1, decisions: false);
 
             for (int spawn = 0; spawn < 10; spawn++)
             {
@@ -57,7 +57,7 @@ namespace Pit.Tests.AI
         public void Enemy_HomeIsItsSpawnCell()
         {
             var cells = new[] { new int2(2, 2), new int2(5, 3), new int2(7, 7) };
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 1, 1, cells)), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 1, 1, cells)), ticks: 1, decisions: false);
 
             for (int spawn = 0; spawn < 10; spawn++)
             {
@@ -74,7 +74,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Death_SlotRespawnsAfterRespawnTicks()
         {
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 50, 2, new int2(2, 2), new int2(6, 6))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 50, 2, new int2(2, 2), new int2(6, 6))), ticks: 1, decisions: false);
             var slotsBefore = Slots(sim, Arena);
             var victim = slotsBefore[1].AliveEnemy;
 
@@ -99,7 +99,7 @@ namespace Pit.Tests.AI
         public void Respawn_RollsANewCell()
         {
             var cells = new[] { new int2(1, 1), new int2(8, 1), new int2(1, 8), new int2(8, 8) };
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 1, 1, cells)), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 1, 1, cells)), ticks: 1, decisions: false);
             var used = new HashSet<int2>();
 
             for (int spawn = 0; spawn < 20; spawn++)
@@ -119,7 +119,7 @@ namespace Pit.Tests.AI
             var content = ArenaWith(
                 Zone("rat", 100, 4, new int2(1, 1), new int2(2, 1), new int2(3, 1), new int2(4, 1)),
                 Zone("rat_king", 100, 3, new int2(1, 6), new int2(2, 6), new int2(3, 6), new int2(4, 6), new int2(5, 6)));
-            using var sim = SimTestWorld.WithoutDecisions(content, 1);
+            using var sim = new SimTestWorld(content, ticks: 1, decisions: false);
 
             foreach (var enemyKey in new[] { "rat", "rat_king" })
             {
@@ -131,7 +131,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Respawn_NeverTakesAHeldCellWhileOneIsFree()
         {
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 1, 3, new int2(1, 1), new int2(8, 1), new int2(1, 8), new int2(8, 8))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 1, 3, new int2(1, 1), new int2(8, 1), new int2(1, 8), new int2(8, 8))), ticks: 1, decisions: false);
 
             for (int round = 0; round < 15; round++)
             {
@@ -146,7 +146,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Respawn_LastFreeCell_DrawsNothing()
         {
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 1, 2, new int2(2, 2), new int2(7, 7))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 1, 2, new int2(2, 2), new int2(7, 7))), ticks: 1, decisions: false);
             var victim = Slots(sim, Arena)[0].AliveEnemy;
             var freedHome = Home(sim, Arena, victim);
             Kill(sim, victim);
@@ -176,7 +176,7 @@ namespace Pit.Tests.AI
         [Test]
         public void Death_SlotWaitsItsOwnZonesRespawnTicks()
         {
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 50, 1, new int2(2, 2)), Zone("rat_king", 80, 1, new int2(6, 6))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 50, 1, new int2(2, 2)), Zone("rat_king", 80, 1, new int2(6, 6))), ticks: 1, decisions: false);
 
             Kill(sim, Slots(sim, Arena)[1].AliveEnemy);
 
@@ -186,7 +186,7 @@ namespace Pit.Tests.AI
         [Test]
         public void ZoneSmallerThanCount_SpawnsAll()
         {
-            using var sim = SimTestWorld.WithoutDecisions(ArenaWith(Zone("rat", 100, 4, new int2(5, 5))), 1);
+            using var sim = new SimTestWorld(ArenaWith(Zone("rat", 100, 4, new int2(5, 5))), ticks: 1, decisions: false);
 
             var rats = EnemiesIn(sim, Arena, "rat");
             Assert.That(rats.Length, Is.EqualTo(4));

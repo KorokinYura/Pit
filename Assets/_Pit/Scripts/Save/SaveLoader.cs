@@ -218,7 +218,7 @@ namespace Pit.Save
                 var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
                 var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, _config, _decisions);
                 _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
-                _commands.SetComponent(character, new Control { Mode = record.Control });
+                _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
                 _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
                 _commands.SetComponent(character, new SearchRadius { Value = SearchRadiusOf(record) });
 
@@ -234,6 +234,18 @@ namespace Pit.Save
                 {
                     _fallen.Add(character, record);
                 }
+            }
+
+            /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Auto, with a warning.</summary>
+            private ControlMode ControlOf(CharacterRecord record)
+            {
+                if (Enum.IsDefined(typeof(ControlMode), record.Control))
+                {
+                    return record.Control;
+                }
+
+                Warn($"Character '{record.Name}' has an unknown control mode {(int)record.Control}; it is loaded as {ControlMode.Auto}.");
+                return ControlMode.Auto;
             }
 
             /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Defend, with a warning.</summary>

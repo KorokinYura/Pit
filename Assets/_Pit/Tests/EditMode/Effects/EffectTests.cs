@@ -232,9 +232,17 @@ namespace Pit.Tests.Effects
         private SimTestWorld UnitSim()
         {
             var sim = new SimTestWorld();
-            sim.Tick();
-            sim.DisableDecisions();
-            return sim;
+            try
+            {
+                sim.Tick();
+                sim.DisableDecisions();
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
         }
 
         /// <summary>

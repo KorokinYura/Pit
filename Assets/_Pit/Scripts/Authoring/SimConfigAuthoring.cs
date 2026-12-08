@@ -88,9 +88,12 @@ namespace Pit.Authoring
         [Tooltip("Gap between neighbouring bodies when a group enters a location in formation.")]
         [Min(0f)]
         public float FormationGap = 0.2f;
-        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again from its end.")]
+        [Tooltip("How many cells one path search may expand; past it the unit walks a partial path toward the target and searches again once past the leg's middle, at its end, or when stuck (StuckDistance).")]
         [Min(1)]
         public int MaxSearchNodes = 8000;
+        [Tooltip("A unit on a partial path whose way left along it shrank by less than this since the last repath check made no progress (held against a wall or blocked) and searches again. Above 0, and below what the slowest unit (MinSpeedPercent of BaseMoveSpeed) walks in RepathIntervalTicks, so a slowed unit is not taken for a stuck one; keep it well below, so a slowest unit that waits a tick or two of the interval still counts as progressing.")]
+        [Min(0.001f)]
+        public float StuckDistance = 0.05f;
 
         [Header("AI")]
         [Min(0f)]
@@ -110,6 +113,9 @@ namespace Pit.Authoring
         [Min(0f)]
         [Tooltip("A member walking back to its leader stops this far from it (edge distance). At most RegroupDistance.")]
         public float RegroupStopDistance = 2f;
+        [Min(1)]
+        [Tooltip("A character on autobattle whose path to its target failed does not pick that enemy again for this many ticks (it remembers up to DroppedTarget.Capacity such enemies; with more, it starts no walk toward a new target before RepathIntervalTicks have passed since its failed search). Long enough to fight the reachable enemies meanwhile, so each unreachable one costs one failed search per wait instead of one every RepathIntervalTicks; short enough that a target that moved away from the obstacle is tried again soon.")]
+        public int UnreachableRetryTicks = 100;
 
         [Header("Economy")]
         [Min(0)]
@@ -172,8 +178,14 @@ namespace Pit.Authoring
             return new StatRules { MinSpeedPercent = MinSpeedPercent };
         }
 
+        /// <summary>Throws ArgumentException unless 0 ≤ DamageSpreadPercent ≤ 100.</summary>
         public CombatRules CreateCombatRules()
         {
+            if (DamageSpreadPercent < 0 || DamageSpreadPercent > 100)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 <= DamageSpreadPercent ({DamageSpreadPercent}) <= 100.");
+            }
+
             return new CombatRules { MinDamage = MinDamage, DamageSpreadPercent = DamageSpreadPercent };
         }
 
@@ -187,7 +199,10 @@ namespace Pit.Authoring
             return new LevelingRules { XpBase = XpBase };
         }
 
-        /// <summary>Throws ArgumentException unless MaxSearchNodes ≥ 1.</summary>
+        /// <summary>
+        /// Throws ArgumentException unless MaxSearchNodes ≥ 1 and 0 &lt; StuckDistance &lt; the slowest unit's walk in
+        /// RepathIntervalTicks (BaseMoveSpeed × MinSpeedPercent / 100 × RepathIntervalTicks / TicksPerSecond).
+        /// </summary>
         public MovementRules CreateMovementRules()
         {
             if (MaxSearchNodes < 1)
@@ -195,7 +210,7 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs MaxSearchNodes ({MaxSearchNodes}) >= 1.");
             }
 
-            return new MovementRules
+            var rules = new MovementRules
             {
                 BaseMoveSpeed = BaseMoveSpeed,
                 RepathIntervalTicks = RepathIntervalTicks,
@@ -205,12 +220,22 @@ namespace Pit.Authoring
                 SensorMargin = SensorMargin,
                 FormationGap = FormationGap,
                 MaxSearchNodes = MaxSearchNodes,
+                StuckDistance = StuckDistance,
             };
+
+            // The slowest unit's walk comes from the rules' own speed formula, so the check cannot drift from it.
+            float slowestWalk = rules.CalculateMoveSpeed(MinSpeedPercent) * RepathIntervalTicks / TicksPerSecond;
+            if (!(StuckDistance > 0f && StuckDistance < slowestWalk))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs 0 < StuckDistance ({StuckDistance}) < BaseMoveSpeed ({BaseMoveSpeed}) * MinSpeedPercent ({MinSpeedPercent}) / 100 * RepathIntervalTicks ({RepathIntervalTicks}) / TicksPerSecond ({TicksPerSecond}) = {slowestWalk}, so a slowed unit is not taken for a stuck one.");
+            }
+
+            return rules;
         }
 
         /// <summary>
         /// Throws ArgumentException unless 0 &lt; MinSearchRadius ≤ DefaultSearchRadius ≤ MaxSearchRadius and
-        /// RegroupStopDistance ≤ RegroupDistance.
+        /// RegroupStopDistance ≤ RegroupDistance and UnreachableRetryTicks ≥ 1.
         /// </summary>
         public DecisionRules CreateDecisionRules()
         {
@@ -224,6 +249,11 @@ namespace Pit.Authoring
                 throw new ArgumentException($"SimConfigAuthoring needs RegroupStopDistance ({RegroupStopDistance}) <= RegroupDistance ({RegroupDistance}).");
             }
 
+            if (UnreachableRetryTicks < 1)
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs UnreachableRetryTicks ({UnreachableRetryTicks}) >= 1.");
+            }
+
             return new DecisionRules
             {
                 ReturnHomeDistance = ReturnHomeDistance,
@@ -232,6 +262,7 @@ namespace Pit.Authoring
                 MaxSearchRadius = MaxSearchRadius,
                 RegroupDistance = RegroupDistance,
                 RegroupStopDistance = RegroupStopDistance,
+                UnreachableRetryTicks = UnreachableRetryTicks,
             };
         }
 

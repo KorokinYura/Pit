@@ -4,6 +4,8 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
@@ -36,6 +38,18 @@ namespace Pit.Tests.Core
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]
         public void RewardGroup_ReenterHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
+        /// Characters decide after enemies, so they read this tick's EnemyTarget (defend); a swing starts before it lands,
+        /// and lands before effect ticks.
+        /// </summary>
+        [TestCase(typeof(CharacterDecisionSystem), typeof(EnemyDecisionSystem))]
+        [TestCase(typeof(SkillImpactSystem), typeof(SkillExecutionSystem))]
+        [TestCase(typeof(EffectTickSystem), typeof(SkillImpactSystem))]
+        public void InputAndActionGroups_DecisionsAndSwingsHaveFixedSlots(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }

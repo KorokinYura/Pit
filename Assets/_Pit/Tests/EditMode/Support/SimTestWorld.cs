@@ -11,6 +11,7 @@ using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Loot;
+using Pit.Sim.Movement;
 using Pit.Sim.Physics;
 using Pit.Sim.Progression;
 using Pit.Sim.Quests;
@@ -31,7 +32,8 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A World with every Pit.Sim, Unity Physics and Unity Transforms system and the core singletons.
     /// Each Tick runs exactly one fixed step. The config and rules come from <see cref="TestConfig"/> unless other settings
-    /// are given (the balance report runs the shipped ones).
+    /// are given (the balance report runs the shipped ones). <c>decisions: false</c> switches the AI off (see
+    /// <see cref="DisableDecisions"/>) and <c>ticks</c> runs that many ticks before the constructor returns.
     /// </summary>
     public sealed class SimTestWorld : IDisposable
     {
@@ -42,42 +44,59 @@ namespace Pit.Tests.Support
         private readonly Action _updateFixedStep;
         private double _elapsedTime;
 
-        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null)
+        public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0)
         {
             World = new World("SimTest");
             EntityManager = World.EntityManager;
 
-            DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(World, FindSystems());
-            _lookupSource = World.CreateSystem<LookupSourceSystem>();
+            // A throw below would leave the World registered in World.All and the blob allocated, and the test's
+            // using never runs for a constructor that did not return.
+            try
+            {
+                DefaultWorldInitialization.AddSystemsToRootLevelSystemGroups(World, FindSystems());
+                _lookupSource = World.CreateSystem<LookupSourceSystem>();
 
-            // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
-            _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
-            _fixedStep.RateManager = null;
-            _updateFixedStep = _fixedStep.Update;
+                // Without a rate manager the group runs exactly once per Update, so one Tick is one fixed step.
+                _fixedStep = World.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
+                _fixedStep.RateManager = null;
+                _updateFixedStep = _fixedStep.Update;
 
-            settings ??= new TestConfig();
-            var config = settings.CreateSimConfig();
-            _deltaTime = 1f / config.TicksPerSecond;
+                settings ??= new TestConfig();
+                var config = settings.CreateSimConfig();
+                _deltaTime = 1f / config.TicksPerSecond;
 
-            CreateSingleton(new SimClock());
-            CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
-            CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
-            CreateSingleton(config);
-            CreateSingleton(settings.CreateStatRules());
-            CreateSingleton(settings.CreateLevelingRules());
-            CreateSingleton(settings.CreateMovementRules());
-            CreateSingleton(settings.CreateCombatRules());
-            CreateSingleton(settings.CreateEffectRules());
-            CreateSingleton(settings.CreateDecisionRules());
-            CreateSingleton(settings.CreateEconomyRules());
-            CreateSingleton(settings.CreateEnhancementRules());
+                CreateSingleton(new SimClock());
+                CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
+                CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
+                CreateSingleton(config);
+                CreateSingleton(settings.CreateStatRules());
+                CreateSingleton(settings.CreateLevelingRules());
+                CreateSingleton(settings.CreateMovementRules());
+                CreateSingleton(settings.CreateCombatRules());
+                CreateSingleton(settings.CreateEffectRules());
+                CreateSingleton(settings.CreateDecisionRules());
+                CreateSingleton(settings.CreateEconomyRules());
+                CreateSingleton(settings.CreateEnhancementRules());
 
-            var physicsStep = PhysicsStep.Default;
-            physicsStep.Gravity = float3.zero;
-            CreateSingleton(physicsStep);
+                var physicsStep = PhysicsStep.Default;
+                physicsStep.Gravity = float3.zero;
+                CreateSingleton(physicsStep);
 
-            _content = new ContentBlobBuilder().Build(content ?? new TestContent().Create());
-            CreateSingleton(new ContentDatabase { Blob = _content });
+                _content = new ContentBlobBuilder().Build(content ?? new TestContent().Create());
+                CreateSingleton(new ContentDatabase { Blob = _content });
+
+                if (!decisions)
+                {
+                    DisableDecisions();
+                }
+
+                Tick(ticks);
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
         public World World { get; }
@@ -120,6 +139,21 @@ namespace Pit.Tests.Support
         {
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
             return query.GetSingleton<T>();
+        }
+
+        /// <summary>Sets MovementRules.MaxSearchNodes, how many cells one path search may close (1 fails every search).</summary>
+        public void SetSearchBudget(int maxSearchNodes)
+        {
+            var rules = GetSingleton<MovementRules>();
+            rules.MaxSearchNodes = maxSearchNodes;
+            SetSingleton(rules);
+        }
+
+        /// <summary>What the latest tick's path searches cost (UnitMovementSystem.LastSearches).</summary>
+        public PathSearchCounts LastPathSearches()
+        {
+            var handle = World.Unmanaged.GetExistingUnmanagedSystem<UnitMovementSystem>();
+            return World.Unmanaged.GetUnsafeSystemRef<UnitMovementSystem>(handle).LastSearches;
         }
 
         /// <summary>Replaces a singleton's value, e.g. other economy rules before the first tick.</summary>
@@ -384,30 +418,6 @@ namespace Pit.Tests.Support
             }
         }
 
-        /// <summary>
-        /// A test world with <see cref="DisableDecisions"/> applied, then ticked <paramref name="ticks"/> times; a throw on
-        /// the way disposes the world before it goes on.
-        /// </summary>
-        public static SimTestWorld WithoutDecisions(ContentDefinitions? content = null, int ticks = 0)
-        {
-            var sim = new SimTestWorld(content);
-            try
-            {
-                sim.DisableDecisions();
-                for (int i = 0; i < ticks; i++)
-                {
-                    sim.Tick();
-                }
-            }
-            catch
-            {
-                sim.Dispose();
-                throw;
-            }
-
-            return sim;
-        }
-
         /// <summary>Switches off character and enemy AI, so intents and orders set by a test are the only ones.</summary>
         public void DisableDecisions()
         {
@@ -656,7 +666,10 @@ namespace Pit.Tests.Support
         public void Dispose()
         {
             World.Dispose();
-            _content.Dispose();
+            if (_content.IsCreated)
+            {
+                _content.Dispose();
+            }
         }
 
         /// <summary>One fixed step: advances the time by one tick, runs <paramref name="update"/>, then resets the update allocator.</summary>

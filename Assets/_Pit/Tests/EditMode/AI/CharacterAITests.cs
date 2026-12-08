@@ -4,6 +4,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Movement;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -11,6 +12,7 @@ using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Tests.AI
 {
@@ -110,6 +112,19 @@ namespace Pit.Tests.AI
         }
 
         [Test]
+        public void ControlMode_Unknown_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("hero", "warrior");
+
+            sim.SetControlMode(hero, (ControlMode)5);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo("Unknown control mode."));
+            Assert.That(sim.EntityManager.GetComponentData<Control>(hero).Mode, Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
         public void ManualCommand_RejectedWhenNotObserved()
         {
             using var sim = new SimTestWorld();
@@ -183,6 +198,304 @@ namespace Pit.Tests.AI
             }
 
             Assert.That(sim.EntityManager.Exists(reachable), Is.False, "the walled-in rat is nearer but unreachable");
+        }
+
+        /// <summary>
+        /// A path search that fails (a budget of one cell closes only the start) drops the target: the next decision picks
+        /// another enemy.
+        /// </summary>
+        [Test]
+        public void Autobattle_PathFails_PicksAnotherEnemy()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            var near = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 5.5f));
+            var far = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+
+            sim.Tick();
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.PathFailed, Is.True, "precondition: the path to the nearest rat failed");
+            Assert.That(path.PlannedTarget, Is.EqualTo(Position(sim, near)), "precondition: it went for the nearest rat");
+            // Back to the normal budget, so the walk to the next pick is found (a failed walk would end at once).
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, far)), "the dropped rat is skipped");
+        }
+
+        [Test]
+        public void Autobattle_DroppedTarget_NotPickedUntilRetryTicks()
+        {
+            using var sim = new SimTestWorld();
+            int retryTicks = DropOnlyRat(sim, out var hero, out _);
+
+            for (int tick = 1; tick < retryTicks; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, $"{tick} ticks after the drop, a path would be found now");
+            }
+        }
+
+        [Test]
+        public void Autobattle_DroppedTarget_PickedAgainAfterRetryTicks()
+        {
+            using var sim = new SimTestWorld();
+            int retryTicks = DropOnlyRat(sim, out var hero, out var rat);
+
+            sim.Tick(retryTicks);
+
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, rat)), "picked again in the tick UnreachableRetryTicks after the drop");
+        }
+
+        /// <summary>
+        /// Three unreachable rats (every search fails): each costs one failed search, then stays dropped, so over
+        /// UnreachableRetryTicks ticks there are at most three, not one per tick.
+        /// </summary>
+        [Test]
+        public void Autobattle_ThreeUnreachable_AtMostThreeFailedSearchesPerRetryTicks()
+        {
+            using var sim = new SimTestWorld();
+            int retryTicks = SetRetryTicks(sim, 20);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            Solo(sim, "arena");
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SetSearchBudget(1);
+
+            int failed = 0;
+            for (int tick = 0; tick < retryTicks; tick++)
+            {
+                sim.Tick();
+                failed += sim.LastPathSearches().FailedPaths;
+            }
+
+            Assert.That(failed, Is.EqualTo(3), "one failed search per rat, then each stays dropped");
+        }
+
+        /// <summary>
+        /// Five rats dropped one after another: the fifth drop replaces the oldest, so the first rat is picked again. The
+        /// replaced drop was still waiting, so the walk to it starts only at RepathTick.
+        /// </summary>
+        [Test]
+        public void Autobattle_FifthDrop_ReplacesOldest()
+        {
+            using var sim = new SimTestWorld();
+            SetRetryTicks(sim, 100);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            // Nearest first: each is picked after the ones before it are dropped.
+            var first = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            var fifth = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+
+            // Tick 1 fails toward the first rat; ticks 2 to 5 drop one rat each and fail toward the next.
+            sim.Tick(5);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PlannedTarget, Is.EqualTo(Position(sim, fifth)), "precondition: four rats dropped, the fifth failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "a waiting drop was pushed out: no new walk before RepathTick");
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            for (int tick = 0; tick < interval && !sim.EntityManager.IsComponentEnabled<MoveIntent>(hero); tick++)
+            {
+                sim.Tick();
+            }
+
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, first)), "the fifth drop pushed out the first, the oldest");
+        }
+
+        /// <summary>
+        /// Six unreachable rats (every search fails) are more than DroppedTarget.Capacity: once a drop pushes out an enemy
+        /// still waiting for its RetryTick, the character starts no walk toward a new target before its RepathTick, so it
+        /// fails at most one search per RepathIntervalTicks (main's rate), not one per tick, and keeps trying.
+        /// </summary>
+        [Test]
+        public void Autobattle_SixUnreachable_AtMostOneFailedSearchPerRepathInterval()
+        {
+            using var sim = new SimTestWorld();
+            SetRetryTicks(sim, 1000);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.SetSearchBudget(1);
+            int interval = sim.GetSingleton<MovementRules>().RepathIntervalTicks;
+            Assert.That(DroppedTarget.Capacity, Is.LessThan(6), "precondition: more unreachable rats than the drops remembered");
+
+            // Ticks 1 to 5 fail toward five rats; the drops of the first four fill DroppedTarget.
+            sim.Tick(5);
+            var failedTicks = new System.Collections.Generic.List<uint>();
+            for (int tick = 0; tick < interval * 4; tick++)
+            {
+                sim.Tick();
+                int failed = sim.LastPathSearches().FailedPaths;
+                Assert.That(failed, Is.LessThanOrEqualTo(1), "one character");
+                if (failed > 0)
+                {
+                    failedTicks.Add(sim.EntityManager.GetComponentData<PathState>(hero).SearchTick);
+                }
+            }
+
+            Assert.That(failedTicks.Count, Is.GreaterThanOrEqualTo(3), "it keeps trying the rats");
+            for (int i = 1; i < failedTicks.Count; i++)
+            {
+                Assert.That(failedTicks[i] - failedTicks[i - 1], Is.GreaterThanOrEqualTo((uint)interval), $"failed searches at ticks {string.Join(", ", failedTicks)}");
+            }
+        }
+
+        /// <summary>
+        /// Four unreachable rats fill DroppedTarget without pushing a waiting one out: the reachable rat behind them is
+        /// walked to in the decision that drops the fourth, with no wait for RepathTick.
+        /// </summary>
+        [Test]
+        public void Autobattle_FourUnreachable_ReachableOneWalkedToAtOnce()
+        {
+            using var sim = new SimTestWorld();
+            SetRetryTicks(sim, 100);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            // Nearest first: each is picked after the ones before it are dropped.
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 4.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(5.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(1.5f, 6.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(7.5f, 1.5f));
+            var reachable = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+
+            // Tick 1 fails toward the first rat; ticks 2 to 4 drop one rat each and fail toward the next.
+            sim.Tick(4);
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PathFailed, Is.True, "precondition: the fourth failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies.Length, Is.EqualTo(DroppedTarget.Capacity), "precondition: four dropped");
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, reachable)));
+        }
+
+        /// <summary>
+        /// A failed walk toward loot drops the enemy standing within RetargetDistance of the loot (Yura, 2026-12-08), as
+        /// a failed walk toward an enemy does.
+        /// </summary>
+        [Test]
+        public void Autobattle_LootWalkFails_DropsEnemyAtLoot()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            // 7 from the hero, beyond LootSafeRadius (5): the loot is walked to before the rat on it is fought.
+            var tail = sim.DropItem("rat_tail", 1, "arena", new float2(1.5f, 8.5f));
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 8.5f));
+            Assert.That(sim.GetSingleton<SimConfig>().LootSafeRadius, Is.LessThan(6f), "precondition");
+            sim.SetSearchBudget(1);
+
+            sim.Tick();
+            var path = sim.EntityManager.GetComponentData<PathState>(hero);
+            Assert.That(path.PathFailed, Is.True, "precondition: the walk failed");
+            Assert.That(path.PlannedTarget, Is.EqualTo(Position(sim, tail)), "precondition: it walked toward the loot");
+
+            sim.Tick();
+
+            var dropped = sim.EntityManager.GetComponentData<DroppedTarget>(hero).Enemies;
+            Assert.That(dropped.Length, Is.EqualTo(1));
+            Assert.That(dropped[0].Enemy, Is.EqualTo(rat));
+        }
+
+        /// <summary>A dropped rat that comes within basic attack range is still fought (it hits back in melee).</summary>
+        [Test]
+        public void Autobattle_DroppedTargetInReach_StillFought()
+        {
+            using var sim = new SimTestWorld();
+            DropOnlyRat(sim, out var hero, out var rat, retryTicks: 100);
+            for (int tick = 0; tick < 6; tick++)
+            {
+                sim.Tick();
+                Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False, "precondition: dropped, though a path would be found");
+            }
+
+            // 0.3 from the hero's edge: within the slash's 0.5.
+            sim.Teleport(rat, sim.LocalPosition(hero) + new float2(0f, 0.9f));
+            sim.Tick(10);
+
+            Assert.That(sim.EntityManager.GetComponentData<Health>(rat).Current, Is.LessThan(30));
+        }
+
+        /// <summary>
+        /// Only an enemy within RetargetDistance of the failed search's goal is dropped: a rat that moved farther from
+        /// that point is picked again (and its new spot is searched for).
+        /// </summary>
+        [Test]
+        public void Autobattle_EnemyFartherThanRetargetDistanceFromFailedGoal_NotDropped()
+        {
+            using var sim = new SimTestWorld();
+            sim.DisableSystem<EnemyDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 5.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PathFailed, Is.True, "precondition: the path failed");
+            sim.SetSearchBudget(budget);
+
+            // 1.0 from the failed goal, beyond RetargetDistance (0.5).
+            sim.Teleport(rat, new float2(2.5f, 5.5f));
+            Assert.That(sim.GetSingleton<MovementRules>().RetargetDistance, Is.LessThan(1f), "precondition");
+            sim.Tick();
+
+            Assert.That(MoveTarget(sim, hero), Is.EqualTo(Position(sim, rat)), "not dropped: it goes for the rat's new spot");
+        }
+
+        private int SetRetryTicks(SimTestWorld sim, int retryTicks)
+        {
+            var rules = sim.GetSingleton<DecisionRules>();
+            rules.UnreachableRetryTicks = retryTicks;
+            sim.SetSingleton(rules);
+            return retryTicks;
+        }
+
+        /// <summary>
+        /// A lone hero in the arena whose path to the only rat failed, then decided once more (the drop tick); the search
+        /// budget is back to normal, so a new search would find the path. Returns UnreachableRetryTicks.
+        /// </summary>
+        private int DropOnlyRat(SimTestWorld sim, out Entity hero, out Entity rat, int retryTicks = 10)
+        {
+            SetRetryTicks(sim, retryTicks);
+            sim.DisableSystem<EnemyDecisionSystem>();
+            hero = Solo(sim, "arena");
+            rat = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 5.5f));
+            int budget = sim.GetSingleton<MovementRules>().MaxSearchNodes;
+            sim.SetSearchBudget(1);
+            sim.Tick();
+            Assert.That(sim.EntityManager.GetComponentData<PathState>(hero).PathFailed, Is.True, "precondition: the path failed");
+            sim.SetSearchBudget(budget);
+
+            sim.Tick();
+            return retryTicks;
+        }
+
+        private float2 MoveTarget(SimTestWorld sim, Entity character)
+        {
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(character), Is.True, "it walks");
+            return sim.EntityManager.GetComponentData<MoveIntent>(character).TargetPosition;
+        }
+
+        private float2 Position(SimTestWorld sim, Entity unit)
+        {
+            return sim.EntityManager.GetComponentData<LocalTransform>(unit).Position.xy;
         }
 
         /// <summary>Test content whose field rat zone (its one cell (10, 10)) is enclosed by walls.</summary>

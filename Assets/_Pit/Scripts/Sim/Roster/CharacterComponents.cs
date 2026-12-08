@@ -18,6 +18,7 @@ namespace Pit.Sim.Roster
         public FixedString64Bytes Value;
     }
 
+    /// <summary>A new mode is also added to ManualCommandSystem's mode check, which rejects any other value.</summary>
     public enum ControlMode
     {
         Auto = 0,

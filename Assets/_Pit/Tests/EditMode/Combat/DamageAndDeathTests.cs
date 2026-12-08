@@ -183,11 +183,18 @@ namespace Pit.Tests.Combat
         /// </summary>
         private SimTestWorld NewSim()
         {
-            var sim = new SimTestWorld();
-            sim.DisableDecisions();
-            sim.DisableSystem<CharacterDeathSystem>();
-            sim.DisableSystem<EnemyDeathSystem>();
-            return sim;
+            var sim = new SimTestWorld(decisions: false);
+            try
+            {
+                sim.DisableSystem<CharacterDeathSystem>();
+                sim.DisableSystem<EnemyDeathSystem>();
+                return sim;
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
         }
 
         /// <summary>A warrior sent alone to the arena, with its health set.</summary>

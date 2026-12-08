@@ -627,7 +627,7 @@ namespace Pit.Tests.Combat
 
         private SimTestWorld NewSim(ContentDefinitions? content = null)
         {
-            return SimTestWorld.WithoutDecisions(content ?? SwingContent());
+            return new SimTestWorld(content ?? SwingContent(), decisions: false);
         }
 
         /// <summary>A warrior sent alone to the arena; it stands at the entry (1.5, 1.5).</summary>

@@ -6,7 +6,9 @@ namespace Pit.Sim.Navigation
     /// <summary>
     /// A* over a location's walkability grid. 8 directions in a fixed order, cost 10 straight / 14 diagonal,
     /// octile heuristic, no corner cutting. Only walls block; units are separated by physics.
-    /// Deterministic: open-set ties go to the node inserted first. At most <c>maxSearchNodes</c> cells are closed
+    /// Deterministic: among open nodes of equal score the one with the lower estimate to the goal goes first (on open
+    /// ground the search runs straight down the band of equally short paths instead of closing all of it), then the one
+    /// inserted first. At most <c>maxSearchNodes</c> cells are closed
     /// (expanded); when the budget runs out first the result is <see cref="PathResult.Partial"/>, a path to the closed
     /// cell with the lowest estimate to the goal (ties: the one closed first). A walkable start whose region (baked in
     /// <see cref="NavGridView"/>) does not hold the goal is NotFound before any search. Burst-compatible; all memory comes from a
@@ -57,7 +59,8 @@ namespace Pit.Sim.Navigation
             costs[startIndex] = 0;
             parents[startIndex] = -1;
             stamps[startIndex] = stamp;
-            Push(ref scratch.Open, new OpenNode { Index = startIndex, Score = Estimate(startCell, goalCell), Sequence = sequence++ });
+            int startEstimate = Estimate(startCell, goalCell);
+            Push(ref scratch.Open, new OpenNode { Index = startIndex, Score = startEstimate, Estimate = startEstimate, Sequence = sequence++ });
 
             var result = PathResult.NotFound;
             int closedCount = 0;
@@ -123,7 +126,8 @@ namespace Pit.Sim.Navigation
                     costs[nextIndex] = cost;
                     parents[nextIndex] = node.Index;
                     stamps[nextIndex] = stamp;
-                    Push(ref scratch.Open, new OpenNode { Index = nextIndex, Score = cost + Estimate(next, goalCell), Sequence = sequence++ });
+                    int nextEstimate = Estimate(next, goalCell);
+                    Push(ref scratch.Open, new OpenNode { Index = nextIndex, Score = cost + nextEstimate, Estimate = nextEstimate, Sequence = sequence++ });
                 }
             }
 
@@ -172,7 +176,7 @@ namespace Pit.Sim.Navigation
             }
         }
 
-        // Binary min-heap ordered by score, then by insertion sequence.
+        // Binary min-heap ordered by score, then by estimate to the goal, then by insertion sequence.
         private void Push(ref NativeList<OpenNode> heap, OpenNode node)
         {
             heap.Add(node);
@@ -230,11 +234,24 @@ namespace Pit.Sim.Navigation
         {
             public int Index;
             public int Score;
+            /// <summary>The heuristic part of <see cref="Score"/>: the estimate from this cell to the goal.</summary>
+            public int Estimate;
             public int Sequence;
 
+            /// <summary>Lower score first; equal scores go toward the goal (lower estimate), then first inserted first.</summary>
             public bool IsBefore(OpenNode other)
             {
-                return Score < other.Score || (Score == other.Score && Sequence < other.Sequence);
+                if (Score != other.Score)
+                {
+                    return Score < other.Score;
+                }
+
+                if (Estimate != other.Estimate)
+                {
+                    return Estimate < other.Estimate;
+                }
+
+                return Sequence < other.Sequence;
             }
         }
     }

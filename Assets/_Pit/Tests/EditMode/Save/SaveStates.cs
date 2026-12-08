@@ -22,6 +22,21 @@ namespace Pit.Tests.Save
         public SimTestWorld CreateFullState(out Entity a, out Entity b, out Entity equippedSword, out Entity soldSword)
         {
             var sim = new SimTestWorld();
+            try
+            {
+                Fill(sim, out a, out b, out equippedSword, out soldSword);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        private void Fill(SimTestWorld sim, out Entity a, out Entity b, out Entity equippedSword, out Entity soldSword)
+        {
             a = sim.Hire("a", "warrior");
             b = sim.Hire("b", "warrior");
             sim.Gold = 500;
@@ -56,7 +71,6 @@ namespace Pit.Tests.Save
             quests[0] = new ActiveQuest { QuestId = quests[0].QuestId, Progress = new int4(1, 0, 0, 0) };
             quests[1] = new ActiveQuest { QuestId = quests[1].QuestId, Progress = new int4(2, 1, 0, 0) };
             sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
-            return sim;
         }
 
         public Entity CreateInstance(SimTestWorld sim, string itemKey, int level)

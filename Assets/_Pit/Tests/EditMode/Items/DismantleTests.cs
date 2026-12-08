@@ -202,9 +202,17 @@ namespace Pit.Tests.Items
         /// <summary>A world after its first tick with one item in stash slot 0.</summary>
         private SimTestWorld StashWith(string itemKey)
         {
-            var sim = new SimTestWorld();
-            sim.Tick();
-            sim.Give(sim.Stash, itemKey, 1);
+            var sim = new SimTestWorld(ticks: 1);
+            try
+            {
+                sim.Give(sim.Stash, itemKey, 1);
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
             return sim;
         }
 
