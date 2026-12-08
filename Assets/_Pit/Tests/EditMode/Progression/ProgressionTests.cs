@@ -145,7 +145,7 @@ namespace Pit.Tests.Progression
         }
 
         [Test]
-        public void CharacterDeath_SoloGroupBackInHubKeepingProgress()
+        public void CharacterDeath_SoloGroup_LiesInLocationKeepingProgress()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -160,8 +160,8 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.False);
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(group), "it stays in its group");
             Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(1));
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "its last living member died");
-            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False, "nobody is fallen in the hub");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")), "a wiped group stays until Recall");
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "it lies there dead");
             var character = sim.EntityManager.GetComponentData<Character>(hero);
             Assert.That(character.Level, Is.EqualTo(2));
             Assert.That(character.Xp, Is.EqualTo(30));
@@ -185,8 +185,12 @@ namespace Pit.Tests.Progression
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
         }
 
+        /// <summary>
+        /// A wiped group is still in its location, so the location is simulated as before (Yura, 2026-12-08): the rat king
+        /// that killed the hero goes back home, and once killed it respawns on its zone's timer.
+        /// </summary>
         [Test]
-        public void AllMembersDie_GroupBackInHub_LocationKeepsTicking()
+        public void WipedGroup_LocationStaysSimulated()
         {
             using var sim = new SimTestWorld();
             var hero = SendParty(sim, "cellar", "hero")[0];
@@ -198,11 +202,20 @@ namespace Pit.Tests.Progression
                 sim.Tick();
             }
 
-            Assert.That(sim.EntityManager.GetBuffer<GroupMemberEntry>(group).Length, Is.EqualTo(1));
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: the hero died");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("cellar")), "the wiped group stays");
             Assert.DoesNotThrow(() => sim.Tick(100));
             var king = Enemies(sim, "rat_king").Single();
             Assert.That(math.distance(sim.LocalPosition(king), new float2(6.5f, 6.5f)), Is.LessThanOrEqualTo(0.2f), "the rat king went back home");
+
+            sim.RequestDamage(king, 100000);
+            sim.Tick();
+            Assert.That(Enemies(sim, "rat_king"), Is.Empty, "precondition: the king died");
+            // The zone's RespawnTicks is 300; a few ticks more for the spawn itself.
+            sim.Tick(310);
+
+            Assert.That(Enemies(sim, "rat_king").Length, Is.EqualTo(1), "its zone respawned it");
+            sim.AssertNoBodyLeaks();
         }
 
         [Test]
@@ -273,8 +286,8 @@ namespace Pit.Tests.Progression
             var rat = PoisonedRat(sim, source: heroes[0]);
             Kill(sim, heroes[0]);
             Kill(sim, heroes[1]);
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: the group was wiped");
-            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.False, "precondition: nobody is fallen in the hub");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("field")), "precondition: the wiped group lies there");
+            Assert.That(heroes.All(hero => sim.EntityManager.IsComponentEnabled<Fallen>(hero)), Is.True, "precondition: nobody is alive to credit");
 
             TickUntilRemoved(sim, rat);
 

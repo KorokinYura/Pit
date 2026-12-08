@@ -116,7 +116,8 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field (nobody died)");
+            Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field");
+            Assert.That(container.Resolve<Selection>().Selected, Is.Not.EqualTo(Entity.Null), "the hero is alive and selected (nobody died)");
             int living = _game.Living(fieldIndex).Length;
             var map = container.Resolve<MapView>().Instance;
             Assert.That(map, Is.Not.Null, "the field's map is drawn");

@@ -1,25 +1,30 @@
 using System.Collections.Generic;
 using Pit.Presentation.Map;
 using Pit.Sim.Combat;
+using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The fallen units of the watched location, drawn on in their views after the units are gone. A unit whose death a
-    /// frame sees (a <see cref="UnitDiedEvent"/> of the newest tick) keeps its view, taken out of the unit views' set: no
-    /// longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it plays die where the unit
-    /// fell, its health bar hidden, lies <see cref="PresentationConfig.CorpseSeconds"/>, fades over
+    /// The fallen units of the watched location that leave no body (enemies), drawn on in their views after the units are
+    /// gone. A character that leaves a body (<see cref="Fallen"/> enabled) is drawn by
+    /// <see cref="Bodies"/> instead, and its unit view is released as any gone entity's, so nothing is drawn twice.
+    /// A unit whose death a frame sees (a <see cref="UnitDiedEvent"/> of the newest tick) keeps its view, taken out of
+    /// the unit views' set: no longer a unit's view (not in <see cref="UnitViews.Visible"/>, so it can't be picked), it
+    /// plays die where the unit fell, its health bar hidden, lies <see cref="PresentationConfig.CorpseSeconds"/>, fades over
     /// <see cref="PresentationConfig.CorpseFadeSeconds"/> with all its gear and goes back to the pool whole (its tint and
     /// health bar back, no gear shown).
     /// A corpse reads nothing from the world; a death in a tick no frame saw leaves none, and a change of the watched
-    /// location releases every corpse. Reads the world only: the death events, through a read-only query.
+    /// location releases every corpse. Reads the world only: the death events, through a read-only query, and each
+    /// victim's <see cref="Fallen"/>.
     /// </summary>
     public sealed class Corpses
     {
+        private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
-        private readonly IsoProjection _projection;
+        private readonly UnitViewFactory _factory;
         private readonly TickClock _clock;
         private readonly UnitAnimator _animator;
         private readonly UnitLayers _layers;
@@ -27,10 +32,11 @@ namespace Pit.Presentation.Units
         private readonly EntityQuery _deathQuery;
         private readonly List<UnitView> _views = new List<UnitView>();
 
-        public Corpses(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitAnimator animator, UnitLayers layers, PresentationConfig config)
+        public Corpses(World world, WatchedLocation watched, UnitViewFactory factory, TickClock clock, UnitAnimator animator, UnitLayers layers, PresentationConfig config)
         {
+            _entityManager = world.EntityManager;
             _watched = watched;
-            _projection = projection;
+            _factory = factory;
             _clock = clock;
             _animator = animator;
             _layers = layers;
@@ -71,25 +77,21 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Every unit of the watched location that died in the newest tick and still has a view becomes a corpse where it
-        /// fell (the event's position), its health bar and off hand hidden, playing die.
+        /// Every unit of the watched location that died in the newest tick, left no body and still has a view becomes a
+        /// corpse where it fell (the event's position), its health bar and off hand hidden, playing die.
         /// </summary>
         private void Bury(EntityViewSet<UnitView> unitViews, float now)
         {
+            _entityManager.CompleteDependencyBeforeRO<Fallen>();
             using var deaths = _deathQuery.ToComponentDataArray<UnitDiedEvent>(Allocator.Temp);
             foreach (var death in deaths)
             {
-                if (death.LocationIndex != _watched.Index || !unitViews.TryTake(death.Victim, out var view))
+                if (death.LocationIndex != _watched.Index || HasBody(death.Victim) || !unitViews.TryTake(death.Victim, out var view))
                 {
                     continue;
                 }
 
-                var position = death.Position - _watched.Origin;
-                view.Previous = position;
-                view.Current = position;
-                var viewPosition = _projection.ToView(position);
-                view.Root.transform.localPosition = viewPosition;
-                view.Position = viewPosition;
+                _factory.PlaceStill(view, death.Position - _watched.Origin);
                 view.HealthBar.gameObject.SetActive(false);
                 _layers.HideOffHand(view);
                 _animator.Fall(view, now);
@@ -123,6 +125,12 @@ namespace Pit.Presentation.Units
                     _layers.Fade(view, share);
                 }
             }
+        }
+
+        /// <summary>A character that fell in its group, its body lying there (an enemy is destroyed).</summary>
+        private bool HasBody(Entity victim)
+        {
+            return _entityManager.HasComponent<Fallen>(victim) && _entityManager.IsComponentEnabled<Fallen>(victim);
         }
 
         private void ReleaseAll(EntityViewSet<UnitView> unitViews)

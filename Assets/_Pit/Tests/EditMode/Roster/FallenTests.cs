@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Skills;
 using Pit.Sim.Stats;
@@ -18,7 +19,7 @@ namespace Pit.Tests.Roster
     public sealed class FallenTests
     {
         [Test]
-        public void Death_KeepsMembershipAndFallsToHub()
+        public void Death_KeepsMembershipAndFalls()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -37,63 +38,77 @@ namespace Pit.Tests.Roster
             Assert.That(entities.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")), "b still lives there");
         }
 
+        /// <summary>
+        /// The last living member's death leaves the group in its location, everyone fallen (Yura, 2026-12-08); a recall
+        /// then brings it to the hub with nobody fallen, and the next send gives everyone the real full health (an effect
+        /// that lowered b's MaxHp ended with its death).
+        /// </summary>
         [Test]
-        public void LastLivingMemberDies_WholeGroupInHub_NoneFallen()
+        public void LastLivingMemberDies_GroupStays_RecallAndSendAtFullHealth()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
             var heroes = SendParty(sim, "arena", "a", "b");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
-            // An effect that lowered b's MaxHp ends with its death: the next send gives the real full health.
             sim.EntityManager.GetBuffer<StatModifier>(heroes[1]).Add(new StatModifier { Stat = StatType.MaxHp, Flat = -50, SourceEffectId = new ContentId("battle_cry_fx") });
             sim.EntityManager.SetComponentEnabled<StatsDirty>(heroes[1], true);
             sim.Tick();
 
             Kill(sim, heroes[1]);
 
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(Members(sim, group), Is.EqualTo(heroes));
             foreach (var hero in heroes)
             {
-                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True);
                 Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(group));
             }
 
+            sim.Recall(group);
             sim.SendGroup(group, "arena");
 
             foreach (var hero in heroes)
             {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False);
                 Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.True);
                 Assert.That(sim.EntityManager.GetComponentData<Health>(hero).Current, Is.EqualTo(100));
             }
         }
 
         [Test]
-        public void LastTwoLivingDieInOneTick_WholeGroupInHub_NoneFallen()
+        public void LastTwoLivingDieInOneTick_GroupStays_EveryoneLies()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
             var heroes = SendParty(sim, "arena", "a", "b", "c");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
+            var firstBody = sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body;
 
             sim.RequestDamage(heroes[1], 1000);
             sim.RequestDamage(heroes[2], 1000);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
+            Assert.That(sim.CountEntitiesWith<FallenBody>(), Is.EqualTo(3), "a's earlier body and one for each of this tick");
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body, Is.EqualTo(firstBody));
+            sim.AssertNoBodyLeaks();
+
+            Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
             Assert.That(Members(sim, group), Is.EqualTo(heroes));
-            foreach (var hero in heroes)
+            Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Tick, Is.EqualTo(sim.CurrentTick - 1), "a fell a tick earlier");
+            for (int i = 1; i < heroes.Length; i++)
             {
-                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.False);
-                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(hero), Is.False);
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[i]), Is.True);
+                Assert.That(sim.EntityManager.GetComponentData<Fallen>(heroes[i]).Tick, Is.EqualTo(sim.CurrentTick));
+                Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[i]), Is.False);
             }
         }
 
         /// <summary>
         /// The rejoin plays back in the command group, before damage and death outcomes of the same tick, so the rejoined
-        /// member is a living unit when the last other member dies: the group stays and only the dead one falls.
+        /// member is a living unit when the last other member dies: it stays alive with full health, and only the dead
+        /// one falls.
         /// </summary>
         [Test]
         public void Rejoin_InTheTickTheLastLivingMemberDies_GroupStaysWithTheRejoined()
@@ -103,9 +118,16 @@ namespace Pit.Tests.Roster
             var heroes = SendParty(sim, "arena", "a", "b");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
+            var firstBody = sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body;
 
             sim.RequestDamage(heroes[1], 1000);
             sim.Rejoin(group);
+
+            Assert.That(sim.EntityManager.Exists(firstBody), Is.False, "the rejoined member's body is gone");
+            Assert.That(sim.CountEntitiesWith<FallenBody>(), Is.EqualTo(1));
+            var body = sim.EntityManager.GetComponentData<Fallen>(heroes[1]).Body;
+            Assert.That(sim.EntityManager.GetComponentData<FallenBody>(body).Character, Is.EqualTo(heroes[1]), "the one body is b's");
+            sim.AssertNoBodyLeaks();
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
@@ -174,6 +196,35 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "learning is for the hub");
             Assert.That(finalStats.MaxHp, Is.EqualTo(110));
             Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(finalStats.MaxHp));
+        }
+
+        /// <summary>
+        /// Rejoin runs before item commands and raises the member in its own playback, so an own inventory → equipment
+        /// move requested in the Rejoin tick finds it alive in the location and equips (a field equip after arrival).
+        /// </summary>
+        [Test]
+        public void Rejoin_WithOwnInventoryToEquipmentMoveInTheSameTick_Equips()
+        {
+            using var sim = new SimTestWorld();
+            var config = sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 3;
+            sim.SetSingleton(config);
+            sim.DisableDecisions();
+            var heroes = SendParty(sim, "arena", "a", "b");
+            var group = GroupOf(sim, heroes[0]);
+            Kill(sim, heroes[0]);
+            sim.Tick(3);
+            int helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            sim.Put(sim.InventoryOf(heroes[0]), 0, "leather_cap", 1);
+            var move = sim.EntityManager.CreateEntity();
+            sim.EntityManager.AddComponentData(move, new MoveItemRequest { From = sim.InventoryOf(heroes[0]), FromSlot = 0, ItemId = new ContentId("leather_cap"), To = sim.EquipmentOf(heroes[0]), ToSlot = helmet });
+
+            sim.Rejoin(group);
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(heroes[0]), Is.False, "rejoined");
+            Assert.That(sim.SeenStack(sim.EquipmentOf(heroes[0]), helmet).ItemId, Is.EqualTo(new ContentId("leather_cap")));
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).IsEmpty, Is.True);
         }
 
         /// <summary>Cooldowns are ready ticks kept on the character: death and Rejoin don't reset them (Yura, 2026-12-06).</summary>
@@ -372,9 +423,12 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
         }
 
-        /// <summary>A fallen character is in the hub: it may take items from the stash like any character there.</summary>
+        /// <summary>
+        /// A fallen character lies in its group's location, not in the hub: it takes no items from the stash until its
+        /// group is back in the hub (here by a recall), where it is alive again like the rest.
+        /// </summary>
         [Test]
-        public void FallenCharacter_TakesItemsInTheHub()
+        public void FallenCharacter_TakesItemsOnlyOnceItsGroupIsInTheHub()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -383,11 +437,14 @@ namespace Pit.Tests.Roster
             sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 3);
 
             sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[0]), 0);
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "a is dead in the arena");
+            Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).IsEmpty, Is.True);
+
+            sim.Recall(GroupOf(sim, heroes[0]));
+            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[0]), 0);
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(sim.SeenStack(sim.InventoryOf(heroes[0]), 0).Count, Is.EqualTo(3));
-            sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(heroes[1]), 0);
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "b is still out in the arena");
         }
 
         /// <summary>Hires warriors with the given names in order, groups them and sends the group to the location.</summary>

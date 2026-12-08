@@ -18,7 +18,8 @@ namespace Pit.Sim.Items
     /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
     /// demand it) back into the source container. A move that can't be completed, or that would leave a two-handed weapon
     /// next to an off-hand item, is rejected and leaves every container as it was. Changed equipment flags the owner's
-    /// permanent stats.
+    /// permanent stats. A fallen character takes no orders: any move from or to its containers is rejected (only the
+    /// unload, UnloadInventorySystem, moves its items).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ManualCommandSystem))]
@@ -48,8 +49,8 @@ namespace Pit.Sim.Items
                     equipment,
                     SystemAPI.GetComponentLookup<SharedStash>(true),
                     SystemAPI.GetComponentLookup<GroupMember>(true),
-                    SystemAPI.GetComponentLookup<Group>(true),
-                    SystemAPI.GetComponentLookup<Fallen>(true)),
+                    SystemAPI.GetComponentLookup<Group>(true)),
+                Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
                 Inventories = inventories,
                 Equipment = equipment,
                 StatsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>(),
@@ -141,6 +142,7 @@ namespace Pit.Sim.Items
         private struct ItemMover
         {
             public ItemContainers Containers;
+            public ComponentLookup<Fallen> Fallen;
             public BufferLookup<InventorySlot> Inventories;
             public BufferLookup<EquipmentSlot> Equipment;
             public ComponentLookup<PermanentStatsChanged> StatsChanged;
@@ -154,6 +156,12 @@ namespace Pit.Sim.Items
                 if (!Containers.Exists(from) || !Containers.Exists(to))
                 {
                     reason = "Item container does not exist.";
+                    return false;
+                }
+
+                if (Containers.IsFallen(from.Owner, Fallen) || Containers.IsFallen(to.Owner, Fallen))
+                {
+                    reason = "A dead character takes no item orders.";
                     return false;
                 }
 

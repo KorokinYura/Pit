@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 not started (a fresh thread starts it).
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 not started (a fresh thread starts it).
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: drawn from the front only, two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
@@ -10,9 +10,9 @@
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, VContainer 1.19, Unity Test Framework (EditMode; PlayMode smoke and rendered performance tests through `tools/run-editmode-tests.ps1`); art: Python 3 + Pillow + NumPy in the cloud (`/mnt/project-files/art/`).
 
-**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: bodies stay in the location" with "The body" and "Leader after Rejoin", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
+**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics" with "Dead characters' bodies", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
 
-**Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
+**Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). (9) **added in M1:** when the whole group dies it stays in its location, every member a body, the location still watchable, until Recall (option B, Task 5b; replaces the wipe returning the group to the hub at once). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
 
 **Out of this plan:** patrols, packs, spawn spread, temperament and leash (all stay planned), the resurrection skill (later; it will target the body), the character editor and the group window (Plan 05), more bandit kinds, a face layer, cellar and hub tiles. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
 
@@ -22,7 +22,7 @@
 
 | Milestone | Tasks | What Yura sees |
 |---|---|---|
-| M1 — bodies stay | 1–5 | Press Play, let a character die in the field: it lies where it fell (today's placeholder art), the others keep fighting; the debug panel shows it as dead in the field and won't give it an item; Rejoin: the body disappears, the character appears at the entry and walks to its group while the second member leads; save and reload: the dead member lies at the entry |
+| M1 — bodies stay | 1–5, 5b | Press Play, let a character die in the field: it lies where it fell (today's placeholder art), the others keep fighting; the debug panel shows it as dead in the field and won't give it an item; Rejoin: the body disappears, the character appears at the entry and walks to its group while the second member leads; save and reload: the dead member lies at the entry; the whole group dies: everyone lies, the location stays on screen, Recall brings them back (Task 5b, Yura 2026-12-08) |
 | M2 — the new character look | 6–10 | Characters drawn in the new style from the front only: a male or female bare body with its own hair, beard and skin, wearing the redrawn gear; a cloth cloak and a cloth hood in the general store; the debug panel changes a character's body, hair, beard and skin |
 | M3 — the enemies redrawn | 11–13 | Rats, the rat king, wolves and bandits in the same style; bandits differ by hair and beard; the rendered performance tests on the big field still under their ceilings |
 
@@ -78,7 +78,7 @@ Assets/_Pit/Content/Items/cloth_cloak.asset, cloth_hood.asset   new (Task 7)
 
 ### System order after this plan (only the changes)
 
-- `RejoinArrivalSystem` runs in the AI group right before `CharacterDecisionSystem`, after movement of the previous tick has settled (it reads positions and clears `Rejoining`; the decision in the same tick already sees the cleared tag).
+- `RejoinArrivalSystem` runs in `SimInputGroup`, after `EnemyDecisionSystem` and right before `CharacterDecisionSystem`, after movement of the previous tick has settled (it reads positions and clears `Rejoining`; the decision in the same tick already sees the cleared tag).
 - `CharacterDeathSystem`, `RejoinGroupSystem`, `RecallGroupSystem`, `SendGroupSystem` keep their places.
 
 ---
@@ -176,7 +176,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 ```
 
 - [ ] **Step 2: Run, expect failures.**
-- [ ] **Step 3: Implement.** `RejoinArrivalSystem` iterates only enabled `Rejoining` (an empty query costs nothing); no per-tick allocation outside Temp.
+- [ ] **Step 3: Implement.** `RejoinArrivalSystem` iterates only enabled `Rejoining` (an empty query costs one `IsEmpty` check); no per-tick allocation outside Temp.
 - [ ] **Step 4: Run the whole EditMode suite** plus the AI stress test (`tools/run-editmode-tests.ps1` only if the editor is closed; otherwise listed as pending).
 - [ ] **Step 5: Commit** `feat: a rejoined leader walks to its group first (Death Task 3)`.
 
@@ -210,7 +210,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 **Reviewers:** architecture, design, performance
 
 **Files:**
-- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`, disposed with it; synced inside `UnitViews.Sync` after the living units are drawn and before `Corpses` and `EndFrame`, so a dying unit's view is still there to read its facing): its own `EntityViewSet<UnitView>` over a read-only query of `FallenBody` + `LocalTransform` + `LocationId` (views from `UnitViewFactory`, its own pool, never mixed with the unit views'), synced on a new tick or a watched-location change: a new view is styled from the body's character (`Character.ClassId` look, `EquipmentSlot` gear) and, when that character's `UnitDiedEvent` is in the newest tick, plays die from frame 0 facing as the unit's view faced (read with `TryGet`, never taken), else shows the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; a body gone → its view is restored and released by its set
+- Create: `Presentation/Units/Bodies.cs` (injected into `UnitViews`, a singleton the container disposes, `UnitViews` does not own it; synced inside `UnitViews.Sync` after the living units are drawn and before `Corpses` and `EndFrame`, so a dying unit's view is still there to read its facing): its own `EntityViewSet<UnitView>` over a read-only query of `FallenBody` + `LocalTransform` + `LocationId` (views from `UnitViewFactory`, its own pool, never mixed with the unit views'), synced on a new tick or a watched-location change: a new view is styled from the body's character (`Character.ClassId` look, `EquipmentSlot` gear) and, when that character's `UnitDiedEvent` is in the newest tick, plays die from frame 0 facing as the unit's view faced (read with `TryGet`, never taken), else shows the die clip's last frame; health bar hidden, never in `Visible` (not pickable); off hand not drawn (existing rule); no fade; a body gone → its view is restored and released by its set
 - Modify: `Presentation/Units/Corpses.cs` (skips a victim whose `Fallen` is enabled: a character with a body; its unit view is released as any gone entity's, so nothing is drawn twice; a wiped group's last death is unchanged), `UnitViews.cs`, `PresentationInstaller.cs`
 - Modify: `docs/architecture/presentation.md` ("Swings and deaths on screen": bodies), `docs/design/interface-and-graphics.md` (corpse line 60: enemies only, characters lie until their body is gone; in line 61 only the sentence about a rejoined character next to its own fading body goes, the wipe sentence stays; the bodies bullet of "Planned: the new character look" moves into the current rules)
 - Test: `Tests/EditMode/Presentation/BodiesTests.cs` (new), `UnitViewsTests.cs`, `SelectionTests.cs`
@@ -225,13 +225,48 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 [Test] public void Body_DrawsGear_OffHandHidden()
 [Test] public void EnemyCorpse_StillFades()
 [Test] public void SelectedDies_NextLivingSelected()               // existing rule, with the body on screen
-[Test] public void Sync_NoBodies_NoAllocation()                     // the 250-view performance pattern: an empty query costs nothing
+[Test] public void Sync_NoBodies_NoAllocation()                     // the 250-view performance pattern: an empty query costs one IsEmpty check
 ```
 
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke and rendered tests through `tools/run-editmode-tests.ps1` (editor closed, or pending in the report).**
 - [ ] **Step 5: Commit** `feat: bodies lie on screen until Rejoin (Death Task 5)`, then the M1 PR (Status line, roadmap, README state paragraph as its last change).
+
+### Task 5b: A wiped group lies in its location until Recall
+
+**Reviewers:** architecture, design, performance
+
+Yura (2026-12-08, in the M1 thread, option B): when the whole group dies, its members' bodies stay and the location can still be watched; the group stays in its location, every member dead with a body, until the player recalls it. This replaces the rule that the wipe brings everyone back to the hub at once (Yura, 2026-12-05). **[builder, Yura said "норм"]** Rejoin keeps working for a group with nobody alive (after `RejoinDelayTicks` a member arrives at the entry; with nobody else alive the first one back leads, Task 3's rule); the location keeps being simulated (a group is in it); a group saved with every member dead loads in its location with the bodies at the entry.
+
+**Files:**
+- Modify: `Sim/Progression/CharacterDeathSystem.cs` (no wipe branch: every dying member with a group falls through `FallenMembers.Fall`, the group keeps its `Location`; the `wipedGroups` set and the wipe's `Raise`/`Rejoining` code go), `Sim/Roster/RejoinGroupSystem.cs` (works with no living member), `RecallGroupSystem.cs` (an all-dead group is recalled like any other), `SendGroupSystem.cs` + `EntryFormation` (a reentering group with nobody alive lays only bodies: today it rejects a send with no living member), `Save/SaveLoader.cs` (an all-fallen group in a location is restored like any other, with `ReenterLocation`; the "every member fallen → hub" repair and its warning go; the Task 4 hub-saved repair stays), anything else that assumed a group in a location has a living member (grep `HasLivingMember`, `LivingUnits`, `GroupLeaders.LeaderOf` returning `Entity.Null`, the location freeze rule's group count, kill credit)
+- Modify: `Presentation/` only if needed: the screen no longer switches to the hub view on a wipe (the group stays watched); with no living member nothing is selected and the camera stays where it is (existing rules, check them); the wipe's deaths are bodies (`Corpses` skips them because `Fallen` is enabled)
+- Modify: `docs/design/characters-and-progression.md` (Groups: "A group stays in its location while at least one member is alive" → until Recall; Death: the wipe rule), `interface-and-graphics.md` (line 61 goes: the last death is a body like the others; the watched group stays watched, nothing selected), `world-and-locations.md:54` (a group farms until recalled; the wipe line), README (Saving: an all-dead group loads in its location), keeping the planned tutorial and boss-run lines consistent (the tutorial's "wiped-out group comes back at the camp's entry" and the boss run's "ends when the group is wiped out" stay planned; say how they relate to this rule in one clause each if they now read wrong); `docs/architecture/dots-guidelines.md` (4.4 body lifecycle, 4.9 load)
+- Test: `Tests/EditMode/Roster/BodyTests.cs`, `FallenTests.cs` (wipe tests rewritten: the group stays), `AI/RejoinLeaderTests.cs`, `Save/SaveLoaderTests.cs` (`Load_AllFallen_GroupInHub_NoBodies` becomes `Load_AllFallen_StaysInLocation_BodiesAtEntry`), `Presentation/UnitViewsTests.cs` / `BodiesTests.cs` / `SelectionTests.cs` (`WipedGroupInTheWatchedLocation_LastDeath_StillACorpse` becomes a body)
+
+**Interfaces:**
+- Consumes: `FallenMembers.Fall/Raise` (Task 1), `Rejoining` and `GroupLeaders.Fill` (Task 3), `EntryFormation.Place(arriving, location, lying, lyingSpots)` and `TakesHubActions` (Task 4), `Bodies` (Task 5).
+- Produces: no new types. A group in a location may have no living member; `GroupLeaders.LeaderOf` is `Entity.Null` for it.
+
+- [ ] **Step 1: Write failing tests**
+
+```csharp
+[Test] public void LastMemberDies_GroupStaysInLocation_AllBodies()       // one body per member, Group.Location unchanged, AssertNoBodyLeaks
+[Test] public void AllDieSameTick_GroupStays_AllBodies()
+[Test] public void WipedGroup_Recall_AllInHubAlive_NoBodies()
+[Test] public void WipedGroup_Rejoin_FirstBackLeadsAtOnce()              // after RejoinDelayTicks: at the entry, its body gone, leads (nobody else alive)
+[Test] public void WipedGroup_LocationStaysSimulated()                    // enemies still act / spawn timers run (the freeze rule counts the group)
+[Test] public void WipedGroup_DeadMembers_TakeNoHubActions()              // IsInHub false; Unload still works
+[Test] public void Load_AllFallen_StaysInLocation_BodiesAtEntry()         // replaces Load_AllFallen_GroupInHub_NoBodies; no warning
+[Test] public void WatchedGroupWiped_StaysWatched_NothingSelected_BodiesDrawn()   // presentation: no switch to the hub view, the last death plays die and lies
+[Test] public void Soak_WithWipes_NoBodyLeaks()                           // the Task 1 soak with wipes allowed, AssertNoBodyLeaks every tick
+```
+
+- [ ] **Step 2: Run, expect failures.**
+- [ ] **Step 3: Implement.** Keep `FallenMembers` the only writer of bodies. A group with nobody alive is an ordinary group in a location for every system; nothing new is saved.
+- [ ] **Step 4: Run the whole EditMode suite; the PlayMode smoke and rendered tests through `tools/run-editmode-tests.ps1` (editor closed).**
+- [ ] **Step 5: Commit** `feat: a wiped group lies in its location until Recall (Death Task 5b)`.
 
 ---
 

@@ -16,11 +16,12 @@ namespace Pit.Tests.Balance
     /// <summary>
     /// One balance run in progress, in its own world: the group is out farming, <see cref="Advance"/> plays it on in
     /// pieces (so a long run can let editor frames pass in between, which free the engine's per-frame temporary memory)
-    /// and <see cref="Finish"/> measures it. Every tick it first queues the player's orders: a send once the group is
-    /// wiped out (back in the hub), and every few game minutes (and on the last tick) an unload of every character, so
-    /// full inventories never cap the loot. With more than one character a fallen member is not sent back with a Rejoin
-    /// (RejoinDelayTicks stays 0 and the game has no auto-Rejoin): only a wiped group is sent again, so the numbers
-    /// of a multi-character scenario are lower bounds.
+    /// and <see cref="Finish"/> measures it. Every tick it first queues the player's orders: a recall once the group is
+    /// wiped out (every member dead, lying in the location until Recall), a send once it is back in the hub, and every
+    /// few game minutes (and on the last tick) an unload of every character, so full inventories never cap the loot.
+    /// With more than one character a fallen member is not sent back with a Rejoin (RejoinDelayTicks stays 0 and the
+    /// game has no auto-Rejoin): only a wiped group is recalled and sent again, so the numbers of a multi-character
+    /// scenario are lower bounds.
     /// </summary>
     public sealed class BalanceSession : IDisposable
     {
@@ -109,15 +110,20 @@ namespace Pit.Tests.Balance
             var entities = _sim.EntityManager;
             if (entities.GetComponentData<Group>(_group).Location == Entity.Null)
             {
-                // Wiped out: every member died and the group is back in the hub.
-                Queue(new SendGroupRequest { Group = _group, LocationId = _location });
+                // Recalled after a wipe: out again.
+                _sim.Queue(new SendGroupRequest { Group = _group, LocationId = _location });
+            }
+            else if (_characters.All(character => entities.IsComponentEnabled<Fallen>(character)))
+            {
+                // Wiped out: every member lies dead in the location until a recall.
+                _sim.Queue(new RecallGroupRequest { Group = _group });
             }
 
             if (unload)
             {
                 foreach (var character in _characters)
                 {
-                    Queue(new UnloadInventoryRequest { Character = character });
+                    _sim.Queue(new UnloadInventoryRequest { Character = character });
                 }
             }
         }
@@ -157,13 +163,6 @@ namespace Pit.Tests.Balance
             }
 
             return value;
-        }
-
-        private void Queue<T>(T request) where T : unmanaged, IComponentData
-        {
-            var entities = _sim.EntityManager;
-            var entity = entities.CreateEntity();
-            entities.AddComponentData(entity, request);
         }
     }
 }

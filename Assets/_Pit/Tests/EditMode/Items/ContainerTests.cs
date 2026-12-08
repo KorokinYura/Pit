@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
@@ -267,6 +268,28 @@ namespace Pit.Tests.Items
 
             sim.Recall(group);
             Assert.That(sim.CreateItemContainers().IsInHub(sim.InventoryOf(hero)), Is.True);
+        }
+
+        /// <summary>
+        /// A dead character takes no hub actions. A fallen member's group is in the hub only right after a load, before its
+        /// send: the member counts as in the hub there, yet takes no hub action; its living fellow and the stash do.
+        /// </summary>
+        [Test]
+        public void TakesHubActions_FallenMemberOfHubGroup_No()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.Hire("a", "warrior");
+            var living = sim.Hire("b", "warrior");
+            sim.CreateGroup(dead, living);
+            sim.EntityManager.SetComponentEnabled<Fallen>(dead, true);
+            var containers = sim.CreateItemContainers();
+            var fallen = sim.GetLookup<Fallen>();
+
+            Assert.That(containers.IsInHub(sim.InventoryOf(dead)), Is.True);
+            Assert.That(containers.TakesHubActions(sim.InventoryOf(dead), fallen), Is.False);
+            Assert.That(containers.TakesHubActions(sim.EquipmentOf(dead), fallen), Is.False);
+            Assert.That(containers.TakesHubActions(sim.InventoryOf(living), fallen), Is.True);
+            Assert.That(containers.TakesHubActions(sim.InventoryOf(sim.Stash), fallen), Is.True);
         }
 
         [Test]

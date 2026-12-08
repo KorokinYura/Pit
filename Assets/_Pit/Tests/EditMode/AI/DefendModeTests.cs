@@ -237,11 +237,11 @@ namespace Pit.Tests.AI
         }
 
         /// <summary>
-        /// The first member is the leader again as soon as it rejoins: it appears at the entry and the member that led
-        /// meanwhile, idle and beyond RegroupDistance of it, walks back to it.
+        /// A first member that rejoins does not lead at once (Yura, 2026-12-08): it appears at the entry and walks to the
+        /// member that leads meanwhile, which stands, idle, beyond RegroupDistance of it.
         /// </summary>
         [Test]
-        public void Defend_FirstMemberRejoins_LeadsAtOnce_IdleMembersWalkBack()
+        public void Defend_FirstMemberRejoins_WalksToTheMemberLeadingMeanwhile()
         {
             using var sim = new SimTestWorld();
             SetRegroup(sim, 4f, 2f);
@@ -257,9 +257,9 @@ namespace Pit.Tests.AI
 
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(leader), Is.True, "precondition: it is back");
             float edgeDistance = math.distance(Position(sim, member), Position(sim, leader)) - 0.6f;
-            Assert.That(edgeDistance, Is.GreaterThan(4f), "precondition: the member stands beyond RegroupDistance of the entry");
-            Assert.That(MoveTarget(sim, member), Is.EqualTo(Position(sim, leader)), "the member walks back to the rejoined first member");
-            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(leader), Is.False, "the first member leads: it stands at the entry");
+            Assert.That(edgeDistance, Is.GreaterThan(4f), "precondition: the member stands beyond RegroupDistance of it");
+            Assert.That(MoveTarget(sim, leader), Is.EqualTo(Position(sim, member)), "the rejoined first member walks to its group");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(member), Is.False, "the member leads meanwhile: it stands");
         }
 
         [Test]

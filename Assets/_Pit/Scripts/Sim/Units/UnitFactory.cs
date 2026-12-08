@@ -20,7 +20,7 @@ namespace Pit.Sim.Units
     /// Records, into a command buffer, the components that turn an entity into a unit in a location
     /// (transform, physics body, combat state, intents, swing) and removes them again when it leaves. Skill cooldowns are not
     /// among them: a character keeps its SkillCooldown buffer (ready ticks) from hire on, so leaving a location (death,
-    /// recall, wipe) never resets them; an enemy gets its buffer when it is created.
+    /// recall) never resets them; an enemy gets its buffer when it is created.
     /// </summary>
     public struct UnitFactory
     {

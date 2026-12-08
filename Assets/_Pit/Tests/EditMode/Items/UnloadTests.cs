@@ -67,6 +67,24 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsLocked, Is.True);
         }
 
+        /// <summary>A lock moves nothing and decides what Unload leaves, so a dead member's slots still lock and unlock.</summary>
+        [Test]
+        public void Lock_DeadMember_Allowed()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            sim.Put(sim.InventoryOf(dead), 0, "rat_tail", 4);
+
+            sim.SetItemLock(sim.InventoryOf(dead), 0, true);
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.InventoryOf(dead), 0).IsLocked, Is.True);
+
+            sim.SetItemLock(sim.InventoryOf(dead), 0, false);
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.InventoryOf(dead), 0).IsLocked, Is.False);
+            AssertSlot(sim, sim.InventoryOf(dead), 0, "rat_tail", 4);
+        }
+
         [Test]
         public void Lock_EmptyOrEquipmentSlot_Rejected()
         {
@@ -128,6 +146,24 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));
+        }
+
+        /// <summary>A dead character takes no item orders, but its unlocked items still unload to the stash from anywhere.</summary>
+        [Test]
+        public void Unload_DeadMember_Works()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            sim.Put(sim.InventoryOf(dead), 0, "rat_tail", 5);
+            sim.Put(sim.InventoryOf(dead), 1, "leather_cap", 1, isLocked: true);
+
+            sim.Unload(dead);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 5);
+            Assert.That(Get(sim, sim.InventoryOf(dead), 0).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(dead), 1, "leather_cap", 1);
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "still dead");
         }
 
         [Test]

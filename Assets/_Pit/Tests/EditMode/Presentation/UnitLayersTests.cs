@@ -8,6 +8,7 @@ using Pit.Presentation.Units;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -34,6 +35,7 @@ namespace Pit.Tests.Presentation
         private TickClock _clock = null!;
         private IsoProjection _projection = null!;
         private UnitLayers _layers = null!;
+        private Bodies _bodies = null!;
         private UnitViews _views = null!;
         private BodyLook _warrior = null!;
         private Entity _hero;
@@ -72,8 +74,8 @@ namespace Pit.Tests.Presentation
             _projection = new IsoProjection(_rig.Scene);
             _layers = new UnitLayers(assets, _rig.Config);
             var animator = new UnitAnimator(_rig.Config, _layers);
-            var corpses = new Corpses(_sim.World, _watched, _projection, _clock, animator, _layers, _rig.Config);
-            _views = new UnitViews(_sim.World, _watched, _projection, _clock, new UnitViewFactory(_rig.Scene, _rig.Config), new UnitLooks(assets, _rig.Config), _layers, animator, corpses, _rig.Config, _rig.Destroyer);
+            var looks = new UnitLooks(assets, _rig.Config);
+            _views = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies, looks, _layers, animator);
 
             _hero = _sim.Hire("hero", "warrior");
             _group = _sim.CreateGroup(_hero);
@@ -85,6 +87,7 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             _views?.Dispose();
+            _bodies?.Dispose();
             _rig?.Dispose();
             _sim?.Dispose();
             foreach (var created in _created)
@@ -94,6 +97,7 @@ namespace Pit.Tests.Presentation
 
             _created.Clear();
             _views = null!;
+            _bodies = null!;
             _rig = null!;
             _sim = null!;
         }
@@ -255,7 +259,7 @@ namespace Pit.Tests.Presentation
             _rig.Config.FrontLayerOrder = order;
             LogAssert.Expect(LogType.Error, new Regex("FrontLayerOrder"));
             var layers = new UnitLayers(_rig.Assets, _rig.Config);
-            var factory = new UnitViewFactory(_rig.Scene, _rig.Config);
+            var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
 
@@ -415,46 +419,50 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        /// <summary>
+        /// The hero's solo group is wiped out, so the hero lies as a body until Rejoin (Yura, 2026-12-08), its gear with
+        /// it and nothing fading; Rejoin gives the body's view back to the pool whole.
+        /// </summary>
         [Test]
-        public void Corpse_FadesWithItsGear_ViewRestoredInThePool()
+        public void Body_LiesWithItsGear_NoFade_ViewRestoredInThePool()
         {
-            // Another group watched in the field, so the hero's death leaves the watched location as it is.
+            // Another group watched in the field, as a player would watch it while the hero lies there.
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
             _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
             DrawAtAlpha(1f);
-            var heroObject = ViewFor(_hero).Root;
-            var axe = Renderer(_hero, UnitLayer.MainHand);
             var tint = Item("great_axe").Look.Tint;
 
             _sim.RequestDamage(_hero, 100000);
             _sim.Tick();
             float diedAt = _now + 1f;
             DrawAt(diedAt);
-            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: the hero lies as a corpse");
+            Assert.That(_views.CorpseCount, Is.EqualTo(0), "precondition: no corpse");
+            var body = BodyViewOf(_hero);
+            var axe = body.Renderers[(int)UnitLayer.MainHand];
             Assert.That(Item("great_axe").Look.Worn.Die.Front, Has.Member(axe.sprite), "the axe falls with the body");
 
             float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
-            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
-            Assert.That(axe.color.a, Is.EqualTo(tint.a * 0.5f).Within(1e-3f), "fades with the body");
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
+            Assert.That(axe.enabled, Is.True, "still lying with the body");
+            Assert.That(axe.color, Is.EqualTo(tint), "no fade");
 
-            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
-            Assert.That(_views.CorpseCount, Is.EqualTo(0));
-            Assert.That(heroObject.activeSelf, Is.False, "precondition: back in the pool");
+            _sim.Rejoin(_group);
+            DrawAtAlpha(1f);
+            Assert.That(body.Root.activeSelf, Is.False, "precondition: back in the pool");
             Assert.That(axe.enabled, Is.False, "the pool's view shows no gear");
             Assert.That(axe.color, Is.EqualTo(Color.white), "and its color is whole again");
         }
 
-        /// <summary>A fallen unit draws no off hand (a shield or an off-hand weapon would stand upright over the body), facing either way, while it lies and fades.</summary>
+        /// <summary>A body draws no off hand (a shield or an off-hand weapon would stand upright over it), facing either way, while it falls and lies.</summary>
         [TestCase(false, "wooden_shield")]
         [TestCase(true, "wooden_shield")]
         [TestCase(false, "iron_sword")]
         [TestCase(true, "iron_sword")]
-        public void Corpse_OffHandLayerHidden(bool isBackFacing, string offHand)
+        public void Body_OffHandLayerHidden(bool isBackFacing, string offHand)
         {
-            // Another group watched in the field, so the hero's death leaves the watched location as it is.
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
@@ -470,27 +478,29 @@ namespace Pit.Tests.Presentation
                 Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
             }
 
-            var shown = Renderer(_hero, UnitLayer.OffHand);
-            var axe = Renderer(_hero, UnitLayer.MainHand);
-            Assert.That(shown.enabled, Is.True, $"precondition: the {offHand} is drawn");
+            Assert.That(Renderer(_hero, UnitLayer.OffHand).enabled, Is.True, $"precondition: the {offHand} is drawn");
 
             _sim.RequestDamage(_hero, 100000);
             _sim.Tick();
             float diedAt = _now + 1f;
             DrawAt(diedAt);
-            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
-            Assert.That(shown.enabled, Is.False, $"{offHand} hidden on the corpse");
-            Assert.That(axe.enabled, Is.True, "the rest of the gear stays");
+            var body = BodyViewOf(_hero);
+            if (isBackFacing)
+            {
+                Assert.That(body.Facing, Is.EqualTo(Facing.BackRight), "falls facing away, as the hero faced");
+            }
+
+            Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, $"{offHand} hidden on the body");
+            Assert.That(body.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "the rest of the gear stays");
 
             float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
-            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds * 0.5f);
-            Assert.That(shown.enabled, Is.False, "still hidden while it lies");
-            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
-            Assert.That(shown.enabled, Is.False, "and while it fades");
+            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
+            Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "still hidden while it lies");
         }
 
+        /// <summary>The dying hero's unit view goes back to the pool whole (its body has a view of its own): the next unit to take it shows its off hand.</summary>
         [Test]
-        public void PooledView_AfterCorpse_ShowsOffHand()
+        public void PooledView_AfterBody_ShowsOffHand()
         {
             var other = _sim.Hire("other", "warrior");
             var otherGroup = _sim.CreateGroup(other);
@@ -501,20 +511,16 @@ namespace Pit.Tests.Presentation
             var heroObject = ViewFor(_hero).Root;
             _sim.RequestDamage(_hero, 100000);
             _sim.Tick();
-            float diedAt = _now + 1f;
-            DrawAt(diedAt);
-            Assert.That(_views.CorpseCount, Is.EqualTo(1), "precondition: a corpse");
-            Assert.That(heroObject.transform.Find("Layers/OffHand").GetComponent<SpriteRenderer>().enabled, Is.False, "the corpse draws no off hand");
-            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
-            _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
-            Assert.That(heroObject.activeSelf, Is.False, "precondition: back in the pool");
+            DrawAt(_now + 1f);
+            Assert.That(BodyViewOf(_hero).Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "precondition: the body draws no off hand");
+            Assert.That(heroObject.activeSelf, Is.False, "precondition: the hero's unit view is back in the pool");
 
             var third = _sim.Hire("third", "warrior");
             _sim.Equip(third, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.SendGroup(_sim.CreateGroup(third), "field");
             DrawAtAlpha(1f);
 
-            Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the corpse's view was taken");
+            Assert.That(ViewFor(third).Root, Is.SameAs(heroObject), "precondition: the hero's unit view was taken");
             AssertShows(third, UnitLayer.OffHand, Item("wooden_shield").Look.Worn.Idle);
             Assert.That(Renderer(third, UnitLayer.OffHand).color, Is.EqualTo(Item("wooden_shield").Look.Tint));
         }
@@ -630,6 +636,14 @@ namespace Pit.Tests.Presentation
             var renderer = ViewFor(unit).Layers.Find(layer.ToString()).GetComponent<SpriteRenderer>();
             Assert.That(renderer, Is.SameAs(ViewFor(unit).Renderers[(int)layer]));
             return renderer;
+        }
+
+        /// <summary>The view of the character's body, drawn by the bodies.</summary>
+        private UnitView BodyViewOf(Entity character)
+        {
+            var body = _sim.EntityManager.GetComponentData<Fallen>(character).Body;
+            Assert.That(_bodies.TryGetView(body, out var view), Is.True, $"{character} lies as a body with a view");
+            return view!;
         }
 
         private UnitView ViewFor(Entity unit)

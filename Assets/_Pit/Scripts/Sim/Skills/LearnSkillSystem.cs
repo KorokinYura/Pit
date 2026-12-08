@@ -12,7 +12,7 @@ using Unity.Entities;
 namespace Pit.Sim.Skills
 {
     /// <summary>
-    /// Teaches skills in the hub. Rejects a non-character, a character outside the hub, a skill its class can't learn, a
+    /// Teaches skills in the hub. Rejects a non-character, a character outside the hub or dead, a skill its class can't learn, a
     /// known skill, a level below the requirement, gold below the cost, or a book missing from the stash. Otherwise pays
     /// the gold, takes one book from the stash and appends the skill to KnownSkill; a passive skill also adds its empty
     /// inventory slots and flags the permanent stats for its modifiers. A learned active skill is not put on the bar.
@@ -46,8 +46,8 @@ namespace Pit.Sim.Skills
                 SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true),
-                SystemAPI.GetComponentLookup<Fallen>(true));
+                SystemAPI.GetComponentLookup<Group>(true));
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var characters = SystemAPI.GetComponentLookup<Character>(true);
             var knownSkills = SystemAPI.GetBufferLookup<KnownSkill>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
@@ -67,7 +67,7 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                if (!containers.IsInHub(inventory))
+                if (!containers.TakesHubActions(inventory, fallen))
                 {
                     rejections.Reject("Skills can only be learned in the hub.");
                     continue;

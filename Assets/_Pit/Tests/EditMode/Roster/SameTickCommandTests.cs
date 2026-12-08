@@ -20,8 +20,8 @@ namespace Pit.Tests.Roster
             var hero = sim.Hire("a", "warrior");
             var group = sim.CreateGroup(hero);
 
-            Queue(sim, new DisbandGroupRequest { Group = group });
-            Queue(sim, new DisbandGroupRequest { Group = group });
+            sim.Queue(new DisbandGroupRequest { Group = group });
+            sim.Queue(new DisbandGroupRequest { Group = group });
             sim.Tick();
 
             Assert.That(sim.EntityManager.Exists(group), Is.False);
@@ -36,8 +36,8 @@ namespace Pit.Tests.Roster
             var hero = sim.Hire("a", "warrior");
             var group = sim.CreateGroup(hero);
 
-            Queue(sim, new SendGroupRequest { Group = group, LocationId = new ContentId("field") });
-            Queue(sim, new SendGroupRequest { Group = group, LocationId = new ContentId("arena") });
+            sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId("field") });
+            sim.Queue(new SendGroupRequest { Group = group, LocationId = new ContentId("arena") });
             sim.Tick();
 
             // Requests for one group are handled by location id, so the smaller id wins whatever the click order.
@@ -55,8 +55,8 @@ namespace Pit.Tests.Roster
             var group = sim.CreateGroup(hero);
             sim.SendGroup(group, "arena");
 
-            Queue(sim, new RecallGroupRequest { Group = group });
-            Queue(sim, new RecallGroupRequest { Group = group });
+            sim.Queue(new RecallGroupRequest { Group = group });
+            sim.Queue(new RecallGroupRequest { Group = group });
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
@@ -114,7 +114,7 @@ namespace Pit.Tests.Roster
 
             foreach (var mode in modes)
             {
-                Queue(sim, new SetControlModeRequest { Character = hero, Mode = mode });
+                sim.Queue(new SetControlModeRequest { Character = hero, Mode = mode });
             }
 
             sim.Tick();
@@ -135,7 +135,7 @@ namespace Pit.Tests.Roster
 
             foreach (var position in reversed ? new[] { far, near } : new[] { near, far })
             {
-                Queue(sim, new ManualMoveRequest { Character = hero, Position = position });
+                sim.Queue(new ManualMoveRequest { Character = hero, Position = position });
             }
 
             sim.Tick();
@@ -154,7 +154,7 @@ namespace Pit.Tests.Roster
 
             foreach (var group in reversed ? new[] { second, first } : new[] { first, second })
             {
-                Queue(sim, new ObserveGroupRequest { Group = group });
+                sim.Queue(new ObserveGroupRequest { Group = group });
             }
 
             sim.Tick();
@@ -191,12 +191,6 @@ namespace Pit.Tests.Roster
                     Assert.That(distance, Is.GreaterThanOrEqualTo(0.6f - 1e-3f), $"members {i} and {j} overlap");
                 }
             }
-        }
-
-        private void Queue<T>(SimTestWorld sim, T request) where T : unmanaged, IComponentData
-        {
-            var entity = sim.EntityManager.CreateEntity();
-            sim.EntityManager.AddComponentData(entity, request);
         }
 
         private void QueueCreateGroup(SimTestWorld sim, Entity[] characters)

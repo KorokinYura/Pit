@@ -90,7 +90,10 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<Group>(watched).Location, Is.EqualTo(_sim.GetLocation("field")));
         }
 
-        /// <summary>A solo group wiped out is back in the hub with its hero: Quick start sends it out again, hiring nobody.</summary>
+        /// <summary>
+        /// A solo group wiped out and recalled is back in the hub with its hero (a wiped group lies in its location until
+        /// Recall): Quick start sends it out again, hiring nobody.
+        /// </summary>
         [Test]
         public void QuickStart_GroupInHub_SentAgainWithoutHiring()
         {
@@ -99,7 +102,8 @@ namespace Pit.Tests.DevTools
             _sim.SendGroup(group, "field");
             _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
             _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: wiped out, back in the hub");
+            _sim.Recall(group);
+            Assert.That(_sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null), "precondition: wiped out, recalled to the hub");
             _sim.Gold = 5000;
 
             _quickStart.Start();

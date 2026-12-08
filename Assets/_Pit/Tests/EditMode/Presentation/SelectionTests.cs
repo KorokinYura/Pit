@@ -24,10 +24,12 @@ namespace Pit.Tests.Presentation
         private Entity _b;
         private Entity _c;
         private Entity _group;
+        private float _now;
 
         [SetUp]
         public void CreateWorld()
         {
+            _now = 100f;
             _sim = new SimTestWorld();
             _sim.DisableDecisions();
             _watched = new WatchedLocation(_sim.World);
@@ -105,14 +107,20 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void SelectedDies_SelectsNextLiving()
+        public void SelectedDies_NextLivingSelected()
         {
-            Sync();
+            // The views drawn too, so the dead member's body lies on screen.
+            using var rig = new PresentationRig();
+            using var frame = new PresentationFrame(_sim, rig);
+            DrawAndSync(frame);
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "precondition: a is selected");
 
             _sim.RequestDamage(_a, 100000);
-            TickUntilBackInHub(_a);
-            Sync();
+            _sim.Tick();
+            DrawAndSync(frame);
 
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(_a), Is.True, "precondition: a is dead in the field");
+            Assert.That(frame.Bodies.Count, Is.EqualTo(1), "precondition: its body lies on screen");
             Assert.That(_selection.Selected, Is.EqualTo(_b));
         }
 
@@ -141,10 +149,51 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(solo), "precondition: the solo character is selected");
 
             _sim.RequestDamage(solo, 100000);
-            TickUntilBackInHub(solo);
+            TickUntilFallen(solo);
 
             Assert.DoesNotThrow(Sync);
+            Assert.That(_watched.IsLocation, Is.True, "the wiped group lies in the field, still watched");
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
+            Assert.That(_selection.TrySelect(solo), Is.False, "the dead can't be selected");
+        }
+
+        [Test]
+        public void WatchedGroupWiped_Rejoin_SelectsTheRejoined()
+        {
+            var solo = WipedSoloGroupIn("field", out var soloGroup);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nothing to select, a frame later");
+
+            _sim.Rejoin(soloGroup);
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(solo), Is.False, "precondition: solo rejoined");
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(solo));
+        }
+
+        [Test]
+        public void WatchedGroupWiped_WatchingAnotherLocation_SelectsALivingMemberThere()
+        {
+            WipedSoloGroupIn("cellar", out _);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: nothing to select, a frame later");
+
+            _sim.Observe(_group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "a, in the field");
+        }
+
+        [Test]
+        public void WatchedGroupWiped_WatchingALivingGroupThere_SelectsItsMember()
+        {
+            WipedSoloGroupIn("field", out _);
+            Sync();
+
+            _sim.Observe(_group);
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "the same location, another group");
         }
 
         [Test]
@@ -194,14 +243,39 @@ namespace Pit.Tests.Presentation
             _selection.Sync();
         }
 
-        private void TickUntilBackInHub(Entity character)
+        /// <summary>One frame of the loop's order with the views: the watched location, map and clock, the views, then the selection.</summary>
+        private void DrawAndSync(PresentationFrame frame)
+        {
+            _now += 1f;
+            frame.Observe(_now);
+            frame.Sync(_now);
+            Sync();
+        }
+
+        /// <summary>A solo group sent to the location, watched, whose only member dies; the selection has seen it.</summary>
+        private Entity WipedSoloGroupIn(string location, out Entity soloGroup)
+        {
+            var solo = _sim.Hire("solo", "warrior");
+            soloGroup = _sim.CreateGroup(solo);
+            _sim.SendGroup(soloGroup, location);
+            _sim.Observe(soloGroup);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(solo), "precondition: the solo character is selected");
+            _sim.RequestDamage(solo, 100000);
+            TickUntilFallen(solo);
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the wiped group has nothing to select");
+            return solo;
+        }
+
+        private void TickUntilFallen(Entity character)
         {
             for (int i = 0; i < 10 && _sim.EntityManager.HasComponent<LocalTransform>(character); i++)
             {
                 _sim.Tick();
             }
 
-            Assert.That(_sim.EntityManager.HasComponent<LocalTransform>(character), Is.False, "precondition: the character died and is back in the hub, no longer a unit");
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(character), Is.True, "precondition: the character died and lies in its location, no longer a unit");
         }
 
         private Entity TickUntilEnemyInField()

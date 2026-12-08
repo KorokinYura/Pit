@@ -25,10 +25,11 @@ namespace Pit.Save
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
     /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects, enemies
-    /// and ground items. Skill cooldowns are restored as many ticks from ready as at the save. A group saved in a location
-    /// goes back in through ReenterLocation (its fallen members stay fallen in the hub, their fall as long before the
-    /// restored clock as before the saved one), and the watched group is watched again through an ObserveGroupRequest, as
-    /// the player would ask for it.
+    /// and ground items. Skill cooldowns are restored as many ticks from ready as at the save. A group saved in a
+    /// location goes back in through ReenterLocation (its fallen members stay fallen, their fall as long before the
+    /// restored clock as before the saved one, with no body until the group's send lays it at the entry; a group saved
+    /// with every member fallen goes back in the same way, only bodies arriving), and the watched group is watched
+    /// again through an ObserveGroupRequest, as the player would ask for it.
     /// </summary>
     public sealed class SaveLoader
     {
@@ -654,17 +655,18 @@ namespace Pit.Save
                 }
 
                 var locationId = new ContentId(record.LocationId);
-                if (_content.Value.FindLocation(locationId) < 0)
+                int locationIndex = _content.Value.FindLocation(locationId);
+                if (locationIndex < 0)
                 {
-                    Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.");
+                    Warn($"Group {record.Id} was in an unknown location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
                     return;
                 }
 
-                if (members.All(_fallen.ContainsKey))
+                if (_content.Value.Locations[locationIndex].IsHub)
                 {
-                    // Nobody alive is left out there: the whole group is back in the hub, as after its last death.
-                    members.ForEach(member => _fallen.Remove(member));
-                    Warn($"Every member of group {record.Id} was saved as fallen; the group is back in the hub with nobody fallen.");
+                    // A pending send to the hub is written as is; a reentry there would be refused and leave the dead
+                    // members fallen in a hub group, so it is repaired like an unknown location.
+                    Warn($"Group {record.Id} was saved going into the hub location {record.LocationId}; it stays in the hub.{TakeFallenAsLiving(members)}");
                     return;
                 }
 
@@ -674,8 +676,28 @@ namespace Pit.Save
             }
 
             /// <summary>
+            /// For a repaired group that stays in the hub: takes its members saved as fallen out of the fallen set, so they
+            /// load as living and are not warned about again at the end of the load; returns the sentence naming them for
+            /// the group's own warning, empty when nobody was fallen.
+            /// </summary>
+            private string TakeFallenAsLiving(List<Entity> members)
+            {
+                var names = new List<string>();
+                foreach (var character in members)
+                {
+                    if (_fallen.Remove(character, out var record))
+                    {
+                        names.Add($"'{record.Name}'");
+                    }
+                }
+
+                return names.Count == 0 ? string.Empty : $" Fallen {string.Join(", ", names)} loaded as living.";
+            }
+
+            /// <summary>
             /// Marks the members saved as fallen fallen again, their fall as many ticks before the restored clock as the
-            /// save says (at most back to tick 0).
+            /// save says (at most back to tick 0). Body stays Entity.Null: SendGroupSystem lays the body at the entry when
+            /// the group goes back in. Besides FallenMembers, the one writer of Fallen.
             /// </summary>
             private void RestoreFallen(List<Entity> members)
             {

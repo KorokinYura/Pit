@@ -9,12 +9,12 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
-    /// smallest PersistentId, such as a group whose last living member died) is sent to the first combat location and
+    /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first combat location and
     /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
-    /// character, sends the group and watches it. While the watched group is already in a location it does nothing. A
-    /// rejected command, or a step whose result doesn't show up on the next tick, stops it. While player commands wait for
-    /// the save to load (CommandHold), it waits too. It reads the world with read-only queries and acts only through the
-    /// command sender.
+    /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
+    /// lying there until Recall) it does nothing. A rejected command, or a step whose result doesn't show up on the next
+    /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too. It reads the world
+    /// with read-only queries and acts only through the command sender.
     /// </summary>
     public sealed class QuickStart
     {

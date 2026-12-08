@@ -165,6 +165,20 @@ namespace Pit.Tests.Economy
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
         }
 
+        /// <summary>A dead member is in its group's location, not in the hub: nothing is bought into its inventory.</summary>
+        [Test]
+        public void Buy_IntoDeadMember_Refused()
+        {
+            using var sim = StartWithGold(1000);
+            var dead = sim.CreateDeadMember();
+
+            sim.Buy("general_store", "rusty_sword", 1, sim.InventoryOf(dead));
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be bought into an inventory in the hub."));
+            Assert.That(sim.Gold, Is.EqualTo(1000));
+            Assert.That(Get(sim, sim.InventoryOf(dead), 0).IsEmpty, Is.True);
+        }
+
         [Test]
         public void Sell_StackGivesGold()
         {

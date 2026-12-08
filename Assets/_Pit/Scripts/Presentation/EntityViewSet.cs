@@ -11,24 +11,34 @@ namespace Pit.Presentation
     /// <see cref="EndFrame"/>. A view can outlive its entity's membership (a corpse): <see cref="TryTake"/>, then
     /// <see cref="Release"/>. A view is created when its entity first appears and released when it is not asked for in a
     /// frame (gone, or the watched location changed); views are keyed by the whole <see cref="Entity"/>, so a reused
-    /// entity index is a new view, and a released entity is never read again. <see cref="Dispose"/> destroys every view,
+    /// entity index is a new view, and a released entity is never read again. A view the set releases itself is first
+    /// restored (when the set was given a restore), so the pool keeps it whole. <see cref="Dispose"/> destroys every view,
     /// drawn or pooled (through its <see cref="ViewPool{TView}"/>).
     /// </summary>
     public sealed class EntityViewSet<TView> : IDisposable where TView : class, IView
     {
         private readonly EntityQuery _query;
         private readonly ViewPool<TView> _pool;
+        private readonly Action<TView>? _restore;
         private readonly Dictionary<Entity, TView> _views = new Dictionary<Entity, TView>();
         private readonly HashSet<Entity> _present = new HashSet<Entity>();
         private readonly List<Entity> _gone = new List<Entity>();
         private int _filteredIndex = -1;
 
         /// <param name="query">Filtered by <see cref="LocationId"/> through <see cref="SelectLocation"/>.</param>
-        public EntityViewSet(EntityQuery query, Func<TView> create, ViewDestroyer destroyer)
+        /// <param name="restore">
+        /// Undoes what the owner changed on a view (a body's hidden health bar), called before the set releases a view of
+        /// an entity gone or of the old location; a view handed to <see cref="Release"/> is restored by its caller.
+        /// </param>
+        public EntityViewSet(EntityQuery query, Func<TView> create, ViewDestroyer destroyer, Action<TView>? restore = null)
         {
             _query = query;
             _pool = new ViewPool<TView>(create, destroyer);
+            _restore = restore;
         }
+
+        /// <summary>The views keyed by an entity now.</summary>
+        public int Count => _views.Count;
 
         public void BeginFrame()
         {
@@ -102,6 +112,7 @@ namespace Pit.Presentation
         {
             foreach (var view in _views.Values)
             {
+                _restore?.Invoke(view);
                 _pool.Release(view);
             }
 
@@ -121,7 +132,9 @@ namespace Pit.Presentation
 
             foreach (var entity in _gone)
             {
-                _pool.Release(_views[entity]);
+                var view = _views[entity];
+                _restore?.Invoke(view);
+                _pool.Release(view);
                 _views.Remove(entity);
             }
         }

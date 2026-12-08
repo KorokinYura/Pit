@@ -13,7 +13,8 @@ namespace Pit.Sim.Roster
     /// <summary>
     /// Records, into a command buffer, characters arriving in a location the way a group arrives: each becomes a unit in
     /// formation around the location's entry point (its home), with full health. Sending a group and rejoining its
-    /// fallen members both place characters through it.
+    /// fallen members both place characters through it; a group sent with dead members (only right after a load) gets
+    /// their body spots in the same formation.
     /// </summary>
     public struct EntryFormation
     {
@@ -40,13 +41,25 @@ namespace Pit.Sim.Roster
         /// </summary>
         public void Place(NativeArray<Entity> arriving, in Location location)
         {
+            // Nobody lies: the empty array is never read past its length and the spot list never written.
+            Place(arriving, location, default, default);
+        }
+
+        /// <summary>
+        /// One formation for a group arriving with dead members: the living (<paramref name="arriving"/>) are placed as
+        /// units on the first spots in order, then one spot per member in <paramref name="lying"/> follows in order and is
+        /// appended to <paramref name="lyingSpots"/> (world positions) for its body. The spacing counts every member's
+        /// body, the lying ones too.
+        /// </summary>
+        public void Place(NativeArray<Entity> arriving, in Location location, NativeArray<Entity> lying, NativeList<float2> lyingSpots)
+        {
             ref var definition = ref _content.Value.Locations[location.ContentIndex];
             var map = new NavGridView(_content, location.ContentIndex, location.Origin);
             var entry = location.Origin + definition.EntryPosition;
-            float spacing = 2f * LargestRadius(arriving) + _formationGap;
+            float spacing = 2f * math.max(LargestRadius(arriving), LargestRadius(lying)) + _formationGap;
             // Spots on walls or off the map are skipped; eight spots per ring and as many rings as characters leave room
             // for everyone unless the entry is boxed in.
-            int lastSpot = 8 * arriving.Length;
+            int lastSpot = 8 * (arriving.Length + lying.Length);
             int spot = 0;
             for (int i = 0; i < arriving.Length; i++)
             {
@@ -56,15 +69,20 @@ namespace Pit.Sim.Roster
                 var collider = _colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
                 _units.AddUnitComponents(character, location.Index, position, entry, TeamKind.Players, characterClass.BodyRadius, collider, _finalStats[character].Value.MaxHp);
             }
+
+            for (int i = 0; i < lying.Length; i++)
+            {
+                lyingSpots.Add(NextFormationSpot(map, entry, spacing, ref spot, lastSpot));
+            }
         }
 
-        /// <summary>The largest body radius among the characters' classes.</summary>
-        private float LargestRadius(NativeArray<Entity> arriving)
+        /// <summary>The largest body radius among the characters' classes; 0 for none.</summary>
+        private float LargestRadius(NativeArray<Entity> characters)
         {
             float radius = 0f;
-            for (int i = 0; i < arriving.Length; i++)
+            for (int i = 0; i < characters.Length; i++)
             {
-                int classIndex = _content.Value.FindClass(_characters[arriving[i]].ClassId);
+                int classIndex = _content.Value.FindClass(_characters[characters[i]].ClassId);
                 radius = math.max(radius, _content.Value.Classes[classIndex].BodyRadius);
             }
 

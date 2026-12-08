@@ -24,6 +24,26 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>The test content with a field that has no spawn zone and a one-cell pocket at (15, 15) walled in on every side.</summary>
+        public ContentDefinitions CreateFieldWithPocket()
+        {
+            var content = Create();
+            var field = content.Locations.Find(l => l.Key == "field");
+            field.SpawnZones.Clear();
+            for (int x = 14; x <= 16; x++)
+            {
+                for (int y = 14; y <= 16; y++)
+                {
+                    if (x != 15 || y != 15)
+                    {
+                        field.BlockedCells.Add(new int2(x, y));
+                    }
+                }
+            }
+
+            return content;
+        }
+
         private void AddClasses(ContentDefinitions content)
         {
             content.Classes.Add(new ClassDefinition

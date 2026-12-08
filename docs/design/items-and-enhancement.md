@@ -35,8 +35,8 @@
 
 ## Moving items **[Yura, 2026-12-02]**
 
-- Anything may go into the stash from anywhere, also from a character fighting in a location (**unloading**).
-- An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) work anywhere.
+- Anything may go into the stash from anywhere, also from a character fighting in a location (**unloading**). A dead character's items reach the stash only by unloading (see characters, Death).
+- An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) work anywhere while the character is alive.
 - A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
 - A move that can't be completed is refused and nothing changes. Stackable items move as many as fit, and the rest stays in its slot; a move between containers where nothing fits is refused with nothing changed, and inside one container a drop onto a full stack of the same item changes nothing. **[Yura, 2026-12-06]**
 - **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.

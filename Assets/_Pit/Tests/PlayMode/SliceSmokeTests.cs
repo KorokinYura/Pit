@@ -97,10 +97,9 @@ namespace Pit.Tests.PlayMode
             while (Time.time < end || (numbers.ActiveCount == 0 && Time.time < end + NumberWaitSeconds))
             {
                 yield return null;
-                // The solo hero's death brings its group back to the hub, and nothing in this run sends it out again.
-                bool isInField = IsOnlyCharactersGroupInLocation(world.EntityManager, characters);
-                wipedOut |= wasInField && !isInField;
-                wasInField |= isInField;
+                // The solo hero's death wipes its group out: it lies in the field until a recall, which this run never gives.
+                wasInField |= IsOnlyCharactersGroupInLocation(world.EntityManager, characters);
+                wipedOut |= IsOnlyCharacterFallen(world.EntityManager, characters);
             }
 
             // No ticks while paused; two frames let presentation draw the final tick.
@@ -330,8 +329,8 @@ namespace Pit.Tests.PlayMode
                 }
             }
 
-            // Fallen units lie as corpses for a while (CorpseSeconds): drawn, but no unit's view.
-            Assert.That(drawn, Is.EqualTo(living.Length + units.CorpseCount), "one drawn view per living unit and corpse, none left over");
+            // Fallen units lie as corpses for a while (CorpseSeconds), and fallen characters as bodies: drawn, but no unit's view.
+            Assert.That(drawn, Is.EqualTo(living.Length + units.CorpseCount + units.BodyCount), "one drawn view per living unit, corpse and body, none left over");
         }
 
         /// <summary>Whether there is exactly one character and its group is in a location.</summary>
@@ -345,6 +344,12 @@ namespace Pit.Tests.PlayMode
 
             var group = members[0].Group;
             return entityManager.Exists(group) && entityManager.HasComponent<Group>(group) && entityManager.GetComponentData<Group>(group).Location != Entity.Null;
+        }
+
+        private bool IsOnlyCharacterFallen(EntityManager entityManager, EntityQuery characters)
+        {
+            using var heroes = characters.ToEntityArray(Allocator.Temp);
+            return heroes.Length == 1 && entityManager.IsComponentEnabled<Fallen>(heroes[0]);
         }
 
         private Entity FindOnlyCharacter(EntityManager entityManager)

@@ -10,13 +10,13 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// One scroll enhancement attempt per request: a scroll of the item's rank and category, both containers in the hub,
-    /// both slots still holding what the request names (the item down to its instance, and the scroll), the item below its
-    /// maximum level with a chance above 0. The scroll is used up and the roll follows EnhancementRules: success raises
-    /// the level (a fresh item gets an instance at level 1, linked to its slot by AttachItemInstanceSystem); a failed
-    /// stable scroll changes nothing else; a failed normal scroll destroys the item and puts its crystals into the stash.
-    /// A fresh item already enhanced earlier this tick is rejected, since its instance is still pending. Requests are
-    /// applied in an order derived from their content.
+    /// One scroll enhancement attempt per request: a scroll of the item's rank and category, both containers in the hub
+    /// and not a dead character's, both slots still holding what the request names (the item down to its instance, and
+    /// the scroll), the item below its maximum level with a chance above 0. The scroll is used up and the roll follows
+    /// EnhancementRules: success raises the level (a fresh item gets an instance at level 1, linked to its slot by
+    /// AttachItemInstanceSystem); a failed stable scroll changes nothing else; a failed normal scroll destroys the item
+    /// and puts its crystals into the stash. A fresh item already enhanced earlier this tick is rejected, since its
+    /// instance is still pending. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuyItemSystem))]
@@ -52,8 +52,8 @@ namespace Pit.Sim.Items
                 SystemAPI.GetBufferLookup<EquipmentSlot>(),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true),
-                SystemAPI.GetComponentLookup<Fallen>(true));
+                SystemAPI.GetComponentLookup<Group>(true));
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var enhancements = SystemAPI.GetComponentLookup<Enhancement>();
             var statsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>();
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
@@ -68,7 +68,7 @@ namespace Pit.Sim.Items
                 var request = requests[i].Request;
                 var container = request.Container;
                 var scrollContainer = request.ScrollContainer;
-                if (!containers.Exists(container) || !containers.Exists(scrollContainer) || !containers.IsInHub(container) || !containers.IsInHub(scrollContainer))
+                if (!containers.Exists(container) || !containers.Exists(scrollContainer) || !containers.TakesHubActions(container, fallen) || !containers.TakesHubActions(scrollContainer, fallen))
                 {
                     rejections.Reject("Items can only be enhanced in the hub.");
                     continue;

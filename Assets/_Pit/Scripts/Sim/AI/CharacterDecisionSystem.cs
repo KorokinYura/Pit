@@ -28,7 +28,10 @@ namespace Pit.Sim.AI
     /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
     /// a reachable enemy of its location picked by the group's target mode (TargetPick), else, idle, it keeps to its
-    /// group's leader (defend and focus) or stands (spread). An enemy its path to failed is dropped for a while
+    /// group's leader (defend and focus) or stands (spread). A member on its way back after a Rejoin (Rejoining) decides as
+    /// a member that is not the leader in defend mode, whatever its group's mode: GroupLeaders makes it the leader only when
+    /// every living member is on its way, and RejoinArrivalSystem, earlier in the tick, has already ended the way of that
+    /// one. An enemy its path to failed is dropped for a while
     /// (DropUnreachable); with more unreachable enemies than DroppedTarget.Capacity, a walk toward a new target waits for
     /// the failed search's RepathTick (IsWalkHeld).
     /// Autobattle looks for enemies and loot only within the character's own SearchRadius (edge distance from its body);
@@ -118,6 +121,7 @@ namespace Pit.Sim.AI
                 Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
+                Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
                 ManualOrders = SystemAPI.GetComponentLookup<ManualOrder>(),
                 DroppedTargets = SystemAPI.GetComponentLookup<DroppedTarget>(),
                 MoveIntents = SystemAPI.GetComponentLookup<MoveIntent>(),
@@ -154,7 +158,7 @@ namespace Pit.Sim.AI
                 characters.Sort(comparer);
                 var map = new NavGridView(context.Content, location.ContentIndex, location.Origin);
                 context.LocationIndex = location.Index;
-                context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living);
+                context.Leaders.Fill(locationEntity, location.Index, groups, groupData, context.GroupEntries, living, context.Rejoining);
                 for (int i = 0; i < characters.Length; i++)
                 {
                     ReserveManualTarget(characters[i], ref context);
@@ -236,7 +240,10 @@ namespace Pit.Sim.AI
             }
 
             var group = context.GroupMembers[character].Group;
-            var mode = context.Tactics.TryGetComponent(group, out var tactics) ? tactics.Mode : GroupTargetMode.Defend;
+            // On its way back after a Rejoin it fights near the leader and walks to it, whatever the group's mode.
+            var mode = !context.Rejoining.IsComponentEnabled(character) && context.Tactics.TryGetComponent(group, out var tactics)
+                ? tactics.Mode
+                : GroupTargetMode.Defend;
             // Spread searches only from the character itself and, idle, stands: it keeps to no leader.
             var leader = mode == GroupTargetMode.Spread ? Entity.Null : ReachableLeader(character, group, map, ref context);
             var target = FindReachableTarget(character, group, mode, leader, map, enemies, basicAttack.Range, ref context);
@@ -463,7 +470,7 @@ namespace Pit.Sim.AI
                 var leaderBody = context.Body(leader);
                 float distance = context.Body(character).EdgeDistanceTo(leaderBody);
                 bool isWalking = context.MoveIntents.IsComponentEnabled(character);
-                if (distance > context.Rules.RegroupDistance || (isWalking && distance > context.Rules.RegroupStopDistance))
+                if (!context.Rules.IsWithinRegroup(distance) || (isWalking && distance > context.Rules.RegroupStopDistance))
                 {
                     // The stop distance is measured to the leader's center, so its radius is added to reach its edge.
                     context.Move(character, leaderBody.Position, context.Rules.RegroupStopDistance + leaderBody.Radius);
@@ -834,6 +841,7 @@ namespace Pit.Sim.AI
             public ComponentLookup<FinalStats> Stats;
             public ComponentLookup<HealThreshold> HealThresholds;
             public ComponentLookup<SearchRadius> SearchRadii;
+            public ComponentLookup<Rejoining> Rejoining;
             public ComponentLookup<ManualOrder> ManualOrders;
             public ComponentLookup<DroppedTarget> DroppedTargets;
             public ComponentLookup<MoveIntent> MoveIntents;

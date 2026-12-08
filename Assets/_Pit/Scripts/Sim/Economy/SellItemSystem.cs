@@ -50,8 +50,7 @@ namespace Pit.Sim.Economy
                 SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true),
-                SystemAPI.GetComponentLookup<Fallen>(true));
+                SystemAPI.GetComponentLookup<Group>(true));
             var buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>();
             ref var buybackList = ref SystemAPI.GetSingletonRW<BuybackList>().ValueRW;
             var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };

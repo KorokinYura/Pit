@@ -244,6 +244,23 @@ namespace Pit.Tests.Skills
             Assert.That(sim.Gold, Is.EqualTo(500));
         }
 
+        /// <summary>A dead member is in its group's location, not in the hub: it learns nothing.</summary>
+        [Test]
+        public void Learn_DeadMember_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            sim.Gold = 500;
+            int slots = sim.EntityManager.GetBuffer<InventorySlot>(dead).Length;
+
+            sim.Learn(dead, "pack_mule");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Skills can only be learned in the hub."));
+            Assert.That(Known(sim, dead), Has.No.Member(new ContentId("pack_mule")));
+            Assert.That(sim.Gold, Is.EqualTo(500));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(dead).Length, Is.EqualTo(slots));
+        }
+
         [Test]
         public void Learn_NotLearnableOrNotCharacter_Rejected()
         {

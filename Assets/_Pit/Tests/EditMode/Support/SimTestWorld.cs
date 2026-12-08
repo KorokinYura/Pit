@@ -238,7 +238,7 @@ namespace Pit.Tests.Support
 
         public ItemContainers CreateItemContainers()
         {
-            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>(), GetLookup<Fallen>());
+            return new ItemContainers(GetBufferLookup<InventorySlot>(), GetBufferLookup<EquipmentSlot>(), GetLookup<SharedStash>(), GetLookup<GroupMember>(), GetLookup<Group>());
         }
 
         /// <summary>The stack a player sees in a slot now (empty for an empty slot or a missing container), as item requests name it.</summary>
@@ -636,6 +636,24 @@ namespace Pit.Tests.Support
             Request(new DisbandGroupRequest { Group = group });
         }
 
+        /// <summary>
+        /// Hires warriors "a" and "b", sends them to the arena as one group and kills "a" there; returns "a", dead in the
+        /// arena (fallen, its body lying there) while "b" lives on.
+        /// </summary>
+        public Entity CreateDeadMember()
+        {
+            var dead = Hire("a", "warrior");
+            SendGroup(CreateGroup(dead, Hire("b", "warrior")), "arena");
+            RequestDamage(dead, 100000);
+            Tick();
+            if (!EntityManager.IsComponentEnabled<Fallen>(dead))
+            {
+                throw new NUnit.Framework.AssertionException("Setup: \"a\" did not die.");
+            }
+
+            return dead;
+        }
+
         public void Observe(Entity group)
         {
             Request(new ObserveGroupRequest { Group = group });
@@ -661,6 +679,87 @@ namespace Pit.Tests.Support
         public void OrderManualAttack(Entity character, Entity target)
         {
             Request(new ManualAttackRequest { Character = character, Target = target });
+        }
+
+        /// <summary>A request for the next tick, without ticking, so several can share one tick.</summary>
+        public void Queue<T>(T request) where T : unmanaged, IComponentData
+        {
+            EntityManager.AddComponentData(EntityManager.CreateEntity(), request);
+        }
+
+        /// <summary>Every FallenBody entity, in every location.</summary>
+        public Entity[] Bodies()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FallenBody>());
+            using var bodies = query.ToEntityArray(Allocator.Temp);
+            return bodies.ToArray();
+        }
+
+        /// <summary>
+        /// Fails unless the bodies match the fallen (the Death plan's "no body leaks"): every FallenBody's character is
+        /// fallen with Fallen.Body naming that body, in a group that is in the body's location, and every fallen member of
+        /// a group in a location has its body there, and a hub group has no fallen member. The one exception is a hub group
+        /// waiting to reenter after a load (ReenterLocation, then the SendGroupRequest it turns into): its fallen members
+        /// have no body (Fallen.Body is Entity.Null) until its send places them.
+        /// </summary>
+        public void AssertNoBodyLeaks()
+        {
+            using var bodyQuery = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FallenBody>());
+            using var bodies = bodyQuery.ToEntityArray(Allocator.Temp);
+            foreach (var body in bodies)
+            {
+                var character = EntityManager.GetComponentData<FallenBody>(body).Character;
+                if (!EntityManager.Exists(character) || !EntityManager.IsComponentEnabled<Fallen>(character) || EntityManager.GetComponentData<Fallen>(character).Body != body)
+                {
+                    throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: body {body} names {character}, which is not fallen with it.");
+                }
+
+                var group = EntityManager.GetComponentData<GroupMember>(character).Group;
+                var location = EntityManager.Exists(group) ? EntityManager.GetComponentData<Group>(group).Location : Entity.Null;
+                if (location == Entity.Null || EntityManager.GetComponentData<Location>(location).Index != EntityManager.GetSharedComponent<LocationId>(body).Index)
+                {
+                    throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: body {body} of {character} lies outside its group's location.");
+                }
+            }
+
+            using var sendQuery = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SendGroupRequest>());
+            using var sends = sendQuery.ToComponentDataArray<SendGroupRequest>(Allocator.Temp);
+            foreach (var group in AllGroups())
+            {
+                var location = EntityManager.GetComponentData<Group>(group).Location;
+                bool waitsToReenter = location == Entity.Null && (EntityManager.HasComponent<ReenterLocation>(group) || IsSent(sends, group));
+                var members = EntityManager.GetBuffer<GroupMemberEntry>(group).AsNativeArray().ToArray();
+                foreach (var member in members)
+                {
+                    if (!EntityManager.IsComponentEnabled<Fallen>(member.Character))
+                    {
+                        continue;
+                    }
+
+                    if (waitsToReenter)
+                    {
+                        // What a load leaves: fallen with no body yet.
+                        if (EntityManager.GetComponentData<Fallen>(member.Character).Body != Entity.Null)
+                        {
+                            throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: {member.Character} of group {group}, waiting to reenter, names a body before its send.");
+                        }
+
+                        continue;
+                    }
+
+                    if (location == Entity.Null)
+                    {
+                        throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: {member.Character} is fallen in group {group}, which is in the hub.");
+                    }
+
+                    int index = EntityManager.GetComponentData<Location>(location).Index;
+                    var body = EntityManager.GetComponentData<Fallen>(member.Character).Body;
+                    if (!EntityManager.Exists(body) || !EntityManager.HasComponent<FallenBody>(body) || EntityManager.GetSharedComponent<LocationId>(body).Index != index)
+                    {
+                        throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: fallen {member.Character} of group {group} has no body in its location.");
+                    }
+                }
+            }
         }
 
         public void Dispose()
@@ -709,9 +808,21 @@ namespace Pit.Tests.Support
         /// <summary>Creates a request entity and runs one tick so it is handled.</summary>
         private void Request<T>(T request) where T : unmanaged, IComponentData
         {
-            var entity = EntityManager.CreateEntity();
-            EntityManager.AddComponentData(entity, request);
+            Queue(request);
             Tick();
+        }
+
+        private bool IsSent(NativeArray<SendGroupRequest> sends, Entity group)
+        {
+            foreach (var send in sends)
+            {
+                if (send.Group == group)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private Entity FindByPersistentId<T>(ulong persistentId) where T : unmanaged, IComponentData

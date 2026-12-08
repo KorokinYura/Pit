@@ -327,6 +327,24 @@ namespace Pit.Tests.Items
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
         }
 
+        /// <summary>A dead member is in its group's location, not in the hub: its gear is not enhanced, even with a stash scroll.</summary>
+        [Test]
+        public void Enhance_DeadMembersGear_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var dead = sim.CreateDeadMember();
+            sim.Equip(dead, "iron_sword", MainHand);
+            sim.Give(sim.Stash, "weapon_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(dead), MainHand, Stash(sim), 0);
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be enhanced in the hub."));
+            AssertSlot(sim, sim.EquipmentOf(dead), MainHand, "iron_sword", 1);
+            Assert.That(Get(sim, sim.EquipmentOf(dead), MainHand).Instance, Is.EqualTo(Entity.Null));
+            AssertSlot(sim, Stash(sim), 0, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
         [Test]
         public void Enhance_SameFreshItemTwiceInOneTick_OneInstance()
         {

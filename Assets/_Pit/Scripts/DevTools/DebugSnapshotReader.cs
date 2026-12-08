@@ -22,7 +22,7 @@ namespace Pit.DevTools
         private const string PoolPlace = "pool";
         private const string HubPlace = "hub";
         private const string LockedSuffix = " (locked)";
-        private const string FallenSuffix = " (fallen)";
+        private const string DeadSuffix = " (dead)";
         private const string Unknown = "?";
 
         private readonly EntityManager _entityManager;
@@ -126,7 +126,7 @@ namespace Pit.DevTools
                 var entity = entities[i];
                 var character = _entityManager.GetComponentData<Character>(entity);
                 var group = _entityManager.GetComponentData<GroupMember>(entity).Group;
-                bool isFallen = IsFallen(entity);
+                bool isDead = IsDead(entity);
                 int health = 0;
                 int maxHealth = 0;
                 // Only a unit in a location has health.
@@ -146,8 +146,8 @@ namespace Pit.DevTools
                     health,
                     maxHealth,
                     group,
-                    CharacterPlaceOf(group, isFallen),
-                    isFallen,
+                    group == Entity.Null ? PoolPlace : PlaceOf(group),
+                    isDead,
                     _entityManager.GetComponentData<Control>(entity).Mode,
                     _entityManager.GetComponentData<SearchRadius>(entity).Value,
                     ReadInventory(entity)));
@@ -183,37 +183,27 @@ namespace Pit.DevTools
                 var entity = entities[i];
                 var members = _entityManager.GetBuffer<GroupMemberEntry>(entity, true);
                 var names = new List<string>(members.Length);
-                bool hasFallen = false;
+                bool hasDead = false;
                 foreach (var member in members)
                 {
                     string name = _entityManager.HasComponent<CharacterName>(member.Character)
                         ? _entityManager.GetComponentData<CharacterName>(member.Character).Value.ToString()
                         : Unknown;
-                    bool isFallen = IsFallen(member.Character);
-                    hasFallen |= isFallen;
-                    names.Add(isFallen ? name + FallenSuffix : name);
+                    bool isDead = IsDead(member.Character);
+                    hasDead |= isDead;
+                    names.Add(isDead ? name + DeadSuffix : name);
                 }
 
                 bool isInLocation = _entityManager.GetComponentData<Group>(entity).Location != Entity.Null;
                 var mode = _entityManager.HasComponent<GroupTactics>(entity) ? _entityManager.GetComponentData<GroupTactics>(entity).Mode : GroupTargetMode.Defend;
-                rows.Add(new GroupRow(entity, names, PlaceOf(entity), isInLocation, hasFallen, entity == watched, mode));
+                rows.Add(new GroupRow(entity, names, PlaceOf(entity), isInLocation, hasDead, entity == watched, mode));
             }
 
             return rows;
         }
 
-        /// <summary>A character's place: "pool" outside a group, "hub" while fallen, else its group's place.</summary>
-        private string CharacterPlaceOf(Entity group, bool isFallen)
-        {
-            if (group == Entity.Null)
-            {
-                return PoolPlace;
-            }
-
-            return isFallen ? HubPlace : PlaceOf(group);
-        }
-
-        private bool IsFallen(Entity character)
+        /// <summary>Fallen: dead in its group's location, its body lying there.</summary>
+        private bool IsDead(Entity character)
         {
             return _entityManager.HasComponent<Fallen>(character) && _entityManager.IsComponentEnabled<Fallen>(character);
         }

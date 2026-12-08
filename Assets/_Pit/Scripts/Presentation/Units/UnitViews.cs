@@ -23,7 +23,8 @@ namespace Pit.Presentation.Units
     /// with its class's or enemy's look, facing where it moves and playing idle or walk, an attack clip per swing (facing
     /// its target) and a health bar. A unit gets a view when it appears and loses it when it leaves the query (dead,
     /// destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused
-    /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>).
+    /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>);
+    /// a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their own.
     /// A character's equipment is drawn over its body (<see cref="UnitLayers"/>), re-read only for a view just taken or
     /// when its chunk's equipment may have changed since the last sync.
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
@@ -41,6 +42,7 @@ namespace Pit.Presentation.Units
         private readonly UnitLayers _layers;
         private readonly UnitAnimator _animator;
         private readonly Corpses _corpses;
+        private readonly Bodies _bodies;
         private readonly PresentationConfig _config;
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
@@ -48,7 +50,7 @@ namespace Pit.Presentation.Units
         // The world's system version at the last walk: a chunk whose equipment changed after it has a newer one.
         private uint _lastSyncVersion;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, UnitAnimator animator, Corpses corpses, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
@@ -59,6 +61,7 @@ namespace Pit.Presentation.Units
             _layers = layers;
             _animator = animator;
             _corpses = corpses;
+            _bodies = bodies;
             _config = config;
             // Owned by the world and disposed with it. Dead is enableable: a living unit has it disabled, which None matches.
             // Team, Dead and LocationId are the living-unit definition (LivingUnits); the rest is what a view reads.
@@ -82,6 +85,9 @@ namespace Pit.Presentation.Units
 
         /// <summary>The fallen units' views still drawn.</summary>
         public int CorpseCount => _corpses.Count;
+
+        /// <summary>The fallen characters' bodies drawn now.</summary>
+        public int BodyCount => _bodies.Count;
 
         /// <summary>Where a unit's view is drawn this frame, in the view root's space (as <see cref="IsoProjection.ToView"/>).</summary>
         public bool TryGetViewPosition(Entity unit, out Vector3 viewPosition)
@@ -112,12 +118,14 @@ namespace Pit.Presentation.Units
                 Draw(now, _clock.Alpha(now));
             }
 
-            // Before the frame ends, while the views of units gone this tick are still in the set.
+            // Before the frame ends, while the views of units gone this tick are still in the set: a body falls facing as
+            // its unit's view faced.
+            _bodies.Sync(_views, now);
             _corpses.Sync(_views, now);
             _views.EndFrame();
         }
 
-        /// <summary>Destroys every unit view, corpses included; the container calls it when the scope goes.</summary>
+        /// <summary>Destroys every unit view, corpses included; the container calls it when the scope goes (bodies: their own).</summary>
         public void Dispose()
         {
             _corpses.Forget();
