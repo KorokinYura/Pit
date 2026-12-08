@@ -663,6 +663,63 @@ namespace Pit.Tests.Support
             Request(new ManualAttackRequest { Character = character, Target = target });
         }
 
+        /// <summary>
+        /// Fails unless the bodies match the fallen (the Death plan's "no body leaks"): every FallenBody's character is
+        /// fallen with Fallen.Body naming that body, in a group that is in the body's location, and every fallen member of
+        /// a group in a location has its body there, and a hub group has no fallen member. The one exception is a hub group
+        /// waiting to reenter after a load (ReenterLocation): its fallen members have no body until its send places them.
+        /// </summary>
+        public void AssertNoBodyLeaks()
+        {
+            using var bodyQuery = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<FallenBody>());
+            using var bodies = bodyQuery.ToEntityArray(Allocator.Temp);
+            foreach (var body in bodies)
+            {
+                var character = EntityManager.GetComponentData<FallenBody>(body).Character;
+                if (!EntityManager.Exists(character) || !EntityManager.IsComponentEnabled<Fallen>(character) || EntityManager.GetComponentData<Fallen>(character).Body != body)
+                {
+                    throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: body {body} names {character}, which is not fallen with it.");
+                }
+
+                var group = EntityManager.GetComponentData<GroupMember>(character).Group;
+                var location = EntityManager.Exists(group) ? EntityManager.GetComponentData<Group>(group).Location : Entity.Null;
+                if (location == Entity.Null || EntityManager.GetComponentData<Location>(location).Index != EntityManager.GetSharedComponent<LocationId>(body).Index)
+                {
+                    throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: body {body} of {character} lies outside its group's location.");
+                }
+            }
+
+            foreach (var group in AllGroups())
+            {
+                var location = EntityManager.GetComponentData<Group>(group).Location;
+                if (location == Entity.Null && EntityManager.HasComponent<ReenterLocation>(group))
+                {
+                    continue;
+                }
+
+                var members = EntityManager.GetBuffer<GroupMemberEntry>(group).AsNativeArray().ToArray();
+                foreach (var member in members)
+                {
+                    if (!EntityManager.IsComponentEnabled<Fallen>(member.Character))
+                    {
+                        continue;
+                    }
+
+                    if (location == Entity.Null)
+                    {
+                        throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: {member.Character} is fallen in group {group}, which is in the hub.");
+                    }
+
+                    int index = EntityManager.GetComponentData<Location>(location).Index;
+                    var body = EntityManager.GetComponentData<Fallen>(member.Character).Body;
+                    if (!EntityManager.Exists(body) || !EntityManager.HasComponent<FallenBody>(body) || EntityManager.GetSharedComponent<LocationId>(body).Index != index)
+                    {
+                        throw new NUnit.Framework.AssertionException($"Tick {CurrentTick}: fallen {member.Character} of group {group} has no body in its location.");
+                    }
+                }
+            }
+        }
+
         public void Dispose()
         {
             World.Dispose();

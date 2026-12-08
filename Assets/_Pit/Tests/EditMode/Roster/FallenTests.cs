@@ -18,7 +18,7 @@ namespace Pit.Tests.Roster
     public sealed class FallenTests
     {
         [Test]
-        public void Death_KeepsMembershipAndFallsToHub()
+        public void Death_KeepsMembershipAndFalls()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -77,10 +77,14 @@ namespace Pit.Tests.Roster
             var heroes = SendParty(sim, "arena", "a", "b", "c");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
+            Assert.That(sim.CountEntitiesWith<FallenBody>(), Is.EqualTo(1), "precondition: a's body lies there");
 
             sim.RequestDamage(heroes[1], 1000);
             sim.RequestDamage(heroes[2], 1000);
             sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<FallenBody>(), Is.EqualTo(0), "a's earlier body is gone, and nobody of this tick fell");
+            sim.AssertNoBodyLeaks();
 
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(Entity.Null));
             Assert.That(Members(sim, group), Is.EqualTo(heroes));
@@ -103,9 +107,16 @@ namespace Pit.Tests.Roster
             var heroes = SendParty(sim, "arena", "a", "b");
             var group = GroupOf(sim, heroes[0]);
             Kill(sim, heroes[0]);
+            var firstBody = sim.EntityManager.GetComponentData<Fallen>(heroes[0]).Body;
 
             sim.RequestDamage(heroes[1], 1000);
             sim.Rejoin(group);
+
+            Assert.That(sim.EntityManager.Exists(firstBody), Is.False, "the rejoined member's body is gone");
+            Assert.That(sim.CountEntitiesWith<FallenBody>(), Is.EqualTo(1));
+            var body = sim.EntityManager.GetComponentData<Fallen>(heroes[1]).Body;
+            Assert.That(sim.EntityManager.GetComponentData<FallenBody>(body).Character, Is.EqualTo(heroes[1]), "the one body is b's");
+            sim.AssertNoBodyLeaks();
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetComponentData<Group>(group).Location, Is.EqualTo(sim.GetLocation("arena")));

@@ -12,13 +12,14 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Sends the fallen members of a group that is in a location from the hub back into it: each one fallen for at least
+    /// Brings the fallen members of a group that is in a location back to life there: each one fallen for at least
     /// SimConfig.RejoinDelayTicks becomes a unit placed in formation around the entry point with full health, as a sent
-    /// group arrives (EntryFormation); members fallen more recently stay fallen. Rejected when the group is in the hub,
-    /// has no fallen member or none past the delay. Runs after sends and recalls, so it sees where their groups ended
-    /// up, and before every other command of the tick (ObserveGroupSystem comes right after it), so hub-only commands
-    /// see the rejoined members out in the location and nothing changes their stats before they arrive with full
-    /// health. Requests are handled in group PersistentId order; a second request for a group this tick is rejected.
+    /// group arrives (EntryFormation), and its body is gone (FallenMembers.Raise); members fallen more recently stay
+    /// fallen. Rejected when the group is in the hub, has no fallen member or none past the delay. Runs after sends and
+    /// recalls, so it sees where their groups ended up, and before every other command of the tick (ObserveGroupSystem
+    /// comes right after it), so hub-only commands see the rejoined members out in the location and nothing changes their
+    /// stats before they arrive with full health. Requests are handled in group PersistentId order; a second request for
+    /// a group this tick is rejected.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(RecallGroupSystem))]
@@ -50,6 +51,7 @@ namespace Pit.Sim.Roster
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
+            var fallenMembers = new FallenMembers(commands, fallen);
             var formation = new EntryFormation(
                 SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 new ColliderLibraryEditor(SystemAPI.GetSingletonBuffer<ColliderLibraryEntry>()),
@@ -124,7 +126,7 @@ namespace Pit.Sim.Roster
                 formation.Place(arriving.AsArray(), locations[locationEntity]);
                 for (int i = 0; i < arriving.Length; i++)
                 {
-                    commands.SetComponentEnabled<Fallen>(arriving[i], false);
+                    fallenMembers.Raise(arriving[i]);
                 }
 
                 rejoined.Add(group);

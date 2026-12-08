@@ -9,7 +9,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Brings a group back to the hub instantly: living members stop being units, lose modifiers from active effects
-    /// (permanent ones stay) and get their stats recalculated; fallen members, already in the hub, are fallen no more.
+    /// (permanent ones stay) and get their stats recalculated; fallen members come back with them, fallen no more, and
+    /// their bodies are gone (FallenMembers.Raise).
     /// The group itself is kept. Requests are handled in group PersistentId order; a second request for a group recalled
     /// this tick is rejected.
     /// </summary>
@@ -39,6 +40,7 @@ namespace Pit.Sim.Roster
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var units = new UnitFactory(commands);
+            var fallenMembers = new FallenMembers(commands, fallen);
 
             var requests = _requests.ToComponentDataArray<RecallGroupRequest>(Allocator.Temp);
             var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
@@ -71,7 +73,7 @@ namespace Pit.Sim.Roster
                     var character = members[i].Character;
                     if (fallen.IsComponentEnabled(character))
                     {
-                        commands.SetComponentEnabled<Fallen>(character, false);
+                        fallenMembers.Raise(character);
                         continue;
                     }
 

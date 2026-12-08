@@ -32,9 +32,11 @@ namespace Pit.Sim.Roster
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var persistentIds = SystemAPI.GetComponentLookup<PersistentId>(true);
+            var fallen = SystemAPI.GetComponentLookup<Fallen>(true);
             var observed = SystemAPI.TryGetSingleton<ObservedGroup>(out var observedGroup) ? observedGroup.Group : Entity.Null;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
+            var fallenMembers = new FallenMembers(commands, fallen);
 
             var requests = _requests.ToComponentDataArray<DisbandGroupRequest>(Allocator.Temp);
             var keys = new NativeArray<GroupRequestKey>(requests.Length, Allocator.Temp);
@@ -65,7 +67,10 @@ namespace Pit.Sim.Roster
                 for (int i = 0; i < members.Length; i++)
                 {
                     commands.SetComponent(members[i].Character, new GroupMember { Group = Entity.Null });
-                    commands.SetComponentEnabled<Fallen>(members[i].Character, false);
+                    if (fallen.IsComponentEnabled(members[i].Character))
+                    {
+                        fallenMembers.Raise(members[i].Character);
+                    }
                 }
 
                 commands.DestroyEntity(group);
