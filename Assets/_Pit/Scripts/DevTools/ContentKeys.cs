@@ -7,15 +7,15 @@ namespace Pit.DevTools
     /// <summary>
     /// The definition keys of classes, items, enemies, locations and look options, read from the content blob on first
     /// use, once it exists, and again whenever the content entity is replaced (in the editor a SubScene is streamed in
-    /// again during play when its baked content changed); "?" for an id it doesn't know, and for every id while there is
-    /// no content. The look options' keys are also kept as the debug panel's pickers list them (<see cref="Appearance"/>).
+    /// again during play when its baked content changed); "?" for an id the asked kind doesn't know, and for every id
+    /// while there is no content. Each kind has its own dictionary, so two kinds with an equal id never overwrite each other. The look options' keys are also kept as the debug panel's pickers list them (<see cref="Appearance"/>).
     /// </summary>
     public sealed class ContentKeys
     {
         private const string Unknown = "?";
 
         private readonly EntityQuery _content;
-        private Dictionary<ContentId, string>? _keys;
+        private Keys? _keys;
         private AppearanceKeys _appearance;
         private int _contentVersion;
 
@@ -36,10 +36,40 @@ namespace Pit.DevTools
             }
         }
 
-        public string Of(ContentId id)
+        public string OfClass(ContentId id)
         {
             Refresh();
-            return _keys != null && _keys.TryGetValue(id, out var key) ? key : Unknown;
+            return Find(_keys?.Classes, id);
+        }
+
+        public string OfItem(ContentId id)
+        {
+            Refresh();
+            return Find(_keys?.Items, id);
+        }
+
+        public string OfEnemy(ContentId id)
+        {
+            Refresh();
+            return Find(_keys?.Enemies, id);
+        }
+
+        public string OfLocation(ContentId id)
+        {
+            Refresh();
+            return Find(_keys?.Locations, id);
+        }
+
+        /// <summary>The key of a hairstyle, beard or skin tone.</summary>
+        public string OfAppearance(ContentId id)
+        {
+            Refresh();
+            return Find(_keys?.Appearance, id);
+        }
+
+        private string Find(Dictionary<ContentId, string>? kind, ContentId id)
+        {
+            return kind != null && kind.TryGetValue(id, out var key) ? key : Unknown;
         }
 
         private void Refresh()
@@ -53,7 +83,7 @@ namespace Pit.DevTools
             }
         }
 
-        private Dictionary<ContentId, string>? Load()
+        private Keys? Load()
         {
             if (!_content.TryGetSingleton<ContentDatabase>(out var database))
             {
@@ -62,33 +92,33 @@ namespace Pit.DevTools
             }
 
             ref var blob = ref database.Blob.Value;
-            var keys = new Dictionary<ContentId, string>();
+            var keys = new Keys();
             for (int i = 0; i < blob.Classes.Length; i++)
             {
-                keys[blob.Classes[i].Id] = blob.Classes[i].Key.ToString();
+                keys.Classes[blob.Classes[i].Id] = blob.Classes[i].Key.ToString();
             }
 
             for (int i = 0; i < blob.Items.Length; i++)
             {
-                keys[blob.Items[i].Id] = blob.Items[i].Key.ToString();
+                keys.Items[blob.Items[i].Id] = blob.Items[i].Key.ToString();
             }
 
             for (int i = 0; i < blob.Enemies.Length; i++)
             {
-                keys[blob.Enemies[i].Id] = blob.Enemies[i].Key.ToString();
+                keys.Enemies[blob.Enemies[i].Id] = blob.Enemies[i].Key.ToString();
             }
 
             for (int i = 0; i < blob.Locations.Length; i++)
             {
-                keys[blob.Locations[i].Id] = blob.Locations[i].Key.ToString();
+                keys.Locations[blob.Locations[i].Id] = blob.Locations[i].Key.ToString();
             }
 
             var hairstyles = new List<string>();
             var beards = new List<string>();
             var skinTones = new List<string>();
-            AddKeys(ref blob.Appearance.Hairstyles, keys, hairstyles);
-            AddKeys(ref blob.Appearance.Beards, keys, beards);
-            AddKeys(ref blob.Appearance.SkinTones, keys, skinTones);
+            AddKeys(ref blob.Appearance.Hairstyles, keys.Appearance, hairstyles);
+            AddKeys(ref blob.Appearance.Beards, keys.Appearance, beards);
+            AddKeys(ref blob.Appearance.SkinTones, keys.Appearance, skinTones);
             _appearance = Pickers(hairstyles, beards, skinTones);
 
             return keys;
@@ -108,6 +138,15 @@ namespace Pit.DevTools
         {
             beards.Insert(0, CharacterView.NoBeard);
             return new AppearanceKeys(hairstyles, beards, skinTones);
+        }
+
+        private sealed class Keys
+        {
+            public readonly Dictionary<ContentId, string> Classes = new Dictionary<ContentId, string>();
+            public readonly Dictionary<ContentId, string> Items = new Dictionary<ContentId, string>();
+            public readonly Dictionary<ContentId, string> Enemies = new Dictionary<ContentId, string>();
+            public readonly Dictionary<ContentId, string> Locations = new Dictionary<ContentId, string>();
+            public readonly Dictionary<ContentId, string> Appearance = new Dictionary<ContentId, string>();
         }
     }
 }

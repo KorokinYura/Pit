@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 "the enemies redrawn" done (Tasks 11, 12 and 13 and the milestone review fixes, PR #33; Task 12 reduced by Yura on 2026-12-09 to one fixed bandit look). The plan is done; next: the whole-`main` review by every role.
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 "the enemies redrawn" done (Tasks 11, 12 and 13 and the milestone review fixes, PR #33; Task 12 reduced by Yura on 2026-12-09 to one fixed bandit look). The plan is done; its whole-`main` review ran on 2026-12-09, its fixes are the plan `2026-12-09-main-review-fixes.md`.
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: one drawn side (humanoids from the front, beasts side-on), two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
@@ -42,7 +42,7 @@
 1. **A death in the same tick as a Rejoin, a Recall or the group's wipe** (two members die together, the last one dies the tick a Rejoin arrives): no body is left behind and no fallen character is without a body. → `Soak_DeathsRejoinsRecalls_NoBodyLeaks` and `SameTickDeathAndRecall_NoBody` in Task 1.
 2. **A hub action aimed at a dead member** (give it an item, buy into its inventory, enhance its gear, teach it a skill): refused with nothing changed; unloading its inventory still works. → `HubActions_OnDeadMember_Refused`, `Unload_DeadMember_Works` in Task 2.
 3. **The rejoined first member never arrives** (its acting leader dies on the way, the leader stands where it can't be reached, the group is recalled): the group always has a leader while a member is alive, and the tag never survives a return to the hub. → `Rejoined_OthersDie_LeadsAtOnce`, `Rejoined_LeaderUnreachable_OtherStillLeads`, `Recall_ClearsRejoining` in Task 3.
-4. **An old save** (no appearance, 11 equipment slots, fallen members, every member fallen): it loads; fallen members lie at the entry; a group saved with nobody alive is in the hub. → `OldSave_NoAppearance_LoadsFirstOptions` (Task 8a), `Load_FallenMember_BodyAtEntry`, `Load_AllFallen_GroupInHub_NoBodies` (Task 4), `OldSave_ElevenSlots_LoadsWithEmptyCloak` (Task 7).
+4. **An old save** (no appearance, 11 equipment slots, fallen members, every member fallen): it loads; fallen members lie at the entry; a group saved with nobody alive stays in its location with every body at the entry (the Task 5b rule; first written as "in the hub"). → `OldSave_NoAppearance_LoadsFirstOptions` (Task 8a), `Load_FallenMember_BodyAtEntry` (Task 4), `Load_AllFallen_StaysInLocation_BodiesAtEntry` (Task 5b), `OldSave_ElevenSlots_LoadsWithEmptyCloak` (Task 7).
 5. **A look that doesn't fit a body** (gear or a hairstyle whose frame counts differ from the body's, the female body's clips not matching the male one's, an incomplete body clip): the layer is hidden with one warning, the rest of the character still draws, nothing throws. → `GearWithoutBodyClips_Hidden_WarnsOnce`, `HairWithoutBodyClips_Hidden_WarnsOnce` in Task 8b.
 
 ---
@@ -196,7 +196,7 @@ Yura (2026-12-08): a rejoined first member first walks to its group while the ne
 ```csharp
 [Test] public void Load_FallenMember_BodyAtEntry()          // Review Focus 4: one body per fallen member, in the location, within the formation around the entry
 [Test] public void Load_FallenMember_WaitKept_RejoinAfterRest()
-[Test] public void Load_AllFallen_GroupInHub_NoBodies()     // Review Focus 4 (existing warning kept)
+// Load_AllFallen_GroupInHub_NoBodies was written here first; Task 5b replaced it with Load_AllFallen_StaysInLocation_BodiesAtEntry (a group saved with nobody alive stays in its location)
 [Test] public void SaveLoad_DeadMember_RoundTrips()         // a body after load, AssertNoBodyLeaks
 ```
 

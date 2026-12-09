@@ -14,8 +14,9 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Field art pass | done (PR #27): asked by Yura (2026-12-08, `2026-12-08-field-art-pass.md`); one milestone: the field redrawn in the reference style, dual-grid ground blends, see-through props over units, ground variety and fence variants |
 | Main review fixes (after Large maps and Field art) | done (PR #28; `2026-12-08-main-review-fixes.md`, one milestone, Tasks 1–5 and 3b): the fixes of the whole-`main` review of 2026-12-08. Order: this fix PR first, then the death change (before Plan 05) |
 | Map tile atlas | not planned yet, order not set (asked by Yura, 2026-12-08), its own small task: one sprite atlas for the `Chunk`-mode map tilemaps (ground, blend layers) and the props, to win back the draw calls the field art pass added (376 → 568 in `BigFieldTests`, 1304 → 1624 in `WallDenseFieldTests`) |
-| Humanoid crowd draw cost | not planned yet, order not set (found by the M3 milestone review of Death and the new look, 2026-12-09), tech debt in presentation: the humanoid crowd (`WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling`) is the binding `FrameCeilingMs` case. Since Yura's limit of 50 characters with layers on one screen (2026-12-09; the test spawns exactly that many, bandits for the rest) its tick-frame average keeps several times the run-to-run noise to spare (far more than with the ~120-character crowd; figures in `measurements.md`), so this follow-up is needed only if the character limit grows. Steps then: measure its vertices (printed since the M3 review fixes; see `measurements.md` for what they showed); try FullRect unit sheets with dynamic batching instead of the SRP Batcher for sprites; only if that does not win back about 2 ms, bake a character's static gear into one sprite per look and clip |
-| Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`); M1 "bodies stay" done (PR #31, with Task 5b: a wiped group lies in its location until Recall, Yura 2026-12-08); M2 "the new character look" done (PR #32: front-only drawing, appearance, the cloak slot and hood, the humanoid set in the new art); M3 "the enemies redrawn" done (PR #33: rat, rat king and wolf side-on, one fixed bandit look, the humanoid crowd measured); plan done, the whole-`main` review next |
+| Humanoid crowd draw cost | not planned yet, order not set (found by the M3 milestone review of Death and the new look, 2026-12-09), tech debt in presentation: the humanoid crowd (`WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling`) is the binding `FrameCeilingMs` case. Since Yura's limit of characters with layers on one screen (2026-12-09; the test constant `MaxLayeredCharactersOnScreen`, the test spawns exactly that many, bandits for the rest) its tick-frame average keeps several times the run-to-run noise to spare (far more than with the ~120-character crowd; figures in `measurements.md`), so this follow-up is needed only if the character limit grows. Steps then: measure its vertices (printed since the M3 review fixes; see `measurements.md` for what they showed); try FullRect unit sheets with dynamic batching instead of the SRP Batcher for sprites; only if that does not win back about 2 ms, bake a character's static gear into one sprite per look and clip |
+| Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`); M1 "bodies stay" done (PR #31, with Task 5b: a wiped group lies in its location until Recall, Yura 2026-12-08); M2 "the new character look" done (PR #32: front-only drawing, appearance, the cloak slot and hood, the humanoid set in the new art); M3 "the enemies redrawn" done (PR #33: rat, rat king and wolf side-on, one fixed bandit look, the humanoid crowd measured); plan done; its whole-`main` review ran on 2026-12-09, fixed by "Main review fixes" |
+| Main review fixes (after Death and the new look) | done (PR #34) (`2026-12-09-main-review-fixes.md`, one milestone, Tasks 1–5 and the milestone review fixes; Task 5 on `claude/project-thread-dqxzfe`, on top of the PR): the fixes of the whole-`main` review of 2026-12-09; the number of characters drawn at once stays Yura's limit `MaxLayeredCharactersOnScreen` (2026-12-09) |
 | 05 — UI and hub | after presentation and the death change |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
@@ -78,7 +79,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
-- Split `SaveLoader` (about 800 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 920 lines since the 2026-12-08 review fixes).
+- Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 920 lines since the 2026-12-08 review fixes).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
 - `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
@@ -96,6 +97,15 @@ Found by the whole-`main` review after the Large maps plan (`2026-12-08-main-rev
 - `UnitSensor` builds a Temp list on every call.
 - No stress case covers failed or partial path searches: a wall pocket, a wedged group, five or more unreachable enemies.
 - More than `DroppedTarget.Capacity` unreachable enemies: capped at main's rate (F0 of the review fixes: at most one failed search per `RepathIntervalTicks` per character); a stress case is still needed.
+
+### Tech debt from the 2026-12-09 main review
+
+Found by the whole-`main` review after Death and the new look (`2026-12-09-main-review-fixes.md`) and deferred.
+
+- Every unit view builds all its layer renderers, though enemies use one.
+- The `Bodies` pool is not prewarmed.
+- `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
+- `dots-guidelines.md` section 4.4's body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 
 ## Class and skill content
 

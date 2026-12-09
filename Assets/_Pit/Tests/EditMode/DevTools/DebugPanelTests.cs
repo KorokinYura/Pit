@@ -9,6 +9,7 @@ using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -288,6 +289,62 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
         }
 
+        /// <summary>
+        /// The panel refreshes between two picks, before the tick applies the first: the refresh must not show the world's
+        /// older look, or the second pick would start from it and revert the first. The simulation takes one look per
+        /// character and tick, so the second pick is sent on the panel's next frame after the tick.
+        /// </summary>
+        [Test]
+        public void AppearancePicker_RefreshBetweenPicks_SecondKeepsTheFirst()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+            _config.RefreshPerSecond = int.MaxValue;
+            var panel = StartPanel();
+            var view = CharacterViews()[0];
+
+            Picker(view, CharacterView.HairName).value = "hair_long";
+            panel.Tick();
+            Assert.That(Picker(view, CharacterView.HairName).value, Is.EqualTo("hair_long"), "the refresh leaves the sent pick shown");
+            Picker(view, CharacterView.BeardName).value = "none";
+            _sim.Tick();
+            Assert.That(RejectionCount(), Is.EqualTo(0), "the second pick was not sent in the first one's tick");
+            panel.Tick();
+            _sim.Tick();
+            Assert.That(RejectionCount(), Is.EqualTo(0), "no look was rejected");
+
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") };
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
+            panel.Tick();
+            Assert.That(Picker(view, CharacterView.HairName).value, Is.EqualTo("hair_long"), "shown from the world once applied");
+            Assert.That(Picker(view, CharacterView.BeardName).value, Is.EqualTo("none"));
+        }
+
+        [Test]
+        public void Unload_DeadCharacter_Enabled()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var b = _sim.Hire("b", "warrior");
+            WatchInField(a, b);
+            _sim.Put(_sim.InventoryOf(b), 0, "rat_tail", 5);
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = b, Amount = 100000 });
+            _sim.Tick();
+
+            StartPanel();
+
+            var unload = CharacterViews()[1].Q<Button>(CharacterView.UnloadName);
+            Assert.That(CharacterViews()[0].Q<Button>(CharacterView.UnloadName).enabledSelf, Is.True, "a: alive");
+            Assert.That(unload.enabledSelf, Is.True, "b: dead, unloading is allowed from anywhere");
+            Click(unload);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(b), Is.True, "still dead");
+            var containers = _sim.CreateItemContainers();
+            Assert.That(containers.Get(_sim.InventoryOf(_sim.Stash), 0).ItemId, Is.EqualTo(new ContentId("rat_tail")), "moved to the stash");
+            Assert.That(containers.Get(_sim.InventoryOf(b), 0).IsEmpty, Is.True);
+        }
+
         [Test]
         public void AppearancePicker_BeardNone_SendsNoBeard()
         {
@@ -551,6 +608,12 @@ namespace Pit.Tests.DevTools
         private DropdownField Picker(Foldout characterView, string name)
         {
             return characterView.Q<DropdownField>(name);
+        }
+
+        private int RejectionCount()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
+            return query.CalculateEntityCount();
         }
 
         private int RadiusRequests()

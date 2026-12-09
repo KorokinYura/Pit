@@ -10,7 +10,7 @@ namespace Pit.ContentAssets
     {
         [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Enemies crit only when given a crit chance (permille); powers are percent of a normal hit.")]
         public StatBlock Stats = new StatBlock { AttackSpeed = 100, CastSpeed = 100, MoveSpeed = 100, BasicCritPower = 200, PhysicalCritPower = 200, MagicCritPower = 200 };
-        [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
+        [Tooltip("Above 0 and below 0.7. At 0.5 or more the enemy is wide: its zone's cells touch no wall, and its region of the map has no one-cell passage.")]
         public float BodyRadius = 0.3f;
         [Tooltip("How it is drawn; read by presentation only. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
         public BodyLook Look = new BodyLook();

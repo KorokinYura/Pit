@@ -64,6 +64,9 @@ namespace Pit.Tests.PlayMode
         };
         private float _timeScale;
         private bool _decisionsOff;
+        // What the gear picture changed on the hero, given back in the tear-down (the equipment it wrote over; its place is left, see the tear-down).
+        private Entity _hero;
+        private EquipmentSlot[]? _previousGear;
 
         [SetUp]
         public void SetUp()
@@ -80,6 +83,22 @@ namespace Pit.Tests.PlayMode
                 _game.SetDecisions(true);
                 _decisionsOff = false;
             }
+
+            // Play mode keeps the hero in the field for the next fixtures, which read its gear: it is put back. Its place stays where
+            // the gear picture left it (a lone spot): WallDenseFieldTests, which runs after this one, reads only which cells the
+            // hero can reach, and putting the hero back by the entry made its tick frames' p99 about 4 ms worse in four full runs
+            // against the baseline (Review fixes Task 3 fix round); BigFieldTests measures the hero by the entry, so it
+            // would measure the lone spot if it ran after this test. It runs first in the current runner order, which is not guaranteed (presentation.md); see the roadmap's tech debt.
+            if (_previousGear != null)
+            {
+                var entityManager = _game.World.EntityManager;
+                if (entityManager.Exists(_hero))
+                {
+                    _game.Undress(entityManager, _hero, _previousGear);
+                }
+
+                _previousGear = null;
+            }
         }
 
         [UnityTest]
@@ -95,7 +114,7 @@ namespace Pit.Tests.PlayMode
             var world = _game.World;
             var container = _game.Container;
 
-            container.Resolve<QuickStart>().Start();
+            yield return _game.StartFresh();
             Time.timeScale = PlayTimeScale;
             float end = Time.time + PlaySeconds;
             var numbers = container.Resolve<HitNumbers>();
@@ -152,8 +171,9 @@ namespace Pit.Tests.PlayMode
             // through the item command path would need a stash item instance per piece; the item systems are tested on their own.
             _game.SetDecisions(false);
             _decisionsOff = true;
+            _hero = hero;
             StandAlone(world.EntityManager, watched.Index, hero);
-            _game.Dress(world.EntityManager, hero, _gear);
+            _previousGear = _game.Dress(world.EntityManager, hero, _gear);
             Time.timeScale = 1f;
             float lonely = Time.time + LoneWaitSeconds;
             // The hero may have moved far on the big field: the follow camera's damping needs time to reach it too.

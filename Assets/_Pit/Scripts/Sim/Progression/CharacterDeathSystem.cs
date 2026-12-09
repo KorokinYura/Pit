@@ -36,6 +36,11 @@ namespace Pit.Sim.Progression
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
+            if (_deadCharacters.IsEmpty)
+            {
+                return;
+            }
+
             // Main-thread buffer and stats writes; the stat recalculation job uses both.
             state.CompleteDependency();
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;

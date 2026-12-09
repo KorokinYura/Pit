@@ -142,7 +142,7 @@ namespace Pit.Tests.Support
             assets ??= Assets;
             var factory = new UnitViewFactory(Scene, Config, projection);
             var styler = new UnitStyler(assets, factory, looks, layers);
-            var corpses = new Corpses(sim.World, watched, factory, clock, animator, layers, Config);
+            var corpses = new Corpses(sim.World, watched, factory, clock, animator, Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
             return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
         }

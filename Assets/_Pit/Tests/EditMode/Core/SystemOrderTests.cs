@@ -45,6 +45,36 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// Nothing in the command group runs after the look: no other system of the group is declared (directly or through
+        /// others) to run after SetAppearanceSystem. The sorted list of the group in a world ends with it (see the next test).
+        /// </summary>
+        [Test]
+        public void CommandGroup_NothingRunsAfterSetAppearance()
+        {
+            var systems = typeof(SetAppearanceSystem).Assembly.GetTypes();
+            var others = systems.Where(type => type != typeof(SetAppearanceSystem)
+                && type.GetCustomAttributes<UpdateInGroupAttribute>().Any(group => group.GroupType == typeof(Pit.Sim.Core.SimCommandGroup))).ToList();
+            Assert.That(others, Is.Not.Empty);
+            foreach (var other in others)
+            {
+                Assert.That(IsDeclaredAfter(other, typeof(SetAppearanceSystem)), Is.False, $"{other.Name} is declared to run after SetAppearanceSystem");
+            }
+        }
+
+        /// <summary>The group's sorted update list, as a world builds it, ends with the look.</summary>
+        [Test]
+        public void CommandGroup_SetAppearanceIsLastOfTheSortedSystems()
+        {
+            using var sim = new Pit.Tests.Support.SimTestWorld();
+            var group = sim.World.GetExistingSystemManaged<Pit.Sim.Core.SimCommandGroup>();
+            group.SortSystems();
+            using var sorted = group.GetAllSystems();
+            var last = sim.World.Unmanaged.ResolveSystemStateRef(sorted[sorted.Length - 1]);
+
+            Assert.That(last.DebugName.ToString(), Does.EndWith(nameof(SetAppearanceSystem)));
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]

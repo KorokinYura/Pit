@@ -158,7 +158,7 @@ namespace Pit.Tests.Roster
         /// whatever the click order, the other rejected (guidelines 4.2).
         /// </summary>
         [Test]
-        public void SetAppearance_TwoRequestsSameTick_SecondRejected()
+        public void SetAppearance_TwoRequestsSameTick_SecondRejected([Values(false, true)] bool reversed)
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -167,9 +167,12 @@ namespace Pit.Tests.Roster
             var female = Look(BodyType.Female, "hair_long", null, "skin_fair");
             var otherLook = Look(BodyType.Female, "hair_tail", null, "skin_dark");
 
-            sim.Queue(new SetAppearanceRequest { Character = hero, Value = female });
+            // The click order must not matter: the same look wins whichever request was queued first.
+            var first = new SetAppearanceRequest { Character = hero, Value = reversed ? male : female };
+            var second = new SetAppearanceRequest { Character = hero, Value = reversed ? female : male };
+            sim.Queue(first);
             sim.Queue(new SetAppearanceRequest { Character = other, Value = otherLook });
-            sim.Queue(new SetAppearanceRequest { Character = hero, Value = male });
+            sim.Queue(second);
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(male), "the male body (0) comes first");

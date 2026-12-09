@@ -142,7 +142,7 @@ namespace Pit.DevTools
                 rows.Add(new CharacterRow(
                     entity,
                     _entityManager.GetComponentData<CharacterName>(entity).Value.ToString(),
-                    _keys.Of(character.ClassId),
+                    _keys.OfClass(character.ClassId),
                     character.Level,
                     character.Xp,
                     hasLeveling ? leveling.CalculateXpToNextLevel(character.Level) : 0,
@@ -154,9 +154,9 @@ namespace Pit.DevTools
                     _entityManager.GetComponentData<Control>(entity).Mode,
                     _entityManager.GetComponentData<SearchRadius>(entity).Value,
                     look,
-                    _keys.Of(look.Hair),
-                    look.Beard.IsNone ? CharacterView.NoBeard : _keys.Of(look.Beard),
-                    _keys.Of(look.Skin),
+                    _keys.OfAppearance(look.Hair),
+                    look.Beard.IsNone ? CharacterView.NoBeard : _keys.OfAppearance(look.Beard),
+                    _keys.OfAppearance(look.Skin),
                     ReadInventory(entity)));
             }
 
@@ -174,7 +174,7 @@ namespace Pit.DevTools
                     continue;
                 }
 
-                string stack = $"{_keys.Of(slot.ItemId)} ×{slot.Count}";
+                string stack = $"{_keys.OfItem(slot.ItemId)} ×{slot.Count}";
                 stacks.Add(slot.IsLocked ? stack + LockedSuffix : stack);
             }
 
@@ -230,7 +230,7 @@ namespace Pit.DevTools
             }
 
             return _entityManager.HasComponent<Location>(location)
-                ? _keys.Of(_entityManager.GetComponentData<Location>(location).DefinitionId)
+                ? _keys.OfLocation(_entityManager.GetComponentData<Location>(location).DefinitionId)
                 : Unknown;
         }
 

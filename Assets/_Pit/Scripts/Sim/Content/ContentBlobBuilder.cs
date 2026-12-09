@@ -20,10 +20,17 @@ namespace Pit.Sim.Content
     public sealed class ContentBlobBuilder
     {
         /// <summary>
-        /// A body must be narrower than one nav grid cell (1 unit): pathfinding and region connectivity assume any
-        /// one-cell corridor is passable, so a wider body gets stuck there forever.
+        /// A class's body must be narrower than one nav grid cell (1 unit): pathfinding and region connectivity assume any
+        /// one-cell corridor is passable, so a wider body gets stuck there forever. An enemy at this radius or more is a
+        /// wide one: its zones must stand where no passage is one cell wide (<see cref="RejectTightSpace"/>).
         /// </summary>
-        private const float MaxBodyRadius = 0.5f;
+        private const float MaxNarrowBodyRadius = 0.5f;
+
+        /// <summary>
+        /// An enemy's body must be narrower than a diagonal gap, where two blocked cells are two steps apart on both
+        /// axes (about 1.41 units between their corners): a guard, not a balance value.
+        /// </summary>
+        public const float MaxWideBodyRadius = 0.7f;
 
         /// <summary>The longest skill swing in ticks: a guard against overflowing tick math, not a balance value.</summary>
         public const int MaxImpactTicks = 10000;
@@ -42,6 +49,7 @@ namespace Pit.Sim.Content
                 Skills = CollectIds(definitions.Skills, skill => skill.Key, "skill"),
                 Effects = CollectIds(definitions.Effects, effect => effect.Key, "effect"),
                 Enemies = CollectIds(definitions.Enemies, enemy => enemy.Key, "enemy"),
+                WideEnemies = new HashSet<ContentId>(definitions.Enemies.FindAll(enemy => enemy.BodyRadius >= MaxNarrowBodyRadius).ConvertAll(enemy => new ContentId(enemy.Key))),
                 Items = CollectIds(definitions.Items, item => item.Key, "item"),
                 LootTables = CollectIds(definitions.LootTables, table => table.Key, "loot table"),
                 Locations = CollectIds(definitions.Locations, location => location.Key, "location"),
@@ -147,7 +155,7 @@ namespace Pit.Sim.Content
                 entry.Key = ToFixedKey(definition.Key);
                 entry.IsStarter = definition.IsStarter;
                 RejectBadCritStats(definition.BaseStats, definition.Key);
-                RejectBadBody(definition.BaseStats, definition.BodyRadius, definition.Key);
+                RejectBadBody(definition.BaseStats, definition.BodyRadius, MaxNarrowBodyRadius, definition.Key);
                 entry.BaseStats = definition.BaseStats;
                 entry.GrowthPerLevel = definition.GrowthPerLevel;
                 entry.BodyRadius = definition.BodyRadius;
@@ -348,7 +356,7 @@ namespace Pit.Sim.Content
                 entry.Id = new ContentId(definition.Key);
                 entry.Key = ToFixedKey(definition.Key);
                 RejectBadCritStats(definition.Stats, definition.Key);
-                RejectBadBody(definition.Stats, definition.BodyRadius, definition.Key);
+                RejectBadBody(definition.Stats, definition.BodyRadius, MaxWideBodyRadius, definition.Key);
                 RejectBadRewards(definition);
                 entry.Stats = definition.Stats;
                 entry.BodyRadius = definition.BodyRadius;
@@ -688,13 +696,13 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// A unit needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed of at least 1 (an enemy acts with its raw stats on the tick
-        /// it spawns, and attack speed divides the cooldown) and a radius that fits a one-cell corridor.
+        /// it spawns, and attack speed divides the cooldown) and a radius above 0 and below its kind's limit.
         /// </summary>
-        private void RejectBadBody(in StatBlock stats, float bodyRadius, string key)
+        private void RejectBadBody(in StatBlock stats, float bodyRadius, float maxBodyRadius, string key)
         {
-            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.CastSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < MaxBodyRadius))
+            if (stats.MaxHp < 1 || stats.AttackSpeed < 1 || stats.CastSpeed < 1 || stats.MoveSpeed < 1 || !(bodyRadius > 0f && bodyRadius < maxBodyRadius))
             {
-                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {MaxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
+                throw new ArgumentOutOfRangeException(nameof(stats), $"'{key}' needs MaxHp, AttackSpeed, CastSpeed and MoveSpeed ≥ 1 and a BodyRadius above 0 and below {maxBodyRadius.ToString(CultureInfo.InvariantCulture)}.");
             }
         }
 
@@ -861,12 +869,12 @@ namespace Pit.Sim.Content
                 throw new ArgumentOutOfRangeException(nameof(definition), $"The entry point {definition.EntryPosition} of location '{definition.Key}' must stand on a walkable cell inside its map.");
             }
 
-            BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
+            var regions = BuildRegions(ref builder, ref entry.Regions, walkable, definition.Size);
 
             var zones = builder.Allocate(ref entry.SpawnZones, definition.SpawnZones.Count);
             for (int z = 0; z < definition.SpawnZones.Count; z++)
             {
-                BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, ids);
+                BuildSpawnZone(ref builder, ref zones[z], definition.SpawnZones[z], z, definition, walkable, regions, ids);
             }
         }
 
@@ -874,7 +882,7 @@ namespace Pit.Sim.Content
         /// A zone's cells are baked sorted by y, then x, without repeats, so the spawn roll (an index into them) never
         /// depends on the order they were painted or listed in.
         /// </summary>
-        private void BuildSpawnZone(ref BlobBuilder builder, ref SpawnZoneBlob target, SpawnZoneDefinition zone, int index, LocationDefinition location, BlobBuilderArray<bool> walkable, KnownIds ids)
+        private void BuildSpawnZone(ref BlobBuilder builder, ref SpawnZoneBlob target, SpawnZoneDefinition zone, int index, LocationDefinition location, BlobBuilderArray<bool> walkable, int[] regions, KnownIds ids)
         {
             string name = $"Spawn zone {index} of location '{location.Key}'";
             if (location.IsHub)
@@ -908,6 +916,11 @@ namespace Pit.Sim.Content
                 }
             }
 
+            if (ids.WideEnemies.Contains(enemyId))
+            {
+                RejectTightSpace($"{name} spawns the wide enemy '{zone.Enemy}'", cells, walkable, regions, location.Size);
+            }
+
             target.EnemyId = enemyId;
             target.Count = zone.Count;
             target.RespawnTicks = zone.RespawnTicks;
@@ -916,6 +929,57 @@ namespace Pit.Sim.Content
             {
                 baked[c] = cells[c];
             }
+        }
+
+        /// <summary>
+        /// A wide enemy must fit wherever it spawns and can chase: every neighbor of its zone's cells, corners included, is
+        /// walkable, and no passage in the zone's connected region is one cell wide. A cell outside the map is blocked.
+        /// </summary>
+        private void RejectTightSpace(string zoneName, List<int2> cells, BlobBuilderArray<bool> walkable, int[] regions, int2 size)
+        {
+            var zoneRegions = new HashSet<int>();
+            foreach (var cell in cells)
+            {
+                for (int n = 0; n < 9; n++)
+                {
+                    if (!IsWalkableCell(cell + new int2(n % 3 - 1, n / 3 - 1), walkable, size))
+                    {
+                        throw new ArgumentException($"{zoneName} on cell {cell}, which has a blocked neighbor; all 8 must be walkable.");
+                    }
+                }
+
+                zoneRegions.Add(regions[cell.y * size.x + cell.x]);
+            }
+
+            for (int c = 0; c < regions.Length; c++)
+            {
+                var cell = new int2(c % size.x, c / size.x);
+                bool isInZoneRegion = zoneRegions.Contains(regions[c]);
+                if (isInZoneRegion && (IsTightPassage(cell, new int2(0, 1), walkable, size) || IsTightPassage(cell, new int2(1, 0), walkable, size)))
+                {
+                    throw new ArgumentException($"{zoneName}, but a passage it can reach is one cell wide at cell {cell}; it must be two.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// True when walls leave only one cell of width to a body moving along <paramref name="ahead"/> (one step in x or y)
+        /// through <paramref name="cell"/>: both sides of the cell are blocked, or a side of it and the other side of the
+        /// walkable cell ahead (their nearest corners are one cell apart).
+        /// </summary>
+        private bool IsTightPassage(int2 cell, int2 ahead, BlobBuilderArray<bool> walkable, int2 size)
+        {
+            var side = ahead.yx;
+            bool isLeftBlocked = !IsWalkableCell(cell - side, walkable, size);
+            bool isRightBlocked = !IsWalkableCell(cell + side, walkable, size);
+            if (isLeftBlocked && isRightBlocked)
+            {
+                return true;
+            }
+
+            var next = cell + ahead;
+            return IsWalkableCell(next, walkable, size)
+                && ((isLeftBlocked && !IsWalkableCell(next + side, walkable, size)) || (isRightBlocked && !IsWalkableCell(next - side, walkable, size)));
         }
 
         private bool IsOnWalkableCell(float2 position, BlobBuilderArray<bool> walkable, int2 size)
@@ -932,8 +996,9 @@ namespace Pit.Sim.Content
         /// <summary>
         /// Labels each walkable cell with its connected region (4-neighbour flood fill; blocked cells get -1).
         /// Pathfinding never cuts corners, so two cells are reachable from each other exactly when their labels match.
+        /// Returns the labels.
         /// </summary>
-        private void BuildRegions(ref BlobBuilder builder, ref BlobArray<int> target, BlobBuilderArray<bool> walkable, int2 size)
+        private int[] BuildRegions(ref BlobBuilder builder, ref BlobArray<int> target, BlobBuilderArray<bool> walkable, int2 size)
         {
             var isWalkable = new bool[walkable.Length];
             for (int c = 0; c < isWalkable.Length; c++)
@@ -947,6 +1012,8 @@ namespace Pit.Sim.Content
             {
                 regions[c] = labels[c];
             }
+
+            return labels;
         }
 
         private int[] LabelRegions(bool[] walkable, int2 size)
@@ -1101,6 +1168,8 @@ namespace Pit.Sim.Content
             public HashSet<ContentId> Skills = new HashSet<ContentId>();
             public HashSet<ContentId> Effects = new HashSet<ContentId>();
             public HashSet<ContentId> Enemies = new HashSet<ContentId>();
+            /// <summary>Enemies of BodyRadius MaxNarrowBodyRadius or more.</summary>
+            public HashSet<ContentId> WideEnemies = new HashSet<ContentId>();
             public HashSet<ContentId> Items = new HashSet<ContentId>();
             public HashSet<ContentId> LootTables = new HashSet<ContentId>();
             public HashSet<ContentId> Locations = new HashSet<ContentId>();

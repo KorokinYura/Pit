@@ -37,15 +37,36 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
+        [Test]
+        public void Appearance_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var before = new SimStateHasher().Hash(sim);
+
+            var look = sim.EntityManager.GetComponentData<Appearance>(hero);
+            look.Body = look.Body == BodyType.Male ? BodyType.Female : BodyType.Male;
+            sim.EntityManager.SetComponentData(hero, look);
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
+        }
+
+        [Test]
+        public void Rejoining_ChangesHash()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var before = new SimStateHasher().Hash(sim);
+
+            sim.EntityManager.SetComponentEnabled<Rejoining>(hero, true);
+
+            Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
+        }
+
         private Unity.Entities.Entity FallenBodyOfTwo(SimTestWorld sim)
         {
-            var a = sim.Hire("a", "warrior");
-            var b = sim.Hire("b", "warrior");
-            var group = sim.CreateGroup(a, b);
-            sim.SendGroup(group, "arena");
-            sim.RequestDamage(a, 100000);
-            sim.Tick();
-            var body = sim.EntityManager.GetComponentData<Fallen>(a).Body;
+            var dead = sim.CreateDeadMember();
+            var body = sim.EntityManager.GetComponentData<Fallen>(dead).Body;
             Assert.That(sim.EntityManager.Exists(body), Is.True, "precondition: a fell and its body lies");
             return body;
         }

@@ -27,6 +27,9 @@ namespace Pit.DevTools
         private readonly Label _progress = new Label();
         private readonly Label _health = new Label();
         private readonly Label _inventory = new Label();
+        private bool _isLookUnsent;
+        private bool _isLookSent;
+        private uint _lookSentTick;
 
         /// <summary>The search distance slider covers <paramref name="minSearchRadius"/>…<paramref name="maxSearchRadius"/>.</summary>
         public CharacterView(Entity entity, float minSearchRadius, float maxSearchRadius)
@@ -84,29 +87,63 @@ namespace Pit.DevTools
 
         /// <summary>
         /// The look as of the last refresh or the last pick sent since; a pick sends it with the picked part changed, so a
-        /// second pick before the next refresh keeps the first one. A refresh shows the world's look again (a rejected
-        /// pick reverts there).
+        /// second pick keeps the first one. Until the world shows a sent look, a refresh leaves the pickers and this look
+        /// alone (as <see cref="SearchRadiusEdits"/> does the slider); after that a refresh shows the world's look again
+        /// (a rejected pick reverts there).
         /// </summary>
         public Appearance CurrentAppearance { get; private set; }
 
-        /// <summary>Records a look just sent as the one the next pick starts from.</summary>
-        public void KeepSent(Appearance look)
+        /// <summary>A pick: the look the next pick starts from, to be sent (<see cref="TakeUnsentLook"/>).</summary>
+        public void WantLook(Appearance look)
         {
             CurrentAppearance = look;
+            _isLookUnsent = true;
+        }
+
+        /// <summary>
+        /// The picked look, once per tick at most: the simulation rejects a second look for one character in a tick, so a
+        /// pick after a send in the same tick waits for the next one.
+        /// </summary>
+        public bool TakeUnsentLook(uint tick, out Appearance look)
+        {
+            look = CurrentAppearance;
+            if (!_isLookUnsent || (_isLookSent && _lookSentTick == tick))
+            {
+                return false;
+            }
+
+            _isLookUnsent = false;
+            _isLookSent = true;
+            _lookSentTick = tick;
+            return true;
+        }
+
+        /// <summary>
+        /// Whether a picked look is unsent, or sent but not shown by the world read at <paramref name="tick"/> yet (a request
+        /// applies in the next tick).
+        /// </summary>
+        public bool IsLookHeld(uint tick)
+        {
+            return _isLookUnsent || (_isLookSent && tick <= _lookSentTick);
         }
 
         /// <summary>The mode as of the last refresh; the mode button switches to the other one.</summary>
         public ControlMode CurrentMode { get; private set; }
 
         /// <param name="showsSearchRadius">False while the slider holds a value the world does not show yet.</param>
-        public void Show(CharacterRow row, bool isSelectable, bool isSelected, bool isDrafted, bool showsSearchRadius)
+        /// <param name="showsLook">False while the pickers hold a look the world does not show yet.</param>
+        public void Show(CharacterRow row, bool isSelectable, bool isSelected, bool isDrafted, bool showsSearchRadius, bool showsLook)
         {
             CurrentMode = row.Mode;
-            CurrentAppearance = row.Appearance;
-            Body.SetValueWithoutNotify(row.Appearance.Body.ToString());
-            Hair.SetValueWithoutNotify(row.HairKey);
-            Beard.SetValueWithoutNotify(row.BeardKey);
-            Skin.SetValueWithoutNotify(row.SkinKey);
+            if (showsLook)
+            {
+                CurrentAppearance = row.Appearance;
+                Body.SetValueWithoutNotify(row.Appearance.Body.ToString());
+                Hair.SetValueWithoutNotify(row.HairKey);
+                Beard.SetValueWithoutNotify(row.BeardKey);
+                Skin.SetValueWithoutNotify(row.SkinKey);
+            }
+
             Root.text = $"{row.Name} · {row.ClassKey} · Lv {row.Level} · {row.Place}{(row.IsDead ? " · dead" : string.Empty)}";
             _progress.text = $"XP {row.Xp} / {row.XpToNext}";
             _health.text = row.IsDead ? "HP: dead" : row.MaxHealth > 0 ? $"HP {row.Health} / {row.MaxHealth}" : "HP: not in a location";

@@ -329,13 +329,113 @@ namespace Pit.Tests.Content
                 (d => Rat(d).Stats.MoveSpeed = 0, "rat"),
                 (d => Rat(d).Stats.MaxHp = 0, "rat"),
                 (d => Rat(d).BodyRadius = 0f, "rat"),
-                (d => Rat(d).BodyRadius = 0.5f, "rat"),
                 (d => Warrior(d).BaseStats.AttackSpeed = 0, "warrior"),
                 (d => Warrior(d).BaseStats.MaxHp = 0, "warrior"),
                 (d => Warrior(d).BodyRadius = 0.6f, "warrior"),
             };
 
             AssertEachThrows<ArgumentOutOfRangeException>(cases);
+        }
+
+        [Test]
+        public void Build_ClassRadiusHalfCell_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Warrior(definitions).BodyRadius = 0.5f;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'warrior'").And.Message.Contains("below 0.5"));
+        }
+
+        /// <summary>On open ground, so only the radius limit rejects it; just below the limit the same content builds.</summary>
+        [Test]
+        public void Build_EnemyRadiusAtWideLimit_Throws()
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).BodyRadius = ContentBlobBuilder.MaxWideBodyRadius;
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'rat'").And.Message.Contains("below 0.7"));
+
+            Rat(definitions).BodyRadius = 0.69f;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Assert.That(blob.Value.Enemies[blob.Value.FindEnemy(new ContentId("rat"))].BodyRadius, Is.EqualTo(0.69f));
+        }
+
+        /// <summary>A wide enemy would spawn into a wall: a blocked cell or the map's edge touching its zone's cell, by a side or a corner.</summary>
+        [TestCase(11, 10, 10, 10)]
+        [TestCase(9, 9, 10, 10)]
+        [TestCase(5, 5, 0, 10, Description = "the map's edge")]
+        public void Build_WideEnemyZoneNextToWall_Throws(int blockedX, int blockedY, int zoneX, int zoneY)
+        {
+            var zoneCell = new int2(zoneX, zoneY);
+            AssertWideEnemyThrows(zoneCell, zoneCell, new int2(blockedX, blockedY));
+        }
+
+        /// <summary>
+        /// A gap one cell wide between two blocked cells, or between one and the map's edge (all blocked, so the gap is
+        /// named at the cell before it).
+        /// </summary>
+        [TestCase(3, 4, 5, 4, 4, 4, Description = "west and east")]
+        [TestCase(4, 3, 4, 5, 4, 4, Description = "north and south")]
+        [TestCase(1, 4, 1, 4, 0, 3, Description = "the map's west edge")]
+        [TestCase(4, 18, 4, 18, 3, 19, Description = "the map's north edge")]
+        public void Build_WideEnemyRegionWithOneCellPassage_Throws(int firstX, int firstY, int secondX, int secondY, int cellX, int cellY)
+        {
+            AssertWideEnemyThrows(new int2(10, 10), new int2(cellX, cellY), new int2(firstX, firstY), new int2(secondX, secondY));
+        }
+
+        /// <summary>
+        /// Blocked cells one row and two columns apart (or the transpose): no cell has both sides blocked, but the walls'
+        /// nearest corners are one cell apart.
+        /// </summary>
+        [TestCase(3, 4, 5, 5, 4, 4)]
+        [TestCase(3, 5, 5, 4, 4, 4)]
+        [TestCase(4, 3, 5, 5, 4, 4)]
+        [TestCase(5, 3, 4, 5, 4, 4)]
+        public void Build_WideEnemyRegionWithStaggeredOneCellGap_Throws(int firstX, int firstY, int secondX, int secondY, int cellX, int cellY)
+        {
+            AssertWideEnemyThrows(new int2(10, 10), new int2(cellX, cellY), new int2(firstX, firstY), new int2(secondX, secondY));
+        }
+
+        [Test]
+        public void Build_WideEnemyRegionTwoCellPassage_Builds()
+        {
+            var definitions = WideEnemyField(new int2(10, 10), new int2(3, 4), new int2(6, 4), new int2(14, 3), new int2(14, 6));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
+        /// <summary>Blocked cells two rows and two columns apart: their corners are about 1.41 apart.</summary>
+        [Test]
+        public void Build_WideEnemyDiagonalGap_Builds()
+        {
+            var definitions = WideEnemyField(new int2(10, 10), new int2(3, 3), new int2(5, 5), new int2(14, 5), new int2(16, 3));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
+        /// <summary>A one-cell room walled off from the zone's region: the wide enemy can't chase there.</summary>
+        [Test]
+        public void Build_WideEnemyOneCellPassageInAnotherRegion_Builds()
+        {
+            var definitions = WideEnemyField(new int2(10, 10), new int2(3, 4), new int2(5, 4), new int2(4, 3), new int2(4, 5));
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
+        }
+
+        [Test]
+        public void Build_NarrowEnemyRegionWithOneCellPassage_Builds()
+        {
+            var definitions = WideEnemyField(new int2(10, 10), new int2(3, 4), new int2(5, 4), new int2(11, 10));
+            Rat(definitions).BodyRadius = 0.49f;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.IsCreated, Is.True);
         }
 
         [Test]
@@ -575,6 +675,26 @@ namespace Pit.Tests.Content
             breakField?.Invoke(field);
 
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains("zone 1"));
+        }
+
+        /// <summary>The test content with the rat wide and its field zone on one cell, among the blocked cells.</summary>
+        private ContentDefinitions WideEnemyField(int2 zoneCell, params int2[] blocked)
+        {
+            var definitions = new TestContent().Create();
+            Rat(definitions).BodyRadius = 0.6f;
+            var field = Location(definitions, "field");
+            field.SpawnZones[0].Cells = new List<int2> { zoneCell };
+            field.BlockedCells.AddRange(blocked);
+            return definitions;
+        }
+
+        /// <summary>Expects the bake to name the field, the wide rat and the cell it does not fit.</summary>
+        private void AssertWideEnemyThrows(int2 zoneCell, int2 namedCell, params int2[] blocked)
+        {
+            var definitions = WideEnemyField(zoneCell, blocked);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException
+                .With.Message.Contains("'field'").And.Message.Contains("'rat'").And.Message.Contains(namedCell.ToString()));
         }
 
         private void AssertEachThrows<TException>((Action<ContentDefinitions> Break, string Key)[] cases) where TException : Exception

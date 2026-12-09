@@ -86,6 +86,69 @@ namespace Pit.Tests.Movement
             Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(ArrivalTolerance));
         }
 
+        /// <summary>
+        /// The enemy and its target on opposite sides of an L-shaped wall, the target tucked into its inner corner: the way
+        /// around passes between each end of the wall and the map's edge, two cells wide. Up to just under the widest body, and
+        /// a slow one, whose step is shorter than the distance a wall holds it off a waypoint: the timed replan carries it on.
+        /// </summary>
+        [TestCase(0.6f, 100, 120)]
+        [TestCase(0.69f, 100, 120)]
+        [TestCase(0.6f, 30, 400)]
+        public void WideEnemy_WalksAroundWallCorner_ReachesTarget(float radius, int moveSpeed, int maxTicks)
+        {
+            var blocked = Cells(Enumerable.Range(2, 5).Select(y => new int2(5, y)).Concat(Enumerable.Range(6, 4).Select(x => new int2(x, 6))));
+
+            AssertWideEnemyReaches(radius, moveSpeed, blocked, zoneCell: new int2(2, 8), target: new float2(6.5f, 5.5f), maxTicks);
+        }
+
+        /// <summary>The one way through is between two walls whose corners are 2 cells apart on both axes (about 1.41).</summary>
+        [TestCase(0.6f)]
+        [TestCase(0.69f)]
+        public void WideEnemy_WalksThroughDiagonalGap_ReachesTarget(float radius)
+        {
+            var blocked = Cells(Enumerable.Range(0, 5).Select(x => new int2(x, 4)).Concat(Enumerable.Range(6, 6).Select(x => new int2(x, 6))));
+
+            AssertWideEnemyReaches(radius, moveSpeed: 100, blocked, zoneCell: new int2(5, 10), target: new float2(5.5f, 0.5f), maxTicks: 120);
+        }
+
+        /// <summary>
+        /// Bakes a wide rat king into the arena (12 x 12), puts a character that makes no decisions at the target, and
+        /// ticks the rest of the simulation until the rat king's own chase brings the character into its basic attack's range.
+        /// </summary>
+        private void AssertWideEnemyReaches(float radius, int moveSpeed, HashSet<int2> blocked, int2 zoneCell, float2 target, int maxTicks)
+        {
+            var content = ArenaWith(blocked);
+            var arena = content.Locations.Find(l => l.Key == Arena);
+            arena.Size = new int2(12, 12);
+            arena.SpawnZones.Add(new TestContent().Zone("rat_king", 100, zoneCell));
+            var definition = content.Enemies.Find(enemy => enemy.Key == "rat_king");
+            definition.BodyRadius = radius;
+            definition.Stats.MoveSpeed = moveSpeed;
+            definition.AggroRange = 20f;
+            float biteRange = content.Skills.Find(skill => skill.Key == definition.BasicAttackSkill).Range;
+
+            using var sim = new SimTestWorld(content);
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Party(sim, 1)[0];
+            var king = sim.TickUntilEnemyIn(Arena);
+            sim.Teleport(hero, target);
+
+            for (int tick = 1; tick <= maxTicks; tick++)
+            {
+                sim.Tick();
+                var cell = (int2)math.floor(sim.LocalPosition(king));
+                Assert.That(blocked.Contains(cell), Is.False, $"tick {tick}: inside wall cell {cell}");
+                Assert.That(math.distance(sim.LocalPosition(hero), target), Is.LessThan(0.2f), $"tick {tick}: the target stood still");
+                var body = new UnitBody(sim.LocalPosition(king), radius);
+                if (body.EdgeDistanceTo(new UnitBody(sim.LocalPosition(hero), BodyRadius)) <= biteRange)
+                {
+                    return;
+                }
+            }
+
+            Assert.Fail($"not in reach after {maxTicks} ticks: at {sim.LocalPosition(king)}, velocity {Velocity(sim, king)}");
+        }
+
         [Test]
         public void StopDistance_StopsShort()
         {
