@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 7ab0d8ada47e5c74d99ecca29adff50d
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3065936540064509245
+    second: iron_sword_offhand_0
+  - first:
+      213: -5844676928880891933
+    second: iron_sword_offhand_1
+  - first:
+      213: 4115478682078555704
+    second: iron_sword_offhand_2
+  - first:
+      213: -652585052006441260
+    second: iron_sword_offhand_3
+  - first:
+      213: 4607132307603939530
+    second: iron_sword_offhand_4
+  - first:
+      213: 66045370335817810
+    second: iron_sword_offhand_5
+  - first:
+      213: -3942278009742415436
+    second: iron_sword_offhand_6
+  - first:
+      213: 4031564349890651667
+    second: iron_sword_offhand_7
+  - first:
+      213: 8820957725228911608
+    second: iron_sword_offhand_8
+  - first:
+      213: 1441899361067855512
+    second: iron_sword_offhand_9
+  - first:
+      213: -5182311094130439920
+    second: iron_sword_offhand_10
+  - first:
+      213: 7438795509248740217
+    second: iron_sword_offhand_11
+  - first:
+      213: 4310308438784789820
+    second: iron_sword_offhand_12
+  - first:
+      213: -1159719111288859516
+    second: iron_sword_offhand_13
+  - first:
+      213: -4070988764351212477
+    second: iron_sword_offhand_14
+  - first:
+      213: 8269878327002194318
+    second: iron_sword_offhand_15
+  - first:
+      213: -3162153269672692927
+    second: iron_sword_offhand_16
+  - first:
+      213: -2489885183206715157
+    second: iron_sword_offhand_17
+  - first:
+      213: 3560945010608449952
+    second: iron_sword_offhand_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: iron_sword_offhand_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0ff705f8843315342b2c0c5c5bf27a97
+      internalID: 1559247895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_idle_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7ce8c807c55f7124da8737de0ce0cd19
+      internalID: 290621566
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_idle_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: df41e2b903dcda34cb9f5266462ebdd3
+      internalID: -1764908367
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_idle_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 10deb0098a011c441bf15bf4b2d4e232
+      internalID: 1097141179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c322ca8badf2ac4f8706db012d97837
+      internalID: -1328082154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 53f6e452e76fd964c885dca157030fa5
+      internalID: 32050230
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c29cc61e0efed8b4abce6b09761b76e2
+      internalID: 1678625529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2fd66bc3fc167ca418e3edf27479c9f9
+      internalID: -716571257
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 84d002f9082a02b4a9fabaab1c76b2a6
+      internalID: -901573973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_walk_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7b9fc3c0972b0c546a14e643ff9cebe1
+      internalID: -1476602813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 09d7c9ce523f94a48be4760ca7d102b5
+      internalID: 620684495
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_attack_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b18b9d1ecef1abc48b9bfdb4768fe2ab
+      internalID: -845679868
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_attack_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a25d2159819011147afe75d727e1c97e
+      internalID: 1313435811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_attack_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2d370d81ee95315439060591cb200ad8
+      internalID: 9726599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_attack_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e5e4095b04169934b8c01194df52ec2c
+      internalID: 906857980
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 512036412fb8b3a4ab5c705b4e54ea06
+      internalID: -623062915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_die_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c2af2bb79097cf4468f4ddd0a370bc0a
+      internalID: -61756687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_die_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1c3cd5e32ca7c5244ac6d1f75419ce94
+      internalID: 1853474302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_sword_offhand_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a8d5216939b72cb49a06fe945cc75af1
+      internalID: -682067167
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5d05e2225eefab144864bfab9b08738a
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      iron_sword_offhand_attack_0: 620684495
+      iron_sword_offhand_attack_1: -845679868
+      iron_sword_offhand_attack_2: 1313435811
+      iron_sword_offhand_attack_3: 9726599
+      iron_sword_offhand_attack_4: 906857980
+      iron_sword_offhand_die_0: -623062915
+      iron_sword_offhand_die_1: -61756687
+      iron_sword_offhand_die_2: 1853474302
+      iron_sword_offhand_die_3: -682067167
+      iron_sword_offhand_idle_0: 1559247895
+      iron_sword_offhand_idle_1: 290621566
+      iron_sword_offhand_idle_2: -1764908367
+      iron_sword_offhand_idle_3: 1097141179
+      iron_sword_offhand_walk_0: -1328082154
+      iron_sword_offhand_walk_1: 32050230
+      iron_sword_offhand_walk_2: 1678625529
+      iron_sword_offhand_walk_3: -716571257
+      iron_sword_offhand_walk_4: -901573973
+      iron_sword_offhand_walk_5: -1476602813
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

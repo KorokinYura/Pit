@@ -29,28 +29,34 @@ MonoBehaviour:
     Worn:
       Idle:
         Frames:
-        - {fileID: 385662027, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: 1626496527, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        FramesPerSecond: 3
+        - {fileID: 1258998197, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 1793443149, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -961291160, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -2126794880, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        FramesPerSecond: 4
       Walk:
         Frames:
-        - {fileID: 956483809, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: -1987334491, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: 1235325924, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: -1666011979, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        FramesPerSecond: 8
+        - {fileID: -1917515497, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -1642701635, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -296682740, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 256461053, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 409961232, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 230222651, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        FramesPerSecond: 10
       Attack:
         Frames:
-        - {fileID: 1461598278, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: 1496679245, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: 1849423211, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: -1770902697, guid: d8c475696fe8084408df4910d92a7039, type: 3}
+        - {fileID: 1640060973, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 946631439, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 1269328438, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -92401198, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: 1435004686, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
         FramesPerSecond: 10
       Die:
         Frames:
-        - {fileID: 1077759100, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: 661479754, guid: d8c475696fe8084408df4910d92a7039, type: 3}
-        - {fileID: -1996926916, guid: d8c475696fe8084408df4910d92a7039, type: 3}
+        - {fileID: -1789950703, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -597339651, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -1630098688, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
+        - {fileID: -1087019983, guid: 64492b5c6c4e014499f49b8c8605619a, type: 3}
         FramesPerSecond: 8
     OffHand:
       Idle:
@@ -65,7 +71,20 @@ MonoBehaviour:
       Die:
         Frames: []
         FramesPerSecond: 8
-    Tint: {r: 0.8, g: 0.58, b: 0.36, a: 1}
+    Over:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   ScrollCategory: 0
   ScrollType: 0
   UseSkill: {fileID: 0}

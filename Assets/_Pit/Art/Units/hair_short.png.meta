@@ -1,46 +1,64 @@
 fileFormatVersion: 2
-guid: c365f77cad013f840b2f4ec218aa1ad8
+guid: a8e2f82ba1ef5bb4987176e65cdb8a2d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7213107164688964337
-    second: beard_0
+      213: -8144196205814838439
+    second: hair_short_0
   - first:
-      213: 65206210893467024
-    second: beard_1
+      213: -1059402017829423492
+    second: hair_short_1
   - first:
-      213: 2000703355834762807
-    second: beard_2
+      213: -3907315558657032283
+    second: hair_short_2
   - first:
-      213: -433756993679757081
-    second: beard_3
+      213: -3655155169839762754
+    second: hair_short_3
   - first:
-      213: 4326156506397588040
-    second: beard_4
+      213: 5009014184587634227
+    second: hair_short_4
   - first:
-      213: -3760085170064573461
-    second: beard_5
+      213: -8433802832256488462
+    second: hair_short_5
   - first:
-      213: -5306249817012234932
-    second: beard_6
+      213: 617952401825622899
+    second: hair_short_6
   - first:
-      213: 43380792983229055
-    second: beard_7
+      213: 2103338857286295534
+    second: hair_short_7
   - first:
-      213: -919757422302021585
-    second: beard_8
+      213: 5015383793020229727
+    second: hair_short_8
   - first:
-      213: 1959993901448545997
-    second: beard_9
+      213: -9151726892247213641
+    second: hair_short_9
   - first:
-      213: 5159698831093837209
-    second: beard_10
+      213: -6691672486997793669
+    second: hair_short_10
   - first:
-      213: -7673284424366358758
-    second: beard_11
+      213: 5917303844256765811
+    second: hair_short_11
   - first:
-      213: -7540352566013522248
-    second: beard_12
+      213: 791318210070555164
+    second: hair_short_12
+  - first:
+      213: -335525765996138043
+    second: hair_short_13
+  - first:
+      213: -905869906934863515
+    second: hair_short_14
+  - first:
+      213: 1383014088219435408
+    second: hair_short_15
+  - first:
+      213: -6691241938286184273
+    second: hair_short_16
+  - first:
+      213: -4505112309445885715
+    second: hair_short_17
+  - first:
+      213: 2382749609901526285
+    second: hair_short_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -151,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: beard_idle_front_0
+      name: hair_short_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -166,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 282aa6f286ea6e7448a87ef52f559750
-      internalID: 897012868
+      spriteID: ada12399c757c824b99ac63434dd5712
+      internalID: 1333557098
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_idle_front_1
+      name: hair_short_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -188,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8f09ef91b8c3fe0459ff8d6dcf65a227
-      internalID: 221207174
+      spriteID: 65cfe227539711444a03a0ec60854104
+      internalID: 1683469641
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_idle_back_0
+      name: hair_short_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -210,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dcf744054789dcd489702dfb7f418bfa
-      internalID: -1104954342
+      spriteID: 20d95ed2049cd0f4696e0963f80a8885
+      internalID: 2109782203
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_idle_back_1
+      name: hair_short_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -232,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0164a1723db974f4484a71bb88f286f0
-      internalID: 1773450447
+      spriteID: 3c3505c4ca2f13746956cc7264c8e3ee
+      internalID: -510556605
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_walk_front_0
+      name: hair_short_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -254,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7f6603f873e8f194499177c4a67a4cbf
-      internalID: 866624466
+      spriteID: 40ad30fbbce587045bdddc4f5a4f0f29
+      internalID: -1918905429
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 28f2390a31eba77459b9ec697bfac1ca
-      internalID: 954602455
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a60582c35a445f44596ab43e3d590601
-      internalID: -734954907
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d4a439347e317d04e96cb59a7f4bdc3c
-      internalID: 959015039
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4dc26fe6f16b0cb46911c9f5f35d54e8
-      internalID: 1700052170
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_walk_back_1
+      name: hair_short_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -364,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 10436dfe1fbbb004eab6f8744c12bf43
-      internalID: -73333058
+      spriteID: fa3ef87c97b7bca449e5912ef3bc8d4c
+      internalID: -710501071
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_walk_back_2
+      name: hair_short_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -386,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b24063e7f7ecaa54a8c4460e7894bd70
-      internalID: 1762086869
+      spriteID: 3daa62fd65fc37f48b0535d03d36a2c3
+      internalID: -737710718
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_walk_back_3
+      name: hair_short_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -408,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ab5dac394668a554da9300c9867bd1ba
-      internalID: -367022337
+      spriteID: 3a423fa820ddcac4daee15099ac6baad
+      internalID: -1670708075
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_front_0
+      name: hair_short_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -430,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f3e44b7b7c5d51e4cae65c89a4267439
-      internalID: -259599134
+      spriteID: 2933a37a8805a8049a6ba2d190008b37
+      internalID: -683227074
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_front_1
+      name: hair_short_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -452,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5e5eb4f401f10cf45b0e7ea49789d5c0
-      internalID: -1865504303
+      spriteID: 251f4f2e3ccf4834684a848023d67f30
+      internalID: 339188997
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_front_2
+      name: hair_short_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -474,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eac8ade5adac5f545b7d7da96e7ef673
-      internalID: -2132389261
+      spriteID: 1de2db87e8a72414584b3cc646e7b190
+      internalID: 809813422
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 895c045afbb42da46be4cd88d0bd4688
-      internalID: -689986812
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 0e0e7235009ab4b4f9810ea2c40cf9fd
-      internalID: 1962488511
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_attack_back_1
+      name: hair_short_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -540,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0e09fc86de43ece42a826a06188bd133
-      internalID: -1736136050
+      spriteID: a4f0b35042964124ab2846a5cc7c857b
+      internalID: -1862742328
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_back_2
+      name: hair_short_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -562,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1bddd04860b85984ea03e4c6f366fbbd
-      internalID: 890173026
+      spriteID: 9748df63c34620f41b88558242763951
+      internalID: -919193280
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_attack_back_3
+      name: hair_short_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -584,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 76a9feaacf5b831479dea3908df93f05
-      internalID: 961872836
+      spriteID: 1b3ec27110d04d044abdddf769552c72
+      internalID: 2103717726
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_die_front_0
+      name: hair_short_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -606,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a96df2adb4609694db3b2c28834dfe47
-      internalID: 681228448
+      spriteID: 6491da866987b50488704bb0dd0d391d
+      internalID: 327588141
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_die_front_1
+      name: hair_short_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -628,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02df82e05f1a8f64596c6c39693d80b5
-      internalID: -51699998
+      spriteID: 1080c7089992f1947be1385d7b9b809b
+      internalID: 2142657312
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a491af61d9622a649bfe411068bb5011
-      internalID: -954218908
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a50304610436c9644ae13c7cf04eb84d
-      internalID: 178190521
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: beard_die_back_1
+      name: hair_short_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -694,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1440216368151da4f8cecb621e0347fb
-      internalID: -977036767
+      spriteID: 7ea00081f404f874ea3f257523800104
+      internalID: 325620464
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: beard_die_back_2
+      name: hair_short_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -716,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4e232ce74bf45674299f8746679c6779
-      internalID: 1067798780
+      spriteID: 823c45320610af14a992e04a755333f8
+      internalID: -131250947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_short_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 422aa053a1367b04e81591932c3c6b8f
+      internalID: 419388250
       vertices: []
       indices: 
       edges: []
@@ -726,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 17dc2aeba4fc4c54bafaea9bd378c5b3
+    spriteID: 57da0e6e76d55bf4fae4f3a551331c7c
     internalID: 0
     vertices: []
     indices: 
@@ -736,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      beard_attack_back_0: 1962488511
-      beard_attack_back_1: -1736136050
-      beard_attack_back_2: 890173026
-      beard_attack_back_3: 961872836
-      beard_attack_front_0: -259599134
-      beard_attack_front_1: -1865504303
-      beard_attack_front_2: -2132389261
-      beard_attack_front_3: -689986812
-      beard_die_back_0: 178190521
-      beard_die_back_1: -977036767
-      beard_die_back_2: 1067798780
-      beard_die_front_0: 681228448
-      beard_die_front_1: -51699998
-      beard_die_front_2: -954218908
-      beard_idle_back_0: -1104954342
-      beard_idle_back_1: 1773450447
-      beard_idle_front_0: 897012868
-      beard_idle_front_1: 221207174
-      beard_walk_back_0: 1700052170
-      beard_walk_back_1: -73333058
-      beard_walk_back_2: 1762086869
-      beard_walk_back_3: -367022337
-      beard_walk_front_0: 866624466
-      beard_walk_front_1: 954602455
-      beard_walk_front_2: -734954907
-      beard_walk_front_3: 959015039
+      hair_short_attack_0: 809813422
+      hair_short_attack_1: -1862742328
+      hair_short_attack_2: -919193280
+      hair_short_attack_3: 2103717726
+      hair_short_attack_4: 327588141
+      hair_short_die_0: 2142657312
+      hair_short_die_1: 325620464
+      hair_short_die_2: -131250947
+      hair_short_die_3: 419388250
+      hair_short_idle_0: 1333557098
+      hair_short_idle_1: 1683469641
+      hair_short_idle_2: 2109782203
+      hair_short_idle_3: -510556605
+      hair_short_walk_0: -1918905429
+      hair_short_walk_1: -710501071
+      hair_short_walk_2: -737710718
+      hair_short_walk_3: -1670708075
+      hair_short_walk_4: -683227074
+      hair_short_walk_5: 339188997
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

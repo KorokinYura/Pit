@@ -1,85 +1,64 @@
 fileFormatVersion: 2
-guid: f394dfa27961a0c45b8126bb3d721d6c
+guid: 120389c1ebe8c944ebf0e8003dd2098b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4548992743620234918
-    second: helmet_0
+      213: 7585493967845846225
+    second: body_male_0
   - first:
-      213: -1318819090631411214
-    second: helmet_1
+      213: -1620250790806357328
+    second: body_male_1
   - first:
-      213: 1622743587278574948
-    second: helmet_2
+      213: 5815345197192725728
+    second: body_male_2
   - first:
-      213: -7514187120377448717
-    second: helmet_3
+      213: 4532613833911333073
+    second: body_male_3
   - first:
-      213: -3900994361309390839
-    second: helmet_4
+      213: 3188656393132434916
+    second: body_male_4
   - first:
-      213: 3386516671598905445
-    second: helmet_5
+      213: -7387872055486858777
+    second: body_male_5
   - first:
-      213: 7730942967771906459
-    second: helmet_6
+      213: -8784241768844036542
+    second: body_male_6
   - first:
-      213: -8963912209422466837
-    second: helmet_7
+      213: -1983569981713806378
+    second: body_male_7
   - first:
-      213: -989872283372085191
-    second: helmet_8
+      213: -7674205716635620112
+    second: body_male_8
   - first:
-      213: -5075705375934744594
-    second: helmet_9
+      213: -1545172046091945205
+    second: body_male_9
   - first:
-      213: 2765092317334045697
-    second: helmet_10
+      213: 3976954299735000776
+    second: body_male_10
   - first:
-      213: -7752328776423759915
-    second: helmet_11
+      213: 2127344942349980714
+    second: body_male_11
   - first:
-      213: -451260966745645460
-    second: helmet_12
+      213: 4780317483179200660
+    second: body_male_12
   - first:
-      213: 6289315911265346530
-    second: helmet_13
+      213: -1255873701659514844
+    second: body_male_13
   - first:
-      213: -7670215117857289581
-    second: helmet_14
+      213: -5431750748831824099
+    second: body_male_14
   - first:
-      213: 2367930161377341826
-    second: helmet_15
+      213: -256240495107833720
+    second: body_male_15
   - first:
-      213: 8018384237710922481
-    second: helmet_16
+      213: 6789751368616827114
+    second: body_male_16
   - first:
-      213: 3516142782817863100
-    second: helmet_17
+      213: 7905656187150586658
+    second: body_male_17
   - first:
-      213: 2246667855486015575
-    second: helmet_18
-  - first:
-      213: -8783078778118273832
-    second: helmet_19
-  - first:
-      213: -8546743626782552396
-    second: helmet_20
-  - first:
-      213: -2564208071045386658
-    second: helmet_21
-  - first:
-      213: 332185799464090078
-    second: helmet_22
-  - first:
-      213: 9053547079410981394
-    second: helmet_23
-  - first:
-      213: 3482190938895019022
-    second: helmet_24
-  - first:
-      213: 844556866187010956
-    second: helmet_25
+      213: -8494945403783837238
+    second: body_male_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: helmet_idle_front_0
+      name: body_male_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d96c9addcc47eb449ab94cac76373f5b
-      internalID: -1725006753
+      spriteID: 0bf00b9373e822447a59a0c54e6e2dfa
+      internalID: -1396468760
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_idle_front_1
+      name: body_male_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4bf16018975100d49bd569bb7acafd96
-      internalID: -397811673
+      spriteID: 958c771948003e74ca7e68e1d4662b81
+      internalID: 1397312736
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_idle_back_0
+      name: body_male_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 905ec30bf7335af40adeb55a216078b7
-      internalID: -1403079896
+      spriteID: 101132f79ba87fe4aaf658547b4382fd
+      internalID: 1519443969
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_idle_back_1
+      name: body_male_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 25ea2532c9082ee4c8cb6b2b2652ebba
-      internalID: 872634984
+      spriteID: 89b5b3e11a957fa40959e44d01b5662e
+      internalID: 1524265153
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_walk_front_0
+      name: body_male_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 75060c2d79f42034eab0057457b7a98e
-      internalID: 1489526543
+      spriteID: 6c9c41e5f7453e04d87565df6f1c1451
+      internalID: 1041517830
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 39c9cab8094ba3e49a5ab402e07c4e75
-      internalID: 1477025252
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 539b8c4f3cb28c8469ad0ecc904e9530
-      internalID: 214261285
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: aefac126fc0a64147bda069f1ce9b450
-      internalID: -2016127833
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7ab4553ed17f25c499516b65e557d4fb
-      internalID: 610895125
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_walk_back_1
+      name: body_male_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 756b881372bbf7b4181d5c9854357c69
-      internalID: 282750972
+      spriteID: b4ca3884b912d9f49b22f87bb7ae11c9
+      internalID: 1201600162
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_walk_back_2
+      name: body_male_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6bcf472d7b29a4d4ebd451ce2c6d40a4
-      internalID: 1927675149
+      spriteID: c7731dbc1d60ffb498076cfad8ed3403
+      internalID: 1441803965
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_walk_back_3
+      name: body_male_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 27826fcf46d9d814994d0007c625b34f
-      internalID: -1102004497
+      spriteID: 431b58b3ee27f4542a226f84977c2f9c
+      internalID: 641280153
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_front_0
+      name: body_male_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 27bf57c6eecdf8e448c7d5a5ca902fc3
-      internalID: 59838396
+      spriteID: 4635c8fbf74623c4eb638fb4a1abfad7
+      internalID: -760679289
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_front_1
+      name: body_male_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 86a9a32af8d4ac9488062eb6a0b54e8d
-      internalID: 2051036285
+      spriteID: 4be081ebad0b1be45aa51064d8a4ce64
+      internalID: -1571916438
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_front_2
+      name: body_male_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b34a8420955e42a45853c6d0a0793a2d
-      internalID: 599510501
+      spriteID: 5468f037c0d87594f9360f18574b4ca6
+      internalID: 780766539
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f70face84192ad546b23ca168e56b3f9
-      internalID: -1922709951
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d70a04b9753c04940b1045a0c1f7f606
-      internalID: 96503250
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_attack_back_1
+      name: body_male_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 933a89fb25d2e034ca2335d92ca614ac
-      internalID: 583173625
+      spriteID: efe2ea52f91e6d446bcc2f9c26d4235e
+      internalID: 474327829
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_back_2
+      name: body_male_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7e068c3734b8e384d8e41ecea65c5895
-      internalID: -1320766085
+      spriteID: da636b1f0a5b2c047b703195d138d37b
+      internalID: -1355612569
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_attack_back_3
+      name: body_male_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3a6517d2f7569c74285f428a3e88052b
-      internalID: 967457777
+      spriteID: bb8e2446e4e0c3d49b067b77e413fe9c
+      internalID: 1612171706
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_die_front_0
+      name: body_male_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 50f3c173e37897142b59f6cdfe76bf8c
-      internalID: -612773982
+      spriteID: 521bdec8343f0a1429e4de7d9f0b25cc
+      internalID: -825537039
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_die_front_1
+      name: body_male_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 62e1cd2fb474fee4597822693e3dc3d9
-      internalID: -2043101433
+      spriteID: 6b632b8e567744b4b9f4192ab2922dd5
+      internalID: -1366632801
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fc2a1445884ddc341a91b96c90810fc4
-      internalID: 1912182367
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2d2ffc069b33d33478280bf8d1b60595
-      internalID: -1954461651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: helmet_die_back_1
+      name: body_male_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 439f42fc0764b52478821388c931ee34
-      internalID: -108076677
+      spriteID: 88f2f74ccc4b92b49b055dfd52eaf92c
+      internalID: -492928212
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: helmet_die_back_2
+      name: body_male_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a690fd4b51cebe0489ead0f3d3046356
-      internalID: -1808517046
+      spriteID: b222a1b8c1ecb3a43996ad6a75493752
+      internalID: 1004867683
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body_male_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 755f76411833f4a4f8f249940c3cb7c8
+      internalID: -1441826487
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 7531321050b648e4bb36b1de8c78ede9
+    spriteID: aaea87113976d7a4186e3d69c189fbf6
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      helmet_attack_back_0: 96503250
-      helmet_attack_back_1: 583173625
-      helmet_attack_back_2: -1320766085
-      helmet_attack_back_3: 967457777
-      helmet_attack_front_0: 59838396
-      helmet_attack_front_1: 2051036285
-      helmet_attack_front_2: 599510501
-      helmet_attack_front_3: -1922709951
-      helmet_die_back_0: -1954461651
-      helmet_die_back_1: -108076677
-      helmet_die_back_2: -1808517046
-      helmet_die_front_0: -612773982
-      helmet_die_front_1: -2043101433
-      helmet_die_front_2: 1912182367
-      helmet_idle_back_0: -1403079896
-      helmet_idle_back_1: 872634984
-      helmet_idle_front_0: -1725006753
-      helmet_idle_front_1: -397811673
-      helmet_walk_back_0: 610895125
-      helmet_walk_back_1: 282750972
-      helmet_walk_back_2: 1927675149
-      helmet_walk_back_3: -1102004497
-      helmet_walk_front_0: 1489526543
-      helmet_walk_front_1: 1477025252
-      helmet_walk_front_2: 214261285
-      helmet_walk_front_3: -2016127833
+      body_male_attack_0: 780766539
+      body_male_attack_1: 474327829
+      body_male_attack_2: -1355612569
+      body_male_attack_3: 1612171706
+      body_male_attack_4: -825537039
+      body_male_die_0: -1366632801
+      body_male_die_1: -492928212
+      body_male_die_2: 1004867683
+      body_male_die_3: -1441826487
+      body_male_idle_0: -1396468760
+      body_male_idle_1: 1397312736
+      body_male_idle_2: 1519443969
+      body_male_idle_3: 1524265153
+      body_male_walk_0: 1041517830
+      body_male_walk_1: 1201600162
+      body_male_walk_2: 1441803965
+      body_male_walk_3: 641280153
+      body_male_walk_4: -760679289
+      body_male_walk_5: -1571916438
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

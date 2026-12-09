@@ -1,85 +1,73 @@
 fileFormatVersion: 2
-guid: eb0f09533ea92404f929ae2bec2835bb
+guid: 00a6cce6ff638b94d97c8dc9e93a4b5b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7883255900531193145
-    second: hood_0
+      213: -2346270315832056517
+    second: cloth_cloak_over_0
   - first:
-      213: -423014252298154475
-    second: hood_1
+      213: -3655506145165432452
+    second: cloth_cloak_over_1
   - first:
-      213: 8768054856272014636
-    second: hood_2
+      213: -4544341848842245546
+    second: cloth_cloak_over_2
   - first:
-      213: -3762986076735700524
-    second: hood_3
+      213: -6874864476771793430
+    second: cloth_cloak_over_3
   - first:
-      213: -5040738410932351095
-    second: hood_4
+      213: 6322487063693010288
+    second: cloth_cloak_over_4
   - first:
-      213: -4408769009953846043
-    second: hood_5
+      213: 8333495560730043650
+    second: cloth_cloak_over_5
   - first:
-      213: -916916942285744829
-    second: hood_6
+      213: -6515776621485569954
+    second: cloth_cloak_over_6
   - first:
-      213: -4977435054176110247
-    second: hood_7
+      213: -3393645595230575338
+    second: cloth_cloak_over_7
   - first:
-      213: 5569268429828943646
-    second: hood_8
+      213: 885139715412530026
+    second: cloth_cloak_over_8
   - first:
-      213: -6053053444399628062
-    second: hood_9
+      213: 1734977202604081336
+    second: cloth_cloak_over_9
   - first:
-      213: 8634707299872034164
-    second: hood_10
+      213: 3789801001400396681
+    second: cloth_cloak_over_10
   - first:
-      213: -7557997807405613238
-    second: hood_11
+      213: -9112216115856364347
+    second: cloth_cloak_over_11
   - first:
-      213: -5942964137731816814
-    second: hood_12
+      213: 4214417984590914487
+    second: cloth_cloak_over_12
   - first:
-      213: -6495820579656051340
-    second: hood_13
+      213: -480713822293768607
+    second: cloth_cloak_over_13
   - first:
-      213: 1579623541990748643
-    second: hood_14
+      213: -5229455869926422021
+    second: cloth_cloak_over_14
   - first:
-      213: -1459615749779781476
-    second: hood_15
+      213: 8961335083131173437
+    second: cloth_cloak_over_15
   - first:
-      213: 4399802051276811394
-    second: hood_16
+      213: -3013915565371619322
+    second: cloth_cloak_over_16
   - first:
-      213: 3992114029680347108
-    second: hood_17
+      213: 3011648499905158021
+    second: cloth_cloak_over_17
   - first:
-      213: 1102888786314637294
-    second: hood_18
+      213: -8315239798607752652
+    second: cloth_cloak_over_18
   - first:
-      213: 2737464830199930605
-    second: hood_19
+      213: 4078867901448117638
+    second: cloth_cloak_over_19
   - first:
-      213: -1095363890400607925
-    second: hood_20
+      213: 4097925140219511792
+    second: cloth_cloak_over_20
   - first:
-      213: 4615803272733245811
-    second: hood_21
-  - first:
-      213: 8259106873385593508
-    second: hood_22
-  - first:
-      213: -2739526397484519123
-    second: hood_23
-  - first:
-      213: -2323628995162594401
-    second: hood_24
-  - first:
-      213: 4375639416100684989
-    second: hood_25
+      213: 2784178881422765113
+    second: cloth_cloak_over_21
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +178,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: hood_idle_front_0
+      name: cloth_cloak_over_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +193,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a15805511f8ceea4990bd8598520bb3b
-      internalID: -1898359650
+      spriteID: ccd6b8ff8214dab41bf89c04d520fc9d
+      internalID: -1874343540
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_idle_front_1
+      name: cloth_cloak_over_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +215,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d1fdcdfe4fa12f64a865d9222e0804b8
-      internalID: -1548680411
+      spriteID: 8fa14e93f05455d47853eebac562350a
+      internalID: -1674015520
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_idle_back_0
+      name: cloth_cloak_over_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +237,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 02a2e3626af6f0346a5f184c7ecba6d9
-      internalID: 1918532399
+      spriteID: 7074046e53b7b7c44b191b8e1f58506f
+      internalID: -2049512245
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_idle_back_1
+      name: cloth_cloak_over_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +259,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aac04499bed4d5649bfee8fd91a7013d
-      internalID: -606381307
+      spriteID: d40264264e977044281d2a62c6cfb19c
+      internalID: -560589885
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_walk_front_0
+      name: cloth_cloak_over_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +281,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9202d1d049738ef458f4378304cc97a3
-      internalID: 656414248
+      spriteID: d681f479fdaaeba41a70a954c9bc7ea6
+      internalID: -468781457
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a62fae66d7a0a1c45848fcd6a982cd8f
-      internalID: 191037444
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 71f3a4589b8464847a7fbe36861a3532
-      internalID: 1719071745
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: ca1f15d71807ce84890e3a0f33d2f93c
-      internalID: -1024681026
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d377ffad104b5474b93fc62c3419785d
-      internalID: 1780166660
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_walk_back_1
+      name: cloth_cloak_over_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +303,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 73cb8e3de2e34aa4ea0077f7e9609801
-      internalID: -1882768163
+      spriteID: 62892f2b833991a40bfe0d86ef770626
+      internalID: 1531896424
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_walk_back_2
+      name: cloth_cloak_over_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +325,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3e658cddfd9f7ac4ebdaf244753da722
-      internalID: 1879421913
+      spriteID: 27b829c6381f4ed4bb11570b516f2bc5
+      internalID: -1597723613
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_walk_back_3
+      name: cloth_cloak_over_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +347,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc62f4e32f67d874fa2ff5aae650c60d
-      internalID: 1685000139
+      spriteID: 0a4002a6f3c1831438617771c27bf105
+      internalID: -2086491524
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_front_0
+      name: cloth_cloak_over_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +369,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7c8d0ec2657037d4a99f7bdaecf39141
-      internalID: -1023181671
+      spriteID: c126596b575b7fa4a83e782542f41722
+      internalID: 1389413543
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_front_1
+      name: cloth_cloak_over_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +391,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 63d1827566639e642aff2bcd6f131e30
-      internalID: -555987100
+      spriteID: ce413231ab547834db7b328590594d93
+      internalID: 1102700318
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_front_2
+      name: cloth_cloak_over_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +413,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 221073c36ec9e7a4585b98cf2251b368
-      internalID: -141353801
+      spriteID: ee638901a62be6f4e97b2f2e8f1edcf3
+      internalID: -207644078
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3aa7238d03b16b4458d39e0b4b3714db
-      internalID: -97847678
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b34868388468eb74d9fc04e3cab86a17
-      internalID: -925071502
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_attack_back_1
+      name: cloth_cloak_over_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +435,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 20d2717759e72f64a90b681c68e7107b
-      internalID: -1727132797
+      spriteID: d82d9ed1a05c1504a9aa14e07cabf0df
+      internalID: 1715973630
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_back_2
+      name: cloth_cloak_over_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +457,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a3438bc587b47394182c65a29ca0ac56
-      internalID: -550591506
+      spriteID: 62addeeb797607246830c75e22eb0047
+      internalID: -363219611
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_attack_back_3
+      name: cloth_cloak_over_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +479,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: be75b66a7880a0d48bcc3cca1f7e6ee2
-      internalID: -747942847
+      spriteID: 52c6be779bb255f43ac8164dcba53005
+      internalID: 265871267
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_die_front_0
+      name: cloth_cloak_over_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +501,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 98ac669a020401844a4670c5e87008b3
-      internalID: 975237631
+      spriteID: 65893c153b2ffb64a955591dc0d62373
+      internalID: 509212027
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_die_front_1
+      name: cloth_cloak_over_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +523,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 013a468354025c5498802fd948004bcf
-      internalID: 1725371708
+      spriteID: 55102c9aef81ec2488a231462fb6658b
+      internalID: 1782979613
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 06d4e7d2c612d7a4e8263aa47d56d534
-      internalID: -257099587
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 796c31e3ccc543c46bbf3964ad97fbe3
-      internalID: 532471411
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hood_die_back_1
+      name: cloth_cloak_over_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +545,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 16fe4cc36907eb34fb4d25a83f0d2db9
-      internalID: -1755411341
+      spriteID: 82f980c0aa5648c4082261e325f9f8e2
+      internalID: 837035552
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: hood_die_back_2
+      name: cloth_cloak_over_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +567,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 35198db447ecf5b4a86587ef95d35461
-      internalID: 415759312
+      spriteID: b73fd591f8028f149885a659fa0b4dfb
+      internalID: 523958666
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_cloak_over_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 67b5b3de6bd45e3489f94f2a00092f12
+      internalID: 1782329968
       vertices: []
       indices: 
       edges: []
@@ -765,7 +599,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5f38d8276ad19f84698207e55f568594
+    spriteID: 1b18af05a9c1a0d498329f385b2c0458
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +609,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      hood_attack_back_0: -925071502
-      hood_attack_back_1: -1727132797
-      hood_attack_back_2: -550591506
-      hood_attack_back_3: -747942847
-      hood_attack_front_0: -1023181671
-      hood_attack_front_1: -555987100
-      hood_attack_front_2: -141353801
-      hood_attack_front_3: -97847678
-      hood_die_back_0: 532471411
-      hood_die_back_1: -1755411341
-      hood_die_back_2: 415759312
-      hood_die_front_0: 975237631
-      hood_die_front_1: 1725371708
-      hood_die_front_2: -257099587
-      hood_idle_back_0: 1918532399
-      hood_idle_back_1: -606381307
-      hood_idle_front_0: -1898359650
-      hood_idle_front_1: -1548680411
-      hood_walk_back_0: 1780166660
-      hood_walk_back_1: -1882768163
-      hood_walk_back_2: 1879421913
-      hood_walk_back_3: 1685000139
-      hood_walk_front_0: 656414248
-      hood_walk_front_1: 191037444
-      hood_walk_front_2: 1719071745
-      hood_walk_front_3: -1024681026
+      cloth_cloak_over_attack_0: -207644078
+      cloth_cloak_over_attack_1: 1715973630
+      cloth_cloak_over_attack_2: -363219611
+      cloth_cloak_over_attack_3: 265871267
+      cloth_cloak_over_attack_4: 509212027
+      cloth_cloak_over_die_0: 1782979613
+      cloth_cloak_over_die_1: 837035552
+      cloth_cloak_over_die_2: 523958666
+      cloth_cloak_over_die_3: 1782329968
+      cloth_cloak_over_idle_0: -1874343540
+      cloth_cloak_over_idle_1: -1674015520
+      cloth_cloak_over_idle_2: -2049512245
+      cloth_cloak_over_idle_3: -560589885
+      cloth_cloak_over_walk_0: -468781457
+      cloth_cloak_over_walk_1: 1531896424
+      cloth_cloak_over_walk_2: -1597723613
+      cloth_cloak_over_walk_3: -2086491524
+      cloth_cloak_over_walk_4: 1389413543
+      cloth_cloak_over_walk_5: 1102700318
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

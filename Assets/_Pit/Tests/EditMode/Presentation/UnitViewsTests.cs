@@ -260,7 +260,7 @@ namespace Pit.Tests.Presentation
 
             StepHero(new float2(0f, -0.25f), 3);
 
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
             Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
 
@@ -279,7 +279,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(0.5f);
             StepHero(new float2(0f, -0.25f), 1);
             var view = ViewFor(_hero);
-            var clip = ShippedClass("warrior").Look.Walk;
+            var clip = _rig.ShippedBodyOf(_sim, _hero).Walk;
             float start = view.ClipStart;
             Assert.That(clip.Frames, Has.Length.GreaterThan(1), "precondition: a walk of several frames");
 
@@ -300,7 +300,7 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             var layers = ViewOf(_hero).transform.Find("Layers");
 
             // Local -x goes left and down the screen.
@@ -529,7 +529,7 @@ namespace Pit.Tests.Presentation
             DrawAt(start);
 
             var view = ViewFor(_hero);
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
             // Local +y goes left and up the screen.
             Assert.That(view.Facing, Is.EqualTo(Facing.Left), "faces the target");

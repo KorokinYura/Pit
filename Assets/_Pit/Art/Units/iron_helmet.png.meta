@@ -1,85 +1,64 @@
 fileFormatVersion: 2
-guid: d8c475696fe8084408df4910d92a7039
+guid: 4d9d7fcaa6d6faf4facbeb3bbf9bba5e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 2389193319765324094
-    second: shield_0
+      213: 834506701229443260
+    second: iron_helmet_0
   - first:
-      213: 5085415284296604745
-    second: shield_1
+      213: -4016432899714809207
+    second: iron_helmet_1
   - first:
-      213: 1691966074973790518
-    second: shield_2
+      213: -3866222435661654054
+    second: iron_helmet_2
   - first:
-      213: -4135836072091612975
-    second: shield_3
+      213: -2289613144758847728
+    second: iron_helmet_3
   - first:
-      213: -7604838462600041511
-    second: shield_4
+      213: -1167721047728319607
+    second: iron_helmet_4
   - first:
-      213: -2326387718176073400
-    second: shield_5
+      213: -350898864823749399
+    second: iron_helmet_5
   - first:
-      213: -7640969164507117352
-    second: shield_6
+      213: -5380534352754887391
+    second: iron_helmet_6
   - first:
-      213: 7640822524586941387
-    second: shield_7
+      213: 498260925158723976
+    second: iron_helmet_7
   - first:
-      213: -6453787051673858669
-    second: shield_8
+      213: 78899825409391024
+    second: iron_helmet_8
   - first:
-      213: -3019361257924403925
-    second: shield_9
+      213: 7930500292325302245
+    second: iron_helmet_9
   - first:
-      213: -7692592507366012451
-    second: shield_10
+      213: 8351608780646929476
+    second: iron_helmet_10
   - first:
-      213: 2536548511085074632
-    second: shield_11
+      213: -6512516468088600705
+    second: iron_helmet_11
   - first:
-      213: -6880720000848392178
-    second: shield_12
+      213: 3043513907974706354
+    second: iron_helmet_12
   - first:
-      213: -6411710812370774675
-    second: shield_13
+      213: 5654580348838308482
+    second: iron_helmet_13
   - first:
-      213: -8391566782126530650
-    second: shield_14
+      213: -1852802970194447123
+    second: iron_helmet_14
   - first:
-      213: 3419264202578727928
-    second: shield_15
+      213: -1833420479900079069
+    second: iron_helmet_15
   - first:
-      213: -751347868484882285
-    second: shield_16
+      213: 7565577491100909326
+    second: iron_helmet_16
   - first:
-      213: -3208461720741387023
-    second: shield_17
+      213: -4165037754816755564
+    second: iron_helmet_17
   - first:
-      213: 4410620268090068078
-    second: shield_18
-  - first:
-      213: 5966984831636730540
-    second: shield_19
-  - first:
-      213: -6521942997921326431
-    second: shield_20
-  - first:
-      213: 536740593913241913
-    second: shield_21
-  - first:
-      213: 3257572751964099493
-    second: shield_22
-  - first:
-      213: -3402171037789071540
-    second: shield_23
-  - first:
-      213: -8061918755334583206
-    second: shield_24
-  - first:
-      213: 7390090002504109256
-    second: shield_25
+      213: -5358664628262155170
+    second: iron_helmet_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: shield_idle_front_0
+      name: iron_helmet_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f951c8097aa69074c80f47f634f660ce
-      internalID: 385662027
+      spriteID: d18047ed1a5dc1a4db3e4cf5dbdf84c2
+      internalID: -1095462340
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_idle_front_1
+      name: iron_helmet_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0cc31630f7d228f43bc4f473f8c5bbbd
-      internalID: 1626496527
+      spriteID: 2c8e7629a70768e41adeb1f06a7f2211
+      internalID: -566992213
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_idle_back_0
+      name: iron_helmet_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7aaf27097d929754c802bd7baae6d681
-      internalID: 1786308442
+      spriteID: a161c8d3a79c78145ab45406ae0b0779
+      internalID: -1187938653
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_idle_back_1
+      name: iron_helmet_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 462904fb536f65041aee5414d8e1ba43
-      internalID: -999394415
+      spriteID: c01b77b4997bb7642a70e8f156d20c6c
+      internalID: -1919828766
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_walk_front_0
+      name: iron_helmet_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b6b0211f4e3e3bc40bf671042d7d8444
-      internalID: 956483809
+      spriteID: ed475a6a357e9cb419fb851b08863853
+      internalID: -932878208
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 53c97a72da7614a4294345d83c33c9e5
-      internalID: -1987334491
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2c05c8fa69ade324282ccc1622de8b25
-      internalID: 1235325924
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 22af81edb8f446840880dcd5c65a41ae
-      internalID: -1666011979
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 116fe0cf769d5744097896c6e8146c29
-      internalID: 1812596084
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_walk_back_1
+      name: iron_helmet_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d2cacdc095de34044be30684952e957b
-      internalID: -289972019
+      spriteID: e37c9565167f74444a7218f4c2a235e1
+      internalID: 2039339807
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_walk_back_2
+      name: iron_helmet_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4640a3d01de8f0f499aa184a683092d1
-      internalID: -820614466
+      spriteID: dd3e2b4198139e84e83b9f2d321a4d5c
+      internalID: 182082501
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_walk_back_3
+      name: iron_helmet_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 40a878a647c48fa4ebc983d7bdfd5d34
-      internalID: 28706621
+      spriteID: 68832bf0fb153d2478f65d86eb760fc0
+      internalID: 173022668
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_front_0
+      name: iron_helmet_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a812a80ce11d7844a99bb671831c3aff
-      internalID: 1461598278
+      spriteID: f5dc76ec88224e446b32c81cb38a5bfc
+      internalID: 1374656942
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_front_1
+      name: iron_helmet_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5dbb4bdfe2e2929458eb02303b08f7af
-      internalID: 1496679245
+      spriteID: 74a1f4dd868e19f45b4beaf83b56b37d
+      internalID: 1562800585
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_front_2
+      name: iron_helmet_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6b75d5a6694a79440813e3303097fc75
-      internalID: 1849423211
+      spriteID: ca040f72fdd26984ebce1a4495e21dd0
+      internalID: -1859281348
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f129b519ff122dd42b39873f1a0c7312
-      internalID: -1770902697
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 15eb2f2c6f6babf47893a1baa181b651
-      internalID: -1947108270
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_attack_back_1
+      name: iron_helmet_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 97493f04af98b3a4db9f69c935056e88
-      internalID: -901568187
+      spriteID: ccfb36821ba314a4d9ea32d7526559ed
+      internalID: -1605672159
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_back_2
+      name: iron_helmet_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 45b3e00d4f321894d9241b954e21e385
-      internalID: 1651672045
+      spriteID: e4402a3d14f189c48bd4cebd2b9b3cd2
+      internalID: 1153801445
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_attack_back_3
+      name: iron_helmet_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1d25976bab98ef34985f0eb70ca7a01e
-      internalID: -739335670
+      spriteID: 6d3364a7cb25fc046a4735d0bf691fde
+      internalID: 1660973911
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_die_front_0
+      name: iron_helmet_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 682044029c440fa4fb0b523086ee7899
-      internalID: 1077759100
+      spriteID: 4ffb054dfb2f6a44c94a4cba295aacc9
+      internalID: 1270922037
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_die_front_1
+      name: iron_helmet_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8372a6dba5242e84bb3f8aea76b2a6f7
-      internalID: 661479754
+      spriteID: ad53553baea6943438970c04ec5e26f3
+      internalID: 801308689
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 11518339e1b43b64e8e5bef39e7b34ce
-      internalID: -1996926916
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9cce668de916ca141a539d06a4476f24
-      internalID: -2137166084
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shield_die_back_1
+      name: iron_helmet_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 93520ea1c5dc49b42a599cb2e9b10b0c
-      internalID: -1246014971
+      spriteID: f9ba29d78476e49408af0b27abeaca77
+      internalID: -1183795799
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: shield_die_back_2
+      name: iron_helmet_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: acc54510f03711e42ab6cb905ba1e3f1
-      internalID: -2088125830
+      spriteID: 421c37bb693ec4147a187296887f8e3d
+      internalID: 1629380561
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: iron_helmet_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f30b2d8f220905e489c868afb3de9467
+      internalID: 1052439866
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5a4d1cdce090b4744ad5eb0d20693ed5
+    spriteID: 185489cbd542fd0478612113079fd5e1
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      shield_attack_back_0: -1947108270
-      shield_attack_back_1: -901568187
-      shield_attack_back_2: 1651672045
-      shield_attack_back_3: -739335670
-      shield_attack_front_0: 1461598278
-      shield_attack_front_1: 1496679245
-      shield_attack_front_2: 1849423211
-      shield_attack_front_3: -1770902697
-      shield_die_back_0: -2137166084
-      shield_die_back_1: -1246014971
-      shield_die_back_2: -2088125830
-      shield_die_front_0: 1077759100
-      shield_die_front_1: 661479754
-      shield_die_front_2: -1996926916
-      shield_idle_back_0: 1786308442
-      shield_idle_back_1: -999394415
-      shield_idle_front_0: 385662027
-      shield_idle_front_1: 1626496527
-      shield_walk_back_0: 1812596084
-      shield_walk_back_1: -289972019
-      shield_walk_back_2: -820614466
-      shield_walk_back_3: 28706621
-      shield_walk_front_0: 956483809
-      shield_walk_front_1: -1987334491
-      shield_walk_front_2: 1235325924
-      shield_walk_front_3: -1666011979
+      iron_helmet_attack_0: -1859281348
+      iron_helmet_attack_1: -1605672159
+      iron_helmet_attack_2: 1153801445
+      iron_helmet_attack_3: 1660973911
+      iron_helmet_attack_4: 1270922037
+      iron_helmet_die_0: 801308689
+      iron_helmet_die_1: -1183795799
+      iron_helmet_die_2: 1629380561
+      iron_helmet_die_3: 1052439866
+      iron_helmet_idle_0: -1095462340
+      iron_helmet_idle_1: -566992213
+      iron_helmet_idle_2: -1187938653
+      iron_helmet_idle_3: -1919828766
+      iron_helmet_walk_0: -932878208
+      iron_helmet_walk_1: 2039339807
+      iron_helmet_walk_2: 182082501
+      iron_helmet_walk_3: 173022668
+      iron_helmet_walk_4: 1374656942
+      iron_helmet_walk_5: 1562800585
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

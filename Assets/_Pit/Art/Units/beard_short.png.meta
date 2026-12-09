@@ -1,85 +1,64 @@
 fileFormatVersion: 2
-guid: 51e53bc4776643a46bafb481ae3163d1
+guid: 5a892c93ca8c0794aaa912fd245a064b
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8630435554779211992
-    second: boots_0
+      213: 816901798999676660
+    second: beard_short_0
   - first:
-      213: 2434389801356526156
-    second: boots_1
+      213: 8713363985375560222
+    second: beard_short_1
   - first:
-      213: -8708610009206335231
-    second: boots_2
+      213: 3659294914585675327
+    second: beard_short_2
   - first:
-      213: 8763740725861597452
-    second: boots_3
+      213: -2511623815887923249
+    second: beard_short_3
   - first:
-      213: 380250845177285302
-    second: boots_4
+      213: -8484510827748430471
+    second: beard_short_4
   - first:
-      213: -656832982181108372
-    second: boots_5
+      213: -4325183369250499917
+    second: beard_short_5
   - first:
-      213: -356785739681546702
-    second: boots_6
+      213: -5222489377894271499
+    second: beard_short_6
   - first:
-      213: 4121968391619035753
-    second: boots_7
+      213: -7059291602551330653
+    second: beard_short_7
   - first:
-      213: -978983927443986255
-    second: boots_8
+      213: 5088119554851242512
+    second: beard_short_8
   - first:
-      213: 4174233320679861541
-    second: boots_9
+      213: 1096242015218356536
+    second: beard_short_9
   - first:
-      213: 8346114520341188719
-    second: boots_10
+      213: 1495761947533366607
+    second: beard_short_10
   - first:
-      213: 9009136688726462683
-    second: boots_11
+      213: -4094097157758804167
+    second: beard_short_11
   - first:
-      213: -5121982611658444832
-    second: boots_12
+      213: 7670773886838920228
+    second: beard_short_12
   - first:
-      213: 5111227780784982936
-    second: boots_13
+      213: 2563942813177591263
+    second: beard_short_13
   - first:
-      213: 7619201399538144813
-    second: boots_14
+      213: 9146889332236737766
+    second: beard_short_14
   - first:
-      213: 1618531737649328628
-    second: boots_15
+      213: -2060354515162179017
+    second: beard_short_15
   - first:
-      213: -1436391119543140741
-    second: boots_16
+      213: -1891357005420921420
+    second: beard_short_16
   - first:
-      213: -7184498991255540717
-    second: boots_17
+      213: -7545376933489349180
+    second: beard_short_17
   - first:
-      213: -4540584390030790392
-    second: boots_18
-  - first:
-      213: 4620837410539824636
-    second: boots_19
-  - first:
-      213: 1376496851337852333
-    second: boots_20
-  - first:
-      213: 1465977568039741180
-    second: boots_21
-  - first:
-      213: 7596038503314786866
-    second: boots_22
-  - first:
-      213: -7748528452471328739
-    second: boots_23
-  - first:
-      213: 5233689931422624015
-    second: boots_24
-  - first:
-      213: -6914830768844609854
-    second: boots_25
+      213: 9175845915171873020
+    second: beard_short_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: boots_idle_front_0
+      name: beard_short_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 54162f3678aa3014089b58977d5e76f4
-      internalID: 262995233
+      spriteID: c52c58f25c78e6247b041f5e973efddd
+      internalID: 1350417283
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_idle_front_1
+      name: beard_short_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b355868957f635448b39fc0508d0c027
-      internalID: -138283150
+      spriteID: 79e57aa42e056fd439a499994114c377
+      internalID: -1328762118
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_idle_back_0
+      name: beard_short_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3cb19e3574674e042914ee36e807d0f8
-      internalID: 420723204
+      spriteID: 52f483b7f4b0412418f7d03add1cc606
+      internalID: -1916168266
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_idle_back_1
+      name: beard_short_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c08fd8b88d54c4f4aa830927fe7acd71
-      internalID: -623289431
+      spriteID: 7a67f6780926e4740a6977c16a11f615
+      internalID: -2042921435
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_walk_front_0
+      name: beard_short_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7bed173338f37b4dbe0ab9821f89403
-      internalID: 1487075694
+      spriteID: 08dc18dec81253b46a42a00327696232
+      internalID: 1986610048
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3b74d60e6fc3e724bb8c7494c736d247
-      internalID: -312500574
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c88392ece634ce34aa7d8833f8a3fb96
-      internalID: 235300719
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 70cceac2f975f9b44859bbf249caccc3
-      internalID: 1471997860
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e2fd6c00069f9b242b6d1e8af4080701
-      internalID: 1907732179
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_walk_back_1
+      name: beard_short_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7a5398a6e1661bd4593025ea0bad4530
-      internalID: 138066068
+      spriteID: d543fe4a3bb63de4085622b3d6039438
+      internalID: 1333171703
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_walk_back_2
+      name: beard_short_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1e8bdc7408cf7124cb273237ac89652b
-      internalID: -504838277
+      spriteID: 74d48b5ac17cc944cae627647c405f18
+      internalID: -876226484
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_walk_back_3
+      name: beard_short_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: fa08ef5abda8a1345be95f8bb3e232e2
-      internalID: -1267629646
+      spriteID: 29c46d2a127dd3d41aecc8df720206b1
+      internalID: 626453553
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_front_0
+      name: beard_short_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9164cce0af6b4094c9a69cf7a4df43af
-      internalID: -1500751703
+      spriteID: 754545e29b3552441be2e1a99caa5879
+      internalID: -574064490
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_front_1
+      name: beard_short_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4e2a46c2d9e42e548994e5330d63ac9f
-      internalID: -357801255
+      spriteID: ce43a876324ab1b4490dfd89c53b217a
+      internalID: 1606300487
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_front_2
+      name: beard_short_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f951922c683900d45bcf71f07f1c5c59
-      internalID: -2066420189
+      spriteID: a86cbb01ef9f67b44a1e6cad7137b990
+      internalID: 1922225247
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fadad402d59fab64e8c826f65a7b76a3
-      internalID: -150297043
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 44db1cbf93e79434087471956f914a0b
-      internalID: -1765768029
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_attack_back_1
+      name: beard_short_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 932d7bfdad7ceed488204e2df95d6ffd
-      internalID: 790725984
+      spriteID: a58df91705b18d6459f497feb3d64e56
+      internalID: -1226783560
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_back_2
+      name: beard_short_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3d100285ef697854f8bd3c72dd993d9d
-      internalID: 575767087
+      spriteID: c77fa8d0bbf50f248b33f4b09765a4ff
+      internalID: -865020946
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_attack_back_3
+      name: beard_short_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 60df81aeb031cda45846e26a049cb751
-      internalID: -434773516
+      spriteID: de868a70de4177a4e8de9ec056fc9ee0
+      internalID: 56131255
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_die_front_0
+      name: beard_short_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0891e8d90c9566c4bb1ca3b10b4b8987
-      internalID: 103306639
+      spriteID: 7dde432717ee6ca499fca46835a42289
+      internalID: -1212975204
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_die_front_1
+      name: beard_short_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 870064b68539b0146ae40d4e73dba412
-      internalID: 1348542361
+      spriteID: 0aaace3f2fdbc5a4889983c256806dc6
+      internalID: 803549663
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e5dc96f5fd9e39b4f8ba5db64d6803f2
-      internalID: -995674602
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 63e3fe4bde0f1ef4ca2959ef448568f9
-      internalID: -155665253
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: boots_die_back_1
+      name: beard_short_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 043038876e65bb44e95a868d9b9d4ce1
-      internalID: -1066203767
+      spriteID: ac36cf5dc0c306d41a06fac2c53e6d89
+      internalID: -1866679881
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: boots_die_back_2
+      name: beard_short_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 249df75e6c29d4e408449d37e6c96d8b
-      internalID: 983813394
+      spriteID: 0ac699b145ecc01408e02ec73c4149fd
+      internalID: -223650089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: beard_short_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 54ea92f082553f9449022a414512ab4b
+      internalID: -906450471
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 93e95fddeb220254c85696eb6a865f70
+    spriteID: 4559ff81c375b4b459d5610261ee05eb
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      boots_attack_back_0: -1765768029
-      boots_attack_back_1: 790725984
-      boots_attack_back_2: 575767087
-      boots_attack_back_3: -434773516
-      boots_attack_front_0: -1500751703
-      boots_attack_front_1: -357801255
-      boots_attack_front_2: -2066420189
-      boots_attack_front_3: -150297043
-      boots_die_back_0: -155665253
-      boots_die_back_1: -1066203767
-      boots_die_back_2: 983813394
-      boots_die_front_0: 103306639
-      boots_die_front_1: 1348542361
-      boots_die_front_2: -995674602
-      boots_idle_back_0: 420723204
-      boots_idle_back_1: -623289431
-      boots_idle_front_0: 262995233
-      boots_idle_front_1: -138283150
-      boots_walk_back_0: 1907732179
-      boots_walk_back_1: 138066068
-      boots_walk_back_2: -504838277
-      boots_walk_back_3: -1267629646
-      boots_walk_front_0: 1487075694
-      boots_walk_front_1: -312500574
-      boots_walk_front_2: 235300719
-      boots_walk_front_3: 1471997860
+      beard_short_attack_0: 1922225247
+      beard_short_attack_1: -1226783560
+      beard_short_attack_2: -865020946
+      beard_short_attack_3: 56131255
+      beard_short_attack_4: -1212975204
+      beard_short_die_0: 803549663
+      beard_short_die_1: -1866679881
+      beard_short_die_2: -223650089
+      beard_short_die_3: -906450471
+      beard_short_idle_0: 1350417283
+      beard_short_idle_1: -1328762118
+      beard_short_idle_2: -1916168266
+      beard_short_idle_3: -2042921435
+      beard_short_walk_0: 1986610048
+      beard_short_walk_1: 1333171703
+      beard_short_walk_2: -876226484
+      beard_short_walk_3: 626453553
+      beard_short_walk_4: -574064490
+      beard_short_walk_5: 1606300487
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

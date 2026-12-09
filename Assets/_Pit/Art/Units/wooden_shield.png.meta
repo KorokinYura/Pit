@@ -1,85 +1,64 @@
 fileFormatVersion: 2
-guid: db9b3e0b1d62840489a9ab9d80991e83
+guid: 64492b5c6c4e014499f49b8c8605619a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8813677622436840228
-    second: cloak_0
+      213: 605865996486828578
+    second: wooden_shield_0
   - first:
-      213: -9198569498812557909
-    second: cloak_1
+      213: 1967653525181228279
+    second: wooden_shield_1
   - first:
-      213: -2579066011892408066
-    second: cloak_2
+      213: -3453130516254763733
+    second: wooden_shield_2
   - first:
-      213: -5705900704986866761
-    second: cloak_3
+      213: 679192063281729546
+    second: wooden_shield_3
   - first:
-      213: -8613465324523010183
-    second: cloak_4
+      213: 6786763560268429486
+    second: wooden_shield_4
   - first:
-      213: 4324598217470092110
-    second: cloak_5
+      213: -854812260482218449
+    second: wooden_shield_5
   - first:
-      213: -1114234399254476437
-    second: cloak_6
+      213: 4260941623838509529
+    second: wooden_shield_6
   - first:
-      213: 2082489131503459762
-    second: cloak_7
+      213: -1105465888664897936
+    second: wooden_shield_7
   - first:
-      213: 1701542722679397277
-    second: cloak_8
+      213: 312041307215102474
+    second: wooden_shield_8
   - first:
-      213: 6761460308045747961
-    second: cloak_9
+      213: -4058232475116876768
+    second: wooden_shield_9
   - first:
-      213: 1691209702275003793
-    second: cloak_10
+      213: 324607010305389158
+    second: wooden_shield_10
   - first:
-      213: -5913043678585250917
-    second: cloak_11
+      213: 5690516180528533261
+    second: wooden_shield_11
   - first:
-      213: 2176125097587771508
-    second: cloak_12
+      213: 8177996773990198336
+    second: wooden_shield_12
   - first:
-      213: -4920544661179184016
-    second: cloak_13
+      213: 5769163648140198886
+    second: wooden_shield_13
   - first:
-      213: -6482909620304954681
-    second: cloak_14
+      213: -3178087815517751424
+    second: wooden_shield_14
   - first:
-      213: -1768090489130410119
-    second: cloak_15
+      213: 3252341717269538373
+    second: wooden_shield_15
   - first:
-      213: -87191795368674167
-    second: cloak_16
+      213: 6640461621239599337
+    second: wooden_shield_16
   - first:
-      213: 1911846391961178555
-    second: cloak_17
+      213: -4761758566746719572
+    second: wooden_shield_17
   - first:
-      213: 5690126427818895299
-    second: cloak_18
-  - first:
-      213: -5690146900624636425
-    second: cloak_19
-  - first:
-      213: -3078421500086176665
-    second: cloak_20
-  - first:
-      213: -8747022959546058444
-    second: cloak_21
-  - first:
-      213: -4614373398171678439
-    second: cloak_22
-  - first:
-      213: 8708227715623711417
-    second: cloak_23
-  - first:
-      213: 1887994903541759997
-    second: cloak_24
-  - first:
-      213: 3182688133126001143
-    second: cloak_25
+      213: -9034523307859461210
+    second: wooden_shield_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: cloak_idle_front_0
+      name: wooden_shield_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d89666b5ca2d5ca4c8ec082e2c23dbb6
-      internalID: -118095957
+      spriteID: 7541b9c78c75bf549b4fbd6d351ad0bf
+      internalID: 1258998197
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_idle_front_1
+      name: wooden_shield_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a0bfc089cd9ec1a4d9a29d8a6fb7c1ba
-      internalID: 102662377
+      spriteID: 981609e7163cde24d9a060068014a9d6
+      internalID: 1793443149
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_idle_back_0
+      name: wooden_shield_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3a2167592f1849442a4e453acd60c2b7
-      internalID: -1859633621
+      spriteID: 20aa5ba59807db34faf67c5401b7fe97
+      internalID: -961291160
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_idle_back_1
+      name: wooden_shield_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a43502f35f3812045afed59fd0c5aa41
-      internalID: 2115171611
+      spriteID: 764dd71307de467438a0fdc7c580adab
+      internalID: -2126794880
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_walk_front_0
+      name: wooden_shield_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a9ec8303db9d09d46a8772a3bcd74fd8
-      internalID: -1464624502
+      spriteID: 2a565de000edad048a2fa4d65815012a
+      internalID: -1917515497
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 45377f1127eecdb44813604553a4886f
-      internalID: -1265895737
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6667d805de9a0fb4bb2238b621f72115
-      internalID: -412004034
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7d4b9ec2ab620fb4ab27dfe885c31418
-      internalID: -551811165
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1aa5de19a549d8246aedbbf7ef710901
-      internalID: 204537783
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_walk_back_1
+      name: wooden_shield_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2f0ed58455ad3554a97292635976cc75
-      internalID: 287268320
+      spriteID: 8e54ee9e443071b4f9ee2b31a95eae0b
+      internalID: -1642701635
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_walk_back_2
+      name: wooden_shield_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f8c5ce0ed1b71c24f8abaf7f3e976ba5
-      internalID: -1102047658
+      spriteID: 906509ea47a032c49850a05f8b7ce006
+      internalID: -296682740
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_walk_back_3
+      name: wooden_shield_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: defd006bab52c88498926bdf38c2f945
-      internalID: -1378938747
+      spriteID: 9e9efdc59f91d0647a6dd338228253ed
+      internalID: 256461053
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_front_0
+      name: wooden_shield_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2019dca906a602a408cccdc229307d96
-      internalID: 1718184088
+      spriteID: 54af7b27b508c634c9ebf0716a40ba52
+      internalID: 409961232
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_front_1
+      name: wooden_shield_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2031739a09cb31f42bb9c9df2dc5f351
-      internalID: 1902337826
+      spriteID: 28214a55c3fe31440bde0ae2d737a18f
+      internalID: 230222651
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_front_2
+      name: wooden_shield_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6910239ac26dec845834a11aace8741e
-      internalID: 1628576521
+      spriteID: d2725689f73e76d448be58cef5a72db5
+      internalID: 1640060973
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: bcc1f4d28c34edb40b2d276c82fbd4cb
-      internalID: 828470727
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 73c55fd705aaf8e4a9d62098e861fc49
-      internalID: 1267174031
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_attack_back_1
+      name: wooden_shield_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9a537db7ce4cc4a49a0a45c1cd5c705d
-      internalID: -405455936
+      spriteID: 055b352bf695ac84f852da8934a166a4
+      internalID: 946631439
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_back_2
+      name: wooden_shield_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b62d5c526d117d7488e7ec542b7cf3ee
-      internalID: 762153019
+      spriteID: 16ed64078d0822b4eb8001b35791b9dd
+      internalID: 1269328438
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_attack_back_3
+      name: wooden_shield_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 198e8c3324162d141ac543daf4deae5c
-      internalID: 403158469
+      spriteID: 9930b701341e261409c74774497bb8a1
+      internalID: -92401198
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_die_front_0
+      name: wooden_shield_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 485c23d7bf6b70a49a4d495530ad616f
-      internalID: 1215270945
+      spriteID: a82ebf29ab0300a40a0cdfa06967602f
+      internalID: 1435004686
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_die_front_1
+      name: wooden_shield_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0194dfed209b7564ba3b4ee2f05c6edf
-      internalID: -1625385342
+      spriteID: 6fb7a5d5531bd8b45899c50f358685dc
+      internalID: -1789950703
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 38db62191ee02b140ba6850baee1b164
-      internalID: -1970796724
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 98b54479076e66f4b891f2206cd6b8ef
-      internalID: -324595196
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: cloak_die_back_1
+      name: wooden_shield_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f7f500cb6088a0e42a9ab287e958ddfe
-      internalID: -108397015
+      spriteID: 9f1fab3d72adbdb42a48fcb45ac66d7b
+      internalID: -597339651
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: cloak_die_back_2
+      name: wooden_shield_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2242bb24e8bfa6e4f8538de9b5be9a46
-      internalID: -2116565004
+      spriteID: 0aee31e693f03654abc3132f3fc2eb52
+      internalID: -1630098688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wooden_shield_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 82708adde0e7452459f906e2ea61515e
+      internalID: -1087019983
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 808d6fe2376ada24a94f4d86aee2925c
+    spriteID: 315f11bbd9b330b43a4a947002d233e0
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      cloak_attack_back_0: 1267174031
-      cloak_attack_back_1: -405455936
-      cloak_attack_back_2: 762153019
-      cloak_attack_back_3: 403158469
-      cloak_attack_front_0: 1718184088
-      cloak_attack_front_1: 1902337826
-      cloak_attack_front_2: 1628576521
-      cloak_attack_front_3: 828470727
-      cloak_die_back_0: -324595196
-      cloak_die_back_1: -108397015
-      cloak_die_back_2: -2116565004
-      cloak_die_front_0: 1215270945
-      cloak_die_front_1: -1625385342
-      cloak_die_front_2: -1970796724
-      cloak_idle_back_0: -1859633621
-      cloak_idle_back_1: 2115171611
-      cloak_idle_front_0: -118095957
-      cloak_idle_front_1: 102662377
-      cloak_walk_back_0: 204537783
-      cloak_walk_back_1: 287268320
-      cloak_walk_back_2: -1102047658
-      cloak_walk_back_3: -1378938747
-      cloak_walk_front_0: -1464624502
-      cloak_walk_front_1: -1265895737
-      cloak_walk_front_2: -412004034
-      cloak_walk_front_3: -551811165
+      wooden_shield_attack_0: 1640060973
+      wooden_shield_attack_1: 946631439
+      wooden_shield_attack_2: 1269328438
+      wooden_shield_attack_3: -92401198
+      wooden_shield_attack_4: 1435004686
+      wooden_shield_die_0: -1789950703
+      wooden_shield_die_1: -597339651
+      wooden_shield_die_2: -1630098688
+      wooden_shield_die_3: -1087019983
+      wooden_shield_idle_0: 1258998197
+      wooden_shield_idle_1: 1793443149
+      wooden_shield_idle_2: -961291160
+      wooden_shield_idle_3: -2126794880
+      wooden_shield_walk_0: -1917515497
+      wooden_shield_walk_1: -1642701635
+      wooden_shield_walk_2: -296682740
+      wooden_shield_walk_3: 256461053
+      wooden_shield_walk_4: 409961232
+      wooden_shield_walk_5: 230222651
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

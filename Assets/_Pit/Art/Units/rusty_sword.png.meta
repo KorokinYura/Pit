@@ -1,85 +1,64 @@
 fileFormatVersion: 2
-guid: 54460cf89227c0242a65f67fd1fca97d
+guid: 15a5f2f2805c2924eabb78df66304522
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3944610533857416082
-    second: warrior_0
+      213: -7525172804116771214
+    second: rusty_sword_0
   - first:
-      213: -8250692648091073042
-    second: warrior_1
+      213: 2282405091351723822
+    second: rusty_sword_1
   - first:
-      213: 6082431078867552424
-    second: warrior_2
+      213: 3392749988899402664
+    second: rusty_sword_2
   - first:
-      213: -6685751656208671807
-    second: warrior_3
+      213: -1579729240784557363
+    second: rusty_sword_3
   - first:
-      213: -827418515622110634
-    second: warrior_4
+      213: 3291014648867684909
+    second: rusty_sword_4
   - first:
-      213: 8837561024253037414
-    second: warrior_5
+      213: -1981257141926008006
+    second: rusty_sword_5
   - first:
-      213: -6688736331810631477
-    second: warrior_6
+      213: 317397739052452435
+    second: rusty_sword_6
   - first:
-      213: 149221846618554330
-    second: warrior_7
+      213: -1254416138922831416
+    second: rusty_sword_7
   - first:
-      213: 7277409678728810050
-    second: warrior_8
+      213: -8835240511637777330
+    second: rusty_sword_8
   - first:
-      213: -541075975297665223
-    second: warrior_9
+      213: 7506985530051897622
+    second: rusty_sword_9
   - first:
-      213: -3623450985298977635
-    second: warrior_10
+      213: -3680863452984443680
+    second: rusty_sword_10
   - first:
-      213: 6145270939963307868
-    second: warrior_11
+      213: 8643111395475827720
+    second: rusty_sword_11
   - first:
-      213: -6229265477101577713
-    second: warrior_12
+      213: -7942883427802394107
+    second: rusty_sword_12
   - first:
-      213: -8348038918296974370
-    second: warrior_13
+      213: -1456375843762021770
+    second: rusty_sword_13
   - first:
-      213: -516001099829509352
-    second: warrior_14
+      213: -6561267069892917375
+    second: rusty_sword_14
   - first:
-      213: 3105619408779993694
-    second: warrior_15
+      213: 4236706918128852686
+    second: rusty_sword_15
   - first:
-      213: -5930602804485904639
-    second: warrior_16
+      213: 8538064498646935736
+    second: rusty_sword_16
   - first:
-      213: -4078238448897056530
-    second: warrior_17
+      213: -7909538161659677885
+    second: rusty_sword_17
   - first:
-      213: 7985046097707023599
-    second: warrior_18
-  - first:
-      213: -7312662605673097377
-    second: warrior_19
-  - first:
-      213: -4745264976086840202
-    second: warrior_20
-  - first:
-      213: 5817249851688308992
-    second: warrior_21
-  - first:
-      213: 2049647208775442029
-    second: warrior_22
-  - first:
-      213: -4714489433747232208
-    second: warrior_23
-  - first:
-      213: 1628363747212311467
-    second: warrior_24
-  - first:
-      213: -7195357463037906105
-    second: warrior_25
+      213: 311784462555755711
+    second: rusty_sword_18
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: warrior_idle_front_0
+      name: rusty_sword_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 65ec3496a6903b24cb12876da0c81c76
-      internalID: -1299250840
+      spriteID: 81afbedf1867f3345af4b6ebfd77c8c2
+      internalID: 205086879
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_idle_front_1
+      name: rusty_sword_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc2ebd4084135f9478bf8f6e0af30a8c
-      internalID: -2023446112
+      spriteID: e0b69f46490eabb469e81e83613301e2
+      internalID: 1280303402
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_idle_back_0
+      name: rusty_sword_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 12c654af7f6a0c748a4fca09bf409bea
-      internalID: 1782454140
+      spriteID: 1607dc26e79217e4ca7eee2bf2e8125d
+      internalID: -536231760
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_idle_back_1
+      name: rusty_sword_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4fb3ed536dcf4d948a18adf5ec8479a8
-      internalID: -70857112
+      spriteID: c212c0dcabf12694d94e28c368ebcb0a
+      internalID: 2038051633
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_walk_front_0
+      name: rusty_sword_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c56bc75c527bd6b4ab31c82a6e7d6201
-      internalID: -210080050
+      spriteID: 94cf38042caff1e4eb8ded5bf750bd42
+      internalID: -2031224882
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6d3ff773e8b2dad4dbbb29b4ee4c6d16
-      internalID: -27639480
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 313162e4b1a971a4db0627691fea7d91
-      internalID: -1959990053
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: e4e80281808d0ec46b54748d48043a92
-      internalID: -2048923833
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d3e5e0e5f08b1ad4abde6c590e37b634
-      internalID: -2128698719
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_walk_back_1
+      name: rusty_sword_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e75eb6096c0044345ace4935a6e6a0ac
-      internalID: 194660537
+      spriteID: c975388051c2c714eaed6912d37c5fa6
+      internalID: 803771570
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_walk_back_2
+      name: rusty_sword_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b9542c0706c1bf4b8487d70a2050930
-      internalID: -1153500770
+      spriteID: b223861a0197469488e967521178fdc0
+      internalID: -800015378
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_walk_back_3
+      name: rusty_sword_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 96dc6da27b061d742a8c8846c86fa0b1
-      internalID: -262211072
+      spriteID: 5b2d4ef862154724e856520286fd2d75
+      internalID: 464678025
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_front_0
+      name: rusty_sword_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3fb41f8304d8b8d409745add58709d98
-      internalID: -1004211461
+      spriteID: d6b1dace4de564244874e232e403e912
+      internalID: 459048407
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_front_1
+      name: rusty_sword_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e93976c8148ac934c863e44ae4cf7f84
-      internalID: 1615184975
+      spriteID: 26a69f56f89ca64428ca47af9dfd1f96
+      internalID: -1863175666
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_front_2
+      name: rusty_sword_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b05fa7ff20bbc414d811cbb1fc8cde30
-      internalID: 1412584728
+      spriteID: 6bfe434524525f844b82bcdeab93ebab
+      internalID: 242788642
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 94e1ac0bc484e6e48a90d27f9bc58c7a
-      internalID: 2056948827
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 848a06a83c6e8544da0d3437a20f3925
-      internalID: -156858033
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_attack_back_1
+      name: rusty_sword_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8220f2a3362b5644a827f39f507b6641
-      internalID: -1679032334
+      spriteID: d0c98129bb0e08b44abd9575acbde889
+      internalID: -1419288644
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_back_2
+      name: rusty_sword_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8c738e1d5ce762748af8f87f2d4b6817
-      internalID: -1171520660
+      spriteID: 28f83fda56c5da940a5f25a1c949b2cc
+      internalID: 1742981547
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_attack_back_3
+      name: rusty_sword_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1ea601eb5e3659d4a90d99302b6f6102
-      internalID: -1696635038
+      spriteID: 6f9d81af01ff2954cadc6770c580caa0
+      internalID: -542718034
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_die_front_0
+      name: rusty_sword_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5d7ba2cbfc28ac64aa4d1673ff248349
-      internalID: 1052939617
+      spriteID: c800dba9b25410844b247ec277843c70
+      internalID: -1456702972
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_die_front_1
+      name: rusty_sword_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 88b9c8d89465f0b4787dd846494b9687
-      internalID: -874605151
+      spriteID: 623db2d138fcd994f8385b3bc1bfde00
+      internalID: 770298066
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1989e36704b4e6b4b9089b07ebb3a6d1
-      internalID: -1056819591
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8f0ea3cb77b84044f953dbf06121fb5b
-      internalID: 1805069708
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: warrior_die_back_1
+      name: rusty_sword_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3e5ba52fd9dffa64f90eb36d9c621d49
-      internalID: 732765080
+      spriteID: c279ca87a64fa9c4297ddcaf55d035f4
+      internalID: 824073737
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: warrior_die_back_2
+      name: rusty_sword_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 58ff8b68ab2c3634eb76a9f0e4a9d414
-      internalID: 2074723366
+      spriteID: 5eab3085c98552b468a60196d5276265
+      internalID: -1715128114
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: rusty_sword_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ebe0682f575d1734ab2c7e10f72e3a87
+      internalID: 914760406
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 8a47d16cf9b802d4fbc82e937a40958d
+    spriteID: b2f99d5d8a0d77547a2ae0121c8c2072
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      warrior_attack_back_0: -156858033
-      warrior_attack_back_1: -1679032334
-      warrior_attack_back_2: -1171520660
-      warrior_attack_back_3: -1696635038
-      warrior_attack_front_0: -1004211461
-      warrior_attack_front_1: 1615184975
-      warrior_attack_front_2: 1412584728
-      warrior_attack_front_3: 2056948827
-      warrior_die_back_0: 1805069708
-      warrior_die_back_1: 732765080
-      warrior_die_back_2: 2074723366
-      warrior_die_front_0: 1052939617
-      warrior_die_front_1: -874605151
-      warrior_die_front_2: -1056819591
-      warrior_idle_back_0: 1782454140
-      warrior_idle_back_1: -70857112
-      warrior_idle_front_0: -1299250840
-      warrior_idle_front_1: -2023446112
-      warrior_walk_back_0: -2128698719
-      warrior_walk_back_1: 194660537
-      warrior_walk_back_2: -1153500770
-      warrior_walk_back_3: -262211072
-      warrior_walk_front_0: -210080050
-      warrior_walk_front_1: -27639480
-      warrior_walk_front_2: -1959990053
-      warrior_walk_front_3: -2048923833
+      rusty_sword_attack_0: 242788642
+      rusty_sword_attack_1: -1419288644
+      rusty_sword_attack_2: 1742981547
+      rusty_sword_attack_3: -542718034
+      rusty_sword_attack_4: -1456702972
+      rusty_sword_die_0: 770298066
+      rusty_sword_die_1: 824073737
+      rusty_sword_die_2: -1715128114
+      rusty_sword_die_3: 914760406
+      rusty_sword_idle_0: 205086879
+      rusty_sword_idle_1: 1280303402
+      rusty_sword_idle_2: -536231760
+      rusty_sword_idle_3: 2038051633
+      rusty_sword_walk_0: -2031224882
+      rusty_sword_walk_1: 803771570
+      rusty_sword_walk_2: -800015378
+      rusty_sword_walk_3: 464678025
+      rusty_sword_walk_4: 459048407
+      rusty_sword_walk_5: -1863175666
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

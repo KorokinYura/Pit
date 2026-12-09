@@ -14,16 +14,18 @@ using UnityEngine.U2D;
 
 namespace Pit.Tests.Content
 {
-    /// <summary>The shipped looks: complete for every class and enemy, and the placeholder sheets cut as the plan says.</summary>
+    /// <summary>
+    /// The shipped looks: complete for every class and enemy, the humanoid set (bodies, hair, beards, gear) cut from the
+    /// new art's sheets, and the enemy placeholder sheets cut as the plan says.
+    /// </summary>
     public sealed class LooksTests
     {
         private const string PresentationConfigPath = ShippedPresentation.ConfigPath;
         private const string TileSpritePath = "Assets/_Pit/Art/Placeholders/floor.png";
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
-        private const string GearFolder = "Assets/_Pit/Art/Placeholders/Gear/";
-        private const string AppearanceFolder = "Assets/_Pit/Art/Placeholders/Appearance/";
+        private const string UnitsFolder = "Assets/_Pit/Art/Units/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
-        private const float PlaceholderPixelsPerUnit = 128f;
+        private const float UnitPixelsPerUnit = 128f;
 
         [Test]
         public void EveryShippedClassAndEnemy_HasCompleteLook()
@@ -129,12 +131,14 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(female.AttackHitFrame, Is.EqualTo(male.AttackHitFrame), "one hit frame");
-            foreach (var body in new[] { male, female })
+            foreach (var (body, sheet) in new[] { (male, "body_male"), (female, "body_female") })
             {
                 foreach (var sprite in Sprites(body))
                 {
+                    Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo(UnitsFolder + sheet + ".png"), sprite.name);
+                    Assert.That(sprite.rect.size, Is.EqualTo(male.Idle.Frames[0].rect.size), $"{sprite.name}: one frame size on the rig");
                     Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), sprite.name);
-                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), sprite.name);
+                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), sprite.name);
                     Assert.That(sprite.pivot.x, Is.EqualTo(sprite.rect.width / 2f).Within(1e-3f), sprite.name);
                     Assert.That(sprite.pivot.y, Is.EqualTo(0f).Within(1e-3f), sprite.name);
                 }
@@ -142,8 +146,43 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped hairstyle and beard has complete clips that fit both bodies, cut from the appearance sheets with
-        /// each frame as big as the body's matching frame and the same pivot, so it lies exactly over the body.
+        /// A character without an appearance (an old save's) is drawn with its class look: the warrior's is the male body,
+        /// the same sprites, frame rates and hit frame, so it looks like a default character and its gear fits.
+        /// </summary>
+        [Test]
+        public void WarriorClass_DrawnWithTheMaleBody()
+        {
+            var male = ShippedAppearance().MaleBody;
+            var warrior = WarriorLook();
+
+            foreach (var (name, classClip, bodyClip) in new[] { ("idle", warrior.Idle, male.Idle), ("walk", warrior.Walk, male.Walk), ("attack", warrior.Attack, male.Attack), ("die", warrior.Die, male.Die) })
+            {
+                Assert.That(classClip.Frames, Is.EqualTo(bodyClip.Frames), $"{name}: the male body's frames");
+                Assert.That(classClip.FramesPerSecond, Is.EqualTo(bodyClip.FramesPerSecond), $"{name}: the male body's frame rate");
+            }
+
+            Assert.That(warrior.AttackHitFrame, Is.EqualTo(male.AttackHitFrame));
+        }
+
+        /// <summary>
+        /// The new art replaced the humanoid placeholders (New look Task 10): the warrior, gear and appearance placeholder
+        /// sheets are gone, so the atlas packs no unused sheet; the enemy placeholders and the fallback stay until their redraw.
+        /// </summary>
+        [Test]
+        public void ReplacedPlaceholderSheets_Removed()
+        {
+            Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + "warrior.png"), Is.Null, "the warrior placeholder");
+            Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Gear"), Is.False, "the gear placeholders");
+            Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Appearance"), Is.False, "the hair and beard placeholders");
+            foreach (var name in new[] { "rat", "rat_king", "wolf", "bandit", "generic" })
+            {
+                Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Not.Null, $"{name} stays");
+            }
+        }
+
+        /// <summary>
+        /// Every shipped hairstyle and beard has complete clips that fit both bodies, cut from the sheet named like its key
+        /// with each frame as big as the body's matching frame and the same pivot, so it lies exactly over the body.
         /// </summary>
         [Test]
         public void ShippedHairAndBeards_FitBothBodies()
@@ -165,7 +204,7 @@ namespace Pit.Tests.Content
                     {
                         var sprite = clip.Frames[i];
                         string label = $"{option.Key}: {sprite.name}";
-                        Assert.That(AssetDatabase.GetAssetPath(sprite), Does.StartWith(AppearanceFolder), label);
+                        Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo(UnitsFolder + option.Key + ".png"), label);
                         Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
                         Assert.That(sprite.rect.size, Is.EqualTo(body.Frames[i].rect.size), label);
                         Assert.That(sprite.pivot, Is.EqualTo(body.Frames[i].pivot), label);
@@ -245,14 +284,15 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon) that fit
-        /// the warrior's rig, cut from its kind's gear sheet, and a visible tint of its own.
+        /// Every shipped main-slot item has a look: complete worn clips (and off-hand clips for a one-handed weapon, over
+        /// clips for a cloak) that fit the warrior's rig, each cut from a sheet of its own in the new art (drawn in its
+        /// colors, so its tint is white: the sprites as drawn). This checks what ships, not a rule: a tinted variant of an
+        /// item sharing a sheet would need this test changed.
         /// </summary>
         [Test]
         public void EveryShippedMainSlotItem_HasCompleteGearLook()
         {
             var warrior = WarriorLook();
-            var tints = new Dictionary<Color, string>();
             foreach (var item in ShippedMainSlotItems())
             {
                 Assert.That(item.Look.Worn.IsEmpty, Is.False, $"{item.name}: worn look");
@@ -269,12 +309,17 @@ namespace Pit.Tests.Content
                 if (isCloak)
                 {
                     AssertFitsRig(item.Look.Over, warrior, $"{item.name}: over");
-                    Assert.That(AssetDatabase.GetAssetPath(item.Look.Over.Idle.Frames[0]), Does.StartWith(GearFolder), $"{item.name}: over, a gear placeholder sheet");
+                    Assert.That(AssetDatabase.GetAssetPath(item.Look.Over.Idle.Frames[0]), Is.EqualTo($"{UnitsFolder}{item.name}_over.png"), $"{item.name}: over, its own sheet");
                 }
 
-                Assert.That(AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]), Does.StartWith(GearFolder), $"{item.name}: a gear placeholder sheet");
-                Assert.That(item.Look.Tint.a, Is.EqualTo(1f), $"{item.name}: tint is opaque");
-                Assert.That(tints.TryAdd(item.Look.Tint, item.name), Is.True, $"{item.name} has a tint of its own (same as {(tints.TryGetValue(item.Look.Tint, out var other) ? other : "")})");
+                if (isOneHanded)
+                {
+                    Assert.That(AssetDatabase.GetAssetPath(item.Look.OffHand.Idle.Frames[0]), Is.EqualTo($"{UnitsFolder}{item.name}_offhand.png"), $"{item.name}: off hand, its own sheet");
+                }
+
+                string worn = AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]);
+                Assert.That(worn, Is.EqualTo($"{UnitsFolder}{item.name}.png"), $"{item.name}: a sheet of its own");
+                Assert.That(item.Look.Tint, Is.EqualTo(Color.white), $"{item.name}: drawn in its own colors");
             }
         }
 
@@ -296,7 +341,7 @@ namespace Pit.Tests.Content
         /// matching frame with the same pivot at the feet, so a gear frame lies exactly over its body frame.
         /// </summary>
         [Test]
-        public void GearPlaceholders_AlignedWithTheWarriorFrames()
+        public void GearSheets_AlignedWithTheWarriorFrames()
         {
             var warrior = WarriorLook();
             foreach (var item in ShippedMainSlotItems())
@@ -316,7 +361,7 @@ namespace Pit.Tests.Content
                             var bodySprite = body.Frames[i];
                             string label = $"{item.name}: {sprite.name}";
                             Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
-                            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
+                            Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), label);
                             Assert.That(sprite.rect.size, Is.EqualTo(bodySprite.rect.size), label);
                             Assert.That(sprite.pivot, Is.EqualTo(bodySprite.pivot), label);
                         }
@@ -366,7 +411,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Placeholders_CutAsPlanned()
         {
-            var expected = new HashSet<string> { "warrior", "rat", "rat_king", "wolf", "bandit" };
+            var expected = new HashSet<string> { "rat", "rat_king", "wolf", "bandit" };
             foreach (var (name, look, _) in ShippedLooks())
             {
                 if (!expected.Remove(name))
@@ -398,7 +443,7 @@ namespace Pit.Tests.Content
                 {
                     string label = $"{name}: {sprite.name}";
                     Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
-                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), label);
+                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), label);
                     Assert.That(sprite.pivot.x, Is.EqualTo(sprite.rect.width / 2f).Within(1e-3f), label);
                     Assert.That(sprite.pivot.y, Is.EqualTo(0f).Within(1e-3f), label);
                 }
@@ -408,7 +453,8 @@ namespace Pit.Tests.Content
         /// <summary>
         /// A body is drawn larger than its physical body (Yura, 2026-12-08): about 1.5 times as wide as its footprint
         /// projects (a ground diameter is √2/2 as wide on screen on the 2:1 grid, so 2·r·√2/2 = r·√2), and never narrower.
-        /// The rat king is drawn wider still (<see cref="RatKing_DrawnAboutTwiceARat"/>).
+        /// The rat king is drawn wider still (<see cref="RatKing_DrawnAboutTwiceARat"/>). Both appearance bodies (and so
+        /// every humanoid sheet, cut at their frame size) are about 1.5 times the warrior's footprint.
         /// </summary>
         [Test]
         public void ShippedBodies_DrawnLargerThanTheirFootprint()
@@ -422,9 +468,15 @@ namespace Pit.Tests.Content
                 }
             }
 
-            foreach (var name in new[] { "warrior", "rat", "wolf", "bandit" })
+            // The appearance bodies (the humanoid set's every sheet is cut at their frame size) on the warrior's footprint.
+            var looks = ShippedLooks();
+            var appearance = ShippedAppearance();
+            float warriorRadius = looks.Find(shipped => shipped.Name == "warrior").Radius;
+            looks.Add(("male body", appearance.MaleBody, warriorRadius));
+            looks.Add(("female body", appearance.FemaleBody, warriorRadius));
+            foreach (var name in new[] { "warrior", "male body", "female body", "rat", "wolf", "bandit" })
             {
-                var (_, look, radius) = ShippedLooks().Find(shipped => shipped.Name == name);
+                var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x / (radius * Mathf.Sqrt(2f)), Is.EqualTo(1.5f).Within(0.1f), $"{name}: {sprite.name}");
@@ -483,7 +535,7 @@ namespace Pit.Tests.Content
         {
             var tile = AssetDatabase.LoadAssetAtPath<Sprite>(TileSpritePath);
             Assert.That(tile, Is.Not.Null, "a placeholder map tile");
-            Assert.That(PlaceholderPixelsPerUnit, Is.EqualTo(2f * tile.pixelsPerUnit), "twice the map tiles' pixels per unit");
+            Assert.That(UnitPixelsPerUnit, Is.EqualTo(2f * tile.pixelsPerUnit), "twice the map tiles' pixels per unit");
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             var sprites = new List<Sprite>(Sprites(config.FallbackLook));
             foreach (var (_, look, _) in ShippedLooks())
@@ -509,13 +561,13 @@ namespace Pit.Tests.Content
             foreach (var path in sheets)
             {
                 var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), path);
+                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), path);
                 Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
                 foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(path))
                 {
                     if (asset is Sprite sprite)
                     {
-                        Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), $"{path}: {sprite.name}");
+                        Assert.That(sprite.pixelsPerUnit, Is.EqualTo(UnitPixelsPerUnit), $"{path}: {sprite.name}");
                     }
                 }
             }

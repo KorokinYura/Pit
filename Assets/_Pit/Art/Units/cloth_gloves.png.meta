@@ -1,85 +1,115 @@
 fileFormatVersion: 2
-guid: fa28ecd7dfcddaf4486d72d857a62ca3
+guid: 0ad5e20b9df43bb469fdd4eb6c65eea9
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -1128947775675819744
-    second: armor_0
+      213: 972819181355758097
+    second: cloth_gloves_0
   - first:
-      213: -5367567284864621945
-    second: armor_1
+      213: 4843132063639231869
+    second: cloth_gloves_1
   - first:
-      213: -504574306490611350
-    second: armor_2
+      213: -6847223663604389633
+    second: cloth_gloves_2
   - first:
-      213: 7973886625310189405
-    second: armor_3
+      213: 6499172873309142693
+    second: cloth_gloves_3
   - first:
-      213: 3072967742494045084
-    second: armor_4
+      213: 1511481813261800079
+    second: cloth_gloves_4
   - first:
-      213: -9053114588808880918
-    second: armor_5
+      213: 978029922166350949
+    second: cloth_gloves_5
   - first:
-      213: -1952448351961915760
-    second: armor_6
+      213: -2102819569630950022
+    second: cloth_gloves_6
   - first:
-      213: -6991610795186059062
-    second: armor_7
+      213: -7619254624832392170
+    second: cloth_gloves_7
   - first:
-      213: 8744135167966358179
-    second: armor_8
+      213: 283475968878203098
+    second: cloth_gloves_8
   - first:
-      213: 4556646226286702201
-    second: armor_9
+      213: 8119652514514452836
+    second: cloth_gloves_9
   - first:
-      213: -5473900096767226145
-    second: armor_10
+      213: 3248866087829611090
+    second: cloth_gloves_10
   - first:
-      213: 948203961127494294
-    second: armor_11
+      213: -6109615447836172992
+    second: cloth_gloves_11
   - first:
-      213: -2048730905889478084
-    second: armor_12
+      213: -1801789054116569290
+    second: cloth_gloves_12
   - first:
-      213: -5336724233994782135
-    second: armor_13
+      213: 6081370149228333632
+    second: cloth_gloves_13
   - first:
-      213: -7056633585332838816
-    second: armor_14
+      213: 2390789193829921621
+    second: cloth_gloves_14
   - first:
-      213: 7799322766015163260
-    second: armor_15
+      213: -1074167993832253796
+    second: cloth_gloves_15
   - first:
-      213: -7481957102586866822
-    second: armor_16
+      213: 7499972715448593806
+    second: cloth_gloves_16
   - first:
-      213: -4961922631348615037
-    second: armor_17
+      213: -5208119310824669411
+    second: cloth_gloves_17
   - first:
-      213: 6150881297002022117
-    second: armor_18
+      213: 2252705181044141728
+    second: cloth_gloves_18
   - first:
-      213: 2505823910624998816
-    second: armor_19
+      213: -210283925096063976
+    second: cloth_gloves_19
   - first:
-      213: -1136529584194843554
-    second: armor_20
+      213: 8196088877548757379
+    second: cloth_gloves_20
   - first:
-      213: -8321897361059975000
-    second: armor_21
+      213: 2437317516035060207
+    second: cloth_gloves_21
   - first:
-      213: -9059400451315346780
-    second: armor_22
+      213: -5160708374133174296
+    second: cloth_gloves_22
   - first:
-      213: -6684927330984502258
-    second: armor_23
+      213: -4696037446210688645
+    second: cloth_gloves_23
   - first:
-      213: -537388429866779568
-    second: armor_24
+      213: 5168839513271431291
+    second: cloth_gloves_24
   - first:
-      213: -622008301061622599
-    second: armor_25
+      213: -2046826892741154250
+    second: cloth_gloves_25
+  - first:
+      213: -3399054274446702474
+    second: cloth_gloves_26
+  - first:
+      213: 2492429792026717986
+    second: cloth_gloves_27
+  - first:
+      213: 5273942405777327013
+    second: cloth_gloves_28
+  - first:
+      213: -5714753433041302609
+    second: cloth_gloves_29
+  - first:
+      213: -5200290887105732186
+    second: cloth_gloves_30
+  - first:
+      213: -2157641164335059943
+    second: cloth_gloves_31
+  - first:
+      213: -260412754129947367
+    second: cloth_gloves_32
+  - first:
+      213: -5360522604935203916
+    second: cloth_gloves_33
+  - first:
+      213: 2724374468052785232
+    second: cloth_gloves_34
+  - first:
+      213: -8578516329937155153
+    second: cloth_gloves_35
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +220,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: armor_idle_front_0
+      name: cloth_gloves_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 939
-        width: 81
-        height: 132
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +235,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0bc0066b69033ff4f846e56fcbc4a621
-      internalID: -582728943
+      spriteID: b72c63945b49f734fb5a307822eb24f6
+      internalID: 1751493307
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_idle_front_1
+      name: cloth_gloves_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 939
-        width: 81
-        height: 132
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +257,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3a37b09a022165647ad016bcb176bc8d
-      internalID: 1429958903
+      spriteID: 8dd18ad886513ab46a8b04863526f533
+      internalID: 1257216045
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_idle_back_0
+      name: cloth_gloves_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 805
-        width: 81
-        height: 132
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +279,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cef80d1217b630642bbd8342ec7a3922
-      internalID: -2069740527
+      spriteID: 46c0a58c9fa3abc4fbf28dbf8a330896
+      internalID: -2066993898
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_idle_back_1
+      name: cloth_gloves_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 805
-        width: 81
-        height: 132
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +301,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d6618fbcf788abf4e81157cb789909c5
-      internalID: -43766729
+      spriteID: bdcfea33dcdbbb84da721f8da1fadad1
+      internalID: 936605761
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_walk_front_0
+      name: cloth_gloves_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 671
-        width: 81
-        height: 132
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +323,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d360053656c5dd645aaeb1605576dbd7
-      internalID: 686041472
+      spriteID: f8350d2e68cace447812521104c5b44b
+      internalID: -941451890
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 89556b0643321f44c9dd6efa8713f759
-      internalID: -123440392
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 89f5791225deddb43857185a4e19b100
-      internalID: -1884566647
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 671
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 50cb0735935eedb4692d0f20284434c6
-      internalID: 254055732
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 537
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 136e66d7c5e338943998eab7e09b8c87
-      internalID: -1661870040
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_walk_back_1
+      name: cloth_gloves_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 537
-        width: 81
-        height: 132
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +345,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0bd4c9cf5c3f873408d94fe95f55f596
-      internalID: -1825992056
+      spriteID: 162b1991d78900340b9d06ca923743a3
+      internalID: 195254985
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_walk_back_2
+      name: cloth_gloves_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 537
-        width: 81
-        height: 132
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +367,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6d54017bda360ca408b8432ad2b57c49
-      internalID: 849053766
+      spriteID: bb8a3e823d3585e4ca5f2c5bb2932802
+      internalID: 1984216955
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_walk_back_3
+      name: cloth_gloves_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 537
-        width: 81
-        height: 132
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +389,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6e5d7193d5124fe44bbbf459574b65f0
-      internalID: -207159054
+      spriteID: 3eab6cc8bacf8444d98488951e636177
+      internalID: 1205538252
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_front_0
+      name: cloth_gloves_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 403
-        width: 81
-        height: 132
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +411,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9ba8226f882180d4e8116d2e8f869a82
-      internalID: 1084220323
+      spriteID: 1b44c42f637181240a74fba0aa2bdd95
+      internalID: 1250304521
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_front_1
+      name: cloth_gloves_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 403
-        width: 81
-        height: 132
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +433,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5c25184a93a101847b1b3a221ab920a6
-      internalID: 962923010
+      spriteID: 36a25108c549c8644abe7e4f79f84623
+      internalID: -1777951768
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_front_2
+      name: cloth_gloves_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 403
-        width: 81
-        height: 132
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +455,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 49f8330b6d99cec40a52a496c08544c5
-      internalID: 1693287182
+      spriteID: 9251008328ec4a74e8239f495eae280d
+      internalID: 692941444
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 403
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 95b96b1e429aae84ab192c1462c6d1ae
-      internalID: 258803725
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 269
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 484394ad5edcc6e47b0c39cdced7e01b
-      internalID: -368581938
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_attack_back_1
+      name: cloth_gloves_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 269
-        width: 81
-        height: 132
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +477,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 684a57b3bcf60154092392096096da85
-      internalID: 1245574043
+      spriteID: d3047434a035f78469008455ed784f14
+      internalID: -476613197
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_back_2
+      name: cloth_gloves_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 269
-        width: 81
-        height: 132
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +499,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ca2ef603b53c17a4381ae08e63095677
-      internalID: -54579858
+      spriteID: 11618b008c6fd9a46a77abafac1f389c
+      internalID: 2047659009
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_attack_back_3
+      name: cloth_gloves_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 269
-        width: 81
-        height: 132
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +521,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c2fa652fbb96794ba2fefd53503a13c
-      internalID: -925172281
+      spriteID: be5c851838bfa244f9ed4b5d1d125363
+      internalID: 857361238
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_die_front_0
+      name: cloth_gloves_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 135
-        width: 81
-        height: 132
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +543,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 56ee3fef437806345bf3035e1c56c1f7
-      internalID: -114287467
+      spriteID: 07e492874b6a6f8408393a0a77af1c30
+      internalID: -1907449517
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_die_front_1
+      name: cloth_gloves_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 135
-        width: 81
-        height: 132
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +565,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d6dbe484a489c5347b6a8616bbb12d72
-      internalID: -1780755285
+      spriteID: 4079df3cb4b01a042acf9e5dbb2898c3
+      internalID: -2105164506
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 135
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6fecd12dbd6fe144b8a76e0201293067
-      internalID: 1942062194
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 132
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 393c913d5e5f2dc42a641c4d7c4cd4e9
-      internalID: 154801007
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: armor_die_back_1
+      name: cloth_gloves_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 132
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +587,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 700d0e09119c5d840bd2e691566fa6f8
-      internalID: 1379452463
+      spriteID: 508dbf767f8e3fe44a418ca37ecdeb0d
+      internalID: -1568221515
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: armor_die_back_2
+      name: cloth_gloves_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 132
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +609,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5063dbad00e994c40b8bc7798ec6d324
-      internalID: 1246936753
+      spriteID: 30d69d0c571983e44a984b4eab9ac558
+      internalID: -274545652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: cloth_gloves_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 38d98527afd054c4889cc33a7f63d13c
+      internalID: 1224250122
       vertices: []
       indices: 
       edges: []
@@ -765,7 +641,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: fde4bb715b514dd46a5d9cb2677f2dfd
+    spriteID: 2a3ab7352dec4d74a9a82825de6668fc
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +651,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      armor_attack_back_0: -368581938
-      armor_attack_back_1: 1245574043
-      armor_attack_back_2: -54579858
-      armor_attack_back_3: -925172281
-      armor_attack_front_0: 1084220323
-      armor_attack_front_1: 962923010
-      armor_attack_front_2: 1693287182
-      armor_attack_front_3: 258803725
-      armor_die_back_0: 154801007
-      armor_die_back_1: 1379452463
-      armor_die_back_2: 1246936753
-      armor_die_front_0: -114287467
-      armor_die_front_1: -1780755285
-      armor_die_front_2: 1942062194
-      armor_idle_back_0: -2069740527
-      armor_idle_back_1: -43766729
-      armor_idle_front_0: -582728943
-      armor_idle_front_1: 1429958903
-      armor_walk_back_0: -1661870040
-      armor_walk_back_1: -1825992056
-      armor_walk_back_2: 849053766
-      armor_walk_back_3: -207159054
-      armor_walk_front_0: 686041472
-      armor_walk_front_1: -123440392
-      armor_walk_front_2: -1884566647
-      armor_walk_front_3: 254055732
+      cloth_gloves_attack_0: 692941444
+      cloth_gloves_attack_1: -476613197
+      cloth_gloves_attack_2: 2047659009
+      cloth_gloves_attack_3: 857361238
+      cloth_gloves_attack_4: -1907449517
+      cloth_gloves_die_0: -2105164506
+      cloth_gloves_die_1: -1568221515
+      cloth_gloves_die_2: -274545652
+      cloth_gloves_die_3: 1224250122
+      cloth_gloves_idle_0: 1751493307
+      cloth_gloves_idle_1: 1257216045
+      cloth_gloves_idle_2: -2066993898
+      cloth_gloves_idle_3: 936605761
+      cloth_gloves_walk_0: -941451890
+      cloth_gloves_walk_1: 195254985
+      cloth_gloves_walk_2: 1984216955
+      cloth_gloves_walk_3: 1205538252
+      cloth_gloves_walk_4: 1250304521
+      cloth_gloves_walk_5: -1777951768
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -79,7 +79,7 @@ namespace Pit.Tests.Presentation
 
             var body = BodyOf(_hero);
             var view = BodyView(body);
-            var look = Warrior();
+            var look = HeroBody();
             Assert.That(_frame.Bodies.Count, Is.EqualTo(1));
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "a character with a body leaves no corpse");
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the body is drawn once");
@@ -113,7 +113,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             var view = BodyView(BodyOf(_hero));
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Die));
             Assert.That(view.Body.sprite, Is.SameAs(die.Frames[die.Frames.Length - 1]), "lying at once, facing right");
         }
@@ -198,7 +198,7 @@ namespace Pit.Tests.Presentation
             DrawAt(diedAt);
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "the rat lies as a corpse");
 
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             var ratDie = Rat().Die;
             float lastSeconds = Mathf.Max(ratDie.Frames.Length / ratDie.FramesPerSecond, die.Frames.Length / die.FramesPerSecond);
             DrawAt(diedAt + lastSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
@@ -232,7 +232,7 @@ namespace Pit.Tests.Presentation
             DrawAt(diedAt + 0.02f);
 
             var back = BodyView(body);
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             Assert.That(back.Body.sprite, Is.SameAs(die.Frames[die.Frames.Length - 1]), "lying on the last die frame at once");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "a body first seen lying is not animated");
         }
@@ -312,7 +312,7 @@ namespace Pit.Tests.Presentation
             Kill(_sim.FindCharacter("s1"));
             float diedAt = Kill(_hero);
             Assert.That(_sim.Bodies(), Has.Length.EqualTo(2), "precondition: two bodies");
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             DrawAt(diedAt + die.Frames.Length / die.FramesPerSecond + 1f);
             Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "precondition: the field's body is drawn");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "precondition: the fall is over");
@@ -423,10 +423,10 @@ namespace Pit.Tests.Presentation
             throw new AssertionException($"{entity} is not visible.");
         }
 
-        private BodyLook Warrior()
+        /// <summary>The hero's look: its appearance's body (the male and female bodies are drawn apart).</summary>
+        private BodyLook HeroBody()
         {
-            Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var asset), Is.True);
-            return asset!.Look;
+            return _rig.ShippedBodyOf(_sim, _hero);
         }
 
 
