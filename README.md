@@ -37,14 +37,14 @@ to the game.
 - Tick **For new group** on pool characters, then **Create group from ticked**; a group in the hub is sent with
   **Send** (to the location picked in its list), brought back with **Recall**, watched with **Watch** (**Watch hub**
   shows the hub); **Disband** returns the members of a group in the hub to the pool.
-- A character who dies stays in its group as fallen, in the hub; **Rejoin** sends the fallen members back to their
-  group's location at full health, once they have been fallen for at least `RejoinDelayTicks` (simulation config); members
-  fallen more recently stay fallen. A click while no fallen member is ready yet is rejected and shows under
-  **Rejected commands**. When the last living member dies, the whole group returns to the hub and **Send**
-  sends it again.
+- A character who dies stays in its group and lies where it died; the panel shows it as dead. **Rejoin** brings the
+  members dead for at least `RejoinDelayTicks` (simulation config) back at the location's entry at full health; members
+  dead more recently stay dead. A click while no dead member is ready yet is rejected and shows under
+  **Rejected commands**. A group whose members are all dead stays in its location until **Recall** or **Rejoin**.
 - On a character's row: **Select** selects it and makes the camera follow it, the mode button toggles autobattle,
   **Unload** moves its unlocked items to the stash, and the **search distance** slider sets how far from itself the
-  character looks for enemies on autobattle (`MinSearchRadius`…`MaxSearchRadius`).
+  character looks for enemies on autobattle (`MinSearchRadius`…`MaxSearchRadius`); the **Body**, **Hair**, **Beard**
+  and **Skin** pickers change its look (`DevTools/CharacterView.cs`).
 - On a group's row: the **target mode** switch (defend, focus or spread) sets how its characters on autobattle pick
   enemies.
 - The **Damage numbers** and **Heal numbers** toggles show or hide the floating numbers; the choice is kept between
