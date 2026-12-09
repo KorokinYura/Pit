@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 505259e2f05db5a489cbef41b4833294
+guid: 0cc25c98fea242c458daadc17ef7ab8b
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -59,27 +59,6 @@ TextureImporter:
   - first:
       213: -6609160197918323945
     second: wolf_18
-  - first:
-      213: -4120327096425636747
-    second: wolf_19
-  - first:
-      213: 9048044315458523422
-    second: wolf_20
-  - first:
-      213: -1080312473331906668
-    second: wolf_21
-  - first:
-      213: 7657980355020301945
-    second: wolf_22
-  - first:
-      213: 7900120815982643967
-    second: wolf_23
-  - first:
-      213: -2348842733351918827
-    second: wolf_24
-  - first:
-      213: -7184675665006696354
-    second: wolf_25
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: wolf_idle_front_0
+      name: wolf_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 491
-        width: 105
-        height: 64
+        x: 0
+        y: 284
+        width: 106
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,19 +184,349 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 72629fa4d1da0124aa59f834fee8902b
-      internalID: -78133669
+      spriteID: 06520a42fed6430409ab6c23cdb8f874
+      internalID: 516895723
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_front_1
+      name: wolf_idle_1
       rect:
         serializedVersion: 2
         x: 108
-        y: 491
-        width: 105
+        y: 284
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d510097488ce05340b3594be2e50884e
+      internalID: -1880085493
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_idle_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 284
+        width: 106
+        height: 66
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c38bb820a72ec7f4d943758b6e390de8
+      internalID: 1995913569
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_idle_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 284
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a4766679433b1a24da2ace014314c146
+      internalID: -600230653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa9d2bb8a90f1c74c80a6bd0c353434c
+      internalID: 1249440041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a1e1cfa04096a004b8759281ddb73a5d
+      internalID: -499732852
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35085b3bd8939d34b8e23840a0914358
+      internalID: -1533406545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d9f98c99d88e3ac42bec6d310679002e
+      internalID: 795805374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_4
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 19f9605b948bcdc4d9e6308fd5520134
+      internalID: 443096472
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_walk_5
+      rect:
+        serializedVersion: 2
+        x: 540
+        y: 190
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7942f35086a9e4a9a347f1f658b854
+      internalID: 1149774422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 96
+        width: 106
+        height: 66
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6f0236bc659ceb42860f24e0b57d287
+      internalID: 1177532096
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 96
+        width: 106
+        height: 70
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 893a8747812647446bb3e1a9f78aece4
+      internalID: -2078091295
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_2
+      rect:
+        serializedVersion: 2
+        x: 216
+        y: 96
+        width: 106
+        height: 66
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9a69ddc2cf8c03244add81bc7a572630
+      internalID: -575129574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_3
+      rect:
+        serializedVersion: 2
+        x: 324
+        y: 96
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b58876e934001e438cb75a5165d99e8
+      internalID: 237740767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_attack_4
+      rect:
+        serializedVersion: 2
+        x: 432
+        y: 96
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d38094caf0f3d8343a3d3a58c7d6b54c
+      internalID: -603993627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 106
+        height: 68
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ade034dc23a696147b1b3eb0ae250957
+      internalID: 2065606465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wolf_die_1
+      rect:
+        serializedVersion: 2
+        x: 108
+        y: 2
+        width: 106
         height: 62
       alignment: 7
       pivot: {x: 0.5, y: 0}
@@ -227,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e51e368b7fe232d4689b183fa530a06c
-      internalID: -1896399899
+      spriteID: c27162a9d6e432a40a416f1fde03ed94
+      internalID: 552907892
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_back_0
+      name: wolf_die_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 421
-        width: 105
-        height: 64
+        x: 216
+        y: 2
+        width: 106
+        height: 44
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +558,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7db8eccce78a5054c9d9c78ad855f7a3
-      internalID: -710996828
+      spriteID: 14b8a6bf2e28a714098473d19363358a
+      internalID: -1766281874
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: wolf_idle_back_1
+      name: wolf_die_3
       rect:
         serializedVersion: 2
-        x: 108
-        y: 421
-        width: 105
-        height: 62
+        x: 324
+        y: 2
+        width: 106
+        height: 46
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,492 +580,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 07717941feabe3040af6874cb5d56891
-      internalID: -1515507828
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_front_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 351
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c4826726eab4d8646bf859b4c2cfa68c
-      internalID: 12276064
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 351
-        width: 105
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7bef717dd70ef93418145231f4c29281
-      internalID: 1457691260
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 351
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 772c82a062b0e3549800564ca53b39a6
-      internalID: 329610650
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 322
-        y: 351
-        width: 105
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4f736a294dc11634baeee771f8058340
-      internalID: -123528048
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 281
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fe6aaf656b1e2574fb133c479da32482
-      internalID: -1926493809
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_back_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 281
-        width: 105
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d3fb5402ce91d5c4dbf7836bf1a7d8ab
-      internalID: -2085630909
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_back_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 281
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 29e0890457f57504988a0eac70fc908d
-      internalID: 1087814357
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_walk_back_3
-      rect:
-        serializedVersion: 2
-        x: 322
-        y: 281
-        width: 105
-        height: 66
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 42d10a7f16d1daf48b437966d5996fa0
-      internalID: -525219928
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_front_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 211
-        width: 105
-        height: 61
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c0f220f960463f245b21b98aa272cc4b
-      internalID: -679607407
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_front_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 211
-        width: 105
-        height: 65
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3cf7ca9102bb1284f86599f44b0e129b
-      internalID: 1109910320
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_front_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 211
-        width: 105
-        height: 61
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c5d3830dcd194864ba3a7a2bd971db29
-      internalID: -852441534
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 322
-        y: 211
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3048a6a693e4c7749bae38a880b115b1
-      internalID: 516716091
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 141
-        width: 105
-        height: 61
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6f55c382ee6eec741b88b41840d12447
-      internalID: 1437131497
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_back_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 141
-        width: 105
-        height: 65
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: acf371efe01ca01459332fc04e62ea8d
-      internalID: 2112208081
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_back_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 141
-        width: 105
-        height: 61
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a70df864fd370a9489f1c9c743617dac
-      internalID: 1549404777
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_attack_back_3
-      rect:
-        serializedVersion: 2
-        x: 322
-        y: 141
-        width: 105
-        height: 64
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c8eaf5b10f745b3488037196e6a06bfc
-      internalID: 1598848650
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_front_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 71
-        width: 105
-        height: 51
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 541b0caed399e784c8b98bdec6249f76
-      internalID: -692055572
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_front_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 71
-        width: 105
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f0f257d768c95c04d945141cccbbb485
-      internalID: 1257800096
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 71
-        width: 105
-        height: 30
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c0ff05b84e584954894585d1321c5ced
-      internalID: 378871203
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 105
-        height: 51
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d39e1838ab67b9f469b0802c0d508cfb
-      internalID: 1038538189
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_back_1
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 1
-        width: 105
-        height: 36
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1d84e47eeb08bdf4a855b7750628bf5b
-      internalID: -2109488631
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wolf_die_back_2
-      rect:
-        serializedVersion: 2
-        x: 215
-        y: 1
-        width: 105
-        height: 30
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6590659de1ed1394bb1e5e44cae54216
-      internalID: 856997267
+      spriteID: fae77862bbe79ad4488fc3b6f8750825
+      internalID: 1660745411
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: a3f0a33741ab0a247b853e3e641ce00f
+    spriteID: 14bd1c8a5d7e47546bab3c7a9d62b750
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      wolf_attack_back_0: 1437131497
-      wolf_attack_back_1: 2112208081
-      wolf_attack_back_2: 1549404777
-      wolf_attack_back_3: 1598848650
-      wolf_attack_front_0: -679607407
-      wolf_attack_front_1: 1109910320
-      wolf_attack_front_2: -852441534
-      wolf_attack_front_3: 516716091
-      wolf_die_back_0: 1038538189
-      wolf_die_back_1: -2109488631
-      wolf_die_back_2: 856997267
-      wolf_die_front_0: -692055572
-      wolf_die_front_1: 1257800096
-      wolf_die_front_2: 378871203
-      wolf_idle_back_0: -710996828
-      wolf_idle_back_1: -1515507828
-      wolf_idle_front_0: -78133669
-      wolf_idle_front_1: -1896399899
-      wolf_walk_back_0: -1926493809
-      wolf_walk_back_1: -2085630909
-      wolf_walk_back_2: 1087814357
-      wolf_walk_back_3: -525219928
-      wolf_walk_front_0: 12276064
-      wolf_walk_front_1: 1457691260
-      wolf_walk_front_2: 329610650
-      wolf_walk_front_3: -123528048
+      wolf_attack_0: 1177532096
+      wolf_attack_1: -2078091295
+      wolf_attack_2: -575129574
+      wolf_attack_3: 237740767
+      wolf_attack_4: -603993627
+      wolf_die_0: 2065606465
+      wolf_die_1: 552907892
+      wolf_die_2: -1766281874
+      wolf_die_3: 1660745411
+      wolf_idle_0: 516895723
+      wolf_idle_1: -1880085493
+      wolf_idle_2: 1995913569
+      wolf_idle_3: -600230653
+      wolf_walk_0: 1249440041
+      wolf_walk_1: -499732852
+      wolf_walk_2: -1533406545
+      wolf_walk_3: 795805374
+      wolf_walk_4: 443096472
+      wolf_walk_5: 1149774422
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

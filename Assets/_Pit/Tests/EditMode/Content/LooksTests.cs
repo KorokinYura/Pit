@@ -16,7 +16,8 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped looks: complete for every class and enemy, the humanoid set (bodies, hair, beards, gear) cut from the
-    /// new art's sheets, and the enemy placeholder sheets cut as the plan says.
+    /// new art's sheets, the redrawn beasts (rat, rat king, wolf) cut from theirs, and the bandit's placeholder sheet cut
+    /// as the plan says.
     /// </summary>
     public sealed class LooksTests
     {
@@ -26,6 +27,7 @@ namespace Pit.Tests.Content
         private const string UnitsFolder = "Assets/_Pit/Art/Units/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const float UnitPixelsPerUnit = 128f;
+        private readonly string[] _redrawnBeasts = { "rat", "rat_king", "wolf" };
 
         [Test]
         public void EveryShippedClassAndEnemy_HasCompleteLook()
@@ -166,7 +168,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The new art replaced the humanoid placeholders (New look Task 10): the warrior, gear and appearance placeholder
-        /// sheets are gone, so the atlas packs no unused sheet; the enemy placeholders and the fallback stay until their redraw.
+        /// sheets are gone, so the atlas packs no unused sheet; so are the rat, rat king and wolf placeholders (New look
+        /// Task 11). The bandit's placeholder and the fallback stay until their redraw.
         /// </summary>
         [Test]
         public void ReplacedPlaceholderSheets_Removed()
@@ -174,7 +177,12 @@ namespace Pit.Tests.Content
             Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + "warrior.png"), Is.Null, "the warrior placeholder");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Gear"), Is.False, "the gear placeholders");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Appearance"), Is.False, "the hair and beard placeholders");
-            foreach (var name in new[] { "rat", "rat_king", "wolf", "bandit", "generic" })
+            foreach (var name in _redrawnBeasts)
+            {
+                Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Null, $"the {name} placeholder");
+            }
+
+            foreach (var name in new[] { "bandit", "generic" })
             {
                 Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Not.Null, $"{name} stays");
             }
@@ -408,10 +416,11 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>Only the bandit is still drawn from a placeholder sheet, cut as the plan says.</summary>
         [Test]
         public void Placeholders_CutAsPlanned()
         {
-            var expected = new HashSet<string> { "rat", "rat_king", "wolf", "bandit" };
+            var expected = new HashSet<string> { "bandit" };
             foreach (var (name, look, _) in ShippedLooks())
             {
                 if (!expected.Remove(name))
@@ -428,6 +437,35 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(expected, Is.Empty, "every placeholder has its content asset");
+        }
+
+        /// <summary>
+        /// The rat, the rat king and the wolf are redrawn in the new art (New look Task 11): each cut from its own sheet in
+        /// Art/Units, the frames in index order as the beasts' manifest names them (idle 4, walk 6, attack 5, die 4), the
+        /// manifest's frame rates and hit frame, drawn in their own colors.
+        /// </summary>
+        [Test]
+        public void RedrawnBeasts_CutFromTheNewArt()
+        {
+            var looks = ShippedLooks();
+            foreach (var name in _redrawnBeasts)
+            {
+                var (_, look, _) = looks.Find(shipped => shipped.Name == name);
+                Assert.That(look, Is.Not.Null, $"{name} ships with a look");
+                foreach (var (clip, sprites, count, rate) in new[] { ("idle", look.Idle, 4, 4f), ("walk", look.Walk, 6, 10f), ("attack", look.Attack, 5, 10f), ("die", look.Die, 4, 8f) })
+                {
+                    Assert.That(sprites.Frames, Has.Length.EqualTo(count), $"{name} {clip} frames");
+                    Assert.That(sprites.FramesPerSecond, Is.EqualTo(rate), $"{name} {clip} frame rate");
+                    for (int i = 0; i < sprites.Frames.Length; i++)
+                    {
+                        Assert.That(sprites.Frames[i].name, Is.EqualTo($"{name}_{clip}_{i}"), $"{name} {clip}: index order");
+                        Assert.That(AssetDatabase.GetAssetPath(sprites.Frames[i]), Is.EqualTo(UnitsFolder + name + ".png"), sprites.Frames[i].name);
+                    }
+                }
+
+                Assert.That(look.AttackHitFrame, Is.EqualTo(2), name);
+                Assert.That(look.Tint, Is.EqualTo(Color.white), $"{name}: drawn in its own colors");
+            }
         }
 
         /// <summary>Point filtered, the placeholders' pixels per unit, pivot at the feet (bottom center).</summary>
@@ -485,9 +523,9 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The wolf and the bandit (Large maps Task 9) have complete looks on sheets of their own: the wolf drawn about 1.3
-        /// times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body radius stays under half
-        /// a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
+        /// The wolf and the bandit (Large maps Task 9) have complete looks on sheets of their own (the wolf's in Art/Units):
+        /// the wolf drawn about 1.3 times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body
+        /// radius stays under half a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
         /// </summary>
         [Test]
         public void ShippedLooks_WolfAndBandit_Complete()
@@ -501,7 +539,7 @@ namespace Pit.Tests.Content
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 AssertComplete(look, name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
+                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(SheetPath(name)), name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
@@ -587,7 +625,7 @@ namespace Pit.Tests.Content
                 var pixels = new Texture2D(2, 2);
                 try
                 {
-                    Assert.That(pixels.LoadImage(File.ReadAllBytes(PlaceholderFolder + name + ".png")), Is.True, name);
+                    Assert.That(pixels.LoadImage(File.ReadAllBytes(SheetPath(name))), Is.True, name);
                     foreach (var sprite in Sprites(look))
                     {
                         var rect = sprite.rect;
@@ -686,6 +724,12 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(clips.Fits(rig), Is.True, name);
+        }
+
+        /// <summary>The sheet an enemy is cut from: its own in Art/Units for a redrawn beast, else its placeholder.</summary>
+        private string SheetPath(string enemy)
+        {
+            return (System.Array.IndexOf(_redrawnBeasts, enemy) >= 0 ? UnitsFolder : PlaceholderFolder) + enemy + ".png";
         }
 
         /// <summary>The shipped appearance asset, the one in the catalog.</summary>
