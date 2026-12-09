@@ -268,6 +268,33 @@ namespace Pit.Tests.Save
         }
 
         /// <summary>
+        /// A group loaded with a dead member waits in the hub for its re-send (ReenterLocation on the group). Disbanding it
+        /// in the first tick raises the dead member into the pool (Fallen disabled, no group, no body) and destroys the group;
+        /// the pending re-send is then rejected as a send for a group that does not exist, and nothing else happens.
+        /// </summary>
+        [Test]
+        public void Load_DeadMember_DisbandBeforeSend_RaisedInPool()
+        {
+            using var sim = LoadedWorld(_serializer.Serialize(SaveWithFallenMember()), out _);
+            sim.DisableDecisions();
+            var dead = sim.FindCharacter("a");
+            var group = GroupOf(sim, "a");
+            Assert.That(sim.EntityManager.HasComponent<ReenterLocation>(group), Is.True, "precondition: the re-send is pending");
+
+            sim.Disband(group);
+
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.False, "raised");
+            Assert.That(sim.EntityManager.GetComponentData<GroupMember>(dead).Group, Is.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.Exists(group), Is.False, "the group is gone");
+            Assert.That(sim.Bodies().Length, Is.EqualTo(0), "no body for the raised member");
+            Assert.That(RejectionReasons(sim), Is.EqualTo(new[] { "Group does not exist." }), "the pending re-send finds no group");
+            sim.AssertNoBodyLeaks();
+            sim.Tick(2);
+            Assert.That(sim.Bodies().Length, Is.EqualTo(0));
+            sim.AssertNoBodyLeaks();
+        }
+
+        /// <summary>
         /// Yura, 2026-12-06: cooldowns survive save and load. Slash is 40 ticks from ready at the save and still is after
         /// the load (the clock is restored); battle cry, ready before the save, is not written and stays ready.
         /// </summary>

@@ -46,12 +46,13 @@ namespace Pit.Sim.AI
         [BurstCompile]
         public void OnUpdate(ref SystemState state)
         {
-            // Main-thread reads of bodies the previous tick's physics moved.
-            state.CompleteDependency();
             if (_rejoining.IsEmpty)
             {
                 return;
             }
+
+            // Main-thread reads of bodies the previous tick's physics moved.
+            state.CompleteDependency();
 
             var rules = SystemAPI.GetSingleton<DecisionRules>();
             var transforms = SystemAPI.GetComponentLookup<LocalTransform>(true);

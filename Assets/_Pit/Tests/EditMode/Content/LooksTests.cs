@@ -561,7 +561,7 @@ namespace Pit.Tests.Content
             }
         }
 
-        /// <summary>The rat king is drawn about twice as wide as a rat (Yura, 2026-12-08), though its body radius may match.</summary>
+        /// <summary>The rat king is drawn about twice as wide as a rat (Yura, 2026-12-08).</summary>
         [Test]
         public void RatKing_DrawnAboutTwiceARat()
         {
@@ -574,6 +574,17 @@ namespace Pit.Tests.Content
             {
                 Assert.That(sprite.bounds.size.x / ratWidth, Is.EqualTo(2f).Within(0.15f), sprite.name);
             }
+        }
+
+        /// <summary>The rat king's body radius is larger than a rat's, sized to its drawing (Yura, 2026-12-09).</summary>
+        [Test]
+        public void RatKing_BodyRadiusLargerThanRat()
+        {
+            var looks = ShippedLooks();
+            var rat = looks.Find(shipped => shipped.Name == "rat");
+            var king = looks.Find(shipped => shipped.Name == "rat_king");
+
+            Assert.That(king.Radius, Is.GreaterThan(rat.Radius));
         }
 
         /// <summary>

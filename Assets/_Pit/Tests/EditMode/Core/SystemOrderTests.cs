@@ -45,6 +45,23 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// Nothing in the command group runs after the look: no other system of the group is declared (directly or through
+        /// others) to run after SetAppearanceSystem. (Not asserted: that it is the last of the sorted systems; ColliderLibrarySystem is unchained.)
+        /// </summary>
+        [Test]
+        public void CommandGroup_NothingRunsAfterSetAppearance()
+        {
+            var systems = typeof(SetAppearanceSystem).Assembly.GetTypes();
+            var others = systems.Where(type => type != typeof(SetAppearanceSystem)
+                && type.GetCustomAttributes<UpdateInGroupAttribute>().Any(group => group.GroupType == typeof(Pit.Sim.Core.SimCommandGroup))).ToList();
+            Assert.That(others, Is.Not.Empty);
+            foreach (var other in others)
+            {
+                Assert.That(IsDeclaredAfter(other, typeof(SetAppearanceSystem)), Is.False, $"{other.Name} is declared to run after SetAppearanceSystem");
+            }
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]
