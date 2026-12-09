@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** in progress (2026-12-09), branch `claude/project-thread-7ldieo`. Approved scope: Yura, 2026-12-09 (Tasks 1–4 below; the review's draw-call budget test for the humanoid crowd dropped by him).
+**Status:** done (2026-12-09), branch `claude/project-thread-7ldieo`, PR pending: Tasks 1–4 and the milestone review fixes. Approved scope: Yura, 2026-12-09 (Tasks 1–4 below; the review's draw-call budget test for the humanoid crowd dropped by him).
 
 **Goal:** fix what the whole-`main` review of 2026-12-09 (main at 38dc55c) found: a root README with the old death rules, PlayMode fixtures that leak a wiped hero and its gear into each other, an untested Disband branch, and small test, code and docs drift.
 

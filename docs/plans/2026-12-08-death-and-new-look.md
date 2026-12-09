@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 "the enemies redrawn" done (Tasks 11, 12 and 13 and the milestone review fixes, PR #33; Task 12 reduced by Yura on 2026-12-09 to one fixed bandit look). The plan is done; next: the whole-`main` review by every role.
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 "the enemies redrawn" done (Tasks 11, 12 and 13 and the milestone review fixes, PR #33; Task 12 reduced by Yura on 2026-12-09 to one fixed bandit look). The plan is done; its whole-`main` review ran on 2026-12-09, its fixes are the plan `2026-12-09-main-review-fixes.md`.
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: one drawn side (humanoids from the front, beasts side-on), two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
