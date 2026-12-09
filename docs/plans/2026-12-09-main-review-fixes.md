@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task by task, with the Pit overrides in `CLAUDE.md`. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes are not ticked.
 
-**Status:** done (2026-12-09), branch `claude/project-thread-7ldieo`, PR #34: Tasks 1–4 and the milestone review fixes. Approved scope: Yura, 2026-12-09 (Tasks 1–4 below; the review's draw-call budget test for the humanoid crowd dropped by him).
+**Status:** done (2026-12-09), branch `claude/project-thread-7ldieo`, PR #34: Tasks 1–4 and the milestone review fixes. Approved scope: Yura, 2026-12-09 (Tasks 1–4 below, Task 5 asked after the milestone; the review's draw-call budget test for the humanoid crowd dropped by him).
 
 **Goal:** fix what the whole-`main` review of 2026-12-09 (main at 38dc55c) found: a root README with the old death rules, PlayMode fixtures that leak a wiped hero and its gear into each other, an untested Disband branch, and small test, code and docs drift.
 
@@ -87,3 +87,19 @@
 - [ ] **`ReadOnlyPresentationTests`**: a case where a member dies (its body drawn) while the loop runs; the state hash is unchanged by the presentation.
 - [ ] **`UnitViewsTests.CreateViews`** keeps and disposes the `Bodies` it gets.
 - [ ] Run the EditMode suite, all green. Commit `fix: main review fixes, presentation and debug panel (Review fixes Task 4)`.
+
+### Task 5: The rat king as wide as its drawing
+
+**Reviewers:** architecture, design, performance
+
+Asked by Yura after the milestone (2026-12-09 16:07 UTC, "подними радиус чтобы соответствовало остальным", raise the radius to match the others), with his approach of 16:11 ("можно просто дизайнить локации чтобы такое не было возможно", design the locations so that a wide body never meets a one-cell passage): no clearance-aware pathfinding; the content build enforces the location rule instead.
+
+**Files:** `Assets/_Pit/Scripts/Sim/Content/ContentBlobBuilder.cs`, `Assets/_Pit/Content/Enemies/rat_king.asset`, the cellar map only if it fails the new check, tests `Tests/EditMode/Content/ContentBlobTests.cs` (or the builder's test file), `Tests/EditMode/Content/LooksTests.cs`, a movement test (`Tests/EditMode/Movement` or `Navigation`), `docs/design/world-and-locations.md`, `docs/design/interface-and-graphics.md`, `docs/architecture/dots-guidelines.md` (4.8).
+
+- [ ] **Two radius limits in `ContentBlobBuilder`:** a class's `BodyRadius` stays above 0 and below 0.5 (characters walk everywhere); an enemy's may reach up to below `MaxWideBodyRadius` = 0.7 (a diagonal gap between two blocked cells is about 1.41 wide, so a body under 0.7 fits it). Guard constants, not balance values. An enemy at 0.5 or more is a **wide** enemy.
+- [ ] **The location rule for a wide enemy**, checked at bake for every zone whose enemy is wide, error naming the location key, the enemy key and the cell: (a) every cell of the zone has all 8 neighbors walkable (it never spawns into a wall); (b) in the connected region of the zone's cells (`Regions`), no walkable cell has both its west and east neighbors blocked, or both its north and south neighbors blocked (a cell outside the map counts as blocked): no passage one cell wide, so the body fits everywhere it can chase. Tests `Build_WideEnemyZoneNextToWall_Throws`, `Build_WideEnemyRegionWithOneCellPassage_Throws`, `Build_WideEnemyRegionTwoCellPassage_Builds`, `Build_WideEnemyDiagonalGap_Builds`, `Build_EnemyRadiusAtWideLimit_Throws`, `Build_ClassRadiusHalfCell_Throws`; a narrow enemy in a region with a one-cell passage still builds.
+- [ ] **Rat king radius:** set `rat_king.asset` `BodyRadius` so its drawing is about 1.5 times its footprint like the other units (`LooksTests`' 1.5 ± 0.1 rule, footprint = radius × √2; about 0.6). The 1.5 rule test covers the rat king with no exception; the "bodies on neighboring zone cells don't touch" assertion applies to enemies whose zone has more than one cell. If the cellar fails the location rule, change the cellar map minimally (widen the passage or move the zone), by YAML edit or a batchmode script with the editor closed, never through Yura's open editor, and describe the change in the report.
+- [ ] **Movement test** `WideEnemy_WalksAroundWallCorner_ReachesTarget`: an enemy of radius 0.6 with a target behind an L-shaped wall (passages two cells wide) reaches melee range within a tick bound; the existing movement tests stay green.
+- [ ] **Docs:** `world-and-locations.md`: a location holding a wide enemy has no one-cell passage in that enemy's region and no wall next to its zone cells, enforced by the content build **[Yura, 2026-12-09]**; `interface-and-graphics.md` line 71: the rat king's drawing keeps the 1.5 rule like the others (drop "about twice its footprint"); guidelines 4.8: the two radius limits and the location rule replace "bigger units would need clearance-aware pathfinding".
+- [ ] Run the EditMode suite and the EditMode performance tests, all green. Commit `feat: the rat king as wide as its drawing (Review fixes Task 5)`.
+
