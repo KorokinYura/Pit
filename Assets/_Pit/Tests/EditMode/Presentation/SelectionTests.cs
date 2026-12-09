@@ -236,6 +236,41 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
         }
 
+        /// <summary>
+        /// The search that found nothing is cached until a character comes or goes. A member brought back by a bit flip
+        /// alone stays unseen while an enemy spawns and dies and another entity with unit components (LocationId, Health)
+        /// comes, and a new character resets the cache, so the next frame finds the member.
+        /// </summary>
+        [Test]
+        public void FruitlessSearch_EnemiesAndUnitEntitiesChange_NotRepeated_CharacterComes_Repeated()
+        {
+            Sync();
+            _sim.DisableSystem<CharacterDeathSystem>();
+            foreach (var member in new[] { _a, _b, _c })
+            {
+                _sim.RequestDamage(member, 100000);
+            }
+
+            _sim.Tick();
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the search found nothing");
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the search found nothing");
+            _sim.EntityManager.SetComponentEnabled<Dead>(_a, false);
+            _sim.EntityManager.SetComponentData(_a, new Health { Current = 100000 });
+
+            var enemy = TickUntilEnemyInField();
+            _sim.EntityManager.DestroyEntity(enemy);
+            var other = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddSharedComponent(other, new LocationId { Index = 0 });
+            _sim.EntityManager.AddComponentData(other, new Health { Current = 5 });
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "enemies and other unit entities do not repeat the search");
+
+            _sim.Hire("d", "warrior");
+            Sync();
+            Assert.That(_selection.Selected, Is.EqualTo(_a), "a new character does");
+        }
+
         /// <summary>One frame of the loop's order: the watched location, then the selection.</summary>
         private void Sync()
         {

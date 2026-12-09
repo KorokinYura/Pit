@@ -140,20 +140,6 @@ namespace Pit.Presentation.Units
             }
         }
 
-        /// <summary>Fades the shown gear layers to <paramref name="share"/> of their tints' alpha (a fading corpse).</summary>
-        public void Fade(UnitView view, float share)
-        {
-            for (int layer = 0; layer < view.Renderers.Length; layer++)
-            {
-                if (view.LayerClips[layer] != null)
-                {
-                    var color = view.LayerTints[layer];
-                    color.a *= share;
-                    view.Renderers[layer].color = color;
-                }
-            }
-        }
-
         /// <summary>Writes a layer's gear only when it changed; a change makes the next frame be written in full.</summary>
         private void Show(UnitView view, int layer, in WornGear gear)
         {

@@ -21,7 +21,8 @@ namespace Pit.DevTools
     /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows, a target mode button sends that
     /// mode), a search distance slider hands its
     /// value to <see cref="SearchRadiusEdits"/>, which sends it, a look picker sends the character's look with the picked
-    /// part changed (the female body without a beard), and each display toggle sets one
+    /// part changed (the female body without a beard), at most once per simulation tick, and the pickers keep it shown
+    /// until the world shows it, and each display toggle sets one
     /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
@@ -81,6 +82,10 @@ namespace Pit.DevTools
             if (_reader.TryReadTick(out uint tick))
             {
                 _radiusEdits.Send(tick);
+                foreach (var view in _characters)
+                {
+                    SendPickedLook(view, tick);
+                }
             }
 
             var layout = _layout ??= TryBuild();
@@ -205,7 +210,7 @@ namespace Pit.DevTools
                 SetChoices(_characters[i].Skin, snapshot.AppearanceKeys.SkinTones);
                 // As Selection takes it: a living member of the watched group, in its location.
                 bool isSelectable = row.Group != Entity.Null && row.Group == watched && row.MaxHealth > 0 && row.Health > 0;
-                _characters[i].Show(row, isSelectable, _selection.Selected == row.Entity, _draft.Contains(row.Entity), !_radiusEdits.IsEditing(row.Entity, snapshot.Tick));
+                _characters[i].Show(row, isSelectable, _selection.Selected == row.Entity, _draft.Contains(row.Entity), !_radiusEdits.IsEditing(row.Entity, snapshot.Tick), !_characters[i].IsLookHeld(snapshot.Tick));
             }
         }
 
@@ -313,8 +318,17 @@ namespace Pit.DevTools
 
         private void SendLook(CharacterView view, Appearance look)
         {
-            _characterCommands.SetAppearance(view.Entity, look);
-            view.KeepSent(look);
+            view.WantLook(look);
+            _reader.TryReadTick(out uint tick);
+            SendPickedLook(view, tick);
+        }
+
+        private void SendPickedLook(CharacterView view, uint tick)
+        {
+            if (view.TakeUnsentLook(tick, out var look))
+            {
+                _characterCommands.SetAppearance(view.Entity, look);
+            }
         }
 
         /// <summary>The option with this key; none for an empty key (a picker without choices).</summary>

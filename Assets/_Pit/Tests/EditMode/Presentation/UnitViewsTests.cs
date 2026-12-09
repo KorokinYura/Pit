@@ -31,6 +31,7 @@ namespace Pit.Tests.Presentation
 
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
+        private readonly List<Bodies> _bodies = new List<Bodies>();
         private PresentationFrame _frame = null!;
         private Entity _hero;
         private Entity _group;
@@ -53,6 +54,12 @@ namespace Pit.Tests.Presentation
         public void DisposeWorld()
         {
             // In reverse, and only what SetUp got to build before a throw.
+            foreach (var bodies in _bodies)
+            {
+                bodies.Dispose();
+            }
+
+            _bodies.Clear();
             _frame?.Dispose();
             _rig?.Dispose();
             _sim?.Dispose();
@@ -1108,7 +1115,9 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
+            var views = _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out var bodies, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
+            _bodies.Add(bodies);
+            return views;
         }
 
         private ClassAsset ShippedClass(string key)

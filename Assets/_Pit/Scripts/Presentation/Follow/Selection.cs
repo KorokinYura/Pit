@@ -14,8 +14,8 @@ namespace Pit.Presentation.Follow
     /// by <see cref="PersistentId"/>; when the selected character is gone, dead, no longer a unit or not in the watched
     /// group any more, the first living member is selected again, or none (the hub view, a wiped-out group lying in its
     /// location, still watched). A search that finds nothing is not repeated until the watched group or location
-    /// changes, or a unit comes or goes (the query's order version; a member is a unit again only after its Rejoin, a
-    /// structural change), so a wiped-out group lying in the watched location costs no search per frame. Reads the world
+    /// changes, or a character is created, destroyed or changes archetype (the Character order version, so enemies and
+    /// other entities do not count; a member is a unit again only after its Rejoin, a structural change), so a wiped-out group lying in the watched location costs no search per frame. Reads the world
     /// only; selecting changes nothing in the simulation.
     /// </summary>
     public sealed class Selection
@@ -23,8 +23,9 @@ namespace Pit.Presentation.Follow
         private readonly EntityManager _entityManager;
         private readonly WatchedLocation _watched;
         private readonly EntityQuery _livingCharacters;
+        private readonly EntityQuery _characters;
 
-        // The last search that found nothing: what it searched for and the query's order version then.
+        // The last search that found nothing: what it searched for and the Character-only query's order version then.
         // Assumes a member becomes selectable again only through a structural change (Rejoin re-adds the unit components);
         // a member move between groups inside a location, or a revive by a bit flip alone, must invalidate it.
         private bool _foundNothing;
@@ -49,6 +50,7 @@ namespace Pit.Presentation.Follow
                 },
                 None = new[] { ComponentType.ReadOnly<Dead>() },
             });
+            _characters = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>());
         }
 
         /// <summary>The selected character; Entity.Null when none is.</summary>
@@ -104,12 +106,13 @@ namespace Pit.Presentation.Follow
                 && _searchedVersion == OrderVersion();
         }
 
-        // Sums the order versions of the query's required types, which change on structural changes to them only; the
-        // Entity type is left out, so entities made or destroyed elsewhere do not count:
+        // The order version of the Character-only query's type: it changes when a character is created or destroyed or
+        // changes its archetype (Rejoin re-adds the unit components), and not for enemies or other entities, which share
+        // Health, PersistentId and LocationId but have no Character (the Entity type is left out):
         // https://docs.unity3d.com/Packages/com.unity.entities@6.6/api/Unity.Entities.EntityQuery.GetCombinedComponentOrderVersion.html
         private int OrderVersion()
         {
-            return _livingCharacters.GetCombinedComponentOrderVersion(false);
+            return _characters.GetCombinedComponentOrderVersion(false);
         }
 
         private Entity FindFirstLiving()

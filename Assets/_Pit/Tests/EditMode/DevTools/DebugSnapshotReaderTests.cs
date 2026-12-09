@@ -253,9 +253,40 @@ namespace Pit.Tests.DevTools
         {
             var keys = new ContentKeys(_sim.World);
 
-            Assert.That(keys.Of(new ContentId("rat_tail")), Is.EqualTo("rat_tail"));
-            Assert.That(keys.Of(new ContentId("rat")), Is.EqualTo("rat"));
-            Assert.That(keys.Of(new ContentId("nothing")), Is.EqualTo("?"));
+            Assert.That(keys.OfItem(new ContentId("rat_tail")), Is.EqualTo("rat_tail"));
+            Assert.That(keys.OfEnemy(new ContentId("rat")), Is.EqualTo("rat"));
+            Assert.That(keys.OfItem(new ContentId("nothing")), Is.EqualTo("?"));
+        }
+
+        /// <summary>
+        /// Each kind is looked up in its own keys: an id of another kind reads "?" (a skin tone is no item, an item is no
+        /// class, a class is no location), and a hairstyle and an item that share a key both read it.
+        /// </summary>
+        [Test]
+        public void ContentKeys_EachKindHasItsOwnKeys()
+        {
+            var keys = new ContentKeys(_sim.World);
+            var definitions = new TestContent().Create();
+            definitions.Items.Add(new ItemDefinition { Key = "hair_short", Kind = ItemKind.Resource, MaxStack = 1, Price = 1 });
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            _sim.EntityManager.DestroyEntity(ContentQuery().GetSingletonEntity());
+            var content = _sim.EntityManager.CreateEntity();
+            _sim.EntityManager.AddComponentData(content, new ContentDatabase { Blob = blob });
+            try
+            {
+                Assert.That(keys.OfItem(new ContentId("hair_short")), Is.EqualTo("hair_short"), "an item");
+                Assert.That(keys.OfAppearance(new ContentId("hair_short")), Is.EqualTo("hair_short"), "a hairstyle of an equal key");
+                Assert.That(keys.OfAppearance(new ContentId("skin_tan")), Is.EqualTo("skin_tan"));
+                Assert.That(keys.OfItem(new ContentId("skin_tan")), Is.EqualTo("?"), "a skin tone is no item");
+                Assert.That(keys.OfClass(new ContentId("rat_tail")), Is.EqualTo("?"), "an item is no class");
+                Assert.That(keys.OfLocation(new ContentId("warrior")), Is.EqualTo("?"), "a class is no location");
+                Assert.That(keys.OfEnemy(new ContentId("rat")), Is.EqualTo("rat"));
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this test.
+                _sim.EntityManager.DestroyEntity(content);
+            }
         }
 
         [Test]
@@ -264,7 +295,7 @@ namespace Pit.Tests.DevTools
             var keys = new ContentKeys(_sim.World);
             var reader = new DebugSnapshotReader(_sim.World, keys, _config);
             _sim.Hire("a", "warrior");
-            Assert.That(keys.Of(new ContentId("warrior")), Is.EqualTo("warrior"), "precondition: keys loaded");
+            Assert.That(keys.OfClass(new ContentId("warrior")), Is.EqualTo("warrior"), "precondition: keys loaded");
 
             _sim.EntityManager.DestroyEntity(ContentQuery().GetSingletonEntity());
             DebugSnapshot? snapshot = null;
@@ -279,7 +310,7 @@ namespace Pit.Tests.DevTools
         public void ContentKeys_ContentReplaced_ReadsTheNewContent()
         {
             var keys = new ContentKeys(_sim.World);
-            Assert.That(keys.Of(new ContentId("new_item")), Is.EqualTo("?"), "precondition: keys loaded without the new item");
+            Assert.That(keys.OfItem(new ContentId("new_item")), Is.EqualTo("?"), "precondition: keys loaded without the new item");
             var definitions = new TestContent().Create();
             definitions.Items.Add(new ItemDefinition { Key = "new_item", Kind = ItemKind.Resource, MaxStack = 1, Price = 1 });
             using var blob = new ContentBlobBuilder().Build(definitions);
@@ -289,7 +320,7 @@ namespace Pit.Tests.DevTools
             var content = _sim.EntityManager.CreateEntity();
             _sim.EntityManager.AddComponentData(content, new ContentDatabase { Blob = blob });
 
-            Assert.That(keys.Of(new ContentId("new_item")), Is.EqualTo("new_item"));
+            Assert.That(keys.OfItem(new ContentId("new_item")), Is.EqualTo("new_item"));
             // The test blob is disposed before the world; nothing may read it after this test.
             _sim.EntityManager.DestroyEntity(content);
         }
