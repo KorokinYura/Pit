@@ -2,17 +2,17 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 not started (a fresh thread starts it).
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 "the enemies redrawn" done (Tasks 11, 12 and 13 and the milestone review fixes, PR #33; Task 12 reduced by Yura on 2026-12-09 to one fixed bandit look). The plan is done; next: the whole-`main` review by every role.
 
-**Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: drawn from the front only, two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
+**Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: one drawn side (humanoids from the front, beasts side-on), two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
 **Architecture:** A dead character stops being a unit as today, and a small **body** entity (`FallenBody`, with `LocalTransform` and `LocationId`, like a `GroundItem`) is created where it died; `Fallen` keeps the death tick and points at the body. One struct, `FallenMembers`, is the only place that makes a member fallen (creates its body) or raises it (destroys the body), used by death, wipe, Rejoin, Recall and the load. `ItemContainers.IsInHub` no longer counts a fallen character as in the hub. An enableable `Rejoining` tag keeps a rejoined member from leading until it reaches its group (`GroupLeaders.Fill` skips it, `RejoinArrivalSystem` clears it). Presentation draws bodies with a new `Bodies` class keyed by body entities. For the new look, facing drops to two values (right, mirrored left), clips lose their back frames, an `Appearance` component (body type, hairstyle, beard, skin tone as content ids from an `AppearanceAsset`) is saved and drawn as extra layers, both bodies share one rig so gear and hair are drawn once (Yura: clothes are not fitted to the body), and the cloak is a twelfth equipment slot drawn on two layers. The art is drawn in the cloud by a seeded Python generator (as the field art was), shown to Yura as a sample first, and handed to the PC through git.
 
 **Tech Stack:** Unity 6.6, Entities 6.6, Unity Physics 6.6, Burst, Collections, URP 2D, VContainer 1.19, Unity Test Framework (EditMode; PlayMode smoke and rendered performance tests through `tools/run-editmode-tests.ps1`); art: Python 3 + Pillow + NumPy in the cloud (`/mnt/project-files/art/`).
 
-**Spec:** `docs/design/` — characters-and-progression.md ("Death", "Planned: appearance"), combat.md (the group's leader), items-and-enhancement.md ("Planned: the cloak"), interface-and-graphics.md ("Character graphics" with "Dead characters' bodies", "Planned: the new character look"). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
+**Spec:** `docs/design/` — characters-and-progression.md ("Death", and "Appearance" in "Roster and hiring"), combat.md (the group's leader), items-and-enhancement.md ("The cloak" in "Equipment slots"), interface-and-graphics.md ("Character graphics", with "Dead characters' bodies" and the new look's rules merged in). Rules: `CLAUDE.md`, `docs/architecture/dots-guidelines.md`, `docs/architecture/presentation.md`. Roadmap: `docs/plans/roadmap.md`, "Death and the new look". References (style only, never copied): `/mnt/project-files/art/references/character/` (01–07) and `/mnt/project-files/art/references/enemies/`.
 
-**Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). (9) **added in M1:** when the whole group dies it stays in its location, every member a body, the location still watchable, until Recall (option B, Task 5b; replaces the wipe returning the group to the hub at once). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
+**Decisions taken for this plan (Yura, 2026-12-08, in the plan thread):** (1) the rejoined first member walks to its group while the next living member leads (asked again and confirmed); (2) units are drawn from the front only (no back view; narrowed in M3, Yura 2026-12-09: humanoids from the front, beasts side-on); (3) a hood is helmet-slot headgear, the cloak has no hood and hangs behind the back; (4) the body is drawn in layers for the Plan 05 editor: hair and beard layers (3–4 hairstyles, 3 beards to start), skin tone as a tint, headgear hides the hair; (5) a woman gets a female body (two bodies), and clothes are not fitted to the body: both bodies share one rig, gear and hair are drawn once; (6) the enemies' style reference is the Stoneshard enemies page (wolf, rat swarm, brigands); (7) enemy patrols and packs are **not** in this plan (decided for later: a pack always helps its own; design: world-and-locations); (8) the dead body is its own entity in the location (approach 1 of three: a `Dead` unit was rejected for the risk of every combat and AI system having to skip it, the body's position on `Fallen` for not fitting the per-location `LocationId` model). (9) **added in M1:** when the whole group dies it stays in its location, every member a body, the location still watchable, until Recall (option B, Task 5b; replaces the wipe returning the group to the hub at once). **[builder]** No separate face option (a face layer can be added later without redrawing); beards only for the male body; a hire's look is random until the editor.
 
 **Out of this plan:** patrols, packs, spawn spread, temperament and leash (all stay planned), the resurrection skill (later; it will target the body), the character editor and the group window (Plan 05), more bandit kinds, a face layer, cellar and hub tiles. No balance report runs in this plan (Yura, 2026-12-07: only when he asks).
 
@@ -24,7 +24,7 @@
 |---|---|---|
 | M1 — bodies stay | 1–5, 5b | Press Play, let a character die in the field: it lies where it fell (today's placeholder art), the others keep fighting; the debug panel shows it as dead in the field and won't give it an item; Rejoin: the body disappears, the character appears at the entry and walks to its group while the second member leads; save and reload: the dead member lies at the entry; the whole group dies: everyone lies, the location stays on screen, Recall brings them back (Task 5b, Yura 2026-12-08) |
 | M2 — the new character look | 6–10 | Characters drawn in the new style from the front only: a male or female bare body with its own hair, beard and skin, wearing the redrawn gear; a cloth cloak and a cloth hood in the general store; the debug panel changes a character's body, hair, beard and skin |
-| M3 — the enemies redrawn | 11–13 | Rats, the rat king, wolves and bandits in the same style; bandits differ by hair and beard; the rendered performance tests on the big field still under their ceilings |
+| M3 — the enemies redrawn | 11–13 | Rats, the rat king, wolves and bandits in the same style; the bandit has one fixed look (Yura, 2026-12-09); the rendered performance tests on the big field still under their ceilings |
 
 ## Global Constraints
 
@@ -276,7 +276,7 @@ Yura (2026-12-08, in the M1 thread, option B): when the whole group dies, its me
 
 **Reviewers:** architecture, design, performance
 
-Yura (2026-12-08): units are drawn from the front only; left is the mirror of right.
+Yura (2026-12-08): units are drawn from the front only; left is the mirror of right. (Narrowed by Yura, 2026-12-09: humanoids from the front, beasts side-on; one drawn side either way.)
 
 **Files:**
 - Modify: `Presentation/Units/Facing.cs` (`enum Facing { Right, Left }`), `FacingRules.cs` (`From` uses the screen x only, keeps the previous side under the threshold and within `FacingDeadZone`; `IsBack` removed), `UnitAnimator.cs` (no front/back turn), `UnitLayers.cs` (one order, applied when a view is taken), `PresentationConfig.cs` (`LayerOrder` replaces `FrontLayerOrder` with `[FormerlySerializedAs("FrontLayerOrder")]`; `BackLayerOrder` removed)
@@ -418,28 +418,30 @@ A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choi
 
 **Reviewers:** architecture, design, performance
 
-- [ ] **Step 1 (cloud):** Generate a single rat (not a swarm), the rat king (a big rat, clearly a boss, about twice a rat as today) and the wolf (about 1.3 times a rat's width as today), four clips each, front only; post a preview and wait for Yura's notes.
+- [ ] **Step 1 (cloud):** Generate a single rat (not a swarm), the rat king (a big rat, clearly a boss, about twice a rat as today) and the wolf (about 1.3 times a rat's width as today), four clips each, side-on facing right (Yura, 2026-12-09: beasts are drawn side-on); post a preview and wait for Yura's notes.
 - [ ] **Step 2 (PC):** Import as in Task 10, fill the enemy looks, remove the old sheets.
 - [ ] **Step 3:** `LooksTests` sizes (rat king about twice a rat), EditMode suite. **Commit** `art: rats and the wolf redrawn (New look Task 11)`.
 
-### Task 12: The bandit on the humanoid body
+### Task 12: The bandit redrawn
 
 **Reviewers:** architecture, design, performance
 
-**[builder]** The bandit is drawn on the male humanoid body with its own outfit and weapon flattened into its sheet; each bandit gets a hairstyle and beard picked from its `PersistentId` (presentation only, never saved), so bandits look different.
+**[builder]** The bandit has one fixed look drawn from the brigand references: the male body (skin tone baked in) with its own hood, beard, outfit and club flattened into its sheet, cut on the humanoid frame and drawn like the humanoid set (facing right, mirrored to the left). No hair or beard layers are drawn over it and no simulation or presentation code changes. **Yura, 2026-12-09:** one fixed bandit look from the brigand references instead of a hairstyle and beard per bandit.
 
 **Files:**
-- Modify: `ContentAssets/EnemyAsset.cs` (`UsesAppearance`: draws hair and beard layers from the appearance asset, male body), `Presentation/Units/UnitViews.cs` (reads `PersistentId` for such enemies when a view is taken), `UnitLayers.cs` (hair and beard by `math.hash` of the `PersistentId` over the lists; beard or none)
-- Test: `UnitLayersTests.cs` (`Bandit_HairByPersistentId_Stable`, `Bandit_DifferentIds_CanDiffer`)
+- Create: `Art/Units/bandit.png.meta`, `bandit.manifest.json.meta` (the sheet and its manifest come from the art branch)
+- Modify: `Content/Enemies/bandit.asset` (its `Look`)
+- Delete: `Art/Placeholders/Units/bandit.png` (+ `.meta`)
+- Test: `Content/LooksTests.cs` (the bandit among the redrawn enemies, as wide as the warrior, cut just above a helmet's top; only the fallback's placeholder sheet stays)
 
-- [ ] **Step 1 (cloud):** Generate the bandit sheet (outfit and weapon on the male body, no hair or beard of its own); preview; Yura's notes.
-- [ ] **Step 2 (PC):** Tests first, then the code, the import and the look.
-- [ ] **Step 3:** EditMode suite. **Commit** `art: bandits on the humanoid body (New look Task 12)`.
+- [ ] **Step 1 (cloud):** Generate the bandit sheet (male body, its own hood, beard, outfit and club); preview; Yura's notes (approved as bandit-v2).
+- [ ] **Step 2 (PC):** Tests first, then a throwaway batchmode import as in Task 11 (sliced by `bandit.manifest.json`), fill the bandit's look, remove its placeholder sheet.
+- [ ] **Step 3:** EditMode suite. **Commit** `art: the bandit redrawn (New look Task 12)`.
 
 ### Task 13: Measured with the new art
 
 **Reviewers:** performance, design
 
-- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned. Add a rendered humanoid crowd case: the wall-dense field with geared characters and bandits (each drawing body, gear, hair and beard) on screen instead of rats, both screen sizes; record its tick-frame average and p99, draw calls and SetPass calls next to the rat run's, and give it ceilings per guidelines §6 (`FrameCeilingMs` on the tick frames' average, a p99 ceiling about 1.5 times the measured tick-frame p99, rounded up). Re-check the units atlas's page count (`measurements.md`, "Units atlas pages") after the enemies are redrawn.
+- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned. Add a rendered humanoid crowd case: the wall-dense field with geared characters (each drawing body, gear, hair and beard) and bandits (one sheet each) on screen instead of rats, both screen sizes; record its tick-frame average and p99, draw calls and SetPass calls next to the rat run's, and give it ceilings per guidelines §6 (`FrameCeilingMs` on the tick frames' average, a p99 ceiling about 1.5 times the measured tick-frame p99, rounded up). Re-check the units atlas's page count (`measurements.md`, "Units atlas pages") after the enemies are redrawn.
 - [ ] **Step 2:** Design docs: the "The new character look" section merges into the current "Character graphics" rules once the enemies are redrawn; README state paragraph; roadmap.
 - [ ] **Step 3: Commit** `docs: the new look measured and documented (New look Task 13)`, then the M3 PR, then the whole-`main` review by every role (`superpowers:dispatching-parallel-agents`).

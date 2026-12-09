@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -16,7 +18,8 @@ namespace Pit.Tests.Content
 {
     /// <summary>
     /// The shipped looks: complete for every class and enemy, the humanoid set (bodies, hair, beards, gear) cut from the
-    /// new art's sheets, and the enemy placeholder sheets cut as the plan says.
+    /// new art's sheets, the redrawn enemies (rat, rat king, wolf, bandit) cut from theirs; only the fallback stays a
+    /// placeholder.
     /// </summary>
     public sealed class LooksTests
     {
@@ -26,6 +29,12 @@ namespace Pit.Tests.Content
         private const string UnitsFolder = "Assets/_Pit/Art/Units/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const float UnitPixelsPerUnit = 128f;
+        private readonly string[] _beasts = { "rat", "rat_king", "wolf" };
+        // Each redrawn enemy's sheet and the art manifest that names its clips, frame rates and hit frame.
+        private readonly (string Name, string Manifest)[] _redrawnEnemies =
+        {
+            ("rat", "beasts.manifest.json"), ("rat_king", "beasts.manifest.json"), ("wolf", "beasts.manifest.json"), ("bandit", "bandit.manifest.json"),
+        };
 
         [Test]
         public void EveryShippedClassAndEnemy_HasCompleteLook()
@@ -166,7 +175,8 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The new art replaced the humanoid placeholders (New look Task 10): the warrior, gear and appearance placeholder
-        /// sheets are gone, so the atlas packs no unused sheet; the enemy placeholders and the fallback stay until their redraw.
+        /// sheets are gone, so the atlas packs no unused sheet; so are the rat, rat king and wolf placeholders (New look
+        /// Task 11) and the bandit's (New look Task 12). Only the fallback's sheet stays.
         /// </summary>
         [Test]
         public void ReplacedPlaceholderSheets_Removed()
@@ -174,10 +184,18 @@ namespace Pit.Tests.Content
             Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + "warrior.png"), Is.Null, "the warrior placeholder");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Gear"), Is.False, "the gear placeholders");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Appearance"), Is.False, "the hair and beard placeholders");
-            foreach (var name in new[] { "rat", "rat_king", "wolf", "bandit", "generic" })
+            foreach (var (name, _) in _redrawnEnemies)
             {
-                Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Not.Null, $"{name} stays");
+                Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Null, $"the {name} placeholder");
             }
+
+            var left = new List<string>();
+            foreach (var guid in AssetDatabase.FindAssets(string.Empty, new[] { PlaceholderFolder.TrimEnd('/') }))
+            {
+                left.Add(AssetDatabase.GUIDToAssetPath(guid));
+            }
+
+            Assert.That(left, Is.EqualTo(new[] { PlaceholderFolder + "generic.png" }), "only the fallback's sheet stays");
         }
 
         /// <summary>
@@ -408,31 +426,64 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// The fallback is the only look still drawn from a placeholder sheet, its own (generic); no class or enemy is.
+        /// </summary>
         [Test]
-        public void Placeholders_CutAsPlanned()
+        public void Placeholders_OnlyTheFallbackLook()
         {
-            var expected = new HashSet<string> { "rat", "rat_king", "wolf", "bandit" };
-            foreach (var (name, look, _) in ShippedLooks())
+            var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
+            AssertComplete(config.FallbackLook, "FallbackLook");
+            foreach (var sprite in Sprites(config.FallbackLook))
             {
-                if (!expected.Remove(name))
-                {
-                    continue;
-                }
-
-                Assert.That(look.Idle.Frames, Has.Length.EqualTo(2), name);
-                Assert.That(look.Walk.Frames, Has.Length.EqualTo(4), name);
-                Assert.That(look.Attack.Frames, Has.Length.EqualTo(4), name);
-                Assert.That(look.AttackHitFrame, Is.EqualTo(2), name);
-                Assert.That(look.Die.Frames, Has.Length.EqualTo(3), name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
+                Assert.That(AssetDatabase.GetAssetPath(sprite), Is.EqualTo(PlaceholderFolder + "generic.png"), $"FallbackLook: {sprite.name}");
             }
 
-            Assert.That(expected, Is.Empty, "every placeholder has its content asset");
+            foreach (var (name, look, _) in ShippedLooks())
+            {
+                foreach (var sprite in Sprites(look))
+                {
+                    Assert.That(AssetDatabase.GetAssetPath(sprite), Does.Not.StartWith(PlaceholderFolder), $"{name}: {sprite.name}");
+                }
+            }
         }
 
-        /// <summary>Point filtered, the placeholders' pixels per unit, pivot at the feet (bottom center).</summary>
+        /// <summary>
+        /// The rat, the rat king and the wolf (New look Task 11) and the bandit (New look Task 12) are redrawn in the new
+        /// art: each cut from its own sheet in Art/Units, the frames in index order as their manifests (beasts.manifest.json,
+        /// bandit.manifest.json) name them, with the manifests' clip lengths, frame rates and hit frame, drawn in their own colors.
+        /// </summary>
         [Test]
-        public void Placeholders_PointFilteredPivotAtFeet()
+        public void RedrawnEnemies_CutFromTheNewArt()
+        {
+            var looks = ShippedLooks();
+            foreach (var (name, manifestFile) in _redrawnEnemies)
+            {
+                var (_, look, _) = looks.Find(shipped => shipped.Name == name);
+                Assert.That(look, Is.Not.Null, $"{name} ships with a look");
+                var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
+                var sheet = manifest["sheets"]?[name];
+                Assert.That(sheet, Is.Not.Null, $"{manifestFile} names the {name} sheet");
+                foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("walk", look.Walk), ("attack", look.Attack), ("die", look.Die) })
+                {
+                    var frameNames = sheet!["frames"]!.Where(frame => (string?)frame["clip"] == clip).OrderBy(frame => (int)frame["index"]!).Select(frame => (string?)frame["name"]).ToArray();
+                    Assert.That(frameNames, Has.Length.EqualTo((int)manifest["clips"]![clip]!), $"{manifestFile}: {name} {clip} frames as its clip length");
+                    Assert.That(sprites.Frames.Select(frame => frame.name), Is.EqualTo(frameNames), $"{name} {clip}: the manifest's frames in index order");
+                    Assert.That(sprites.FramesPerSecond, Is.EqualTo((float)manifest["frameRates"]![clip]!), $"{name} {clip} frame rate");
+                    foreach (var frame in sprites.Frames)
+                    {
+                        Assert.That(AssetDatabase.GetAssetPath(frame), Is.EqualTo(UnitsFolder + name + ".png"), frame.name);
+                    }
+                }
+
+                Assert.That(look.AttackHitFrame, Is.EqualTo((int)manifest["attackHitFrame"]!), name);
+                Assert.That(look.Tint, Is.EqualTo(Color.white), $"{name}: drawn in its own colors");
+            }
+        }
+
+        /// <summary>Point filtered, the unit sheets' pixels per unit, pivot at the feet (bottom center).</summary>
+        [Test]
+        public void ShippedLooks_PointFilteredPivotAtFeet()
         {
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             var looks = ShippedLooks();
@@ -485,9 +536,9 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The wolf and the bandit (Large maps Task 9) have complete looks on sheets of their own: the wolf drawn about 1.3
-        /// times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body radius stays under half
-        /// a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
+        /// The wolf and the bandit (Large maps Task 9) have complete looks (their sheets: <see cref="RedrawnEnemies_CutFromTheNewArt"/>):
+        /// the wolf drawn about 1.3 times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body
+        /// radius stays under half a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
         /// </summary>
         [Test]
         public void ShippedLooks_WolfAndBandit_Complete()
@@ -501,7 +552,6 @@ namespace Pit.Tests.Content
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 AssertComplete(look, name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(PlaceholderFolder + name + ".png"), name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
@@ -527,7 +577,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every sheet a shipped look (a body, the fallback, an item) is cut from has the placeholders' pixels per unit,
+        /// Every sheet a shipped look (a body, the fallback, an item) is cut from has the unit sheets' pixels per unit,
         /// twice the map tiles' (one art cell keeps its world size, with twice the detail).
         /// </summary>
         [Test]
@@ -574,34 +624,80 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The enemy sheets' frames are cut at the body's top (no transparent rows above it), so the health bar, placed
-        /// above the first idle frame's top, sits right above the body. The warrior's frames keep room above the
-        /// head for the helmet layer.
+        /// The beasts' frames are cut at the body's top (no transparent rows above it), so the health bar, placed above the
+        /// first idle frame's top, sits right above the body. The humanoid frames keep room above the head for the helmet
+        /// layer (<see cref="Bandit_CutJustAboveAHelmetsTop"/>).
         /// </summary>
         [Test]
-        public void EnemyPlaceholders_CutAtTheBodyTop()
+        public void Beasts_CutAtTheBodyTop()
         {
-            foreach (var name in new[] { "rat", "rat_king", "wolf", "bandit" })
+            foreach (var name in _beasts)
             {
                 var look = ShippedLooks().Find(shipped => shipped.Name == name).Look;
-                var pixels = new Texture2D(2, 2);
+                var pixels = LoadSheet(UnitsFolder + name + ".png");
                 try
                 {
-                    Assert.That(pixels.LoadImage(File.ReadAllBytes(PlaceholderFolder + name + ".png")), Is.True, name);
                     foreach (var sprite in Sprites(look))
                     {
-                        var rect = sprite.rect;
-                        int top = (int)rect.yMax - 1;
-                        bool isOpaque = false;
-                        for (int x = (int)rect.xMin; x < (int)rect.xMax; x++)
-                        {
-                            isOpaque |= pixels.GetPixel(x, top).a > 0f;
-                        }
-
-                        Assert.That(isOpaque, Is.True, $"{name}: {sprite.name} has transparent rows above the body");
+                        Assert.That(RowsAboveTheTop(pixels, sprite.rect), Is.Zero, $"{name}: {sprite.name} has transparent rows above the body");
                     }
                 }
                 finally
+                {
+                    Object.DestroyImmediate(pixels);
+                }
+            }
+        }
+
+        /// <summary>
+        /// The bandit shares the humanoid frame (every frame the rig's size, the male body's), so it is cut like the humanoid
+        /// set: just above a helmet's top. Its hood
+        /// never rises above the tallest shipped helmet's top in the same frame, and on the first idle frame (where the
+        /// health bar sits) it reaches exactly that top, so the bar sits right above the hood as above a helmet.
+        /// </summary>
+        [Test]
+        public void Bandit_CutJustAboveAHelmetsTop()
+        {
+            var bandit = ShippedLooks().Find(shipped => shipped.Name == "bandit").Look;
+            var helmets = ShippedMainSlotItems().FindAll(item => item.Equipment == EquipmentType.Helmet);
+            Assert.That(helmets, Is.Not.Empty, "a shipped helmet");
+            var sheets = new Dictionary<string, Texture2D>();
+            try
+            {
+                var banditFrames = new List<Sprite>(Sprites(bandit));
+                var rigFrame = ShippedAppearance().MaleBody.Idle.Frames[0].rect.size;
+                foreach (var sprite in banditFrames)
+                {
+                    Assert.That(sprite.rect.size, Is.EqualTo(rigFrame), $"{sprite.name}: the humanoid rig's frame size");
+                }
+
+                var helmetTops = new int[banditFrames.Count];
+                for (int i = 0; i < helmetTops.Length; i++)
+                {
+                    helmetTops[i] = int.MaxValue;
+                }
+
+                foreach (var helmet in helmets)
+                {
+                    var frames = new List<Sprite>(Sprites(helmet.Look.Worn));
+                    Assert.That(frames, Has.Count.EqualTo(banditFrames.Count), $"{helmet.name}: the humanoid rig's frames");
+                    for (int i = 0; i < frames.Count; i++)
+                    {
+                        helmetTops[i] = Mathf.Min(helmetTops[i], RowsAboveTheTop(Sheet(sheets, frames[i]), frames[i].rect));
+                    }
+                }
+
+                for (int i = 0; i < banditFrames.Count; i++)
+                {
+                    var sprite = banditFrames[i];
+                    Assert.That(RowsAboveTheTop(Sheet(sheets, sprite), sprite.rect), Is.GreaterThanOrEqualTo(helmetTops[i]), $"{sprite.name} rises above a helmet's top");
+                }
+
+                Assert.That(RowsAboveTheTop(Sheet(sheets, banditFrames[0]), banditFrames[0].rect), Is.EqualTo(helmetTops[0]), "the first idle frame is cut just above a helmet's top");
+            }
+            finally
+            {
+                foreach (var pixels in sheets.Values)
                 {
                     Object.DestroyImmediate(pixels);
                 }
@@ -686,6 +782,50 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(clips.Fits(rig), Is.True, name);
+        }
+
+        /// <summary>A sheet's pixels, read from its PNG (the imported textures are not readable).</summary>
+        private Texture2D LoadSheet(string path)
+        {
+            var pixels = new Texture2D(2, 2);
+            if (!pixels.LoadImage(File.ReadAllBytes(path)))
+            {
+                Object.DestroyImmediate(pixels);
+                Assert.Fail($"{path} does not load as an image");
+            }
+
+            return pixels;
+        }
+
+        /// <summary>The sprite's sheet, loaded once per test into <paramref name="sheets"/>.</summary>
+        private Texture2D Sheet(Dictionary<string, Texture2D> sheets, Sprite sprite)
+        {
+            string path = AssetDatabase.GetAssetPath(sprite);
+            if (!sheets.TryGetValue(path, out var pixels))
+            {
+                pixels = LoadSheet(path);
+                sheets.Add(path, pixels);
+            }
+
+            return pixels;
+        }
+
+        /// <summary>How many fully transparent rows a frame has above its top opaque pixel.</summary>
+        private int RowsAboveTheTop(Texture2D pixels, Rect rect)
+        {
+            int rows = 0;
+            for (int y = (int)rect.yMax - 1; y >= (int)rect.yMin; y--, rows++)
+            {
+                for (int x = (int)rect.xMin; x < (int)rect.xMax; x++)
+                {
+                    if (pixels.GetPixel(x, y).a > 0f)
+                    {
+                        return rows;
+                    }
+                }
+            }
+
+            return rows;
         }
 
         /// <summary>The shipped appearance asset, the one in the catalog.</summary>

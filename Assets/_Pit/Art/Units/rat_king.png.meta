@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 379ffd63d318eff4fae4ea89964f7cf5
+guid: 308b031266b883446a19b56ea16a9a50
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -65,21 +65,6 @@ TextureImporter:
   - first:
       213: 5715325822005457428
     second: rat_king_20
-  - first:
-      213: 6707588191884255084
-    second: rat_king_21
-  - first:
-      213: 5783988946132860320
-    second: rat_king_22
-  - first:
-      213: -9090918408051447624
-    second: rat_king_23
-  - first:
-      213: 8463920322771108510
-    second: rat_king_24
-  - first:
-      213: -6321246098976574794
-    second: rat_king_25
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +175,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: rat_king_idle_front_0
+      name: rat_king_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 1345
-        width: 162
-        height: 150
+        x: 0
+        y: 356
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +190,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2fe84bf4deaf3fa4599b0abc4990090b
-      internalID: 629927836
+      spriteID: 9f34d43ac32ac6f449790c45f1169771
+      internalID: -1254025598
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_idle_front_1
+      name: rat_king_idle_1
       rect:
         serializedVersion: 2
-        x: 165
-        y: 1345
-        width: 162
-        height: 148
+        x: 166
+        y: 356
+        width: 164
+        height: 66
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +212,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 91b61205727d27c42875a011ca84f116
-      internalID: 1153230275
+      spriteID: a71b09adc38e5a64bbad324e1b3788e6
+      internalID: 1422182040
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_idle_back_0
+      name: rat_king_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 1153
-        width: 162
-        height: 150
+        x: 332
+        y: 356
+        width: 164
+        height: 64
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +234,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 22745f8de5e6005428a263b4de8dcc60
-      internalID: -911432574
+      spriteID: 4387ff0b11226dd4590d9190e9b8c202
+      internalID: -1206767030
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_idle_back_1
+      name: rat_king_idle_3
       rect:
         serializedVersion: 2
-        x: 165
-        y: 1153
-        width: 162
-        height: 148
+        x: 498
+        y: 356
+        width: 164
+        height: 66
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +256,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b6068f6a1f43bb41aba70cf70fa490a
-      internalID: -2138950701
+      spriteID: fc203b7fd2497a244bf9f5d9e79cfc15
+      internalID: -805673468
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_front_0
+      name: rat_king_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 961
-        width: 162
-        height: 150
+        x: 0
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,20 +278,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cf4a3fb6f95222a4faac2c61c79e20d5
-      internalID: 1218289620
+      spriteID: f16ac32f3cebca64182bce413aa78eac
+      internalID: -461680386
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_front_1
+      name: rat_king_walk_1
       rect:
         serializedVersion: 2
-        x: 165
-        y: 961
-        width: 162
-        height: 153
+        x: 166
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -315,20 +300,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 44dab493a18bb054bbc464f34846200f
-      internalID: 783242494
+      spriteID: e27fa683f1ea41a468b177b36c4987e4
+      internalID: -1610115247
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_front_2
+      name: rat_king_walk_2
       rect:
         serializedVersion: 2
-        x: 329
-        y: 961
-        width: 162
-        height: 150
+        x: 332
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -337,20 +322,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a960bad92000d154ab652d3e9978740e
-      internalID: -1948457251
+      spriteID: acd8ade31adba42459fc1853ecdd55b0
+      internalID: -584911964
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_front_3
+      name: rat_king_walk_3
       rect:
         serializedVersion: 2
-        x: 493
-        y: 961
-        width: 162
-        height: 153
+        x: 498
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -359,20 +344,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 33323ad09bc7bfe4891023c93c3a98a5
-      internalID: -183716023
+      spriteID: 12125a0348d33484f9de73bce7a8ba22
+      internalID: -616691076
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_back_0
+      name: rat_king_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 769
-        width: 162
-        height: 150
+        x: 664
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -381,20 +366,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: de2dbfe8edac2634db60c6e7a82ac7b8
-      internalID: 1203673629
+      spriteID: 5f90825fcc02ee64d967c165872ca627
+      internalID: -1068172212
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_back_1
+      name: rat_king_walk_5
       rect:
         serializedVersion: 2
-        x: 165
-        y: 769
-        width: 162
-        height: 153
+        x: 830
+        y: 238
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +388,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c4b56695d8a9a2144a99e9feac2285cf
-      internalID: 146961062
+      spriteID: 27fc3ecf6e9563448893174d36c56159
+      internalID: -196643257
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_back_2
+      name: rat_king_attack_0
       rect:
         serializedVersion: 2
-        x: 329
-        y: 769
-        width: 162
-        height: 150
+        x: 0
+        y: 120
+        width: 164
+        height: 62
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +410,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2a1705ef14038394a850ebe8c6e81042
-      internalID: -973605367
+      spriteID: ecb19d7ceac9611489074df79bc3c768
+      internalID: -1953206183
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_walk_back_3
+      name: rat_king_attack_1
       rect:
         serializedVersion: 2
-        x: 493
-        y: 769
-        width: 162
-        height: 153
+        x: 166
+        y: 120
+        width: 164
+        height: 74
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +432,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2b63de173dd12424baa82f36c73b53d6
-      internalID: 199689014
+      spriteID: 346bb76844251ba47be3e915955fc1b6
+      internalID: 1789650921
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_front_0
+      name: rat_king_attack_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 577
-        width: 162
-        height: 170
+        x: 332
+        y: 120
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +454,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b3de6085f319c254c949ef3fb9e5dd09
-      internalID: -276545737
+      spriteID: e7faaaa90d0516547a589db28a6baecd
+      internalID: -849817363
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_front_1
+      name: rat_king_attack_3
       rect:
         serializedVersion: 2
-        x: 165
-        y: 577
-        width: 162
-        height: 190
+        x: 498
+        y: 120
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +476,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 1a86a0d76317c28499b4e9448f8c5dbf
-      internalID: -682729196
+      spriteID: 6f21f2d47a10ac6419b2b341738ce0ef
+      internalID: 966473779
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_front_2
+      name: rat_king_attack_4
       rect:
         serializedVersion: 2
-        x: 329
-        y: 577
-        width: 162
-        height: 148
+        x: 664
+        y: 120
+        width: 164
+        height: 68
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,20 +498,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8657a7c03357f854d8212b8de388ab6a
-      internalID: 765358818
+      spriteID: 1a69193d68010734a877e98f9f488bf6
+      internalID: -739205224
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_front_3
+      name: rat_king_die_0
       rect:
         serializedVersion: 2
-        x: 493
-        y: 577
-        width: 162
-        height: 150
+        x: 0
+        y: 2
+        width: 164
+        height: 72
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -535,20 +520,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 26f34ca5f28311b4191d12e304ae9cfc
-      internalID: -363111014
+      spriteID: c105f550a47e27d4bbe0f732b4f94516
+      internalID: 598365338
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_back_0
+      name: rat_king_die_1
       rect:
         serializedVersion: 2
-        x: 1
-        y: 385
-        width: 162
-        height: 170
+        x: 166
+        y: 2
+        width: 164
+        height: 62
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -557,20 +542,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 482d1c41dbde6ce43a7861b082fbb7ac
-      internalID: -1495730693
+      spriteID: 0fa53efe92c29384cb05cfb120f44890
+      internalID: -22561625
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_back_1
+      name: rat_king_die_2
       rect:
         serializedVersion: 2
-        x: 165
-        y: 385
-        width: 162
-        height: 190
+        x: 332
+        y: 2
+        width: 164
+        height: 62
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +564,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0a25f74f3a150064f83b27b10c2b517b
-      internalID: 1027850563
+      spriteID: cbd1b01aec7957343aa7854a9891ffef
+      internalID: -1197122388
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: rat_king_attack_back_2
+      name: rat_king_die_3
       rect:
         serializedVersion: 2
-        x: 329
-        y: 385
-        width: 162
-        height: 148
+        x: 498
+        y: 2
+        width: 164
+        height: 66
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,162 +586,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 637795d523422e54ebc6907e079f70b8
-      internalID: 993918585
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_attack_back_3
-      rect:
-        serializedVersion: 2
-        x: 493
-        y: 385
-        width: 162
-        height: 150
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4a3b6bb3abb92ca419d751c6a27a95f8
-      internalID: 885241651
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_front_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 193
-        width: 162
-        height: 128
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9f340dc74ef338e47b7908bd680cf4e1
-      internalID: -1385090714
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_front_1
-      rect:
-        serializedVersion: 2
-        x: 165
-        y: 193
-        width: 162
-        height: 101
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 44ba7ea45918e35489340bc1eda1bf1a
-      internalID: -624220319
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 329
-        y: 193
-        width: 162
-        height: 57
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 025a0d389671293408541f7e51e5df92
-      internalID: 441662278
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 162
-        height: 128
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: d8969bfd43db11a4ea1fe0814bb6a6c5
-      internalID: -1375092480
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_back_1
-      rect:
-        serializedVersion: 2
-        x: 165
-        y: 1
-        width: 162
-        height: 101
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 978eb71b2991b664095b9e41865f0671
-      internalID: -669460096
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: rat_king_die_back_2
-      rect:
-        serializedVersion: 2
-        x: 329
-        y: 1
-        width: 162
-        height: 57
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f5e422d579a6938469ba887dda80d889
-      internalID: 205243690
+      spriteID: 3fe8cbcc591363544b1be06563077ff7
+      internalID: 712730912
       vertices: []
       indices: 
       edges: []
@@ -765,7 +596,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: f8cd1dfd94bee1e42be51b26d610fdef
+    spriteID: 75642273116d17744ae2c967dd6e458d
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +606,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      rat_king_attack_back_0: -1495730693
-      rat_king_attack_back_1: 1027850563
-      rat_king_attack_back_2: 993918585
-      rat_king_attack_back_3: 885241651
-      rat_king_attack_front_0: -276545737
-      rat_king_attack_front_1: -682729196
-      rat_king_attack_front_2: 765358818
-      rat_king_attack_front_3: -363111014
-      rat_king_die_back_0: -1375092480
-      rat_king_die_back_1: -669460096
-      rat_king_die_back_2: 205243690
-      rat_king_die_front_0: -1385090714
-      rat_king_die_front_1: -624220319
-      rat_king_die_front_2: 441662278
-      rat_king_idle_back_0: -911432574
-      rat_king_idle_back_1: -2138950701
-      rat_king_idle_front_0: 629927836
-      rat_king_idle_front_1: 1153230275
-      rat_king_walk_back_0: 1203673629
-      rat_king_walk_back_1: 146961062
-      rat_king_walk_back_2: -973605367
-      rat_king_walk_back_3: 199689014
-      rat_king_walk_front_0: 1218289620
-      rat_king_walk_front_1: 783242494
-      rat_king_walk_front_2: -1948457251
-      rat_king_walk_front_3: -183716023
+      rat_king_attack_0: -1953206183
+      rat_king_attack_1: 1789650921
+      rat_king_attack_2: -849817363
+      rat_king_attack_3: 966473779
+      rat_king_attack_4: -739205224
+      rat_king_die_0: 598365338
+      rat_king_die_1: -22561625
+      rat_king_die_2: -1197122388
+      rat_king_die_3: 712730912
+      rat_king_idle_0: -1254025598
+      rat_king_idle_1: 1422182040
+      rat_king_idle_2: -1206767030
+      rat_king_idle_3: -805673468
+      rat_king_walk_0: -461680386
+      rat_king_walk_1: -1610115247
+      rat_king_walk_2: -584911964
+      rat_king_walk_3: -616691076
+      rat_king_walk_4: -1068172212
+      rat_king_walk_5: -196643257
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -7,6 +7,7 @@ using Pit.DevTools;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Units;
@@ -101,6 +102,25 @@ namespace Pit.Tests.PlayMode
         {
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<CharacterDecisionSystem>()).Enabled = isOn;
             World.Unmanaged.ResolveSystemStateRef(World.GetExistingSystem<EnemyDecisionSystem>()).Enabled = isOn;
+        }
+
+        /// <summary>
+        /// Writes items straight into a character's equipment slots, the layout's first slot of each kind, as fresh copies (a setup
+        /// shortcut that skips the item systems' move rules), and flags its permanent stats as changed. The views see the
+        /// write on their next walk only if it is newer than their last walk (the guidelines' change-version blind spot,
+        /// section 5, equipment layers): write after a frame's world update, before the presentation's walk.
+        /// </summary>
+        public void Dress(EntityManager entityManager, Entity character, (EquipmentSlotKind Slot, string Item)[] gear)
+        {
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
+            foreach (var (slot, item) in gear)
+            {
+                int index = default(EquipmentLayout).SlotOf(slot);
+                Assert.That(index, Is.GreaterThanOrEqualTo(0), $"the character has a {slot} slot");
+                equipment[index] = new EquipmentSlot { Kind = slot, ItemId = new ContentId(item), Instance = Entity.Null };
+            }
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }
 
         public Location FindLocation(int index)

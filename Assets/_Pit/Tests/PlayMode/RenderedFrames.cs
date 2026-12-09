@@ -19,7 +19,7 @@ namespace Pit.Tests.PlayMode
     /// size, as the game view would (a batchmode editor has no Game view, so nothing else renders it; the test sets the
     /// camera's aspect to the size's, checked here), and a measured frame records its time
     /// (<see cref="Time.unscaledDeltaTime"/>), the render call's time and the render counters (batches, draw calls,
-    /// SetPass calls; 0 where the editor does not count them), and the main profiler markers of the frame (the player loop's
+    /// SetPass calls, vertices; 0 where the editor does not count them), and the main profiler markers of the frame (the player loop's
     /// phases, the system groups, Pit's own markers, garbage collection, shader and asset loading), so the slowest frame can
     /// be split by what took its time. A measured frame also records whether the simulation ticked in it (the
     /// <see cref="SimClock"/> tick changed since the previous frame): on a fast machine most frames have no fixed tick, so
@@ -43,6 +43,7 @@ namespace Pit.Tests.PlayMode
         private ProfilerRecorder _batches;
         private ProfilerRecorder _drawCalls;
         private ProfilerRecorder _setPassCalls;
+        private ProfilerRecorder _vertices;
         private readonly List<(string Name, ProfilerRecorder Recorder)> _markers = new List<(string, ProfilerRecorder)>();
         private readonly List<double[]> _markerMs = new List<double[]>();
 
@@ -59,6 +60,7 @@ namespace Pit.Tests.PlayMode
             _batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             _setPassCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
+            _vertices = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Vertices Count");
             var available = new List<ProfilerRecorderHandle>();
             ProfilerRecorderHandle.GetAvailable(available);
             foreach (var handle in available)
@@ -84,6 +86,8 @@ namespace Pit.Tests.PlayMode
         public List<long> DrawCalls { get; } = new List<long>();
 
         public List<long> SetPassCalls { get; } = new List<long>();
+
+        public List<long> Vertices { get; } = new List<long>();
 
         /// <summary>
         /// Per measured frame, whether the simulation ticked in it. Valid only for a set whose <see cref="Next"/> runs every
@@ -121,6 +125,7 @@ namespace Pit.Tests.PlayMode
             Batches.Add(_batches.LastValue);
             DrawCalls.Add(_drawCalls.LastValue);
             SetPassCalls.Add(_setPassCalls.LastValue);
+            Vertices.Add(_vertices.LastValue);
             _markerMs.Add(_markers.Select(marker => marker.Recorder.LastValue / 1e6).ToArray());
         }
 
@@ -178,7 +183,23 @@ namespace Pit.Tests.PlayMode
         /// <summary>The render counters' averages and most, for the printout.</summary>
         public string Counters()
         {
-            return $"batches {Batches.Average():F0} (most {Batches.Max()}), draw calls {DrawCalls.Average():F0} (most {DrawCalls.Max()}), SetPass calls {SetPassCalls.Average():F0} (most {SetPassCalls.Max()})";
+            return $"batches {Batches.Average():F0} (most {Batches.Max()}), draw calls {DrawCalls.Average():F0} (most {DrawCalls.Max()}), SetPass calls {SetPassCalls.Average():F0} (most {SetPassCalls.Max()}), vertices {Vertices.Average():F0} (most {Vertices.Max()})";
+        }
+
+        /// <summary>
+        /// The average and worst per measured frame of the summed time of the markers a name matches, for the printout
+        /// ("none" when no marker matches).
+        /// </summary>
+        public string MarkerTimes(string label, Func<string, bool> isMatch)
+        {
+            var matched = Enumerable.Range(0, _markers.Count).Where(i => isMatch(_markers[i].Name)).ToArray();
+            if (matched.Length == 0)
+            {
+                return $"{label} none";
+            }
+
+            var perFrame = _markerMs.Select(frame => matched.Sum(i => frame[i])).ToList();
+            return $"{label} average {perFrame.Average():F2} ms, worst {perFrame.Max():F2} ms";
         }
 
         /// <summary>
@@ -205,6 +226,7 @@ namespace Pit.Tests.PlayMode
             _batches.Dispose();
             _drawCalls.Dispose();
             _setPassCalls.Dispose();
+            _vertices.Dispose();
             _target.Release();
             Object.Destroy(_target);
         }

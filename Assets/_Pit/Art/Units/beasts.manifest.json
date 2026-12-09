@@ -1,0 +1,551 @@
+{
+ "pixelsPerUnit": 128,
+ "pivot": [
+  0.5,
+  0.0
+ ],
+ "filter": "point",
+ "attackHitFrame": 2,
+ "clips": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 5,
+  "die": 4
+ },
+ "frameRates": {
+  "idle": 4,
+  "walk": 10,
+  "attack": 10,
+  "die": 8
+ },
+ "sheets": {
+  "rat": {
+   "frameWidth": 82,
+   "frames": [
+    {
+     "name": "rat_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 176,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 176,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 176,
+     "width": 82,
+     "height": 34
+    },
+    {
+     "name": "rat_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 176,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 118,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 60,
+     "width": 82,
+     "height": 34
+    },
+    {
+     "name": "rat_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 60,
+     "width": 82,
+     "height": 40
+    },
+    {
+     "name": "rat_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 60,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 60,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 60,
+     "width": 82,
+     "height": 36
+    },
+    {
+     "name": "rat_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 38
+    },
+    {
+     "name": "rat_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 34
+    },
+    {
+     "name": "rat_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 34
+    },
+    {
+     "name": "rat_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 34
+    }
+   ]
+  },
+  "wolf": {
+   "frameWidth": 106,
+   "frames": [
+    {
+     "name": "wolf_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 284,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 108,
+     "y": 284,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 216,
+     "y": 284,
+     "width": 106,
+     "height": 66
+    },
+    {
+     "name": "wolf_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 324,
+     "y": 284,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 108,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 216,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 324,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 432,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 540,
+     "y": 190,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 96,
+     "width": 106,
+     "height": 66
+    },
+    {
+     "name": "wolf_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 108,
+     "y": 96,
+     "width": 106,
+     "height": 70
+    },
+    {
+     "name": "wolf_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 216,
+     "y": 96,
+     "width": 106,
+     "height": 66
+    },
+    {
+     "name": "wolf_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 324,
+     "y": 96,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 432,
+     "y": 96,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 106,
+     "height": 68
+    },
+    {
+     "name": "wolf_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 108,
+     "y": 2,
+     "width": 106,
+     "height": 62
+    },
+    {
+     "name": "wolf_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 216,
+     "y": 2,
+     "width": 106,
+     "height": 44
+    },
+    {
+     "name": "wolf_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 324,
+     "y": 2,
+     "width": 106,
+     "height": 46
+    }
+   ]
+  },
+  "rat_king": {
+   "frameWidth": 164,
+   "frames": [
+    {
+     "name": "rat_king_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 166,
+     "y": 356,
+     "width": 164,
+     "height": 66
+    },
+    {
+     "name": "rat_king_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 332,
+     "y": 356,
+     "width": 164,
+     "height": 64
+    },
+    {
+     "name": "rat_king_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 498,
+     "y": 356,
+     "width": 164,
+     "height": 66
+    },
+    {
+     "name": "rat_king_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 166,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 332,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 498,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 664,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 830,
+     "y": 238,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 164,
+     "height": 62
+    },
+    {
+     "name": "rat_king_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 166,
+     "y": 120,
+     "width": 164,
+     "height": 74
+    },
+    {
+     "name": "rat_king_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 332,
+     "y": 120,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 498,
+     "y": 120,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 664,
+     "y": 120,
+     "width": 164,
+     "height": 68
+    },
+    {
+     "name": "rat_king_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 164,
+     "height": 72
+    },
+    {
+     "name": "rat_king_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 166,
+     "y": 2,
+     "width": 164,
+     "height": 62
+    },
+    {
+     "name": "rat_king_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 332,
+     "y": 2,
+     "width": 164,
+     "height": 62
+    },
+    {
+     "name": "rat_king_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 498,
+     "y": 2,
+     "width": 164,
+     "height": 66
+    }
+   ]
+  }
+ }
+}
