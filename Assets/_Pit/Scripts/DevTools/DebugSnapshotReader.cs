@@ -114,7 +114,7 @@ namespace Pit.DevTools
             bool hasDecisions = _decisions.TryGetSingleton<DecisionRules>(out var decisions);
             var rejections = new List<string>(_rejections);
             rejections.Reverse();
-            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), ReadAppearanceKeys(), rejections);
+            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), _keys.Appearance, rejections);
         }
 
         private List<CharacterRow> ReadCharacters()
@@ -267,30 +267,6 @@ namespace Pit.DevTools
             AddClassKeys(ref blob, keys, starters: true);
             AddClassKeys(ref blob, keys, starters: false);
             return keys;
-        }
-
-        private AppearanceKeys ReadAppearanceKeys()
-        {
-            var hairstyles = new List<string>();
-            var beards = new List<string> { CharacterView.NoBeard };
-            var skinTones = new List<string>();
-            if (_content.TryGetSingleton<ContentDatabase>(out var database))
-            {
-                ref var options = ref database.Blob.Value.Appearance;
-                AddOptionKeys(ref options.Hairstyles, hairstyles);
-                AddOptionKeys(ref options.Beards, beards);
-                AddOptionKeys(ref options.SkinTones, skinTones);
-            }
-
-            return new AppearanceKeys(hairstyles, beards, skinTones);
-        }
-
-        private void AddOptionKeys(ref BlobArray<AppearanceOptionBlob> options, List<string> keys)
-        {
-            for (int i = 0; i < options.Length; i++)
-            {
-                keys.Add(options[i].Key.ToString());
-            }
         }
 
         private void AddClassKeys(ref ContentBlob blob, List<string> keys, bool starters)

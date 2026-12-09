@@ -79,7 +79,7 @@ Assets/_Pit/
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
   Art/Placeholders/ generated placeholder sprites (a blending ground tile's 16 blend sprites are `<name>_blend_00` … `_15`); Tiles/ their `MapTile`s, one asset per tile, named `<name>_tile` (ground, walls, decor and the zones `zone_01_tile` … `zone_16_tile`)
-                    Units/ the enemies' placeholder body sheets, sliced into frames `<name>_<clip>_<front|back>_<i>` (`generic` is the fallback look)
+                    Units/ the enemies' placeholder body sheets, sliced into frames `<name>_<clip>_<front|back>_<i>` (`generic` is the fallback look; back rows unused since the new look; enemy sheets are re-cut when the enemies are redrawn)
                     UnitsAtlas.spriteatlasv2: the Sprite Atlas V2 packing Units/ and Art/Units/ (included in builds; the project's sprite packer mode is `SpriteAtlasV2`)
   Art/Units/        the new character art (New look Task 10): the bare bodies, hairstyles, beards and every drawn item's gear on one rig, one sheet each (`body_male`, `hair_short`, `rusty_sword`, `rusty_sword_offhand`, `cloth_cloak_over`, ...), frames `<sheet>_<clip>_<i>`; `units.manifest.json` lists every frame, sheet layer and the item-to-sheet map
   Art/Palettes/     Placeholders.prefab: the tile palette (isometric) the location maps are painted with; Zones.prefab: the zone tiles' palette;

@@ -61,7 +61,7 @@ namespace Pit.Presentation.Units
 
             var asset = _assets.Appearance!;
 
-            // Any other body value is the default, male (the simulation accepts only the two).
+            // Only a known body (AppearanceOptions.IsKnownBody) reaches here; anything but female draws the default, male.
             return appearance.Value.Body == BodyType.Female
                 ? _female ??= Complete(asset.FemaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.FemaleBody)}")
                 : _male ??= Complete(asset.MaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.MaleBody)}");

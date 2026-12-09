@@ -246,7 +246,7 @@ namespace Pit.Save
             {
                 ref var options = ref _content.Value.Appearance;
                 var look = options.Default;
-                if (Enum.IsDefined(typeof(BodyType), record.Body))
+                if (options.IsKnownBody(record.Body))
                 {
                     look.Body = record.Body;
                 }

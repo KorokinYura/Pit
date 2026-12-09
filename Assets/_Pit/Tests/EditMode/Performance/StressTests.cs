@@ -222,7 +222,8 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = CreateViews(sim, rig, watched, clock, projection);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
 
             // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
             // tick, the others only interpolate and animate). The first frame creates the pooled views; the measured
@@ -297,12 +298,13 @@ namespace Pit.Tests.Performance
             // above also pays the JIT of the view code).
             sim.Observe(group);
             sim.Tick();
-            using var freshViews = CreateViews(sim, rig, watched, clock, projection);
+            using var freshViews = CreateViews(sim, rig, watched, clock, projection, out var freshBodies);
+            using var ownedFreshBodies = freshBodies;
             watched.Refresh();
             double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
-            // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x flips every view
-            // between the front and back frames at once.
+            // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
+            // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
             TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
             Assert.That(visibleCount, Is.EqualTo(characterCount), "every character stayed visible");
             Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four layers (the helmet or the hair)");
@@ -343,7 +345,8 @@ namespace Pit.Tests.Performance
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
-            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene));
+            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene), out var bodies);
+            using var ownedBodies = bodies;
 
             // The warm-up lets the fight start (the rats close in and the first ones fall).
             const int warmUpTicks = 60;
@@ -589,9 +592,9 @@ namespace Pit.Tests.Performance
             return characters;
         }
 
-        private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection)
+        private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies)
         {
-            return rig.CreateUnitViews(sim, watched, clock, projection, out _);
+            return rig.CreateUnitViews(sim, watched, clock, projection, out bodies);
         }
 
         /// <summary>

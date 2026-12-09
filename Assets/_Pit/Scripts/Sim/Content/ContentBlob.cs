@@ -121,6 +121,9 @@ namespace Pit.Sim.Content
     /// </summary>
     public struct AppearanceOptions
     {
+        /// <summary>A key no option may take: tools (the debug panel's beard picker) use it for no option.</summary>
+        public const string ReservedKey = "none";
+
         public BlobArray<AppearanceOptionBlob> Hairstyles;
         /// <summary>Male bodies only; no beard is the default ContentId, never an entry.</summary>
         public BlobArray<AppearanceOptionBlob> Beards;
@@ -140,12 +143,14 @@ namespace Pit.Sim.Content
 
         public bool HasSkinTone(ContentId id) => Contains(ref SkinTones, id);
 
+        /// <summary>The one rule for a known body: male or female (a stored byte can hold any other value).</summary>
+        public bool IsKnownBody(BodyType body) => body == BodyType.Male || body == BodyType.Female;
+
         /// <summary>A known body with a listed hairstyle and skin tone, and a listed beard or none (always none on a female body).</summary>
         public bool IsValid(in Appearance look)
         {
-            bool isKnownBody = look.Body == BodyType.Male || look.Body == BodyType.Female;
             bool isBeardValid = look.Beard.IsNone || (look.Body == BodyType.Male && HasBeard(look.Beard));
-            return isKnownBody && isBeardValid && HasHairstyle(look.Hair) && HasSkinTone(look.Skin);
+            return IsKnownBody(look.Body) && isBeardValid && HasHairstyle(look.Hair) && HasSkinTone(look.Skin);
         }
 
         /// <summary>

@@ -630,6 +630,32 @@ namespace Pit.Tests.Save
             sim.AssertNoBodyLeaks();
         }
 
+        /// <summary>
+        /// A group saved in a location that no longer exists stays in the hub: its dead member loads living, one warning for
+        /// the group names the location and the member (it is not warned about again), and no body anywhere.
+        /// </summary>
+        [Test]
+        public void Load_GroupSavedInUnknownLocation_StaysInHubMembersLiving()
+        {
+            var save = SaveWithFallenMember();
+            save.Groups.Single().LocationId = Id("removed_location");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1), string.Join("; ", report.Warnings));
+            Assert.That(report.Warnings[0], Does.Contain("unknown location"));
+            Assert.That(report.Warnings[0], Does.Contain("'a'"), "the fallen member is named once, in the group's warning");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
+            foreach (string name in new[] { "a", "b" })
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter(name)), Is.False);
+            }
+
+            Assert.That(sim.Bodies(), Is.Empty);
+            sim.AssertNoBodyLeaks();
+        }
+
         [Test]
         public void Load_FallenInThePool_LoadedLivingWithWarning()
         {

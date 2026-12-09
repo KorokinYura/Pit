@@ -80,7 +80,7 @@ namespace Pit.Tests.Presentation
             var hero = FindVisible(_hero);
             Assert.That(hero.IsCharacter, Is.True);
             Assert.That(hero.Team, Is.EqualTo(TeamKind.Players));
-            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            var bounds = _rig.Looks.PickBoundsOf(_rig.ShippedBodyOf(_sim, _hero));
             var feet = _frame.Projection.ToView(hero.LocalPosition);
             Assert.That(hero.Feet.x, Is.EqualTo(feet.x).Within(1e-5f), "drawn at the newest tick's position at alpha 1");
             Assert.That(hero.Feet.y, Is.EqualTo(feet.y).Within(1e-5f));
@@ -121,7 +121,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            var bounds = _rig.Looks.PickBoundsOf(_rig.ShippedBodyOf(_sim, _hero));
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var drawnFeet), Is.True);
             var drawn = new Rect(drawnFeet.x + bounds.x, drawnFeet.y + bounds.y, bounds.width, bounds.height);
             var newestFeet = _frame.Projection.ToView(_sim.LocalPosition(_hero));

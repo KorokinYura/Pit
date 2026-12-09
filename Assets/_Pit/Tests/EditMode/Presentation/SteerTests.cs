@@ -21,6 +21,7 @@ namespace Pit.Tests.Presentation
         private WatchedLocation _watched = null!;
         private TickClock _clock = null!;
         private UnitViews _units = null!;
+        private Bodies _bodies = null!;
         private Selection _selection = null!;
         private CameraRig _camera = null!;
         private PlayerOrders _orders = null!;
@@ -37,7 +38,7 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             var projection = new IsoProjection(_rig.Scene);
-            _units = _rig.CreateUnitViews(_sim, _watched, _clock, projection, out _);
+            _units = _rig.CreateUnitViews(_sim, _watched, _clock, projection, out _bodies);
             _selection = new Selection(_sim.World, _watched);
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
             var pointer = new WorldPointer(_rig.Scene, projection, _watched, _units);
@@ -58,6 +59,7 @@ namespace Pit.Tests.Presentation
         [TearDown]
         public void DisposeWorld()
         {
+            _bodies.Dispose();
             _rig.Dispose();
             _sim.Dispose();
         }

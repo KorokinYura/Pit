@@ -113,6 +113,19 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
         }
 
+        /// <summary>The one rule for a known body, shared by SetAppearance (IsValid) and the save loader.</summary>
+        [TestCase(BodyType.Male, true)]
+        [TestCase(BodyType.Female, true)]
+        [TestCase((BodyType)2, false)]
+        [TestCase((BodyType)255, false)]
+        public void IsKnownBody_OnlyMaleAndFemale(BodyType body, bool known)
+        {
+            using var sim = new SimTestWorld();
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+
+            Assert.That(content.Value.Appearance.IsKnownBody(body), Is.EqualTo(known));
+        }
+
         [Test]
         public void SetAppearance_FemaleWithBeard_Rejected()
         {

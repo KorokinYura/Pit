@@ -96,6 +96,20 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(acrossLists), Throws.ArgumentException.With.Message.Contains("skin_tan").And.Message.Contains("'appearance'"), "in two lists");
         }
 
+        /// <summary>"none" is the debug panel's beard choice for no beard, so no option may take it.</summary>
+        [TestCase("hair")]
+        [TestCase("beard")]
+        [TestCase("skin")]
+        public void Build_AppearanceKeyNone_Throws(string list)
+        {
+            var definitions = new TestContent().Create();
+            var appearance = definitions.Appearance!;
+            var keys = list == "hair" ? appearance.Hairstyles : list == "beard" ? appearance.Beards : appearance.SkinTones;
+            keys.Add("none");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("'none'"));
+        }
+
         [Test]
         public void Build_EmptyHairstylesOrSkinTones_Throws()
         {

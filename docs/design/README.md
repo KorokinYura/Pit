@@ -15,13 +15,13 @@ Moved here from the project's shared folder (`docs/specs/2026-11-30-iso-rpg-desi
 | File | What it covers |
 |---|---|
 | [world-and-locations.md](world-and-locations.md) | The hub, combat locations, painted maps and spawn zones, spawning in spawn zones, large maps, groups in locations, travel; planned spawn spread, packs, patrols, large locations with spots, NPCs, rare spawns, opening locations, passages, the world map, boss locations and keys, settlements and reputation, generated dungeons, freezing empty locations, hub building upgrades |
-| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death (the dead stay in their group's location, their bodies lying there until Rejoin or Recall, a wiped group too), control modes, member order and the group's leader (also after Rejoin); planned each character's appearance, backgrounds |
+| [characters-and-progression.md](characters-and-progression.md) | Roster, hiring, classes, stats, levels and experience, groups, death (the dead stay in their group's location, their bodies lying there until Rejoin or Recall, a wiped group too), control modes, member order and the group's leader (also after Rejoin), each character's appearance (body, hair, beard, skin tone); planned backgrounds |
 | [combat.md](combat.md) | Damage, critical hits, hit timing (swings), heals, buffs and debuffs, enemies, autobattle with each character's search distance, the group's leader and the target modes (defend, focus, spread), damage spread; planned enemy temperament and leash, control effects and more damage over time, block, parry and counter, life steal, damage types, tiers, bows |
 | [skills.md](skills.md) | Active and passive skills, learning, skill books, the skill bar; planned mana, toggles, exclusive buffs, ice spikes, charge, weapon skills, skill upgrades |
 | [items-and-enhancement.md](items-and-enhancement.md) | Item model, equipment slots and hands, ranks, inventory, stash, loot, enhancement, dismantling, crafting, the cloak slot and the hood; planned boss keys, loot filter, full inventory indicator, alchemy and cooking |
 | [economy.md](economy.md) | Gold, hiring cost, the shop, prices, selling, buyback, crystals; planned gold only from humanoids, trophies, settlement traders |
 | [quests.md](quests.md) | Objectives, chains, rewards, claiming; planned NPC quest givers and dialog, location, key and reputation rewards |
-| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics (bodies lying until Rejoin or Recall), map graphics (ground blends, see-through props); planned new character look (one drawn side, bare body with hair and beard layers, cloak, redrawn enemies), weather and night, path display, world map, NPC windows |
+| [interface-and-graphics.md](interface-and-graphics.md) | Camera, controls, damage and heal numbers, settings, windows, character graphics (bodies lying until Rejoin or Recall), map graphics (ground blends, see-through props), the new character look (one drawn side, bare body with hair and beard layers, cloak); planned redrawn enemies, weather and night, path display, world map, NPC windows |
 | [new-game-and-tutorial.md](new-game-and-tutorial.md) | Planned: the start of a new game and the tutorial chain |
 | [tracking.md](tracking.md) | Planned: the group report and the bestiary |
 
@@ -69,7 +69,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 - Inventory with slots and stacks, automatic loot pickup, items disappearing from the ground.
 - Buffs and debuffs: each class has at least one buff skill, at least one strong enemy has a debuff, the shop sells at least one buff consumable. **[builder]**
 - Manual control, autobattle, the skill bar with looping.
-- Drag & drop inventory, the equipment slots (11, see items), enhancement, crafting.
+- Drag & drop inventory, the equipment slots (see items), enhancement, crafting.
 - Placeholder sprites.
 
 **Second layer:** item sets, gem sockets and other upgrades, special items with their own progression, more equipment slots.

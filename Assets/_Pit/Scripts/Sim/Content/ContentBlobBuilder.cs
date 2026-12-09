@@ -80,7 +80,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// The look options in content order. Content without them gets empty lists; with them, hairstyles and skin tones
-        /// must not be empty and no key may appear twice, in one list or across them (ArgumentException naming the asset).
+        /// must not be empty, no key may appear twice, in one list or across them, and none may be
+        /// <see cref="AppearanceOptions.ReservedKey"/> (ArgumentException naming the asset).
         /// </summary>
         private void BuildAppearance(ref BlobBuilder builder, ref AppearanceOptions target, AppearanceDefinition? definition)
         {
@@ -112,6 +113,11 @@ namespace Pit.Sim.Content
                 if (string.IsNullOrEmpty(key))
                 {
                     throw new ArgumentException($"Appearance '{assetKey}' has an option without a key.");
+                }
+
+                if (key == AppearanceOptions.ReservedKey)
+                {
+                    throw new ArgumentException($"Appearance '{assetKey}': the key '{key}' is reserved for no option; rename it.");
                 }
 
                 var id = new ContentId(key);

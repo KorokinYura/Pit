@@ -19,6 +19,7 @@ namespace Pit.Tests.Presentation
         private TickClock _clock = null!;
         private IsoProjection _projection = null!;
         private UnitViews _units = null!;
+        private Bodies _bodies = null!;
         private WorldPointer _pointer = null!;
         private Entity _hero;
         private float _now = 100f;
@@ -35,7 +36,7 @@ namespace Pit.Tests.Presentation
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
-            _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _);
+            _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
@@ -51,6 +52,7 @@ namespace Pit.Tests.Presentation
         [TearDown]
         public void DisposeWorld()
         {
+            _bodies.Dispose();
             _rig.Dispose();
             _sim.Dispose();
         }

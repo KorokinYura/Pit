@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
 using UnityEngine.UIElements;
@@ -20,8 +21,8 @@ namespace Pit.DevTools
         public const string HairName = "hair";
         public const string BeardName = "beard";
         public const string SkinName = "skin";
-        /// <summary>The beard picker's choice for no beard.</summary>
-        public const string NoBeard = "none";
+        /// <summary>The beard picker's choice for no beard: the key content may not give an option.</summary>
+        public const string NoBeard = AppearanceOptions.ReservedKey;
 
         private readonly Label _progress = new Label();
         private readonly Label _health = new Label();
