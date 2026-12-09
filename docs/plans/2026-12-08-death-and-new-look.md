@@ -24,7 +24,7 @@
 |---|---|---|
 | M1 — bodies stay | 1–5, 5b | Press Play, let a character die in the field: it lies where it fell (today's placeholder art), the others keep fighting; the debug panel shows it as dead in the field and won't give it an item; Rejoin: the body disappears, the character appears at the entry and walks to its group while the second member leads; save and reload: the dead member lies at the entry; the whole group dies: everyone lies, the location stays on screen, Recall brings them back (Task 5b, Yura 2026-12-08) |
 | M2 — the new character look | 6–10 | Characters drawn in the new style from the front only: a male or female bare body with its own hair, beard and skin, wearing the redrawn gear; a cloth cloak and a cloth hood in the general store; the debug panel changes a character's body, hair, beard and skin |
-| M3 — the enemies redrawn | 11–13 | Rats, the rat king, wolves and bandits in the same style; bandits differ by hair and beard; the rendered performance tests on the big field still under their ceilings |
+| M3 — the enemies redrawn | 11–13 | Rats, the rat king, wolves and bandits in the same style; the bandit has one fixed look (Yura, 2026-12-09); the rendered performance tests on the big field still under their ceilings |
 
 ## Global Constraints
 
@@ -422,24 +422,26 @@ A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choi
 - [ ] **Step 2 (PC):** Import as in Task 10, fill the enemy looks, remove the old sheets.
 - [ ] **Step 3:** `LooksTests` sizes (rat king about twice a rat), EditMode suite. **Commit** `art: rats and the wolf redrawn (New look Task 11)`.
 
-### Task 12: The bandit on the humanoid body
+### Task 12: The bandit redrawn
 
 **Reviewers:** architecture, design, performance
 
-**[builder]** The bandit is drawn on the male humanoid body with its own outfit and weapon flattened into its sheet; each bandit gets a hairstyle and beard picked from its `PersistentId` (presentation only, never saved), so bandits look different.
+**[builder]** The bandit has one fixed look drawn from the brigand references: the male body (skin tone baked in) with its own hood, beard, outfit and club flattened into its sheet, cut on the humanoid frame and drawn like the humanoid set (facing right, mirrored to the left). No hair or beard layers are drawn over it and no simulation or presentation code changes. **Yura, 2026-12-09:** one fixed bandit look from the brigand references instead of a hairstyle and beard per bandit.
 
 **Files:**
-- Modify: `ContentAssets/EnemyAsset.cs` (`UsesAppearance`: draws hair and beard layers from the appearance asset, male body), `Presentation/Units/UnitViews.cs` (reads `PersistentId` for such enemies when a view is taken), `UnitLayers.cs` (hair and beard by `math.hash` of the `PersistentId` over the lists; beard or none)
-- Test: `UnitLayersTests.cs` (`Bandit_HairByPersistentId_Stable`, `Bandit_DifferentIds_CanDiffer`)
+- Create: `Art/Units/bandit.png.meta`, `bandit.manifest.json.meta` (the sheet and its manifest come from the art branch)
+- Modify: `Content/Enemies/bandit.asset` (its `Look`)
+- Delete: `Art/Placeholders/Units/bandit.png` (+ `.meta`)
+- Test: `Content/LooksTests.cs` (the bandit among the redrawn enemies, as wide as the warrior, cut just above a helmet's top; only the fallback's placeholder sheet stays)
 
-- [ ] **Step 1 (cloud):** Generate the bandit sheet (outfit and weapon on the male body, no hair or beard of its own); preview; Yura's notes.
-- [ ] **Step 2 (PC):** Tests first, then the code, the import and the look.
-- [ ] **Step 3:** EditMode suite. **Commit** `art: bandits on the humanoid body (New look Task 12)`.
+- [ ] **Step 1 (cloud):** Generate the bandit sheet (male body, its own hood, beard, outfit and club); preview; Yura's notes (approved as bandit-v2).
+- [ ] **Step 2 (PC):** Tests first, then a throwaway batchmode import as in Task 11 (sliced by `bandit.manifest.json`), fill the bandit's look, remove its placeholder sheet.
+- [ ] **Step 3:** EditMode suite. **Commit** `art: the bandit redrawn (New look Task 12)`.
 
 ### Task 13: Measured with the new art
 
 **Reviewers:** performance, design
 
-- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned. Add a rendered humanoid crowd case: the wall-dense field with geared characters and bandits (each drawing body, gear, hair and beard) on screen instead of rats, both screen sizes; record its tick-frame average and p99, draw calls and SetPass calls next to the rat run's, and give it ceilings per guidelines §6 (`FrameCeilingMs` on the tick frames' average, a p99 ceiling about 1.5 times the measured tick-frame p99, rounded up). Re-check the units atlas's page count (`measurements.md`, "Units atlas pages") after the enemies are redrawn.
+- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned. Add a rendered humanoid crowd case: the wall-dense field with geared characters (each drawing body, gear, hair and beard) and bandits (one sheet each) on screen instead of rats, both screen sizes; record its tick-frame average and p99, draw calls and SetPass calls next to the rat run's, and give it ceilings per guidelines §6 (`FrameCeilingMs` on the tick frames' average, a p99 ceiling about 1.5 times the measured tick-frame p99, rounded up). Re-check the units atlas's page count (`measurements.md`, "Units atlas pages") after the enemies are redrawn.
 - [ ] **Step 2:** Design docs: the "The new character look" section merges into the current "Character graphics" rules once the enemies are redrawn; README state paragraph; roadmap.
 - [ ] **Step 3: Commit** `docs: the new look measured and documented (New look Task 13)`, then the M3 PR, then the whole-`main` review by every role (`superpowers:dispatching-parallel-agents`).

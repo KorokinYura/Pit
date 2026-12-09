@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 6e89b871fcc6f8745a7592eee93d26c1
+guid: 20bef27d46c2c744c81ba531cafab7fc
 TextureImporter:
   internalIDToNameTable:
   - first:
@@ -59,27 +59,6 @@ TextureImporter:
   - first:
       213: 4765229864092709783
     second: bandit_18
-  - first:
-      213: -4884282888271849106
-    second: bandit_19
-  - first:
-      213: 5738159169273217651
-    second: bandit_20
-  - first:
-      213: -4334059046105280460
-    second: bandit_21
-  - first:
-      213: -3677012881643832337
-    second: bandit_22
-  - first:
-      213: -251324138401549478
-    second: bandit_23
-  - first:
-      213: -7415291041929476455
-    second: bandit_24
-  - first:
-      213: -5339539042589159392
-    second: bandit_25
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -190,13 +169,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: bandit_idle_front_0
+      name: bandit_idle_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 855
-        width: 81
-        height: 106
+        x: 0
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -205,20 +184,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dd9149933f83a76439916cae11805707
-      internalID: 282563980
+      spriteID: 98e1bfeb2c51df84b9c0ff1502f310dc
+      internalID: 9099568
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_idle_front_1
+      name: bandit_idle_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 855
-        width: 81
-        height: 105
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -227,20 +206,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e7f73553dcafb3e45a555d44c0d0b576
-      internalID: -1210135794
+      spriteID: 474efbbbecf42774f9c657347c463a0c
+      internalID: 1344258782
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_idle_back_0
+      name: bandit_idle_2
       rect:
         serializedVersion: 2
-        x: 1
-        y: 733
-        width: 81
-        height: 106
+        x: 168
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -249,20 +228,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a1b0e2a93168539438d755829e350dc5
-      internalID: -1491650785
+      spriteID: ebbd72b580a8a1746874f2cd5e42ac5b
+      internalID: -409025547
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_idle_back_1
+      name: bandit_idle_3
       rect:
         serializedVersion: 2
-        x: 84
-        y: 733
-        width: 81
-        height: 105
+        x: 252
+        y: 356
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -271,20 +250,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e8296bb14f57c914d9fe1fd05fcbd1e2
-      internalID: -1344366866
+      spriteID: 9f8d9cdaf86862044b0138fd076cc0aa
+      internalID: 1151029102
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_walk_front_0
+      name: bandit_walk_0
       rect:
         serializedVersion: 2
-        x: 1
-        y: 611
-        width: 81
-        height: 106
+        x: 0
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -293,108 +272,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 222890e0fdb705f49b456b4ba3cbffe2
-      internalID: -1332455934
+      spriteID: 8b69564811acff1448e211b3f6090c3a
+      internalID: -972815854
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_walk_front_1
-      rect:
-        serializedVersion: 2
-        x: 84
-        y: 611
-        width: 81
-        height: 107
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3158045ad73017c4a907c4dda38ac307
-      internalID: -1939516158
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_walk_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 611
-        width: 81
-        height: 106
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 9353538feb245154e8869d2846ef5d21
-      internalID: 1774985785
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_walk_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 611
-        width: 81
-        height: 107
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a8ebb2c57118de24e97b8f29ff8a988b
-      internalID: -2009389636
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_walk_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 489
-        width: 81
-        height: 106
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 78b9a9e22c6b7d64a983206bdfdb747d
-      internalID: 736967982
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_walk_back_1
+      name: bandit_walk_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 489
-        width: 81
-        height: 107
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -403,20 +294,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3ccd35bedce96634597c0e1be5ec06fe
-      internalID: 1689300757
+      spriteID: 657f84111900a6a409c0149a4a406e55
+      internalID: 465197139
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_walk_back_2
+      name: bandit_walk_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 489
-        width: 81
-        height: 106
+        x: 168
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -425,20 +316,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cc4ab0f8a6d1268459704d2301806c37
-      internalID: 836340159
+      spriteID: 138782b6962bc9e4da1273429e95c86e
+      internalID: 1708056444
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_walk_back_3
+      name: bandit_walk_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 489
-        width: 81
-        height: 107
+        x: 252
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -447,20 +338,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 059b8d478476ae6438c23887b8d94aeb
-      internalID: 1054255796
+      spriteID: 1a244015adcd5ab4c818e7e12e3676bb
+      internalID: -1294803143
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_front_0
+      name: bandit_walk_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 367
-        width: 81
-        height: 106
+        x: 336
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -469,20 +360,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ee1504d9717c7dc46bad61ffdae2ccb1
-      internalID: -676267566
+      spriteID: d9eb75bfd391f094f9a2944c13efd734
+      internalID: 986721630
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_front_1
+      name: bandit_walk_5
       rect:
         serializedVersion: 2
-        x: 84
-        y: 367
-        width: 81
-        height: 106
+        x: 420
+        y: 238
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -491,20 +382,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c43acffef95e7d6449aef5147ae4420e
-      internalID: 1448824560
+      spriteID: b95af55e21290d945a56288896188e70
+      internalID: 544029237
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_front_2
+      name: bandit_attack_0
       rect:
         serializedVersion: 2
-        x: 167
-        y: 367
-        width: 81
-        height: 106
+        x: 0
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -513,64 +404,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: d595cf8390cc76d40b53daa3e268bc16
-      internalID: -1137975826
+      spriteID: cc999b26a1f951f49bb2e65dadabf99e
+      internalID: 501571729
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_front_3
-      rect:
-        serializedVersion: 2
-        x: 250
-        y: 367
-        width: 81
-        height: 106
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3f096f55519d2c740a4301a6a4dfae8b
-      internalID: 742009720
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_attack_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 245
-        width: 81
-        height: 106
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3c114d38abb5e1944b6fa696d8770aba
-      internalID: 1902810020
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_attack_back_1
+      name: bandit_attack_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 245
-        width: 81
-        height: 106
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -579,20 +426,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c583ad2720b009440989571405c669e6
-      internalID: 1322831582
+      spriteID: 28e6efc646dd01445bf4e32e1da77aa4
+      internalID: 1878165094
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_back_2
+      name: bandit_attack_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 245
-        width: 81
-        height: 106
+        x: 168
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -601,20 +448,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 532bdda0cfd2b7646af0ca100e662a93
-      internalID: 447581539
+      spriteID: 8c1d928c722bdc14d914a7e3f9b6c72b
+      internalID: -683003175
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_attack_back_3
+      name: bandit_attack_3
       rect:
         serializedVersion: 2
-        x: 250
-        y: 245
-        width: 81
-        height: 106
+        x: 252
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -623,20 +470,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8db9fa61885a681489f053c33ef10a3d
-      internalID: -563965973
+      spriteID: 6c663d875be0d8545855e9ea35116e10
+      internalID: -1113388191
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_die_front_0
+      name: bandit_attack_4
       rect:
         serializedVersion: 2
-        x: 1
-        y: 123
-        width: 81
-        height: 97
+        x: 336
+        y: 120
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -645,20 +492,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 933bf0d525f5d3142bfe9b84df2d3fa4
-      internalID: 971765464
+      spriteID: 764ba8a566d769d429988338e7961182
+      internalID: 1800329937
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_die_front_1
+      name: bandit_die_0
       rect:
         serializedVersion: 2
-        x: 84
-        y: 123
-        width: 81
-        height: 71
+        x: 0
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -667,64 +514,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dc3e53e76628f16419cf581209d0e134
-      internalID: -298375238
+      spriteID: cef4e3653ad30cf47a8a32e55e85ff9e
+      internalID: -1077057919
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_die_front_2
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 123
-        width: 81
-        height: 21
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: c398dc109ae028641b875e9f6d7b16d8
-      internalID: -769882938
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_die_back_0
-      rect:
-        serializedVersion: 2
-        x: 1
-        y: 1
-        width: 81
-        height: 97
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 101bf14c1523e43469769bc4c9d6f821
-      internalID: 14029806
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: bandit_die_back_1
+      name: bandit_die_1
       rect:
         serializedVersion: 2
         x: 84
-        y: 1
-        width: 81
-        height: 71
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -733,20 +536,20 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f3c6cf6da7658c44d8f88d6511176b3e
-      internalID: 1057159881
+      spriteID: 98ca999fdc3173d419325feb43ea605f
+      internalID: 1550605441
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: bandit_die_back_2
+      name: bandit_die_2
       rect:
         serializedVersion: 2
-        x: 167
-        y: 1
-        width: 81
-        height: 21
+        x: 168
+        y: 2
+        width: 82
+        height: 116
       alignment: 7
       pivot: {x: 0.5, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -755,8 +558,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 493ef31587e6868479109ad08b6ca5d4
-      internalID: -719291225
+      spriteID: 821473a1d5d4c744da7c59e8f2dab269
+      internalID: -288148637
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: bandit_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fd3f6e73da9c82441b202893700f32dc
+      internalID: 491773804
       vertices: []
       indices: 
       edges: []
@@ -765,7 +590,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: b9a9553d0ce017249832858bfe6d96f9
+    spriteID: 5b4935d6dffa38140909f8742123831c
     internalID: 0
     vertices: []
     indices: 
@@ -775,32 +600,25 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      bandit_attack_back_0: 1902810020
-      bandit_attack_back_1: 1322831582
-      bandit_attack_back_2: 447581539
-      bandit_attack_back_3: -563965973
-      bandit_attack_front_0: -676267566
-      bandit_attack_front_1: 1448824560
-      bandit_attack_front_2: -1137975826
-      bandit_attack_front_3: 742009720
-      bandit_die_back_0: 14029806
-      bandit_die_back_1: 1057159881
-      bandit_die_back_2: -719291225
-      bandit_die_front_0: 971765464
-      bandit_die_front_1: -298375238
-      bandit_die_front_2: -769882938
-      bandit_idle_back_0: -1491650785
-      bandit_idle_back_1: -1344366866
-      bandit_idle_front_0: 282563980
-      bandit_idle_front_1: -1210135794
-      bandit_walk_back_0: 736967982
-      bandit_walk_back_1: 1689300757
-      bandit_walk_back_2: 836340159
-      bandit_walk_back_3: 1054255796
-      bandit_walk_front_0: -1332455934
-      bandit_walk_front_1: -1939516158
-      bandit_walk_front_2: 1774985785
-      bandit_walk_front_3: -2009389636
+      bandit_attack_0: 501571729
+      bandit_attack_1: 1878165094
+      bandit_attack_2: -683003175
+      bandit_attack_3: -1113388191
+      bandit_attack_4: 1800329937
+      bandit_die_0: -1077057919
+      bandit_die_1: 1550605441
+      bandit_die_2: -288148637
+      bandit_die_3: 491773804
+      bandit_idle_0: 9099568
+      bandit_idle_1: 1344258782
+      bandit_idle_2: -409025547
+      bandit_idle_3: 1151029102
+      bandit_walk_0: -972815854
+      bandit_walk_1: 465197139
+      bandit_walk_2: 1708056444
+      bandit_walk_3: -1294803143
+      bandit_walk_4: 986721630
+      bandit_walk_5: 544029237
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
