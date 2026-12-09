@@ -55,6 +55,13 @@ namespace Pit.Tests.PlayMode
         private const string UnitViewName = "Unit";
 
         private readonly GameScenes _game = new GameScenes();
+        // The gear picture's items, one shipped item per drawn slot.
+        private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
+        {
+            (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
+            (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
+            (EquipmentSlotKind.Cloak, "cloth_cloak"),
+        };
         private float _timeScale;
         private bool _decisionsOff;
 
@@ -140,11 +147,13 @@ namespace Pit.Tests.PlayMode
             // A new hire wears only its class's starting gear: dress the hero in one shipped item per drawn slot for a
             // picture of the gear (the equipment buffer is written as SimTestWorld.Equip does). With the decisions off and
             // everyone stopped, the hero stands alone, so no other unit's bar or number covers it, until no number is left
-            // on screen.
+            // on screen. The views see the write: the test resumes after this frame's world update (whose systems moved the
+            // change version past the last walk's, timeScale 0 or not) and before the presentation's LateTick walk. Equipping
+            // through the item command path would need a stash item instance per piece; the item systems are tested on their own.
             _game.SetDecisions(false);
             _decisionsOff = true;
             StandAlone(world.EntityManager, watched.Index, hero);
-            Dress(world.EntityManager, hero);
+            _game.Dress(world.EntityManager, hero, _gear);
             Time.timeScale = 1f;
             float lonely = Time.time + LoneWaitSeconds;
             // The hero may have moved far on the big field: the follow camera's damping needs time to reach it too.
@@ -254,41 +263,6 @@ namespace Pit.Tests.PlayMode
             }
 
             return true;
-        }
-
-        /// <summary>
-        /// Writes the gear straight into the hero's EquipmentSlot buffer on the main thread, the change-version blind spot
-        /// the guidelines name (section 5, equipment layers): a main-thread write after the views' last walk and before any
-        /// system runs carries that walk's version and is not seen. Here the order makes it seen: the test resumes after this
-        /// frame's world update (whose systems moved the version past the last walk's, timeScale 0 or not) and before the
-        /// presentation's LateTick walk, so the write is newer than the last walk. Equipping through the item command path
-        /// would need a stash item instance per piece; the item systems are tested on their own.
-        /// </summary>
-        private void Dress(EntityManager entityManager, Entity hero)
-        {
-            var gear = new (EquipmentSlotKind Slot, string Item)[]
-            {
-                (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
-                (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
-                (EquipmentSlotKind.Cloak, "cloth_cloak"),
-            };
-            var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
-            foreach (var (slot, item) in gear)
-            {
-                for (int i = 0; i < equipment.Length; i++)
-                {
-                    if (equipment[i].Kind == slot)
-                    {
-                        var dressed = equipment[i];
-                        dressed.ItemId = new ContentId(item);
-                        dressed.Instance = Entity.Null;
-                        equipment[i] = dressed;
-                        break;
-                    }
-                }
-            }
-
-            entityManager.SetComponentEnabled<PermanentStatsChanged>(hero, true);
         }
 
         private void AssertGearShown(UnitViews units, Entity hero)

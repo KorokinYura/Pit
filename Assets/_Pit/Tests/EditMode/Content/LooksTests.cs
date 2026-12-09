@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -28,7 +30,11 @@ namespace Pit.Tests.Content
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const float UnitPixelsPerUnit = 128f;
         private readonly string[] _beasts = { "rat", "rat_king", "wolf" };
-        private readonly string[] _redrawnEnemies = { "rat", "rat_king", "wolf", "bandit" };
+        // Each redrawn enemy's sheet and the art manifest that names its clips, frame rates and hit frame.
+        private readonly (string Name, string Manifest)[] _redrawnEnemies =
+        {
+            ("rat", "beasts.manifest.json"), ("rat_king", "beasts.manifest.json"), ("wolf", "beasts.manifest.json"), ("bandit", "bandit.manifest.json"),
+        };
 
         [Test]
         public void EveryShippedClassAndEnemy_HasCompleteLook()
@@ -178,7 +184,7 @@ namespace Pit.Tests.Content
             Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + "warrior.png"), Is.Null, "the warrior placeholder");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Gear"), Is.False, "the gear placeholders");
             Assert.That(AssetDatabase.IsValidFolder("Assets/_Pit/Art/Placeholders/Appearance"), Is.False, "the hair and beard placeholders");
-            foreach (var name in _redrawnEnemies)
+            foreach (var (name, _) in _redrawnEnemies)
             {
                 Assert.That(AssetDatabase.LoadMainAssetAtPath(PlaceholderFolder + name + ".png"), Is.Null, $"the {name} placeholder");
             }
@@ -444,36 +450,40 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The rat, the rat king and the wolf (New look Task 11) and the bandit (New look Task 12) are redrawn in the new
-        /// art: each cut from its own sheet in Art/Units, the frames in index order as their manifests name them (idle 4,
-        /// walk 6, attack 5, die 4), the manifests' frame rates and hit frame, drawn in their own colors.
+        /// art: each cut from its own sheet in Art/Units, the frames in index order as their manifests (beasts.manifest.json,
+        /// bandit.manifest.json) name them, with the manifests' clip lengths, frame rates and hit frame, drawn in their own colors.
         /// </summary>
         [Test]
         public void RedrawnEnemies_CutFromTheNewArt()
         {
             var looks = ShippedLooks();
-            foreach (var name in _redrawnEnemies)
+            foreach (var (name, manifestFile) in _redrawnEnemies)
             {
                 var (_, look, _) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
-                foreach (var (clip, sprites, count, rate) in new[] { ("idle", look.Idle, 4, 4f), ("walk", look.Walk, 6, 10f), ("attack", look.Attack, 5, 10f), ("die", look.Die, 4, 8f) })
+                var manifest = JObject.Parse(File.ReadAllText(UnitsFolder + manifestFile));
+                var sheet = manifest["sheets"]?[name];
+                Assert.That(sheet, Is.Not.Null, $"{manifestFile} names the {name} sheet");
+                foreach (var (clip, sprites) in new[] { ("idle", look.Idle), ("walk", look.Walk), ("attack", look.Attack), ("die", look.Die) })
                 {
-                    Assert.That(sprites.Frames, Has.Length.EqualTo(count), $"{name} {clip} frames");
-                    Assert.That(sprites.FramesPerSecond, Is.EqualTo(rate), $"{name} {clip} frame rate");
-                    for (int i = 0; i < sprites.Frames.Length; i++)
+                    var frameNames = sheet!["frames"]!.Where(frame => (string?)frame["clip"] == clip).OrderBy(frame => (int)frame["index"]!).Select(frame => (string?)frame["name"]).ToArray();
+                    Assert.That(frameNames, Has.Length.EqualTo((int)manifest["clips"]![clip]!), $"{manifestFile}: {name} {clip} frames as its clip length");
+                    Assert.That(sprites.Frames.Select(frame => frame.name), Is.EqualTo(frameNames), $"{name} {clip}: the manifest's frames in index order");
+                    Assert.That(sprites.FramesPerSecond, Is.EqualTo((float)manifest["frameRates"]![clip]!), $"{name} {clip} frame rate");
+                    foreach (var frame in sprites.Frames)
                     {
-                        Assert.That(sprites.Frames[i].name, Is.EqualTo($"{name}_{clip}_{i}"), $"{name} {clip}: index order");
-                        Assert.That(AssetDatabase.GetAssetPath(sprites.Frames[i]), Is.EqualTo(UnitsFolder + name + ".png"), sprites.Frames[i].name);
+                        Assert.That(AssetDatabase.GetAssetPath(frame), Is.EqualTo(UnitsFolder + name + ".png"), frame.name);
                     }
                 }
 
-                Assert.That(look.AttackHitFrame, Is.EqualTo(2), name);
+                Assert.That(look.AttackHitFrame, Is.EqualTo((int)manifest["attackHitFrame"]!), name);
                 Assert.That(look.Tint, Is.EqualTo(Color.white), $"{name}: drawn in its own colors");
             }
         }
 
-        /// <summary>Point filtered, the placeholders' pixels per unit, pivot at the feet (bottom center).</summary>
+        /// <summary>Point filtered, the unit sheets' pixels per unit, pivot at the feet (bottom center).</summary>
         [Test]
-        public void Placeholders_PointFilteredPivotAtFeet()
+        public void ShippedLooks_PointFilteredPivotAtFeet()
         {
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             var looks = ShippedLooks();
@@ -526,7 +536,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The wolf and the bandit (Large maps Task 9) have complete looks on sheets of their own in Art/Units:
+        /// The wolf and the bandit (Large maps Task 9) have complete looks (their sheets: <see cref="RedrawnEnemies_CutFromTheNewArt"/>):
         /// the wolf drawn about 1.3 times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body
         /// radius stays under half a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
         /// </summary>
@@ -542,7 +552,6 @@ namespace Pit.Tests.Content
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 AssertComplete(look, name);
-                Assert.That(AssetDatabase.GetAssetPath(look.Idle.Frames[0]), Is.EqualTo(UnitsFolder + name + ".png"), name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
@@ -568,7 +577,7 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// Every sheet a shipped look (a body, the fallback, an item) is cut from has the placeholders' pixels per unit,
+        /// Every sheet a shipped look (a body, the fallback, an item) is cut from has the unit sheets' pixels per unit,
         /// twice the map tiles' (one art cell keeps its world size, with twice the detail).
         /// </summary>
         [Test]
@@ -641,7 +650,8 @@ namespace Pit.Tests.Content
         }
 
         /// <summary>
-        /// The bandit shares the humanoid frame, so it is cut like the humanoid set: just above a helmet's top. Its hood
+        /// The bandit shares the humanoid frame (every frame the rig's size, the male body's), so it is cut like the humanoid
+        /// set: just above a helmet's top. Its hood
         /// never rises above the tallest shipped helmet's top in the same frame, and on the first idle frame (where the
         /// health bar sits) it reaches exactly that top, so the bar sits right above the hood as above a helmet.
         /// </summary>
@@ -655,6 +665,12 @@ namespace Pit.Tests.Content
             try
             {
                 var banditFrames = new List<Sprite>(Sprites(bandit));
+                var rigFrame = ShippedAppearance().MaleBody.Idle.Frames[0].rect.size;
+                foreach (var sprite in banditFrames)
+                {
+                    Assert.That(sprite.rect.size, Is.EqualTo(rigFrame), $"{sprite.name}: the humanoid rig's frame size");
+                }
+
                 var helmetTops = new int[banditFrames.Count];
                 for (int i = 0; i < helmetTops.Length; i++)
                 {
@@ -772,7 +788,12 @@ namespace Pit.Tests.Content
         private Texture2D LoadSheet(string path)
         {
             var pixels = new Texture2D(2, 2);
-            Assert.That(pixels.LoadImage(File.ReadAllBytes(path)), Is.True, path);
+            if (!pixels.LoadImage(File.ReadAllBytes(path)))
+            {
+                Object.DestroyImmediate(pixels);
+                Assert.Fail($"{path} does not load as an image");
+            }
+
             return pixels;
         }
 

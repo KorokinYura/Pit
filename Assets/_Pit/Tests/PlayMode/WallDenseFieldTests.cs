@@ -142,9 +142,9 @@ namespace Pit.Tests.PlayMode
         /// <summary>Who the test spawns on screen.</summary>
         private enum Crowd
         {
-            Rats,
+            Rats = 0,
             // Fully geared bearded characters and bandits, every other one.
-            Humanoids,
+            Humanoids = 10,
         }
 
         [UnityTest]
@@ -229,7 +229,10 @@ namespace Pit.Tests.PlayMode
             var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
             if (crowd == Crowd.Humanoids)
             {
-                Dress(entityManager, characters);
+                foreach (var character in characters)
+                {
+                    _game.Dress(entityManager, character, _gear);
+                }
             }
 
             // Every cell on screen, walls included (the walk cells are only the walkable ones).
@@ -263,7 +266,7 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             if (crowd == Crowd.Humanoids)
             {
@@ -275,6 +278,17 @@ namespace Pit.Tests.PlayMode
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
         }
 
+        /// <summary>
+        /// The humanoid case's VContainer update (the debug panel's refresh lists the spawned characters) and garbage
+        /// collection per frame, for the printout; nothing for the rats.
+        /// </summary>
+        private string Overheads(Crowd crowd, RenderedFrames frames)
+        {
+            return crowd == Crowd.Rats
+                ? string.Empty
+                : $"{frames.MarkerTimes("VContainerUpdate", name => name == "VContainerUpdate")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; ";
+        }
+
         private string Describe(Crowd crowd, int characterCount, int fullyDrawn)
         {
             return crowd == Crowd.Rats
@@ -282,31 +296,11 @@ namespace Pit.Tests.PlayMode
                 : $"{characterCount} spawned characters ({fullyDrawn} drawn with body, {_gear.Length} gear sheets, hair and beard) and bandits, every other one, besides the hero and the zones' enemies";
         }
 
-        /// <summary>
-        /// Puts the crowd's gear into every spawned character's equipment slots (a setup shortcut that skips the move
-        /// rules) and flags its permanent stats as changed.
-        /// </summary>
-        private void Dress(EntityManager entityManager, List<Entity> characters)
-        {
-            var layout = default(EquipmentLayout);
-            foreach (var character in characters)
-            {
-                var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
-                foreach (var (slot, item) in _gear)
-                {
-                    int index = layout.SlotOf(slot);
-                    equipment[index] = new EquipmentSlot { Kind = slot, ItemId = new ContentId(item) };
-                }
-
-                entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
-            }
-        }
-
-        /// <summary>How many of the characters' views show every humanoid layer and no helmet.</summary>
+        /// <summary>How many of the characters' views show every humanoid layer, each with a sprite, and no helmet.</summary>
         private int CountFullyDrawn(UnitViews units, List<Entity> characters)
         {
             return characters.Count(character => units.TryGetView(character, out var view)
-                && _humanoidLayers.All(layer => view.Renderers[(int)layer].enabled)
+                && _humanoidLayers.All(layer => view.Renderers[(int)layer].enabled && view.Renderers[(int)layer].sprite != null)
                 && !view.Renderers[(int)UnitLayer.Helmet].enabled);
         }
 
