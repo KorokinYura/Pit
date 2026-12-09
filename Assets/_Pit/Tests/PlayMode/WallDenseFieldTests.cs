@@ -45,8 +45,9 @@ namespace Pit.Tests.PlayMode
     /// batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
     /// chosen, so the wider screen shows, picks and fills more cells. After the warm-up it measures frames until
     /// <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts on those (their average and p99).
-    /// The humanoid case (New look Task 13) fills the same screen with characters drawing every layer a character can show
-    /// at once (body, six gear sheets with the cloak's two, hair and beard) and bandits (one sheet each) instead of rats.
+    /// The humanoid case (New look Task 13) fills the same screen with <see cref="MaxLayeredCharactersOnScreen"/> characters
+    /// drawing every layer a character can show at once (body, six gear sheets with the cloak's two, hair and beard) and
+    /// bandits (one sheet each) for the rest instead of rats.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -58,6 +59,9 @@ namespace Pit.Tests.PlayMode
         private const string BanditKey = "bandit";
         private const string ClassKey = "warrior";
         private const int UnitCount = 250;
+        // Yura's limit (2026-12-09): at most 50 characters (units drawn with appearance and gear layers) are on one screen at
+        // once, more enemies may be. The humanoid crowd spawns this many characters and bandits for the rest of its units.
+        private const int MaxLayeredCharactersOnScreen = 50;
         private const int WarmUpFrames = 120;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
         private const int OrderFrames = 120;
@@ -66,9 +70,10 @@ namespace Pit.Tests.PlayMode
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
         // (24.8 ms at 1920x1080, 22.8 ms at 640x480, 2026-12-08; measurements.md).
         private const double TickFrameP99CeilingMs = 38.0;
-        // The humanoid crowd's p99 bound, at both screen sizes: about 1.5 times the largest measured p99 (24.5 ms at 640x480 in
-        // the third run, 2026-12-09; runs 1 and 2 measured at most 22.4 ms and 21.5 ms; measurements.md).
-        private const double HumanoidTickFrameP99CeilingMs = 37.0;
+        // The humanoid crowd's p99 bound, at both screen sizes: about 1.5 times the largest measured p99, rounded up. Re-derived
+        // only because the crowd changed to Yura's 50 characters (2026-12-09): 22.8 ms at 640x480 in the second of three runs
+        // (it was 37 ms over the ~120-character crowd's 24.5 ms; measurements.md).
+        private const double HumanoidTickFrameP99CeilingMs = 35.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
 
@@ -143,7 +148,7 @@ namespace Pit.Tests.PlayMode
         private enum Crowd
         {
             Rats = 0,
-            // Fully geared bearded characters and bandits, every other one.
+            // MaxLayeredCharactersOnScreen fully geared bearded characters, the rest bandits.
             Humanoids = 10,
         }
 
@@ -270,7 +275,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             if (crowd == Crowd.Humanoids)
             {
-                Assert.That(characters.Count, Is.GreaterThan(UnitCount / 3), "the humanoid crowd spawned about half its units as characters");
+                Assert.That(characters.Count, Is.EqualTo(MaxLayeredCharactersOnScreen), "the humanoid crowd spawned exactly the characters' screen limit");
             }
 
             Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
@@ -293,7 +298,7 @@ namespace Pit.Tests.PlayMode
         {
             return crowd == Crowd.Rats
                 ? "only the hero wears gear, the rest are rats and the zones' enemies"
-                : $"{characterCount} spawned characters ({fullyDrawn} drawn with body, {_gear.Length} gear sheets, hair and beard) and bandits, every other one, besides the hero and the zones' enemies";
+                : $"{characterCount} spawned characters ({fullyDrawn} drawn with body, {_gear.Length} gear sheets, hair and beard; the limit is {MaxLayeredCharactersOnScreen}) and bandits for the rest, besides the hero and the zones' enemies";
         }
 
         /// <summary>How many of the characters' views show every humanoid layer, each with a sprite, and no helmet.</summary>
@@ -447,11 +452,11 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Spawns rats, or characters and bandits every other one (neither tied to a spawn slot nor, the characters, to a
-        /// group), on random screen cells until 250 living units stand on screen, and remembers them for the tear-down
-        /// and the walk orders. A character is a bare warrior (<see cref="CharacterFactory.Create"/>) with a bearded male
-        /// look cycling through the content's hairstyles, beards and skin tones, placed as <see cref="EntryFormation"/>
-        /// places one.
+        /// Spawns rats, or <see cref="MaxLayeredCharactersOnScreen"/> characters spread among bandits (neither tied to a spawn
+        /// slot nor, the characters, to a group), on random screen cells until 250 living units stand on screen, and
+        /// remembers them for the tear-down and the walk orders. A character is a bare warrior
+        /// (<see cref="CharacterFactory.Create"/>) with a bearded male look cycling through the content's hairstyles, beards
+        /// and skin tones, placed as <see cref="EntryFormation"/> places one.
         /// </summary>
         private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, Crowd crowd, ref Random random)
         {
@@ -473,6 +478,9 @@ namespace Pit.Tests.PlayMode
             var before = new HashSet<Entity>(_game.Living(location.Index));
             // Units already there count only away from the edges, like the spawn cells, so a small camera move keeps 250 on screen.
             int missing = UnitCount - CountOnScreen(entityManager, location, scene, projection, ScreenMargin);
+            // A character every stride-th spawn until the limit is made, so the characters are spread among the bandits.
+            int stride = math.max(1, missing / MaxLayeredCharactersOnScreen);
+            int made = 0;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var factory = new UnitFactory(commands);
             var characterFactory = new CharacterFactory(commands);
@@ -480,15 +488,16 @@ namespace Pit.Tests.PlayMode
             {
                 ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
                 var position = grid.ToWorld(cells[random.NextInt(cells.Count)]);
-                if (crowd == Crowd.Humanoids && i % 2 == 0)
+                if (crowd == Crowd.Humanoids && made < MaxLayeredCharactersOnScreen && i % stride == 0)
                 {
                     var look = new Appearance
                     {
                         Body = BodyType.Male,
-                        Hair = looks.Hairstyles[i / 2 % looks.Hairstyles.Length].Id,
-                        Beard = looks.Beards[i / 2 % looks.Beards.Length].Id,
-                        Skin = looks.SkinTones[i / 2 % looks.SkinTones.Length].Id,
+                        Hair = looks.Hairstyles[made % looks.Hairstyles.Length].Id,
+                        Beard = looks.Beards[made % looks.Beards.Length].Id,
+                        Skin = looks.SkinTones[made % looks.SkinTones.Length].Id,
                     };
+                    made++;
                     var character = characterFactory.Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
                     factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp);
                 }
