@@ -26,7 +26,7 @@ MonoBehaviour:
     MagicCritChance: 0
     MagicCritPower: 200
     CastSpeed: 100
-  BodyRadius: 0.45
+  BodyRadius: 0.6
   Look:
     Idle:
       Frames:

@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Units;
@@ -504,8 +505,8 @@ namespace Pit.Tests.Content
         /// <summary>
         /// A body is drawn larger than its physical body (Yura, 2026-12-08): about 1.5 times as wide as its footprint
         /// projects (a ground diameter is √2/2 as wide on screen on the 2:1 grid, so 2·r·√2/2 = r·√2), and never narrower.
-        /// The rat king is drawn wider still (<see cref="RatKing_DrawnAboutTwiceARat"/>). Both appearance bodies (and so
-        /// every humanoid sheet, cut at their frame size) are about 1.5 times the warrior's footprint.
+        /// Both appearance bodies (and so every humanoid sheet, cut at their frame size) are about 1.5 times the warrior's
+        /// footprint.
         /// </summary>
         [Test]
         public void ShippedBodies_DrawnLargerThanTheirFootprint()
@@ -525,7 +526,7 @@ namespace Pit.Tests.Content
             float warriorRadius = looks.Find(shipped => shipped.Name == "warrior").Radius;
             looks.Add(("male body", appearance.MaleBody, warriorRadius));
             looks.Add(("female body", appearance.FemaleBody, warriorRadius));
-            foreach (var name in new[] { "warrior", "male body", "female body", "rat", "wolf", "bandit" })
+            foreach (var name in new[] { "warrior", "male body", "female body", "rat", "rat_king", "wolf", "bandit" })
             {
                 var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
                 foreach (var sprite in Sprites(look))
@@ -537,8 +538,7 @@ namespace Pit.Tests.Content
 
         /// <summary>
         /// The wolf and the bandit (Large maps Task 9) have complete looks (their sheets: <see cref="RedrawnEnemies_CutFromTheNewArt"/>):
-        /// the wolf drawn about 1.3 times as wide as a rat, the bandit as wide as the humanoid rig (the warrior). Each body
-        /// radius stays under half a cell, so two enemies of a zone on neighboring cells (1.0 apart) don't touch.
+        /// the wolf drawn about 1.3 times as wide as a rat, the bandit as wide as the humanoid rig (the warrior).
         /// </summary>
         [Test]
         public void ShippedLooks_WolfAndBandit_Complete()
@@ -549,15 +549,30 @@ namespace Pit.Tests.Content
 
             foreach (var (name, width) in new[] { ("wolf", 1.3f * ratWidth), ("bandit", warriorWidth) })
             {
-                var (_, look, radius) = looks.Find(shipped => shipped.Name == name);
+                var (_, look, _) = looks.Find(shipped => shipped.Name == name);
                 Assert.That(look, Is.Not.Null, $"{name} ships with a look");
                 AssertComplete(look, name);
                 foreach (var sprite in Sprites(look))
                 {
                     Assert.That(sprite.bounds.size.x, Is.EqualTo(width).Within(0.05f * width), $"{name}: {sprite.name}");
                 }
+            }
+        }
 
-                Assert.That(radius, Is.LessThan(0.5f), $"{name}: bodies on neighboring zone cells don't touch");
+        /// <summary>
+        /// An enemy whose zone has more than one cell has a radius under half a cell, so two of them on neighboring cells
+        /// (1.0 apart) don't touch. A one-cell zone has no neighboring cells.
+        /// </summary>
+        [Test]
+        public void ShippedEnemies_OnNeighboringZoneCells_DontTouch()
+        {
+            var definitions = new ContentAssetConverter(new MapReader()).Convert(new ShippedContent().LoadCatalog().Assets);
+            var zones = definitions.Locations.SelectMany(location => location.SpawnZones).Where(zone => zone.Cells.Count > 1).ToList();
+
+            Assert.That(zones, Is.Not.Empty);
+            foreach (var zone in zones)
+            {
+                Assert.That(definitions.Enemies.Find(enemy => enemy.Key == zone.Enemy).BodyRadius, Is.LessThan(0.5f), zone.Enemy);
             }
         }
 
