@@ -7,7 +7,7 @@ namespace Pit.DevTools
     /// <summary>One character as the debug panel shows it.</summary>
     public sealed class CharacterRow : IEntityRow
     {
-        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isDead, ControlMode mode, float searchRadius, IReadOnlyList<string> inventory)
+        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isDead, ControlMode mode, float searchRadius, Appearance appearance, string hairKey, string beardKey, string skinKey, IReadOnlyList<string> inventory)
         {
             Entity = entity;
             Name = name;
@@ -22,6 +22,10 @@ namespace Pit.DevTools
             IsDead = isDead;
             Mode = mode;
             SearchRadius = searchRadius;
+            Appearance = appearance;
+            HairKey = hairKey;
+            BeardKey = beardKey;
+            SkinKey = skinKey;
             Inventory = inventory;
         }
 
@@ -59,6 +63,15 @@ namespace Pit.DevTools
 
         /// <summary>How far autobattle looks for enemies and loot (edge distance).</summary>
         public float SearchRadius { get; }
+
+        public Appearance Appearance { get; }
+
+        public string HairKey { get; }
+
+        /// <summary><see cref="CharacterView.NoBeard"/> for none.</summary>
+        public string BeardKey { get; }
+
+        public string SkinKey { get; }
 
         /// <summary>Non-empty slots in slot order: "rat_tail ×12", with " (locked)" after a locked one.</summary>
         public IReadOnlyList<string> Inventory { get; }

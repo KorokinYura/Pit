@@ -55,6 +55,7 @@ namespace Pit.Save
             foreach (var character in SortByPersistentId(entities, query))
             {
                 var data = entities.GetComponentData<Character>(character);
+                var look = entities.GetComponentData<Appearance>(character);
                 var record = new CharacterRecord
                 {
                     Id = entities.GetComponentData<PersistentId>(character).Value,
@@ -63,6 +64,10 @@ namespace Pit.Save
                     Level = data.Level,
                     Xp = data.Xp,
                     Control = entities.GetComponentData<Control>(character).Mode,
+                    Body = look.Body,
+                    Hair = look.Hair.Value,
+                    Beard = look.Beard.Value,
+                    Skin = look.Skin.Value,
                     HealThresholdPercent = entities.GetComponentData<HealThreshold>(character).Percent,
                     SearchRadius = entities.GetComponentData<SearchRadius>(character).Value,
                     IsFallen = entities.IsComponentEnabled<Fallen>(character),

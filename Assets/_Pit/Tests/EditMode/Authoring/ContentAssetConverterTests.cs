@@ -77,6 +77,54 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void Convert_Appearance_KeysInAssetOrder()
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short" });
+            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_long" });
+            appearance.Beards.Add(new AppearanceOption { Key = "beard_full" });
+            appearance.SkinTones.Add(new SkinTone { Key = "skin_light", Color = Color.white });
+
+            var content = new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { appearance });
+
+            Assert.That(content.Appearance, Is.Not.Null);
+            Assert.That(content.Appearance!.Key, Is.EqualTo("appearance"));
+            Assert.That(content.Appearance.Hairstyles, Is.EqualTo(new[] { "hair_short", "hair_long" }));
+            Assert.That(content.Appearance.Beards, Is.EqualTo(new[] { "beard_full" }));
+            Assert.That(content.Appearance.SkinTones, Is.EqualTo(new[] { "skin_light" }));
+        }
+
+        [Test]
+        public void Convert_TwoAppearanceAssets_Throws()
+        {
+            var first = Create<AppearanceAsset>("appearance");
+            var second = Create<AppearanceAsset>("more_appearance");
+
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { first, second }), Throws.ArgumentException.With.Message.Contains("more_appearance"));
+        }
+
+        /// <summary>The shipped skin tones are the colours the art was drawn for (sRGB 0-255).</summary>
+        [Test]
+        public void ShippedAppearance_SkinColours()
+        {
+            var appearance = new ShippedContent().LoadCatalog().Assets.Find(asset => asset is AppearanceAsset) as AppearanceAsset;
+
+            Assert.That(appearance, Is.Not.Null, "the catalog lists the appearance asset");
+            var expected = new Dictionary<string, Color32>
+            {
+                ["skin_light"] = new Color32(240, 196, 164, 255),
+                ["skin_fair"] = new Color32(226, 172, 134, 255),
+                ["skin_tan"] = new Color32(196, 140, 100, 255),
+                ["skin_dark"] = new Color32(140, 96, 70, 255),
+            };
+            Assert.That(appearance!.SkinTones.Count, Is.EqualTo(expected.Count));
+            foreach (var tone in appearance.SkinTones)
+            {
+                Assert.That((Color32)tone.Color, Is.EqualTo(expected[tone.Key]), tone.Key);
+            }
+        }
+
+        [Test]
         public void ClassAsset_DefaultsTo5PercentAnd200()
         {
             var stats = Create<ClassAsset>("warrior").BaseStats;

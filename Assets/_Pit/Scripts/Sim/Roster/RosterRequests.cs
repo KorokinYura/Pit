@@ -100,6 +100,13 @@ namespace Pit.Sim.Roster
         public float Value;
     }
 
+    /// <summary>Sets a character's whole look, anywhere; an unknown option or a beard on a female body is rejected.</summary>
+    public struct SetAppearanceRequest : IComponentData
+    {
+        public Entity Character;
+        public Appearance Value;
+    }
+
     /// <summary>Sets a group's autobattle target mode, anywhere.</summary>
     public struct SetGroupTacticsRequest : IComponentData
     {

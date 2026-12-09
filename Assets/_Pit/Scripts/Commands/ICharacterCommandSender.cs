@@ -1,9 +1,10 @@
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using Unity.Entities;
 
 namespace Pit.Commands
 {
-    /// <summary>Character setup commands (skill bar, heal threshold, search distance, skills); invalid ones come back as CommandRejectedEvents.</summary>
+    /// <summary>Character setup commands (skill bar, heal threshold, search distance, skills, look); invalid ones come back as CommandRejectedEvents.</summary>
     public interface ICharacterCommandSender
     {
         /// <summary>Puts a skill or an item into a skill-bar slot; both none clear it.</summary>
@@ -17,5 +18,8 @@ namespace Pit.Commands
 
         /// <summary>In the hub only; pays the skill's gold and takes its book from the stash when the class entry asks for them.</summary>
         void LearnSkill(Entity character, ContentId skillId);
+
+        /// <summary>Anywhere; the whole look at once, of the content's options (no beard on a female body).</summary>
+        void SetAppearance(Entity character, Appearance appearance);
     }
 }

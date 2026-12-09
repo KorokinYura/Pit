@@ -217,7 +217,7 @@ namespace Pit.Save
                 var name = new FixedString64Bytes();
                 name.CopyFromTruncated(record.Name ?? string.Empty);
                 var stats = GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, level);
-                var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, _config, _decisions);
+                var character = new CharacterFactory(_commands).Create(record.Id, name, ref characterClass, stats, AppearanceOf(record), _config, _decisions);
                 _commands.SetComponent(character, new Character { ClassId = characterClass.Id, Level = level, Xp = Math.Max(0, record.Xp) });
                 _commands.SetComponent(character, new Control { Mode = ControlOf(record) });
                 _commands.SetComponent(character, new HealThreshold { Percent = HealThresholdOf(record) });
@@ -235,6 +235,61 @@ namespace Pit.Save
                 {
                     _fallen.Add(character, record);
                 }
+            }
+
+            /// <summary>
+            /// The saved look, part by part: a missing part (id 0, a save written before looks were kept) loads as its default
+            /// (the first hairstyle or skin tone, no beard) silently; an unknown body or option loads as that default, and a
+            /// beard on a female body as none, each with a warning.
+            /// </summary>
+            private Appearance AppearanceOf(CharacterRecord record)
+            {
+                ref var options = ref _content.Value.Appearance;
+                var look = options.Default;
+                if (Enum.IsDefined(typeof(BodyType), record.Body))
+                {
+                    look.Body = record.Body;
+                }
+                else
+                {
+                    Warn($"Character '{record.Name}' has an unknown body {(int)record.Body}; it is loaded as {look.Body}.");
+                }
+
+                var hair = new ContentId(record.Hair);
+                if (options.HasHairstyle(hair))
+                {
+                    look.Hair = hair;
+                }
+                else if (!hair.IsNone)
+                {
+                    Warn($"Character '{record.Name}' has an unknown hairstyle {record.Hair}; it is loaded with the first one.");
+                }
+
+                var skin = new ContentId(record.Skin);
+                if (options.HasSkinTone(skin))
+                {
+                    look.Skin = skin;
+                }
+                else if (!skin.IsNone)
+                {
+                    Warn($"Character '{record.Name}' has an unknown skin tone {record.Skin}; it is loaded with the first one.");
+                }
+
+                var beard = new ContentId(record.Beard);
+                if (!beard.IsNone && !options.HasBeard(beard))
+                {
+                    Warn($"Character '{record.Name}' has an unknown beard {record.Beard}; it is loaded without one.");
+                }
+                else if (!beard.IsNone && look.Body == BodyType.Female)
+                {
+                    Warn($"Character '{record.Name}' has a beard on a female body; it is loaded without one.");
+                }
+                else
+                {
+                    look.Beard = beard;
+                }
+
+                return look;
             }
 
             /// <summary>An unknown mode (the loader takes any SaveGame, not only parsed JSON) loads as Auto, with a warning.</summary>

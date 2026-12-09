@@ -34,6 +34,17 @@ namespace Pit.Tests.Core
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
         }
 
+        /// <summary>
+        /// A look changes no rule, so it is set last among the commands, after the hire that rolled the first one (and
+        /// after turning in quests, the chain's previous end).
+        /// </summary>
+        [TestCase(typeof(SetAppearanceSystem), typeof(HireCharacterSystem))]
+        [TestCase(typeof(SetAppearanceSystem), typeof(Pit.Sim.Quests.TurnInQuestSystem))]
+        public void CommandGroup_SetAppearanceComesLast(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation.Follow;
@@ -19,7 +20,8 @@ namespace Pit.DevTools
     /// only the rows whose set of entities changed. It never writes the world: every button makes exactly one sender call
     /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows, a target mode button sends that
     /// mode), a search distance slider hands its
-    /// value to <see cref="SearchRadiusEdits"/>, which sends it, and each display toggle sets one
+    /// value to <see cref="SearchRadiusEdits"/>, which sends it, a look picker sends the character's look with the picked
+    /// part changed (the female body without a beard), and each display toggle sets one
     /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
@@ -31,6 +33,7 @@ namespace Pit.DevTools
         private readonly Recruiter _recruiter;
         private readonly ISimCommandSender _commands;
         private readonly IItemCommandSender _items;
+        private readonly ICharacterCommandSender _characterCommands;
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly CameraRig _camera;
@@ -45,7 +48,7 @@ namespace Pit.DevTools
         private DebugSnapshot? _snapshot;
         private float _nextRefresh;
 
-        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, SearchRadiusEdits radiusEdits, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
+        public DebugPanel(UIDocument document, DebugSnapshotReader reader, GroupDraft draft, QuickStart quickStart, Recruiter recruiter, ISimCommandSender commands, IItemCommandSender items, ICharacterCommandSender characterCommands, SearchRadiusEdits radiusEdits, Selection selection, CameraRig camera, PointerBlockers blockers, PanelPointer pointer, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
         {
             _document = document;
             _reader = reader;
@@ -54,6 +57,7 @@ namespace Pit.DevTools
             _recruiter = recruiter;
             _commands = commands;
             _items = items;
+            _characterCommands = characterCommands;
             _radiusEdits = radiusEdits;
             _selection = selection;
             _camera = camera;
@@ -195,6 +199,10 @@ namespace Pit.DevTools
             for (int i = 0; i < rows.Count; i++)
             {
                 var row = rows[i];
+                // Choices first: setting them may reset a value that Show then sets.
+                SetChoices(_characters[i].Hair, snapshot.AppearanceKeys.Hairstyles);
+                SetChoices(_characters[i].Beard, snapshot.AppearanceKeys.Beards);
+                SetChoices(_characters[i].Skin, snapshot.AppearanceKeys.SkinTones);
                 // As Selection takes it: a living member of the watched group, in its location.
                 bool isSelectable = row.Group != Entity.Null && row.Group == watched && row.MaxHealth > 0 && row.Health > 0;
                 _characters[i].Show(row, isSelectable, _selection.Selected == row.Entity, _draft.Contains(row.Entity), !_radiusEdits.IsEditing(row.Entity, snapshot.Tick));
@@ -238,6 +246,35 @@ namespace Pit.DevTools
             };
             view.Unload.clicked += () => _items.Unload(character);
             view.SearchRadius.RegisterValueChangedCallback(change => _radiusEdits.Want(character, change.newValue));
+            view.Body.RegisterValueChangedCallback(change =>
+            {
+                var look = view.CurrentAppearance;
+                if (Enum.TryParse(change.newValue, out BodyType body))
+                {
+                    look.Body = body;
+                    // A woman has no beard: the look stays one the simulation takes.
+                    look.Beard = body == BodyType.Female ? default : look.Beard;
+                    SendLook(view, look);
+                }
+            });
+            view.Hair.RegisterValueChangedCallback(change =>
+            {
+                var look = view.CurrentAppearance;
+                look.Hair = OptionOf(change.newValue);
+                SendLook(view, look);
+            });
+            view.Beard.RegisterValueChangedCallback(change =>
+            {
+                var look = view.CurrentAppearance;
+                look.Beard = change.newValue == CharacterView.NoBeard ? default : OptionOf(change.newValue);
+                SendLook(view, look);
+            });
+            view.Skin.RegisterValueChangedCallback(change =>
+            {
+                var look = view.CurrentAppearance;
+                look.Skin = OptionOf(change.newValue);
+                SendLook(view, look);
+            });
             view.Draft.RegisterValueChangedCallback(change =>
             {
                 if (change.newValue != _draft.Contains(character))
@@ -272,6 +309,18 @@ namespace Pit.DevTools
             }
 
             return view;
+        }
+
+        private void SendLook(CharacterView view, Appearance look)
+        {
+            _characterCommands.SetAppearance(view.Entity, look);
+            view.KeepSent(look);
+        }
+
+        /// <summary>The option with this key; none for an empty key (a picker without choices).</summary>
+        private ContentId OptionOf(string key)
+        {
+            return string.IsNullOrEmpty(key) ? default : new ContentId(key);
         }
 
         /// <summary>

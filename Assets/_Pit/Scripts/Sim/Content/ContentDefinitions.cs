@@ -23,6 +23,24 @@ namespace Pit.Sim.Content
         public List<ShopDefinition> Shops = new List<ShopDefinition>();
         public List<RecipeDefinition> Recipes = new List<RecipeDefinition>();
         public List<QuestDefinition> Quests = new List<QuestDefinition>();
+        /// <summary>The characters' look options; null for content without them (most test content): hires then get the default look.</summary>
+        public AppearanceDefinition? Appearance;
+    }
+
+    /// <summary>
+    /// The options a character's look is made of, each a key (never renamed: saves keep their ids). The first hairstyle and
+    /// skin tone are the defaults; no beard is the default <see cref="ContentId"/>, never an entry.
+    /// </summary>
+    public sealed class AppearanceDefinition
+    {
+        /// <summary>The asset's name, for the build's messages.</summary>
+        public string Key = string.Empty;
+        /// <summary>At least one.</summary>
+        public List<string> Hairstyles = new List<string>();
+        /// <summary>Male bodies only; may be empty.</summary>
+        public List<string> Beards = new List<string>();
+        /// <summary>At least one.</summary>
+        public List<string> SkinTones = new List<string>();
     }
 
     public sealed class ClassDefinition

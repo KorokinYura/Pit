@@ -1,4 +1,5 @@
 using Pit.Sim.Quests;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
@@ -25,6 +26,8 @@ namespace Pit.Sim.Content
         public BlobArray<QuestBlob> Quests;
         /// <summary>Indices into <see cref="Locations"/> in definition order; registry indices follow it.</summary>
         public BlobArray<int> LocationOrder;
+        /// <summary>The characters' look options; empty lists for content without them.</summary>
+        public AppearanceOptions Appearance;
 
         public int FindClass(ContentId id) => Find(ref Classes, id);
 
@@ -109,6 +112,100 @@ namespace Pit.Sim.Content
 
             return -1;
         }
+    }
+
+    /// <summary>
+    /// The options a character's look is made of, each list in content order (not sorted by id: the first hairstyle and
+    /// skin tone are the defaults). Empty lists only for content without appearance; the build rejects empty hairstyles or
+    /// skin tones otherwise. No key appears twice across the lists.
+    /// </summary>
+    public struct AppearanceOptions
+    {
+        public BlobArray<AppearanceOptionBlob> Hairstyles;
+        /// <summary>Male bodies only; no beard is the default ContentId, never an entry.</summary>
+        public BlobArray<AppearanceOptionBlob> Beards;
+        public BlobArray<AppearanceOptionBlob> SkinTones;
+
+        /// <summary>The look of a character with no saved one: the male body, the first hairstyle and skin tone, no beard.</summary>
+        public Appearance Default => new Appearance
+        {
+            Body = BodyType.Male,
+            Hair = Hairstyles.Length > 0 ? Hairstyles[0].Id : default,
+            Skin = SkinTones.Length > 0 ? SkinTones[0].Id : default,
+        };
+
+        public bool HasHairstyle(ContentId id) => Contains(ref Hairstyles, id);
+
+        public bool HasBeard(ContentId id) => Contains(ref Beards, id);
+
+        public bool HasSkinTone(ContentId id) => Contains(ref SkinTones, id);
+
+        /// <summary>A known body with a listed hairstyle and skin tone, and a listed beard or none (always none on a female body).</summary>
+        public bool IsValid(in Appearance look)
+        {
+            bool isKnownBody = look.Body == BodyType.Male || look.Body == BodyType.Female;
+            bool isBeardValid = look.Beard.IsNone || (look.Body == BodyType.Male && HasBeard(look.Beard));
+            return isKnownBody && isBeardValid && HasHairstyle(look.Hair) && HasSkinTone(look.Skin);
+        }
+
+        /// <summary>
+        /// A new character's look: <see cref="Roll"/> with the seed hashed from its PersistentId (both halves) and the
+        /// simulation's seed (SimConfig.RandomSeed), so the same seed and the same hires give the same looks.
+        /// </summary>
+        public Appearance RollFor(ulong persistentId, uint simulationSeed)
+        {
+            return Roll(math.hash(new uint3((uint)persistentId, (uint)(persistentId >> 32), simulationSeed)));
+        }
+
+        /// <summary>
+        /// A random look from its own seed, never from SimRandom: a local Random picks the body, the hairstyle and the
+        /// skin tone, each option equally likely, then for a male body a beard or none, each half the time (a beard then
+        /// equally likely among the beards). An empty list draws nothing and leaves that part none.
+        /// </summary>
+        public Appearance Roll(uint seed)
+        {
+            // CreateFromIndex hashes the index and takes any value but uint.MaxValue.
+            var random = Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
+            var look = new Appearance { Body = random.NextBool() ? BodyType.Female : BodyType.Male };
+            look.Hair = Pick(ref Hairstyles, ref random);
+            look.Skin = Pick(ref SkinTones, ref random);
+            if (look.Body == BodyType.Male && Beards.Length > 0 && random.NextBool())
+            {
+                look.Beard = Pick(ref Beards, ref random);
+            }
+
+            return look;
+        }
+
+        private ContentId Pick(ref BlobArray<AppearanceOptionBlob> options, ref Random random)
+        {
+            return options.Length > 0 ? options[random.NextInt(options.Length)].Id : default;
+        }
+
+        private bool Contains(ref BlobArray<AppearanceOptionBlob> options, ContentId id)
+        {
+            if (id.IsNone)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < options.Length; i++)
+            {
+                if (options[i].Id == id)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+
+    /// <summary>One appearance option: its id, and its key for display and debugging (no rule reads it).</summary>
+    public struct AppearanceOptionBlob
+    {
+        public ContentId Id;
+        public FixedString64Bytes Key;
     }
 
     /// <summary>A main-slot item a new character starts wearing, and the equipment layout slot it goes into.</summary>

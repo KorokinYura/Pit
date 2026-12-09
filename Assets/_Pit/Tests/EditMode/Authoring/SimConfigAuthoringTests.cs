@@ -246,6 +246,17 @@ namespace Pit.Tests.Authoring
             Assert.That(_authoring.CreateRandom().Value.state, Is.Not.EqualTo(0u));
         }
 
+        /// <summary>The config carries the seed SimRandom starts from (the hires' looks are rolled from it), 0 read as 1.</summary>
+        [TestCase(0u, 1u)]
+        [TestCase(42u, 42u)]
+        public void SimConfig_CarriesTheRandomSeed(uint seed, uint expected)
+        {
+            _authoring.RandomSeed = seed;
+
+            Assert.That(_authoring.CreateSimConfig().RandomSeed, Is.EqualTo(expected));
+            Assert.That(_authoring.CreateRandom().Value.state, Is.EqualTo(new Unity.Mathematics.Random(expected).state));
+        }
+
         private int[] ChancesOf(EnhancementRules rules)
         {
             var chances = new int[rules.SuccessChancePermille.Length];

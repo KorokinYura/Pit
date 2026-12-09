@@ -5,9 +5,10 @@ using Unity.Entities;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// The definition keys of classes, items, enemies and locations, read from the content blob on first use, once it
-    /// exists, and again whenever the content entity is replaced (in the editor a SubScene is streamed in again during
-    /// play when its baked content changed); "?" for an id it doesn't know, and for every id while there is no content.
+    /// The definition keys of classes, items, enemies, locations and look options, read from the content blob on first
+    /// use, once it exists, and again whenever the content entity is replaced (in the editor a SubScene is streamed in
+    /// again during play when its baked content changed); "?" for an id it doesn't know, and for every id while there is
+    /// no content.
     /// </summary>
     public sealed class ContentKeys
     {
@@ -65,7 +66,19 @@ namespace Pit.DevTools
                 keys[blob.Locations[i].Id] = blob.Locations[i].Key.ToString();
             }
 
+            AddKeys(ref blob.Appearance.Hairstyles, keys);
+            AddKeys(ref blob.Appearance.Beards, keys);
+            AddKeys(ref blob.Appearance.SkinTones, keys);
+
             return keys;
+        }
+
+        private void AddKeys(ref BlobArray<AppearanceOptionBlob> options, Dictionary<ContentId, string> keys)
+        {
+            for (int i = 0; i < options.Length; i++)
+            {
+                keys[options[i].Id] = options[i].Key.ToString();
+            }
         }
     }
 }

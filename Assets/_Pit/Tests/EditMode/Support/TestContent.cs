@@ -21,6 +21,7 @@ namespace Pit.Tests.Support
             AddItems(content);
             AddLocations(content);
             AddQuests(content);
+            AddAppearance(content);
             return content;
         }
 
@@ -249,6 +250,18 @@ namespace Pit.Tests.Support
         private StatModifier Flat(StatType stat, int value)
         {
             return new StatModifier { Stat = stat, Flat = value };
+        }
+
+        /// <summary>The shipped appearance options, in the shipped order (the first hairstyle and skin tone are the defaults).</summary>
+        private void AddAppearance(ContentDefinitions content)
+        {
+            content.Appearance = new AppearanceDefinition
+            {
+                Key = "appearance",
+                Hairstyles = new List<string> { "hair_short", "hair_long", "hair_cropped", "hair_tail" },
+                Beards = new List<string> { "beard_full", "beard_short", "beard_mustache" },
+                SkinTones = new List<string> { "skin_light", "skin_fair", "skin_tan", "skin_dark" },
+            };
         }
 
         private void AddQuests(ContentDefinitions content)

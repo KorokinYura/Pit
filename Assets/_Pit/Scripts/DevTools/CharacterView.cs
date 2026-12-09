@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Globalization;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -14,6 +16,12 @@ namespace Pit.DevTools
         public const string UnloadName = "unload";
         public const string DraftName = "draft";
         public const string SearchRadiusName = "search-radius";
+        public const string BodyName = "body";
+        public const string HairName = "hair";
+        public const string BeardName = "beard";
+        public const string SkinName = "skin";
+        /// <summary>The beard picker's choice for no beard.</summary>
+        public const string NoBeard = "none";
 
         private readonly Label _progress = new Label();
         private readonly Label _health = new Label();
@@ -36,6 +44,10 @@ namespace Pit.DevTools
             buttons.Add(Unload);
             Root.Add(buttons);
             Root.Add(SearchRadius);
+            Root.Add(Body);
+            Root.Add(Hair);
+            Root.Add(Beard);
+            Root.Add(Skin);
             Root.Add(Draft);
             Root.Add(_inventory);
         }
@@ -58,6 +70,30 @@ namespace Pit.DevTools
         /// </summary>
         public Slider SearchRadius { get; }
 
+        /// <summary>The body picker: the body types by name.</summary>
+        public DropdownField Body { get; } = new DropdownField("Body") { name = BodyName, choices = new List<string>(Enum.GetNames(typeof(BodyType))) };
+
+        /// <summary>The look pickers; <see cref="DebugPanel"/> sets their choices and sends each pick (until Plan 05's character editor).</summary>
+        public DropdownField Hair { get; } = new DropdownField("Hair") { name = HairName };
+
+        /// <summary><see cref="NoBeard"/> and the beards.</summary>
+        public DropdownField Beard { get; } = new DropdownField("Beard") { name = BeardName };
+
+        public DropdownField Skin { get; } = new DropdownField("Skin") { name = SkinName };
+
+        /// <summary>
+        /// The look as of the last refresh or the last pick sent since; a pick sends it with the picked part changed, so a
+        /// second pick before the next refresh keeps the first one. A refresh shows the world's look again (a rejected
+        /// pick reverts there).
+        /// </summary>
+        public Appearance CurrentAppearance { get; private set; }
+
+        /// <summary>Records a look just sent as the one the next pick starts from.</summary>
+        public void KeepSent(Appearance look)
+        {
+            CurrentAppearance = look;
+        }
+
         /// <summary>The mode as of the last refresh; the mode button switches to the other one.</summary>
         public ControlMode CurrentMode { get; private set; }
 
@@ -65,6 +101,11 @@ namespace Pit.DevTools
         public void Show(CharacterRow row, bool isSelectable, bool isSelected, bool isDrafted, bool showsSearchRadius)
         {
             CurrentMode = row.Mode;
+            CurrentAppearance = row.Appearance;
+            Body.SetValueWithoutNotify(row.Appearance.Body.ToString());
+            Hair.SetValueWithoutNotify(row.HairKey);
+            Beard.SetValueWithoutNotify(row.BeardKey);
+            Skin.SetValueWithoutNotify(row.SkinKey);
             Root.text = $"{row.Name} · {row.ClassKey} · Lv {row.Level} · {row.Place}{(row.IsDead ? " · dead" : string.Empty)}";
             _progress.text = $"XP {row.Xp} / {row.XpToNext}";
             _health.text = row.IsDead ? "HP: dead" : row.MaxHealth > 0 ? $"HP {row.Health} / {row.MaxHealth}" : "HP: not in a location";

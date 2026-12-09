@@ -362,6 +362,91 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Appearance_SavedAndLoaded()
+        {
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_mustache"), Skin = new ContentId("skin_tan") };
+            var save = SaveOf(world =>
+            {
+                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
+                world.Tick();
+            });
+            var record = save.Characters.Single();
+            Assert.That(record.Body, Is.EqualTo(BodyType.Male));
+            Assert.That(record.Hair, Is.EqualTo(Id("hair_tail")));
+            Assert.That(record.Beard, Is.EqualTo(Id("beard_mustache")));
+            Assert.That(record.Skin, Is.EqualTo(Id("skin_tan")));
+            Assert.That(_serializer.Serialize(save), Does.Contain("\"Male\""), "the body is written as a name");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(look));
+        }
+
+        /// <summary>A save written before appearance was kept: the male body, the first hairstyle and skin tone, no beard, no warning.</summary>
+        [Test]
+        public void OldSave_NoAppearance_LoadsFirstOptions()
+        {
+            var save = SaveOf(world =>
+            {
+                var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") };
+                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
+                world.Tick();
+            });
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.Body)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Hair)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Beard)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Skin)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        /// <summary>An unknown body or an option that no longer exists loads as that part's default (no beard for a beard), with a warning each.</summary>
+        [Test]
+        public void Load_UnknownAppearanceOption_DefaultWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = (BodyType)7;
+            record.Hair = Id("hair_gone");
+            record.Beard = Id("beard_gone");
+            record.Skin = Id("skin_gone");
+
+            // Not through JSON: the serializer refuses an undefined body name; the loader takes any SaveGame.
+            using var sim = new SimTestWorld(ticks: 1);
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(4));
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_FemaleWithBeard_NoBeardWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = BodyType.Female;
+            record.Hair = Id("hair_long");
+            record.Beard = Id("beard_full");
+            record.Skin = Id("skin_fair");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void TargetMode_SavedAndLoaded()
         {
             var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Spread));
