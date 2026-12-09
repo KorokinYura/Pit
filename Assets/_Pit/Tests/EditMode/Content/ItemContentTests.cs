@@ -108,6 +108,19 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_StartingCloakAndHood_TakeTheCloakAndHelmetSlots()
+        {
+            var definitions = new TestContent().Create();
+            Class(definitions, "warrior").StartingGear.AddRange(new[] { "cloth_cloak", "cloth_hood" });
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            ref var gear = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].StartingGear;
+            var layout = default(EquipmentLayout);
+            Assert.That((gear[0].Slot, gear[1].Slot), Is.EqualTo((layout.SlotOf(EquipmentSlotKind.Cloak), layout.SlotOf(EquipmentSlotKind.Helmet))));
+        }
+
+        [Test]
         public void Build_TwoOneHandedStartingWeapons_TakeBothHands()
         {
             var definitions = new TestContent().Create();
@@ -202,6 +215,7 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Armor), Is.True);
             Assert.That(fit.IsMain(EquipmentType.Gloves), Is.True);
             Assert.That(fit.IsMain(EquipmentType.Boots), Is.True);
+            Assert.That(fit.IsMain(EquipmentType.Cloak), Is.True);
             Assert.That(fit.IsMain(EquipmentType.Ring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);

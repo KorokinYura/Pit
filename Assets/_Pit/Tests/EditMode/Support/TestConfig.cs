@@ -19,6 +19,7 @@ namespace Pit.Tests.Support
             return new SimConfig
             {
                 TicksPerSecond = 10,
+                RandomSeed = 1,
                 GroundItemDespawnTicks = 600,
                 InventorySlotCount = 20,
                 SkillBarSlotCount = 8,

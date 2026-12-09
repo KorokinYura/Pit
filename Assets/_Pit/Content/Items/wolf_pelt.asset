@@ -25,37 +25,29 @@ MonoBehaviour:
   Look:
     Worn:
       Idle:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Walk:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Attack:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Die:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
     OffHand:
       Idle:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Walk:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Attack:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
       Die:
-        Front: []
-        Back: []
+        Frames: []
         FramesPerSecond: 8
     Tint: {r: 1, g: 1, b: 1, a: 1}
   ScrollCategory: 0

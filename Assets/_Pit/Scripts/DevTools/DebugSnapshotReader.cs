@@ -61,6 +61,7 @@ namespace Pit.DevTools
                 ComponentType.ReadOnly<GroupMember>(),
                 ComponentType.ReadOnly<Control>(),
                 ComponentType.ReadOnly<SearchRadius>(),
+                ComponentType.ReadOnly<Appearance>(),
                 ComponentType.ReadOnly<PersistentId>(),
                 ComponentType.ReadOnly<InventorySlot>());
             _groups = Query(
@@ -113,7 +114,7 @@ namespace Pit.DevTools
             bool hasDecisions = _decisions.TryGetSingleton<DecisionRules>(out var decisions);
             var rejections = new List<string>(_rejections);
             rejections.Reverse();
-            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), rejections);
+            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), _keys.Appearance, rejections);
         }
 
         private List<CharacterRow> ReadCharacters()
@@ -136,6 +137,8 @@ namespace Pit.DevTools
                     maxHealth = _entityManager.GetComponentData<FinalStats>(entity).Value.MaxHp;
                 }
 
+                var look = _entityManager.GetComponentData<Appearance>(entity);
+
                 rows.Add(new CharacterRow(
                     entity,
                     _entityManager.GetComponentData<CharacterName>(entity).Value.ToString(),
@@ -150,6 +153,10 @@ namespace Pit.DevTools
                     isDead,
                     _entityManager.GetComponentData<Control>(entity).Mode,
                     _entityManager.GetComponentData<SearchRadius>(entity).Value,
+                    look,
+                    _keys.Of(look.Hair),
+                    look.Beard.IsNone ? CharacterView.NoBeard : _keys.Of(look.Beard),
+                    _keys.Of(look.Skin),
                     ReadInventory(entity)));
             }
 

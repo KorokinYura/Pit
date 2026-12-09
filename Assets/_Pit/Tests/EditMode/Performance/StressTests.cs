@@ -44,7 +44,7 @@ namespace Pit.Tests.Performance
         private const double BigFieldWorstTickCeilingMs = 20.0;
         // The game's cadence: rendered frames per second.
         private const int FramesPerSecond = 60;
-        private const int GearPerCharacter = 4;
+        private const int LayersPerCharacter = 4;
 
         private const int WarmUpTicks = 100;
         private const int MeasuredTicks = 600;
@@ -222,7 +222,8 @@ namespace Pit.Tests.Performance
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
             var projection = new IsoProjection(rig.Scene);
-            using var views = CreateViews(sim, rig, watched, clock, projection);
+            using var views = CreateViews(sim, rig, watched, clock, projection, out var bodies);
+            using var ownedBodies = bodies;
 
             // The game's cadence: 60 rendered frames a second, so several frames per tick (the first of them sees the new
             // tick, the others only interpolate and animate). The first frame creates the pooled views; the measured
@@ -284,6 +285,7 @@ namespace Pit.Tests.Performance
             double movedShare = (double)movedViews / (measuredTicks * characterCount);
             int visibleCount = views.Visible.Count;
             var drawn = DrawnAsGearedWarriors(views, rig, characters);
+            int bearded = CountShown(views, characters, UnitLayer.Beard);
 
             // The watched location switches to crowd1: every view goes back to the pool and crowd1's units take them.
             sim.Observe(otherGroup);
@@ -296,15 +298,17 @@ namespace Pit.Tests.Performance
             // above also pays the JIT of the view code).
             sim.Observe(group);
             sim.Tick();
-            using var freshViews = CreateViews(sim, rig, watched, clock, projection);
+            using var freshViews = CreateViews(sim, rig, watched, clock, projection, out var freshBodies);
+            using var ownedFreshBodies = freshBodies;
             watched.Refresh();
             double freshMs = MeasureMs(() => freshViews.Sync(now + frameSeconds));
 
-            // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x flips every view
-            // between the front and back frames at once.
-            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {GearPerCharacter} gear layers each, walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
+            // The shuttle turns everyone on a leg's first tick (tick % legTicks == 0): walking -x after +x mirrors every view at
+            // once. Since units are drawn from the front only (New look Task 6) a turn only mirrors and writes no sprites.
+            TestContext.WriteLine($"[Stress] {visibleCount} visible geared warrior views (body + {LayersPerCharacter} layers each: weapon, armor, boots, and a helmet or (every other one) the hair, plus the beard on the {bearded} bearded; walking; {movedShare:P0} moved per tick, {FramesPerSecond} frames per second, {frameMs.Count} frames): {millisecondsPerSync:F3} ms per view sync (average), worst {worstMs:F3} ms (tick {worstTick % legTicks} of a {legTicks}-tick shuttle leg, {(isWorstFirstOfTick ? "the tick's first frame" : "a later frame of the tick")}), first frame (creates the views) {firstFrameMs:F3} ms, first frame after a location switch ({switchedCount} views) {switchMs:F3} ms, first frame of a second view set (creates the views, compiled) {freshMs:F3} ms");
             Assert.That(visibleCount, Is.EqualTo(characterCount), "every character stayed visible");
-            Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four gear layers");
+            Assert.That(drawn, Is.EqualTo(characterCount), "every view draws the warrior's look with its four layers (the helmet or the hair)");
+            Assert.That(bearded, Is.GreaterThan(0), "the crowd draws beards too");
             Assert.That(switchedCount, Is.EqualTo(otherEnemyCount + 1), "the other location's units are drawn after the switch");
             Assert.That(movedShare, Is.GreaterThan(0.95), "the views moved during the measured ticks");
             Assert.That(millisecondsPerSync, Is.LessThan(ViewSyncCeilingMs));
@@ -341,7 +345,8 @@ namespace Pit.Tests.Performance
             int ticksPerSecond = sim.GetSingleton<SimConfig>().TicksPerSecond;
             var watched = new WatchedLocation(sim.World);
             var clock = new TickClock(sim.World);
-            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene));
+            using var views = CreateViews(sim, rig, watched, clock, new IsoProjection(rig.Scene), out var bodies);
+            using var ownedBodies = bodies;
 
             // The warm-up lets the fight start (the rats close in and the first ones fall).
             const int warmUpTicks = 60;
@@ -563,8 +568,9 @@ namespace Pit.Tests.Performance
         }
 
         /// <summary>
-        /// Hires warriors (the shipped warrior's look) named geared0.., each wearing a shipped weapon, helmet, armor and boots
-        /// with looks.
+        /// Hires warriors (the shipped warrior's look) named geared0.., each wearing a shipped weapon, armor and boots with
+        /// looks; every even one also a helmet, so every odd one is bareheaded and draws its hair (the crowd draws both the
+        /// helmet and the hair layer).
         /// </summary>
         private Entity[] HireGeared(SimTestWorld sim, int count)
         {
@@ -573,7 +579,11 @@ namespace Pit.Tests.Performance
             {
                 characters[i] = sim.Hire($"geared{i}", "warrior");
                 sim.Equip(characters[i], "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
-                sim.Equip(characters[i], "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+                if (i % 2 == 0)
+                {
+                    sim.Equip(characters[i], "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+                }
+
                 sim.Equip(characters[i], "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
                 sim.Equip(characters[i], "cloth_boots", _layout.SlotOf(EquipmentSlotKind.Boots));
             }
@@ -582,20 +592,25 @@ namespace Pit.Tests.Performance
             return characters;
         }
 
-        private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection)
+        private UnitViews CreateViews(SimTestWorld sim, PresentationRig rig, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies)
         {
-            return rig.CreateUnitViews(sim, watched, clock, projection, out _);
+            return rig.CreateUnitViews(sim, watched, clock, projection, out bodies);
         }
 
-        /// <summary>How many of the characters' views draw the shipped warrior's look with their four gear layers shown.</summary>
+        /// <summary>
+        /// How many of the characters' views draw a shipped appearance body (the warrior's rig) with their four layers over it
+        /// shown: weapon, armor, boots, and the helmet or (bareheaded) the hair.
+        /// </summary>
         private int DrawnAsGearedWarriors(UnitViews views, PresentationRig rig, Entity[] characters)
         {
-            Assert.That(rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True, "the shipped warrior");
+            var appearance = rig.Assets.Appearance;
+            Assert.That(appearance, Is.Not.Null, "the shipped appearance");
             int drawn = 0;
             foreach (var character in characters)
             {
-                if (views.TryGetView(character, out var view) && view.Look == warrior!.Look
-                    && view.Renderers[(int)UnitLayer.MainHand].enabled && view.Renderers[(int)UnitLayer.Helmet].enabled
+                if (views.TryGetView(character, out var view) && (view.Look == appearance!.MaleBody || view.Look == appearance.FemaleBody)
+                    && view.Renderers[(int)UnitLayer.MainHand].enabled
+                    && view.Renderers[(int)UnitLayer.Helmet].enabled != view.Renderers[(int)UnitLayer.Hair].enabled
                     && view.Renderers[(int)UnitLayer.Armor].enabled && view.Renderers[(int)UnitLayer.Boots].enabled)
                 {
                     drawn++;
@@ -603,6 +618,21 @@ namespace Pit.Tests.Performance
             }
 
             return drawn;
+        }
+
+        /// <summary>How many of the characters' views show a layer.</summary>
+        private int CountShown(UnitViews views, Entity[] characters, UnitLayer layer)
+        {
+            int count = 0;
+            foreach (var character in characters)
+            {
+                if (views.TryGetView(character, out var view) && view.Renderers[(int)layer].enabled)
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private int CountPlaying(UnitViews views, UnitClip clip)

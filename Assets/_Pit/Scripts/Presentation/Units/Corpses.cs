@@ -100,7 +100,7 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Plays each corpse's die clip, fades it (from its look's tint alpha) once it has lain
+        /// Plays each corpse's die clip, fades it (from its body tint's alpha) once it has lain
         /// <see cref="PresentationConfig.CorpseSeconds"/> after the clip, and releases it when the fade is over.
         /// </summary>
         private void Animate(EntityViewSet<UnitView> unitViews, float now)
@@ -119,7 +119,7 @@ namespace Pit.Presentation.Units
                 if (fading > 0f)
                 {
                     float share = 1f - fading / _config.CorpseFadeSeconds;
-                    var color = view.Look!.Tint;
+                    var color = view.BodyTint;
                     color.a *= share;
                     view.Body.color = color;
                     _layers.Fade(view, share);
@@ -148,7 +148,7 @@ namespace Pit.Presentation.Units
         private void ReleaseAt(EntityViewSet<UnitView> unitViews, int index)
         {
             var view = _views[index];
-            view.Body.color = view.Look!.Tint;
+            view.Body.color = view.BodyTint;
             _layers.Clear(view);
             view.HealthBar.gameObject.SetActive(true);
             unitViews.Release(view);

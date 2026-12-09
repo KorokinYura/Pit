@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 not started (a fresh thread starts it).
+**Status:** approved by Yura (2026-12-08, plan PR #29); M1 "bodies stay" done (Tasks 1–5 and 5b, PR #31); M2 "the new character look" done (Tasks 6, 7, 8a, 8b, 10 and the milestone review fixes, PR #32; Task 9's art sample approved by Yura); M3 not started (a fresh thread starts it).
 
 **Goal:** A character that dies lies where it fell until Rejoin (no longer sent to the hub), a rejoined first member walks back to its group before it leads again, and every unit is redrawn in the reference style Yura chose: drawn from the front only, two bare humanoid bodies (male and female) with hair, beard and skin tone per character, a new drawn cloak slot and a hood, and the enemies redrawn to match.
 
@@ -440,6 +440,6 @@ A cloud session (skills: `superpowers:brainstorming` only if Yura reopens a choi
 
 **Reviewers:** performance, design
 
-- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned.
-- [ ] **Step 2:** Design docs: the "Planned: the new character look" section becomes the current "Character graphics" rules; README state paragraph; roadmap.
+- [ ] **Step 1:** The rendered performance tests on the big field and the wall-dense field through `tools/run-editmode-tests.ps1` (editor closed), the 16:9 runs included; record them in `docs/architecture/measurements.md`; a ceiling that fails goes to Yura with the numbers before anything is tuned. Add a rendered humanoid crowd case: the wall-dense field with geared characters and bandits (each drawing body, gear, hair and beard) on screen instead of rats, both screen sizes; record its tick-frame average and p99, draw calls and SetPass calls next to the rat run's, and give it ceilings per guidelines §6 (`FrameCeilingMs` on the tick frames' average, a p99 ceiling about 1.5 times the measured tick-frame p99, rounded up). Re-check the units atlas's page count (`measurements.md`, "Units atlas pages") after the enemies are redrawn.
+- [ ] **Step 2:** Design docs: the "The new character look" section merges into the current "Character graphics" rules once the enemies are redrawn; README state paragraph; roadmap.
 - [ ] **Step 3: Commit** `docs: the new look measured and documented (New look Task 13)`, then the M3 PR, then the whole-`main` review by every role (`superpowers:dispatching-parallel-agents`).

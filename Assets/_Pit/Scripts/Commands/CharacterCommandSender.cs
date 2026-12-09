@@ -33,5 +33,10 @@ namespace Pit.Commands
         {
             _writer.Write(new LearnSkillRequest { Character = character, SkillId = skillId });
         }
+
+        public void SetAppearance(Entity character, Appearance appearance)
+        {
+            _writer.Write(new SetAppearanceRequest { Character = character, Value = appearance });
+        }
     }
 }

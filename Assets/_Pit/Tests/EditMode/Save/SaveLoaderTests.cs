@@ -362,6 +362,91 @@ namespace Pit.Tests.Save
         }
 
         [Test]
+        public void Appearance_SavedAndLoaded()
+        {
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_mustache"), Skin = new ContentId("skin_tan") };
+            var save = SaveOf(world =>
+            {
+                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
+                world.Tick();
+            });
+            var record = save.Characters.Single();
+            Assert.That(record.Body, Is.EqualTo(BodyType.Male));
+            Assert.That(record.Hair, Is.EqualTo(Id("hair_tail")));
+            Assert.That(record.Beard, Is.EqualTo(Id("beard_mustache")));
+            Assert.That(record.Skin, Is.EqualTo(Id("skin_tan")));
+            Assert.That(_serializer.Serialize(save), Does.Contain("\"Male\""), "the body is written as a name");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(look));
+        }
+
+        /// <summary>A save written before appearance was kept: the male body, the first hairstyle and skin tone, no beard, no warning.</summary>
+        [Test]
+        public void OldSave_NoAppearance_LoadsFirstOptions()
+        {
+            var save = SaveOf(world =>
+            {
+                var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") };
+                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
+                world.Tick();
+            });
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                Assert.That(character.Remove(nameof(CharacterRecord.Body)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Hair)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Beard)), Is.True);
+                Assert.That(character.Remove(nameof(CharacterRecord.Skin)), Is.True);
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        /// <summary>An unknown body or an option that no longer exists loads as that part's default (no beard for a beard), with a warning each.</summary>
+        [Test]
+        public void Load_UnknownAppearanceOption_DefaultWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = (BodyType)7;
+            record.Hair = Id("hair_gone");
+            record.Beard = Id("beard_gone");
+            record.Skin = Id("skin_gone");
+
+            // Not through JSON: the serializer refuses an undefined body name; the loader takes any SaveGame.
+            using var sim = new SimTestWorld(ticks: 1);
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(4));
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_FemaleWithBeard_NoBeardWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = BodyType.Female;
+            record.Hair = Id("hair_long");
+            record.Beard = Id("beard_full");
+            record.Skin = Id("skin_fair");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void TargetMode_SavedAndLoaded()
         {
             var save = SaveOf(world => world.SetGroupTargetMode(world.CreateGroup(world.Hire("a", "warrior")), GroupTargetMode.Spread));
@@ -545,6 +630,32 @@ namespace Pit.Tests.Save
             sim.AssertNoBodyLeaks();
         }
 
+        /// <summary>
+        /// A group saved in a location that no longer exists stays in the hub: its dead member loads living, one warning for
+        /// the group names the location and the member (it is not warned about again), and no body anywhere.
+        /// </summary>
+        [Test]
+        public void Load_GroupSavedInUnknownLocation_StaysInHubMembersLiving()
+        {
+            var save = SaveWithFallenMember();
+            save.Groups.Single().LocationId = Id("removed_location");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+            sim.Tick(2);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1), string.Join("; ", report.Warnings));
+            Assert.That(report.Warnings[0], Does.Contain("unknown location"));
+            Assert.That(report.Warnings[0], Does.Contain("'a'"), "the fallen member is named once, in the group's warning");
+            Assert.That(sim.EntityManager.GetComponentData<Group>(GroupOf(sim, "a")).Location, Is.EqualTo(Entity.Null));
+            foreach (string name in new[] { "a", "b" })
+            {
+                Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(sim.FindCharacter(name)), Is.False);
+            }
+
+            Assert.That(sim.Bodies(), Is.Empty);
+            sim.AssertNoBodyLeaks();
+        }
+
         [Test]
         public void Load_FallenInThePool_LoadedLivingWithWarning()
         {
@@ -696,6 +807,35 @@ namespace Pit.Tests.Save
             Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, false) }));
             Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[2].IsEmpty, Is.True);
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
+        }
+
+        /// <summary>
+        /// A save from before the cloak slot (eleven slots, indices 0–10) loads with every item where it was and the
+        /// appended cloak slot empty, without a warning: slots are only appended, so no saved index moves.
+        /// </summary>
+        [Test]
+        public void OldSave_ElevenSlots_LoadsWithEmptyCloak()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var hero = save.Characters[0];
+            hero.Equipment.Clear();
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = Id("leather_cap") });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 7, ItemId = Id("copper_ring") });
+            Assert.That(hero.Equipment.Max(slot => slot.Slot), Is.LessThan(11), "precondition: only the old slots");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var layout = default(EquipmentLayout);
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a")).AsNativeArray().ToArray();
+            Assert.That(equipment, Has.Length.EqualTo(12));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[2].ItemId, Is.EqualTo(new ContentId("leather_cap")));
+            Assert.That(equipment[7].ItemId, Is.EqualTo(new ContentId("copper_ring")));
+            int cloak = layout.SlotOf(EquipmentSlotKind.Cloak);
+            Assert.That(equipment[cloak].Kind, Is.EqualTo(EquipmentSlotKind.Cloak));
+            Assert.That(equipment[cloak].IsEmpty, Is.True, "the new cloak slot is empty");
+            Assert.That(report.Warnings, Is.Empty);
         }
 
         [Test]

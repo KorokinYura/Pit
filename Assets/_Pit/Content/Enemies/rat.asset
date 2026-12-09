@@ -29,46 +29,29 @@ MonoBehaviour:
   BodyRadius: 0.3
   Look:
     Idle:
-      Front:
+      Frames:
       - {fileID: -1826587561, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: 36153226, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      Back:
-      - {fileID: -104058386, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: 1188695705, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       FramesPerSecond: 3
     Walk:
-      Front:
+      Frames:
       - {fileID: 1033147853, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: -2056552883, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: 721960458, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: -780771414, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      Back:
-      - {fileID: 594708044, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: -1276557591, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: -2133398339, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: -580315395, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       FramesPerSecond: 8
     Attack:
-      Front:
+      Frames:
       - {fileID: 342763610, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: -1816757710, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: -515528584, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: 1388206864, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      Back:
-      - {fileID: -388776779, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: 1877279285, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: 1634859165, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: 1864720533, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       FramesPerSecond: 10
     Die:
-      Front:
+      Frames:
       - {fileID: -204109604, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: 13922310, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       - {fileID: 68558907, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      Back:
-      - {fileID: -213736155, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: -944122927, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
-      - {fileID: -1650836526, guid: 00e143e88d1e20141bf9373d5918f940, type: 3}
       FramesPerSecond: 8
     AttackHitFrame: 2
     Tint: {r: 1, g: 1, b: 1, a: 1}

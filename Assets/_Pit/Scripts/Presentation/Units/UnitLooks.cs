@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using UnityEngine;
 
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The look a unit is drawn with: its class's or enemy's look from the content assets, with
+    /// The look a unit is drawn with: a character's appearance body (its class's look without an appearance) tinted with
+    /// its skin tone, or an enemy's look, from the content assets, with
     /// <see cref="PresentationConfig.FallbackLook"/> for content without an asset and in place of each incomplete clip
     /// (an attack clip whose hit frame is outside it takes the fallback's hit frame too). Each look is checked once and
     /// remembered; a substitution is logged once per look. Each look's pick bounds are read once too.
@@ -17,6 +19,10 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly Dictionary<ContentId, BodyLook> _classes = new Dictionary<ContentId, BodyLook>();
         private readonly Dictionary<ContentId, BodyLook> _enemies = new Dictionary<ContentId, BodyLook>();
+        private readonly Dictionary<ContentId, Color> _skins = new Dictionary<ContentId, Color>();
+        // The appearance's bodies, checked on first use.
+        private BodyLook? _male;
+        private BodyLook? _female;
         // By reference: a look is a content asset's object or the fallback, never rebuilt while the presentation runs.
         private readonly Dictionary<BodyLook, Rect> _pickBounds = new Dictionary<BodyLook, Rect>();
 
@@ -41,6 +47,40 @@ namespace Pit.Presentation.Units
             return look;
         }
 
+        /// <summary>
+        /// A character's look: its appearance's body (<see cref="AppearanceAsset.MaleBody"/> or
+        /// <see cref="AppearanceAsset.FemaleBody"/>, completed from the fallback as a class look is), or its class look
+        /// when it has none. <see cref="UnitStyler"/> passes none for content without an appearance asset.
+        /// </summary>
+        public BodyLook ForCharacter(ContentId classId, Appearance? appearance)
+        {
+            if (appearance == null)
+            {
+                return ForClass(classId);
+            }
+
+            var asset = _assets.Appearance!;
+
+            // Only a known body (AppearanceOptions.IsKnownBody) reaches here; anything but female draws the default, male.
+            return appearance.Value.Body == BodyType.Female
+                ? _female ??= Complete(asset.FemaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.FemaleBody)}")
+                : _male ??= Complete(asset.MaleBody, $"Appearance '{asset.name}' {nameof(AppearanceAsset.MaleBody)}");
+        }
+
+        /// <summary>
+        /// The body layer's color: the look's tint, times the character's skin tone color when it is drawn with an
+        /// appearance (an unknown skin tone leaves the tint alone, logged once per id).
+        /// </summary>
+        public Color TintOf(BodyLook look, Appearance? appearance)
+        {
+            if (appearance == null)
+            {
+                return look.Tint;
+            }
+
+            return look.Tint * SkinOf(appearance.Value.Skin);
+        }
+
         public BodyLook ForEnemy(ContentId id)
         {
             if (!_enemies.TryGetValue(id, out var look))
@@ -54,14 +94,14 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// Where a click hits a body drawn with the look, relative to its feet and unscaled: the bounds of the look's first
-        /// idle front frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
+        /// idle frame (its trimmed mesh). One area for every frame and facing, so a click never misses on a frame
         /// change; read once per look.
         /// </summary>
         public Rect PickBoundsOf(in BodyLook look)
         {
             if (!_pickBounds.TryGetValue(look, out var bounds))
             {
-                var sprite = look.Idle.Front[0].bounds;
+                var sprite = look.Idle.Frames[0].bounds;
                 bounds = new Rect(sprite.min.x, sprite.min.y, sprite.size.x, sprite.size.y);
                 _pickBounds.Add(look, bounds);
             }
@@ -90,7 +130,7 @@ namespace Pit.Presentation.Units
             AddIfIncomplete(incomplete, "Die", fallback.Die);
             if (incomplete.Count > 0)
             {
-                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, front and back of different lengths, or the hit frame outside the attack clip. Units drawn with them will fail.");
+                Debug.LogError($"PresentationConfig.FallbackLook has incomplete clips ({string.Join(", ", incomplete)}): no frames, a missing frame, or the hit frame outside the attack clip. Units drawn with them will fail.");
             }
         }
 
@@ -100,6 +140,26 @@ namespace Pit.Presentation.Units
             {
                 incomplete.Add(name);
             }
+        }
+
+        private Color SkinOf(ContentId id)
+        {
+            if (!_skins.TryGetValue(id, out var color))
+            {
+                color = Color.white;
+                if (_assets.TryGetSkinTone(id, out var tone))
+                {
+                    color = tone.Color;
+                }
+                else
+                {
+                    Debug.LogWarning($"No skin tone with content id {id.Value} in the appearance asset; the body is drawn with its look's tint alone.");
+                }
+
+                _skins.Add(id, color);
+            }
+
+            return color;
         }
 
         private BodyLook Missing(string kind, ContentId id)
@@ -138,7 +198,7 @@ namespace Pit.Presentation.Units
                 return look;
             }
 
-            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, front and back of different lengths, or the hit frame outside the attack clip; drawn with the fallback look's.");
+            Debug.LogWarning($"{owner} has incomplete clips ({string.Join(", ", replaced)}): no frames, a missing frame, or the hit frame outside the attack clip; drawn with the fallback look's.");
             return complete;
         }
 

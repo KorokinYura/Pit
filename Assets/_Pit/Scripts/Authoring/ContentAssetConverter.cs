@@ -61,6 +61,14 @@ namespace Pit.Authoring
                     case QuestAsset quest:
                         content.Quests.Add(ToDefinition(quest));
                         break;
+                    case AppearanceAsset appearance:
+                        if (content.Appearance != null)
+                        {
+                            throw new ArgumentException($"'{appearance.name}' is a second appearance asset; the catalog lists one ('{content.Appearance.Key}').", nameof(assets));
+                        }
+
+                        content.Appearance = ToDefinition(appearance);
+                        break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
                     default:
@@ -69,6 +77,17 @@ namespace Pit.Authoring
             }
 
             return content;
+        }
+
+        private AppearanceDefinition ToDefinition(AppearanceAsset asset)
+        {
+            return new AppearanceDefinition
+            {
+                Key = asset.name,
+                Hairstyles = asset.Hairstyles.ConvertAll(option => option.Key),
+                Beards = asset.Beards.ConvertAll(option => option.Key),
+                SkinTones = asset.SkinTones.ConvertAll(tone => tone.Key),
+            };
         }
 
         private ClassDefinition ToDefinition(ClassAsset asset)

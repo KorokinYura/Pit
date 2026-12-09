@@ -69,11 +69,69 @@ namespace Pit.Sim.Content
                 RejectBadCrystals(definitions, economy, ids);
                 RejectLongEnemyReach(definitions, decisions);
                 BuildQuests(ref builder, ref root, definitions.Quests, ids);
+                BuildAppearance(ref builder, ref root.Appearance, definitions.Appearance);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
             {
                 builder.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// The look options in content order. Content without them gets empty lists; with them, hairstyles and skin tones
+        /// must not be empty, no key may appear twice, in one list or across them, and none may be
+        /// <see cref="AppearanceOptions.ReservedKey"/> (ArgumentException naming the asset).
+        /// </summary>
+        private void BuildAppearance(ref BlobBuilder builder, ref AppearanceOptions target, AppearanceDefinition? definition)
+        {
+            if (definition == null)
+            {
+                builder.Allocate(ref target.Hairstyles, 0);
+                builder.Allocate(ref target.Beards, 0);
+                builder.Allocate(ref target.SkinTones, 0);
+                return;
+            }
+
+            if (definition.Hairstyles.Count == 0 || definition.SkinTones.Count == 0)
+            {
+                throw new ArgumentException($"Appearance '{definition.Key}' needs at least one hairstyle and one skin tone.");
+            }
+
+            var seen = new HashSet<ContentId>();
+            BuildAppearanceOptions(ref builder, ref target.Hairstyles, definition.Hairstyles, definition.Key, seen);
+            BuildAppearanceOptions(ref builder, ref target.Beards, definition.Beards, definition.Key, seen);
+            BuildAppearanceOptions(ref builder, ref target.SkinTones, definition.SkinTones, definition.Key, seen);
+        }
+
+        private void BuildAppearanceOptions(ref BlobBuilder builder, ref BlobArray<AppearanceOptionBlob> target, List<string> keys, string assetKey, HashSet<ContentId> seen)
+        {
+            var options = builder.Allocate(ref target, keys.Count);
+            for (int i = 0; i < keys.Count; i++)
+            {
+                var key = keys[i];
+                if (string.IsNullOrEmpty(key))
+                {
+                    throw new ArgumentException($"Appearance '{assetKey}' has an option without a key.");
+                }
+
+                if (key == AppearanceOptions.ReservedKey)
+                {
+                    throw new ArgumentException($"Appearance '{assetKey}': the key '{key}' is reserved for no option; rename it.");
+                }
+
+                var id = new ContentId(key);
+                if (id.IsNone)
+                {
+                    throw new ArgumentException($"Appearance '{assetKey}': the key '{key}' hashes to 0, which means \"none\"; rename it.");
+                }
+
+                if (!seen.Add(id))
+                {
+                    throw new ArgumentException($"Appearance '{assetKey}' lists the key '{key}' twice.");
+                }
+
+                options[i] = new AppearanceOptionBlob { Id = id, Key = ToFixedKey(key) };
             }
         }
 

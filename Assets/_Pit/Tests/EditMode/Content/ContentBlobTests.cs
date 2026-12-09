@@ -85,6 +85,97 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void Build_DuplicateAppearanceKey_Throws()
+        {
+            var inOneList = new TestContent().Create();
+            inOneList.Appearance!.Hairstyles.Add("hair_long");
+            Assert.That(() => new ContentBlobBuilder().Build(inOneList), Throws.ArgumentException.With.Message.Contains("hair_long").And.Message.Contains("'appearance'"), "twice in one list");
+
+            var acrossLists = new TestContent().Create();
+            acrossLists.Appearance!.Beards.Add("skin_tan");
+            Assert.That(() => new ContentBlobBuilder().Build(acrossLists), Throws.ArgumentException.With.Message.Contains("skin_tan").And.Message.Contains("'appearance'"), "in two lists");
+        }
+
+        /// <summary>"none" is the debug panel's beard choice for no beard, so no option may take it.</summary>
+        [TestCase("hair")]
+        [TestCase("beard")]
+        [TestCase("skin")]
+        public void Build_AppearanceKeyNone_Throws(string list)
+        {
+            var definitions = new TestContent().Create();
+            var appearance = definitions.Appearance!;
+            var keys = list == "hair" ? appearance.Hairstyles : list == "beard" ? appearance.Beards : appearance.SkinTones;
+            keys.Add("none");
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("'none'"));
+        }
+
+        [Test]
+        public void Build_EmptyHairstylesOrSkinTones_Throws()
+        {
+            var noHair = new TestContent().Create();
+            noHair.Appearance!.Hairstyles.Clear();
+            Assert.That(() => new ContentBlobBuilder().Build(noHair), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("hairstyle"));
+
+            var noSkin = new TestContent().Create();
+            noSkin.Appearance!.SkinTones.Clear();
+            Assert.That(() => new ContentBlobBuilder().Build(noSkin), Throws.ArgumentException.With.Message.Contains("'appearance'").And.Message.Contains("skin tone"));
+        }
+
+        [Test]
+        public void Build_NoBeards_Allowed()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Appearance!.Beards.Clear();
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.Value.Appearance.Beards.Length, Is.EqualTo(0));
+        }
+
+        /// <summary>The lists keep their content order: the first hairstyle and skin tone are the defaults.</summary>
+        [Test]
+        public void Build_AppearanceOptions_InContentOrder()
+        {
+            using var blob = new ContentBlobBuilder().Build(new TestContent().Create());
+            ref var options = ref blob.Value.Appearance;
+
+            Assert.That(options.Hairstyles.Length, Is.EqualTo(4));
+            Assert.That(options.Hairstyles[0].Id, Is.EqualTo(new ContentId("hair_short")));
+            Assert.That(options.Hairstyles[0].Key.ToString(), Is.EqualTo("hair_short"));
+            Assert.That(options.Hairstyles[3].Id, Is.EqualTo(new ContentId("hair_tail")));
+            Assert.That(options.Beards[2].Id, Is.EqualTo(new ContentId("beard_mustache")));
+            Assert.That(options.SkinTones[0].Id, Is.EqualTo(new ContentId("skin_light")));
+            var expected = new Pit.Sim.Roster.Appearance { Body = Pit.Sim.Roster.BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(options.Default, Is.EqualTo(expected));
+        }
+
+        /// <summary>Content without appearance options (most test content) builds; its default look has no options.</summary>
+        [Test]
+        public void Build_WithoutAppearance_EmptyOptions()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Appearance = null;
+
+            using var blob = new ContentBlobBuilder().Build(definitions);
+
+            Assert.That(blob.Value.Appearance.Hairstyles.Length, Is.EqualTo(0));
+            Assert.That(blob.Value.Appearance.Roll(5), Is.EqualTo(default(Pit.Sim.Roster.Appearance)));
+        }
+
+        /// <summary>The shipped options match the art already drawn; keys are never renamed (saves keep their ids).</summary>
+        [Test]
+        public void ShippedAppearance_KeysInShippedOrder()
+        {
+            using var blob = BuildShipped();
+            ref var options = ref blob.Value.Appearance;
+
+            Assert.That(KeysOf(ref options.Hairstyles), Is.EqualTo(new[] { "hair_short", "hair_long", "hair_cropped", "hair_tail" }));
+            Assert.That(KeysOf(ref options.Beards), Is.EqualTo(new[] { "beard_full", "beard_short", "beard_mustache" }));
+            Assert.That(KeysOf(ref options.SkinTones), Is.EqualTo(new[] { "skin_light", "skin_fair", "skin_tan", "skin_dark" }));
+        }
+
+        [Test]
         public void Build_UnknownReference_Throws()
         {
             var definitions = new TestContent().Create();
@@ -494,6 +585,17 @@ namespace Pit.Tests.Content
                 cases[i].Break(definitions);
                 Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<TException>().With.Message.Contains(cases[i].Key), $"case {i}");
             }
+        }
+
+        private string[] KeysOf(ref BlobArray<AppearanceOptionBlob> options)
+        {
+            var keys = new string[options.Length];
+            for (int i = 0; i < options.Length; i++)
+            {
+                keys[i] = options[i].Key.ToString();
+            }
+
+            return keys;
         }
 
         private BlobAssetReference<ContentBlob> BuildShipped()

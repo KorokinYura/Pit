@@ -80,7 +80,7 @@ namespace Pit.Tests.Presentation
             var hero = FindVisible(_hero);
             Assert.That(hero.IsCharacter, Is.True);
             Assert.That(hero.Team, Is.EqualTo(TeamKind.Players));
-            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            var bounds = _rig.Looks.PickBoundsOf(_rig.ShippedBodyOf(_sim, _hero));
             var feet = _frame.Projection.ToView(hero.LocalPosition);
             Assert.That(hero.Feet.x, Is.EqualTo(feet.x).Within(1e-5f), "drawn at the newest tick's position at alpha 1");
             Assert.That(hero.Feet.y, Is.EqualTo(feet.y).Within(1e-5f));
@@ -121,7 +121,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            var bounds = _rig.Looks.PickBoundsOf(_rig.Looks.ForClass(new ContentId("warrior")));
+            var bounds = _rig.Looks.PickBoundsOf(_rig.ShippedBodyOf(_sim, _hero));
             Assert.That(_frame.Units.TryGetViewPosition(_hero, out var drawnFeet), Is.True);
             var drawn = new Rect(drawnFeet.x + bounds.x, drawnFeet.y + bounds.y, bounds.width, bounds.height);
             var newestFeet = _frame.Projection.ToView(_sim.LocalPosition(_hero));
@@ -210,7 +210,7 @@ namespace Pit.Tests.Presentation
             var look = ShippedEnemy("rat").Look;
             var layers = ViewOf(rat).transform.Find("Layers");
             var body = BodyOf(rat);
-            Assert.That(look.Idle.Front, Has.Member(body.sprite));
+            Assert.That(look.Idle.Frames, Has.Member(body.sprite));
             Assert.That(body.transform.localScale, Is.EqualTo(Vector3.one));
             Assert.That(layers.localScale, Is.EqualTo(Vector3.one));
             Assert.That(body.bounds.size.x, Is.EqualTo(body.sprite.bounds.size.x).Within(1e-4f), "drawn at the sprite's own size");
@@ -226,7 +226,7 @@ namespace Pit.Tests.Presentation
             var feet = ViewOf(rat).transform.position;
             Assert.That(back.bounds.size.x, Is.EqualTo(_rig.Config.HealthBarSize.x).Within(1e-4f));
             Assert.That(back.bounds.size.y, Is.EqualTo(_rig.Config.HealthBarSize.y).Within(1e-4f));
-            Assert.That(back.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Front[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
+            Assert.That(back.bounds.min.y - feet.y, Is.EqualTo(look.Idle.Frames[0].bounds.max.y + _rig.Config.HealthBarOffset).Within(1e-4f));
             Assert.That(back.bounds.center.x, Is.EqualTo(feet.x).Within(1e-4f));
             Assert.That(back.sortingLayerName, Is.EqualTo(_rig.Config.OverlayLayer));
         }
@@ -238,14 +238,15 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            var warrior = ShippedClass("warrior").Look;
+            // A character is drawn with its appearance's body, tinted by its skin tone (New look Task 8b).
+            var heroLook = _rig.ShippedBodyOf(_sim, _hero);
             var ratLook = ShippedEnemy("rat").Look;
-            Assert.That(warrior.Idle.Front[0], Is.Not.SameAs(ratLook.Idle.Front[0]), "precondition: the looks differ");
-            Assert.That(warrior.Idle.Front, Has.Member(BodyOf(_hero).sprite));
-            Assert.That(BodyOf(_hero).color, Is.EqualTo(warrior.Tint));
-            Assert.That(ratLook.Idle.Front, Has.Member(BodyOf(rat).sprite));
+            Assert.That(heroLook.Idle.Frames[0], Is.Not.SameAs(ratLook.Idle.Frames[0]), "precondition: the looks differ");
+            Assert.That(heroLook.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(BodyOf(_hero).color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)));
+            Assert.That(ratLook.Idle.Frames, Has.Member(BodyOf(rat).sprite));
             Assert.That(BodyOf(rat).color, Is.EqualTo(ratLook.Tint));
-            Assert.That(ViewFor(_hero).Look, Is.SameAs(warrior));
+            Assert.That(ViewFor(_hero).Look, Is.SameAs(heroLook));
             Assert.That(ViewFor(rat).Look, Is.SameAs(ratLook));
         }
 
@@ -259,15 +260,15 @@ namespace Pit.Tests.Presentation
 
             StepHero(new float2(0f, -0.25f), 3);
 
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Walk));
-            Assert.That(look.Walk.Front, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
 
             StepHero(float2.zero, 2);
 
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Idle));
-            Assert.That(look.Idle.Front, Has.Member(BodyOf(_hero).sprite));
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "a standing unit keeps its last facing");
+            Assert.That(look.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "a standing unit keeps its last facing");
         }
 
         [Test]
@@ -278,48 +279,88 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(0.5f);
             StepHero(new float2(0f, -0.25f), 1);
             var view = ViewFor(_hero);
-            var clip = ShippedClass("warrior").Look.Walk;
+            var clip = _rig.ShippedBodyOf(_sim, _hero).Walk;
             float start = view.ClipStart;
-            Assert.That(clip.Front, Has.Length.GreaterThan(1), "precondition: a walk of several frames");
+            Assert.That(clip.Frames, Has.Length.GreaterThan(1), "precondition: a walk of several frames");
 
             var frames = new HashSet<Sprite>();
-            for (int i = 0; i < clip.Front.Length; i++)
+            for (int i = 0; i < clip.Frames.Length; i++)
             {
                 _frame.Sync(start + (i + 0.5f) / clip.FramesPerSecond);
                 frames.Add(BodyOf(_hero).sprite);
-                Assert.That(BodyOf(_hero).sprite, Is.SameAs(clip.Front[i]), $"frame {i}");
+                Assert.That(BodyOf(_hero).sprite, Is.SameAs(clip.Frames[i]), $"frame {i}");
             }
 
-            Assert.That(frames, Has.Count.EqualTo(clip.Front.Length));
+            Assert.That(frames, Has.Count.EqualTo(clip.Frames.Length));
         }
 
         [Test]
-        public void MovingLeft_Mirrored_UsesFrontOrBackSprites()
+        public void MovingLeft_Mirrored_SameFrames()
         {
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             var layers = ViewOf(_hero).transform.Find("Layers");
 
             // Local -x goes left and down the screen.
             StepHero(new float2(-0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontLeft));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
             Assert.That(layers.localScale.x, Is.EqualTo(-1f));
-            Assert.That(look.Walk.Front, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
 
-            // Local +y goes left and up the screen.
+            // Local +y goes left and up the screen: still the one drawn side, mirrored.
             StepHero(new float2(0f, 0.25f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackLeft));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left));
             Assert.That(layers.localScale.x, Is.EqualTo(-1f));
-            Assert.That(look.Walk.Back, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
 
             // Local +x goes right and up the screen.
             StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight));
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right));
             Assert.That(layers.localScale.x, Is.EqualTo(1f));
-            Assert.That(look.Walk.Back, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
             Assert.That(ViewOf(_hero).transform.Find("HealthBar").lossyScale.x, Is.GreaterThan(0f), "the health bar is never mirrored");
+        }
+
+        /// <summary>
+        /// Content without an appearance asset ignores the characters' appearances: their class look and tint, no hair
+        /// or beard, nothing logged.
+        /// </summary>
+        [Test]
+        public void NoAppearanceAsset_ClassLook()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            try
+            {
+                // The shipped content without its appearance asset.
+                foreach (var asset in _rig.Catalog.Assets)
+                {
+                    if (asset is not AppearanceAsset)
+                    {
+                        catalog.Assets.Add(asset);
+                    }
+                }
+
+                var warrior = ShippedClass("warrior");
+                using var views = CreateViews(new ContentAssetIndex(catalog));
+
+                _now += 1f;
+                _frame.Observe(_now);
+                views.Sync(_now + TickSeconds);
+
+                Assert.That(views.TryGetView(_hero, out var view), Is.True);
+                Assert.That(_sim.EntityManager.HasComponent<Appearance>(_hero), Is.True, "precondition: the hero has an appearance");
+                Assert.That(view.Look, Is.SameAs(warrior.Look));
+                Assert.That(view.Body.color, Is.EqualTo(warrior.Look.Tint), "no skin tone");
+                Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.False);
+                Assert.That(view.Renderers[(int)UnitLayer.Beard].enabled, Is.False);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+            }
         }
 
         [Test]
@@ -337,7 +378,7 @@ namespace Pit.Tests.Presentation
 
                 Assert.That(views.TryGetView(_hero, out var view), Is.True);
                 Assert.That(view.Look, Is.SameAs(_rig.Config.FallbackLook));
-                Assert.That(_rig.Config.FallbackLook.Idle.Front, Has.Member(view.Body.sprite));
+                Assert.That(_rig.Config.FallbackLook.Idle.Frames, Has.Member(view.Body.sprite));
             }
             finally
             {
@@ -352,8 +393,9 @@ namespace Pit.Tests.Presentation
             broken.name = "warrior";
             var idle = _rig.CreateClip(2);
             broken.Look.Idle = idle;
-            // Front and back of different lengths.
-            broken.Look.Walk = new SpriteClip { Front = _rig.CreateClip(4).Front, Back = _rig.CreateClip(3).Back };
+            // A missing frame.
+            broken.Look.Walk = _rig.CreateClip(4);
+            broken.Look.Walk.Frames[2] = null!;
             // The hit frame outside the attack clip.
             broken.Look.Attack = _rig.CreateClip(4);
             broken.Look.AttackHitFrame = 4;
@@ -396,7 +438,7 @@ namespace Pit.Tests.Presentation
                 _frame.Observe(_now);
                 views.Sync(_now + TickSeconds * 0.5f);
                 Assert.That(views.TryGetView(_hero, out var view), Is.True);
-                Assert.That(idle.Front, Has.Member(view.Body.sprite));
+                Assert.That(idle.Frames, Has.Member(view.Body.sprite));
                 Assert.That(view.Body.color, Is.EqualTo(Color.cyan));
 
                 _sim.Teleport(_hero, new float2(4.5f, 4.25f));
@@ -405,7 +447,7 @@ namespace Pit.Tests.Presentation
                 _frame.Observe(_now);
                 views.Sync(_now + TickSeconds * 0.5f);
                 Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk));
-                Assert.That(fallback.Walk.Front, Has.Member(view.Body.sprite));
+                Assert.That(fallback.Walk.Frames, Has.Member(view.Body.sprite));
             }
             finally
             {
@@ -427,7 +469,7 @@ namespace Pit.Tests.Presentation
             _frame.Sync(ViewFor(rat).ClipStart + 1.5f / ShippedEnemy("rat").Look.Walk.FramesPerSecond);
             Assert.That(ViewFor(rat).Clip, Is.EqualTo(UnitClip.Walk), "precondition: the rat walks");
             Assert.That(ViewOf(rat).transform.Find("Layers").localScale.x, Is.EqualTo(-1f), "precondition: mirrored");
-            Assert.That(BodyOf(rat).sprite, Is.Not.SameAs(ShippedEnemy("rat").Look.Walk.Front[0]), "precondition: not the first frame");
+            Assert.That(BodyOf(rat).sprite, Is.Not.SameAs(ShippedEnemy("rat").Look.Walk.Frames[0]), "precondition: not the first frame");
             float ratWalkStart = ViewFor(rat).ClipStart;
             // Died in a tick no frame saw: no corpse, the view goes straight back to the pool.
             _sim.RequestDamage(rat, 1000);
@@ -440,16 +482,16 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(viewCount), "the newcomer took the rat's pooled view");
-            var warrior = ShippedClass("warrior").Look;
+            var warrior = _rig.ShippedBodyOf(_sim, other);
             var view = ViewFor(other);
             Assert.That(view.Look, Is.SameAs(warrior));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
-            Assert.That(view.Facing, Is.EqualTo(Facing.FrontRight));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Right));
             // The idle clip restarted for the newcomer, at its own phase: not the rat's walk.
             Assert.That(view.ClipStart, Is.GreaterThan(ratWalkStart + 1f));
             Assert.That(view.ClipStart, Is.LessThanOrEqualTo(_now + TickSeconds));
-            Assert.That(warrior.Idle.Front, Has.Member(BodyOf(other).sprite));
-            Assert.That(BodyOf(other).color, Is.EqualTo(warrior.Tint));
+            Assert.That(warrior.Idle.Frames, Has.Member(BodyOf(other).sprite));
+            Assert.That(BodyOf(other).color, Is.EqualTo(_rig.SkinTintOf(_sim, other)));
             Assert.That(ViewOf(other).transform.Find("Layers").localScale.x, Is.EqualTo(1f));
         }
 
@@ -480,35 +522,35 @@ namespace Pit.Tests.Presentation
         public void Swing_StartsAttackClip_FacingTarget()
         {
             var rat = StandHeroBelowRat();
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "precondition: a new view faces front right");
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "precondition: a new view faces right");
 
             StartSwing(_hero, rat, impactTicks: 4);
             float start = _now + 1f;
             DrawAt(start);
 
             var view = ViewFor(_hero);
-            var look = ShippedClass("warrior").Look;
+            var look = _rig.ShippedBodyOf(_sim, _hero);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack));
             // Local +y goes left and up the screen.
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "faces the target");
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "faces the target");
             Assert.That(ViewOf(_hero).transform.Find("Layers").localScale.x, Is.EqualTo(-1f));
             Assert.That(view.ClipStart, Is.EqualTo(start).Within(1e-5f), "starts from its first frame");
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[0]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[0]));
 
             // The hit frame shows when the impact's tick is first drawn, 4 ticks after the start's.
             int hitFrame = look.AttackHitFrame;
             Assert.That(hitFrame, Is.GreaterThan(0), "precondition: frames before the hit");
             _frame.Sync(start + 4 * TickSeconds - 0.01f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[hitFrame - 1]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame - 1]));
             // A hair after: at a hundred seconds in, float time can't land on the impact exactly.
             _frame.Sync(start + 4 * TickSeconds + 0.001f);
-            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Back[hitFrame]));
+            Assert.That(BodyOf(_hero).sprite, Is.SameAs(look.Attack.Frames[hitFrame]));
 
             // After the clip, back to standing, still facing the target.
             _frame.Sync(start + 10f);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft));
-            Assert.That(look.Idle.Back, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left));
+            Assert.That(look.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
         }
 
         [Test]
@@ -563,7 +605,7 @@ namespace Pit.Tests.Presentation
             float start = _now + 1f;
             DrawAt(start);
 
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackLeft), "precondition: facing the rat");
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: facing the rat");
 
             // Pushed while swinging (local +x: right and up the screen): a new tick's move neither switches the clip to
             // walk nor turns the hero away from its target.
@@ -572,7 +614,7 @@ namespace Pit.Tests.Presentation
             DrawAt(start + TickSeconds);
 
             Assert.That(ViewFor(_hero).Clip, Is.EqualTo(UnitClip.Attack));
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackLeft), "keeps facing its target");
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "keeps facing its target");
         }
 
         [Test]
@@ -618,12 +660,12 @@ namespace Pit.Tests.Presentation
             Assert.That(VisibleEntities(), Has.No.Member(rat));
             Assert.That(ratObject.transform.Find("HealthBar").gameObject.activeSelf, Is.False, "a corpse has no health bar");
             Assert.That(Vector3.Distance(ratObject.transform.localPosition, _frame.Projection.ToView(ratPosition)), Is.LessThan(1e-3f), "where it fell");
-            Assert.That(body.sprite, Is.SameAs(look.Die.Front[0]));
+            Assert.That(body.sprite, Is.SameAs(look.Die.Frames[0]));
             Assert.That(body.sortingLayerName, Is.EqualTo(_rig.Config.UnitLayer));
 
-            float dieSeconds = look.Die.Front.Length / look.Die.FramesPerSecond;
+            float dieSeconds = look.Die.Frames.Length / look.Die.FramesPerSecond;
             _frame.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds * 0.5f);
-            Assert.That(body.sprite, Is.SameAs(look.Die.Front[look.Die.Front.Length - 1]), "holds the last frame");
+            Assert.That(body.sprite, Is.SameAs(look.Die.Frames[look.Die.Frames.Length - 1]), "holds the last frame");
             Assert.That(body.color.a, Is.EqualTo(look.Tint.a).Within(1e-4f), "not fading yet");
 
             _frame.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds * 0.5f);
@@ -1066,7 +1108,7 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config));
+            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
         }
 
         private ClassAsset ShippedClass(string key)
@@ -1074,6 +1116,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Assets.TryGetClass(new ContentId(key), out var asset), Is.True, key);
             return asset!;
         }
+
 
         private EnemyAsset ShippedEnemy(string key)
         {

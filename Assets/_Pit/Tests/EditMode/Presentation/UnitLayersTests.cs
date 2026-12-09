@@ -18,8 +18,11 @@ using UnityEngine.TestTools;
 namespace Pit.Tests.Presentation
 {
     /// <summary>
-    /// Equipment drawn on characters: the unit views of a test world drawn with a catalog of the shipped warrior and rat
-    /// and generated gear looks for the test content's items (as long as the warrior's clips unless a test says otherwise).
+    /// Equipment and appearance drawn on characters: the unit views of a test world drawn with a catalog of the shipped
+    /// warrior and rat, generated gear looks for the test content's items, and an appearance asset whose male body is the
+    /// warrior's look and whose female body, hairstyles and beard are generated (all as long as the warrior's clips unless
+    /// a test says otherwise). Every character is hired with a set look (male, hair_short, no beard, skin_light unless a
+    /// test says otherwise).
     /// </summary>
     public sealed class UnitLayersTests
     {
@@ -38,6 +41,7 @@ namespace Pit.Tests.Presentation
         private Bodies _bodies = null!;
         private UnitViews _views = null!;
         private BodyLook _warrior = null!;
+        private AppearanceAsset _appearance = null!;
         private Entity _hero;
         private Entity _group;
         private float _now = 100f;
@@ -59,6 +63,8 @@ namespace Pit.Tests.Presentation
             AddItem("great_axe", EquipmentType.TwoHandedWeapon);
             AddItem("wooden_shield", EquipmentType.Shield);
             AddItem("leather_cap", EquipmentType.Helmet);
+            AddItem("cloth_armor", EquipmentType.Armor);
+            AddItem("cloth_cloak", EquipmentType.Cloak).Look.Over = CreateClips();
             // Without a look.
             var bare = Track(ScriptableObject.CreateInstance<ItemAsset>());
             bare.name = "iron_helmet";
@@ -66,7 +72,8 @@ namespace Pit.Tests.Presentation
             _catalog.Assets.Add(bare);
             // A walk one frame shorter than the warrior's.
             var shortWalk = AddItem("long_sword", EquipmentType.OneHandedWeapon);
-            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Front.Length - 1);
+            shortWalk.Look.Worn.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
+            AddAppearance();
 
             var assets = new ContentAssetIndex(_catalog);
             _watched = new WatchedLocation(_sim.World);
@@ -75,9 +82,9 @@ namespace Pit.Tests.Presentation
             _layers = new UnitLayers(assets, _rig.Config);
             var animator = new UnitAnimator(_rig.Config, _layers);
             var looks = new UnitLooks(assets, _rig.Config);
-            _views = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies, looks, _layers, animator);
+            _views = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies, looks, _layers, animator, assets);
 
-            _hero = _sim.Hire("hero", "warrior");
+            _hero = Hire("hero");
             _group = _sim.CreateGroup(_hero);
             _sim.SendGroup(_group, "field");
             _sim.Observe(_group);
@@ -126,7 +133,7 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver })
             {
                 Assert.That(Renderer(_hero, layer).enabled, Is.False, layer.ToString());
             }
@@ -153,20 +160,20 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            // Local -y goes right and down the screen: front right, unmirrored.
+            // Local -y goes right and down the screen: facing right, unmirrored.
             StepHero(new float2(0f, -0.25f), 1);
             var view = ViewFor(_hero);
             var sword = Item("rusty_sword").Look.Worn;
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Walk), "precondition: walking");
             float start = view.ClipStart;
-            for (int i = 0; i < _warrior.Walk.Front.Length; i++)
+            for (int i = 0; i < _warrior.Walk.Frames.Length; i++)
             {
                 _views.Sync(start + (i + 0.5f) / _warrior.Walk.FramesPerSecond);
-                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Walk.Front[i]), $"precondition: body walk frame {i}");
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Walk.Front[i]), $"walk frame {i}");
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Walk.Frames[i]), $"precondition: body walk frame {i}");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Walk.Frames[i]), $"walk frame {i}");
             }
 
-            // A swing at a rat up the local y: back left, the attack clip's back frames.
+            // A swing at a rat up the local y: facing left, mirrored, the same frames.
             var rat = _sim.SpawnEnemy("rat", "field", _sim.LocalPosition(_hero) + new float2(0f, 2f));
             _sim.Tick();
             uint tick = _sim.CurrentTick;
@@ -175,7 +182,7 @@ namespace Pit.Tests.Presentation
             float swingStart = _now + 1f;
             DrawAt(swingStart);
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Attack), "precondition: attacking");
-            Assert.That(view.Facing, Is.EqualTo(Facing.BackLeft), "precondition: facing the rat");
+            Assert.That(view.Facing, Is.EqualTo(Facing.Left), "precondition: facing the rat");
             var seen = new HashSet<int>();
             for (float time = swingStart; view.Clip == UnitClip.Attack; time += 0.01f)
             {
@@ -187,130 +194,109 @@ namespace Pit.Tests.Presentation
 
                 int frame = view.Frame;
                 seen.Add(frame);
-                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Back[frame]), "precondition: the body's attack frame");
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Back[frame]), $"attack frame {frame}");
+                Assert.That(view.Body.sprite, Is.SameAs(_warrior.Attack.Frames[frame]), "precondition: the body's attack frame");
+                Assert.That(Renderer(_hero, UnitLayer.MainHand).sprite, Is.SameAs(sword.Attack.Frames[frame]), $"attack frame {frame}");
             }
 
-            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Front.Length), "every attack frame was checked");
-        }
-
-        [Test]
-        public void FacingBack_UsesBackLayerOrder()
-        {
-            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
-            _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            AssertOrder(_rig.Config.FrontLayerOrder);
-            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.GreaterThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield in front of a body facing the viewer");
-
-            // Local +x goes right and up the screen.
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
-
-            AssertOrder(_rig.Config.BackLayerOrder);
-            Assert.That(Renderer(_hero, UnitLayer.OffHand).sortingOrder, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield behind a body facing away");
-            Assert.That(Item("wooden_shield").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+            Assert.That(seen, Has.Count.EqualTo(_warrior.Attack.Frames.Length), "every attack frame was checked");
         }
 
         /// <summary>
-        /// The shipped orders (Yura, 2026-12-08): facing the viewer, the shield is drawn in front of the body and every
-        /// armor piece, under the main hand.
+        /// The shipped order (Yura, 2026-12-08): units are drawn from the front only, so the shield is drawn in front of
+        /// the body and every armor piece, under the main hand, whichever way the character walks; a turn only mirrors.
         /// </summary>
         [Test]
-        public void FacingFront_ShieldOverBody()
+        public void Layers_OneOrder_ShieldAlwaysInFront()
         {
-            DrawArmedWithShippedOrders();
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.FrontRight), "precondition: facing the viewer");
+            DrawArmedWithShippedOrder();
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Right), "precondition: a new view faces right");
+            AssertOrder(_rig.Config.LayerOrder);
+            AssertShieldInFront("facing right");
+            int written = _layers.SortingWrites;
 
-            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
-            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
-            {
-                Assert.That(shield, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the shield over {layer}");
-            }
+            // Local +y goes left and up the screen.
+            StepHero(new float2(0f, 0.25f), 2);
+            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: turned left");
 
-            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(shield), "the main hand on top");
+            Assert.That(_layers.SortingWrites, Is.EqualTo(written), "a turn writes no sorting");
+            AssertOrder(_rig.Config.LayerOrder);
+            AssertShieldInFront("walking left and up the screen");
         }
 
-        /// <summary>The shipped orders: facing away, the shield is drawn behind the body, the main hand still on top.</summary>
+        /// <summary>
+        /// The cloak (Yura, 2026-12-08) hangs behind the back: its worn clips on the cloak layer under every other layer,
+        /// its over clips on the second cloak layer over the body and the armor, under the helmet and the weapons
+        /// [builder]; both with the cloak's tint, by the shipped order.
+        /// </summary>
         [Test]
-        public void FacingBack_ShieldUnderBody()
+        public void CloakLayers_BehindBodyAndOverArmor()
         {
-            DrawArmedWithShippedOrders();
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+            DrawArmedWithShippedOrder();
 
-            // Local +x goes right and up the screen.
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
-
-            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
-            Assert.That(shield, Is.LessThan(Renderer(_hero, UnitLayer.Body).sortingOrder), "the shield under the body");
-            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
+            var cloak = Item("cloth_cloak").Look;
+            AssertShows(_hero, UnitLayer.Cloak, cloak.Worn.Idle);
+            AssertShows(_hero, UnitLayer.CloakOver, cloak.Over.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Cloak).color, Is.EqualTo(cloak.Tint));
+            Assert.That(Renderer(_hero, UnitLayer.CloakOver).color, Is.EqualTo(cloak.Tint));
+            int behind = Renderer(_hero, UnitLayer.Cloak).sortingOrder;
+            int over = Renderer(_hero, UnitLayer.CloakOver).sortingOrder;
+            foreach (UnitLayer layer in System.Enum.GetValues(typeof(UnitLayer)))
             {
-                Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the main hand over {layer}");
+                if (layer != UnitLayer.Cloak)
+                {
+                    Assert.That(behind, Is.LessThan(Renderer(_hero, layer).sortingOrder), $"the cloak under {layer}");
+                }
             }
+
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves })
+            {
+                Assert.That(over, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the cloak's shoulders over {layer}");
+            }
+
+            foreach (var layer in new[] { UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand })
+            {
+                Assert.That(over, Is.LessThan(Renderer(_hero, layer).sortingOrder), $"the cloak's shoulders under {layer}");
+            }
+        }
+
+        /// <summary>
+        /// Only a cloak draws over clips, on the second cloak layer: a cloak without them shows its worn clips alone, and
+        /// another item's over clips are never drawn.
+        /// </summary>
+        [Test]
+        public void ItemWithoutOver_CloakOverHidden()
+        {
+            Item("cloth_cloak").Look.Over = new GearClips();
+            Item("cloth_armor").Look.Over = CreateClips();
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+
+            DrawAtAlpha(1f);
+
+            AssertShows(_hero, UnitLayer.Cloak, Item("cloth_cloak").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Armor, Item("cloth_armor").Look.Worn.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.CloakOver).enabled, Is.False, "no over clips on the cloak, none drawn for the armor");
+            LogAssert.NoUnexpectedReceived();
         }
 
         [Test]
         public void OrderNamingAnUnknownLayer_LogsAnError_SkipsIt()
         {
-            var order = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
+            var order = (UnitLayer[])_rig.Config.LayerOrder.Clone();
             order[^1] = (UnitLayer)99;
-            _rig.Config.FrontLayerOrder = order;
-            LogAssert.Expect(LogType.Error, new Regex("FrontLayerOrder"));
+            _rig.Config.LayerOrder = order;
+            LogAssert.Expect(LogType.Error, new Regex("LayerOrder"));
             var layers = new UnitLayers(_rig.Assets, _rig.Config);
             var factory = new UnitViewFactory(_rig.Scene, _rig.Config, _projection);
             // Under the rig's view root, destroyed with it.
             var view = factory.Create();
 
-            Assert.DoesNotThrow(() => layers.Order(view, Facing.FrontRight));
+            Assert.DoesNotThrow(() => layers.Order(view));
 
             Assert.That(view.Renderers[(int)order[1]].sortingOrder, Is.EqualTo(1), "the known layers are still sorted");
             LogAssert.NoUnexpectedReceived();
-        }
-
-        [Test]
-        public void SameOrderBothFacings_TurnWritesNoSorting()
-        {
-            // One order for both facings.
-            _rig.Config.BackLayerOrder = (UnitLayer[])_rig.Config.FrontLayerOrder.Clone();
-            _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            int written = _layers.SortingWrites;
-            Assert.That(written, Is.GreaterThan(0), "precondition: a new view's layers were sorted");
-
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
-
-            Assert.That(_layers.SortingWrites, Is.EqualTo(written), "no layer's sorting changed, so none was written");
-            AssertOrder(_rig.Config.BackLayerOrder);
-            Assert.That(Item("rusty_sword").Look.Worn.Walk.Back, Has.Member(Renderer(_hero, UnitLayer.MainHand).sprite), "the back frames are still drawn");
-        }
-
-        [Test]
-        public void OtherOrderFacingBack_WritesTheChangedSortings()
-        {
-            _sim.Teleport(_hero, new float2(6.5f, 4.5f));
-            _sim.Tick();
-            DrawAtAlpha(0.5f);
-            int written = _layers.SortingWrites;
-            var front = _rig.Config.FrontLayerOrder;
-            var back = _rig.Config.BackLayerOrder;
-            int changed = 0;
-            for (int i = 0; i < front.Length; i++)
-            {
-                changed += System.Array.IndexOf(back, front[i]) != i ? 1 : 0;
-            }
-
-            Assert.That(changed, Is.GreaterThan(0), "precondition: the test orders differ");
-
-            StepHero(new float2(0.25f, 0f), 2);
-            Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: turned to facing away");
-
-            Assert.That(_layers.SortingWrites - written, Is.EqualTo(changed), "only the layers whose place changed");
-            AssertOrder(back);
         }
 
         [Test]
@@ -342,7 +328,7 @@ namespace Pit.Tests.Presentation
             _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
             var heroObject = ParkHeroView();
 
-            var third = _sim.Hire("third", "warrior");
+            var third = Hire("third");
             _sim.Equip(third, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
             _sim.SendGroup(_sim.CreateGroup(third), "field");
             DrawAtAlpha(1f);
@@ -364,7 +350,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             Assert.That(ViewFor(rat).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver, UnitLayer.Hair, UnitLayer.Beard })
             {
                 Assert.That(Renderer(rat, layer).enabled, Is.False, layer.ToString());
             }
@@ -397,13 +383,13 @@ namespace Pit.Tests.Presentation
             var ironSword = Item("iron_sword").Look;
             AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
             AssertShows(_hero, UnitLayer.OffHand, ironSword.OffHand.Idle);
-            Assert.That(ironSword.Worn.Idle.Front, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
+            Assert.That(ironSword.Worn.Idle.Frames, Has.No.Member(Renderer(_hero, UnitLayer.OffHand).sprite));
         }
 
         [Test]
         public void GearWithFewerFrames_LayerHidden()
         {
-            var other = _sim.Hire("other", "warrior");
+            var other = Hire("other");
             _sim.Equip(_hero, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(other, "long_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
@@ -427,7 +413,7 @@ namespace Pit.Tests.Presentation
         public void Body_LiesWithItsGear_NoFade_ViewRestoredInThePool()
         {
             // Another group watched in the field, as a player would watch it while the hero lies there.
-            var other = _sim.Hire("other", "warrior");
+            var other = Hire("other");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
@@ -442,9 +428,9 @@ namespace Pit.Tests.Presentation
             Assert.That(_views.CorpseCount, Is.EqualTo(0), "precondition: no corpse");
             var body = BodyViewOf(_hero);
             var axe = body.Renderers[(int)UnitLayer.MainHand];
-            Assert.That(Item("great_axe").Look.Worn.Die.Front, Has.Member(axe.sprite), "the axe falls with the body");
+            Assert.That(Item("great_axe").Look.Worn.Die.Frames, Has.Member(axe.sprite), "the axe falls with the body");
 
-            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
             Assert.That(axe.enabled, Is.True, "still lying with the body");
             Assert.That(axe.color, Is.EqualTo(tint), "no fade");
@@ -461,9 +447,9 @@ namespace Pit.Tests.Presentation
         [TestCase(true, "wooden_shield")]
         [TestCase(false, "iron_sword")]
         [TestCase(true, "iron_sword")]
-        public void Body_OffHandLayerHidden(bool isBackFacing, string offHand)
+        public void Body_OffHandLayerHidden(bool isMirrored, string offHand)
         {
-            var other = _sim.Hire("other", "warrior");
+            var other = Hire("other");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
@@ -472,10 +458,11 @@ namespace Pit.Tests.Presentation
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
             _sim.Tick();
             DrawAtAlpha(0.5f);
-            if (isBackFacing)
+            if (isMirrored)
             {
-                StepHero(new float2(0.25f, 0f), 2);
-                Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.BackRight), "precondition: facing away");
+                // Local -x goes left and down the screen.
+                StepHero(new float2(-0.25f, 0f), 2);
+                Assert.That(ViewFor(_hero).Facing, Is.EqualTo(Facing.Left), "precondition: facing left");
             }
 
             Assert.That(Renderer(_hero, UnitLayer.OffHand).enabled, Is.True, $"precondition: the {offHand} is drawn");
@@ -485,15 +472,15 @@ namespace Pit.Tests.Presentation
             float diedAt = _now + 1f;
             DrawAt(diedAt);
             var body = BodyViewOf(_hero);
-            if (isBackFacing)
+            if (isMirrored)
             {
-                Assert.That(body.Facing, Is.EqualTo(Facing.BackRight), "falls facing away, as the hero faced");
+                Assert.That(body.Facing, Is.EqualTo(Facing.Left), "falls facing left, as the hero faced");
             }
 
             Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, $"{offHand} hidden on the body");
             Assert.That(body.Renderers[(int)UnitLayer.MainHand].enabled, Is.True, "the rest of the gear stays");
 
-            float dieSeconds = _warrior.Die.Front.Length / _warrior.Die.FramesPerSecond;
+            float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             _views.Sync(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
             Assert.That(body.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "still hidden while it lies");
         }
@@ -502,7 +489,7 @@ namespace Pit.Tests.Presentation
         [Test]
         public void PooledView_AfterBody_ShowsOffHand()
         {
-            var other = _sim.Hire("other", "warrior");
+            var other = Hire("other");
             var otherGroup = _sim.CreateGroup(other);
             _sim.SendGroup(otherGroup, "field");
             _sim.Observe(otherGroup);
@@ -515,7 +502,7 @@ namespace Pit.Tests.Presentation
             Assert.That(BodyViewOf(_hero).Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "precondition: the body draws no off hand");
             Assert.That(heroObject.activeSelf, Is.False, "precondition: the hero's unit view is back in the pool");
 
-            var third = _sim.Hire("third", "warrior");
+            var third = Hire("third");
             _sim.Equip(third, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.SendGroup(_sim.CreateGroup(third), "field");
             DrawAtAlpha(1f);
@@ -526,15 +513,259 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The test rig takes the shipped config's layer orders, the hero holds a sword and a shield, and it is drawn
-        /// standing (facing the viewer).
+        /// A woman is drawn with the female body (Yura, 2026-12-08); both bodies share one rig, so her gear is the same
+        /// item clips as a man's, on the same frame as her body.
         /// </summary>
-        private void DrawArmedWithShippedOrders()
+        [Test]
+        public void Female_DrawsFemaleBody_SameGearSprites()
+        {
+            var heroine = Hire("heroine", BodyType.Female, "hair_long", null, "skin_dark");
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(heroine, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.SendGroup(_sim.CreateGroup(heroine), "field");
+
+            DrawAtAlpha(1f);
+
+            var axe = Item("great_axe").Look.Worn;
+            var female = ViewFor(heroine);
+            Assert.That(female.Look, Is.SameAs(_appearance.FemaleBody), "the female body");
+            Assert.That(_appearance.FemaleBody.Idle.Frames, Has.Member(female.Body.sprite));
+            Assert.That(ViewFor(_hero).Look, Is.SameAs(_appearance.MaleBody), "the male body");
+            Assert.That(female.LayerClips[(int)UnitLayer.MainHand], Is.SameAs(axe), "the same gear clips on her");
+            Assert.That(ViewFor(_hero).LayerClips[(int)UnitLayer.MainHand], Is.SameAs(axe), "as on him");
+            Assert.That(Renderer(heroine, UnitLayer.MainHand).sprite, Is.SameAs(axe.Idle.Frames[female.Frame]), "on her body's frame");
+            AssertShows(heroine, UnitLayer.Hair, Option("hair_long").Idle);
+            Assert.That(Renderer(heroine, UnitLayer.Hair).sprite, Is.SameAs(Option("hair_long").Idle.Frames[female.Frame]));
+        }
+
+        /// <summary>A helmet or a hood hides the hair; the beard stays (Yura, 2026-12-08). A helmet without a look hides nothing.</summary>
+        [Test]
+        public void Helmet_HidesHair_BeardStays()
+        {
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_light");
+            _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            var bare = Hire("bare");
+            _sim.Equip(bare, "iron_helmet", _layout.SlotOf(EquipmentSlotKind.Helmet));
+            _sim.SendGroup(_sim.CreateGroup(bare), "field");
+
+            DrawAtAlpha(1f);
+
+            AssertShows(_hero, UnitLayer.Helmet, Item("leather_cap").Look.Worn.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Hair).enabled, Is.False, "the cap hides the hair");
+            AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
+            Assert.That(Renderer(bare, UnitLayer.Helmet).enabled, Is.False, "precondition: a helmet without a look is not drawn");
+            AssertShows(bare, UnitLayer.Hair, Option("hair_short").Idle);
+
+            // The cap taken off in the field: the hair shows again on the next frame.
+            var inventory = _sim.InventoryOf(_hero);
+            _sim.MoveItem(_sim.EquipmentOf(_hero), _layout.SlotOf(EquipmentSlotKind.Helmet), inventory, 0);
+            Assert.That(_sim.SeenItem(inventory, 0), Is.EqualTo(new ContentId("leather_cap")), "precondition: the cap is off");
+            DrawAtAlpha(1f);
+
+            // The newcomers arrive by the hero and may jostle it into its walk: the layers play the body's clip.
+            AssertPlays(_hero, UnitLayer.Hair, Option("hair_short"));
+            AssertPlays(_hero, UnitLayer.Beard, Option("beard_full"));
+            Assert.That(Renderer(_hero, UnitLayer.Helmet).enabled, Is.False);
+        }
+
+        /// <summary>The skin tone tints the bare body only (Yura, 2026-12-08); hair and beard keep their own colors, gear its tint.</summary>
+        [Test]
+        public void SkinTone_TintsBodyLayerOnly()
+        {
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_dark");
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+
+            DrawAtAlpha(1f);
+
+            var skin = Skin("skin_dark");
+            Assert.That(skin, Is.Not.EqualTo(Color.white), "precondition: a visible tone");
+            Assert.That(Renderer(_hero, UnitLayer.Body).color, Is.EqualTo(_warrior.Tint * skin));
+            Assert.That(Renderer(_hero, UnitLayer.Hair).color, Is.EqualTo(Color.white), "hair in its own colors");
+            Assert.That(Renderer(_hero, UnitLayer.Beard).color, Is.EqualTo(Color.white), "the beard in its own colors");
+            Assert.That(Renderer(_hero, UnitLayer.Armor).color, Is.EqualTo(Item("cloth_armor").Look.Tint), "gear in its tint");
+        }
+
+        /// <summary>A look changed anywhere (here in the field) shows on the next frame: body, skin, hair and beard.</summary>
+        [Test]
+        public void AppearanceChange_ShowsNextFrame()
+        {
+            DrawAtAlpha(1f);
+            var view = ViewFor(_hero);
+            Assert.That(view.Look, Is.SameAs(_appearance.MaleBody), "precondition: male");
+
+            SetLook(_hero, BodyType.Female, "hair_long", null, "skin_dark");
+            DrawAtAlpha(1f);
+
+            Assert.That(ViewFor(_hero), Is.SameAs(view), "the same view");
+            Assert.That(view.Look, Is.SameAs(_appearance.FemaleBody));
+            Assert.That(_appearance.FemaleBody.Idle.Frames, Has.Member(view.Body.sprite));
+            Assert.That(view.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_dark")));
+            AssertShows(_hero, UnitLayer.Hair, Option("hair_long").Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Beard).enabled, Is.False);
+
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_light");
+            DrawAtAlpha(1f);
+
+            Assert.That(view.Look, Is.SameAs(_appearance.MaleBody));
+            Assert.That(_warrior.Idle.Frames, Has.Member(view.Body.sprite));
+            Assert.That(view.Body.color, Is.EqualTo(_warrior.Tint * Skin("skin_light")));
+            AssertShows(_hero, UnitLayer.Hair, Option("hair_short").Idle);
+            AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
+        }
+
+        /// <summary>Gear whose clips don't have a body's frame counts is not drawn on that body, logged once (it fits the other body).</summary>
+        [Test]
+        public void GearWithoutBodyClips_Hidden_WarnsOnce()
+        {
+            // A female body whose walk is one frame longer: the sword (and every hairstyle) fits the male body only.
+            _appearance.FemaleBody.Walk = _rig.CreateClip(_warrior.Walk.Frames.Length + 1);
+            var first = Hire("first", BodyType.Female, "hair_long", null, "skin_light");
+            var second = Hire("second", BodyType.Female, "hair_long", null, "skin_light");
+            foreach (var character in new[] { _hero, first, second })
+            {
+                _sim.Equip(character, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            }
+
+            _sim.SendGroup(_sim.CreateGroup(first, second), "field");
+            LogAssert.Expect(LogType.Warning, new Regex("rusty_sword.*Walk"));
+            LogAssert.Expect(LogType.Warning, new Regex("hair_long.*Walk"));
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(first, UnitLayer.MainHand).enabled, Is.False);
+            Assert.That(Renderer(second, UnitLayer.MainHand).enabled, Is.False);
+            AssertShows(_hero, UnitLayer.MainHand, Item("rusty_sword").Look.Worn.Idle);
+            // Logged once per item and body, though two women wear it.
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>A hairstyle whose clips don't have the body's frame counts is not drawn, logged once; others are.</summary>
+        [Test]
+        public void HairWithoutBodyClips_Hidden_WarnsOnce()
+        {
+            Option("hair_long").Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
+            SetLook(_hero, BodyType.Male, "hair_long", null, "skin_light");
+            var other = Hire("other", BodyType.Male, "hair_long", null, "skin_light");
+            var third = Hire("third");
+            _sim.SendGroup(_sim.CreateGroup(other, third), "field");
+            LogAssert.Expect(LogType.Warning, new Regex("hair_long.*Walk"));
+
+            DrawAtAlpha(1f);
+
+            Assert.That(Renderer(_hero, UnitLayer.Hair).enabled, Is.False);
+            Assert.That(Renderer(other, UnitLayer.Hair).enabled, Is.False);
+            AssertShows(third, UnitLayer.Hair, Option("hair_short").Idle);
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>A hairstyle or beard id the appearance asset doesn't list is not drawn, logged once per id.</summary>
+        [Test]
+        public void UnknownHairAndBeard_Hidden_WarnsOnce()
+        {
+            // The simulation takes only looks its content lists: written directly, as content the presentation's
+            // catalog disagrees with would give.
+            var other = Hire("other");
+            _sim.SendGroup(_sim.CreateGroup(other), "field");
+            var unknown = new Appearance { Body = BodyType.Male, Hair = new ContentId("no_such_hair"), Beard = new ContentId("no_such_beard"), Skin = new ContentId("skin_light") };
+            _sim.EntityManager.SetComponentData(_hero, unknown);
+            _sim.EntityManager.SetComponentData(other, unknown);
+            LogAssert.Expect(LogType.Warning, new Regex("No hairstyle with content id"));
+            LogAssert.Expect(LogType.Warning, new Regex("No beard with content id"));
+
+            DrawAtAlpha(1f);
+
+            foreach (var unit in new[] { _hero, other })
+            {
+                Assert.That(Renderer(unit, UnitLayer.Hair).enabled, Is.False);
+                Assert.That(Renderer(unit, UnitLayer.Beard).enabled, Is.False);
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>An enemy has no appearance: its own look and tint, no hair or beard, even in a view a character had.</summary>
+        [Test]
+        public void Enemy_NoAppearance_ClassicLook()
+        {
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_dark");
+            var heroObject = ParkHeroView();
+
+            var rat = _sim.SpawnEnemy("rat", "field", new float2(8.5f, 6.5f));
+            _sim.Tick();
+            DrawAtAlpha(1f);
+
+            var ratLook = _rig.Looks.ForEnemy(new ContentId("rat"));
+            Assert.That(ViewFor(rat).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
+            Assert.That(ViewFor(rat).Look, Is.SameAs(ratLook));
+            Assert.That(Renderer(rat, UnitLayer.Body).color, Is.EqualTo(ratLook.Tint), "no skin tone");
+            Assert.That(Renderer(rat, UnitLayer.Hair).enabled, Is.False);
+            Assert.That(Renderer(rat, UnitLayer.Beard).enabled, Is.False);
+        }
+
+        [Test]
+        public void UnchangedAppearance_NotReapplied()
+        {
+            SetLook(_hero, BodyType.Male, "hair_short", "beard_full", "skin_light");
+            DrawAtAlpha(1f);
+            int applied = _layers.AppliedCount;
+            Assert.That(applied, Is.EqualTo(1), "precondition: applied once for the new view");
+
+            _sim.Tick(3);
+            DrawAtAlpha(1f);
+            DrawAtAlpha(0.5f);
+
+            Assert.That(_layers.AppliedCount, Is.EqualTo(applied));
+            AssertShows(_hero, UnitLayer.Hair, Option("hair_short").Idle);
+            AssertShows(_hero, UnitLayer.Beard, Option("beard_full").Idle);
+        }
+
+        /// <summary>
+        /// A dead woman lies with her body, hair and skin tone (the dead keep their look); her look changed while she lies
+        /// shows on the body too.
+        /// </summary>
+        [Test]
+        public void Body_DrawsAppearance()
+        {
+            var other = Hire("other");
+            var otherGroup = _sim.CreateGroup(other);
+            _sim.SendGroup(otherGroup, "field");
+            _sim.Observe(otherGroup);
+            SetLook(_hero, BodyType.Female, "hair_long", null, "skin_dark");
+            DrawAtAlpha(1f);
+
+            _sim.RequestDamage(_hero, 100000);
+            _sim.Tick();
+            DrawAt(_now + 1f);
+
+            var body = BodyViewOf(_hero);
+            var hair = body.Renderers[(int)UnitLayer.Hair];
+            Assert.That(body.Look, Is.SameAs(_appearance.FemaleBody));
+            Assert.That(_appearance.FemaleBody.Die.Frames, Has.Member(body.Body.sprite));
+            Assert.That(body.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_dark")));
+            Assert.That(hair.enabled, Is.True);
+            Assert.That(Option("hair_long").Die.Frames, Has.Member(hair.sprite), "the hair falls with the body");
+
+            // Lying on the last frame, her look changed: the body shows it.
+            float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
+            DrawAt(_now + dieSeconds + 1f);
+            SetLook(_hero, BodyType.Female, "hair_short", null, "skin_light");
+            DrawAtAlpha(1f);
+
+            Assert.That(BodyViewOf(_hero), Is.SameAs(body), "the same body view");
+            var lastDie = Option("hair_short").Die.Frames;
+            Assert.That(hair.sprite, Is.SameAs(lastDie[lastDie.Length - 1]), "the new hair, lying");
+            Assert.That(body.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_light")));
+        }
+
+        /// <summary>
+        /// The test rig takes the shipped config's layer order, the hero holds a sword and a shield, and it is drawn
+        /// standing (facing right).
+        /// </summary>
+        private void DrawArmedWithShippedOrder()
         {
             var shipped = new ShippedPresentation().LoadConfig();
             Assert.That(shipped, Is.Not.Null, "the shipped presentation config");
-            _rig.Config.FrontLayerOrder = (UnitLayer[])shipped.FrontLayerOrder.Clone();
-            _rig.Config.BackLayerOrder = (UnitLayer[])shipped.BackLayerOrder.Clone();
+            _rig.Config.LayerOrder = (UnitLayer[])shipped.LayerOrder.Clone();
             _sim.Equip(_hero, "rusty_sword", _layout.SlotOf(EquipmentSlotKind.MainHand));
             _sim.Equip(_hero, "wooden_shield", _layout.SlotOf(EquipmentSlotKind.OffHand));
             _sim.Teleport(_hero, new float2(6.5f, 4.5f));
@@ -548,7 +779,7 @@ namespace Pit.Tests.Presentation
         /// </summary>
         private GameObject ParkHeroView()
         {
-            var watcher = _sim.Hire("watcher", "warrior");
+            var watcher = Hire("watcher");
             var watcherGroup = _sim.CreateGroup(watcher);
             _sim.SendGroup(watcherGroup, "field");
             _sim.Observe(watcherGroup);
@@ -559,6 +790,67 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
             Assert.That(heroObject.activeSelf, Is.False, "precondition: the hero's view is in the pool");
             return heroObject;
+        }
+
+        /// <summary>
+        /// The test appearance: the warrior's look as the male body, a generated female body, hairstyles and a beard of the
+        /// test content's keys (with the warrior's frame counts) and two skin tones.
+        /// </summary>
+        private void AddAppearance()
+        {
+            _appearance = Track(ScriptableObject.CreateInstance<AppearanceAsset>());
+            _appearance.name = "appearance";
+            _appearance.MaleBody = _warrior;
+            _appearance.FemaleBody = new BodyLook
+            {
+                Idle = _rig.CreateClip(_warrior.Idle.Frames.Length),
+                Walk = _rig.CreateClip(_warrior.Walk.Frames.Length),
+                Attack = _rig.CreateClip(_warrior.Attack.Frames.Length),
+                AttackHitFrame = _warrior.AttackHitFrame,
+                Die = _rig.CreateClip(_warrior.Die.Frames.Length),
+                Tint = new Color(0.95f, 0.9f, 0.9f),
+            };
+            _appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short", Look = CreateClips() });
+            _appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_long", Look = CreateClips() });
+            _appearance.Beards.Add(new AppearanceOption { Key = "beard_full", Look = CreateClips() });
+            _appearance.SkinTones.Add(new SkinTone { Key = "skin_light", Color = new Color(0.9f, 0.8f, 0.7f) });
+            _appearance.SkinTones.Add(new SkinTone { Key = "skin_dark", Color = new Color(0.5f, 0.4f, 0.3f) });
+            _catalog.Assets.Add(_appearance);
+        }
+
+        /// <summary>Hires a warrior with a set look (by default male, hair_short, no beard, skin_light).</summary>
+        private Entity Hire(string name, BodyType body = BodyType.Male, string hair = "hair_short", string? beard = null, string skin = "skin_light")
+        {
+            var character = _sim.Hire(name, "warrior");
+            SetLook(character, body, hair, beard, skin);
+            return character;
+        }
+
+        /// <summary>Changes a character's look through the simulation (a request, one tick), anywhere.</summary>
+        private void SetLook(Entity character, BodyType body, string hair, string? beard, string skin)
+        {
+            var look = new Appearance
+            {
+                Body = body,
+                Hair = new ContentId(hair),
+                Beard = beard != null ? new ContentId(beard) : default,
+                Skin = new ContentId(skin),
+            };
+            _sim.Queue(new SetAppearanceRequest { Character = character, Value = look });
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(character), Is.EqualTo(look), "precondition: the look is set");
+        }
+
+        private GearClips Option(string key)
+        {
+            var option = _appearance.Hairstyles.Find(hair => hair.Key == key) ?? _appearance.Beards.Find(beard => beard.Key == key);
+            Assert.That(option, Is.Not.Null, key);
+            return option!.Look;
+        }
+
+        private Color Skin(string key)
+        {
+            return _appearance.SkinTones.Find(tone => tone.Key == key).Color;
         }
 
         private ItemAsset AddItem(string key, EquipmentType type, bool withOffHand = false)
@@ -583,10 +875,10 @@ namespace Pit.Tests.Presentation
         {
             return new GearClips
             {
-                Idle = _rig.CreateClip(_warrior.Idle.Front.Length),
-                Walk = _rig.CreateClip(_warrior.Walk.Front.Length),
-                Attack = _rig.CreateClip(_warrior.Attack.Front.Length),
-                Die = _rig.CreateClip(_warrior.Die.Front.Length),
+                Idle = _rig.CreateClip(_warrior.Idle.Frames.Length),
+                Walk = _rig.CreateClip(_warrior.Walk.Frames.Length),
+                Attack = _rig.CreateClip(_warrior.Attack.Frames.Length),
+                Die = _rig.CreateClip(_warrior.Die.Frames.Length),
             };
         }
 
@@ -620,7 +912,32 @@ namespace Pit.Tests.Presentation
         {
             var renderer = Renderer(unit, layer);
             Assert.That(renderer.enabled, Is.True, $"{layer} shown");
-            Assert.That(clip.Front, Has.Member(renderer.sprite), $"{layer} plays the clip");
+            Assert.That(clip.Frames, Has.Member(renderer.sprite), $"{layer} plays the clip");
+        }
+
+        /// <summary>The layer is shown, playing the clips' clip of the body's (the view's) clip.</summary>
+        private void AssertPlays(Entity unit, UnitLayer layer, GearClips clips)
+        {
+            var clip = ViewFor(unit).Clip switch
+            {
+                UnitClip.Walk => clips.Walk,
+                UnitClip.Attack => clips.Attack,
+                UnitClip.Die => clips.Die,
+                _ => clips.Idle,
+            };
+            AssertShows(unit, layer, clip);
+        }
+
+        /// <summary>The shield over the body and every armor piece, the main hand over the shield.</summary>
+        private void AssertShieldInFront(string label)
+        {
+            int shield = Renderer(_hero, UnitLayer.OffHand).sortingOrder;
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Helmet })
+            {
+                Assert.That(shield, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"{label}: the shield over {layer}");
+            }
+
+            Assert.That(Renderer(_hero, UnitLayer.MainHand).sortingOrder, Is.GreaterThan(shield), $"{label}: the main hand on top");
         }
 
         private void AssertOrder(UnitLayer[] order)

@@ -9,7 +9,7 @@ namespace Pit.Presentation.Input
 {
     /// <summary>
     /// What a screen point shows in the watched location: a unit's drawn body, the ground of the map, or nothing. Bodies
-    /// are hit where they are drawn (<see cref="VisibleUnit.PickBounds"/>: the bounds of the look's first idle front frame
+    /// are hit where they are drawn (<see cref="VisibleUnit.PickBounds"/>: the bounds of the look's first idle frame
     /// on the unit's feet), where they are drawn this frame.
     /// </summary>
     public sealed class WorldPointer

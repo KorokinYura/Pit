@@ -13,7 +13,8 @@ namespace Pit.Sim.Roster
 {
     /// <summary>
     /// Hires characters of known classes into the pool, with level 1 stats from the class, wearing its starting gear for
-    /// free (see CharacterFactory.CreateNew); the first character of a new game is hired here too. The
+    /// free (see CharacterFactory.CreateNew), with a look rolled from its own seed (AppearanceOptions.RollFor), so a hire
+    /// never draws from SimRandom; the first character of a new game is hired here too. The
     /// first character must be of a starter class; each hire pays EconomyRules.CalculateHireCost from the wallet.
     /// Requests are handled in class and name order, so who is hired when gold runs short never depends on entity indices
     /// (several requests in one tick are a batch; the UI sends one per click).
@@ -83,7 +84,9 @@ namespace Pit.Sim.Roster
 
                 wallet.Gold -= cost;
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
-                characters.CreateNew(ids.Allocate(), request.Name, ref characterClass, stats, config, decisions);
+                ulong persistentId = ids.Allocate();
+                var appearance = content.Value.Appearance.RollFor(persistentId, config.RandomSeed);
+                characters.CreateNew(persistentId, request.Name, ref characterClass, stats, appearance, config, decisions);
                 hiredCount++;
             }
 

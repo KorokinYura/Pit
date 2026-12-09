@@ -14,5 +14,6 @@ namespace Pit.Sim.Content
         Ring = 80,
         Earring = 90,
         Necklace = 100,
+        Cloak = 110,
     }
 }

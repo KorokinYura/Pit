@@ -12,6 +12,15 @@ namespace Pit.Save.Records
         public int Level;
         public long Xp;
         public ControlMode Control;
+        /// <summary>
+        /// The look (Appearance). A save written before it was kept reads as the male body and ids 0, which load as the first
+        /// hairstyle and skin tone and no beard.
+        /// </summary>
+        public BodyType Body;
+        public int Hair;
+        /// <summary>0 for no beard.</summary>
+        public int Beard;
+        public int Skin;
         public int HealThresholdPercent;
         /// <summary>Autobattle search distance; a save written before it was kept reads as 0 and loads as the default.</summary>
         public float SearchRadius;

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.DevTools;
@@ -7,10 +8,12 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -219,6 +222,102 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(rules.DefaultSearchRadius));
             _sim.Tick();
             Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(12f));
+        }
+
+        [Test]
+        public void AppearancePickers_ShowTheLookAndItsOptions()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+
+            StartPanel();
+
+            var view = CharacterViews()[0];
+            Assert.That(Picker(view, CharacterView.BodyName).value, Is.EqualTo("Male"));
+            Assert.That(Picker(view, CharacterView.HairName).value, Is.EqualTo("hair_tail"));
+            Assert.That(Picker(view, CharacterView.BeardName).value, Is.EqualTo("beard_short"));
+            Assert.That(Picker(view, CharacterView.SkinName).value, Is.EqualTo("skin_dark"));
+            Assert.That(Picker(view, CharacterView.BodyName).choices, Is.EqualTo(new[] { "Male", "Female" }));
+            Assert.That(Picker(view, CharacterView.HairName).choices, Is.EqualTo(new[] { "hair_short", "hair_long", "hair_cropped", "hair_tail" }));
+            Assert.That(Picker(view, CharacterView.BeardName).choices, Is.EqualTo(new[] { "none", "beard_full", "beard_short", "beard_mustache" }));
+            Assert.That(Picker(view, CharacterView.SkinName).choices, Is.EqualTo(new[] { "skin_light", "skin_fair", "skin_tan", "skin_dark" }));
+        }
+
+        /// <summary>A pick sends the character's whole look with that part changed, as one request; nothing is written directly.</summary>
+        [Test]
+        public void AppearancePicker_SendsTheLookWithThePickedPart()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+            StartPanel();
+
+            Picker(CharacterViews()[0], CharacterView.HairName).value = "hair_long";
+
+            var sent = AppearanceRequests();
+            Assert.That(sent.Length, Is.EqualTo(1));
+            Assert.That(sent[0].Character, Is.EqualTo(a));
+            var expected = look;
+            expected.Hair = new ContentId("hair_long");
+            Assert.That(sent[0].Value, Is.EqualTo(expected));
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(look), "the world changes only through the request");
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
+        }
+
+        /// <summary>A second pick before the panel refreshes starts from the first one sent, so it keeps it instead of reverting it.</summary>
+        [Test]
+        public void AppearancePicker_TwoPicksBeforeARefresh_SecondKeepsTheFirst()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+            StartPanel();
+            var view = CharacterViews()[0];
+
+            Picker(view, CharacterView.HairName).value = "hair_long";
+            _sim.Tick();
+            Picker(view, CharacterView.SkinName).value = "skin_fair";
+            _sim.Tick();
+
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_long"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_fair") };
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void AppearancePicker_BeardNone_SendsNoBeard()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Beard = new ContentId("beard_full"), Skin = new ContentId("skin_light") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+            StartPanel();
+
+            Picker(CharacterViews()[0], CharacterView.BeardName).value = "none";
+
+            Assert.That(AppearanceRequests().Single().Value.Beard.IsNone, Is.True);
+        }
+
+        /// <summary>A woman has no beard, so picking the female body also drops the beard: the request is one the simulation takes.</summary>
+        [Test]
+        public void AppearancePicker_FemaleBody_DropsTheBeard()
+        {
+            var a = _sim.Hire("a", "warrior");
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Beard = new ContentId("beard_full"), Skin = new ContentId("skin_light") };
+            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
+            _sim.Tick();
+            StartPanel();
+
+            Picker(CharacterViews()[0], CharacterView.BodyName).value = "Female";
+
+            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
+            Assert.That(AppearanceRequests().Single().Value, Is.EqualTo(expected));
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
         }
 
         /// <summary>The simulation keeps the larger of two requests in one tick; the panel sends only the last value.</summary>
@@ -440,6 +539,18 @@ namespace Pit.Tests.DevTools
             Object.DestroyImmediate(_documentObject);
 
             Assert.That(pointer.IsPointerOverUi(), Is.False);
+        }
+
+        private SetAppearanceRequest[] AppearanceRequests()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SetAppearanceRequest>());
+            using var requests = query.ToComponentDataArray<SetAppearanceRequest>(Allocator.Temp);
+            return requests.ToArray();
+        }
+
+        private DropdownField Picker(Foldout characterView, string name)
+        {
+            return characterView.Q<DropdownField>(name);
         }
 
         private int RadiusRequests()

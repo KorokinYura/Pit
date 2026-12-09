@@ -63,6 +63,8 @@ namespace Pit.Tests.Support
 
                 settings ??= new TestConfig();
                 var config = settings.CreateSimConfig();
+                // The world's seed, as the bake gives SimRandom and the config the same one.
+                config.RandomSeed = seed;
                 _deltaTime = 1f / config.TicksPerSecond;
 
                 CreateSingleton(new SimClock());

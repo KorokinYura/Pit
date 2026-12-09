@@ -159,6 +159,7 @@ namespace Pit.Authoring
             return new SimConfig
             {
                 TicksPerSecond = TicksPerSecond,
+                RandomSeed = Seed,
                 GroundItemDespawnTicks = GroundItemDespawnTicks,
                 InventorySlotCount = InventorySlotCount,
                 SkillBarSlotCount = SkillBarSlotCount,
@@ -298,8 +299,11 @@ namespace Pit.Authoring
 
         public SimRandom CreateRandom()
         {
-            return new SimRandom { Value = new Unity.Mathematics.Random(math.max(1u, RandomSeed)) };
+            return new SimRandom { Value = new Unity.Mathematics.Random(Seed) };
         }
+
+        /// <summary>The simulation's seed as the config and SimRandom take it: 0 is not a valid seed and is read as 1.</summary>
+        private uint Seed => math.max(1u, RandomSeed);
 
         /// <summary>Unity Physics on the ground plane: no gravity.</summary>
         public PhysicsStep CreatePhysicsStep()

@@ -49,6 +49,8 @@ namespace Pit.Tests.PlayMode
         private const int LoneMargin = 2;
         private const float LoneWaitSeconds = 10f;
         private const float CameraTolerance = 0.5f;
+        // The gear picture is a crop of the screen's middle: the camera centered on the hero to a few pixels.
+        private const float PictureTolerance = 0.02f;
         // Unit views are built in code under this name (UnitViewFactory); loot views share the view root.
         private const string UnitViewName = "Unit";
 
@@ -129,7 +131,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(units.TryGetViewPosition(hero, out var viewPosition), Is.True, "the hero is drawn");
             var heroOnScreen = scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(scene.CameraTarget.position, heroOnScreen), Is.LessThan(CameraTolerance), "the camera follows the hero");
-            AssertDrawnAsShippedWarrior(container, units, hero);
+            AssertDrawnAsShippedBody(container, units, hero);
 
             var screenshot = _game.Capture(scene.Camera);
             _game.Save(screenshot, ScreenshotName);
@@ -145,13 +147,15 @@ namespace Pit.Tests.PlayMode
             Dress(world.EntityManager, hero);
             Time.timeScale = 1f;
             float lonely = Time.time + LoneWaitSeconds;
+            // The hero may have moved far on the big field: the follow camera's damping needs time to reach it too.
             do
             {
                 yield return null;
             }
-            while (numbers.ActiveCount > 0 && Time.time < lonely);
+            while ((numbers.ActiveCount > 0 || !IsCameraOnTarget(scene)) && Time.time < lonely);
 
             Assert.That(numbers.ActiveCount, Is.Zero, "the numbers faded for the gear picture");
+            Assert.That(IsCameraOnTarget(scene), Is.True, "the camera reached the hero for the gear picture");
             Time.timeScale = 0f;
             // Zoomed in as far as a player can, for the picture.
             var rig = container.Resolve<CameraRig>();
@@ -164,16 +168,28 @@ namespace Pit.Tests.PlayMode
             LogAssert.NoUnexpectedReceived();
         }
 
-        /// <summary>The hero's view draws the shipped warrior's look, not the fallback mannequin.</summary>
-        private void AssertDrawnAsShippedWarrior(IObjectResolver container, UnitViews units, Entity hero)
+        /// <summary>
+        /// The hero's view draws a shipped appearance body (a character with an appearance is drawn with its body, not its
+        /// class look, New look Task 8b), not the fallback mannequin.
+        /// </summary>
+        private void AssertDrawnAsShippedBody(IObjectResolver container, UnitViews units, Entity hero)
         {
             var assets = container.Resolve<ContentAssetIndex>();
             var config = container.Resolve<PresentationConfig>();
-            Assert.That(assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True, "the warrior ships");
+            var appearance = assets.Appearance;
+            Assert.That(appearance, Is.Not.Null, "the appearance ships");
             Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
-            Assert.That(view!.Look, Is.SameAs(warrior!.Look), "the hero's view draws the warrior's look");
+            Assert.That(view!.Look, Is.SameAs(appearance!.MaleBody).Or.SameAs(appearance.FemaleBody), "the hero's view draws an appearance body");
             Assert.That(view.Look, Is.Not.SameAs(config.FallbackLook), "not the fallback");
             Assert.That(view.Body.sprite, Is.Not.Null, "the body shows a frame");
+        }
+
+        /// <summary>The camera shows its target in the middle of the screen, within <see cref="PictureTolerance"/> (its damping caught up).</summary>
+        private bool IsCameraOnTarget(PresentationScene scene)
+        {
+            Vector2 camera = scene.Camera.transform.position;
+            Vector2 target = scene.CameraTarget.position;
+            return Vector2.Distance(camera, target) < PictureTolerance;
         }
 
         /// <summary>
@@ -254,6 +270,7 @@ namespace Pit.Tests.PlayMode
             {
                 (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
                 (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
+                (EquipmentSlotKind.Cloak, "cloth_cloak"),
             };
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             foreach (var (slot, item) in gear)
@@ -277,7 +294,7 @@ namespace Pit.Tests.PlayMode
         private void AssertGearShown(UnitViews units, Entity hero)
         {
             Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver })
             {
                 var renderer = view!.Renderers[(int)layer];
                 Assert.That(renderer.enabled && renderer.sprite != null, Is.True, $"the hero's {layer} gear is drawn");

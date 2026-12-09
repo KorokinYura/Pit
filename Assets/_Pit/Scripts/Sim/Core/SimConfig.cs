@@ -6,6 +6,11 @@ namespace Pit.Sim.Core
     public struct SimConfig : IComponentData
     {
         public int TicksPerSecond;
+        /// <summary>
+        /// The simulation's seed (never 0): SimRandom starts from it, and each hire's look is rolled from it and the new
+        /// character's PersistentId without touching SimRandom (AppearanceOptions.Roll).
+        /// </summary>
+        public uint RandomSeed;
         public int GroundItemDespawnTicks;
         public int InventorySlotCount;
         public int SkillBarSlotCount;

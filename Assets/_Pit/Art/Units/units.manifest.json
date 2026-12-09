@@ -1,0 +1,4521 @@
+{
+ "pixelsPerUnit": 128,
+ "frameSize": [
+  82,
+  116
+ ],
+ "pivot": [
+  0.5,
+  0.0
+ ],
+ "filter": "point",
+ "attackHitFrame": 2,
+ "clips": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 5,
+  "die": 4
+ },
+ "frameRates": {
+  "idle": 4,
+  "walk": 10,
+  "attack": 10,
+  "die": 8
+ },
+ "layerOrder": [
+  "Cloak",
+  "Body",
+  "Boots",
+  "Armor",
+  "Gloves",
+  "CloakOver",
+  "Beard",
+  "Hair",
+  "Helmet",
+  "OffHand",
+  "MainHand"
+ ],
+ "items": {
+  "rusty_sword": {
+   "Worn": "rusty_sword",
+   "OffHand": "rusty_sword_offhand"
+  },
+  "iron_sword": {
+   "Worn": "iron_sword",
+   "OffHand": "iron_sword_offhand"
+  },
+  "long_sword": {
+   "Worn": "long_sword",
+   "OffHand": "long_sword_offhand"
+  },
+  "great_axe": {
+   "Worn": "great_axe"
+  },
+  "wooden_shield": {
+   "Worn": "wooden_shield"
+  },
+  "leather_cap": {
+   "Worn": "leather_cap"
+  },
+  "iron_helmet": {
+   "Worn": "iron_helmet"
+  },
+  "cloth_hood": {
+   "Worn": "cloth_hood"
+  },
+  "cloth_armor": {
+   "Worn": "cloth_armor"
+  },
+  "cloth_gloves": {
+   "Worn": "cloth_gloves"
+  },
+  "cloth_boots": {
+   "Worn": "cloth_boots"
+  },
+  "cloth_cloak": {
+   "Worn": "cloth_cloak",
+   "Over": "cloth_cloak_over"
+  }
+ },
+ "appearance": {
+  "bodies": {
+   "Male": "body_male",
+   "Female": "body_female"
+  },
+  "hairstyles": [
+   "hair_short",
+   "hair_long",
+   "hair_cropped",
+   "hair_tail"
+  ],
+  "beards": [
+   "beard_full",
+   "beard_short",
+   "beard_mustache"
+  ],
+  "skinTones": {
+   "skin_light": [
+    240,
+    196,
+    164
+   ],
+   "skin_fair": [
+    226,
+    172,
+    134
+   ],
+   "skin_tan": [
+    196,
+    140,
+    100
+   ],
+   "skin_dark": [
+    140,
+    96,
+    70
+   ]
+  }
+ },
+ "sheets": {
+  "body_male": {
+   "layer": "Body",
+   "frames": [
+    {
+     "name": "body_male_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_male_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "body_female": {
+   "layer": "Body",
+   "frames": [
+    {
+     "name": "body_female_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "body_female_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_short": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_short_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_short_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_long": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_long_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_long_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_cropped": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_cropped_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_cropped_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_tail": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_tail_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_tail_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "beard_full": {
+   "layer": "Beard",
+   "frames": [
+    {
+     "name": "beard_full_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_full_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "beard_short": {
+   "layer": "Beard",
+   "frames": [
+    {
+     "name": "beard_short_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_short_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "beard_mustache": {
+   "layer": "Beard",
+   "frames": [
+    {
+     "name": "beard_mustache_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "beard_mustache_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_armor": {
+   "layer": "Armor",
+   "frames": [
+    {
+     "name": "cloth_armor_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_armor_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_cloak": {
+   "layer": "Cloak",
+   "frames": [
+    {
+     "name": "cloth_cloak_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_cloak_over": {
+   "layer": "CloakOver",
+   "frames": [
+    {
+     "name": "cloth_cloak_over_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_cloak_over_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_gloves": {
+   "layer": "Gloves",
+   "frames": [
+    {
+     "name": "cloth_gloves_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_gloves_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_boots": {
+   "layer": "Boots",
+   "frames": [
+    {
+     "name": "cloth_boots_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_boots_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "leather_cap": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "leather_cap_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "leather_cap_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "iron_helmet": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "iron_helmet_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_helmet_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "cloth_hood": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "cloth_hood_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "cloth_hood_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "rusty_sword": {
+   "layer": "MainHand",
+   "frames": [
+    {
+     "name": "rusty_sword_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "rusty_sword_offhand": {
+   "layer": "OffHand",
+   "frames": [
+    {
+     "name": "rusty_sword_offhand_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "rusty_sword_offhand_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "iron_sword": {
+   "layer": "MainHand",
+   "frames": [
+    {
+     "name": "iron_sword_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "iron_sword_offhand": {
+   "layer": "OffHand",
+   "frames": [
+    {
+     "name": "iron_sword_offhand_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "iron_sword_offhand_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "long_sword": {
+   "layer": "MainHand",
+   "frames": [
+    {
+     "name": "long_sword_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "long_sword_offhand": {
+   "layer": "OffHand",
+   "frames": [
+    {
+     "name": "long_sword_offhand_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "long_sword_offhand_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "great_axe": {
+   "layer": "MainHand",
+   "frames": [
+    {
+     "name": "great_axe_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "great_axe_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "wooden_shield": {
+   "layer": "OffHand",
+   "frames": [
+    {
+     "name": "wooden_shield_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "wooden_shield_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  }
+ }
+}

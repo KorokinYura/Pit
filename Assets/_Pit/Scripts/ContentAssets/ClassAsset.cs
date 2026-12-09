@@ -27,7 +27,7 @@ namespace Pit.ContentAssets
         public StatBlock GrowthPerLevel;
         [Tooltip("Above 0 and below 0.5, so the body fits a one-cell corridor.")]
         public float BodyRadius = 0.3f;
-        [Tooltip("How it is drawn; read by presentation only. A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
+        [Tooltip("How it is drawn; read by presentation only, and only for a unit without an appearance (a character draws its appearance's body). A missing or incomplete clip is drawn from PresentationConfig.FallbackLook.")]
         public BodyLook Look = new BodyLook();
         public SkillAsset? BasicAttack;
         [Tooltip("All class skills, the basic attack included.")]

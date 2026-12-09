@@ -70,12 +70,19 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// Tints the body with the look's tint and puts the health bar, centered, <see cref="PresentationConfig.HealthBarOffset"/>
-        /// screen tiles above the top of the look's first idle front frame; the next frame is written in full. A view
-        /// already styled for that look (a pooled one) is left as it is.
+        /// Tints the body with <paramref name="tint"/> (the look's tint, times a character's skin tone) when it differs from
+        /// the tint last written, and for a different look puts the health bar, centered,
+        /// <see cref="PresentationConfig.HealthBarOffset"/> screen tiles above the top of the look's first idle frame and
+        /// has the next frame written in full. A view already styled for that look (a pooled one) keeps its bar.
         /// </summary>
-        public void Apply(UnitView view, BodyLook look)
+        public void Apply(UnitView view, BodyLook look, Color tint)
         {
+            if (view.BodyTint != tint || view.Look == null)
+            {
+                view.Body.color = tint;
+                view.BodyTint = tint;
+            }
+
             if (ReferenceEquals(view.Look, look))
             {
                 return;
@@ -83,13 +90,12 @@ namespace Pit.Presentation.Units
 
             view.Look = look;
             view.Frame = -1;
-            view.Body.color = look.Tint;
 
             // The bar sprite pivots at its left middle.
             float tile = _scene.Grid.cellSize.x;
             var barBounds = _config.BarSprite.bounds;
             var barSize = _config.HealthBarSize * tile;
-            float bodyTop = look.Idle.Front[0].bounds.max.y;
+            float bodyTop = look.Idle.Frames[0].bounds.max.y;
             view.HealthBar.localPosition = new Vector3(-barSize.x / 2f, bodyTop + _config.HealthBarOffset * tile + barSize.y / 2f, 0f);
             view.HealthBar.localScale = new Vector3(barSize.x / barBounds.size.x, barSize.y / barBounds.size.y, 1f);
         }

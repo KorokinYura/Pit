@@ -69,33 +69,33 @@ namespace Pit.Tests.Presentation
         [Test]
         public void Death_SeenTick_PlaysDie_ThenLies_NoFade()
         {
-            // Walking toward -x turns the hero away from its first facing (front right).
+            // Walking toward -x turns the hero away from its first facing (right).
             StepHero(new float2(-0.5f, 0f), 3);
             var facing = UnitView(_hero).Facing;
-            Assert.That(facing, Is.Not.EqualTo(Facing.FrontRight), "precondition: the hero turned");
+            Assert.That(facing, Is.Not.EqualTo(Facing.Right), "precondition: the hero turned");
             var heroPosition = _sim.LocalPosition(_hero);
 
             float diedAt = Kill(_hero);
 
             var body = BodyOf(_hero);
             var view = BodyView(body);
-            var look = Warrior();
+            var look = HeroBody();
             Assert.That(_frame.Bodies.Count, Is.EqualTo(1));
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "a character with a body leaves no corpse");
             Assert.That(ActiveViewCount(), Is.EqualTo(_frame.Units.Visible.Count + 1), "the body is drawn once");
             Assert.That(view.Facing, Is.EqualTo(facing), "falls facing as the unit faced");
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Die));
-            Assert.That(view.Body.sprite, Is.SameAs(DieFrames(look.Die, facing)[0]), "die from its first frame");
+            Assert.That(view.Body.sprite, Is.SameAs(look.Die.Frames[0]), "die from its first frame");
             Assert.That(Vector3.Distance(view.Root.transform.localPosition, _frame.Projection.ToView(heroPosition)), Is.LessThan(1e-3f), "where it fell");
 
-            float dieSeconds = look.Die.Front.Length / look.Die.FramesPerSecond;
+            float dieSeconds = look.Die.Frames.Length / look.Die.FramesPerSecond;
             DrawAt(diedAt + dieSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 1f);
 
             Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "still lying");
             Assert.That(view.Root.activeSelf, Is.True);
-            var frames = DieFrames(look.Die, facing);
+            var frames = look.Die.Frames;
             Assert.That(view.Body.sprite, Is.SameAs(frames[frames.Length - 1]), "on the die clip's last frame");
-            Assert.That(view.Body.color, Is.EqualTo(look.Tint), "no fade");
+            Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "no fade");
         }
 
         [Test]
@@ -113,9 +113,9 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             var view = BodyView(BodyOf(_hero));
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Die));
-            Assert.That(view.Body.sprite, Is.SameAs(die.Front[die.Front.Length - 1]), "lying at once, facing front right");
+            Assert.That(view.Body.sprite, Is.SameAs(die.Frames[die.Frames.Length - 1]), "lying at once, facing right");
         }
 
         [Test]
@@ -157,7 +157,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
             Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
-            Assert.That(view.Body.color, Is.EqualTo(Warrior().Tint));
+            Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "never faded");
             for (int layer = 0; layer < view.Renderers.Length; layer++)
             {
                 if (layer != (int)UnitLayer.Body)
@@ -180,7 +180,7 @@ namespace Pit.Tests.Presentation
             var view = BodyView(BodyOf(_hero));
             var mainHand = view.Renderers[(int)UnitLayer.MainHand];
             Assert.That(mainHand.enabled, Is.True);
-            Assert.That(DieFrames(Item("iron_sword").Look.Worn.Die, view.Facing), Has.Member(mainHand.sprite), "the sword lies with the body");
+            Assert.That(Item("iron_sword").Look.Worn.Die.Frames, Has.Member(mainHand.sprite), "the sword lies with the body");
             Assert.That(view.Renderers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield is not drawn");
         }
 
@@ -198,9 +198,9 @@ namespace Pit.Tests.Presentation
             DrawAt(diedAt);
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(1), "the rat lies as a corpse");
 
-            var die = Warrior().Die;
+            var die = HeroBody().Die;
             var ratDie = Rat().Die;
-            float lastSeconds = Mathf.Max(ratDie.Front.Length / ratDie.FramesPerSecond, die.Front.Length / die.FramesPerSecond);
+            float lastSeconds = Mathf.Max(ratDie.Frames.Length / ratDie.FramesPerSecond, die.Frames.Length / die.FramesPerSecond);
             DrawAt(diedAt + lastSeconds + _rig.Config.CorpseSeconds + _rig.Config.CorpseFadeSeconds + 0.01f);
 
             Assert.That(_frame.Units.CorpseCount, Is.EqualTo(0), "the rat's corpse faded and is gone");
@@ -232,8 +232,8 @@ namespace Pit.Tests.Presentation
             DrawAt(diedAt + 0.02f);
 
             var back = BodyView(body);
-            var die = Warrior().Die;
-            Assert.That(back.Body.sprite, Is.SameAs(die.Front[die.Front.Length - 1]), "lying on the last die frame at once");
+            var die = HeroBody().Die;
+            Assert.That(back.Body.sprite, Is.SameAs(die.Frames[die.Frames.Length - 1]), "lying on the last die frame at once");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "a body first seen lying is not animated");
         }
 
@@ -312,8 +312,8 @@ namespace Pit.Tests.Presentation
             Kill(_sim.FindCharacter("s1"));
             float diedAt = Kill(_hero);
             Assert.That(_sim.Bodies(), Has.Length.EqualTo(2), "precondition: two bodies");
-            var die = Warrior().Die;
-            DrawAt(diedAt + die.Front.Length / die.FramesPerSecond + 1f);
+            var die = HeroBody().Die;
+            DrawAt(diedAt + die.Frames.Length / die.FramesPerSecond + 1f);
             Assert.That(_frame.Bodies.Count, Is.EqualTo(1), "precondition: the field's body is drawn");
             Assert.That(_frame.Bodies.FallingCount, Is.EqualTo(0), "precondition: the fall is over");
             int walks = _frame.Bodies.Walks;
@@ -423,16 +423,12 @@ namespace Pit.Tests.Presentation
             throw new AssertionException($"{entity} is not visible.");
         }
 
-        private Sprite[] DieFrames(SpriteClip die, Facing facing)
+        /// <summary>The hero's look: its appearance's body (the male and female bodies are drawn apart).</summary>
+        private BodyLook HeroBody()
         {
-            return facing == Facing.BackLeft || facing == Facing.BackRight ? die.Back : die.Front;
+            return _rig.ShippedBodyOf(_sim, _hero);
         }
 
-        private BodyLook Warrior()
-        {
-            Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var asset), Is.True);
-            return asset!.Look;
-        }
 
         private BodyLook Rat()
         {
