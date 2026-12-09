@@ -8,7 +8,7 @@
 
 ## Learning
 
-- A character knows its class's starting skills from the hire. Other skills of the class are learned in the hub: some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset.
+- A character knows its class's starting skills from the hire. Other skills of the class are learned in the hub: some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset. **Planned (Plan 05): skills are learned anywhere, also in a location, from the character's skills window. [Yura, 2026-12-09]** **[builder]** The gold is the player's, so it is paid anywhere; a book is taken from the character's own inventory first, and from the stash only while the character is in the hub. A dead character learns nothing (see characters, Death).
 - Books are generic, not tied to one skill: one book (for example a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes. **[Yura]**
 - Books have a rarity, are bought in the shop for a lot of gold or dropped by bosses. **[Yura]**
 - A new hire starts on autobattle with the class's starting skills (other than the basic attack) on its skill bar, already looped, in the class's order, as many as the bar has slots (`SkillBarSlotCount`, config). **[builder]**
@@ -18,6 +18,7 @@
 
 - Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
 - Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**
+- **Planned (Plan 05):** a left click on a slot of the bottom bar uses it once, for a character under manual control (see interface, the bottom bar). **[builder]**
 - A slot holding an item stays when the item runs out (its icon is dimmed) and is used again automatically as soon as the character's inventory has the item again. **[Yura]**
 - Autobattle uses a looped buff (skill or consumable) when its effect has ended on the character, and a looped heal when health falls below the **heal threshold** (set per character; default `DefaultHealThresholdPercent`, config) **[Yura]** of the unit it would heal: a character heals an ally whose health is below that ally's own threshold, and itself when it is below its own **[Yura, 2026-12-06]**. A group buff is used when its effect has ended on any living member of the group in the location (for example one who just rejoined), a group heal when any of them is below its own threshold (see combat, Autobattle). **[builder]**
 - Cooldowns (skills, and the use skills of consumables such as potions) are not reset by leaving a location: a character that dies, is recalled or is wiped out with its group still waits out every cooldown it started, measured in game time, when it comes back. **[Yura, 2026-12-06]** Cooldowns also survive save and load: a skill that was cooling down when the game was saved waits out the rest of its cooldown after a load. **[Yura, 2026-12-06]**
