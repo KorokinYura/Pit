@@ -47,7 +47,7 @@ namespace Pit.Tests.Core
 
         /// <summary>
         /// Nothing in the command group runs after the look: no other system of the group is declared (directly or through
-        /// others) to run after SetAppearanceSystem. (Not asserted: that it is the last of the sorted systems; ColliderLibrarySystem is unchained.)
+        /// others) to run after SetAppearanceSystem. The sorted list of the group in a world ends with it (see the next test).
         /// </summary>
         [Test]
         public void CommandGroup_NothingRunsAfterSetAppearance()
@@ -60,6 +60,19 @@ namespace Pit.Tests.Core
             {
                 Assert.That(IsDeclaredAfter(other, typeof(SetAppearanceSystem)), Is.False, $"{other.Name} is declared to run after SetAppearanceSystem");
             }
+        }
+
+        /// <summary>The group's sorted update list, as a world builds it, ends with the look.</summary>
+        [Test]
+        public void CommandGroup_SetAppearanceIsLastOfTheSortedSystems()
+        {
+            using var sim = new Pit.Tests.Support.SimTestWorld();
+            var group = sim.World.GetExistingSystemManaged<Pit.Sim.Core.SimCommandGroup>();
+            group.SortSystems();
+            using var sorted = group.GetAllSystems();
+            var last = sim.World.Unmanaged.ResolveSystemStateRef(sorted[sorted.Length - 1]);
+
+            Assert.That(last.DebugName.ToString(), Does.EndWith(nameof(SetAppearanceSystem)));
         }
 
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>

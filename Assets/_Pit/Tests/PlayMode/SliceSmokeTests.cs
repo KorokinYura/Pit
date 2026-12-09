@@ -88,7 +88,7 @@ namespace Pit.Tests.PlayMode
             // the gear picture left it (a lone spot): WallDenseFieldTests, which runs after this one, reads only which cells the
             // hero can reach, and putting the hero back by the entry made its tick frames' p99 about 4 ms worse in four full runs
             // against the baseline (Review fixes Task 3 fix round); BigFieldTests measures the hero by the entry, so it
-            // would measure the lone spot if it ran after this test (the runner's order is alphabetical, Big first).
+            // would measure the lone spot if it ran after this test. It runs first in the current runner order, which is not guaranteed (presentation.md); see the roadmap's tech debt.
             if (_previousGear != null)
             {
                 var entityManager = _game.World.EntityManager;

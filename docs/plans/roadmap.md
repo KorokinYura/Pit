@@ -104,6 +104,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
+- `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
 - `dots-guidelines.md` section 4.4's body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 
 ## Class and skill content

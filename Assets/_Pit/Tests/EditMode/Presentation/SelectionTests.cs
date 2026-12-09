@@ -254,7 +254,6 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
             Sync();
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the search found nothing");
-            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the search found nothing");
             _sim.EntityManager.SetComponentEnabled<Dead>(_a, false);
             _sim.EntityManager.SetComponentData(_a, new Health { Current = 100000 });
 

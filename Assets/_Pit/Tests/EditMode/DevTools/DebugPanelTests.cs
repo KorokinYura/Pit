@@ -323,18 +323,26 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void Unload_DeadCharacter_Disabled()
+        public void Unload_DeadCharacter_Enabled()
         {
             var a = _sim.Hire("a", "warrior");
             var b = _sim.Hire("b", "warrior");
             WatchInField(a, b);
+            _sim.Put(_sim.InventoryOf(b), 0, "rat_tail", 5);
             _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = b, Amount = 100000 });
             _sim.Tick();
 
             StartPanel();
 
+            var unload = CharacterViews()[1].Q<Button>(CharacterView.UnloadName);
             Assert.That(CharacterViews()[0].Q<Button>(CharacterView.UnloadName).enabledSelf, Is.True, "a: alive");
-            Assert.That(CharacterViews()[1].Q<Button>(CharacterView.UnloadName).enabledSelf, Is.False, "b: dead");
+            Assert.That(unload.enabledSelf, Is.True, "b: dead, unloading is allowed from anywhere");
+            Click(unload);
+            _sim.Tick();
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(b), Is.True, "still dead");
+            var containers = _sim.CreateItemContainers();
+            Assert.That(containers.Get(_sim.InventoryOf(_sim.Stash), 0).ItemId, Is.EqualTo(new ContentId("rat_tail")), "moved to the stash");
+            Assert.That(containers.Get(_sim.InventoryOf(b), 0).IsEmpty, Is.True);
         }
 
         [Test]

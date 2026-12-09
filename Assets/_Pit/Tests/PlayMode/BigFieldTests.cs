@@ -49,6 +49,8 @@ namespace Pit.Tests.PlayMode
         private const float EntrySeconds = 30f;
         // The most frames a switch set measures (the switch takes a few seconds; the set fails if it were slower than this).
         private const int SwitchCapacity = 3000;
+        // The most frames the main set measures: about twice the worst count recorded (6884, measurements.md), so a faster frame never hits it.
+        private const int MainCapacity = 14000;
         // Frames recorded after the watched location changes: the switch's work shows in the frame after the one doing it.
         private const int SwitchFrames = 10;
 
@@ -104,7 +106,7 @@ namespace Pit.Tests.PlayMode
             _camera.aspect = (float)_width / _height;
             var units = container.Resolve<UnitViews>();
             int fieldIndex = watched.Index;
-            using var frames = new RenderedFrames(_game, _camera, _width, _height);
+            using var frames = new RenderedFrames(_game, _camera, _width, _height, MainCapacity);
             int fewestViews = int.MaxValue;
             int mostViews = 0;
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)

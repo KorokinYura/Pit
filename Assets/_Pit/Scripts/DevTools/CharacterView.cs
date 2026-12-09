@@ -150,7 +150,6 @@ namespace Pit.DevTools
             Mode.text = row.Mode == ControlMode.Auto ? "Autobattle → manual" : "Manual → autobattle";
             Select.text = isSelected ? "Selected" : "Select";
             Select.SetEnabled(isSelectable && !isSelected);
-            Unload.SetEnabled(!row.IsDead);
             SearchRadius.label = "Search " + row.SearchRadius.ToString("0.#", CultureInfo.InvariantCulture);
             if (showsSearchRadius)
             {

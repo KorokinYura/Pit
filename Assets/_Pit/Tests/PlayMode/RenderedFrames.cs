@@ -30,8 +30,9 @@ namespace Pit.Tests.PlayMode
         /// <summary>The tick frames a test measures before it asserts.</summary>
         public const int TickFrames = 300;
         /// <summary>
-        /// The most frames a test measures while waiting for <see cref="TickFrames"/> tick frames: at 10 ticks a second,
-        /// 300 tick frames fit in 8000 frames up to about 260 frames a second (the runs take 2500 to 4100) (the tests set no targetFrameRate or vSync).
+        /// The default most frames a set measures while waiting for <see cref="TickFrames"/> tick frames: at 10 ticks a second,
+        /// 300 tick frames fit in 8000 frames up to about 260 frames a second (the WallDense runs take 2500 to 4100; the Big
+        /// field's take 4578 to 6884, so <c>BigFieldTests</c> sets its own capacity) (the tests set no targetFrameRate or vSync).
         /// </summary>
         public const int MaxFrames = 8000;
 
@@ -155,8 +156,8 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Whether fewer than <see cref="TickFrames"/> tick frames are measured yet; fails once <see cref="MaxFrames"/>
-        /// frames are measured without them.
+        /// Whether fewer than <see cref="TickFrames"/> tick frames are measured yet; fails once the set's capacity
+        /// (<see cref="MaxFrames"/> unless the constructor was given another) is measured without them.
         /// </summary>
         public bool NeedsTickFrames()
         {
@@ -165,7 +166,7 @@ namespace Pit.Tests.PlayMode
                 return false;
             }
 
-            Assert.That(FrameMs.Count, Is.LessThan(MaxFrames), $"{TickFrames} frames with a simulation tick within {MaxFrames} measured frames (got {TickFrameCount})");
+            Assert.That(FrameMs.Count, Is.LessThan(_capacity), $"{TickFrames} frames with a simulation tick within {_capacity} measured frames (got {TickFrameCount})");
             return true;
         }
 

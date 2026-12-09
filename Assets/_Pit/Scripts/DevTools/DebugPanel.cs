@@ -319,8 +319,10 @@ namespace Pit.DevTools
         private void SendLook(CharacterView view, Appearance look)
         {
             view.WantLook(look);
-            _reader.TryReadTick(out uint tick);
-            SendPickedLook(view, tick);
+            if (_reader.TryReadTick(out uint tick))
+            {
+                SendPickedLook(view, tick);
+            }
         }
 
         private void SendPickedLook(CharacterView view, uint tick)
