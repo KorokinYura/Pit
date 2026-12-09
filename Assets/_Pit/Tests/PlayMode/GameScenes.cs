@@ -3,13 +3,16 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.DevTools;
+using Pit.Presentation.Map;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
+using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Collections;
 using Unity.Entities;
@@ -32,6 +35,9 @@ namespace Pit.Tests.PlayMode
         private const string MainScenePath = "Assets/_Pit/Scenes/Main.unity";
         private const string DevToolsScenePath = "Assets/_Pit/Scenes/DevTools.unity";
         private const float LoadSeconds = 10f;
+        private const float RecallSeconds = 30f;
+        private const float EntrySeconds = 30f;
+        private const float EntryTimeScale = 4f;
 
         private DevToolsLifetimeScope? _scope;
 
@@ -82,6 +88,70 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
+        /// Puts the game in the state every fixture starts from: a living hero in the field, watched. Play mode lasts the
+        /// whole run, so an earlier fixture may have left its group wiped out in the field (a dead group lies there until
+        /// Recall): then it is recalled first, as a player's click would send it (the command sender from the container),
+        /// and Quick start sends it again, whole. Every wait is bounded in real time; the time scale is put back after.
+        /// After <see cref="Load"/>.
+        /// </summary>
+        public IEnumerator StartFresh()
+        {
+            var container = Container;
+            var watched = container.Resolve<WatchedLocation>();
+            float previousScale = Time.timeScale;
+            Time.timeScale = EntryTimeScale;
+            try
+            {
+                if (watched.IsLocation && !HasLivingMember(watched.Group))
+                {
+                    container.Resolve<ISimCommandSender>().RecallGroup(watched.Group);
+                    float recallDeadline = Time.realtimeSinceStartup + RecallSeconds;
+                    while (watched.IsLocation && Time.realtimeSinceStartup < recallDeadline)
+                    {
+                        yield return null;
+                    }
+
+                    Assert.That(watched.IsLocation, Is.False, $"the wiped-out group was recalled to the hub within {RecallSeconds} s");
+                }
+
+                container.Resolve<QuickStart>().Start();
+                float deadline = Time.realtimeSinceStartup + EntrySeconds;
+                while (!watched.IsLocation && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                }
+            }
+            finally
+            {
+                Time.timeScale = previousScale;
+            }
+
+            Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
+            Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+        }
+
+        /// <summary>Whether a group has a member that is not fallen.</summary>
+        private bool HasLivingMember(Entity group)
+        {
+            var entityManager = World.EntityManager;
+            if (!entityManager.Exists(group) || !entityManager.HasBuffer<GroupMemberEntry>(group))
+            {
+                return false;
+            }
+
+            var members = entityManager.GetBuffer<GroupMemberEntry>(group, true);
+            for (int i = 0; i < members.Length; i++)
+            {
+                if (!entityManager.IsComponentEnabled<Fallen>(members[i].Character))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// The living units of a location, by the one definition of a living unit (LivingUnits: Team and Dead present,
         /// Dead disabled, in the location).
         /// </summary>
@@ -110,14 +180,30 @@ namespace Pit.Tests.PlayMode
         /// write on their next walk only if it is newer than their last walk (the guidelines' change-version blind spot,
         /// section 5, equipment layers): write after a frame's world update, before the presentation's walk.
         /// </summary>
-        public void Dress(EntityManager entityManager, Entity character, (EquipmentSlotKind Slot, string Item)[] gear)
+        public EquipmentSlot[] Dress(EntityManager entityManager, Entity character, (EquipmentSlotKind Slot, string Item)[] gear)
         {
             var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
-            foreach (var (slot, item) in gear)
+            var previous = new EquipmentSlot[gear.Length];
+            for (int i = 0; i < gear.Length; i++)
             {
+                var (slot, item) = gear[i];
                 int index = default(EquipmentLayout).SlotOf(slot);
                 Assert.That(index, Is.GreaterThanOrEqualTo(0), $"the character has a {slot} slot");
+                previous[i] = equipment[index];
                 equipment[index] = new EquipmentSlot { Kind = slot, ItemId = new ContentId(item), Instance = Entity.Null };
+            }
+
+            entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
+            return previous;
+        }
+
+        /// <summary>Puts back what <see cref="Dress"/> returned (the slots' earlier contents, by slot kind), the same way.</summary>
+        public void Undress(EntityManager entityManager, Entity character, EquipmentSlot[] previous)
+        {
+            var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
+            foreach (var slot in previous)
+            {
+                equipment[default(EquipmentLayout).SlotOf(slot.Kind)] = slot;
             }
 
             entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);

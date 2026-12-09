@@ -47,7 +47,8 @@ namespace Pit.Tests.PlayMode
         // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08.
         private const double EntryCeilingMs = 120.0;
         private const float EntrySeconds = 30f;
-        private const float EntryTimeScale = 4f;
+        // The most frames a switch set measures (the switch takes a few seconds; the set fails if it were slower than this).
+        private const int SwitchCapacity = 3000;
         // Frames recorded after the watched location changes: the switch's work shows in the frame after the one doing it.
         private const int SwitchFrames = 10;
 
@@ -90,8 +91,8 @@ namespace Pit.Tests.PlayMode
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
             var quickStart = container.Resolve<QuickStart>();
-            yield return EnterField(quickStart, watched);
-            Assert.That(watched.IsLocation, Is.True, "Quick start got the hero into the field");
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
 
@@ -125,8 +126,8 @@ namespace Pit.Tests.PlayMode
 
             // Made after the measured frames, so their recorders do not run during them; making one starts many profiler
             // recorders, which takes a frame of its own, so one unmeasured frame passes before the switches.
-            using var switchOut = new RenderedFrames(_game, _camera, _width, _height);
-            using var switchIn = new RenderedFrames(_game, _camera, _width, _height);
+            using var switchOut = new RenderedFrames(_game, _camera, _width, _height, SwitchCapacity);
+            using var switchIn = new RenderedFrames(_game, _camera, _width, _height, SwitchCapacity);
             yield return frames.Next(false);
 
             // The switches: recalled to the hub (the field's map destroyed), then sent back by Quick start (instantiated again).
@@ -145,20 +146,6 @@ namespace Pit.Tests.PlayMode
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
-        }
-
-        /// <summary>Quick start, sped up, until the watched group is in a location (or the real-time limit passes).</summary>
-        private IEnumerator EnterField(QuickStart quickStart, WatchedLocation watched)
-        {
-            quickStart.Start();
-            Time.timeScale = EntryTimeScale;
-            float deadline = Time.realtimeSinceStartup + EntrySeconds;
-            while (!watched.IsLocation && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Time.timeScale = 1f;
         }
 
         /// <summary>Measures the frames until <paramref name="isSwitched"/> (or the real-time limit) and <see cref="SwitchFrames"/> more.</summary>

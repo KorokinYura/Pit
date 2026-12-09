@@ -74,8 +74,6 @@ namespace Pit.Tests.PlayMode
         // only because the crowd changed to Yura's 50 characters (2026-12-09): 22.8 ms at 640x480 in the second of three runs
         // (it was 37 ms over the ~120-character crowd's 24.5 ms; measurements.md).
         private const double HumanoidTickFrameP99CeilingMs = 35.0;
-        private const float EntrySeconds = 30f;
-        private const float EntryTimeScale = 4f;
 
         private readonly GameScenes _game = new GameScenes();
         // Frames for the zoom and the pan to settle before the screen's cells are read.
@@ -175,15 +173,7 @@ namespace Pit.Tests.PlayMode
             var entityManager = _game.World.EntityManager;
             var container = _game.Container;
             var watched = container.Resolve<WatchedLocation>();
-            container.Resolve<QuickStart>().Start();
-            Time.timeScale = EntryTimeScale;
-            float deadline = Time.realtimeSinceStartup + EntrySeconds;
-            while (!watched.IsLocation && Time.realtimeSinceStartup < deadline)
-            {
-                yield return null;
-            }
-
-            Assert.That(watched.IsLocation, Is.True, "Quick start got the hero into the field");
+            yield return _game.StartFresh();
             Time.timeScale = 1f;
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
