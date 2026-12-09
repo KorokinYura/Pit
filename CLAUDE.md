@@ -24,13 +24,14 @@ Before any code work, read `docs/architecture/dots-guidelines.md` (and, when tou
 
 - **Milestones (Yura, 2026-12-04):** a plan is split into milestones of 3–6 tasks, each with a result Yura can see (for example "units are visible and walk"). Each milestone is its own branch and PR to `main`, merged when its tests are green and the whole PR has been reviewed. One commit per task stays. A new milestone may start in a fresh session that reads the plan, `docs/design/`, the guidelines and the previous milestone's PR.
 - **Per task (Yura, 2026-12-04):** the main session only coordinates. A fresh implementer subagent implements the task and runs its tests, reading only the task, `docs/design/` and the guidelines (plus the area doc of what it touches, the skills it invokes and the code it touches). Then fresh reviewer subagents, one per role the review table names, review the diff; valid findings go back to an implementer. The main session commits (one task = one commit), reports to Yura and waits for the go before the next task.
-- **Reviewers (Yura, 2026-12-06):** the project agents `pit-architecture-reviewer`, `pit-design-reviewer` and `pit-performance-reviewer` (`.claude/agents/`; the table and `**Reviewers:**` lines use the middle word; a `ui` one comes with Plan 05) replace subagent-driven-development's general-purpose task reviewer: each gets the skill's task-review prompt and adds its lens. Reviewers of one task may run in parallel. A plan task's `**Reviewers:**` line overrides the table. A milestone's whole-PR review uses the table on the whole diff (the union of the roles its tasks touched). A fix-loop re-review is run by the reviewer(s) whose findings were fixed (coordinator, 2026-12-07). A session that does not list the agents dispatches a general-purpose reviewer on `opus` (or a cheaper model for a small re-review) with the agent file's body prepended to its prompt and told it is read-only.
+- **Reviewers (Yura, 2026-12-06):** the project agents `pit-architecture-reviewer`, `pit-design-reviewer`, `pit-performance-reviewer` and `pit-ui-reviewer` (`.claude/agents/`; the table and `**Reviewers:**` lines use the middle word) replace subagent-driven-development's general-purpose task reviewer: each gets the skill's task-review prompt and adds its lens. Reviewers of one task may run in parallel. A plan task's `**Reviewers:**` line overrides the table. A milestone's whole-PR review uses the table on the whole diff (the union of the roles its tasks touched). A fix-loop re-review is run by the reviewer(s) whose findings were fixed (coordinator, 2026-12-07). A session that does not list the agents dispatches a general-purpose reviewer on `opus` (or a cheaper model for a small re-review) with the agent file's body prepended to its prompt and told it is read-only.
 
 | The diff touches | Reviewers |
 |---|---|
 | Systems, components or content in `Pit.Sim`/`Pit.Authoring` | architecture, design |
 | Movement, AI, physics queries, combat, presentation sync, a stress test | also performance |
 | `Presentation/`, `DevTools/`, `Save/`, `App/`, `Commands/` | architecture (+ design if it shows or changes a game rule) |
+| `UI/`, a window, the bottom bar or the group panel | architecture, ui (+ design if it shows or changes a game rule) |
 | Docs only | design |
 | Anything else (only `Tests/` or `tools/`) | architecture |
 | Whole-`main` review per plan | all |
@@ -60,7 +61,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md` (and, when tou
 | The whole-`main` review per plan, split by area | `superpowers:dispatching-parallel-agents` |
 | Any Unity or DOTS API an agent is not sure of | `unity-cli` (`unity docs`) |
 | Recompile, EditMode tests, console check | `unity-pipeline` |
-| Debug panel, UI windows | `ui`, `ui-uitk` |
+| Debug panel, UI windows (uGUI, Yura 2026-12-09) | `ui`, `ui-ugui` |
 | Maps, sprites, atlases | `create-tile-palette-or-rule-tiles`, `sprite-editor`, `manage-sprite-atlas` |
 | Adding a package | `unity-package-management` |
 
