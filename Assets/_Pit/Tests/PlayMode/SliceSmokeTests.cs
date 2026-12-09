@@ -254,6 +254,7 @@ namespace Pit.Tests.PlayMode
             {
                 (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
                 (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
+                (EquipmentSlotKind.Cloak, "cloth_cloak"),
             };
             var equipment = entityManager.GetBuffer<EquipmentSlot>(hero);
             foreach (var (slot, item) in gear)
@@ -277,7 +278,7 @@ namespace Pit.Tests.PlayMode
         private void AssertGearShown(UnitViews units, Entity hero)
         {
             Assert.That(units.TryGetView(hero, out var view), Is.True, "the hero has a view");
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver })
             {
                 var renderer = view!.Renderers[(int)layer];
                 Assert.That(renderer.enabled && renderer.sprite != null, Is.True, $"the hero's {layer} gear is drawn");

@@ -75,6 +75,18 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(order[^1], Is.EqualTo(UnitLayer.MainHand), "the main hand on top");
+            // The cloak (New look Task 7): its cloth behind everything, its shoulders over the armor, under the helmet and the weapons.
+            Assert.That(order[0], Is.EqualTo(UnitLayer.Cloak), "the cloak under every layer");
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves })
+            {
+                Assert.That(order.IndexOf(UnitLayer.CloakOver), Is.GreaterThan(order.IndexOf(layer)), $"the cloak's shoulders over {layer}");
+            }
+
+            foreach (var layer in new[] { UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand })
+            {
+                Assert.That(order.IndexOf(UnitLayer.CloakOver), Is.LessThan(order.IndexOf(layer)), $"the cloak's shoulders under {layer}");
+            }
+
             Assert.That(yaml, Does.Contain("\n  LayerOrder:"), "saved under its new name");
             Assert.That(yaml, Does.Not.Contain("FrontLayerOrder").And.Not.Contain("BackLayerOrder"));
         }
@@ -91,9 +103,9 @@ namespace Pit.Tests.Content
             Assert.That(clip.IsComplete, Is.False, "a missing frame");
         }
 
-        /// <summary>Every drawn slot (weapon, shield, helmet, armor, gloves, boots) has a shipped item with a look.</summary>
+        /// <summary>Every drawn slot (weapon, shield, helmet, armor, gloves, boots, cloak) has a shipped item with a look.</summary>
         [Test]
-        public void ShippedGear_CoversAllSixDrawnSlots()
+        public void ShippedGear_CoversAllSevenDrawnSlots()
         {
             var slots = new Dictionary<string, EquipmentType[]>
             {
@@ -103,6 +115,7 @@ namespace Pit.Tests.Content
                 ["armor"] = new[] { EquipmentType.Armor },
                 ["gloves"] = new[] { EquipmentType.Gloves },
                 ["boots"] = new[] { EquipmentType.Boots },
+                ["cloak"] = new[] { EquipmentType.Cloak },
             };
             var items = ShippedMainSlotItems();
 
@@ -156,13 +169,21 @@ namespace Pit.Tests.Content
                     AssertFitsRig(item.Look.OffHand, warrior, $"{item.name}: off hand");
                 }
 
+                bool isCloak = item.Equipment == EquipmentType.Cloak;
+                Assert.That(item.Look.Over.IsEmpty, Is.EqualTo(!isCloak), $"{item.name}: over clips only for a cloak");
+                if (isCloak)
+                {
+                    AssertFitsRig(item.Look.Over, warrior, $"{item.name}: over");
+                    Assert.That(AssetDatabase.GetAssetPath(item.Look.Over.Idle.Frames[0]), Does.StartWith(GearFolder), $"{item.name}: over, a gear placeholder sheet");
+                }
+
                 Assert.That(AssetDatabase.GetAssetPath(item.Look.Worn.Idle.Frames[0]), Does.StartWith(GearFolder), $"{item.name}: a gear placeholder sheet");
                 Assert.That(item.Look.Tint.a, Is.EqualTo(1f), $"{item.name}: tint is opaque");
                 Assert.That(tints.TryAdd(item.Look.Tint, item.name), Is.True, $"{item.name} has a tint of its own (same as {(tints.TryGetValue(item.Look.Tint, out var other) ? other : "")})");
             }
         }
 
-        /// <summary>A look on an item outside the six main slots would be silently ignored: none ships one.</summary>
+        /// <summary>A look on an item outside the seven main slots would be silently ignored: none ships one.</summary>
         [Test]
         public void ShippedItemsOutsideTheMainSlots_HaveNoLook()
         {
@@ -170,7 +191,7 @@ namespace Pit.Tests.Content
             {
                 if (asset is ItemAsset item && !default(EquipmentFit).IsMain(item.Equipment))
                 {
-                    Assert.That(item.Look.Worn.IsEmpty && item.Look.OffHand.IsEmpty, Is.True, $"{item.name} is not drawn, so it has no look");
+                    Assert.That(item.Look.Worn.IsEmpty && item.Look.OffHand.IsEmpty && item.Look.Over.IsEmpty, Is.True, $"{item.name} is not drawn, so it has no look");
                 }
             }
         }
@@ -185,7 +206,7 @@ namespace Pit.Tests.Content
             var warrior = WarriorLook();
             foreach (var item in ShippedMainSlotItems())
             {
-                foreach (var clips in new[] { item.Look.Worn, item.Look.OffHand })
+                foreach (var clips in new[] { item.Look.Worn, item.Look.OffHand, item.Look.Over })
                 {
                     if (clips.IsEmpty)
                     {
@@ -236,6 +257,7 @@ namespace Pit.Tests.Content
             {
                 sprites.AddRange(Sprites(item.Look.Worn));
                 sprites.AddRange(Sprites(item.Look.OffHand));
+                sprites.AddRange(Sprites(item.Look.Over));
             }
 
             foreach (var sprite in sprites)
@@ -377,6 +399,7 @@ namespace Pit.Tests.Content
             {
                 sprites.AddRange(Sprites(item.Look.Worn));
                 sprites.AddRange(Sprites(item.Look.OffHand));
+                sprites.AddRange(Sprites(item.Look.Over));
             }
 
             var sheets = new HashSet<string>();
@@ -495,6 +518,8 @@ namespace Pit.Tests.Content
                 {
                     AssertFitsRig(item.Look.OffHand, warrior!, $"{item.name}: off hand");
                 }
+
+                AssertFitsRig(item.Look.Over, warrior!, $"{item.name}: over");
             }
         }
 
@@ -521,7 +546,7 @@ namespace Pit.Tests.Content
             return warrior.Look;
         }
 
-        /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots).</summary>
+        /// <summary>Every shipped item of a main equipment slot (weapons, shield, helmet, armor, gloves, boots, cloak).</summary>
         private List<ItemAsset> ShippedMainSlotItems()
         {
             var items = new List<ItemAsset>();

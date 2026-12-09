@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: cloth_cloak
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  Kind: 10
+  MaxStack: 1
+  Price: 200
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 110
+  Rank: 0
+  Modifiers:
+  - Stat: 20
+    Flat: 1
+    Percent: 0
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  Look:
+    Worn:
+      Idle:
+        Frames:
+        - {fileID: -118095957, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: 102662377, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        FramesPerSecond: 3
+      Walk:
+        Frames:
+        - {fileID: -1464624502, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: -1265895737, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: -412004034, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: -551811165, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        FramesPerSecond: 8
+      Attack:
+        Frames:
+        - {fileID: 1718184088, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: 1902337826, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: 1628576521, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: 828470727, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1215270945, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: -1625385342, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        - {fileID: -1970796724, guid: db9b3e0b1d62840489a9ab9d80991e83, type: 3}
+        FramesPerSecond: 8
+    OffHand:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Over:
+      Idle:
+        Frames:
+        - {fileID: 765869072, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: -2069942701, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        FramesPerSecond: 3
+      Walk:
+        Frames:
+        - {fileID: -1173779936, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: -1681529547, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: -859963868, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: 2012647282, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        FramesPerSecond: 8
+      Attack:
+        Frames:
+        - {fileID: 946491127, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: 2039995851, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: -502032743, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: 2035451582, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 1890544625, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: -1627941234, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        - {fileID: 1186931131, guid: 7ec03b73949377a45b4907d3484a9784, type: 3}
+        FramesPerSecond: 8
+    Tint: {r: 0.45, g: 0.33, b: 0.25, a: 1}
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0

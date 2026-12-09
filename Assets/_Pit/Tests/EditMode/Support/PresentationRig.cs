@@ -63,7 +63,7 @@ namespace Pit.Tests.Support
                 Tint = new Color(0.8f, 0.8f, 0.8f),
             };
             Config.UnitLayer = "Units";
-            Config.LayerOrder = new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
+            Config.LayerOrder = new[] { UnitLayer.Cloak, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.CloakOver, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
             Config.MoveThreshold = 0.05f;
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;

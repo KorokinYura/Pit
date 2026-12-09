@@ -1,0 +1,808 @@
+fileFormatVersion: 2
+guid: eb0f09533ea92404f929ae2bec2835bb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7883255900531193145
+    second: hood_0
+  - first:
+      213: -423014252298154475
+    second: hood_1
+  - first:
+      213: 8768054856272014636
+    second: hood_2
+  - first:
+      213: -3762986076735700524
+    second: hood_3
+  - first:
+      213: -5040738410932351095
+    second: hood_4
+  - first:
+      213: -4408769009953846043
+    second: hood_5
+  - first:
+      213: -916916942285744829
+    second: hood_6
+  - first:
+      213: -4977435054176110247
+    second: hood_7
+  - first:
+      213: 5569268429828943646
+    second: hood_8
+  - first:
+      213: -6053053444399628062
+    second: hood_9
+  - first:
+      213: 8634707299872034164
+    second: hood_10
+  - first:
+      213: -7557997807405613238
+    second: hood_11
+  - first:
+      213: -5942964137731816814
+    second: hood_12
+  - first:
+      213: -6495820579656051340
+    second: hood_13
+  - first:
+      213: 1579623541990748643
+    second: hood_14
+  - first:
+      213: -1459615749779781476
+    second: hood_15
+  - first:
+      213: 4399802051276811394
+    second: hood_16
+  - first:
+      213: 3992114029680347108
+    second: hood_17
+  - first:
+      213: 1102888786314637294
+    second: hood_18
+  - first:
+      213: 2737464830199930605
+    second: hood_19
+  - first:
+      213: -1095363890400607925
+    second: hood_20
+  - first:
+      213: 4615803272733245811
+    second: hood_21
+  - first:
+      213: 8259106873385593508
+    second: hood_22
+  - first:
+      213: -2739526397484519123
+    second: hood_23
+  - first:
+      213: -2323628995162594401
+    second: hood_24
+  - first:
+      213: 4375639416100684989
+    second: hood_25
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 4096
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: hood_idle_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 939
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a15805511f8ceea4990bd8598520bb3b
+      internalID: -1898359650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_idle_front_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 939
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1fdcdfe4fa12f64a865d9222e0804b8
+      internalID: -1548680411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_idle_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 805
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 02a2e3626af6f0346a5f184c7ecba6d9
+      internalID: 1918532399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_idle_back_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 805
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: aac04499bed4d5649bfee8fd91a7013d
+      internalID: -606381307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 671
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9202d1d049738ef458f4378304cc97a3
+      internalID: 656414248
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_front_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 671
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a62fae66d7a0a1c45848fcd6a982cd8f
+      internalID: 191037444
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_front_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 671
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 71f3a4589b8464847a7fbe36861a3532
+      internalID: 1719071745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_front_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 671
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ca1f15d71807ce84890e3a0f33d2f93c
+      internalID: -1024681026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 537
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d377ffad104b5474b93fc62c3419785d
+      internalID: 1780166660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_back_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 537
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 73cb8e3de2e34aa4ea0077f7e9609801
+      internalID: -1882768163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_back_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 537
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3e658cddfd9f7ac4ebdaf244753da722
+      internalID: 1879421913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_walk_back_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 537
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: cc62f4e32f67d874fa2ff5aae650c60d
+      internalID: 1685000139
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 403
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7c8d0ec2657037d4a99f7bdaecf39141
+      internalID: -1023181671
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_front_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 403
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 63d1827566639e642aff2bcd6f131e30
+      internalID: -555987100
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_front_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 403
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 221073c36ec9e7a4585b98cf2251b368
+      internalID: -141353801
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_front_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 403
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3aa7238d03b16b4458d39e0b4b3714db
+      internalID: -97847678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 269
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b34868388468eb74d9fc04e3cab86a17
+      internalID: -925071502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_back_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 269
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 20d2717759e72f64a90b681c68e7107b
+      internalID: -1727132797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_back_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 269
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a3438bc587b47394182c65a29ca0ac56
+      internalID: -550591506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_attack_back_3
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 269
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: be75b66a7880a0d48bcc3cca1f7e6ee2
+      internalID: -747942847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_front_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 135
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 98ac669a020401844a4670c5e87008b3
+      internalID: 975237631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_front_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 135
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 013a468354025c5498802fd948004bcf
+      internalID: 1725371708
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_front_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 135
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 06d4e7d2c612d7a4e8263aa47d56d534
+      internalID: -257099587
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_back_0
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 1
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 796c31e3ccc543c46bbf3964ad97fbe3
+      internalID: 532471411
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_back_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 1
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 16fe4cc36907eb34fb4d25a83f0d2db9
+      internalID: -1755411341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hood_die_back_2
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 1
+        width: 81
+        height: 132
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 35198db447ecf5b4a86587ef95d35461
+      internalID: 415759312
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5f38d8276ad19f84698207e55f568594
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      hood_attack_back_0: -925071502
+      hood_attack_back_1: -1727132797
+      hood_attack_back_2: -550591506
+      hood_attack_back_3: -747942847
+      hood_attack_front_0: -1023181671
+      hood_attack_front_1: -555987100
+      hood_attack_front_2: -141353801
+      hood_attack_front_3: -97847678
+      hood_die_back_0: 532471411
+      hood_die_back_1: -1755411341
+      hood_die_back_2: 415759312
+      hood_die_front_0: 975237631
+      hood_die_front_1: 1725371708
+      hood_die_front_2: -257099587
+      hood_idle_back_0: 1918532399
+      hood_idle_back_1: -606381307
+      hood_idle_front_0: -1898359650
+      hood_idle_front_1: -1548680411
+      hood_walk_back_0: 1780166660
+      hood_walk_back_1: -1882768163
+      hood_walk_back_2: 1879421913
+      hood_walk_back_3: 1685000139
+      hood_walk_front_0: 656414248
+      hood_walk_front_1: 191037444
+      hood_walk_front_2: 1719071745
+      hood_walk_front_3: -1024681026
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

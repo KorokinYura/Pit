@@ -698,6 +698,35 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// A save from before the cloak slot (eleven slots, indices 0–10) loads with every item where it was and the
+        /// appended cloak slot empty, without a warning: slots are only appended, so no saved index moves.
+        /// </summary>
+        [Test]
+        public void OldSave_ElevenSlots_LoadsWithEmptyCloak()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var hero = save.Characters[0];
+            hero.Equipment.Clear();
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = Id("leather_cap") });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 7, ItemId = Id("copper_ring") });
+            Assert.That(hero.Equipment.Max(slot => slot.Slot), Is.LessThan(11), "precondition: only the old slots");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var layout = default(EquipmentLayout);
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a")).AsNativeArray().ToArray();
+            Assert.That(equipment, Has.Length.EqualTo(12));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[2].ItemId, Is.EqualTo(new ContentId("leather_cap")));
+            Assert.That(equipment[7].ItemId, Is.EqualTo(new ContentId("copper_ring")));
+            int cloak = layout.SlotOf(EquipmentSlotKind.Cloak);
+            Assert.That(equipment[cloak].Kind, Is.EqualTo(EquipmentSlotKind.Cloak));
+            Assert.That(equipment[cloak].IsEmpty, Is.True, "the new cloak slot is empty");
+            Assert.That(report.Warnings, Is.Empty);
+        }
+
         [Test]
         public void Load_OversizeStack_RestMovedToStash()
         {

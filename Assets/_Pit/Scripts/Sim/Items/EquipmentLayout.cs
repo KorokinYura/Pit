@@ -8,7 +8,7 @@ namespace Pit.Sim.Items
     /// </summary>
     public struct EquipmentLayout
     {
-        public int Count => 11;
+        public int Count => 12;
 
         public EquipmentSlotKind KindAt(int index)
         {
@@ -25,6 +25,7 @@ namespace Pit.Sim.Items
                 case 8: return EquipmentSlotKind.Earring;
                 case 9: return EquipmentSlotKind.Earring;
                 case 10: return EquipmentSlotKind.Necklace;
+                case 11: return EquipmentSlotKind.Cloak;
                 default: return EquipmentSlotKind.None;
             }
         }

@@ -1,8 +1,9 @@
 namespace Pit.Presentation.Units
 {
     /// <summary>
-    /// The sprite layers a unit view draws: the body and the gear of the main equipment slots. Sorted by
-    /// <see cref="PresentationConfig.LayerOrder"/>.
+    /// The sprite layers a unit view draws: the body and the gear of the main equipment slots, the cloak on two (its
+    /// cloth behind the body on <see cref="Cloak"/>, its shoulders on <see cref="CloakOver"/>). Sorted by
+    /// <see cref="PresentationConfig.LayerOrder"/>; values are only appended (the config stores them).
     /// </summary>
     public enum UnitLayer
     {
@@ -13,5 +14,7 @@ namespace Pit.Presentation.Units
         Armor,
         Gloves,
         Boots,
+        Cloak,
+        CloakOver,
     }
 }

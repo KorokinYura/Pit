@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
+  m_Name: cloth_hood
+  m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  Kind: 10
+  MaxStack: 1
+  Price: 200
+  IsSellable: 1
+  Rarity: 0
+  Equipment: 40
+  Rank: 0
+  Modifiers:
+  - Stat: 20
+    Flat: 1
+    Percent: 0
+  MaxEnhancementLevel: 0
+  EnhancementModifiers: []
+  Look:
+    Worn:
+      Idle:
+        Frames:
+        - {fileID: -1898359650, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -1548680411, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        FramesPerSecond: 3
+      Walk:
+        Frames:
+        - {fileID: 656414248, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: 191037444, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: 1719071745, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -1024681026, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        FramesPerSecond: 8
+      Attack:
+        Frames:
+        - {fileID: -1023181671, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -555987100, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -141353801, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -97847678, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        FramesPerSecond: 10
+      Die:
+        Frames:
+        - {fileID: 975237631, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: 1725371708, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        - {fileID: -257099587, guid: eb0f09533ea92404f929ae2bec2835bb, type: 3}
+        FramesPerSecond: 8
+    OffHand:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Over:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Tint: {r: 0.55, g: 0.42, b: 0.3, a: 1}
+  ScrollCategory: 0
+  ScrollType: 0
+  UseSkill: {fileID: 0}
+  UseTrigger: 0

@@ -59,6 +59,8 @@ namespace Pit.Tests.Presentation
             AddItem("great_axe", EquipmentType.TwoHandedWeapon);
             AddItem("wooden_shield", EquipmentType.Shield);
             AddItem("leather_cap", EquipmentType.Helmet);
+            AddItem("cloth_armor", EquipmentType.Armor);
+            AddItem("cloth_cloak", EquipmentType.Cloak).Look.Over = CreateClips();
             // Without a look.
             var bare = Track(ScriptableObject.CreateInstance<ItemAsset>());
             bare.name = "iron_helmet";
@@ -126,7 +128,7 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver })
             {
                 Assert.That(Renderer(_hero, layer).enabled, Is.False, layer.ToString());
             }
@@ -216,6 +218,64 @@ namespace Pit.Tests.Presentation
             AssertShieldInFront("walking left and up the screen");
         }
 
+        /// <summary>
+        /// The cloak (Yura, 2026-12-08) hangs behind the back: its worn clips on the cloak layer under every other layer,
+        /// its over clips on the second cloak layer over the body and the armor, under the helmet and the weapons
+        /// [builder]; both with the cloak's tint, by the shipped order.
+        /// </summary>
+        [Test]
+        public void CloakLayers_BehindBodyAndOverArmor()
+        {
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+            DrawArmedWithShippedOrder();
+
+            var cloak = Item("cloth_cloak").Look;
+            AssertShows(_hero, UnitLayer.Cloak, cloak.Worn.Idle);
+            AssertShows(_hero, UnitLayer.CloakOver, cloak.Over.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.Cloak).color, Is.EqualTo(cloak.Tint));
+            Assert.That(Renderer(_hero, UnitLayer.CloakOver).color, Is.EqualTo(cloak.Tint));
+            int behind = Renderer(_hero, UnitLayer.Cloak).sortingOrder;
+            int over = Renderer(_hero, UnitLayer.CloakOver).sortingOrder;
+            foreach (UnitLayer layer in System.Enum.GetValues(typeof(UnitLayer)))
+            {
+                if (layer != UnitLayer.Cloak)
+                {
+                    Assert.That(behind, Is.LessThan(Renderer(_hero, layer).sortingOrder), $"the cloak under {layer}");
+                }
+            }
+
+            foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves })
+            {
+                Assert.That(over, Is.GreaterThan(Renderer(_hero, layer).sortingOrder), $"the cloak's shoulders over {layer}");
+            }
+
+            foreach (var layer in new[] { UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand })
+            {
+                Assert.That(over, Is.LessThan(Renderer(_hero, layer).sortingOrder), $"the cloak's shoulders under {layer}");
+            }
+        }
+
+        /// <summary>
+        /// Only a cloak draws over clips, on the second cloak layer: a cloak without them shows its worn clips alone, and
+        /// another item's over clips are never drawn.
+        /// </summary>
+        [Test]
+        public void ItemWithoutOver_CloakOverHidden()
+        {
+            Item("cloth_cloak").Look.Over = new GearClips();
+            Item("cloth_armor").Look.Over = CreateClips();
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            _sim.Equip(_hero, "cloth_armor", _layout.SlotOf(EquipmentSlotKind.Armor));
+
+            DrawAtAlpha(1f);
+
+            AssertShows(_hero, UnitLayer.Cloak, Item("cloth_cloak").Look.Worn.Idle);
+            AssertShows(_hero, UnitLayer.Armor, Item("cloth_armor").Look.Worn.Idle);
+            Assert.That(Renderer(_hero, UnitLayer.CloakOver).enabled, Is.False, "no over clips on the cloak, none drawn for the armor");
+            LogAssert.NoUnexpectedReceived();
+        }
+
         [Test]
         public void OrderNamingAnUnknownLayer_LogsAnError_SkipsIt()
         {
@@ -285,7 +345,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             Assert.That(ViewFor(rat).Root, Is.SameAs(heroObject), "precondition: the hero's pooled view was taken");
-            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots })
+            foreach (var layer in new[] { UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Helmet, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots, UnitLayer.Cloak, UnitLayer.CloakOver })
             {
                 Assert.That(Renderer(rat, layer).enabled, Is.False, layer.ToString());
             }

@@ -314,7 +314,7 @@ namespace Pit.Tests.Items
             Assert.That(tail.Count, Is.EqualTo(3));
             Assert.That(tail.IsLocked, Is.True);
             Assert.That(containers.Get(equipment, 1).IsEmpty, Is.True);
-            Assert.That(containers.SlotCount(equipment), Is.EqualTo(11));
+            Assert.That(containers.SlotCount(equipment), Is.EqualTo(default(EquipmentLayout).Count));
             Assert.That(containers.SlotCount(inventory), Is.EqualTo(20));
             Assert.That(containers.Exists(equipment), Is.True);
             Assert.That(containers.Exists(sim.EquipmentOf(sim.Stash)), Is.False);

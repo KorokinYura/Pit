@@ -1,6 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -13,7 +14,7 @@ namespace Pit.Tests.Items
     public sealed class EquipmentTests
     {
         [Test]
-        public void Hire_HasElevenEmptySlotsInLayoutOrder()
+        public void Hire_HasTwelveEmptySlotsInLayoutOrder()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -23,7 +24,7 @@ namespace Pit.Tests.Items
             {
                 EquipmentSlotKind.MainHand, EquipmentSlotKind.OffHand, EquipmentSlotKind.Helmet, EquipmentSlotKind.Armor,
                 EquipmentSlotKind.Gloves, EquipmentSlotKind.Boots, EquipmentSlotKind.Ring, EquipmentSlotKind.Ring,
-                EquipmentSlotKind.Earring, EquipmentSlotKind.Earring, EquipmentSlotKind.Necklace,
+                EquipmentSlotKind.Earring, EquipmentSlotKind.Earring, EquipmentSlotKind.Necklace, EquipmentSlotKind.Cloak,
             }));
             Assert.That(kinds.All(slot => slot.IsEmpty && slot.Instance == Entity.Null), Is.True);
             Assert.That(sim.EntityManager.IsComponentEnabled<PermanentStatsChanged>(hero), Is.False);
@@ -42,6 +43,91 @@ namespace Pit.Tests.Items
             {
                 Assert.That(layout.KindAt(layout.SlotOf(layout.KindAt(slot))), Is.EqualTo(layout.KindAt(slot)));
             }
+        }
+
+        /// <summary>
+        /// The cloak (Yura, 2026-12-08) has a slot of its own, appended after the necklace (index 11), so old saves keep
+        /// their indices: a cloak fits only it, and nothing else fits it.
+        /// </summary>
+        [Test]
+        public void Cloak_EquipsInCloakSlot_Only()
+        {
+            var layout = default(EquipmentLayout);
+            var fit = default(EquipmentFit);
+            Assert.That(layout.SlotOf(EquipmentSlotKind.Cloak), Is.EqualTo(11), "appended after the necklace");
+            for (int slot = 0; slot < layout.Count; slot++)
+            {
+                var kind = layout.KindAt(slot);
+                Assert.That(fit.Fits(EquipmentType.Cloak, kind), Is.EqualTo(kind == EquipmentSlotKind.Cloak), $"a cloak in {kind}");
+            }
+
+            foreach (EquipmentType type in System.Enum.GetValues(typeof(EquipmentType)))
+            {
+                Assert.That(fit.Fits(type, EquipmentSlotKind.Cloak), Is.EqualTo(type == EquipmentType.Cloak), $"{type} in the cloak slot");
+            }
+
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            int cloak = layout.SlotOf(EquipmentSlotKind.Cloak);
+            int armor = layout.SlotOf(EquipmentSlotKind.Armor);
+            sim.Put(sim.InventoryOf(hero), 0, "cloth_cloak", 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), armor);
+            Assert.That(sim.SeenItem(sim.EquipmentOf(hero), armor).IsNone, Is.True, "not into the armor slot");
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("cloth_cloak")), "stays in the inventory");
+
+            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
+            sim.Tick();
+
+            Assert.That(sim.SeenItem(sim.EquipmentOf(hero), cloak), Is.EqualTo(new ContentId("cloth_cloak")), "auto-equipped into the cloak slot");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "its Defense bonus");
+        }
+
+        /// <summary>The cloak is main-slot equipment like the other drawn slots: ranked, enhanced with armor scrolls [builder].</summary>
+        [Test]
+        public void Cloak_IsMain_CanHaveRankAndEnhancement()
+        {
+            var fit = default(EquipmentFit);
+            Assert.That(fit.IsMain(EquipmentType.Cloak), Is.True);
+            Assert.That(fit.ScrollCategoryOf(EquipmentType.Cloak), Is.EqualTo(ScrollCategory.Armor));
+            Assert.That(fit.BlocksOffHand(EquipmentType.Cloak), Is.False);
+
+            // The test content's fur_cloak: rank 1, Defense +2, Defense +1 per enhancement level.
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            int cloak = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Cloak);
+            sim.Equip(hero, "fur_cloak", cloak);
+            sim.Put(sim.InventoryOf(hero), 0, "weapon_scroll", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "armor_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), cloak, sim.InventoryOf(hero), 0);
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo("This scroll can't enhance this item."), "a weapon scroll is refused");
+            Assert.That(sim.SeenStack(sim.EquipmentOf(hero), cloak).Instance, Is.EqualTo(Entity.Null), "still a fresh item");
+
+            sim.Enhance(sim.EquipmentOf(hero), cloak, sim.InventoryOf(hero), 1);
+
+            var instance = sim.SeenStack(sim.EquipmentOf(hero), cloak).Instance;
+            Assert.That(instance, Is.Not.EqualTo(Entity.Null), "enhanced by the armor scroll");
+            Assert.That(sim.EntityManager.GetComponentData<Enhancement>(instance).Level, Is.EqualTo(1));
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 1).IsNone, Is.True, "the armor scroll used");
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 0), Is.EqualTo(new ContentId("weapon_scroll")), "the weapon scroll kept");
+            Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 2 + 1), "base, the cloak and one level");
+        }
+
+        /// <summary>A hood is headgear (Yura, 2026-12-08): it goes in the helmet slot and takes the cap's place.</summary>
+        [Test]
+        public void Hood_IsHelmet_ReplacesCap()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            int helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
+            sim.Equip(hero, "leather_cap", helmet);
+            sim.Put(sim.InventoryOf(hero), 4, "cloth_hood", 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 4, sim.EquipmentOf(hero), -1);
+
+            Assert.That(sim.SeenItem(sim.EquipmentOf(hero), helmet), Is.EqualTo(new ContentId("cloth_hood")));
+            Assert.That(sim.SeenItem(sim.InventoryOf(hero), 4), Is.EqualTo(new ContentId("leather_cap")), "the cap back in the inventory");
         }
 
         [Test]

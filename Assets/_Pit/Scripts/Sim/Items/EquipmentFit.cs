@@ -8,8 +8,8 @@ namespace Pit.Sim.Items
     public struct EquipmentFit
     {
         /// <summary>
-        /// Main slots are the ones drawn on the character: weapons, shields and armor pieces. Only they have ranks
-        /// and scroll enhancement; jewelry only adds stats.
+        /// Main slots are the ones drawn on the character: weapons, shields, armor pieces and the cloak. Only they have
+        /// ranks and scroll enhancement; jewelry only adds stats.
         /// </summary>
         public bool IsMain(EquipmentType type)
         {
@@ -22,13 +22,14 @@ namespace Pit.Sim.Items
                 case EquipmentType.Armor:
                 case EquipmentType.Gloves:
                 case EquipmentType.Boots:
+                case EquipmentType.Cloak:
                     return true;
                 default:
                     return false;
             }
         }
 
-        /// <summary>The scroll category that enhances the type: weapons, or shields and armor pieces; None for jewelry.</summary>
+        /// <summary>The scroll category that enhances the type: weapons, or shields, armor pieces and cloaks; None for jewelry.</summary>
         public ScrollCategory ScrollCategoryOf(EquipmentType type)
         {
             switch (type)
@@ -41,6 +42,7 @@ namespace Pit.Sim.Items
                 case EquipmentType.Armor:
                 case EquipmentType.Gloves:
                 case EquipmentType.Boots:
+                case EquipmentType.Cloak:
                     return ScrollCategory.Armor;
                 default:
                     return ScrollCategory.None;
@@ -81,6 +83,8 @@ namespace Pit.Sim.Items
                     return slot == EquipmentSlotKind.Earring;
                 case EquipmentType.Necklace:
                     return slot == EquipmentSlotKind.Necklace;
+                case EquipmentType.Cloak:
+                    return slot == EquipmentSlotKind.Cloak;
                 default:
                     return false;
             }

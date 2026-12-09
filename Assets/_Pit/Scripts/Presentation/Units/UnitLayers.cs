@@ -10,9 +10,10 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// The gear a character view draws over its body: each main equipment slot's item on its own layer (main hand, off
-    /// hand, helmet, armor, gloves, boots), with its look's worn clips; a one-handed weapon in the off hand with its look's
-    /// off-hand clips. An item without a look (no frames in those clips) is not drawn; one whose clips don't match the
-    /// body's frame counts is not drawn either and logged once. Each item is checked once per body look and remembered.
+    /// hand, helmet, armor, gloves, boots, cloak), with its look's worn clips; a one-handed weapon in the off hand with its
+    /// look's off-hand clips; a cloak also on the second cloak layer with its look's over clips (no other item's over
+    /// clips are drawn). An item without a look (no frames in those clips) is not drawn; one whose clips don't match the
+    /// body's frame counts is not drawn either and logged once. Each item is checked once per layer and body look and remembered.
     /// Also sorts a view's layers by <see cref="PresentationConfig.LayerOrder"/>, one order whichever way the unit faces
     /// (units are drawn from the front only). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
     /// </summary>
@@ -21,7 +22,7 @@ namespace Pit.Presentation.Units
         private readonly ContentAssetIndex _assets;
         private readonly PresentationConfig _config;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
-        private readonly Dictionary<(ContentId Item, bool IsOffHand, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, bool, BodyLook), WornGear>();
+        private readonly Dictionary<(ContentId Item, UnitLayer Layer, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, BodyLook), WornGear>();
         // What Apply shows on each layer, filled per call.
         private readonly WornGear[] _shown;
 
@@ -54,7 +55,11 @@ namespace Pit.Presentation.Units
                 var slot = equipment[i];
                 if (!slot.IsEmpty && TryGetLayer(slot.Kind, out var layer))
                 {
-                    _shown[(int)layer] = Resolve(slot.ItemId, layer == UnitLayer.OffHand, body);
+                    _shown[(int)layer] = Resolve(slot.ItemId, layer, body);
+                    if (layer == UnitLayer.Cloak)
+                    {
+                        _shown[(int)UnitLayer.CloakOver] = Resolve(slot.ItemId, UnitLayer.CloakOver, body);
+                    }
                 }
             }
 
@@ -154,21 +159,21 @@ namespace Pit.Presentation.Units
             view.Frame = -1;
         }
 
-        /// <summary>The clips and tint an item is drawn with over a body, checked once per item, hand and body look.</summary>
-        private WornGear Resolve(ContentId itemId, bool isOffHand, BodyLook body)
+        /// <summary>The clips and tint an item is drawn with on a layer over a body, checked once per item, layer and body look.</summary>
+        private WornGear Resolve(ContentId itemId, UnitLayer layer, BodyLook body)
         {
-            var key = (itemId, isOffHand, body);
+            var key = (itemId, layer, body);
             if (_gear.TryGetValue(key, out var gear))
             {
                 return gear;
             }
 
-            gear = Check(itemId, isOffHand, body);
+            gear = Check(itemId, layer, body);
             _gear.Add(key, gear);
             return gear;
         }
 
-        private WornGear Check(ContentId itemId, bool isOffHand, BodyLook body)
+        private WornGear Check(ContentId itemId, UnitLayer layer, BodyLook body)
         {
             if (!_assets.TryGetItem(itemId, out var item))
             {
@@ -182,10 +187,7 @@ namespace Pit.Presentation.Units
                 return _hidden;
             }
 
-            // Only a one-handed weapon has off-hand clips; a shield is worn in the off hand as in its own slot.
-            bool usesOffHandClips = isOffHand && item.Equipment == EquipmentType.OneHandedWeapon;
-            var clips = usesOffHandClips ? look.OffHand : look.Worn;
-            string kind = usesOffHandClips ? "OffHand" : "Worn";
+            var (clips, kind) = ClipsFor(look, layer, item.Equipment);
             if (clips == null || clips.IsEmpty)
             {
                 return _hidden;
@@ -199,6 +201,20 @@ namespace Pit.Presentation.Units
             }
 
             return new WornGear(clips, look.Tint);
+        }
+
+        /// <summary>
+        /// The clips of a look a layer draws, and their field's name: a one-handed weapon's off-hand clips in the off hand (a
+        /// shield is worn there as in its own slot), a cloak's over clips on the second cloak layer, else the worn clips.
+        /// </summary>
+        private (GearClips? Clips, string Kind) ClipsFor(GearLook look, UnitLayer layer, EquipmentType type)
+        {
+            if (layer == UnitLayer.OffHand && type == EquipmentType.OneHandedWeapon)
+            {
+                return (look.OffHand, nameof(GearLook.OffHand));
+            }
+
+            return layer == UnitLayer.CloakOver ? (look.Over, nameof(GearLook.Over)) : (look.Worn, nameof(GearLook.Worn));
         }
 
         private bool TryGetLayer(EquipmentSlotKind kind, out UnitLayer layer)
@@ -222,6 +238,9 @@ namespace Pit.Presentation.Units
                     return true;
                 case EquipmentSlotKind.Boots:
                     layer = UnitLayer.Boots;
+                    return true;
+                case EquipmentSlotKind.Cloak:
+                    layer = UnitLayer.Cloak;
                     return true;
                 default:
                     layer = default;
