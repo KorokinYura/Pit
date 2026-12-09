@@ -95,7 +95,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.Root.activeSelf, Is.True);
             var frames = look.Die.Frames;
             Assert.That(view.Body.sprite, Is.SameAs(frames[frames.Length - 1]), "on the die clip's last frame");
-            Assert.That(view.Body.color, Is.EqualTo(look.Tint), "no fade");
+            Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "no fade");
         }
 
         [Test]
@@ -157,7 +157,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_frame.Bodies.Count, Is.EqualTo(0));
             Assert.That(view.Root.activeSelf, Is.False, "back in the pool");
             Assert.That(view.HealthBar.gameObject.activeSelf, Is.True, "its health bar back");
-            Assert.That(view.Body.color, Is.EqualTo(Warrior().Tint));
+            Assert.That(view.Body.color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)), "never faded");
             for (int layer = 0; layer < view.Renderers.Length; layer++)
             {
                 if (layer != (int)UnitLayer.Body)
@@ -428,6 +428,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Assets.TryGetClass(new ContentId("warrior"), out var asset), Is.True);
             return asset!.Look;
         }
+
 
         private BodyLook Rat()
         {

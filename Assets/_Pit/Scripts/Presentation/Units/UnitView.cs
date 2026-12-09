@@ -1,4 +1,5 @@
 using Pit.ContentAssets;
+using Pit.Sim.Roster;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -64,6 +65,12 @@ namespace Pit.Presentation.Units
 
         /// <summary>The look it is styled for (a complete one); null until it is first styled.</summary>
         public BodyLook? Look { get; set; }
+
+        /// <summary>The body's color as last styled (its look's tint, times a character's skin tone); a corpse fades from it.</summary>
+        public Color BodyTint { get; set; }
+
+        /// <summary>The appearance its layers were last applied with; null for a unit without one.</summary>
+        public Appearance? Appearance { get; set; }
 
         /// <summary>The direction it faces; the layers' mirroring is written with it.</summary>
         public Facing Facing { get; set; }

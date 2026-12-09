@@ -81,6 +81,69 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Index_SecondAppearanceAsset_ThrowsNamingIt()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(Create<AppearanceAsset>("appearance"));
+            catalog.Assets.Add(Create<AppearanceAsset>("another_appearance"));
+
+            var error = Assert.Throws<ArgumentException>(() => new ContentAssetIndex(catalog));
+            Assert.That(error.Message, Does.Contain("'another_appearance'"));
+        }
+
+        [TestCase("hairstyle")]
+        [TestCase("beard")]
+        [TestCase("skin tone")]
+        public void Index_AppearanceKeyListedTwice_ThrowsNamingIt(string kind)
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            switch (kind)
+            {
+                case "hairstyle":
+                    appearance.Hairstyles.Add(new AppearanceOption { Key = "twice" });
+                    appearance.Hairstyles.Add(new AppearanceOption { Key = "twice" });
+                    break;
+                case "beard":
+                    appearance.Beards.Add(new AppearanceOption { Key = "twice" });
+                    appearance.Beards.Add(new AppearanceOption { Key = "twice" });
+                    break;
+                default:
+                    appearance.SkinTones.Add(new SkinTone { Key = "twice" });
+                    appearance.SkinTones.Add(new SkinTone { Key = "twice" });
+                    break;
+            }
+
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(appearance);
+
+            var error = Assert.Throws<ArgumentException>(() => new ContentAssetIndex(catalog));
+            Assert.That(error.Message, Does.Contain($"{kind} 'twice'"));
+        }
+
+        [Test]
+        public void Index_AppearanceOptions_FoundByKey()
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            var hair = new AppearanceOption { Key = "hair_short" };
+            var beard = new AppearanceOption { Key = "beard_full" };
+            var skin = new SkinTone { Key = "skin_dark" };
+            appearance.Hairstyles.Add(hair);
+            appearance.Beards.Add(beard);
+            appearance.SkinTones.Add(skin);
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(appearance);
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.Appearance, Is.SameAs(appearance));
+            Assert.That(index.TryGetHairstyle(new ContentId("hair_short"), out var foundHair) && foundHair == hair, Is.True);
+            Assert.That(index.TryGetBeard(new ContentId("beard_full"), out var foundBeard) && foundBeard == beard, Is.True);
+            Assert.That(index.TryGetSkinTone(new ContentId("skin_dark"), out var foundSkin) && foundSkin == skin, Is.True);
+            // Each kind has its own lookup.
+            Assert.That(index.TryGetBeard(new ContentId("hair_short"), out _), Is.False);
+        }
+
+        [Test]
         public void Index_EmptyEntry_ThrowsNamingItsIndex()
         {
             var catalog = Create<ContentCatalog>("catalog");

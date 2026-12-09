@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
-using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Sim.Combat;
 using Pit.Sim.Items;
@@ -25,11 +24,12 @@ namespace Pit.Presentation.Units
     /// destroyed, moved away, or the watched location changed); views are keyed by <see cref="Entity"/>, so a reused
     /// entity index is a new view. A unit whose death a frame sees keeps its view as a corpse (<see cref="Corpses"/>);
     /// a character that leaves a body is drawn by <see cref="Bodies"/> instead, in views of their own.
-    /// A character's equipment is drawn over its body (<see cref="UnitLayers"/>), re-read only for a view just taken or
-    /// when its chunk's equipment may have changed since the last sync.
+    /// A character is drawn with its appearance (body, skin tone, hair, beard) and its equipment over its body
+    /// (<see cref="UnitStyler"/>), re-read only for a view just taken or when its chunk's equipment or appearance may have
+    /// changed since the last sync.
     /// Reads the world only: one read-only query (each character's group, GroupMember, for picking, its class,
-    /// Character, or enemy definition, EnemyUnit, for its look, its EquipmentSlot buffer and its Swing read from the same
-    /// chunks) and the target's position at a swing's start.
+    /// Character, or enemy definition, EnemyUnit, for its look, its Appearance, its EquipmentSlot buffer and its Swing
+    /// read from the same chunks) and the target's position at a swing's start.
     /// </summary>
     public sealed class UnitViews : IDisposable
     {
@@ -38,8 +38,8 @@ namespace Pit.Presentation.Units
         private readonly IsoProjection _projection;
         private readonly TickClock _clock;
         private readonly UnitViewFactory _factory;
+        private readonly UnitStyler _styler;
         private readonly UnitLooks _looks;
-        private readonly UnitLayers _layers;
         private readonly UnitAnimator _animator;
         private readonly Corpses _corpses;
         private readonly Bodies _bodies;
@@ -47,18 +47,18 @@ namespace Pit.Presentation.Units
         private readonly EntityQuery _query;
         private readonly EntityViewSet<UnitView> _views;
         private readonly List<VisibleUnit> _visible = new List<VisibleUnit>();
-        // The world's system version at the last walk: a chunk whose equipment changed after it has a newer one.
+        // The world's system version at the last walk: a chunk whose equipment or appearance changed after it has a newer one.
         private uint _lastSyncVersion;
 
-        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, ViewDestroyer destroyer)
+        public UnitViews(World world, WatchedLocation watched, IsoProjection projection, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLooks looks, UnitAnimator animator, Corpses corpses, Bodies bodies, PresentationConfig config, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
             _projection = projection;
             _clock = clock;
             _factory = factory;
+            _styler = styler;
             _looks = looks;
-            _layers = layers;
             _animator = animator;
             _corpses = corpses;
             _bodies = bodies;
@@ -148,6 +148,7 @@ namespace Pit.Presentation.Units
             _entityManager.CompleteDependencyBeforeRO<EnemyUnit>();
             _entityManager.CompleteDependencyBeforeRO<Swing>();
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
+            _entityManager.CompleteDependencyBeforeRO<Appearance>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
             var teamHandle = _entityManager.GetComponentTypeHandle<Team>(true);
@@ -159,6 +160,7 @@ namespace Pit.Presentation.Units
             var enemyHandle = _entityManager.GetComponentTypeHandle<EnemyUnit>(true);
             var swingHandle = _entityManager.GetComponentTypeHandle<Swing>(true);
             var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
+            var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
             uint lastSyncVersion = _lastSyncVersion;
             _lastSyncVersion = _entityManager.GlobalSystemVersion;
             // Read once per frame: a view's move per tick is mapped through them instead of projecting two positions.
@@ -183,6 +185,10 @@ namespace Pit.Presentation.Units
                 // Whole-chunk granularity: true when any system wrote (or could write) a buffer of the chunk since the last walk.
                 bool isEquipmentChanged = hasEquipment && chunk.DidChange(ref equipmentHandle, lastSyncVersion);
                 var equipment = hasEquipment ? chunk.GetBufferAccessorRO(ref equipmentHandle) : default;
+                bool hasAppearance = isCharacter && chunk.Has(ref appearanceHandle);
+                // Whole-chunk granularity too: a look changed anywhere in the chunk restyles its views (only what changed is written).
+                bool isAppearanceChanged = hasAppearance && chunk.DidChange(ref appearanceHandle, lastSyncVersion);
+                var appearances = hasAppearance ? chunk.GetNativeArray(ref appearanceHandle) : default;
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     // False also in a chunk without Dead.
@@ -197,10 +203,26 @@ namespace Pit.Presentation.Units
                     // Facing and clip change only on a new tick (or for a new view); the Swing is read only then.
                     bool isTick = isNew || view.Tick != _clock.Tick;
                     bool isSwinging = isTick && hasSwing && chunk.IsComponentEnabled(ref swingHandle, i);
+                    // A view just taken may have shown another unit's look and layers. Before the clip plays, which reads the look.
+                    if (isNew || isEquipmentChanged || isAppearanceChanged)
+                    {
+                        if (isCharacter)
+                        {
+                            _styler.StyleCharacter(view, characters[i].ClassId, hasAppearance ? appearances[i] : null, hasEquipment ? equipment[i] : default);
+                        }
+                        else if (isEnemy)
+                        {
+                            _styler.StyleEnemy(view, enemies[i].DefinitionId);
+                        }
+                        else
+                        {
+                            _styler.StyleFallback(view);
+                        }
+                    }
+
                     if (isNew)
                     {
-                        var look = isCharacter ? _looks.ForClass(characters[i].ClassId) : isEnemy ? _looks.ForEnemy(enemies[i].DefinitionId) : _looks.Fallback;
-                        Start(view, entity.Index, look, position, now);
+                        Start(view, entity.Index, position, now);
                     }
                     else if (isTick)
                     {
@@ -211,19 +233,6 @@ namespace Pit.Presentation.Units
                         }
 
                         Follow(view, position, now, axes);
-                    }
-
-                    if (isNew || isEquipmentChanged)
-                    {
-                        // A view just taken may have shown another unit's gear.
-                        if (hasEquipment)
-                        {
-                            _layers.Apply(view, equipment[i]);
-                        }
-                        else
-                        {
-                            _layers.Clear(view);
-                        }
                     }
 
                     // After the move, so the target's direction wins over the last step's.
@@ -254,12 +263,11 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view just taken for a unit: styled for its look, standing at the newest position, facing right, idle
-        /// (its loop phase from the entity index).
+        /// A view just taken for a unit (styled): standing at the newest position, facing right, idle (its loop phase from
+        /// the entity index).
         /// </summary>
-        private void Start(UnitView view, int entityIndex, BodyLook look, float2 position, float now)
+        private void Start(UnitView view, int entityIndex, float2 position, float now)
         {
-            _factory.Apply(view, look);
             view.Previous = position;
             view.Current = position;
             view.Tick = _clock.Tick;

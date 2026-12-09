@@ -238,14 +238,15 @@ namespace Pit.Tests.Presentation
 
             DrawAtAlpha(1f);
 
-            var warrior = ShippedClass("warrior").Look;
+            // A character is drawn with its appearance's body, tinted by its skin tone (New look Task 8b).
+            var heroLook = _rig.ShippedBodyOf(_sim, _hero);
             var ratLook = ShippedEnemy("rat").Look;
-            Assert.That(warrior.Idle.Frames[0], Is.Not.SameAs(ratLook.Idle.Frames[0]), "precondition: the looks differ");
-            Assert.That(warrior.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
-            Assert.That(BodyOf(_hero).color, Is.EqualTo(warrior.Tint));
+            Assert.That(heroLook.Idle.Frames[0], Is.Not.SameAs(ratLook.Idle.Frames[0]), "precondition: the looks differ");
+            Assert.That(heroLook.Idle.Frames, Has.Member(BodyOf(_hero).sprite));
+            Assert.That(BodyOf(_hero).color, Is.EqualTo(_rig.SkinTintOf(_sim, _hero)));
             Assert.That(ratLook.Idle.Frames, Has.Member(BodyOf(rat).sprite));
             Assert.That(BodyOf(rat).color, Is.EqualTo(ratLook.Tint));
-            Assert.That(ViewFor(_hero).Look, Is.SameAs(warrior));
+            Assert.That(ViewFor(_hero).Look, Is.SameAs(heroLook));
             Assert.That(ViewFor(rat).Look, Is.SameAs(ratLook));
         }
 
@@ -320,6 +321,46 @@ namespace Pit.Tests.Presentation
             Assert.That(layers.localScale.x, Is.EqualTo(1f));
             Assert.That(look.Walk.Frames, Has.Member(BodyOf(_hero).sprite));
             Assert.That(ViewOf(_hero).transform.Find("HealthBar").lossyScale.x, Is.GreaterThan(0f), "the health bar is never mirrored");
+        }
+
+        /// <summary>
+        /// Content without an appearance asset ignores the characters' appearances: their class look and tint, no hair
+        /// or beard, nothing logged.
+        /// </summary>
+        [Test]
+        public void NoAppearanceAsset_ClassLook()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            try
+            {
+                // The shipped content without its appearance asset.
+                foreach (var asset in _rig.Catalog.Assets)
+                {
+                    if (asset is not AppearanceAsset)
+                    {
+                        catalog.Assets.Add(asset);
+                    }
+                }
+
+                var warrior = ShippedClass("warrior");
+                using var views = CreateViews(new ContentAssetIndex(catalog));
+
+                _now += 1f;
+                _frame.Observe(_now);
+                views.Sync(_now + TickSeconds);
+
+                Assert.That(views.TryGetView(_hero, out var view), Is.True);
+                Assert.That(_sim.EntityManager.HasComponent<Appearance>(_hero), Is.True, "precondition: the hero has an appearance");
+                Assert.That(view.Look, Is.SameAs(warrior.Look));
+                Assert.That(view.Body.color, Is.EqualTo(warrior.Look.Tint), "no skin tone");
+                Assert.That(view.Renderers[(int)UnitLayer.Hair].enabled, Is.False);
+                Assert.That(view.Renderers[(int)UnitLayer.Beard].enabled, Is.False);
+                LogAssert.NoUnexpectedReceived();
+            }
+            finally
+            {
+                Object.DestroyImmediate(catalog);
+            }
         }
 
         [Test]
@@ -441,7 +482,7 @@ namespace Pit.Tests.Presentation
             DrawAtAlpha(1f);
 
             Assert.That(_rig.Scene.ViewRoot.childCount, Is.EqualTo(viewCount), "the newcomer took the rat's pooled view");
-            var warrior = ShippedClass("warrior").Look;
+            var warrior = _rig.ShippedBodyOf(_sim, other);
             var view = ViewFor(other);
             Assert.That(view.Look, Is.SameAs(warrior));
             Assert.That(view.Clip, Is.EqualTo(UnitClip.Idle));
@@ -450,7 +491,7 @@ namespace Pit.Tests.Presentation
             Assert.That(view.ClipStart, Is.GreaterThan(ratWalkStart + 1f));
             Assert.That(view.ClipStart, Is.LessThanOrEqualTo(_now + TickSeconds));
             Assert.That(warrior.Idle.Frames, Has.Member(BodyOf(other).sprite));
-            Assert.That(BodyOf(other).color, Is.EqualTo(warrior.Tint));
+            Assert.That(BodyOf(other).color, Is.EqualTo(_rig.SkinTintOf(_sim, other)));
             Assert.That(ViewOf(other).transform.Find("Layers").localScale.x, Is.EqualTo(1f));
         }
 
@@ -1067,7 +1108,7 @@ namespace Pit.Tests.Presentation
         /// <summary>A second view set on the rig's scene with its own content index; the caller disposes it.</summary>
         private UnitViews CreateViews(ContentAssetIndex assets)
         {
-            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config));
+            return _rig.CreateUnitViews(_sim, _frame.Watched, _frame.Clock, _frame.Projection, out _, new UnitLooks(assets, _rig.Config), new UnitLayers(assets, _rig.Config), assets: assets);
         }
 
         private ClassAsset ShippedClass(string key)
@@ -1075,6 +1116,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_rig.Assets.TryGetClass(new ContentId(key), out var asset), Is.True, key);
             return asset!;
         }
+
 
         private EnemyAsset ShippedEnemy(string key)
         {

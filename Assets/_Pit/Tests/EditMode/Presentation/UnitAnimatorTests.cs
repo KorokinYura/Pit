@@ -179,7 +179,7 @@ namespace Pit.Tests.Presentation
         private UnitView CreateView(int index)
         {
             var view = _factory.Create();
-            _factory.Apply(view, _rig.Config.FallbackLook);
+            _factory.Apply(view, _rig.Config.FallbackLook, _rig.Config.FallbackLook.Tint);
             _animator.Begin(view, index, _now);
             return view;
         }

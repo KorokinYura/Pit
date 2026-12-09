@@ -587,14 +587,18 @@ namespace Pit.Tests.Performance
             return rig.CreateUnitViews(sim, watched, clock, projection, out _);
         }
 
-        /// <summary>How many of the characters' views draw the shipped warrior's look with their four gear layers shown.</summary>
+        /// <summary>
+        /// How many of the characters' views draw a shipped appearance body (the warrior's rig) with their four gear layers
+        /// shown.
+        /// </summary>
         private int DrawnAsGearedWarriors(UnitViews views, PresentationRig rig, Entity[] characters)
         {
-            Assert.That(rig.Assets.TryGetClass(new ContentId("warrior"), out var warrior), Is.True, "the shipped warrior");
+            var appearance = rig.Assets.Appearance;
+            Assert.That(appearance, Is.Not.Null, "the shipped appearance");
             int drawn = 0;
             foreach (var character in characters)
             {
-                if (views.TryGetView(character, out var view) && view.Look == warrior!.Look
+                if (views.TryGetView(character, out var view) && (view.Look == appearance!.MaleBody || view.Look == appearance.FemaleBody)
                     && view.Renderers[(int)UnitLayer.MainHand].enabled && view.Renderers[(int)UnitLayer.Helmet].enabled
                     && view.Renderers[(int)UnitLayer.Armor].enabled && view.Renderers[(int)UnitLayer.Boots].enabled)
                 {

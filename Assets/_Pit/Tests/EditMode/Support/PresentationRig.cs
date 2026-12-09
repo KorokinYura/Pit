@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Roster;
 using TMPro;
 using Unity.Cinemachine;
+using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -63,7 +66,7 @@ namespace Pit.Tests.Support
                 Tint = new Color(0.8f, 0.8f, 0.8f),
             };
             Config.UnitLayer = "Units";
-            Config.LayerOrder = new[] { UnitLayer.Cloak, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.CloakOver, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
+            Config.LayerOrder = new[] { UnitLayer.Cloak, UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.CloakOver, UnitLayer.Beard, UnitLayer.Hair, UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand };
             Config.MoveThreshold = 0.05f;
             Config.StopThreshold = 0.02f;
             Config.FacingDeadZone = 0.1f;
@@ -127,18 +130,38 @@ namespace Pit.Tests.Support
 
         /// <summary>
         /// Unit views with their corpses and bodies on this rig's scene, the one place the unit views' constructor is
-        /// called from in tests. Looks, layers and animator default to the rig's; the caller disposes the bodies (an
+        /// called from in tests. Looks, layers, animator and the content index default to the rig's (looks and layers
+        /// built on another index pass that index too); the caller disposes the bodies (an
         /// out parameter, as UnitViews does not own them).
         /// </summary>
-        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null)
+        public UnitViews CreateUnitViews(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection, out Bodies bodies, UnitLooks? looks = null, UnitLayers? layers = null, UnitAnimator? animator = null, ContentAssetIndex? assets = null)
         {
             looks ??= Looks;
             layers ??= Layers;
             animator ??= Animator;
+            assets ??= Assets;
             var factory = new UnitViewFactory(Scene, Config, projection);
+            var styler = new UnitStyler(assets, factory, looks, layers);
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, layers, Config);
-            bodies = new Bodies(sim.World, watched, clock, factory, looks, layers, animator, Destroyer);
-            return new UnitViews(sim.World, watched, projection, clock, factory, looks, layers, animator, corpses, bodies, Config, Destroyer);
+            bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
+            return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
+        }
+
+        /// <summary>The shipped appearance's body a character is drawn with (complete, so drawn as it is).</summary>
+        public BodyLook ShippedBodyOf(SimTestWorld sim, Entity character)
+        {
+            var appearance = Assets.Appearance;
+            Assert.That(appearance, Is.Not.Null, "the shipped appearance");
+            var look = sim.EntityManager.GetComponentData<Appearance>(character);
+            return look.Body == BodyType.Female ? appearance!.FemaleBody : appearance!.MaleBody;
+        }
+
+        /// <summary>The body layer's color of a character drawn with the shipped content: its body's tint times its skin tone's color.</summary>
+        public Color SkinTintOf(SimTestWorld sim, Entity character)
+        {
+            var look = sim.EntityManager.GetComponentData<Appearance>(character);
+            Assert.That(Assets.TryGetSkinTone(look.Skin, out var tone), Is.True, "a shipped skin tone");
+            return ShippedBodyOf(sim, character).Tint * tone!.Color;
         }
 
         /// <summary>The screen point (camera pixels) that shows a point of the view root's space.</summary>

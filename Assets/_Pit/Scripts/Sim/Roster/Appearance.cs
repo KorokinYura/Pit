@@ -1,3 +1,4 @@
+using System;
 using Pit.Sim.Content;
 using Unity.Entities;
 
@@ -14,11 +15,27 @@ namespace Pit.Sim.Roster
     /// A character's look: options of the content's AppearanceOptions. <see cref="Beard"/> is none (default) for no beard,
     /// and always none on a female body. No rule reads it; presentation draws it (New look Task 8b).
     /// </summary>
-    public struct Appearance : IComponentData
+    public struct Appearance : IComponentData, IEquatable<Appearance>
     {
         public BodyType Body;
         public ContentId Hair;
         public ContentId Beard;
         public ContentId Skin;
+
+        /// <summary>Field by field, without boxing (presentation compares the look a view was drawn with).</summary>
+        public bool Equals(Appearance other)
+        {
+            return Body == other.Body && Hair == other.Hair && Beard == other.Beard && Skin == other.Skin;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is Appearance other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine((int)Body, Hair.Value, Beard.Value, Skin.Value);
+        }
     }
 }

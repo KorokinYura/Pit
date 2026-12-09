@@ -164,6 +164,19 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
         }
 
+        [Test]
+        public void Equals_EveryFieldCounts()
+        {
+            var look = Look(BodyType.Male, "hair_short", "beard_full", "skin_light");
+
+            Assert.That(look.Equals(Look(BodyType.Male, "hair_short", "beard_full", "skin_light")), Is.True);
+            Assert.That(look.GetHashCode(), Is.EqualTo(Look(BodyType.Male, "hair_short", "beard_full", "skin_light").GetHashCode()));
+            Assert.That(look.Equals(Look(BodyType.Female, "hair_short", "beard_full", "skin_light")), Is.False, "body");
+            Assert.That(look.Equals(Look(BodyType.Male, "hair_long", "beard_full", "skin_light")), Is.False, "hair");
+            Assert.That(look.Equals(Look(BodyType.Male, "hair_short", null, "skin_light")), Is.False, "beard");
+            Assert.That(look.Equals(Look(BodyType.Male, "hair_short", "beard_full", "skin_dark")), Is.False, "skin");
+        }
+
         private List<Appearance> HireMany(SimTestWorld sim)
         {
             var looks = new List<Appearance>();

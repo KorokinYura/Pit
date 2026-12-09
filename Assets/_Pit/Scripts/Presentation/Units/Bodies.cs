@@ -16,14 +16,16 @@ namespace Pit.Presentation.Units
     /// <summary>
     /// The bodies of the fallen characters (<see cref="FallenBody"/>) of the watched location, each a pooled unit view of
     /// its own set and pool (never mixed with the living units' views), drawn until the body is gone (Rejoin, Recall, the
-    /// group's return to the hub). A body's view shows its character's class look and gear (the off hand not drawn,
-    /// <see cref="UnitLayers.HideOffHand"/>), plays die from its first frame when its character's death is in the newest
+    /// group's return to the hub). A body's view shows its character's appearance (body, skin tone, hair, beard; its class
+    /// look without one) and gear (the off hand not drawn, <see cref="UnitLayers.HideOffHand"/>), styled again when the
+    /// character's look changes while it lies, plays die from its first frame when its character's death is in the newest
     /// tick, facing as the unit's view faced, and otherwise lies on the die clip's last frame at once; it has no health
     /// bar, is never in <see cref="UnitViews.Visible"/> (so it can't be picked) and doesn't fade. A body gone gives its
     /// view back whole (its health bar back, no gear shown). Walks the bodies only on a new tick or a change of the
     /// watched location, and not at all while no body lies anywhere and none is drawn.
-    /// Reads the world only: one read-only query of the bodies, the newest tick's death events, and for a view just
-    /// taken its character's <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer.
+    /// Reads the world only: one read-only query of the bodies, the newest tick's death events, each drawn body's
+    /// character's <see cref="Appearance"/> on a walk, and for a view just taken (or restyled) its character's
+    /// <see cref="Character"/> and <see cref="EquipmentSlot"/> buffer.
     /// </summary>
     public sealed class Bodies : IDisposable
     {
@@ -31,7 +33,7 @@ namespace Pit.Presentation.Units
         private readonly WatchedLocation _watched;
         private readonly TickClock _clock;
         private readonly UnitViewFactory _factory;
-        private readonly UnitLooks _looks;
+        private readonly UnitStyler _styler;
         private readonly UnitLayers _layers;
         private readonly UnitAnimator _animator;
         private readonly EntityQuery _query;
@@ -42,13 +44,13 @@ namespace Pit.Presentation.Units
         // The characters that died in the newest tick, filled for a walk of a tick with deaths.
         private readonly HashSet<Entity> _victims = new HashSet<Entity>();
 
-        public Bodies(World world, WatchedLocation watched, TickClock clock, UnitViewFactory factory, UnitLooks looks, UnitLayers layers, UnitAnimator animator, ViewDestroyer destroyer)
+        public Bodies(World world, WatchedLocation watched, TickClock clock, UnitViewFactory factory, UnitStyler styler, UnitLayers layers, UnitAnimator animator, ViewDestroyer destroyer)
         {
             _entityManager = world.EntityManager;
             _watched = watched;
             _clock = clock;
             _factory = factory;
-            _looks = looks;
+            _styler = styler;
             _layers = layers;
             _animator = animator;
             // Owned by the world and disposed with it.
@@ -125,6 +127,7 @@ namespace Pit.Presentation.Units
             _query.CompleteDependency();
             _entityManager.CompleteDependencyBeforeRO<Character>();
             _entityManager.CompleteDependencyBeforeRO<EquipmentSlot>();
+            _entityManager.CompleteDependencyBeforeRO<Appearance>();
             var entityHandle = _entityManager.GetEntityTypeHandle();
             var bodyHandle = _entityManager.GetComponentTypeHandle<FallenBody>(true);
             var transformHandle = _entityManager.GetComponentTypeHandle<LocalTransform>(true);
@@ -137,10 +140,16 @@ namespace Pit.Presentation.Units
                 for (int i = 0; i < chunk.Count; i++)
                 {
                     var view = _views.Get(entities[i], out bool isNew);
-                    // A body never moves: a view is placed and styled once.
+                    var character = bodies[i].Character;
+                    // A body never moves: a view is placed once, and styled again only when its character's look changed.
                     if (isNew)
                     {
-                        Lay(view, bodies[i].Character, transforms[i].Position.xy - _watched.Origin, unitViews, now);
+                        Lay(view, character, transforms[i].Position.xy - _watched.Origin, unitViews, now);
+                    }
+                    else if (IsLookChanged(view, character))
+                    {
+                        Style(view, character);
+                        _animator.Animate(view, now);
                     }
                 }
             }
@@ -164,28 +173,15 @@ namespace Pit.Presentation.Units
         }
 
         /// <summary>
-        /// A view just taken for a body: styled for its character's class look and gear (no off hand), placed where it
+        /// A view just taken for a body: styled as its character (no off hand), placed where it
         /// lies, its health bar hidden; it falls from the die clip's first frame, facing as the unit's view faced, when the
         /// character died in the newest tick and its unit's view is still there, else it lies on the last frame.
         /// </summary>
         private void Lay(UnitView view, Entity character, float2 position, EntityViewSet<UnitView> unitViews, float now)
         {
-            var look = _entityManager.HasComponent<Character>(character)
-                ? _looks.ForClass(_entityManager.GetComponentData<Character>(character).ClassId)
-                : _looks.Fallback;
-            _factory.Apply(view, look);
+            Style(view, character);
             _factory.PlaceStill(view, position);
             view.HealthBar.gameObject.SetActive(false);
-            if (_entityManager.HasBuffer<EquipmentSlot>(character))
-            {
-                _layers.Apply(view, _entityManager.GetBuffer<EquipmentSlot>(character, isReadOnly: true));
-            }
-            else
-            {
-                _layers.Clear(view);
-            }
-
-            _layers.HideOffHand(view);
             var facing = Facing.Right;
             bool isFalling = false;
             if (_victims.Contains(character) && unitViews.TryGet(character, out var unitView))
@@ -200,6 +196,40 @@ namespace Pit.Presentation.Units
             {
                 _falling.Add(view);
             }
+        }
+
+        /// <summary>Styled as its character (no off hand): see <see cref="UnitStyler"/>.</summary>
+        private void Style(UnitView view, Entity character)
+        {
+            if (_entityManager.HasComponent<Character>(character))
+            {
+                var equipment = _entityManager.HasBuffer<EquipmentSlot>(character) ? _entityManager.GetBuffer<EquipmentSlot>(character, isReadOnly: true) : default;
+                Appearance? appearance = _entityManager.HasComponent<Appearance>(character) ? _entityManager.GetComponentData<Appearance>(character) : null;
+                _styler.StyleCharacter(view, _entityManager.GetComponentData<Character>(character).ClassId, appearance, equipment);
+            }
+            else
+            {
+                _styler.StyleFallback(view);
+            }
+
+            _layers.HideOffHand(view);
+        }
+
+        /// <summary>The character's look (changed anywhere, a fallen character's too) differs from the one its body was styled with.</summary>
+        private bool IsLookChanged(UnitView view, Entity character)
+        {
+            if (!_entityManager.HasComponent<Appearance>(character))
+            {
+                return false;
+            }
+
+            var look = _entityManager.GetComponentData<Appearance>(character);
+            if (view.Appearance is not { } drawn)
+            {
+                return true;
+            }
+
+            return !drawn.Equals(look);
         }
 
         /// <summary>Plays the falling bodies' die clips; a body that reached the last frame lies still from then on.</summary>

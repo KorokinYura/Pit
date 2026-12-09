@@ -21,6 +21,7 @@ namespace Pit.Tests.Content
         private const string TileSpritePath = "Assets/_Pit/Art/Placeholders/floor.png";
         private const string PlaceholderFolder = "Assets/_Pit/Art/Placeholders/Units/";
         private const string GearFolder = "Assets/_Pit/Art/Placeholders/Gear/";
+        private const string AppearanceFolder = "Assets/_Pit/Art/Placeholders/Appearance/";
         private const string AtlasPath = "Assets/_Pit/Art/Placeholders/UnitsAtlas.spriteatlasv2";
         private const float PlaceholderPixelsPerUnit = 128f;
 
@@ -87,8 +88,102 @@ namespace Pit.Tests.Content
                 Assert.That(order.IndexOf(UnitLayer.CloakOver), Is.LessThan(order.IndexOf(layer)), $"the cloak's shoulders under {layer}");
             }
 
+            // Hair and beard (New look Task 8b): over the body, the armor and the cloak's shoulders, the hair over the beard,
+            // both under the helmet (which hides the hair) and the weapons.
+            foreach (var face in new[] { UnitLayer.Beard, UnitLayer.Hair })
+            {
+                foreach (var layer in new[] { UnitLayer.Body, UnitLayer.Boots, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.CloakOver })
+                {
+                    Assert.That(order.IndexOf(face), Is.GreaterThan(order.IndexOf(layer)), $"{face} over {layer}");
+                }
+
+                foreach (var layer in new[] { UnitLayer.Helmet, UnitLayer.OffHand, UnitLayer.MainHand })
+                {
+                    Assert.That(order.IndexOf(face), Is.LessThan(order.IndexOf(layer)), $"{face} under {layer}");
+                }
+            }
+
+            Assert.That(order.IndexOf(UnitLayer.Hair), Is.GreaterThan(order.IndexOf(UnitLayer.Beard)), "the hair over the beard");
             Assert.That(yaml, Does.Contain("\n  LayerOrder:"), "saved under its new name");
             Assert.That(yaml, Does.Not.Contain("FrontLayerOrder").And.Not.Contain("BackLayerOrder"));
+        }
+
+        /// <summary>
+        /// Both bodies share one rig (Yura, 2026-12-08): the female body's clips have the male body's frame counts and hit
+        /// frame, and both are the warrior's rig, so every piece of gear, hairstyle and beard is drawn once and fits both.
+        /// </summary>
+        [Test]
+        public void Bodies_ShareRig_SameFrameCounts()
+        {
+            var appearance = ShippedAppearance();
+            var male = appearance.MaleBody;
+            var female = appearance.FemaleBody;
+            var warrior = WarriorLook();
+
+            AssertComplete(male, "MaleBody");
+            AssertComplete(female, "FemaleBody");
+            foreach (var (name, maleClip, femaleClip, rigClip) in new[] { ("idle", male.Idle, female.Idle, warrior.Idle), ("walk", male.Walk, female.Walk, warrior.Walk), ("attack", male.Attack, female.Attack, warrior.Attack), ("die", male.Die, female.Die, warrior.Die) })
+            {
+                Assert.That(femaleClip.Frames, Has.Length.EqualTo(maleClip.Frames.Length), $"{name}: the female body's frames");
+                Assert.That(maleClip.Frames, Has.Length.EqualTo(rigClip.Frames.Length), $"{name}: the humanoid rig's frames");
+            }
+
+            Assert.That(female.AttackHitFrame, Is.EqualTo(male.AttackHitFrame), "one hit frame");
+            foreach (var body in new[] { male, female })
+            {
+                foreach (var sprite in Sprites(body))
+                {
+                    Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), sprite.name);
+                    Assert.That(sprite.pixelsPerUnit, Is.EqualTo(PlaceholderPixelsPerUnit), sprite.name);
+                    Assert.That(sprite.pivot.x, Is.EqualTo(sprite.rect.width / 2f).Within(1e-3f), sprite.name);
+                    Assert.That(sprite.pivot.y, Is.EqualTo(0f).Within(1e-3f), sprite.name);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Every shipped hairstyle and beard has complete clips that fit both bodies, cut from the appearance sheets with
+        /// each frame as big as the body's matching frame and the same pivot, so it lies exactly over the body.
+        /// </summary>
+        [Test]
+        public void ShippedHairAndBeards_FitBothBodies()
+        {
+            var appearance = ShippedAppearance();
+            var options = new List<AppearanceOption>(appearance.Hairstyles);
+            options.AddRange(appearance.Beards);
+
+            Assert.That(appearance.Hairstyles, Is.Not.Empty);
+            Assert.That(appearance.Beards, Is.Not.Empty);
+            foreach (var option in options)
+            {
+                Assert.That(option.Look.IsEmpty, Is.False, $"{option.Key}: drawn");
+                AssertFitsRig(option.Look, appearance.MaleBody, $"{option.Key}: male");
+                AssertFitsRig(option.Look, appearance.FemaleBody, $"{option.Key}: female");
+                foreach (var (clip, body) in new[] { (option.Look.Idle, appearance.MaleBody.Idle), (option.Look.Walk, appearance.MaleBody.Walk), (option.Look.Attack, appearance.MaleBody.Attack), (option.Look.Die, appearance.MaleBody.Die) })
+                {
+                    for (int i = 0; i < body.Frames.Length; i++)
+                    {
+                        var sprite = clip.Frames[i];
+                        string label = $"{option.Key}: {sprite.name}";
+                        Assert.That(AssetDatabase.GetAssetPath(sprite), Does.StartWith(AppearanceFolder), label);
+                        Assert.That(sprite.texture.filterMode, Is.EqualTo(FilterMode.Point), label);
+                        Assert.That(sprite.rect.size, Is.EqualTo(body.Frames[i].rect.size), label);
+                        Assert.That(sprite.pivot, Is.EqualTo(body.Frames[i].pivot), label);
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void ShippedSkinTones_Opaque()
+        {
+            var appearance = ShippedAppearance();
+
+            Assert.That(appearance.SkinTones, Is.Not.Empty);
+            foreach (var tone in appearance.SkinTones)
+            {
+                Assert.That(tone.Color.a, Is.EqualTo(1f), tone.Key);
+            }
         }
 
         [Test]
@@ -260,6 +355,7 @@ namespace Pit.Tests.Content
                 sprites.AddRange(Sprites(item.Look.Over));
             }
 
+            sprites.AddRange(AppearanceSprites());
             foreach (var sprite in sprites)
             {
                 string path = AssetDatabase.GetAssetPath(sprite);
@@ -402,6 +498,7 @@ namespace Pit.Tests.Content
                 sprites.AddRange(Sprites(item.Look.Over));
             }
 
+            sprites.AddRange(AppearanceSprites());
             var sheets = new HashSet<string>();
             foreach (var sprite in sprites)
             {
@@ -537,6 +634,33 @@ namespace Pit.Tests.Content
             }
 
             Assert.That(clips.Fits(rig), Is.True, name);
+        }
+
+        /// <summary>The shipped appearance asset, the one in the catalog.</summary>
+        private AppearanceAsset ShippedAppearance()
+        {
+            var appearance = new ShippedContent().LoadCatalog().Assets.Find(asset => asset is AppearanceAsset) as AppearanceAsset;
+            Assert.That(appearance, Is.Not.Null, "the appearance asset ships in the catalog");
+            return appearance!;
+        }
+
+        /// <summary>Every sprite of the shipped appearance: both bodies, every hairstyle and beard.</summary>
+        private List<Sprite> AppearanceSprites()
+        {
+            var appearance = ShippedAppearance();
+            var sprites = new List<Sprite>(Sprites(appearance.MaleBody));
+            sprites.AddRange(Sprites(appearance.FemaleBody));
+            foreach (var option in appearance.Hairstyles)
+            {
+                sprites.AddRange(Sprites(option.Look));
+            }
+
+            foreach (var option in appearance.Beards)
+            {
+                sprites.AddRange(Sprites(option.Look));
+            }
+
+            return sprites;
         }
 
         private BodyLook WarriorLook()
