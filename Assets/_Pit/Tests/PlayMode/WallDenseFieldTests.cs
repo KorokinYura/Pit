@@ -8,11 +8,14 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Physics;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Unity.Collections;
@@ -31,17 +34,19 @@ namespace Pit.Tests.PlayMode
     /// The drawing worst case of the shipped field: 250 units walking on screen among its walls and props, in a rendered
     /// play mode run. Walls and decor sort every tile as a sprite (Individual mode); the camera is zoomed out to MaxZoom
     /// and panned (as a player can) to where the screen shows the most wall and decor tiles of the 200×200 field (all of
-    /// the screen on the map), and the rats
+    /// the screen on the map), and the units
     /// it spawns and their walk targets are cells on screen (short paths: the frame measures drawing, not long searches,
     /// which <c>StressTests.BigField_PathSearchesPerTick_Printed</c> measures; since Large maps Task 11). Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Play mode, and so
     /// the world and the loaded scenes, last the whole run, and the order of the fixtures is not guaranteed (Unity's NUnit
     /// takes [Order] on methods only): it starts the game itself whatever ran before (Quick start), and its tear-down gives
-    /// the world back as it found it (decisions on, its rats gone, no walk orders left, the camera following again, its
+    /// the world back as it found it (decisions on, the units it spawned gone, no walk orders left, the camera following again, its
     /// aspect the screen's), so <see cref="SliceSmokeTests"/> may run before or after it. It runs at two screen sizes, the
     /// batchmode screen's 640×480 and 1920×1080 (16:9): the camera's aspect is set to the size's before the screen is
     /// chosen, so the wider screen shows, picks and fills more cells. After the warm-up it measures frames until
     /// <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts on those (their average and p99).
+    /// The humanoid case (New look Task 13) fills the same screen with characters drawing every layer a character can show
+    /// at once (body, six gear sheets with the cloak's two, hair and beard) and bandits (one sheet each) instead of rats.
     /// </summary>
     [Category("Performance")]
     [TestFixture(640, 480)]
@@ -50,6 +55,8 @@ namespace Pit.Tests.PlayMode
     {
         private const string FieldKey = "field";
         private const string EnemyKey = "rat";
+        private const string BanditKey = "bandit";
+        private const string ClassKey = "warrior";
         private const int UnitCount = 250;
         private const int WarmUpFrames = 120;
         // Units get a new walk target this often (frames), so they keep walking among the walls and props.
@@ -59,6 +66,9 @@ namespace Pit.Tests.PlayMode
         // A loose bound on the p99 of the tick frames, at both screen sizes: about 1.5 times the larger size's measured p99
         // (24.8 ms at 1920x1080, 22.8 ms at 640x480, 2026-12-08; measurements.md).
         private const double TickFrameP99CeilingMs = 38.0;
+        // The humanoid crowd's p99 bound, at both screen sizes: about 1.5 times the largest measured p99 (24.5 ms at 640x480 in
+        // the third run, 2026-12-09; runs 1 and 2 measured at most 22.4 ms and 21.5 ms; measurements.md).
+        private const double HumanoidTickFrameP99CeilingMs = 37.0;
         private const float EntrySeconds = 30f;
         private const float EntryTimeScale = 4f;
 
@@ -70,6 +80,23 @@ namespace Pit.Tests.PlayMode
         private const float ScreenMargin = 0.1f;
 
         private readonly List<Entity> _spawned = new List<Entity>();
+        // The humanoid case's gear: a sheet on every drawn equipment slot but the helmet, which would hide the hair.
+        private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
+        {
+            (EquipmentSlotKind.MainHand, "iron_sword"),
+            (EquipmentSlotKind.OffHand, "wooden_shield"),
+            (EquipmentSlotKind.Armor, "cloth_armor"),
+            (EquipmentSlotKind.Gloves, "cloth_gloves"),
+            (EquipmentSlotKind.Boots, "cloth_boots"),
+            (EquipmentSlotKind.Cloak, "cloth_cloak"),
+        };
+
+        // The layers every humanoid character of the crowd draws.
+        private readonly UnitLayer[] _humanoidLayers =
+        {
+            UnitLayer.Body, UnitLayer.MainHand, UnitLayer.OffHand, UnitLayer.Armor, UnitLayer.Gloves, UnitLayer.Boots,
+            UnitLayer.Cloak, UnitLayer.CloakOver, UnitLayer.Hair, UnitLayer.Beard,
+        };
         private readonly int _width;
         private readonly int _height;
         private float _timeScale;
@@ -112,8 +139,27 @@ namespace Pit.Tests.PlayMode
             _camera = null;
         }
 
+        /// <summary>Who the test spawns on screen.</summary>
+        private enum Crowd
+        {
+            Rats,
+            // Fully geared bearded characters and bandits, every other one.
+            Humanoids,
+        }
+
         [UnityTest]
         public IEnumerator WallDenseMap_250Units_FrameUnderCeiling()
+        {
+            return Measure(Crowd.Rats, TickFrameP99CeilingMs);
+        }
+
+        [UnityTest]
+        public IEnumerator WallDenseMap_250Humanoids_FrameUnderCeiling()
+        {
+            return Measure(Crowd.Humanoids, HumanoidTickFrameP99CeilingMs);
+        }
+
+        private IEnumerator Measure(Crowd crowd, double tickFrameP99CeilingMs)
         {
             if (!_game.UsesScratchSave())
             {
@@ -137,7 +183,7 @@ namespace Pit.Tests.PlayMode
             var location = _game.FindLocation(watched.Index);
             Assert.That(location.DefinitionId, Is.EqualTo(new ContentId(FieldKey)), "the watched location is the field");
 
-            // Nobody fights, so all 250 stay; the test orders its rats to walk instead.
+            // Nobody fights, so all 250 stay; the test orders the units it spawned to walk instead.
             _game.SetDecisions(false);
             _decisionsOff = true;
             _locationIndex = watched.Index;
@@ -179,7 +225,13 @@ namespace Pit.Tests.PlayMode
 
             var cells = OnScreen(scene, projection, reachable);
             Assert.That(cells.Count, Is.GreaterThan(UnitCount), "the screen shows more walkable cells than units");
-            SpawnOnScreen(entityManager, location, cells, scene, projection, grid, ref random);
+            SpawnOnScreen(entityManager, location, cells, scene, projection, grid, crowd, ref random);
+            var characters = _spawned.Where(unit => entityManager.HasComponent<Character>(unit)).ToList();
+            if (crowd == Crowd.Humanoids)
+            {
+                Dress(entityManager, characters);
+            }
+
             // Every cell on screen, walls included (the walk cells are only the walkable ones).
             var screen = offsets.Select(offset => middle + offset).ToList();
             var cameraStart = scene.Camera.transform.position;
@@ -189,7 +241,7 @@ namespace Pit.Tests.PlayMode
             var renderMs = frames.RenderMs;
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
-                // Harness work inside the measured frames: new walk targets on screen for its rats, then their (short) paths.
+                // Harness work inside the measured frames: new walk targets on screen for the units it spawned, then their (short) paths.
                 if (frame % OrderFrames == 0)
                 {
                     OrderWalks(entityManager, cells, grid, ref random);
@@ -202,6 +254,7 @@ namespace Pit.Tests.PlayMode
             int living = _game.Living(watched.Index).Length;
             int onScreen = CountOnScreen(entityManager, location, scene, projection, 0f);
             var units = container.Resolve<UnitViews>();
+            int fullyDrawn = CountFullyDrawn(units, characters);
             var size = map.Ground.cellBounds.size;
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
@@ -210,10 +263,51 @@ namespace Pit.Tests.PlayMode
             // The measured frames start on an order frame (WarmUpFrames is a multiple of OrderFrames).
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
-            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; only the hero wears gear, the rest are rats and the zones' enemies), {frameMs.Count} frames, including the harness ordering its rats a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.WorstFrameSplit()}");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
+            if (crowd == Crowd.Humanoids)
+            {
+                Assert.That(characters.Count, Is.GreaterThan(UnitCount / 3), "the humanoid crowd spawned about half its units as characters");
+            }
+
+            Assert.That(fullyDrawn, Is.EqualTo(characters.Count), "every spawned character draws its body, gear, hair and beard");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
-            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+            Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        private string Describe(Crowd crowd, int characterCount, int fullyDrawn)
+        {
+            return crowd == Crowd.Rats
+                ? "only the hero wears gear, the rest are rats and the zones' enemies"
+                : $"{characterCount} spawned characters ({fullyDrawn} drawn with body, {_gear.Length} gear sheets, hair and beard) and bandits, every other one, besides the hero and the zones' enemies";
+        }
+
+        /// <summary>
+        /// Puts the crowd's gear into every spawned character's equipment slots (a setup shortcut that skips the move
+        /// rules) and flags its permanent stats as changed.
+        /// </summary>
+        private void Dress(EntityManager entityManager, List<Entity> characters)
+        {
+            var layout = default(EquipmentLayout);
+            foreach (var character in characters)
+            {
+                var equipment = entityManager.GetBuffer<EquipmentSlot>(character);
+                foreach (var (slot, item) in _gear)
+                {
+                    int index = layout.SlotOf(slot);
+                    equipment[index] = new EquipmentSlot { Kind = slot, ItemId = new ContentId(item) };
+                }
+
+                entityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
+            }
+        }
+
+        /// <summary>How many of the characters' views show every humanoid layer and no helmet.</summary>
+        private int CountFullyDrawn(UnitViews units, List<Entity> characters)
+        {
+            return characters.Count(character => units.TryGetView(character, out var view)
+                && _humanoidLayers.All(layer => view.Renderers[(int)layer].enabled)
+                && !view.Renderers[(int)UnitLayer.Helmet].enabled);
         }
 
         /// <summary>
@@ -359,29 +453,55 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Spawns rats (not tied to a spawn slot) on random screen cells until 250 living units stand on screen, and
-        /// remembers them for the tear-down and the walk orders.
+        /// Spawns rats, or characters and bandits every other one (neither tied to a spawn slot nor, the characters, to a
+        /// group), on random screen cells until 250 living units stand on screen, and remembers them for the tear-down
+        /// and the walk orders. A character is a bare warrior (<see cref="CharacterFactory.Create"/>) with a bearded male
+        /// look cycling through the content's hairstyles, beards and skin tones, placed as <see cref="EntryFormation"/>
+        /// places one.
         /// </summary>
-        private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, ref Random random)
+        private void SpawnOnScreen(EntityManager entityManager, Location location, List<int2> cells, PresentationScene scene, IsoProjection projection, NavGridView grid, Crowd crowd, ref Random random)
         {
             using var contentQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             var content = contentQuery.GetSingleton<ContentDatabase>().Blob;
-            int enemyIndex = content.Value.FindEnemy(new ContentId(EnemyKey));
+            int enemyIndex = content.Value.FindEnemy(new ContentId(crowd == Crowd.Rats ? EnemyKey : BanditKey));
             ref var enemy = ref content.Value.Enemies[enemyIndex];
+            ref var characterClass = ref content.Value.Classes[content.Value.FindClass(new ContentId(ClassKey))];
+            ref var looks = ref content.Value.Appearance;
             using var allocatorQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PersistentIdAllocator>());
             using var libraryQuery = entityManager.CreateEntityQuery(ComponentType.ReadWrite<ColliderLibraryEntry>());
+            using var rulesQuery = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>(), ComponentType.ReadOnly<DecisionRules>(), ComponentType.ReadOnly<LevelingRules>());
+            var config = rulesQuery.GetSingleton<SimConfig>();
+            var decisions = rulesQuery.GetSingleton<DecisionRules>();
+            var stats = rulesQuery.GetSingleton<LevelingRules>().CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
             var colliders = new ColliderLibraryEditor(entityManager.GetBuffer<ColliderLibraryEntry>(libraryQuery.GetSingletonEntity()));
             var collider = colliders.GetUnitSphere(enemy.BodyRadius, TeamKind.Enemies);
+            var characterCollider = colliders.GetUnitSphere(characterClass.BodyRadius, TeamKind.Players);
             var before = new HashSet<Entity>(_game.Living(location.Index));
             // Units already there count only away from the edges, like the spawn cells, so a small camera move keeps 250 on screen.
             int missing = UnitCount - CountOnScreen(entityManager, location, scene, projection, ScreenMargin);
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var factory = new UnitFactory(commands);
+            var characterFactory = new CharacterFactory(commands);
             for (int i = 0; i < missing; i++)
             {
                 ulong persistentId = allocatorQuery.GetSingletonRW<PersistentIdAllocator>().ValueRW.Allocate();
-                var cell = cells[random.NextInt(cells.Count)];
-                factory.CreateEnemy(ref enemy, location.Index, -1, grid.ToWorld(cell), persistentId, collider);
+                var position = grid.ToWorld(cells[random.NextInt(cells.Count)]);
+                if (crowd == Crowd.Humanoids && i % 2 == 0)
+                {
+                    var look = new Appearance
+                    {
+                        Body = BodyType.Male,
+                        Hair = looks.Hairstyles[i / 2 % looks.Hairstyles.Length].Id,
+                        Beard = looks.Beards[i / 2 % looks.Beards.Length].Id,
+                        Skin = looks.SkinTones[i / 2 % looks.SkinTones.Length].Id,
+                    };
+                    var character = characterFactory.Create(persistentId, new FixedString64Bytes($"crowd{i}"), ref characterClass, stats, look, config, decisions);
+                    factory.AddUnitComponents(character, location.Index, position, position, TeamKind.Players, characterClass.BodyRadius, characterCollider, stats.MaxHp);
+                }
+                else
+                {
+                    factory.CreateEnemy(ref enemy, location.Index, -1, position, persistentId, collider);
+                }
             }
 
             commands.Playback(entityManager);
@@ -390,7 +510,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(CountOnScreen(entityManager, location, scene, projection, ScreenMargin), Is.GreaterThanOrEqualTo(UnitCount), "precondition: 250 units on screen");
         }
 
-        /// <summary>Sends every rat this test spawned toward a random screen cell.</summary>
+        /// <summary>Sends every unit this test spawned toward a random screen cell.</summary>
         private void OrderWalks(EntityManager entityManager, List<int2> cells, NavGridView grid, ref Random random)
         {
             foreach (var unit in _spawned)
@@ -401,7 +521,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Removes the rats this test spawned and the walk orders it gave the units that stay (their AI decides again).</summary>
+        /// <summary>Removes the units this test spawned and the walk orders it gave the units that stay (their AI decides again).</summary>
         private void RemoveSpawnedAndOrders(EntityManager entityManager)
         {
             var commands = new EntityCommandBuffer(Allocator.Temp);

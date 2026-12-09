@@ -56,7 +56,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 **[Yura, 2026-12-08]** A rejoined first member first walks to its group, and the next living member leads meanwhile (built in Death Task 3).
 
-**[Yura, 2026-12-08]** Added to the same plan: every unit redrawn in the reference style (Stoneshard screenshots, style only): drawn from the front only, a bare male and a bare female body on one rig with hair, beard and skin tone per character (gear and hair drawn once), a drawn cloak slot and a hood as headgear, and the enemies redrawn. Patrols and packs stay later (a pack always helps its own). Plan: `2026-12-08-death-and-new-look.md`.
+**[Yura, 2026-12-08]** Added to the same plan: every unit redrawn in the reference style (Stoneshard screenshots, style only): drawn from the front only, a bare male and a bare female body on one rig with hair, beard and skin tone per character (gear and hair drawn once), a drawn cloak slot and a hood as headgear, and the enemies redrawn (the rat, the rat king, the wolf and the bandit; only the `FallbackLook` stays a placeholder), measured with a screen crowded by geared characters and bandits (`measurements.md`). Patrols and packs stay later (a pack always helps its own). Plan: `2026-12-08-death-and-new-look.md`.
 
 ## Plan 05 — UI and hub
 
