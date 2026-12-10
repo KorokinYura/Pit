@@ -7,7 +7,6 @@ using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
-using Pit.UI.Common;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -76,7 +75,6 @@ namespace Pit.UI.BottomBar
             return _entityManager.Exists(character)
                 && _entityManager.HasComponent<PersistentId>(character)
                 && _entityManager.HasComponent<CharacterName>(character)
-                && _entityManager.HasComponent<Health>(character)
                 && _entityManager.HasComponent<FinalStats>(character)
                 && _entityManager.HasComponent<Control>(character)
                 && _entityManager.HasBuffer<SkillBarSlot>(character)
@@ -90,7 +88,8 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            _next.Health = _entityManager.GetComponentData<Health>(character).Current;
+            // No unit in the hub: a character there is at full health.
+            _next.Health = _entityManager.HasComponent<Health>(character) ? _entityManager.GetComponentData<Health>(character).Current : stats.MaxHp;
             _next.MaxHealth = stats.MaxHp;
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
 

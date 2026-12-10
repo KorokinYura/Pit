@@ -214,6 +214,25 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void HubCharacter_ShowsFullHealth()
+        {
+            using var stage = new BottomBarStage();
+            var entityManager = stage.Sim.EntityManager;
+            stage.Sim.Recall(entityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            Assert.That(entityManager.HasComponent<Health>(stage.Hero), Is.False, "precondition: no unit");
+
+            Read(stage);
+
+            int maxHealth = entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp;
+            Assert.That(maxHealth, Is.GreaterThan(0), "precondition");
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero));
+            Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((maxHealth, maxHealth)));
+            Assert.That(stage.Snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
+        }
+
+        [Test]
         public void SameState_SameVersion_ChangedState_NewVersion()
         {
             using var stage = new BottomBarStage();

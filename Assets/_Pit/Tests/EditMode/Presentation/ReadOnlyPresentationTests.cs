@@ -5,8 +5,10 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
@@ -16,6 +18,7 @@ using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -68,6 +71,78 @@ namespace Pit.Tests.Presentation
             Assert.That(BarVersions(entityManager, stage.Hero), Is.Not.EqualTo(before), "a write would have shown");
         }
 
+        /// <summary>The loop reads the roster every frame, here of a fighting group, and a window the sendable locations.</summary>
+        [Test]
+        public void RosterRead_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsLocations: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        [Test]
+        public void RosterRead_BumpsNoChangeVersion()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var entityManager = sim.EntityManager;
+            var hero = sim.Hire("hero", "warrior");
+            var pooled = sim.Hire("pooled", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "arena");
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            entityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
+            var clock = new TickClock(sim.World);
+            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config);
+            // A tick moves the global change version on, so a write after it would show.
+            sim.Tick();
+            var before = RosterVersions(entityManager, hero, pooled, group, rat);
+
+            clock.Observe(0f);
+            reader.Read();
+            reader.Read();
+
+            Assert.That(reader.Snapshot.Value.Groups[0].InCombat, Is.True, "the reader read the enemy's target");
+            Assert.That(RosterVersions(entityManager, hero, pooled, group, rat), Is.EqualTo(before));
+            entityManager.GetBuffer<GroupMemberEntry>(group);
+            Assert.That(RosterVersions(entityManager, hero, pooled, group, rat), Is.Not.EqualTo(before), "a write would have shown");
+        }
+
+        /// <summary>The change versions of everything the roster reads.</summary>
+        private List<uint> RosterVersions(EntityManager entityManager, Entity hero, Entity pooled, Entity group, Entity enemy)
+        {
+            var health = entityManager.GetComponentTypeHandle<Health>(true);
+            var dead = entityManager.GetComponentTypeHandle<Dead>(true);
+            var groups = entityManager.GetComponentTypeHandle<Group>(true);
+            var members = entityManager.GetBufferTypeHandle<GroupMemberEntry>(true);
+            var groupName = entityManager.GetComponentTypeHandle<GroupName>(true);
+            var tactics = entityManager.GetComponentTypeHandle<GroupTactics>(true);
+            var target = entityManager.GetComponentTypeHandle<EnemyTarget>(true);
+            var unit = entityManager.GetChunk(hero);
+            var groupChunk = entityManager.GetChunk(group);
+            var versions = new List<uint>
+            {
+                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref dead),
+                groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics),
+                entityManager.GetChunk(enemy).GetChangeVersion(ref target),
+            };
+            var characters = entityManager.GetComponentTypeHandle<Character>(true);
+            var name = entityManager.GetComponentTypeHandle<CharacterName>(true);
+            var member = entityManager.GetComponentTypeHandle<GroupMember>(true);
+            var stats = entityManager.GetComponentTypeHandle<FinalStats>(true);
+            var control = entityManager.GetComponentTypeHandle<Control>(true);
+            var fallen = entityManager.GetComponentTypeHandle<Fallen>(true);
+            foreach (var character in new[] { hero, pooled })
+            {
+                var chunk = entityManager.GetChunk(character);
+                versions.AddRange(new[]
+                {
+                    chunk.GetChangeVersion(ref characters), chunk.GetChangeVersion(ref name), chunk.GetChangeVersion(ref member),
+                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref fallen),
+                });
+            }
+
+            return versions;
+        }
+
         private uint[] BarVersions(EntityManager entityManager, Entity hero)
         {
             var chunk = entityManager.GetChunk(hero);
@@ -87,7 +162,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
@@ -128,6 +203,11 @@ namespace Pit.Tests.Presentation
                     {
                         loop.LateTick();
                         uiLoop.LateTick();
+                        if (readsLocations)
+                        {
+                            Assert.That(container.Resolve<SendableLocations>().All, Is.Not.Empty);
+                        }
+
                         reader.CollectRejections();
                         snapshot = reader.Read();
                         draft.Sync(snapshot);
@@ -139,6 +219,7 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<UnitViews>().Visible.Count, Is.GreaterThan(0), "the views drew something");
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero was selected");
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
+                    Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
                     var heroRow = snapshot!.Characters[0];
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)

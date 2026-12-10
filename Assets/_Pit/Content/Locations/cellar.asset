@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
   m_Name: cellar
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  DisplayName: Cellar
   Map: {fileID: 3918518008669127600, guid: 12559a5ba8cb1cf4d9a6072e9d345819, type: 3}
   SpawnZones:
   - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}

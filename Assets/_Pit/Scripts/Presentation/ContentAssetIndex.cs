@@ -23,9 +23,11 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
-        // What is shown for each nameless item and skill, once warned about; kept because reading an asset's name allocates.
+        // What is shown for each nameless item, skill, location and class, once warned about; kept because reading an asset's name allocates.
         private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _locationFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
 
         /// <summary>
         /// Throws on an empty catalog entry, on two assets of one kind with the same id, on a second appearance asset and
@@ -103,6 +105,20 @@ namespace Pit.Presentation
         {
             TryGetSkill(id, out var skill);
             return NameOf(id, skill != null ? skill.DisplayName : null, skill, _skillFallbackNames, "skill");
+        }
+
+        /// <summary>The location's display name; without one its key, for an unknown id the id, with one warning per location id.</summary>
+        public string LocationName(ContentId id)
+        {
+            TryGetLocation(id, out var location);
+            return NameOf(id, location != null ? location.DisplayName : null, location, _locationFallbackNames, "location");
+        }
+
+        /// <summary>The class's display name; without one its key, for an unknown id the id, with one warning per class id.</summary>
+        public string ClassName(ContentId id)
+        {
+            TryGetClass(id, out var characterClass);
+            return NameOf(id, characterClass != null ? characterClass.DisplayName : null, characterClass, _classFallbackNames, "class");
         }
 
         /// <summary>The item's one-line description; empty for an item without one or an unknown id.</summary>

@@ -13,7 +13,7 @@ using Hash128 = Unity.Entities.Hash128;
 
 namespace Pit.Tests.Content
 {
-    /// <summary>The interface's content fields: every item and character skill has its icon, display name and description, and the simulation never sees them.</summary>
+    /// <summary>The interface's content fields: every item and character skill has its icon, display name and description, every location and class its display name, and the simulation never sees them.</summary>
     public sealed class ContentUiFieldsTests
     {
         private const string AtlasPath = "Assets/_Pit/Art/UI/UiAtlas.spriteatlasv2";
@@ -57,6 +57,17 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void EveryShippedLocationAndClass_HasDisplayName()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
+            var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
+
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior") }));
+        }
+
+        [Test]
         public void Icons_Are32ArtPixels_InUiAtlas()
         {
             var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
@@ -88,6 +99,16 @@ namespace Pit.Tests.Content
                 skill.DisplayName = "";
                 skill.Description = "";
                 skill.Icon = null;
+            }
+
+            foreach (var location in bare.OfType<LocationAsset>())
+            {
+                location.DisplayName = "";
+            }
+
+            foreach (var characterClass in bare.OfType<ClassAsset>())
+            {
+                characterClass.DisplayName = "";
             }
 
             var changed = Copies(shipped);

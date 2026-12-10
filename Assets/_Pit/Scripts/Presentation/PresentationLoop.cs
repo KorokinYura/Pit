@@ -3,6 +3,7 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using UnityEngine;
 using VContainer.Unity;
@@ -24,9 +25,10 @@ namespace Pit.Presentation
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
         private readonly Selection _selection;
+        private readonly RosterReader _roster;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, Selection selection, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, Selection selection, RosterReader roster, CameraRig camera)
         {
             _watched = watched;
             _map = map;
@@ -37,6 +39,7 @@ namespace Pit.Presentation
             _numbers = numbers;
             _loot = loot;
             _selection = selection;
+            _roster = roster;
             _camera = camera;
         }
 
@@ -54,6 +57,8 @@ namespace Pit.Presentation
             _numbers.Sync(now);
             _loot.Sync();
             _selection.Sync();
+            // What the UI's windows show, read once for all of them.
+            _roster.Read();
             _camera.Sync();
         }
     }

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f988119201447e4e8c34b9f5026c119, type: 3}
   m_Name: field
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.LocationAsset
+  DisplayName: Field
   Map: {fileID: 5029317939675770810, guid: d06d8ebcbea46ff4dbbddd6e03470c27, type: 3}
   SpawnZones:
   - Tile: {fileID: 11400000, guid: bea0a939ea79c7d4ea5bdedb119702b5, type: 2}

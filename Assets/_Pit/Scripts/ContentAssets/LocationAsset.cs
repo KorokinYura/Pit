@@ -14,6 +14,8 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Location")]
     public sealed class LocationAsset : ScriptableObject
     {
+        [Tooltip("What the interface calls it; read by presentation only.")]
+        public string DisplayName = "";
         public LocationMap? Map;
         public List<SpawnZone> SpawnZones = new List<SpawnZone>();
         public float2 EntryPosition = new float2(1.5f, 1.5f);
