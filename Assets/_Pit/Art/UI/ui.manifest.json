@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock",
+  "version": 7,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -1913,6 +1913,686 @@
       },
       "imageType": "Simple",
       "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "button_groups",
+      "file": "UI/button_groups.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (two figures: opens the groups window) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_groups_hover",
+      "file": "UI/button_groups_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (two figures: opens the groups window) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_groups_pressed",
+      "file": "UI/button_groups_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (two figures: opens the groups window) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_groups_disabled",
+      "file": "UI/button_groups_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (two figures: opens the groups window) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_hub",
+      "file": "UI/button_hub.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (a house: the hub view) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_hub_hover",
+      "file": "UI/button_hub_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (a house: the hub view) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_hub_pressed",
+      "file": "UI/button_hub_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (a house: the hub view) baked in; Button sprite swap"
+    },
+    {
+      "name": "button_hub_disabled",
+      "file": "UI/button_hub_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "group panel header button, 32x32, the glyph (a house: the hub view) baked in; Button sprite swap"
+    },
+    {
+      "name": "mode_focus",
+      "file": "UI/mode_focus.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (all on one target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_focus_hover",
+      "file": "UI/mode_focus_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (all on one target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_focus_pressed",
+      "file": "UI/mode_focus_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (all on one target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_focus_active",
+      "file": "UI/mode_focus_active.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (all on one target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_defend",
+      "file": "UI/mode_defend.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (a shield: by the leader), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_defend_hover",
+      "file": "UI/mode_defend_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (a shield: by the leader), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_defend_pressed",
+      "file": "UI/mode_defend_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (a shield: by the leader), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_defend_active",
+      "file": "UI/mode_defend_active.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (a shield: by the leader), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_spread",
+      "file": "UI/mode_spread.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (three ways: each its own target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_spread_hover",
+      "file": "UI/mode_spread_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (three ways: each its own target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_spread_pressed",
+      "file": "UI/mode_spread_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (three ways: each its own target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "mode_spread_active",
+      "file": "UI/mode_spread_active.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "target mode toggle (three ways: each its own target), 32x32; active = the group's mode (pressed bevel, gold glyph)"
+    },
+    {
+      "name": "tile",
+      "file": "UI/tile.png",
+      "size": [
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 6,
+        "right": 6,
+        "top": 6,
+        "bottom": 6
+      },
+      "imageType": "Sliced",
+      "note": "groups window tile (a group, the Pool, the +); selected: the group whose settings show; text inset 6"
+    },
+    {
+      "name": "row",
+      "file": "UI/row.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 3,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "a character's row in the pool grid and the member list; text inset 4"
+    },
+    {
+      "name": "tile_hover",
+      "file": "UI/tile_hover.png",
+      "size": [
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 6,
+        "right": 6,
+        "top": 6,
+        "bottom": 6
+      },
+      "imageType": "Sliced",
+      "note": "groups window tile (a group, the Pool, the +); selected: the group whose settings show; text inset 6"
+    },
+    {
+      "name": "row_hover",
+      "file": "UI/row_hover.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 3,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "a character's row in the pool grid and the member list; text inset 4"
+    },
+    {
+      "name": "tile_selected",
+      "file": "UI/tile_selected.png",
+      "size": [
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 6,
+        "right": 6,
+        "top": 6,
+        "bottom": 6
+      },
+      "imageType": "Sliced",
+      "note": "groups window tile (a group, the Pool, the +); selected: the group whose settings show; text inset 6"
+    },
+    {
+      "name": "row_selected",
+      "file": "UI/row_selected.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 3,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "a character's row in the pool grid and the member list; text inset 4"
+    },
+    {
+      "name": "icon_add",
+      "file": "UI/icon_add.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph centered on the + tile"
+    },
+    {
+      "name": "drop_line",
+      "file": "UI/drop_line.png",
+      "size": [
+        16,
+        3
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 2,
+        "right": 2,
+        "top": 1,
+        "bottom": 1
+      },
+      "imageType": "Sliced",
+      "note": "where a dragged member lands in the list; Sliced along its width, 3 px tall"
+    },
+    {
+      "name": "text_field",
+      "file": "UI/text_field.png",
+      "size": [
+        16,
+        14
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 4,
+        "right": 4,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "a text field (the group's name), Sliced; text inset 4; _focus while it has the keyboard"
+    },
+    {
+      "name": "text_field_focus",
+      "file": "UI/text_field_focus.png",
+      "size": [
+        16,
+        14
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 4,
+        "right": 4,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "a text field (the group's name), Sliced; text inset 4; _focus while it has the keyboard"
+    },
+    {
+      "name": "bar_back_small",
+      "file": "UI/bar_back_small.png",
+      "size": [
+        12,
+        7
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 2,
+        "bottom": 2
+      },
+      "imageType": "Sliced",
+      "note": "thin health track, 7 px tall; the fill inside with a 2 px inset (3 px tall)"
+    },
+    {
+      "name": "bar_health_small",
+      "file": "UI/bar_health_small.png",
+      "size": [
+        4,
+        3
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "thin health fill, 3 px tall; Filled Horizontal or stretched"
+    },
+    {
+      "name": "group_entry",
+      "file": "UI/group_entry.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 5,
+        "right": 5,
+        "top": 5,
+        "bottom": 5
+      },
+      "imageType": "Sliced",
+      "note": "the group panel's frame round one group, Sliced, translucent inside; _watched: the watched group"
+    },
+    {
+      "name": "group_entry_watched",
+      "file": "UI/group_entry_watched.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 5,
+        "right": 5,
+        "top": 5,
+        "bottom": 5
+      },
+      "imageType": "Sliced",
+      "note": "the group panel's frame round one group, Sliced, translucent inside; _watched: the watched group"
     }
   ],
   "slot": {
@@ -2077,6 +2757,89 @@
       "vitals, layout lock, page switcher, slots"
     ],
     "totalWidth": 560
+  },
+  "groupPanel": {
+    "x": 4,
+    "y": 4,
+    "w": 128,
+    "note": "from the screen's top left; down to the bottom bar's top minus 4; scrolls when the groups don't fit (scroll_track at the right, inside)",
+    "header": {
+      "h": 34,
+      "buttons": [
+        "hub",
+        "groups"
+      ],
+      "buttonX": 0,
+      "buttonY": 0,
+      "buttonPitch": 34,
+      "note": "button_hub and button_groups side by side at the panel's top"
+    },
+    "entry": {
+      "sprite": "group_entry",
+      "watched": "group_entry_watched",
+      "padding": 5,
+      "gap": 3,
+      "title": {
+        "h": 12,
+        "note": "the name left, the place right (colors.text.disabled), icon_combat 16x16 at the right end when in combat, over the place"
+      },
+      "member": {
+        "h": 12,
+        "gap": 2,
+        "bar": "bar_back + bar_health (the bottom bar's vitals pieces)",
+        "dead": "icon_dead 16x16 at the right end, the bar empty",
+        "note": "the name inside the bar, left, colors.text.text; the leader first"
+      }
+    }
+  },
+  "groupsWindow": {
+    "w": 432,
+    "h": 300,
+    "note": "a global window (sprite window), centered; content rect as window.content",
+    "tiles": {
+      "y": 0,
+      "h": 44,
+      "w": 80,
+      "gap": 4,
+      "sprite": "tile",
+      "first": "Pool (text)",
+      "last": "+ (icon_add)",
+      "note": "one row, scrolls sideways; a group tile: name, place, member count, icon_combat or icon_dead"
+    },
+    "active": {
+      "y": 48,
+      "h": 12,
+      "note": "Active: N / limit, right aligned, colors.text.digits"
+    },
+    "body": {
+      "y": 64,
+      "sprite": "panel",
+      "note": "the current view: the pool, the create view, a group's settings or the location list"
+    },
+    "row": {
+      "h": 18,
+      "sprite": "row",
+      "columns": 2,
+      "gap": 2,
+      "note": "name, class, level; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
+    },
+    "settings": {
+      "name": "text_field (h 14)",
+      "modes": [
+        "mode_focus",
+        "mode_defend",
+        "mode_spread"
+      ],
+      "modePitch": 34,
+      "buttons": [
+        "Send",
+        "Recall",
+        "Rejoin",
+        "Disband"
+      ],
+      "buttonH": 16,
+      "dropLine": "drop_line"
+    }
   },
   "window": {
     "titleBand": {
