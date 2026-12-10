@@ -81,6 +81,7 @@ namespace Pit.Tests.Integration
                 var members = entities.GetBuffer<GroupMemberEntry>(group);
                 (members[0], members[1]) = (members[1], members[0]);
             });
+            AssertChangesHash(sim, "group name", () => entities.SetComponentData(group, new GroupName { Value = "Wolves" }));
             AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
             AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
             AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));

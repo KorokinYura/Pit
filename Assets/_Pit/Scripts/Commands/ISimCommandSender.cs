@@ -15,7 +15,8 @@ namespace Pit.Commands
     {
         void Hire(FixedString64Bytes name, ContentId classId);
 
-        void CreateGroup(IReadOnlyList<Entity> characters);
+        /// <summary>A new hub group of pool characters, in this order; an empty name gives it the default one.</summary>
+        void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name);
 
         void DisbandGroup(Entity group);
 

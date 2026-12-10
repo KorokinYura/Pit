@@ -95,6 +95,9 @@ namespace Pit.Save
             private readonly HashSet<ulong> _characterIds = new HashSet<ulong>();
             private readonly Dictionary<ulong, Entity> _characters = new Dictionary<ulong, Entity>();
             private readonly Dictionary<ulong, Entity> _groups = new Dictionary<ulong, Entity>();
+            private readonly List<FixedString32Bytes> _groupNames = new List<FixedString32Bytes>();
+            /// <summary>The loaded groups saved without a name, in the save's order.</summary>
+            private readonly List<Entity> _unnamedGroups = new List<Entity>();
             /// <summary>PersistentIds of the loaded groups that go back into a location.</summary>
             private readonly List<ulong> _fieldGroupIds = new List<ulong>();
             /// <summary>Loaded characters saved as fallen and not yet placed back into a group in a location.</summary>
@@ -139,6 +142,8 @@ namespace Pit.Save
                 {
                     RestoreGroup(group);
                 }
+
+                NameUnnamedGroups();
 
                 foreach (var record in _fallen.Values)
                 {
@@ -697,6 +702,7 @@ namespace Pit.Save
                 _commands.AddComponent(group, new PersistentId { Value = record.Id });
                 _commands.AddComponent(group, new Group { Location = Entity.Null });
                 _commands.AddComponent(group, new GroupTactics { Mode = TargetModeOf(record) });
+                RestoreGroupName(group, record.Name);
                 var entries = _commands.AddBuffer<GroupMemberEntry>(group);
                 foreach (var character in members)
                 {
@@ -728,6 +734,38 @@ namespace Pit.Save
                 RestoreFallen(members);
                 _commands.AddComponent(group, new ReenterLocation { LocationId = locationId });
                 _fieldGroupIds.Add(record.Id);
+            }
+
+            private void RestoreGroupName(Entity group, string? saved)
+            {
+                var name = new FixedString32Bytes();
+                name.CopyFromTruncated(saved ?? string.Empty);
+                name = default(GroupNames).Trim(name);
+                if (name.IsEmpty)
+                {
+                    _unnamedGroups.Add(group);
+                    return;
+                }
+
+                _groupNames.Add(name);
+                _commands.AddComponent(group, new GroupName { Value = name });
+            }
+
+            /// <summary>Gives each group saved without a name (by a game from before names) its default one, once every saved name is known.</summary>
+            private void NameUnnamedGroups()
+            {
+                using var taken = new NativeHashSet<FixedString32Bytes>(_groupNames.Count + _unnamedGroups.Count, Allocator.Temp);
+                foreach (var name in _groupNames)
+                {
+                    taken.Add(name);
+                }
+
+                foreach (var group in _unnamedGroups)
+                {
+                    var name = default(GroupNames).FindDefault(taken);
+                    taken.Add(name);
+                    _commands.AddComponent(group, new GroupName { Value = name });
+                }
             }
 
             /// <summary>

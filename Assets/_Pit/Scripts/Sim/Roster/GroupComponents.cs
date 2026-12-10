@@ -1,3 +1,4 @@
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Sim.Roster
@@ -6,6 +7,12 @@ namespace Pit.Sim.Roster
     public struct Group : IComponentData
     {
         public Entity Location;
+    }
+
+    /// <summary>The name the player sees; on every group. Two groups may share a name.</summary>
+    public struct GroupName : IComponentData
+    {
+        public FixedString32Bytes Value;
     }
 
     public struct GroupMemberEntry : IBufferElementData

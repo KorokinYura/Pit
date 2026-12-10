@@ -50,7 +50,7 @@ namespace Pit.Sim.Roster
                     continue;
                 }
 
-                if (!IsKnown(request.Mode))
+                if (!default(GroupTargetModes).IsKnown(request.Mode))
                 {
                     rejections.Reject("Unknown target mode.");
                     continue;
@@ -64,21 +64,6 @@ namespace Pit.Sim.Roster
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        /// <summary>Lists every mode by name, so a new mode is unknown here until it is added (GroupTacticsTests checks all are accepted).</summary>
-        private bool IsKnown(GroupTargetMode mode)
-        {
-            switch (mode)
-            {
-                case GroupTargetMode.Defend:
-                case GroupTargetMode.Focus:
-                case GroupTargetMode.Spread:
-                    return true;
-
-                default:
-                    return false;
-            }
         }
     }
 }

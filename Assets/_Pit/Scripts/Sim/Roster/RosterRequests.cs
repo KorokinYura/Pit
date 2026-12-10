@@ -16,11 +16,39 @@ namespace Pit.Sim.Roster
     /// <summary>Members are listed in the request entity's CreateGroupRequestMember buffer.</summary>
     public struct CreateGroupRequest : IComponentData
     {
+        public GroupTargetMode Mode;
+        /// <summary>Empty: the default name (<see cref="GroupNames"/>).</summary>
+        public FixedString32Bytes Name;
     }
 
     public struct CreateGroupRequestMember : IBufferElementData
     {
         public Entity Character;
+    }
+
+    /// <summary>Puts a character into a group in the hub, or back into the pool with Entity.Null; in the hub only.</summary>
+    public struct MoveMemberRequest : IComponentData
+    {
+        public Entity Character;
+        public Entity ToGroup;
+    }
+
+    /// <summary>Sets the order of a group's members, anywhere; the new order is in the request entity's ReorderGroupRequestMember buffer.</summary>
+    public struct ReorderGroupRequest : IComponentData
+    {
+        public Entity Group;
+    }
+
+    public struct ReorderGroupRequestMember : IBufferElementData
+    {
+        public Entity Character;
+    }
+
+    /// <summary>Renames a group, anywhere; names need not be unique.</summary>
+    public struct RenameGroupRequest : IComponentData
+    {
+        public Entity Group;
+        public FixedString32Bytes Name;
     }
 
     public struct DisbandGroupRequest : IComponentData

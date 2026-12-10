@@ -18,7 +18,7 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 
-        public void CreateGroup(IReadOnlyList<Entity> characters)
+        public void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name)
         {
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }

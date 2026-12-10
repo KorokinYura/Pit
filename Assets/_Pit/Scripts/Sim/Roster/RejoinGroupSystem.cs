@@ -45,7 +45,7 @@ namespace Pit.Sim.Roster
         public void OnUpdate(ref SystemState state)
         {
             uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
-            uint delay = (uint)SystemAPI.GetSingleton<SimConfig>().RejoinDelayTicks;
+            int delay = SystemAPI.GetSingleton<SimConfig>().RejoinDelayTicks;
             var groups = SystemAPI.GetComponentLookup<Group>(true);
             var locations = SystemAPI.GetComponentLookup<Location>(true);
             var entries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
@@ -107,7 +107,7 @@ namespace Pit.Sim.Roster
                     }
 
                     hasFallen = true;
-                    if (tick - fallen[character].Tick >= delay)
+                    if (fallen[character].IsPastRejoinDelay(tick, delay))
                     {
                         arriving.Add(character);
                     }

@@ -22,6 +22,7 @@ namespace Pit.Tests.App
             using var container = builder.Build();
 
             Assert.That(container.Resolve<ISimCommandSender>(), Is.TypeOf<SimCommandSender>());
+            Assert.That(container.Resolve<IGroupCommandSender>(), Is.TypeOf<GroupCommandSender>());
         }
 
         [Test]
@@ -64,7 +65,11 @@ namespace Pit.Tests.App
             var character = entityManager.CreateEntity();
             var target = entityManager.CreateEntity();
 
-            sender.CreateGroup(new[] { character });
+            sender.CreateGroup(new[] { character }, GroupTargetMode.Spread, "Wolves");
+            var groups = new GroupCommandSender(new SimRequestWriter(world));
+            groups.ReorderGroup(group, new[] { target, character });
+            groups.MoveMember(character, group);
+            groups.RenameGroup(group, "Bears");
             sender.DisbandGroup(group);
             sender.SendGroup(group, new ContentId("arena"));
             sender.RecallGroup(group);
@@ -75,6 +80,18 @@ namespace Pit.Tests.App
             sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"));
 
             Assert.That(OnlyMember(entityManager).Character, Is.EqualTo(character));
+            var create = Request<CreateGroupRequest>(entityManager);
+            Assert.That(create.Mode, Is.EqualTo(GroupTargetMode.Spread));
+            Assert.That(create.Name.ToString(), Is.EqualTo("Wolves"));
+            Assert.That(Request<ReorderGroupRequest>(entityManager).Group, Is.EqualTo(group));
+            using var reorders = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ReorderGroupRequest>());
+            var order = entityManager.GetBuffer<ReorderGroupRequestMember>(reorders.GetSingletonEntity());
+            Assert.That(order.Length, Is.EqualTo(2));
+            Assert.That((order[0].Character, order[1].Character), Is.EqualTo((target, character)));
+            var moveMember = Request<MoveMemberRequest>(entityManager);
+            Assert.That((moveMember.Character, moveMember.ToGroup), Is.EqualTo((character, group)));
+            var rename = Request<RenameGroupRequest>(entityManager);
+            Assert.That((rename.Group, rename.Name.ToString()), Is.EqualTo((group, "Bears")));
             Assert.That(Request<DisbandGroupRequest>(entityManager).Group, Is.EqualTo(group));
             var send = Request<SendGroupRequest>(entityManager);
             Assert.That(send.Group, Is.EqualTo(group));
@@ -98,6 +115,21 @@ namespace Pit.Tests.App
         }
 
         [Test]
+        public void GroupNames_TooLong_CutAtAWholeCharacter()
+        {
+            using var world = new World("DI");
+            var requests = new SimRequestWriter(world);
+            // 28 bytes and a two-byte letter: one byte more than the 29 a FixedString32Bytes holds.
+            string name = new string('a', 28) + "\u00e9";
+
+            new SimCommandSender(requests).CreateGroup(new[] { Entity.Null }, GroupTargetMode.Defend, name);
+            new GroupCommandSender(requests).RenameGroup(Entity.Null, name);
+
+            Assert.That(Request<CreateGroupRequest>(world.EntityManager).Name.ToString(), Is.EqualTo(new string('a', 28)));
+            Assert.That(Request<RenameGroupRequest>(world.EntityManager).Name.ToString(), Is.EqualTo(new string('a', 28)));
+        }
+
+        [Test]
         public void HeldRequests_WaitUntilReleased()
         {
             using var sim = new SimTestWorld();
@@ -106,7 +138,7 @@ namespace Pit.Tests.App
             var sender = new SimCommandSender(requests);
 
             requests.Hold();
-            sender.CreateGroup(new[] { hero });
+            sender.CreateGroup(new[] { hero }, GroupTargetMode.Defend, string.Empty);
             sender.SetControlMode(hero, ControlMode.Manual);
             sim.Tick(3);
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null), "held");
@@ -140,7 +172,7 @@ namespace Pit.Tests.App
             var sender = new SimCommandSender(new SimRequestWriter(sim.World));
             var hero = sim.Hire("a", "warrior");
 
-            sender.CreateGroup(new[] { hero });
+            sender.CreateGroup(new[] { hero }, GroupTargetMode.Defend, string.Empty);
             sim.Tick();
             var group = sim.EntityManager.GetComponentData<GroupMember>(hero).Group;
             sender.SendGroup(group, new ContentId("arena"));

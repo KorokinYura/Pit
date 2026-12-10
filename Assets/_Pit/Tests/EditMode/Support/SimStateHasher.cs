@@ -94,6 +94,13 @@ namespace Pit.Tests.Support
             {
                 Add(sim.EntityManager.GetComponentData<PersistentId>(group).Value);
                 Add((ulong)TargetModeOf(sim, group));
+                var name = sim.EntityManager.GetComponentData<GroupName>(group).Value;
+                Add(name.Length);
+                for (int i = 0; i < name.Length; i++)
+                {
+                    Add((ulong)name[i]);
+                }
+
                 var location = sim.EntityManager.GetComponentData<Group>(group).Location;
                 Add(location == Entity.Null ? -1 : sim.EntityManager.GetComponentData<Location>(location).Index);
                 var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group);

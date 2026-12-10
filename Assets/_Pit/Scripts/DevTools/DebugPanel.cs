@@ -137,7 +137,7 @@ namespace Pit.DevTools
             };
             layout.CreateGroup.clicked += () =>
             {
-                _commands.CreateGroup(_draft.Take());
+                _commands.CreateGroup(_draft.Take(), GroupTargetMode.Defend, string.Empty);
                 layout.CreateGroup.SetEnabled(false);
             };
             layout.WatchHub.clicked += () => _commands.ObserveGroup(Entity.Null);
