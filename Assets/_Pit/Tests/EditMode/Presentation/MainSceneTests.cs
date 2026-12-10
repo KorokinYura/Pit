@@ -144,8 +144,8 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// No UI control takes keyboard focus: Space and Enter are the game's and must never press a button. The canvas
-        /// and the config's prefabs may hold no control yet (the first ones come with the bottom bar, Plan 05 Task 6).
+        /// No UI control takes keyboard focus: Space and Enter are the game's and must never press a button. The bar's
+        /// slots made at run time copy its one.
         /// </summary>
         [Test]
         public void UiPrefabs_SelectablesHaveNoNavigation()
@@ -163,11 +163,8 @@ namespace Pit.Tests.Presentation
                     selectables.AddRange(window.Prefab.GetComponentsInChildren<Selectable>(true));
                 }
 
-                if (config.BottomBarPrefab != null)
-                {
-                    selectables.AddRange(config.BottomBarPrefab.GetComponentsInChildren<Selectable>(true));
-                }
-
+                selectables.AddRange(config.BottomBarPrefab.GetComponentsInChildren<Selectable>(true));
+                Assert.That(selectables, Is.Not.Empty);
                 foreach (var selectable in selectables)
                 {
                     Assert.That(selectable.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), selectable.name);
@@ -216,10 +213,15 @@ namespace Pit.Tests.Presentation
             var colors = new List<Color>(config.RarityColors)
             {
                 config.SkillRoleColors.Attack, config.SkillRoleColors.Buff, config.SkillRoleColors.Support, config.SkillRoleColors.Passive,
-                config.TextColor, config.DigitColor, config.HotkeyColor, config.DisabledTextColor,
+                config.TextColor, config.DigitColor, config.HotkeyColor, config.DisabledTextColor, config.EmptySlotColor, config.TextShadowColor,
             };
             Assert.That(colors, Is.Unique);
             Assert.That(colors, Has.All.Matches<Color>(color => color.a == 1f), "opaque");
+            Assert.That(config.CooldownColor.a, Is.GreaterThan(0f).And.LessThan(1f), "the icon shows through its cooldown");
+            Assert.That(config.DimColor.a, Is.GreaterThan(0f).And.LessThan(1f), "and through its dimming");
+            Assert.That(config.TooltipTextWidth, Is.GreaterThan(0f));
+            Assert.That(config.BottomBarPrefab, Is.Not.Null);
+            Assert.That(config.TooltipPrefab, Is.Not.Null);
         }
 
         /// <summary>The shipped unit and health bar look is set and sane; the exact values are the designer's.</summary>

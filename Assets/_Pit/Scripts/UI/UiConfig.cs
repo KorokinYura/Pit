@@ -1,3 +1,5 @@
+using Pit.UI.BottomBar;
+using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -26,11 +28,19 @@ namespace Pit.UI
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
         public Color DisabledTextColor;
+        [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
+        public Color TextShadowColor;
 
         [Header("Slots")]
         [Tooltip("An item slot's background by rarity, indexed by the rarity value divided by 10 (common first).")]
         public Color[] RarityColors = new Color[0];
         public SkillRoleColors SkillRoleColors;
+        [Tooltip("An empty slot's background.")]
+        public Color EmptySlotColor;
+        [Tooltip("The dark part over a slot whose skill cools down; translucent.")]
+        public Color CooldownColor;
+        [Tooltip("Over a slot that can't be used; translucent.")]
+        public Color DimColor;
         [Tooltip("Seconds of one lap of the light running round a looped slot; all looped slots run in phase.")]
         public float LoopLapSeconds;
 
@@ -39,7 +49,16 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        public GameObject? BottomBarPrefab;
+        [Tooltip("The distance from the bar to that reason's line.")]
+        public float RejectionGap;
+        public BottomBarView BottomBarPrefab = null!;
+        public Tooltip TooltipPrefab = null!;
+
+        [Header("Tooltip")]
+        [Tooltip("A longer text wraps.")]
+        public float TooltipTextWidth;
+        [Tooltip("The distance to what it stands over.")]
+        public float TooltipGap;
 
         [Header("Windows")]
         [Tooltip("One prefab per window id.")]

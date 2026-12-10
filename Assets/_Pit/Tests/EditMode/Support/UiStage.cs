@@ -5,6 +5,7 @@ using Pit.UI;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
@@ -13,10 +14,11 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A UI built in code: a canvas of <see cref="ScreenSize"/> canvas units at <see cref="Scale"/> (world space, so its
-    /// size doesn't follow the batchmode screen), a config with one window prefab per id of <see cref="Add"/>, and a world.
+    /// size doesn't follow the batchmode screen), the shipped config with one window prefab per id of <see cref="Add"/> instead of its own, and a world.
     /// </summary>
     public sealed class UiStage : IDisposable
     {
+        public const string ConfigPath = "Assets/_Pit/Presentation/UiConfig.asset";
         public const float Scale = 2f;
         public const float TitleBandHeight = 12f;
 
@@ -34,8 +36,10 @@ namespace Pit.Tests.Support
             Scaler = Canvas.gameObject.AddComponent<CanvasScaler>();
             Scaler.dynamicPixelsPerUnit = Scale;
             ((RectTransform)Canvas.transform).sizeDelta = ScreenSize;
-            Config = ScriptableObject.CreateInstance<UiConfig>();
+            // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
+            Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));
             _created.Add(Config);
+            Config.WindowPrefabs = Array.Empty<WindowPrefab>();
             Config.ReferenceHeight = 540;
         }
 

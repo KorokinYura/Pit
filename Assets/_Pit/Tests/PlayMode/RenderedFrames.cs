@@ -10,6 +10,7 @@ using Unity.Profiling;
 using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
+using VContainer;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.PlayMode
@@ -226,6 +227,18 @@ namespace Pit.Tests.PlayMode
 
             var perFrame = Enumerable.Range(0, _recorded).Select(frame => matched.Sum(i => (double)MarkerMs(frame, i))).ToList();
             return $"{label} average {perFrame.Average():F2} ms, worst {perFrame.Max():F2} ms";
+        }
+
+        /// <summary>
+        /// The UI canvases' main thread time per frame, rebuilding and batching what changed; the drawing isn't
+        /// in it. The canvas follows the screen, not this set's texture, so it prints the screen too.
+        /// </summary>
+        public string CanvasTimes()
+        {
+            const string marker = "PostLateUpdate.PlayerUpdateCanvases";
+            Assert.That(_markers.Any(recorded => recorded.Name == marker), Is.True, $"the profiler has the marker {marker}");
+            float scale = _game.Container.Resolve<Canvas>().scaleFactor;
+            return $"{MarkerTimes("UI canvas", name => name == marker)} (on a {Screen.width}x{Screen.height} screen at scale {scale})";
         }
 
         /// <summary>

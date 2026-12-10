@@ -22,7 +22,7 @@ namespace Pit.Tests.Support
                 RandomSeed = 1,
                 GroundItemDespawnTicks = 600,
                 InventorySlotCount = 20,
-                SkillBarSlotCount = 8,
+                SkillBarSlotCount = 30,
                 StartingActiveCharacterLimit = 4,
                 LootSafeRadius = 5f,
                 PickupRadius = 0.3f,

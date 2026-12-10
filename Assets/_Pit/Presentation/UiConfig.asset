@@ -19,6 +19,7 @@ MonoBehaviour:
   DigitColor: {r: 0.9254902, g: 0.89411765, b: 0.8235294, a: 1}
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
+  TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
   RarityColors:
   - {r: 0.5882353, g: 0.5411765, b: 0.49411765, a: 1}
   - {r: 0.40784314, g: 0.627451, b: 0.3372549, a: 1}
@@ -30,8 +31,15 @@ MonoBehaviour:
     Buff: {r: 0.8862745, g: 0.68235296, b: 0.2509804, a: 1}
     Support: {r: 0.36078432, g: 0.6745098, b: 0.40784314, a: 1}
     Passive: {r: 0.4627451, g: 0.5254902, b: 0.6509804, a: 1}
+  EmptySlotColor: {r: 0.30588236, g: 0.28235295, b: 0.26666668, a: 1}
+  CooldownColor: {r: 0, g: 0, b: 0, a: 0.85882354}
+  DimColor: {r: 0, g: 0, b: 0, a: 0.7921569}
   LoopLapSeconds: 1.2
   SlotsPerPage: 10
   RejectionSeconds: 3
-  BottomBarPrefab: {fileID: 0}
+  RejectionGap: 4
+  BottomBarPrefab: {fileID: 1734018444391948883, guid: 59d46c3909bafdb45bf4c11f16b4357e, type: 3}
+  TooltipPrefab: {fileID: 1182768846178513787, guid: 96800a0a80bc25240a9defc9336d8f19, type: 3}
+  TooltipTextWidth: 148
+  TooltipGap: 2
   WindowPrefabs: []

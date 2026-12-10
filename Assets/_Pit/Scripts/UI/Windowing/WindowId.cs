@@ -4,5 +4,8 @@ namespace Pit.UI.Windowing
     public enum WindowId
     {
         None = 0,
+        Inventory = 10,
+        Skills = 20,
+        Stats = 30,
     }
 }

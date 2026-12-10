@@ -1,7 +1,7 @@
 using System;
 using NUnit.Framework;
-using Pit.Presentation;
-using Pit.Presentation.Input;
+using Pit.App;
+using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Windowing;
@@ -33,14 +33,14 @@ namespace Pit.Tests.UI
         [Test]
         public void ScopeDisposed_ClosesOpenWindows()
         {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
             using var stage = new UiStage();
             var id = stage.Add(1010, WindowKind.Global);
             var builder = new ContainerBuilder();
-            builder.RegisterInstance(stage.World);
-            builder.Register<ViewDestroyer>(Lifetime.Singleton);
-            builder.Register<Controls>(Lifetime.Singleton);
+            // The UI loop reads the whole game, so what the game installs goes in too.
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
             builder.RegisterInstance<IWindowFactory>(stage.Factories[0]);
-            new UiInstaller(stage.Config, stage.Canvas).Install(builder);
             var container = builder.Build();
             var window = (TestWindow)container.Resolve<WindowStack>().Open(id);
 

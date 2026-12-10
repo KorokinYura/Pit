@@ -15,5 +15,17 @@ namespace Pit.UI
         public Color Support;
         [Tooltip("A passive skill, whatever its target.")]
         public Color Passive;
+
+        public readonly Color Of(SkillRole role)
+        {
+            return role switch
+            {
+                SkillRole.Attack => Attack,
+                SkillRole.Buff => Buff,
+                SkillRole.Support => Support,
+                SkillRole.Passive => Passive,
+                _ => throw new ArgumentOutOfRangeException(nameof(role), role, "No color for the role."),
+            };
+        }
     }
 }

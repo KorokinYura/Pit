@@ -313,6 +313,106 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot1"",
+                    ""type"": ""Button"",
+                    ""id"": ""8abd9451-3280-45bb-a657-d6f0e276de22"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot2"",
+                    ""type"": ""Button"",
+                    ""id"": ""c96fa339-76f1-4d4f-bc23-41bf06816625"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot3"",
+                    ""type"": ""Button"",
+                    ""id"": ""f04cc7b0-bbf2-4b05-9fc3-5918dcf53e32"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot4"",
+                    ""type"": ""Button"",
+                    ""id"": ""b98bae6a-2598-4709-a020-166de1030eb6"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot5"",
+                    ""type"": ""Button"",
+                    ""id"": ""e0cd1585-e709-4bd1-b917-740098d716dd"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot6"",
+                    ""type"": ""Button"",
+                    ""id"": ""6a5450c2-2521-431f-88a5-4835c417c132"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot7"",
+                    ""type"": ""Button"",
+                    ""id"": ""2ab38131-e6a8-41a3-823c-1e196d6e7889"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot8"",
+                    ""type"": ""Button"",
+                    ""id"": ""537df70a-0f2d-4d96-b217-e12cbe9872fa"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot9"",
+                    ""type"": ""Button"",
+                    ""id"": ""9fb451e2-6fa9-4c4e-bda4-8bc06039ad84"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot10"",
+                    ""type"": ""Button"",
+                    ""id"": ""b79340ca-8872-4258-8b84-c0d027ffd282"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -324,6 +424,116 @@ namespace Pit.Presentation.Input
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""CloseWindow"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""7174e51e-57d2-49b9-9bcc-75f541e050f1"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c7ac3020-2c4f-4447-b2ef-694cb1ce4a65"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""167321a4-d3fd-43ee-999f-04931f6acc98"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c1f88683-d7e6-4004-ae3b-253fae2c5e45"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6a6d4bc1-f16f-40da-8e2c-7faf27b1836f"",
+                    ""path"": ""<Keyboard>/5"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot5"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d758137b-81fa-428a-8d3b-e7245c241e6d"",
+                    ""path"": ""<Keyboard>/6"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot6"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9919dfd7-0675-4689-b6cf-5aada52c0826"",
+                    ""path"": ""<Keyboard>/7"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot7"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""44768a5b-bbd7-4da4-8bf6-7a06cd331d93"",
+                    ""path"": ""<Keyboard>/8"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot8"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b53c8596-0d24-4fa6-9d50-f596708f31ed"",
+                    ""path"": ""<Keyboard>/9"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot9"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ebdb5585-e7b8-4f32-9873-200ccf7f6ccc"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot10"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -344,6 +554,16 @@ namespace Pit.Presentation.Input
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
+            m_Ui_Slot1 = m_Ui.FindAction("Slot1", throwIfNotFound: true);
+            m_Ui_Slot2 = m_Ui.FindAction("Slot2", throwIfNotFound: true);
+            m_Ui_Slot3 = m_Ui.FindAction("Slot3", throwIfNotFound: true);
+            m_Ui_Slot4 = m_Ui.FindAction("Slot4", throwIfNotFound: true);
+            m_Ui_Slot5 = m_Ui.FindAction("Slot5", throwIfNotFound: true);
+            m_Ui_Slot6 = m_Ui.FindAction("Slot6", throwIfNotFound: true);
+            m_Ui_Slot7 = m_Ui.FindAction("Slot7", throwIfNotFound: true);
+            m_Ui_Slot8 = m_Ui.FindAction("Slot8", throwIfNotFound: true);
+            m_Ui_Slot9 = m_Ui.FindAction("Slot9", throwIfNotFound: true);
+            m_Ui_Slot10 = m_Ui.FindAction("Slot10", throwIfNotFound: true);
         }
 
         ~@PitControls()
@@ -588,6 +808,16 @@ namespace Pit.Presentation.Input
         private readonly InputActionMap m_Ui;
         private List<IUiActions> m_UiActionsCallbackInterfaces = new List<IUiActions>();
         private readonly InputAction m_Ui_CloseWindow;
+        private readonly InputAction m_Ui_Slot1;
+        private readonly InputAction m_Ui_Slot2;
+        private readonly InputAction m_Ui_Slot3;
+        private readonly InputAction m_Ui_Slot4;
+        private readonly InputAction m_Ui_Slot5;
+        private readonly InputAction m_Ui_Slot6;
+        private readonly InputAction m_Ui_Slot7;
+        private readonly InputAction m_Ui_Slot8;
+        private readonly InputAction m_Ui_Slot9;
+        private readonly InputAction m_Ui_Slot10;
         /// <summary>
         /// Provides access to input actions defined in input action map "Ui".
         /// </summary>
@@ -603,6 +833,46 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "Ui/CloseWindow".
             /// </summary>
             public InputAction @CloseWindow => m_Wrapper.m_Ui_CloseWindow;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot1".
+            /// </summary>
+            public InputAction @Slot1 => m_Wrapper.m_Ui_Slot1;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot2".
+            /// </summary>
+            public InputAction @Slot2 => m_Wrapper.m_Ui_Slot2;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot3".
+            /// </summary>
+            public InputAction @Slot3 => m_Wrapper.m_Ui_Slot3;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot4".
+            /// </summary>
+            public InputAction @Slot4 => m_Wrapper.m_Ui_Slot4;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot5".
+            /// </summary>
+            public InputAction @Slot5 => m_Wrapper.m_Ui_Slot5;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot6".
+            /// </summary>
+            public InputAction @Slot6 => m_Wrapper.m_Ui_Slot6;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot7".
+            /// </summary>
+            public InputAction @Slot7 => m_Wrapper.m_Ui_Slot7;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot8".
+            /// </summary>
+            public InputAction @Slot8 => m_Wrapper.m_Ui_Slot8;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot9".
+            /// </summary>
+            public InputAction @Slot9 => m_Wrapper.m_Ui_Slot9;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot10".
+            /// </summary>
+            public InputAction @Slot10 => m_Wrapper.m_Ui_Slot10;
             /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
@@ -632,6 +902,36 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started += instance.OnCloseWindow;
                 @CloseWindow.performed += instance.OnCloseWindow;
                 @CloseWindow.canceled += instance.OnCloseWindow;
+                @Slot1.started += instance.OnSlot1;
+                @Slot1.performed += instance.OnSlot1;
+                @Slot1.canceled += instance.OnSlot1;
+                @Slot2.started += instance.OnSlot2;
+                @Slot2.performed += instance.OnSlot2;
+                @Slot2.canceled += instance.OnSlot2;
+                @Slot3.started += instance.OnSlot3;
+                @Slot3.performed += instance.OnSlot3;
+                @Slot3.canceled += instance.OnSlot3;
+                @Slot4.started += instance.OnSlot4;
+                @Slot4.performed += instance.OnSlot4;
+                @Slot4.canceled += instance.OnSlot4;
+                @Slot5.started += instance.OnSlot5;
+                @Slot5.performed += instance.OnSlot5;
+                @Slot5.canceled += instance.OnSlot5;
+                @Slot6.started += instance.OnSlot6;
+                @Slot6.performed += instance.OnSlot6;
+                @Slot6.canceled += instance.OnSlot6;
+                @Slot7.started += instance.OnSlot7;
+                @Slot7.performed += instance.OnSlot7;
+                @Slot7.canceled += instance.OnSlot7;
+                @Slot8.started += instance.OnSlot8;
+                @Slot8.performed += instance.OnSlot8;
+                @Slot8.canceled += instance.OnSlot8;
+                @Slot9.started += instance.OnSlot9;
+                @Slot9.performed += instance.OnSlot9;
+                @Slot9.canceled += instance.OnSlot9;
+                @Slot10.started += instance.OnSlot10;
+                @Slot10.performed += instance.OnSlot10;
+                @Slot10.canceled += instance.OnSlot10;
             }
 
             /// <summary>
@@ -646,6 +946,36 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started -= instance.OnCloseWindow;
                 @CloseWindow.performed -= instance.OnCloseWindow;
                 @CloseWindow.canceled -= instance.OnCloseWindow;
+                @Slot1.started -= instance.OnSlot1;
+                @Slot1.performed -= instance.OnSlot1;
+                @Slot1.canceled -= instance.OnSlot1;
+                @Slot2.started -= instance.OnSlot2;
+                @Slot2.performed -= instance.OnSlot2;
+                @Slot2.canceled -= instance.OnSlot2;
+                @Slot3.started -= instance.OnSlot3;
+                @Slot3.performed -= instance.OnSlot3;
+                @Slot3.canceled -= instance.OnSlot3;
+                @Slot4.started -= instance.OnSlot4;
+                @Slot4.performed -= instance.OnSlot4;
+                @Slot4.canceled -= instance.OnSlot4;
+                @Slot5.started -= instance.OnSlot5;
+                @Slot5.performed -= instance.OnSlot5;
+                @Slot5.canceled -= instance.OnSlot5;
+                @Slot6.started -= instance.OnSlot6;
+                @Slot6.performed -= instance.OnSlot6;
+                @Slot6.canceled -= instance.OnSlot6;
+                @Slot7.started -= instance.OnSlot7;
+                @Slot7.performed -= instance.OnSlot7;
+                @Slot7.canceled -= instance.OnSlot7;
+                @Slot8.started -= instance.OnSlot8;
+                @Slot8.performed -= instance.OnSlot8;
+                @Slot8.canceled -= instance.OnSlot8;
+                @Slot9.started -= instance.OnSlot9;
+                @Slot9.performed -= instance.OnSlot9;
+                @Slot9.canceled -= instance.OnSlot9;
+                @Slot10.started -= instance.OnSlot10;
+                @Slot10.performed -= instance.OnSlot10;
+                @Slot10.canceled -= instance.OnSlot10;
             }
 
             /// <summary>
@@ -750,6 +1080,76 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnCloseWindow(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot1(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot2(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot3(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot4(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot5" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot5(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot6" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot6(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot7" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot7(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot8" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot8(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot9" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot9(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot10" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot10(InputAction.CallbackContext context);
         }
     }
 }

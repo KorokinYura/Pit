@@ -1,0 +1,88 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NUnit.Framework;
+using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.BottomBar;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>The shipped UI prefabs: what a broken reference would only show in play.</summary>
+    public sealed class UiPrefabTests
+    {
+        [Test]
+        public void Prefabs_ReferencesSet_NoMissingScripts()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var child in prefab.GetComponentsInChildren<Transform>(true))
+                {
+                    Assert.That(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(child.gameObject), Is.Zero, child.name);
+                }
+
+                foreach (var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (component.GetType().Assembly != typeof(UiConfig).Assembly)
+                    {
+                        continue;
+                    }
+
+                    foreach (var field in component.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public))
+                    {
+                        string where = $"{prefab.name}/{component.name}.{field.Name}";
+                        if (typeof(Object).IsAssignableFrom(field.FieldType))
+                        {
+                            Assert.That((Object?)field.GetValue(component) != null, Is.True, where);
+                        }
+                        else if (field.GetValue(component) is Sprite[] sprites)
+                        {
+                            Assert.That(sprites, Is.Not.Empty, where);
+                            Assert.That(sprites, Has.All.Not.Null, where);
+                        }
+                    }
+                }
+            }
+        }
+
+        /// <summary>Only a control's own graphic and the bar's panels, which keep clicks off the world, take the pointer.</summary>
+        [Test]
+        public void Prefabs_DecorationTakesNoPointer()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                var targets = prefab.GetComponentsInChildren<Selectable>(true).Select(control => control.targetGraphic).ToList();
+                Assert.That(targets, Is.Unique);
+                Assert.That(targets, Has.All.Matches<Graphic>(graphic => graphic != null && graphic.raycastTarget), prefab.name);
+                var others = prefab.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && !targets.Contains(graphic)).Select(graphic => graphic.name);
+                var panels = prefab.GetComponent<BottomBarView>() != null ? new[] { "LeftPanel", "RightPanel", "CenterPanel" } : new string[0];
+                Assert.That(others, Is.EquivalentTo(panels), prefab.name);
+            }
+        }
+
+        [Test]
+        public void SlotsMadeAtRunTime_TakeNoKeyboardFocus()
+        {
+            using var stage = new BottomBarStage();
+
+            var controls = stage.View.GetComponentsInChildren<Selectable>(true);
+
+            Assert.That(controls.Length, Is.GreaterThan(stage.Ui.Config.SlotsPerPage));
+            Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+        }
+
+        private IEnumerable<GameObject> Prefabs()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            yield return config.BottomBarPrefab.gameObject;
+            yield return config.TooltipPrefab.gameObject;
+            foreach (var window in config.WindowPrefabs)
+            {
+                yield return window.Prefab.gameObject;
+            }
+        }
+    }
+}

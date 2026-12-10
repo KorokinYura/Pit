@@ -66,7 +66,7 @@ Assets/_Pit/
     ContentAssets/  Pit.ContentAssets.asmdef ScriptableObject content definitions, ContentCatalog (the one list of them) and LocationMap (the root of a painted map prefab)
     Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, the content asset converter
     Presentation/   Pit.Presentation.asmdef  presentation classes driven by PresentationLoop: Map/, Units/, Loot/, Hits/ (views), Follow/ (camera, selection), Input/, Settings/ (display settings)
-    UI/             Pit.UI.asmdef            the UI (uGUI): UiLoop, UiInstaller, UiConfig; Common/ (UiScale, ObservableData), Windowing/ (WindowStack, WindowView, WindowDrag)
+    UI/             Pit.UI.asmdef            the UI (uGUI): UiLoop, UiInstaller, UiConfig; Common/ (UiScale, ObservableData, SlotView, Tooltip), BottomBar/, Windowing/ (WindowStack, WindowView, WindowDrag)
     Save/           Pit.Save.asmdef          save records, writer, loader, JSON (Newtonsoft), file store
     Commands/       Pit.Commands.asmdef      command senders (UI -> ECS request entities), SimRequestWriter
     App/            Pit.App.asmdef           composition root (VContainer), save session, save location

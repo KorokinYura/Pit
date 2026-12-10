@@ -115,7 +115,7 @@ namespace Pit.Tests.Items
             Assert.That(RejectionReason(sim), Is.EqualTo("A skill bar slot holds a skill or an item, not both."));
             sim.SetSkillBarSlot(hero, 2, null, "iron_sword", true);
             Assert.That(RejectionReason(sim), Is.EqualTo("Only a consumable can go on the skill bar."));
-            sim.SetSkillBarSlot(hero, 8, null, "rage_potion", true);
+            sim.SetSkillBarSlot(hero, 30, null, "rage_potion", true);
             Assert.That(RejectionReason(sim), Is.EqualTo("No such skill bar slot."));
             sim.SetSkillBarSlot(hero, -1, null, "rage_potion", true);
             Assert.That(RejectionReason(sim), Is.EqualTo("No such skill bar slot."));

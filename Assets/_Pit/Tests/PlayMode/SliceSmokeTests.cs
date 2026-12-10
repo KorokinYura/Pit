@@ -165,6 +165,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(character.Level > 1 || character.Xp > 0, Is.True, "the hero gained experience");
 
             Assert.That(selection.Selected, Is.EqualTo(hero), "the hero is selected");
+            _game.AssertBarShown();
             Assert.That(units.TryGetViewPosition(hero, out var viewPosition), Is.True, "the hero is drawn");
             var heroOnScreen = scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(scene.CameraTarget.position, heroOnScreen), Is.LessThan(CameraTolerance), "the camera follows the hero");

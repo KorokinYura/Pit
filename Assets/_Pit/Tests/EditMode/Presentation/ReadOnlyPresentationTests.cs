@@ -8,7 +8,13 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.Combat;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.BottomBar;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -34,24 +40,71 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, killsMember: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
+        /// <summary>The bottom bar reads a character under manual control, whose slots are usable, every frame.</summary>
+        [Test]
+        public void BottomBarRead_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, isManual: true), Is.EqualTo(RunWatchedField(withReads: false, isManual: true)));
+        }
+
+        [Test]
+        public void BottomBarRead_BumpsNoChangeVersion()
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            stage.Sim.Give(stage.Hero, "rage_potion", 3);
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            var entityManager = stage.Sim.EntityManager;
+            // A tick moves the global change version on, so a write after it would show.
+            stage.Sim.Tick();
+            var before = BarVersions(entityManager, stage.Hero);
+
+            stage.Refresh();
+            stage.Refresh();
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "the bar read the hero");
+            Assert.That(BarVersions(entityManager, stage.Hero), Is.EqualTo(before));
+            entityManager.GetBuffer<SkillBarSlot>(stage.Hero);
+            Assert.That(BarVersions(entityManager, stage.Hero), Is.Not.EqualTo(before), "a write would have shown");
+        }
+
+        private uint[] BarVersions(EntityManager entityManager, Entity hero)
+        {
+            var chunk = entityManager.GetChunk(hero);
+            var skillBar = entityManager.GetBufferTypeHandle<SkillBarSlot>(true);
+            var inventory = entityManager.GetBufferTypeHandle<InventorySlot>(true);
+            var cooldowns = entityManager.GetBufferTypeHandle<SkillCooldown>(true);
+            var health = entityManager.GetComponentTypeHandle<Health>(true);
+            var control = entityManager.GetComponentTypeHandle<Control>(true);
+            return new[]
+            {
+                chunk.GetChangeVersion(ref skillBar), chunk.GetChangeVersion(ref inventory), chunk.GetChangeVersion(ref cooldowns),
+                chunk.GetChangeVersion(ref health), chunk.GetChangeVersion(ref control),
+            };
+        }
+
         /// <summary>
-        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop and the debug panel's
+        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
+            using var stage = new UiStage();
             var config = ScriptableObject.CreateInstance<DevToolsConfig>();
             config.RefreshPerSecond = 4;
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
             new SimInstaller(sim.World).Install(builder);
             new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, new DisplaySettings()).Install(builder);
+            new UiInstaller(stage.Config, stage.Canvas).Install(builder);
             using var container = builder.Build();
             try
             {
-                var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
+                var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+                var loop = loops.OfType<PresentationLoop>().Single();
+                var uiLoop = loops.OfType<UiLoop>().Single();
                 var reader = new DebugSnapshotReader(sim.World, new ContentKeys(sim.World), config);
                 var draft = new GroupDraft();
                 var hero = sim.Hire("hero", "warrior");
@@ -59,6 +112,11 @@ namespace Pit.Tests.Presentation
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
                 sim.SendGroup(group, "field");
                 sim.Observe(group);
+                if (isManual)
+                {
+                    sim.SetControlMode(hero, ControlMode.Manual);
+                }
+
                 DebugSnapshot? snapshot = null;
                 for (int tick = 0; tick < Ticks; tick++)
                 {
@@ -71,6 +129,7 @@ namespace Pit.Tests.Presentation
                     if (withReads)
                     {
                         loop.LateTick();
+                        uiLoop.LateTick();
                         reader.CollectRejections();
                         snapshot = reader.Read();
                         draft.Sync(snapshot);
@@ -81,8 +140,9 @@ namespace Pit.Tests.Presentation
                 {
                     Assert.That(container.Resolve<UnitViews>().Visible.Count, Is.GreaterThan(0), "the views drew something");
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero was selected");
+                    Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
                     var heroRow = snapshot!.Characters[0];
-                    Assert.That(heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
+                    Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)
                     {
                         Assert.That(container.Resolve<Bodies>().Count, Is.EqualTo(1), "the dead member's body is drawn");

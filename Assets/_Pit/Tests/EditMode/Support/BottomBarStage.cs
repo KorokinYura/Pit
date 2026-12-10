@@ -1,0 +1,167 @@
+using System;
+using System.Linq;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// The shipped bottom bar over a watched group in the arena: warriors with empty skill bars of 30 slots, on
+    /// autobattle, nobody deciding anything. The senders only write down what they were asked. A throw while building
+    /// disposes what was built.
+    /// </summary>
+    public sealed class BottomBarStage : IDisposable
+    {
+        public const int SlotCount = 30;
+
+        private readonly WatchedLocation _watched = null!;
+        private readonly TickClock _clock = null!;
+
+        /// <param name="assets">The content the bar draws from; the shipped one by default.</param>
+        public BottomBarStage(int heroes = 1, int slotsPerPage = 10, ContentAssetIndex? assets = null)
+        {
+            Sim = new SimTestWorld(decisions: false);
+            try
+            {
+                Heroes = Enumerable.Range(0, heroes).Select(i => Sim.Hire($"hero{i}", "warrior")).ToArray();
+                foreach (var hero in Heroes)
+                {
+                    Sim.EntityManager.GetBuffer<SkillBarSlot>(hero).AsNativeArray().AsSpan().Clear();
+                }
+
+                var group = Sim.CreateGroup(Heroes);
+                Sim.SendGroup(group, "arena");
+                Sim.Observe(group);
+
+                Ui = new UiStage();
+                Ui.Config.SlotsPerPage = slotsPerPage;
+                Assets = assets ?? new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                _watched = new WatchedLocation(Sim.World);
+                _clock = new TickClock(Sim.World);
+                Selection = new Selection(Sim.World, _watched);
+                Rejections = new Rejections(Sim.World, _clock);
+                var orders = new CharacterOrders(Sim.World, Orders, _watched);
+                Reader = new BottomBarReader(Sim.World, Selection, orders, Assets);
+                Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
+                Tooltip.Attach(Ui.Config);
+                View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
+                View.Attach(Ui.Config, Assets, Tooltip);
+                Controller = new BottomBarController(View, Reader, orders, Bar, Ui.CreateStack(), Rejections, new Controls(), Ui.Config);
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public SimTestWorld Sim { get; }
+
+        public Entity[] Heroes { get; } = null!;
+
+        public Entity Hero => Heroes[0];
+
+        public UiStage Ui { get; } = null!;
+
+        public ContentAssetIndex Assets { get; } = null!;
+
+        public Selection Selection { get; } = null!;
+
+        public Rejections Rejections { get; } = null!;
+
+        public BottomBarReader Reader { get; } = null!;
+
+        public BottomBarView View { get; } = null!;
+
+        public Tooltip Tooltip { get; } = null!;
+
+        public BottomBarController Controller { get; } = null!;
+
+        /// <summary>The orders and mode changes sent.</summary>
+        public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
+
+        /// <summary>The skill bar changes sent.</summary>
+        public RecordingCharacterSender Bar { get; } = new RecordingCharacterSender();
+
+        public BottomBarSnapshot Snapshot => Reader.Snapshot.Value;
+
+        /// <summary>One frame: what is watched and selected, then the bar.</summary>
+        public void Refresh(float now = 0f)
+        {
+            Select();
+            _clock.Observe(now);
+            Rejections.Sync();
+            Controller.Refresh(now);
+        }
+
+        /// <summary>The selection of this frame, without the bar.</summary>
+        public void Select()
+        {
+            _watched.Refresh();
+            Selection.Sync();
+        }
+
+        /// <summary>Puts a skill or an item into a slot, past the rules.</summary>
+        public void SetSlot(Entity hero, int slot, string? skillKey = null, string? itemKey = null, bool isLooped = false)
+        {
+            Sim.EntityManager.GetBuffer<SkillBarSlot>(hero).ElementAt(slot) = new SkillBarSlot
+            {
+                SkillId = skillKey != null ? new ContentId(skillKey) : default,
+                ItemId = itemKey != null ? new ContentId(itemKey) : default,
+                IsLooped = isLooped,
+            };
+        }
+
+        public void Click(Component target, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        {
+            ExecuteEvents.Execute(target.gameObject, Pointer(button), ExecuteEvents.pointerClickHandler);
+        }
+
+        public void Hover(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.pointerEnterHandler);
+        }
+
+        public void BeginDrag(SlotView slot)
+        {
+            ExecuteEvents.Execute(slot.gameObject, Pointer(), ExecuteEvents.beginDragHandler);
+        }
+
+        /// <summary>Lets the drag of a slot go over another slot, as the input module does: the drop, then the drag's end.</summary>
+        public void DropOn(SlotView dragged, SlotView target)
+        {
+            ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.dropHandler);
+            EndDrag(dragged, target.gameObject);
+        }
+
+        /// <summary>Lets the drag of a slot go over an object, or over nothing.</summary>
+        public void EndDrag(SlotView dragged, GameObject? over)
+        {
+            var pointer = Pointer();
+            pointer.pointerCurrentRaycast = new RaycastResult { gameObject = over };
+            ExecuteEvents.Execute(dragged.gameObject, pointer, ExecuteEvents.endDragHandler);
+        }
+
+        public void Dispose()
+        {
+            Ui?.Dispose();
+            Sim.Dispose();
+        }
+
+        private PointerEventData Pointer(PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        {
+            return new PointerEventData(null) { button = button };
+        }
+    }
+}

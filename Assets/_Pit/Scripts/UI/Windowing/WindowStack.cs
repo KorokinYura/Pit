@@ -100,6 +100,12 @@ namespace Pit.UI.Windowing
             }
         }
 
+        /// <summary>Whether the game has this window: its factory is registered.</summary>
+        public bool CanOpen(WindowId id)
+        {
+            return _factories.ContainsKey(id);
+        }
+
         public bool IsOpen(WindowId id, Entity character = default)
         {
             return IndexOf(id, character) >= 0;
