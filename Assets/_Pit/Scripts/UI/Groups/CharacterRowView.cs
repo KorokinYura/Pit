@@ -60,7 +60,7 @@ namespace Pit.UI.Groups
 
             if (character.ClassName != _drawn.ClassName || character.Level != _drawn.Level)
             {
-                Class.SetText($"{character.ClassName}, level {character.Level}");
+                Class.SetText(character.DescribeClass());
             }
 
             _drawn = character;

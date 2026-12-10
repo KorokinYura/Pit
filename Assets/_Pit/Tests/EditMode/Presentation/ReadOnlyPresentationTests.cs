@@ -10,7 +10,9 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -138,7 +140,7 @@ namespace Pit.Tests.Presentation
             Assert.That(RosterVersions(entityManager, hero, pooled, group, rat), Is.Not.EqualTo(before), "a write would have shown");
         }
 
-        /// <summary>The change versions of everything the roster reads.</summary>
+        /// <summary>The change versions of what the roster reads of the characters, the group, its location and the enemies.</summary>
         private List<uint> RosterVersions(EntityManager entityManager, Entity hero, Entity pooled, Entity group, Entity enemy)
         {
             var health = entityManager.GetComponentTypeHandle<Health>(true);
@@ -148,19 +150,22 @@ namespace Pit.Tests.Presentation
             var groupName = entityManager.GetComponentTypeHandle<GroupName>(true);
             var tactics = entityManager.GetComponentTypeHandle<GroupTactics>(true);
             var target = entityManager.GetComponentTypeHandle<EnemyTarget>(true);
+            var ids = entityManager.GetComponentTypeHandle<PersistentId>(true);
+            var location = entityManager.GetComponentTypeHandle<Location>(true);
             var unit = entityManager.GetChunk(hero);
+            var locationChunk = entityManager.GetChunk(entityManager.GetComponentData<Group>(group).Location);
             var groupChunk = entityManager.GetChunk(group);
             var versions = new List<uint>
             {
                 unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref dead),
-                groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics),
+                groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics), groupChunk.GetChangeVersion(ref ids),
+                locationChunk.GetChangeVersion(ref location),
                 entityManager.GetChunk(enemy).GetChangeVersion(ref target),
             };
             var characters = entityManager.GetComponentTypeHandle<Character>(true);
             var name = entityManager.GetComponentTypeHandle<CharacterName>(true);
             var member = entityManager.GetComponentTypeHandle<GroupMember>(true);
             var stats = entityManager.GetComponentTypeHandle<FinalStats>(true);
-            var control = entityManager.GetComponentTypeHandle<Control>(true);
             var fallen = entityManager.GetComponentTypeHandle<Fallen>(true);
             foreach (var character in new[] { hero, pooled })
             {
@@ -168,7 +173,7 @@ namespace Pit.Tests.Presentation
                 versions.AddRange(new[]
                 {
                     chunk.GetChangeVersion(ref characters), chunk.GetChangeVersion(ref name), chunk.GetChangeVersion(ref member),
-                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref control), chunk.GetChangeVersion(ref fallen),
+                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref fallen), chunk.GetChangeVersion(ref ids),
                 });
             }
 

@@ -55,7 +55,7 @@ namespace Pit.UI.Groups
         }
 
         /// <summary>Drops those no longer in the pool and takes the rest as they are now.</summary>
-        public void Sync(List<RosterCharacter> pool)
+        public void Sync(IReadOnlyList<RosterCharacter> pool)
         {
             for (int i = _chosen.Count - 1; i >= 0; i--)
             {
@@ -77,7 +77,7 @@ namespace Pit.UI.Groups
             return _chosen.Count > 0 && roster.ActiveCount + _chosen.Count <= roster.ActiveLimit;
         }
 
-        private int IndexIn(List<RosterCharacter> characters, Entity character)
+        private int IndexIn(IReadOnlyList<RosterCharacter> characters, Entity character)
         {
             for (int i = 0; i < characters.Count; i++)
             {

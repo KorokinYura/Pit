@@ -7,9 +7,9 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player's orders to one character, as requests. Only a living character of the watched group, out
-    /// in a location under manual control, takes orders: one on autobattle gets none (autobattle owns it) until
-    /// <see cref="ToggleAuto"/>, which works anywhere, switches it to manual control. The world is read as of the newest tick.
+    /// The player's orders to one character, as requests. Only a living character of the watched group, out in a
+    /// location under manual control, takes orders: one on autobattle gets none (autobattle owns it) until
+    /// <see cref="ToggleAuto"/>, which works anywhere, switches it. The world is read as of the newest tick.
     /// </summary>
     public sealed class CharacterOrders
     {

@@ -104,9 +104,9 @@ namespace Pit.UI.Groups
                 return false;
             }
 
-            for (int i = 0; i < group.MemberCount; i++)
+            for (int i = 0; i < order.Count; i++)
             {
-                if (!order.Contains(roster.MemberOf(group, i).Character))
+                if (!roster.TryFindMember(order[i], out var current, out _) || current.Group != group.Group)
                 {
                     return false;
                 }

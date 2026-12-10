@@ -13,7 +13,8 @@ namespace Pit.UI.Groups
     /// <summary>
     /// The groups window: the player's groups as tiles, with one page below: the pool, the create view, or a group's
     /// (<see cref="GroupSettingsController"/>). Characters are dragged between the pool and the groups, clicked to be
-    /// selected, and put together into a new group. It redraws when the roster or what it shows changed; an action on anything that is gone since it was drawn does nothing.
+    /// selected, and put together into a new group. It redraws when the roster or what it shows changed; an action on
+    /// anything that is gone since it was drawn does nothing.
     /// </summary>
     public sealed class GroupsWindowController : IWindow
     {
@@ -156,7 +157,7 @@ namespace Pit.UI.Groups
             if (page == GroupsWindowPage.Create)
             {
                 _draft.Clear();
-                _view.Create.Name.Clear();
+                _view.Create.Clear();
                 ShowDefaultName();
             }
         }

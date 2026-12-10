@@ -164,7 +164,7 @@ namespace Pit.UI.Groups
                 }
 
                 var group = roster.Groups[i];
-                _tiles[i].Show(group, HasDead(roster, group));
+                _tiles[i].Show(group, roster.HasDead(group));
                 _tiles[i].Control.Choose(group.Group == shownGroup);
             }
 
@@ -192,19 +192,6 @@ namespace Pit.UI.Groups
             }
 
             Pool.EndAt(roster.Pool.Count);
-        }
-
-        private bool HasDead(RosterSnapshot roster, in RosterGroup group)
-        {
-            for (int i = 0; i < group.MemberCount; i++)
-            {
-                if (roster.MemberOf(group, i).IsDead)
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         private void MakeTile()

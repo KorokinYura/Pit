@@ -10,33 +10,37 @@ namespace Pit.Presentation.Roster
     /// </summary>
     public sealed class RosterSnapshot
     {
+        private readonly List<RosterGroup> _groups = new List<RosterGroup>();
+        private readonly List<RosterCharacter> _members = new List<RosterCharacter>();
+        private readonly List<RosterCharacter> _pool = new List<RosterCharacter>();
+
         /// <summary>By PersistentId.</summary>
-        public List<RosterGroup> Groups { get; } = new List<RosterGroup>();
+        public IReadOnlyList<RosterGroup> Groups => _groups;
 
         /// <summary>Every group's members, group after group, each group's in its own order.</summary>
-        public List<RosterCharacter> Members { get; } = new List<RosterCharacter>();
+        public IReadOnlyList<RosterCharacter> Members => _members;
 
         /// <summary>The characters without a group, by PersistentId.</summary>
-        public List<RosterCharacter> Pool { get; } = new List<RosterCharacter>();
+        public IReadOnlyList<RosterCharacter> Pool => _pool;
 
         /// <summary>How many characters are in groups.</summary>
-        public int ActiveCount => Members.Count;
+        public int ActiveCount => _members.Count;
 
         /// <summary>How many characters may be in groups.</summary>
-        public int ActiveLimit { get; set; }
+        public int ActiveLimit { get; internal set; }
 
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
-            return Members[group.FirstMember + index];
+            return _members[group.FirstMember + index];
         }
 
         public bool TryFindGroup(Entity entity, out RosterGroup found)
         {
-            for (int i = 0; i < Groups.Count; i++)
+            for (int i = 0; i < _groups.Count; i++)
             {
-                if (Groups[i].Group == entity)
+                if (_groups[i].Group == entity)
                 {
-                    found = Groups[i];
+                    found = _groups[i];
                     return true;
                 }
             }
@@ -45,20 +49,69 @@ namespace Pit.Presentation.Roster
             return false;
         }
 
-        public void Clear()
+        /// <summary>A member of any group, with its group.</summary>
+        public bool TryFindMember(Entity character, out RosterGroup group, out RosterCharacter member)
         {
-            Groups.Clear();
-            Members.Clear();
-            Pool.Clear();
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                group = _groups[i];
+                for (int k = 0; k < group.MemberCount; k++)
+                {
+                    member = MemberOf(group, k);
+                    if (member.Character == character)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            group = default;
+            member = default;
+            return false;
+        }
+
+        public bool HasDead(in RosterGroup group)
+        {
+            for (int i = 0; i < group.MemberCount; i++)
+            {
+                if (MemberOf(group, i).IsDead)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        internal void AddGroup(in RosterGroup group)
+        {
+            _groups.Add(group);
+        }
+
+        internal void AddMember(in RosterCharacter member)
+        {
+            _members.Add(member);
+        }
+
+        internal void AddToPool(in RosterCharacter character)
+        {
+            _pool.Add(character);
+        }
+
+        internal void Clear()
+        {
+            _groups.Clear();
+            _members.Clear();
+            _pool.Clear();
             ActiveLimit = 0;
         }
 
         public bool IsSameAs(RosterSnapshot other)
         {
             return ActiveLimit == other.ActiveLimit
-                && IsSame(Groups, other.Groups)
-                && IsSame(Members, other.Members)
-                && IsSame(Pool, other.Pool);
+                && IsSame(_groups, other._groups)
+                && IsSame(_members, other._members)
+                && IsSame(_pool, other._pool);
         }
 
         private bool IsSame<T>(List<T> list, List<T> other) where T : struct, IEquatable<T>

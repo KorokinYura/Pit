@@ -75,6 +75,13 @@ namespace Pit.UI.Groups
             }
         }
 
+        public void ScrollToTop()
+        {
+            Scroll.StopMovement();
+            // The content hangs from the top of the viewport.
+            Content.anchoredPosition = Vector2.zero;
+        }
+
         public void OnDrop(PointerEventData pointer)
         {
             if (pointer.button == PointerEventData.InputButton.Left)

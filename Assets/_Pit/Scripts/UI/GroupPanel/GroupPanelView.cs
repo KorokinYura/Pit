@@ -114,7 +114,7 @@ namespace Pit.UI.GroupPanel
         private string Describe(in RosterCharacter member)
         {
             string health = member.IsDead ? "Dead" : $"Health: {member.Health} / {member.MaxHealth}";
-            return $"{member.ClassName}, level {member.Level}\n{health}";
+            return $"{member.DescribeClass()}\n{health}";
         }
     }
 }

@@ -63,6 +63,11 @@ namespace Pit.UI.Groups
         /// <param name="order">The members in an order the roster doesn't show yet; null for the group's own.</param>
         public void Draw(RosterSnapshot roster, in RosterGroup group, IReadOnlyList<Entity>? order)
         {
+            if (group.Group != _group)
+            {
+                Members.ScrollToTop();
+            }
+
             if (group.Group != _group || group.Name != _name)
             {
                 _group = group.Group;
@@ -80,7 +85,7 @@ namespace Pit.UI.Groups
 
             for (int i = 0; i < group.MemberCount; i++)
             {
-                Members.Show(i, order == null ? roster.MemberOf(group, i) : Find(roster, group, order[i]), false);
+                Members.Show(i, order == null ? roster.MemberOf(group, i) : Find(roster, order[i]), false);
             }
 
             Members.EndAt(group.MemberCount);
@@ -91,18 +96,11 @@ namespace Pit.UI.Groups
             DisbandButton.interactable = group.IsInHub;
         }
 
-        private RosterCharacter Find(RosterSnapshot roster, in RosterGroup group, Entity character)
+        private RosterCharacter Find(RosterSnapshot roster, Entity character)
         {
-            for (int i = 0; i < group.MemberCount; i++)
-            {
-                var member = roster.MemberOf(group, i);
-                if (member.Character == character)
-                {
-                    return member;
-                }
-            }
-
-            throw new ArgumentException($"{character} is not one of the group's members.");
+            return roster.TryFindMember(character, out _, out var member)
+                ? member
+                : throw new ArgumentException($"{character} is in no group.");
         }
 
         private void Wire(TextButton button, UiConfig config, UnityAction clicked)

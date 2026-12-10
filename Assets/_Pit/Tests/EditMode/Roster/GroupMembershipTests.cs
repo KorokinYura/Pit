@@ -654,7 +654,12 @@ namespace Pit.Tests.Roster
             }
 
             sim.Tick();
+            // Of two requests for one subject the one first by content is applied.
+            AssertMembers(sim, first, b, d);
+            AssertMembers(sim, second, a, c);
+            Assert.That(sim.EntityManager.GetComponentData<GroupName>(second).Value.ToString(), Is.EqualTo("Bears"));
             sim.Reorder(second, c, a);
+            AssertMembers(sim, second, c, a);
             sim.Tick(100);
             return new SimStateHasher().Hash(sim);
         }
@@ -711,9 +716,14 @@ namespace Pit.Tests.Roster
         /// <summary>The group's members are these, in this order, and each one names the group.</summary>
         private void AssertMembers(Entity group, params Entity[] expected)
         {
-            var members = _sim.EntityManager.GetBuffer<GroupMemberEntry>(group).AsNativeArray().ToArray().Select(member => member.Character);
+            AssertMembers(_sim, group, expected);
+        }
+
+        private void AssertMembers(SimTestWorld sim, Entity group, params Entity[] expected)
+        {
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group).AsNativeArray().ToArray().Select(member => member.Character);
             Assert.That(members, Is.EqualTo(expected));
-            Assert.That(expected.Select(GroupOf), Is.All.EqualTo(group));
+            Assert.That(expected.Select(member => sim.EntityManager.GetComponentData<GroupMember>(member).Group), Is.All.EqualTo(group));
         }
 
         private void AssertInPool(Entity character)

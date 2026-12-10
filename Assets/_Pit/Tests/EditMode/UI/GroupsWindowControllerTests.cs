@@ -520,6 +520,44 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Settings_OtherGroupOpened_ListAtTop()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var other = _stage.Panel.CreateGroup(3);
+            _stage.OpenSettings(group);
+            var scroll = _stage.View.Settings.Members.Scroll;
+            scroll.content.anchoredPosition = new Vector2(0f, 30f);
+
+            _stage.Sim.Rename(group, "Wolves");
+            _stage.Panel.Refresh();
+            Assert.That(_stage.View.Settings.Name.Text, Is.EqualTo("Wolves"), "precondition: drawn again");
+            Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(30f), "the same group");
+
+            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Panel.Refresh();
+            Assert.That(scroll.content.anchoredPosition.y, Is.Zero);
+        }
+
+        [Test]
+        public void CreateOpened_ListsAtTop()
+        {
+            _stage.OpenCreate();
+            var create = _stage.View.Create;
+            var lists = new[] { create.Candidates, create.Members };
+            foreach (var list in lists)
+            {
+                list.Scroll.content.anchoredPosition = new Vector2(0f, 30f);
+            }
+
+            _stage.Click(_stage.View.PoolTile.Control);
+            _stage.Panel.Refresh();
+            _stage.Click(_stage.View.AddTile.Control);
+            _stage.Panel.Refresh();
+
+            Assert.That(lists.Select(list => list.Scroll.content.anchoredPosition.y), Is.All.Zero);
+        }
+
+        [Test]
         public void DoubleClick_TileShowsAnotherGroupBetween_OpensNothing()
         {
             var first = _stage.Panel.CreateGroup(1);

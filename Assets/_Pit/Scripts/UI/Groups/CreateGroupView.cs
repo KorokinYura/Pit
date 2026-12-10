@@ -32,6 +32,14 @@ namespace Pit.UI.Groups
             CreateButton.onClick.AddListener(() => CreateAsked?.Invoke());
         }
 
+        /// <summary>No name typed and nothing scrolled, for a new group.</summary>
+        public void Clear()
+        {
+            Name.Clear();
+            Candidates.ScrollToTop();
+            Members.ScrollToTop();
+        }
+
         public void Draw(RosterSnapshot roster, NewGroup draft)
         {
             var pool = roster.Pool;

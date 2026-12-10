@@ -250,23 +250,6 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
         }
 
-        /// <summary>A change the tooltip doesn't show leaves it alone.</summary>
-        [Test]
-        public void Hover_ModeChanged_TooltipNotWritten()
-        {
-            var group = _stage.CreateGroup(1, "arena");
-            _stage.Refresh();
-            var member = _stage.MembersOf(_stage.Shown[0])[0];
-            _stage.Hover(member);
-            _stage.Tooltip.Description.text = "mark";
-
-            _stage.Sim.SetControlMode(_stage.Member(group, 0), ControlMode.Manual);
-            _stage.Refresh();
-
-            Assert.That(member.Drawn.Mode, Is.EqualTo(ControlMode.Manual), "precondition: the change was read");
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("mark"));
-        }
-
         [Test]
         public void LongTexts_StayInTheirBoxes()
         {

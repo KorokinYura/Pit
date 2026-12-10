@@ -47,8 +47,10 @@ namespace Pit.UI.Common
             }
         }
 
-        /// <summary>Selects a character where it is (in a location the camera follows it again), watching its group or the hub first when
-        /// they aren't; a dead one is only looked at.</summary>
+        /// <summary>
+        /// Selects a character where it is (in a location the camera follows it again), watching its group or the hub
+        /// first when they aren't; a dead one is only looked at.
+        /// </summary>
         public void ShowCharacter(Entity character)
         {
             if (!_entityManager.Exists(character))
@@ -60,7 +62,7 @@ namespace Pit.UI.Common
             {
                 ShowInHub(character);
             }
-            else if (TryFindMember(character, out var group, out var member))
+            else if (_roster.Snapshot.Value.TryFindMember(character, out var group, out var member) && _entityManager.Exists(group.Group))
             {
                 ShowMember(group, member);
             }
@@ -132,28 +134,6 @@ namespace Pit.UI.Common
                 }
             }
 
-            return false;
-        }
-
-        /// <summary>A member as drawn, with its group; false when the group is gone since.</summary>
-        private bool TryFindMember(Entity character, out RosterGroup group, out RosterCharacter member)
-        {
-            var roster = _roster.Snapshot.Value;
-            for (int i = 0; i < roster.Groups.Count; i++)
-            {
-                group = roster.Groups[i];
-                for (int k = 0; k < group.MemberCount; k++)
-                {
-                    member = roster.MemberOf(group, k);
-                    if (member.Character == character)
-                    {
-                        return _entityManager.Exists(group.Group);
-                    }
-                }
-            }
-
-            group = default;
-            member = default;
             return false;
         }
     }

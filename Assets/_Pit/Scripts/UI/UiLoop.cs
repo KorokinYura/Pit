@@ -10,9 +10,9 @@ using VContainer.Unity;
 namespace Pit.UI
 {
     /// <summary>
-    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, the key that
-    /// closes windows, the groups' waiting reorders, the open windows (so one closed this frame reads nothing), the group panel,
-    /// then the bottom bar.
+    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, the key that closes
+    /// windows, the groups' waiting reorders, the open windows (so one closed this frame reads nothing), the group
+    /// panel, then the bottom bar.
     /// </summary>
     public sealed class UiLoop : ILateTickable
     {

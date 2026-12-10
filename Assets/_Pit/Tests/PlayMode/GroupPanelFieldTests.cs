@@ -38,8 +38,9 @@ namespace Pit.Tests.PlayMode
     /// time: whatever the fight does, every one of them loses some health in one tick and gets it back in the next. The
     /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
-    /// overlay would have the batchmode screen's size); at the end it saves a picture of the interface
-    /// (TestResults/group-panel-*.png) and of the groups window's four views (groups-window-*.png). The hired characters are gone afterwards. Run it through
+    /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
+    /// group's settings. At the end it saves a picture of the interface (TestResults/group-panel-*.png) and of the
+    /// groups window's four views (groups-window-*.png). The hired characters are gone afterwards. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
@@ -78,6 +79,7 @@ namespace Pit.Tests.PlayMode
         private long _previousGold;
         private bool _showedDamage;
         private bool _showedHeal;
+        private int _changedTicks;
         private RenderTexture? _screen;
         private float _scale;
 
@@ -106,6 +108,8 @@ namespace Pit.Tests.PlayMode
             if (_charactersBefore != null)
             {
                 yield return Settle();
+                // Left when the wait for the recall or the disband timed out.
+                Array.ForEach(Groups(), _game.World.EntityManager.DestroyEntity);
                 Array.ForEach(Hired(), _game.World.EntityManager.DestroyEntity);
                 Set(new ActiveCharacterLimit { Value = _previousLimit });
                 Set(new PlayerWallet { Gold = _previousGold });
@@ -153,19 +157,38 @@ namespace Pit.Tests.PlayMode
 
             ShowOnCamera(container);
             yield return null;
-            var clock = container.Resolve<TickClock>();
-            var roster = container.Resolve<RosterReader>().Snapshot;
             using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
-            int changedTicks = 0;
+            yield return MeasureFight(frames, WarmUpFrames);
+
+            Assert.That(watched.IsLocation, Is.True, "still in the field");
+            Assert.That(_changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
+            var tickMs = frames.TickFrameMs();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            yield return MeasureSettings(container);
+            yield return PrepareForPicture(panel);
+            yield return HireRecruits();
+            yield return Picture(container);
+            yield return WindowPictures(container);
+            Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>Measures until there are enough tick frames, every warrior's health changing in every tick.</summary>
+        private IEnumerator MeasureFight(RenderedFrames frames, int warmUpFrames)
+        {
+            var clock = _game.Container.Resolve<TickClock>();
+            var roster = _game.Container.Resolve<RosterReader>().Snapshot;
+            _changedTicks = 0;
             bool isHurt = false;
-            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            for (int frame = 0; frame < warmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 uint version = roster.Version;
                 int ticks = frames.TickFrameCount;
-                yield return frames.Next(frame >= WarmUpFrames);
+                yield return frames.Next(frame >= warmUpFrames);
                 if (frames.TickFrameCount > ticks && roster.Version != version)
                 {
-                    changedTicks++;
+                    _changedTicks++;
                 }
 
                 // Asked in the frame after a tick, so it is done in the next one, whose frame draws it.
@@ -175,18 +198,30 @@ namespace Pit.Tests.PlayMode
                     ChangeHealth(isHurt);
                 }
             }
+        }
 
-            Assert.That(watched.IsLocation, Is.True, "still in the field");
-            Assert.That(changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
-            var tickMs = frames.TickFrameMs();
-            double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
-            yield return PrepareForPicture(panel);
-            yield return HireRecruits();
-            yield return Picture(container);
-            yield return WindowPictures(container);
-            Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
-            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+        /// <summary>Prints the frames with the groups window open on a fighting group's settings, the two that open them first.</summary>
+        private IEnumerator MeasureSettings(IObjectResolver container)
+        {
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+            // The recorders have nothing in their first frame.
+            yield return frames.Next(false);
+            var windows = container.Resolve<WindowStack>();
+            var window = windows.Open(WindowId.Groups);
+            try
+            {
+                yield return frames.Next(true);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                DoubleClick(view, Groups()[0]);
+                yield return frames.Next(true);
+                Assert.That(view.Settings.gameObject.activeInHierarchy, Is.True, "the settings are shown");
+                yield return MeasureFight(frames, 0);
+                TestContext.WriteLine($"[Perf] the same with the groups window on a fighting group's settings at {frames.Width}x{frames.Height} pixels, {frames.FrameMs.Count} frames: the window opens in {frames.FrameMs[0]:F2} ms, its settings in {frames.FrameMs[1]:F2} ms; {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            }
+            finally
+            {
+                windows.Close(window);
+            }
         }
 
         /// <summary>Hires the warriors, for gold it adds, and groups them in the hub, while time runs.</summary>
@@ -360,14 +395,18 @@ namespace Pit.Tests.PlayMode
 
         private IEnumerator OpenSettings(GroupsWindowView view, Entity group)
         {
+            DoubleClick(view, group);
+            yield return null;
+            yield return null;
+        }
+
+        private void DoubleClick(GroupsWindowView view, Entity group)
+        {
             var tile = view.Tiles.Single(shown => shown.Group == group);
             for (int click = 1; click <= 2; click++)
             {
                 tile.OnPointerClick(new PointerEventData(EventSystem.current) { clickCount = click });
             }
-
-            yield return null;
-            yield return null;
         }
 
         /// <summary>A pool and a group in the hub for the groups window's pictures, with room for more in a group.</summary>

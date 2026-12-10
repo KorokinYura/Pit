@@ -94,7 +94,6 @@ namespace Pit.Tests.Presentation
             var a = Hire("a");
             _sim.CreateGroup(Hire("b"));
             var c = Hire("c");
-            _sim.SetControlMode(c, ControlMode.Manual);
             // Another archetype, so the order isn't the chunks'.
             _sim.EntityManager.AddComponent<PlainTag>(a);
 
@@ -106,7 +105,6 @@ namespace Pit.Tests.Presentation
             Assert.That(last.Name.ToString(), Is.EqualTo("c"));
             Assert.That(last.ClassName, Is.EqualTo("Fighter"));
             Assert.That(last.Level, Is.EqualTo(1));
-            Assert.That(last.Mode, Is.EqualTo(ControlMode.Manual));
         }
 
         [Test]

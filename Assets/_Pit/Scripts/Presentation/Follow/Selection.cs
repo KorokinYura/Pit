@@ -10,14 +10,10 @@ using Unity.Entities;
 namespace Pit.Presentation.Follow
 {
     /// <summary>
-    /// The selected character. In a location: a living member of the watched group. Watching a group selects its first living member
-    /// by <see cref="PersistentId"/>; when the selected character is gone, dead, no longer a unit or not in the watched
-    /// group any more, the first living member is selected again, or none (a wiped-out group lying in its
-    /// location, still watched). In the hub view: a character in the hub (in the pool or a group there, not fallen), only
-    /// when the player selects one, until it leaves the hub. When the watch moves between a location and the hub view the
-    /// selection starts anew. A search that finds nothing is not repeated until the watched group or location
-    /// changes, or a character is created, destroyed or changes archetype (the Character order version, so enemies and
-    /// other entities do not count; a member is a unit again only after its Rejoin, a structural change), so a wiped-out group lying in the watched location costs no search per frame. Reads the
+    /// The selected character. In a location: a living member of the watched group, the first one by
+    /// <see cref="PersistentId"/> whenever the selected one is none any more, or none when nobody is alive. In the hub
+    /// view: a character in the hub (in the pool or a group there, not fallen), only when the player selects one, until
+    /// it leaves the hub. When the watch moves between a location and the hub view the selection starts anew. Reads the
     /// world only; selecting changes nothing in the simulation.
     /// </summary>
     public sealed class Selection
@@ -33,9 +29,10 @@ namespace Pit.Presentation.Follow
         private Entity _picked;
         private uint _pickedTick;
 
-        // The last search that found nothing: what it searched for and the Character-only query's order version then.
-        // Assumes a member becomes selectable again only through a structural change (Rejoin re-adds the unit components);
-        // a member move between groups inside a location, or a revive by a bit flip alone, must invalidate it.
+        // The last search that found nothing: what it searched for and the Character-only query's order version then, so a
+        // wiped-out group lying in the watched location costs no search per frame. Assumes a member becomes selectable
+        // again only through a structural change (Rejoin re-adds the unit components); a member move between groups inside
+        // a location, or a revive by a bit flip alone, must invalidate it.
         private bool _foundNothing;
         private Entity _searchedGroup;
         private int _searchedIndex;

@@ -99,14 +99,14 @@ namespace Pit.Presentation.Roster
             using var targets = _enemies.ToComponentDataArray<EnemyTarget>(Allocator.Temp);
             foreach (var target in targets)
             {
-                if (target.Value != Entity.Null && _targets.Add(target.Value) && IsLivingMember(target.Value))
+                if (target.Value != Entity.Null && _targets.Add(target.Value) && IsLivingCharacter(target.Value))
                 {
                     _targetedAt[_entityManager.GetComponentData<GroupMember>(target.Value).Group] = _clock.Tick;
                 }
             }
         }
 
-        private bool IsLivingMember(Entity character)
+        private bool IsLivingCharacter(Entity character)
         {
             return _entityManager.HasComponent<GroupMember>(character)
                 && _entityManager.HasComponent<Dead>(character)
@@ -122,23 +122,29 @@ namespace Pit.Presentation.Roster
                 var location = _entityManager.GetComponentData<Group>(group).Location;
                 bool isOut = _entityManager.HasComponent<Location>(location);
                 var locationId = isOut ? _entityManager.GetComponentData<Location>(location).DefinitionId : default;
+                if (!isOut)
+                {
+                    // Nothing is kept of a group that may be disbanded here.
+                    _targetedAt.Remove(group);
+                }
+
                 int firstMember = _next.Members.Count;
                 bool canRejoin = false;
                 var members = _entityManager.GetBuffer<GroupMemberEntry>(group, true);
                 for (int i = 0; i < members.Length; i++)
                 {
                     var member = members[i].Character;
-                    _next.Members.Add(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value));
+                    _next.AddMember(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value));
                     canRejoin |= isOut && IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
                 }
 
-                _next.Groups.Add(new RosterGroup(
+                _next.AddGroup(new RosterGroup(
                     group,
                     row.Id,
                     _entityManager.GetComponentData<GroupName>(group).Value,
                     locationId,
                     isOut ? _assets.LocationName(locationId) : "",
-                    IsInCombat(group, isOut, config.TicksPerSecond),
+                    IsInCombat(group, config.TicksPerSecond),
                     _entityManager.GetComponentData<GroupTactics>(group).Mode,
                     canRejoin,
                     firstMember,
@@ -153,7 +159,7 @@ namespace Pit.Presentation.Roster
             {
                 if (_entityManager.GetComponentData<GroupMember>(row.Entity).Group == Entity.Null)
                 {
-                    _next.Pool.Add(ReadCharacter(row.Entity, row.Id));
+                    _next.AddToPool(ReadCharacter(row.Entity, row.Id));
                 }
             }
         }
@@ -177,8 +183,7 @@ namespace Pit.Presentation.Roster
                 character.Level,
                 health,
                 maxHealth,
-                isDead,
-                _entityManager.GetComponentData<Control>(entity).Mode);
+                isDead);
         }
 
         private bool IsFallen(Entity character)
@@ -186,15 +191,8 @@ namespace Pit.Presentation.Roster
             return _entityManager.IsComponentEnabled<Fallen>(character);
         }
 
-        private bool IsInCombat(Entity group, bool isOut, int ticksPerSecond)
+        private bool IsInCombat(Entity group, int ticksPerSecond)
         {
-            if (!isOut)
-            {
-                // Nobody fights in the hub, and nothing is kept of a group that may be disbanded there.
-                _targetedAt.Remove(group);
-                return false;
-            }
-
             int holdTicks = (int)math.round(_look.InCombatSeconds * ticksPerSecond);
             return _targetedAt.TryGetValue(group, out uint tick) && _clock.Tick - tick <= holdTicks;
         }

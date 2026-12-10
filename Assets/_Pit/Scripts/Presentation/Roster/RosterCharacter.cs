@@ -1,5 +1,4 @@
 using System;
-using Pit.Sim.Roster;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -18,11 +17,10 @@ namespace Pit.Presentation.Roster
         /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
         public readonly int Health;
         public readonly int MaxHealth;
-        /// <summary>Fallen: it lies in its group's location.</summary>
+        /// <summary>Fallen: it lies in its group's location, or, right after a load, waits in the hub with its group.</summary>
         public readonly bool IsDead;
-        public readonly ControlMode Mode;
 
-        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, string className, int level, int health, int maxHealth, bool isDead, ControlMode mode)
+        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, string className, int level, int health, int maxHealth, bool isDead)
         {
             Character = character;
             Id = id;
@@ -32,11 +30,15 @@ namespace Pit.Presentation.Roster
             Health = health;
             MaxHealth = maxHealth;
             IsDead = isDead;
-            Mode = mode;
         }
 
         /// <summary>From 0 to 1; 0 for a dead one.</summary>
         public float HealthShare => MaxHealth > 0 && !IsDead ? (float)Health / MaxHealth : 0f;
+
+        public string DescribeClass()
+        {
+            return $"{ClassName}, level {Level}";
+        }
 
         public bool Equals(RosterCharacter other)
         {
@@ -47,8 +49,7 @@ namespace Pit.Presentation.Roster
                 && Level == other.Level
                 && Health == other.Health
                 && MaxHealth == other.MaxHealth
-                && IsDead == other.IsDead
-                && Mode == other.Mode;
+                && IsDead == other.IsDead;
         }
 
         public override bool Equals(object? obj)
@@ -58,7 +59,7 @@ namespace Pit.Presentation.Roster
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Id, Level, Health, MaxHealth, IsDead, Mode);
+            return HashCode.Combine(Character, Id, Level, Health, MaxHealth, IsDead);
         }
     }
 }
