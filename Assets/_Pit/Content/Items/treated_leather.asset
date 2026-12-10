@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: treated_leather
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Treated leather
+  Description: A refined resource made from leather.
+  Icon: {fileID: 21300000, guid: 987894ddace35df46a6e209320d3dc2a, type: 3}
   Kind: 0
   MaxStack: 999
   Price: 15

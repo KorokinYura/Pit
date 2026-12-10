@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Pit.App;
 using Pit.ContentAssets;
@@ -8,7 +9,11 @@ using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
 using VContainer;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Presentation
@@ -34,7 +39,7 @@ namespace Pit.Tests.Presentation
             var catalog = new ShippedContent().LoadCatalog();
             var index = new ContentAssetIndex(catalog);
 
-            int classes = 0, enemies = 0, items = 0, locations = 0;
+            int classes = 0, enemies = 0, items = 0, skills = 0, locations = 0;
             foreach (var asset in catalog.Assets)
             {
                 var id = new ContentId(asset.name);
@@ -55,6 +60,11 @@ namespace Pit.Tests.Presentation
                         Assert.That(foundItem, Is.SameAs(item));
                         items++;
                         break;
+                    case SkillAsset skill:
+                        Assert.That(index.TryGetSkill(id, out var foundSkill), Is.True, asset.name);
+                        Assert.That(foundSkill, Is.SameAs(skill));
+                        skills++;
+                        break;
                     case LocationAsset location:
                         Assert.That(index.TryGetLocation(id, out var foundLocation), Is.True, asset.name);
                         Assert.That(foundLocation, Is.SameAs(location));
@@ -66,6 +76,7 @@ namespace Pit.Tests.Presentation
             Assert.That(classes, Is.GreaterThan(0), "a class was looked up");
             Assert.That(enemies, Is.GreaterThan(0), "an enemy was looked up");
             Assert.That(items, Is.GreaterThan(0), "an item was looked up");
+            Assert.That(skills, Is.GreaterThan(0), "a skill was looked up");
             Assert.That(locations, Is.GreaterThan(0), "a location was looked up");
         }
 
@@ -165,8 +176,125 @@ namespace Pit.Tests.Presentation
             Assert.That(index.TryGetClass(unknown, out _), Is.False);
             Assert.That(index.TryGetEnemy(unknown, out _), Is.False);
             Assert.That(index.TryGetItem(unknown, out _), Is.False);
+            Assert.That(index.TryGetSkill(unknown, out _), Is.False);
             Assert.That(index.TryGetLocation(unknown, out _), Is.False);
             Assert.That(index.TryGetEnemy(warrior, out _), Is.False);
+        }
+
+        [Test]
+        public void ContentAssetIndex_ItemIcon_ById()
+        {
+            using var rig = new PresentationRig();
+            var sword = Create<ItemAsset>("sword");
+            sword.Icon = rig.CreateSprite(Color.white, Vector2.one);
+            sword.Description = "Cuts.";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(sword);
+            catalog.Assets.Add(Create<ItemAsset>("plain"));
+            // The skill of the same key doesn't answer for the item.
+            catalog.Assets.Add(Create<SkillAsset>("sword"));
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.ItemIcon(new ContentId("sword")), Is.SameAs(sword.Icon));
+            Assert.That(index.ItemDescription(new ContentId("sword")), Is.EqualTo("Cuts."));
+            Assert.That(index.ItemIcon(new ContentId("plain")), Is.Null, "no icon");
+            Assert.That(index.ItemDescription(new ContentId("plain")), Is.Empty);
+            Assert.That(index.ItemIcon(new ContentId("no_such_item")), Is.Null, "no item");
+            Assert.That(index.ItemDescription(new ContentId("no_such_item")), Is.Empty);
+        }
+
+        [Test]
+        public void ContentAssetIndex_SkillIcon_ById()
+        {
+            using var rig = new PresentationRig();
+            var slash = Create<SkillAsset>("slash");
+            slash.Icon = rig.CreateSprite(Color.white, Vector2.one);
+            slash.Description = "Strikes.";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(slash);
+            catalog.Assets.Add(Create<SkillAsset>("plain"));
+            catalog.Assets.Add(Create<ItemAsset>("slash"));
+
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.SkillIcon(new ContentId("slash")), Is.SameAs(slash.Icon));
+            Assert.That(index.SkillDescription(new ContentId("slash")), Is.EqualTo("Strikes."));
+            Assert.That(index.SkillIcon(new ContentId("plain")), Is.Null, "no icon");
+            Assert.That(index.SkillDescription(new ContentId("plain")), Is.Empty);
+            Assert.That(index.SkillIcon(new ContentId("no_such_skill")), Is.Null, "no skill");
+            Assert.That(index.SkillDescription(new ContentId("no_such_skill")), Is.Empty);
+        }
+
+        [Test]
+        public void MissingDisplayName_FallsBackToKey_WarnsOnce()
+        {
+            var sword = Create<ItemAsset>("sword");
+            sword.DisplayName = "Sharp sword";
+            var slash = Create<SkillAsset>("slash");
+            slash.DisplayName = "Slash";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { sword, slash, Create<ItemAsset>("nameless_item"), Create<SkillAsset>("nameless_skill") });
+            var index = new ContentAssetIndex(catalog);
+            var unknown = new ContentId("no_such_asset");
+
+            Assert.That(index.ItemName(new ContentId("sword")), Is.EqualTo("Sharp sword"));
+            Assert.That(index.SkillName(new ContentId("slash")), Is.EqualTo("Slash"));
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("item 'nameless_item'"));
+            LogAssert.Expect(LogType.Warning, new Regex("skill 'nameless_skill'"));
+            LogAssert.Expect(LogType.Warning, new Regex(unknown.Value.ToString()));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.ItemName(new ContentId("nameless_item")), Is.EqualTo("nameless_item"));
+                Assert.That(index.SkillName(new ContentId("nameless_skill")), Is.EqualTo("nameless_skill"));
+                Assert.That(index.ItemName(unknown), Is.EqualTo(unknown.ToString()), "no asset, so no key to show");
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void MissingDisplayName_ItemAndSkillOfOneKey_WarnOnceEach()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(Create<ItemAsset>("twin"));
+            catalog.Assets.Add(Create<SkillAsset>("twin"));
+            var index = new ContentAssetIndex(catalog);
+            var twin = new ContentId("twin");
+
+            LogAssert.Expect(LogType.Warning, new Regex("item 'twin'"));
+            LogAssert.Expect(LogType.Warning, new Regex("skill 'twin'"));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.ItemName(twin), Is.EqualTo("twin"));
+                Assert.That(index.SkillName(twin), Is.EqualTo("twin"));
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>The bottom bar reads names every frame.</summary>
+        [TestCase("Sharp twin")]
+        [TestCase("")]
+        public void DisplayName_ReadAgain_AllocatesNothing(string displayName)
+        {
+            var item = Create<ItemAsset>("twin");
+            item.DisplayName = displayName;
+            var skill = Create<SkillAsset>("twin");
+            skill.DisplayName = displayName;
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(item);
+            catalog.Assets.Add(skill);
+            var index = new ContentAssetIndex(catalog);
+            var twin = new ContentId("twin");
+            // The first read may keep a fallback name and log its warning.
+            index.ItemName(twin);
+            index.SkillName(twin);
+
+            Assert.That(() => { index.ItemName(twin); }, Is.Not.AllocatingGCMemory());
+            Assert.That(() => { index.SkillName(twin); }, Is.Not.AllocatingGCMemory());
         }
 
         [Test]

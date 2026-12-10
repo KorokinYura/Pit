@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: bandage
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Bandage
+  Description: Restores a fixed amount of health at once.
+  Icon: {fileID: 21300000, guid: ed30dad375d345d4091afb59890e1fd2, type: 3}
   Kind: 20
   MaxStack: 20
   Price: 15

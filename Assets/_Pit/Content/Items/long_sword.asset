@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: long_sword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Long sword
+  Description: A long one-handed sword that adds attack.
+  Icon: {fileID: 21300000, guid: ed83c1b13a67f54419c979a13742daf7, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 4000

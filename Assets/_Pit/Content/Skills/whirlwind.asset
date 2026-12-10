@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
   m_Name: whirlwind
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Whirlwind
+  Description: Strikes one nearby enemy with a powerful blow.
+  Icon: {fileID: 21300000, guid: f10fa203cdde1a6458ca696fd6adc313, type: 3}
   Target: 10
   Range: 0.5
   CooldownTicks: 100

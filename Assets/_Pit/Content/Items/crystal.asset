@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: crystal
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Crystal
+  Description: A crafting resource from dismantled or broken gear.
+  Icon: {fileID: 21300000, guid: e446cafc4ab7f1548b029b64a2f4f1de, type: 3}
   Kind: 0
   MaxStack: 999
   Price: 500

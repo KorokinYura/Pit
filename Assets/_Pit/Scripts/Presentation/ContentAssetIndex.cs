@@ -8,19 +8,24 @@ using UnityEngine;
 namespace Pit.Presentation
 {
     /// <summary>
-    /// Finds the content asset behind a ContentId (its key is the asset's name), for looks and maps only: rules read the
-    /// content blob. Built once from the game's one catalog; each kind has its own lookup. The one appearance asset's
-    /// hairstyles, beards and skin tones are found by the ContentId of their keys.
+    /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
+    /// names, descriptions and icons only: rules read the content blob. Built once from the game's one catalog;
+    /// each kind has its own lookup. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
+    /// of their keys.
     /// </summary>
     public sealed class ContentAssetIndex
     {
         private readonly Dictionary<ContentId, ClassAsset> _classes = new Dictionary<ContentId, ClassAsset>();
         private readonly Dictionary<ContentId, EnemyAsset> _enemies = new Dictionary<ContentId, EnemyAsset>();
         private readonly Dictionary<ContentId, ItemAsset> _items = new Dictionary<ContentId, ItemAsset>();
+        private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
+        // What is shown for each nameless item and skill, once warned about; kept because reading an asset's name allocates.
+        private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
 
         /// <summary>
         /// Throws on an empty catalog entry, on two assets of one kind with the same id, on a second appearance asset and
@@ -48,6 +53,9 @@ namespace Pit.Presentation
                     case ItemAsset item:
                         Add(_items, item, "item");
                         break;
+                    case SkillAsset skill:
+                        Add(_skills, skill, "skill");
+                        break;
                     case LocationAsset location:
                         Add(_locations, location, "location");
                         break;
@@ -67,6 +75,8 @@ namespace Pit.Presentation
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
 
+        public bool TryGetSkill(ContentId id, [MaybeNullWhen(false)] out SkillAsset asset) => _skills.TryGetValue(id, out asset);
+
         public bool TryGetLocation(ContentId id, [MaybeNullWhen(false)] out LocationAsset asset) => _locations.TryGetValue(id, out asset);
 
         public bool TryGetHairstyle(ContentId id, [MaybeNullWhen(false)] out AppearanceOption option) => _hairstyles.TryGetValue(id, out option);
@@ -74,6 +84,52 @@ namespace Pit.Presentation
         public bool TryGetBeard(ContentId id, [MaybeNullWhen(false)] out AppearanceOption option) => _beards.TryGetValue(id, out option);
 
         public bool TryGetSkinTone(ContentId id, [MaybeNullWhen(false)] out SkinTone tone) => _skinTones.TryGetValue(id, out tone);
+
+        /// <summary>The item's icon; null (the caller draws the empty slot) for an item without one or an unknown id.</summary>
+        public Sprite? ItemIcon(ContentId id) => TryGetItem(id, out var item) ? Assigned(item.Icon) : null;
+
+        /// <summary>The skill's icon; null (the caller draws the empty slot) for a skill without one or an unknown id.</summary>
+        public Sprite? SkillIcon(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.Icon) : null;
+
+        /// <summary>The item's display name; without one its key, for an unknown id the id, with one warning per item id.</summary>
+        public string ItemName(ContentId id)
+        {
+            TryGetItem(id, out var item);
+            return NameOf(id, item != null ? item.DisplayName : null, item, _itemFallbackNames, "item");
+        }
+
+        /// <summary>The skill's display name; without one its key, for an unknown id the id, with one warning per skill id.</summary>
+        public string SkillName(ContentId id)
+        {
+            TryGetSkill(id, out var skill);
+            return NameOf(id, skill != null ? skill.DisplayName : null, skill, _skillFallbackNames, "skill");
+        }
+
+        /// <summary>The item's one-line description; empty for an item without one or an unknown id.</summary>
+        public string ItemDescription(ContentId id) => TryGetItem(id, out var item) ? item.Description : "";
+
+        /// <summary>The skill's one-line description; empty for a skill without one or an unknown id.</summary>
+        public string SkillDescription(ContentId id) => TryGetSkill(id, out var skill) ? skill.Description : "";
+
+        /// <summary>A real null for a field left empty: the editor fills it with an object that only Unity's null check sees through.</summary>
+        private Sprite? Assigned(Sprite? icon) => icon != null ? icon : null;
+
+        private string NameOf(ContentId id, string? displayName, ScriptableObject? asset, Dictionary<ContentId, string> fallbackNames, string kind)
+        {
+            if (displayName != null && !string.IsNullOrWhiteSpace(displayName))
+            {
+                return displayName;
+            }
+
+            if (!fallbackNames.TryGetValue(id, out var fallback))
+            {
+                fallback = asset != null ? asset.name : id.ToString();
+                fallbackNames.Add(id, fallback);
+                Debug.LogWarning($"No display name for {kind} '{fallback}' in the content catalog; the interface shows that instead.");
+            }
+
+            return fallback;
+        }
 
         private void AddAppearance(AppearanceAsset appearance)
         {

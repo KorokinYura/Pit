@@ -15,8 +15,8 @@ namespace Pit.Presentation
     /// Registers the presentation: the scene objects, the config and the per-frame classes, driven by
     /// <see cref="PresentationLoop"/>, and the world's input, driven by <see cref="WorldInput"/>. Needs the simulation
     /// World and the command senders registered (SimInstaller). The content catalog is the one the simulation subscene bakes;
-    /// <see cref="ContentAssetIndex"/> reads looks and maps from it. The display settings come in loaded (the composition
-    /// root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
+    /// <see cref="ContentAssetIndex"/> reads looks, maps and interface texts and icons from it. The display settings come in
+    /// loaded (the composition root loads them before the first frame); saving them is the root's <see cref="ISettingsStore"/>.
     /// </summary>
     public sealed class PresentationInstaller : IInstaller
     {

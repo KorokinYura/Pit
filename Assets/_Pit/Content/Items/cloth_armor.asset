@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: cloth_armor
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Cloth armor
+  Description: Body armor that adds defense and maximum health.
+  Icon: {fileID: 21300000, guid: c3fbfe7d483f3d845a9c74a19e7a8eda, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 250

@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: leather
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Leather
+  Description: A resource that can be treated for crafting.
+  Icon: {fileID: 21300000, guid: 2f08237854ce3b34dba577a12541a9c3, type: 3}
   Kind: 0
   MaxStack: 999
   Price: 2

@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: long_sword_blade
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Long sword blade
+  Description: A part for crafting a long sword.
+  Icon: {fileID: 21300000, guid: f59c9e35f58c4dd4db886ed99e52a1a7, type: 3}
   Kind: 40
   MaxStack: 99
   Price: 50

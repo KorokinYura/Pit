@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: stable_weapon_scroll
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Stable weapon scroll
+  Description: Enhances a weapon of its rank; failure leaves it unharmed.
+  Icon: {fileID: 21300000, guid: d87a3c56b2e9be244918176fc42d142b, type: 3}
   Kind: 30
   MaxStack: 99
   Price: 30000

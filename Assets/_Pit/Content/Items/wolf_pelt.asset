@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: wolf_pelt
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Wolf pelt
+  Description: A resource taken from wolves.
+  Icon: {fileID: 21300000, guid: 70896a9f447901548959bb39bbfbce34, type: 3}
   Kind: 0
   MaxStack: 99
   Price: 8
