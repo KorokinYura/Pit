@@ -1,6 +1,6 @@
 {
-  "version": 5,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d",
+  "version": 6,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -1092,7 +1092,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "20x20 glyph: autobattle on (gold), on button_square at (6, 6)"
+      "note": "20x20 glyph: the autobattle switch, on button_square at (6, 6), in both states (Yura, 2026-12-10); on and off differ only by the button_auto_anim light"
     },
     {
       "name": "icon_manual",
@@ -1112,7 +1112,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "20x20 glyph: manual control, on button_square at (6, 6)"
+      "note": "20x20 glyph: manual control; unused since 2026-12-10 (the switch always shows icon_auto), kept"
     },
     {
       "name": "page_up",
@@ -1273,6 +1273,126 @@
       },
       "imageType": "Simple",
       "note": "skill bar page switcher, 11x11; disabled on the first (up) or last (down) page"
+    },
+    {
+      "name": "lock_closed",
+      "file": "UI/lock_closed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_closed_hover",
+      "file": "UI/lock_closed_hover.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_closed_pressed",
+      "file": "UI/lock_closed_pressed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_open",
+      "file": "UI/lock_open.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
+    },
+    {
+      "name": "lock_open_hover",
+      "file": "UI/lock_open_hover.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
+    },
+    {
+      "name": "lock_open_pressed",
+      "file": "UI/lock_open_pressed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
     },
     {
       "name": "close",
@@ -1862,12 +1982,12 @@
       "y": 7,
       "h": 12,
       "hp": {
-        "x": 7,
-        "w": 194
+        "x": 21,
+        "w": 187
       },
       "mana": {
-        "x": 205,
-        "w": 194
+        "x": 212,
+        "w": 187
       },
       "fillInset": 2,
       "note": "bar_back Sliced with bar_health / bar_mana inside (2 px inset, 8 px tall); value text centered"
@@ -1886,6 +2006,23 @@
       "down": {
         "y": 46
       }
+    },
+    "layoutLock": {
+      "x": 7,
+      "y": 7,
+      "w": 11,
+      "h": 12,
+      "locked": [
+        "lock_closed",
+        "lock_closed_hover",
+        "lock_closed_pressed"
+      ],
+      "unlocked": [
+        "lock_open",
+        "lock_open_hover",
+        "lock_open_pressed"
+      ],
+      "note": "a toggle: shows lock_closed* while the layout is locked, lock_open* while editable; Button sprite swap (normal, hover, pressed); x and y from the center's top left"
     },
     "slots": {
       "x": 21,
@@ -1922,7 +2059,7 @@
       ],
       "buttonX": 18,
       "buttonY": 9,
-      "note": "bottom_bar Sliced, drawn under the center; its inner 14 px (x 0..13) lie under the center"
+      "note": "bottom_bar Sliced, drawn under the center; its inner 14 px (x 0..13) lie under the center; the auto switch is button_square with icon_auto in both states (Yura, 2026-12-10); on adds the button_auto_anim light, off is the glyph alone"
     },
     "tuckShadow": {
       "w": 3,
@@ -1937,7 +2074,7 @@
       "wing buttons",
       "tuck shadows",
       "center",
-      "vitals, page switcher, slots"
+      "vitals, layout lock, page switcher, slots"
     ],
     "totalWidth": 560
   },
