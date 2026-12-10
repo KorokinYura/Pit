@@ -2781,7 +2781,7 @@
       "gap": 3,
       "title": {
         "h": 12,
-        "note": "the name left, the place right (colors.text.disabled), icon_combat 16x16 at the right end when in combat, over the place"
+        "note": "the name left, the place right (colors.text.disabled), icon_combat 16x16 at the right end when in combat, the place just left of it"
       },
       "member": {
         "h": 12,
