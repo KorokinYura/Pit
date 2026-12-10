@@ -3,6 +3,7 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Save;
+using Pit.UI;
 using Unity.Entities;
 using UnityEngine;
 using VContainer;
@@ -19,12 +20,16 @@ namespace Pit.App
         private PresentationConfig _presentationConfig = null!;
         [SerializeField]
         private ContentCatalog _contentCatalog = null!;
+        [SerializeField]
+        private UiConfig _uiConfig = null!;
+        [SerializeField]
+        private Canvas _uiCanvas = null!;
 
         protected override void Configure(IContainerBuilder builder)
         {
-            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null)
+            if (_presentationScene == null || _presentationConfig == null || _contentCatalog == null || _uiConfig == null || _uiCanvas == null)
             {
-                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config and content catalog set in Main.unity.");
+                throw new InvalidOperationException("PitLifetimeScope needs its presentation scene, presentation config, content catalog, UI config and UI canvas set in Main.unity.");
             }
 
             // The one place that reaches for the default world; everything else gets it injected.
@@ -39,8 +44,7 @@ namespace Pit.App
             var settings = new DisplaySettings();
             settingsStore.Load(settings);
 
-            new SimInstaller(world).Install(builder);
-            new PresentationInstaller(_presentationScene, _presentationConfig, _contentCatalog, settings).Install(builder);
+            new GameInstaller(world, _presentationScene, _presentationConfig, _contentCatalog, settings, _uiConfig, _uiCanvas).Install(builder);
             builder.RegisterInstance<ISettingsStore>(settingsStore);
             new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }

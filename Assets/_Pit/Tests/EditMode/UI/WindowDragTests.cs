@@ -1,0 +1,194 @@
+using NUnit.Framework;
+using Pit.Tests.Support;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace Pit.Tests.UI
+{
+    public sealed class WindowDragTests
+    {
+        private const float Tolerance = 0.01f;
+
+        private UiStage _stage = null!;
+        private WindowId _inventory;
+        private WindowId _global;
+        private WindowStack _stack = null!;
+        private Entity _hero;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new UiStage();
+            _inventory = _stage.Add(1010, WindowKind.Character);
+            _global = _stage.Add(1020, WindowKind.Global);
+            _stack = _stage.CreateStack();
+            _hero = _stage.World.EntityManager.CreateEntity();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void Drag_MovesByDeltaOverScale()
+        {
+            var view = Open(_hero);
+
+            Drag(view, new Vector2(60f, -40f));
+
+            Assert.That(Position(view), Is.EqualTo(new Vector2(60f, -40f) / UiStage.Scale));
+        }
+
+        [Test]
+        public void Drag_WithTheRightButton_MovesNothing()
+        {
+            var view = Open(_hero);
+
+            Drag(view, new Vector2(60f, -40f), PointerEventData.InputButton.Right);
+
+            Assert.That(Position(view), Is.EqualTo(Vector2.zero));
+        }
+
+        [TestCase(1f, 1f)]
+        [TestCase(-1f, 1f)]
+        [TestCase(1f, -1f)]
+        [TestCase(-1f, -1f)]
+        public void Drag_TitleBandStaysOnScreen(float x, float y)
+        {
+            var view = Open(_hero);
+
+            Drag(view, new Vector2(x, y) * 10000f);
+
+            var band = BandOnCanvas(view);
+            var screen = ((RectTransform)_stage.Canvas.transform).rect;
+            Assert.That(band.height, Is.EqualTo(UiStage.TitleBandHeight).Within(Tolerance), "precondition");
+            Assert.That(x > 0f ? band.xMax - screen.xMax : band.xMin - screen.xMin, Is.Zero.Within(Tolerance), "pushed to the side, not past it");
+            Assert.That(y > 0f ? band.yMax - screen.yMax : band.yMin - screen.yMin, Is.Zero.Within(Tolerance), "only the band: the rest may hang below");
+        }
+
+        /// <summary>A drag past the edge and back leaves the window under the pointer, as before the edge.</summary>
+        [Test]
+        public void Drag_PastTheEdgeAndBack_FollowsThePointer()
+        {
+            var view = Open(_hero);
+            var drag = view.TitleBand.GetComponent<WindowDrag>();
+            var pointer = new PointerEventData(null) { pressPosition = Vector2.zero, position = Vector2.zero };
+
+            drag.OnBeginDrag(pointer);
+            pointer.position = new Vector2(10000f, 0f);
+            drag.OnDrag(pointer);
+            pointer.position = new Vector2(20f, 0f);
+            drag.OnDrag(pointer);
+
+            Assert.That(Position(view), Is.EqualTo(new Vector2(20f, 0f) / UiStage.Scale));
+        }
+
+        [Test]
+        public void ScreenShrinks_TitleBandComesBack()
+        {
+            var view = Open(_hero);
+            Drag(view, new Vector2(10000f, 0f));
+            _stack.Refresh();
+
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;
+            _stack.Refresh();
+            _stack.Refresh();
+
+            Assert.That(BandOnCanvas(view).xMax, Is.EqualTo(_stage.ScreenSize.x / 4f).Within(Tolerance));
+        }
+
+        /// <summary>
+        /// A resize across a scale step changes the pixels and the scale in different frames, so the canvas may be far too
+        /// small for one frame: that must not pull the windows in.
+        /// </summary>
+        [Test]
+        public void CanvasTooSmallForOneFrame_WindowStays()
+        {
+            var view = Open(_hero);
+            Drag(view, new Vector2(700f, 0f));
+            _stack.Refresh();
+            _stack.Refresh();
+            var position = Position(view);
+
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;
+            _stack.Refresh();
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize;
+            _stack.Refresh();
+            _stack.Refresh();
+
+            Assert.That(Position(view), Is.EqualTo(position));
+        }
+
+        [Test]
+        public void Drag_RightButtonPressedMeanwhile_GoesOn()
+        {
+            var view = Open(_hero);
+            var drag = view.TitleBand.GetComponent<WindowDrag>();
+            var left = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            var right = new PointerEventData(null) { button = PointerEventData.InputButton.Right };
+
+            drag.OnBeginDrag(left);
+            left.position = new Vector2(20f, 0f);
+            drag.OnDrag(left);
+            drag.OnBeginDrag(right);
+            right.position = new Vector2(500f, 0f);
+            drag.OnDrag(right);
+            left.position = new Vector2(60f, 0f);
+            drag.OnDrag(left);
+
+            Assert.That(Position(view), Is.EqualTo(new Vector2(60f, 0f) / UiStage.Scale));
+        }
+
+        [Test]
+        public void Reopen_SameSession_KeepsPosition()
+        {
+            var view = Open(_hero);
+            Drag(view, new Vector2(60f, -40f));
+            var position = Position(view);
+            _stack.CloseNewest();
+
+            Assert.That(Position(Open(_hero)), Is.EqualTo(position));
+            Assert.That(Position(Open(_stage.World.EntityManager.CreateEntity())), Is.EqualTo(Vector2.zero), "another character's window has its own place");
+        }
+
+        [Test]
+        public void GlobalWindow_HasNoDrag()
+        {
+            var window = (TestWindow)_stack.Open(_global);
+
+            Assert.That(window.View.GetComponentsInChildren<WindowDrag>(true), Is.Empty);
+        }
+
+        private WindowView Open(Entity character)
+        {
+            return ((TestWindow)_stack.Open(_inventory, character)).View;
+        }
+
+        private Vector2 Position(WindowView view)
+        {
+            return ((RectTransform)view.transform).anchoredPosition;
+        }
+
+        private void Drag(WindowView view, Vector2 screenDelta, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        {
+            var drag = view.TitleBand.GetComponent<WindowDrag>();
+            var pointer = new PointerEventData(null) { button = button, pressPosition = new Vector2(5f, 5f), position = new Vector2(5f, 5f) };
+            drag.OnBeginDrag(pointer);
+            pointer.position += screenDelta;
+            drag.OnDrag(pointer);
+        }
+
+        private Rect BandOnCanvas(WindowView view)
+        {
+            var corners = new Vector3[4];
+            view.TitleBand.GetWorldCorners(corners);
+            Vector2 min = _stage.Canvas.transform.InverseTransformPoint(corners[0]);
+            Vector2 max = _stage.Canvas.transform.InverseTransformPoint(corners[2]);
+            return new Rect(min, max - min);
+        }
+    }
+}

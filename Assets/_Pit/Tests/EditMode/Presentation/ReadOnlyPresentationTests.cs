@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.DevTools;
@@ -50,7 +51,7 @@ namespace Pit.Tests.Presentation
             using var container = builder.Build();
             try
             {
-                var loop = container.Resolve<IReadOnlyList<ILateTickable>>()[0];
+                var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
                 var reader = new DebugSnapshotReader(sim.World, new ContentKeys(sim.World), config);
                 var draft = new GroupDraft();
                 var hero = sim.Hire("hero", "warrior");

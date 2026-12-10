@@ -9,6 +9,7 @@
     "Pit.Commands",
     "Pit.Save",
     "Pit.Presentation",
+    "Pit.UI",
     "Pit.DevTools",
     "Pit.Build",
     "Unity.Entities",

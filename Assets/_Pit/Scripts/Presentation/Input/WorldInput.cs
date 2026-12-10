@@ -1,4 +1,3 @@
-using System;
 using Pit.Presentation.Units;
 using UnityEngine;
 using VContainer.Unity;
@@ -10,34 +9,28 @@ namespace Pit.Presentation.Input
     /// requests it leads to are handled on the next tick. Polled, never from action callbacks: whether the pointer is
     /// over the UI is only known in Update.
     /// </summary>
-    public sealed class WorldInput : IStartable, ITickable, IDisposable
+    public sealed class WorldInput : ITickable
     {
         private readonly PlayerOrders _orders;
         private readonly TickClock _clock;
-        private PitControls? _controls;
+        private readonly Controls _controls;
         private Vector2 _lastPoint;
 
-        public WorldInput(PlayerOrders orders, TickClock clock)
+        public WorldInput(PlayerOrders orders, TickClock clock, Controls controls)
         {
             _orders = orders;
             _clock = clock;
-        }
-
-        public void Start()
-        {
-            // Created here, not in the constructor: building the container doesn't start the input.
-            _controls = new PitControls();
-            _controls.World.Enable();
+            _controls = controls;
         }
 
         public void Tick()
         {
-            if (_controls == null)
+            if (_controls.Actions == null)
             {
                 return;
             }
 
-            var actions = _controls.World;
+            var actions = _controls.Actions.World;
             var point = actions.Point.ReadValue<Vector2>();
             if (actions.Click.WasPerformedThisFrame())
             {
@@ -72,18 +65,6 @@ namespace Pit.Presentation.Input
             }
 
             _lastPoint = point;
-        }
-
-        public void Dispose()
-        {
-            if (_controls == null)
-            {
-                return;
-            }
-
-            _controls.World.Disable();
-            _controls.Dispose();
-            _controls = null;
         }
     }
 }

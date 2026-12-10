@@ -66,6 +66,8 @@ namespace Pit.Presentation
             builder.Register<WorldPointer>(Lifetime.Singleton);
             builder.Register<CharacterOrders>(Lifetime.Singleton);
             builder.Register<PlayerOrders>(Lifetime.Singleton);
+            // The input actions, shared with the UI.
+            builder.RegisterEntryPoint<Controls>().AsSelf();
             builder.RegisterEntryPoint<PresentationLoop>();
             builder.RegisterEntryPoint<WorldInput>();
         }

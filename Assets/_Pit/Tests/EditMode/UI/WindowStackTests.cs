@@ -1,0 +1,339 @@
+using System;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Tests.Support;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.UI
+{
+    public sealed class WindowStackTests
+    {
+        private UiStage _stage = null!;
+        private WindowId _global;
+        private WindowId _otherGlobal;
+        private WindowId _inventory;
+        private WindowId _skills;
+        private WindowStack _stack = null!;
+        private Entity _hero;
+        private Entity _other;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new UiStage();
+            _global = _stage.Add(1010, WindowKind.Global);
+            _otherGlobal = _stage.Add(1020, WindowKind.Global);
+            _inventory = _stage.Add(1030, WindowKind.Character);
+            _skills = _stage.Add(1040, WindowKind.Character);
+            _stack = _stage.CreateStack();
+            _hero = _stage.World.EntityManager.CreateEntity();
+            _other = _stage.World.EntityManager.CreateEntity();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void OpenGlobal_ClosesOtherGlobal()
+        {
+            var inventory = Open(_inventory, _hero);
+            var first = Open(_global);
+
+            Open(_otherGlobal);
+
+            Assert.That(_stack.IsOpen(_global), Is.False);
+            Assert.That(first.Closes, Is.EqualTo(1));
+            Assert.That(first.View == null, Is.True, "its view is destroyed");
+            Assert.That(_stack.IsOpen(_otherGlobal), Is.True);
+            Assert.That(inventory.Closes, Is.Zero, "character windows stay open beside a global one");
+        }
+
+        [Test]
+        public void OpenCharacterWindow_TwoCharacters_BothOpen()
+        {
+            Open(_inventory, _hero);
+            Open(_inventory, _other);
+            Open(_skills, _hero);
+
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
+            Assert.That(_stack.IsOpen(_inventory, _other), Is.True);
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
+            Assert.That(_stack.IsOpen(_skills, _other), Is.False);
+        }
+
+        [Test]
+        public void OpenSameCharacterWindow_BringsToFront_NoSecondInstance()
+        {
+            var first = Open(_inventory, _hero);
+            Open(_inventory, _other);
+
+            var again = Open(_inventory, _hero);
+
+            Assert.That(again, Is.SameAs(first));
+            Assert.That(Views().Length, Is.EqualTo(2));
+            Assert.That(Views().Last(), Is.SameAs(first.View), "drawn last, so in front");
+            _stack.CloseNewest();
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False, "the one just opened again closes first");
+            Assert.That(_stack.IsOpen(_inventory, _other), Is.True);
+        }
+
+        [Test]
+        public void CloseNewest_ClosesLastOpened_ThenNext()
+        {
+            Open(_inventory, _hero);
+            Open(_global);
+
+            _stack.CloseNewest();
+            Assert.That(_stack.IsOpen(_global), Is.False);
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
+
+            _stack.CloseNewest();
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            Assert.That(Views(), Is.Empty);
+
+            Assert.That(() => _stack.CloseNewest(), Throws.Nothing, "with none open it does nothing");
+        }
+
+        /// <summary>Review Focus 3: a closed window's Refresh is never called again.</summary>
+        [Test]
+        public void ClosedWindow_DoesNotRead()
+        {
+            var closed = Open(_inventory, _hero);
+            var open = Open(_skills, _hero);
+            _stack.Refresh();
+            Assert.That(closed.Refreshes, Is.EqualTo(1), "precondition: an open window reads");
+
+            _stack.Close(closed);
+            _stack.Refresh();
+
+            Assert.That(closed.Refreshes, Is.EqualTo(1));
+            Assert.That(closed.Closes, Is.EqualTo(1));
+            Assert.That(open.Refreshes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Close_Twice_ClosesOnce()
+        {
+            var window = Open(_inventory, _hero);
+
+            _stack.Close(window);
+            _stack.Close(window);
+
+            Assert.That(window.Closes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CloseButton_ClosesItsWindow()
+        {
+            var window = Open(_inventory, _hero);
+            Open(_skills, _hero);
+
+            window.View.CloseButton.onClick.Invoke();
+
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
+        }
+
+        /// <summary>Its entity no longer exists: closed on the next refresh, without reading.</summary>
+        [Test]
+        public void CharacterWindow_CharacterGone_Closes()
+        {
+            var gone = Open(_inventory, _hero);
+            var kept = Open(_inventory, _other);
+
+            _stage.World.EntityManager.DestroyEntity(_hero);
+            _stack.Refresh();
+
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            Assert.That(gone.Closes, Is.EqualTo(1));
+            Assert.That(gone.Refreshes, Is.Zero);
+            Assert.That(kept.Refreshes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Open_IdWithoutFactory_Throws()
+        {
+            Assert.That(() => _stack.Open((WindowId)9990), Throws.TypeOf<InvalidOperationException>().With.Message.Contains("factory"));
+        }
+
+        [Test]
+        public void Open_IdWithoutPrefab_Throws()
+        {
+            var id = _stage.AddFactory(1050, WindowKind.Global).Id;
+            _stack = _stage.CreateStack();
+
+            Assert.That(() => _stack.Open(id), Throws.TypeOf<InvalidOperationException>().With.Message.Contains("prefab"));
+        }
+
+        [Test]
+        public void Open_FactoryThrows_LeavesNoView()
+        {
+            var open = Open(_global);
+            _stage.Factories[1].Failure = new NotSupportedException();
+
+            Assert.That(() => _stack.Open(_otherGlobal), Throws.TypeOf<NotSupportedException>());
+
+            Assert.That(Views(), Is.EqualTo(new[] { open.View }));
+            Assert.That(_stack.IsOpen(_otherGlobal), Is.False);
+        }
+
+        /// <summary>A controller reaches the stack through the opener its factory was given.</summary>
+        [Test]
+        public void Window_OpensAndClosesAnother()
+        {
+            var first = Open(_inventory, _hero);
+
+            var second = (TestWindow)first.Windows.Open(_skills, _hero);
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
+            Assert.That(first.Windows.IsOpen(_skills, _hero), Is.True);
+
+            first.Windows.Close(second);
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.False);
+            Assert.That(second.Closes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Refresh_WindowClosesItself()
+        {
+            var before = Open(_inventory, _hero);
+            var closing = Open(_skills, _hero);
+            var after = Open(_inventory, _other);
+            closing.Refreshed = () => _stack.Close(closing);
+
+            _stack.Refresh();
+            _stack.Refresh();
+
+            Assert.That(closing.Refreshes, Is.EqualTo(1));
+            Assert.That(before.Refreshes, Is.EqualTo(2));
+            Assert.That(after.Refreshes, Is.EqualTo(2));
+        }
+
+        /// <summary>Whichever is refreshed first closes all; none of the others is refreshed after it was closed.</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Refresh_WindowClosesAll(int closer)
+        {
+            var windows = new[] { Open(_inventory, _hero), Open(_skills, _hero), Open(_inventory, _other) };
+            int refreshesWhenClosed = 0;
+            windows[closer].Refreshed = () =>
+            {
+                foreach (var window in windows)
+                {
+                    _stack.Close(window);
+                }
+
+                refreshesWhenClosed = windows.Sum(window => window.Refreshes);
+            };
+
+            _stack.Refresh();
+            _stack.Refresh();
+
+            Assert.That(windows.Sum(window => window.Refreshes), Is.EqualTo(refreshesWhenClosed));
+            Assert.That(windows.Select(window => window.Refreshes), Has.All.LessThanOrEqualTo(1));
+            Assert.That(Views(), Is.Empty);
+        }
+
+        /// <summary>Opening brings an open window to the list's end: it is still refreshed once, and so are the others.</summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Refresh_WindowReopensAnother_EachOnce(int opener)
+        {
+            var windows = new[] { Open(_inventory, _hero), Open(_skills, _hero), Open(_inventory, _other) };
+            windows[opener].Refreshed = () =>
+            {
+                _stack.Open(_inventory, _hero);
+                _stack.Open(_skills, _hero);
+            };
+
+            _stack.Refresh();
+
+            Assert.That(windows.Select(window => window.Refreshes), Has.All.EqualTo(1));
+        }
+
+        [Test]
+        public void Refresh_WindowOpensNewOne_RefreshedFromTheNextFrame()
+        {
+            var window = Open(_inventory, _hero);
+            TestWindow? opened = null;
+            window.Refreshed = () => opened ??= Open(_skills, _hero);
+
+            _stack.Refresh();
+            Assert.That(opened!.Refreshes, Is.Zero);
+            _stack.Refresh();
+
+            Assert.That(opened.Refreshes, Is.EqualTo(1));
+            Assert.That(window.Refreshes, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Refresh_AllocatesNothing()
+        {
+            Open(_inventory, _hero);
+            Open(_skills, _hero);
+            Open(_global);
+            _stack.Refresh();
+
+            Assert.That(() => _stack.Refresh(), Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void Dispose_ClosesEveryWindow()
+        {
+            var first = Open(_inventory, _hero);
+            var second = Open(_global);
+
+            _stack.Dispose();
+
+            Assert.That(first.Closes, Is.EqualTo(1));
+            Assert.That(second.Closes, Is.EqualTo(1));
+            Assert.That(Views(), Is.Empty);
+        }
+
+        /// <summary>At scene unload the canvas goes before the scope is disposed.</summary>
+        [Test]
+        public void Dispose_CanvasGone_StillCloses()
+        {
+            var first = Open(_inventory, _hero);
+            var second = Open(_global);
+            Object.DestroyImmediate(_stage.Canvas.gameObject);
+
+            _stack.Dispose();
+
+            Assert.That(first.Closes, Is.EqualTo(1));
+            Assert.That(second.Closes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SetClose_ReplacesWhatTheButtonDoes()
+        {
+            var view = Open(_inventory, _hero).View;
+            int presses = 0;
+
+            view.SetClose(() => presses++);
+            view.CloseButton.onClick.Invoke();
+
+            Assert.That(presses, Is.EqualTo(1));
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
+        }
+
+        private TestWindow Open(WindowId id, Entity character = default)
+        {
+            return (TestWindow)_stack.Open(id, character);
+        }
+
+        /// <summary>The open windows' views in drawing order.</summary>
+        private WindowView[] Views()
+        {
+            return _stage.Canvas.GetComponentsInChildren<WindowView>();
+        }
+    }
+}

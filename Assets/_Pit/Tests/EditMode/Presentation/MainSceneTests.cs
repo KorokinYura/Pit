@@ -6,6 +6,8 @@ using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Pit.Tests.UI;
+using Pit.UI;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -15,6 +17,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
+using UnityEngine.UI;
 
 namespace Pit.Tests.Presentation
 {
@@ -91,6 +94,95 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void UiCanvas_OverlayPixelPerfect_ConstantPixelSize()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
+                var canvas = scope.FindProperty("_uiCanvas").objectReferenceValue as Canvas;
+                Assert.That(canvas, Is.Not.Null);
+                Assert.That(canvas, Is.EqualTo(FindInScene<Canvas>(scene)), "the scene's one canvas");
+                Assert.That(canvas!.renderMode, Is.EqualTo(RenderMode.ScreenSpaceOverlay));
+                Assert.That(canvas.pixelPerfect, Is.True);
+                var scaler = canvas.GetComponent<CanvasScaler>();
+                Assert.That(scaler.uiScaleMode, Is.EqualTo(CanvasScaler.ScaleMode.ConstantPixelSize));
+                Assert.That(scaler.referencePixelsPerUnit, Is.EqualTo(UiArtImportTests.PixelsPerUnit), "a UI sprite is drawn at its own pixel size");
+                AssertUiConfig(scope.FindProperty("_uiConfig").objectReferenceValue as UiConfig);
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [Test]
+        public void UiCanvas_RaycastWiring()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var raycaster = FindInScene<Canvas>(scene).GetComponent<GraphicRaycaster>();
+                Assert.That(raycaster, Is.Not.Null, "the canvas takes clicks");
+                Assert.That(raycaster.enabled, Is.True);
+                var module = FindInScene<EventSystem>(scene).GetComponent<InputSystemUIInputModule>();
+                Assert.That(module, Is.Not.Null, "the Input System drives it");
+                Assert.That(module.enabled, Is.True);
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        /// <summary>
+        /// No UI control takes keyboard focus: Space and Enter are the game's and must never press a button. The canvas
+        /// and the config's prefabs may hold no control yet (the first ones come with the bottom bar, Plan 05 Task 6).
+        /// </summary>
+        [Test]
+        public void UiPrefabs_SelectablesHaveNoNavigation()
+        {
+            bool wasLoaded = SceneManager.GetSceneByPath(MainScenePath).isLoaded;
+            var scene = wasLoaded ? SceneManager.GetSceneByPath(MainScenePath) : EditorSceneManager.OpenScene(MainScenePath, OpenSceneMode.Additive);
+            try
+            {
+                var scope = new SerializedObject(FindInScene<PitLifetimeScope>(scene));
+                var config = scope.FindProperty("_uiConfig").objectReferenceValue as UiConfig;
+                Assert.That(config, Is.Not.Null);
+                var selectables = new List<Selectable>(FindInScene<Canvas>(scene).GetComponentsInChildren<Selectable>(true));
+                foreach (var window in config!.WindowPrefabs)
+                {
+                    selectables.AddRange(window.Prefab.GetComponentsInChildren<Selectable>(true));
+                }
+
+                if (config.BottomBarPrefab != null)
+                {
+                    selectables.AddRange(config.BottomBarPrefab.GetComponentsInChildren<Selectable>(true));
+                }
+
+                foreach (var selectable in selectables)
+                {
+                    Assert.That(selectable.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), selectable.name);
+                }
+            }
+            finally
+            {
+                if (!wasLoaded)
+                {
+                    EditorSceneManager.CloseScene(scene, true);
+                }
+            }
+        }
+
+        [Test]
         public void ProjectSettings_SortingLayersAndCustomAxis()
         {
             var names = new List<string>();
@@ -110,6 +202,24 @@ namespace Pit.Tests.Presentation
         {
             // Groups keep fighting while the window is unfocused (design: interface-and-graphics).
             Assert.That(PlayerSettings.runInBackground, Is.True);
+        }
+
+        /// <summary>The shipped UI values are set and sane; the exact values are the designer's.</summary>
+        private void AssertUiConfig(UiConfig? config)
+        {
+            Assert.That(config, Is.Not.Null);
+            Assert.That(config!.ReferenceHeight, Is.GreaterThan(0));
+            Assert.That(config.RejectionSeconds, Is.GreaterThan(0f));
+            Assert.That(config.LoopLapSeconds, Is.GreaterThan(0f));
+            Assert.That(config.SlotsPerPage, Is.GreaterThan(0));
+            Assert.That(config.RarityColors, Has.Length.EqualTo(Enum.GetValues(typeof(ItemRarity)).Length), "one color per rarity");
+            var colors = new List<Color>(config.RarityColors)
+            {
+                config.SkillRoleColors.Attack, config.SkillRoleColors.Buff, config.SkillRoleColors.Support, config.SkillRoleColors.Passive,
+                config.TextColor, config.DigitColor, config.HotkeyColor, config.DisabledTextColor,
+            };
+            Assert.That(colors, Is.Unique);
+            Assert.That(colors, Has.All.Matches<Color>(color => color.a == 1f), "opaque");
         }
 
         /// <summary>The shipped unit and health bar look is set and sane; the exact values are the designer's.</summary>

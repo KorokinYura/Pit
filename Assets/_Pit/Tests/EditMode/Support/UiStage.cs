@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using Pit.UI;
+using Pit.UI.Windowing;
+using TMPro;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.UI;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// A UI built in code: a canvas of <see cref="ScreenSize"/> canvas units at <see cref="Scale"/> (world space, so its
+    /// size doesn't follow the batchmode screen), a config with one window prefab per id of <see cref="Add"/>, and a world.
+    /// </summary>
+    public sealed class UiStage : IDisposable
+    {
+        public const float Scale = 2f;
+        public const float TitleBandHeight = 12f;
+
+        private readonly Vector2 _windowSize = new Vector2(200f, 100f);
+        private readonly List<Object> _created = new List<Object>();
+        private readonly List<TestWindowFactory> _factories = new List<TestWindowFactory>();
+        private readonly List<WindowPrefab> _prefabs = new List<WindowPrefab>();
+
+        public UiStage()
+        {
+            World = new World("UI");
+            Canvas = CreateObject("UiCanvas").AddComponent<Canvas>();
+            Canvas.renderMode = RenderMode.WorldSpace;
+            Canvas.scaleFactor = Scale;
+            Scaler = Canvas.gameObject.AddComponent<CanvasScaler>();
+            Scaler.dynamicPixelsPerUnit = Scale;
+            ((RectTransform)Canvas.transform).sizeDelta = ScreenSize;
+            Config = ScriptableObject.CreateInstance<UiConfig>();
+            _created.Add(Config);
+            Config.ReferenceHeight = 540;
+        }
+
+        public Vector2 ScreenSize { get; } = new Vector2(1000f, 600f);
+
+        public World World { get; }
+
+        public Canvas Canvas { get; }
+
+        public CanvasScaler Scaler { get; }
+
+        public UiConfig Config { get; }
+
+        public IReadOnlyList<TestWindowFactory> Factories => _factories;
+
+        /// <summary>A window id with its prefab and the factory that makes its test windows.</summary>
+        public WindowId Add(int value, WindowKind kind)
+        {
+            var id = AddFactory(value, kind).Id;
+            _prefabs.Add(new WindowPrefab { Id = id, Prefab = CreatePrefab() });
+            Config.WindowPrefabs = _prefabs.ToArray();
+            return id;
+        }
+
+        /// <summary>A window id with a factory and no prefab.</summary>
+        public TestWindowFactory AddFactory(int value, WindowKind kind)
+        {
+            var factory = new TestWindowFactory((WindowId)value, kind);
+            _factories.Add(factory);
+            return factory;
+        }
+
+        /// <summary>The stack over every window added so far.</summary>
+        public WindowStack CreateStack()
+        {
+            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories);
+        }
+
+        public void Dispose()
+        {
+            for (int i = _created.Count - 1; i >= 0; i--)
+            {
+                if (_created[i] != null)
+                {
+                    Object.DestroyImmediate(_created[i]);
+                }
+            }
+
+            World.Dispose();
+        }
+
+        private WindowView CreatePrefab()
+        {
+            var root = CreateObject("Window");
+            ((RectTransform)root.transform).sizeDelta = _windowSize;
+            var view = root.AddComponent<WindowView>();
+            view.TitleBand = CreateChild("TitleBand", root.transform);
+            view.TitleBand.anchorMin = new Vector2(0f, 1f);
+            view.TitleBand.anchorMax = Vector2.one;
+            view.TitleBand.pivot = new Vector2(0.5f, 1f);
+            view.TitleBand.sizeDelta = new Vector2(0f, TitleBandHeight);
+            view.Content = CreateChild("Content", root.transform);
+            view.Title = CreateChild("Title", view.TitleBand).gameObject.AddComponent<TextMeshProUGUI>();
+            view.CloseButton = CreateChild("Close", view.TitleBand).gameObject.AddComponent<Button>();
+            return view;
+        }
+
+        private RectTransform CreateChild(string name, Transform parent)
+        {
+            var child = new GameObject(name, typeof(RectTransform));
+            child.transform.SetParent(parent, false);
+            return (RectTransform)child.transform;
+        }
+
+        private GameObject CreateObject(string name)
+        {
+            var created = new GameObject(name, typeof(RectTransform));
+            _created.Add(created);
+            return created;
+        }
+    }
+}
