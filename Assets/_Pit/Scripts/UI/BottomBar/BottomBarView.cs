@@ -41,9 +41,15 @@ namespace Pit.UI.BottomBar
         public Button SkillsButton = null!;
         public AutoSwitch Switch = null!;
 
+        [Header("Layout")]
+        public LayoutLock Lock = null!;
+
         [Header("Over the bar")]
         public GameObject Rejection = null!;
         public TMP_Text RejectionText = null!;
+        [Tooltip("The seconds left of a skill that isn't ready; the bar moves it onto the canvas, to the screen's left edge.")]
+        public GameObject CooldownLine = null!;
+        public TMP_Text CooldownText = null!;
         [Tooltip("The icon under the pointer while a slot is dragged; the bar moves it onto the canvas, over the windows.")]
         public Image DragIcon = null!;
 
@@ -65,6 +71,9 @@ namespace Pit.UI.BottomBar
         private int _maxHealth = -1;
         private int _frame;
         private int _hovered = -1;
+        private bool _isLockHovered;
+
+        private RectTransform Bar => (RectTransform)transform;
 
         public IReadOnlyList<SlotView> Slots => _slots;
 
@@ -88,6 +97,9 @@ namespace Pit.UI.BottomBar
         /// <summary>The pointer came over a page arrow; the step as in <see cref="PageTurned"/>.</summary>
         public Action<int>? ArrowHovered { get; set; }
 
+        /// <summary>The layout's lock was clicked.</summary>
+        public Action? LockToggled { get; set; }
+
         public Action? AutoToggled { get; set; }
 
         public Action<WindowId>? WindowAsked { get; set; }
@@ -102,7 +114,11 @@ namespace Pit.UI.BottomBar
             HealthText.color = config.DigitColor;
             PageNumber.color = config.DigitColor;
             RejectionText.color = config.TextColor;
+            CooldownText.color = config.TextColor;
             MakeSlots(config.SlotsPerPage);
+            // Over the bar, under the windows.
+            CooldownLine.transform.SetParent(transform.parent, false);
+            CooldownLine.transform.SetSiblingIndex(transform.GetSiblingIndex() + 1);
             DragIcon.transform.SetParent(tooltip.transform.parent, false);
             PageUp.onClick.AddListener(() => PageTurned?.Invoke(-1));
             PageDown.onClick.AddListener(() => PageTurned?.Invoke(1));
@@ -111,6 +127,8 @@ namespace Pit.UI.BottomBar
             InventoryButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Inventory));
             StatsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Stats));
             SkillsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Skills));
+            Lock.Control.onClick.AddListener(() => LockToggled?.Invoke());
+            Lock.Hovered = OnLockHovered;
             Switch.Toggled = () => AutoToggled?.Invoke();
         }
 
@@ -169,9 +187,8 @@ namespace Pit.UI.BottomBar
             Rejection.SetActive(true);
             var rect = (RectTransform)Rejection.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            // Its top left on whole units, so the text in it is: half an odd width is not, nor is a text's height.
-            var size = rect.rect.size;
-            rect.anchoredPosition = new Vector2(-Mathf.Floor(size.x / 2f), Mathf.Ceil(_config.RejectionGap + size.y) - size.y);
+            // Half an odd width is not whole.
+            rect.anchoredPosition = new Vector2(-Mathf.Floor(rect.rect.width / 2f), LineBottom(rect, 0f));
             PlaceTooltip();
         }
 
@@ -182,6 +199,33 @@ namespace Pit.UI.BottomBar
                 Rejection.SetActive(false);
                 PlaceTooltip();
             }
+        }
+
+        /// <summary>Says at the screen's left edge, just over the bar, how long a skill still cools down.</summary>
+        public void ShowCooldown(string name, int seconds)
+        {
+            CooldownText.SetText($"{name}: {seconds} s");
+            CooldownLine.SetActive(true);
+            var rect = (RectTransform)CooldownLine.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+            rect.anchoredPosition = new Vector2(_config.LineGap, LineBottom(rect, Bar.rect.height));
+        }
+
+        public void HideCooldown()
+        {
+            CooldownLine.SetActive(false);
+        }
+
+        /// <summary>Opens or closes the layout's lock: closed, no slot can be dragged.</summary>
+        public void ShowLock(bool isClosed)
+        {
+            foreach (var slot in _slots)
+            {
+                slot.IsDraggable = !isClosed;
+            }
+
+            Lock.Show(isClosed);
+            PlaceTooltip();
         }
 
         /// <summary>The slot's icon follows the pointer until <see cref="HideDrag"/>.</summary>
@@ -301,7 +345,7 @@ namespace Pit.UI.BottomBar
             }
 
             int count = slot.ItemId.IsNone ? SlotLook.NoCount : slot.Count;
-            return new SlotLook(IconOf(slot), BackOf(slot), count, slot.CooldownLeft, !slot.IsUsableByHand);
+            return new SlotLook(IconOf(slot), BackOf(slot), count, slot.CooldownLeft, !slot.CanBeUsed);
         }
 
         private Sprite? IconOf(in BottomBarSlot slot)
@@ -317,6 +361,16 @@ namespace Pit.UI.BottomBar
             }
 
             return slot.Role == SkillRole.None ? _config.EmptySlotColor : _config.SkillRoleColors.Of(slot.Role);
+        }
+
+        /// <summary>
+        /// Where a line the gap over a height starts. Its top lies on a whole unit, so the text in it does: a text's height
+        /// is not whole.
+        /// </summary>
+        private float LineBottom(RectTransform line, float height)
+        {
+            float lineHeight = line.rect.height;
+            return Mathf.Ceil(height + _config.LineGap + lineHeight) - lineHeight;
         }
 
         private void OnClicked(int place, PointerEventData.InputButton button)
@@ -345,31 +399,68 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>The reason's line came or went: a tooltip on show moves over it or back down.</summary>
+        private void OnLockHovered(bool isOver)
+        {
+            _isLockHovered = isOver;
+            if (isOver)
+            {
+                ShowLockTooltip();
+            }
+            else
+            {
+                _tooltip.Hide();
+            }
+        }
+
+        /// <summary>
+        /// What the tooltip on show lies over or says changed: the reason's line came or went, and it moves over it or back
+        /// down; or the lock was toggled.
+        /// </summary>
         private void PlaceTooltip()
         {
             if (_hovered >= 0)
             {
                 ShowTooltip(_hovered);
             }
+            else if (_isLockHovered)
+            {
+                ShowLockTooltip();
+            }
+        }
+
+        private void ShowLockTooltip()
+        {
+            if (DragIcon.gameObject.activeSelf)
+            {
+                _tooltip.Hide();
+            }
+            else
+            {
+                _tooltip.Show(Lock.Rect, TooltipBase(), Lock.Name, Lock.Description);
+            }
+        }
+
+        /// <summary>What a tooltip stands over: the reason's line while it shows, else the bar.</summary>
+        private RectTransform TooltipBase()
+        {
+            return Rejection.activeSelf ? (RectTransform)Rejection.transform : Bar;
         }
 
         private void ShowTooltip(int place)
         {
             var slot = _drawn[place];
             bool isDragging = DragIcon.gameObject.activeSelf;
-            var over = (RectTransform)(Rejection.activeSelf ? Rejection.transform : transform);
             if (slot.IsEmpty || isDragging)
             {
                 _tooltip.Hide();
             }
             else if (slot.ItemId.IsNone)
             {
-                _tooltip.Show(_slots[place].Rect, over, _assets.SkillName(slot.SkillId), _assets.SkillDescription(slot.SkillId));
+                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.SkillName(slot.SkillId), _assets.SkillDescription(slot.SkillId));
             }
             else
             {
-                _tooltip.Show(_slots[place].Rect, over, _assets.ItemName(slot.ItemId), _assets.ItemDescription(slot.ItemId));
+                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.ItemName(slot.ItemId), _assets.ItemDescription(slot.ItemId));
             }
         }
     }

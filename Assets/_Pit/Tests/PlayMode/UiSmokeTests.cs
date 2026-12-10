@@ -6,6 +6,7 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
@@ -70,7 +71,7 @@ namespace Pit.Tests.PlayMode
             _created.Clear();
         }
 
-        /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle it sends nothing.</summary>
+        /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle, or while the slot cools down, it sends nothing.</summary>
         [UnityTest]
         public IEnumerator DigitKey_UsesTheHeroSlot_UnderManualControlOnly()
         {
@@ -88,6 +89,15 @@ namespace Pit.Tests.PlayMode
                 Assert.That(uses.CalculateEntityCount(), Is.Zero, "autobattle");
 
                 yield return SetMode(hero, ControlMode.Manual);
+                var skill = entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId;
+                new SkillCooldownEditor(entityManager.GetBuffer<SkillCooldown>(hero)).SetReadyTick(skill, uint.MaxValue);
+                yield return null;
+                yield return Press(Key.Digit1);
+                Assert.That(uses.CalculateEntityCount(), Is.Zero, "cooling down");
+                Assert.That(_game.Container.Resolve<BottomBarView>().CooldownLine.activeSelf, Is.True, "it says how long");
+
+                entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+                yield return null;
                 yield return Press(Key.Digit1);
                 Assert.That(uses.CalculateEntityCount(), Is.EqualTo(1));
             }
@@ -96,6 +106,23 @@ namespace Pit.Tests.PlayMode
                 entityManager.DestroyEntity(uses);
                 sender.SetControlMode(hero, ControlMode.Auto);
             }
+        }
+
+        /// <summary>A click on the layout's lock is the interface's, so it never reaches the world.</summary>
+        [UnityTest]
+        public IEnumerator LayoutLock_IsClickedThroughTheCanvas()
+        {
+            yield return StartPaused();
+            var layoutLock = _game.Container.Resolve<BottomBarView>().Lock;
+            var hits = new List<RaycastResult>();
+            // The overlay canvas's world units are screen pixels.
+            var pointer = new PointerEventData(EventSystem.current) { position = layoutLock.Rect.TransformPoint(layoutLock.Rect.rect.center) };
+
+            EventSystem.current.RaycastAll(pointer, hits);
+
+            // The debug panel may lie over it on a small screen.
+            var hit = hits.Find(candidate => candidate.module is GraphicRaycaster);
+            Assert.That(hit.gameObject, Is.SameAs(layoutLock.gameObject));
         }
 
         /// <summary>Esc, through the input action, closes the window opened last. The game has no window yet, so the UI loop runs over a stack of test windows.</summary>

@@ -58,7 +58,6 @@ namespace Pit.Tests.Presentation
                 AssertLootLook(config);
                 AssertNumberLook(config);
                 AssertFollowCamera(presentation, config);
-                Assert.That(config.SteerDistance, Is.GreaterThan(0f), "arrow keys walk somewhere");
                 var eventSystem = FindInScene<EventSystem>(scene);
                 Assert.That(eventSystem.GetComponent<InputSystemUIInputModule>(), Is.Not.Null, "the EventSystem reads the Input System");
             }

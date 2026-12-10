@@ -9,8 +9,8 @@ namespace Pit.Presentation
     /// <summary>
     /// Every look-and-feel value of the presentation but the maps (painted in each location's map prefab) and the looks of
     /// classes, enemies and items (on their content assets): the fallback look, the layer order, the prop fade, sprites, the number font, colors, sizes, sorting
-    /// layers, the zoom range, panning and the arrow-key step. Two kinds of tile: a ground tile is one unit of the
-    /// simulation's local positions (snap distance, steering), a screen tile is the width of a grid cell on screen (move
+    /// layers, the zoom range and panning. Two kinds of tile: a ground tile is one unit of the
+    /// simulation's local positions (snap distance), a screen tile is the width of a grid cell on screen (move
     /// threshold, health bar, loot and number sizes). Bodies are drawn at their sprites' own size.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Presentation Config")]
@@ -103,9 +103,5 @@ namespace Pit.Presentation
         public float ZoomStep;
         [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
         public float PanSpeed;
-
-        [Header("Input")]
-        [Tooltip("How far ahead of the selected character (ground tiles) a held arrow key sends it on each tick.")]
-        public float SteerDistance;
     }
 }

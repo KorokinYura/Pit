@@ -46,7 +46,7 @@ namespace Pit.Tests.Presentation
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            _orders = new PlayerOrders(pointer, _ui, _selection, characterOrders, _camera, _units, _projection, _rig.Config);
+            _orders = new PlayerOrders(pointer, _ui, _selection, characterOrders, _camera);
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -86,7 +86,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void AutoCharacter_GroundClickEnemyClickAndArrowsSendNothing()
+        public void AutoCharacter_GroundClickEnemyClickSendNothing()
         {
             var rat = _sim.SpawnEnemy("rat", "field", new float2(6.5f, 12.5f));
             _sim.SetControlMode(_a, ControlMode.Auto);
@@ -94,10 +94,6 @@ namespace Pit.Tests.Presentation
 
             _orders.Click(GroundOnScreen(new float2(5.5f, 6.5f)));
             _orders.Click(BodyCenterOnScreen(rat));
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
 
             Assert.That(_commands.Sent, Is.Empty, string.Join("; ", _commands.Sent));
         }
@@ -172,8 +168,6 @@ namespace Pit.Tests.Presentation
             _orders.Click(ratOnScreen);
             _orders.Click(heroOnScreen);
             _orders.ToggleAuto();
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
 
             Assert.That(_commands.Sent, Is.Empty);
         }
@@ -228,111 +222,6 @@ namespace Pit.Tests.Presentation
             Assert.That(moves.Length, Is.EqualTo(1), string.Join("; ", _commands.Sent));
             Assert.That(moves[0].Character, Is.EqualTo(_a));
             Assert.That(Sent(SentCommandKind.Attack), Is.Empty);
-        }
-
-        [Test]
-        public void Steer_SendsOneMovePerTickAndStopsOnRelease()
-        {
-            var start = FindVisible(_a).LocalPosition;
-            // Screen up is local (1, 1) in the isometric projection.
-            var step = new float2(0.70710677f, 0.70710677f) * _rig.Config.SteerDistance;
-
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.up, isNewTick: false);
-            _orders.Steer(Vector2.up, isNewTick: true);
-
-            var moves = Sent(SentCommandKind.Move);
-            Assert.That(moves.Length, Is.EqualTo(2), string.Join("; ", _commands.Sent));
-            foreach (var move in moves)
-            {
-                Assert.That(move.Character, Is.EqualTo(_a));
-                Assert.That(math.distance(move.Position, _watched.Origin + start + step), Is.LessThan(1e-3f), $"moved to {move.Position}");
-            }
-
-            _orders.Steer(Vector2.zero, isNewTick: false);
-
-            Assert.That(Sent(SentCommandKind.Move).Length, Is.EqualTo(2), "the stop waits for the next tick, so it is alone in its tick");
-
-            _orders.Steer(Vector2.zero, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-
-            moves = Sent(SentCommandKind.Move);
-            Assert.That(moves.Length, Is.EqualTo(3), "one stop after the release");
-            Assert.That(moves[2].Character, Is.EqualTo(_a));
-            Assert.That(math.distance(moves[2].Position, _watched.Origin + start), Is.LessThan(1e-3f), "the stop is at the latest position");
-        }
-
-        [Test]
-        public void Steer_HeldAgainBeforeTheStop_KeepsWalking()
-        {
-            var start = FindVisible(_a).LocalPosition;
-            var step = new float2(0.70710677f, 0.70710677f) * _rig.Config.SteerDistance;
-
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: false);
-            _orders.Steer(Vector2.up, isNewTick: true);
-
-            var moves = Sent(SentCommandKind.Move);
-            Assert.That(moves.Length, Is.EqualTo(2), string.Join("; ", _commands.Sent));
-            Assert.That(math.distance(moves[1].Position, _watched.Origin + start + step), Is.LessThan(1e-3f), "a steer move, not a stop");
-        }
-
-        [Test]
-        public void Steer_SelectionChangesWhileHeld_StopsTheSteeredCharacter()
-        {
-            var startA = FindVisible(_a).LocalPosition;
-            var startB = FindVisible(_b).LocalPosition;
-            var step = new float2(0.70710677f, 0.70710677f) * _rig.Config.SteerDistance;
-            _orders.Steer(Vector2.up, isNewTick: true);
-
-            Assert.That(_selection.TrySelect(_b), Is.True);
-            _orders.Steer(Vector2.up, isNewTick: false);
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-
-            var moves = Sent(SentCommandKind.Move);
-            Assert.That(moves.Length, Is.EqualTo(4), string.Join("; ", _commands.Sent));
-            Assert.That(moves[0].Character, Is.EqualTo(_a));
-            Assert.That(moves[1].Character, Is.EqualTo(_a), "a, steered before, is stopped");
-            Assert.That(math.distance(moves[1].Position, _watched.Origin + startA), Is.LessThan(1e-3f));
-            Assert.That(moves[2].Character, Is.EqualTo(_b), "then the new selection walks");
-            Assert.That(math.distance(moves[2].Position, _watched.Origin + startB + step), Is.LessThan(1e-3f));
-            Assert.That(moves[3].Character, Is.EqualTo(_b), "the release stops b, the one steered last");
-            Assert.That(math.distance(moves[3].Position, _watched.Origin + startB), Is.LessThan(1e-3f));
-        }
-
-        [Test]
-        public void Steer_SwitchedToAutoWhileHeld_NoStop()
-        {
-            _orders.Steer(Vector2.up, isNewTick: true);
-            Assert.That(Sent(SentCommandKind.Move).Length, Is.EqualTo(1), "precondition: a steer move");
-
-            _sim.SetControlMode(_a, ControlMode.Auto);
-            Draw();
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-
-            Assert.That(Sent(SentCommandKind.Move).Length, Is.EqualTo(1), "autobattle owns the character now: " + string.Join("; ", _commands.Sent));
-        }
-
-        [Test]
-        public void Steer_SwitchedToManualWhileHeld_Walks()
-        {
-            _sim.SetControlMode(_a, ControlMode.Auto);
-            Draw();
-            _orders.Steer(Vector2.up, isNewTick: true);
-            Assert.That(_commands.Sent, Is.Empty, "precondition: no steer move on autobattle");
-
-            _sim.SetControlMode(_a, ControlMode.Manual);
-            Draw();
-            _orders.Steer(Vector2.up, isNewTick: true);
-            _orders.Steer(Vector2.zero, isNewTick: true);
-
-            var moves = Sent(SentCommandKind.Move);
-            Assert.That(moves.Length, Is.EqualTo(2), "a steer move, then the stop: " + string.Join("; ", _commands.Sent));
-            Assert.That(moves[0].Character, Is.EqualTo(_a));
-            Assert.That(moves[1].Character, Is.EqualTo(_a));
         }
 
         [Test]
@@ -427,7 +316,7 @@ namespace Pit.Tests.Presentation
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units);
-            return new PlayerOrders(pointer, _ui, selection, characterOrders, camera, _units, _projection, _rig.Config);
+            return new PlayerOrders(pointer, _ui, selection, characterOrders, camera);
         }
 
         /// <summary>One frame of the loop's order.</summary>

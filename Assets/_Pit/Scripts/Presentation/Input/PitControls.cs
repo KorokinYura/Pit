@@ -115,16 +115,6 @@ namespace Pit.Presentation.Input
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""Steer"",
-                    ""type"": ""Value"",
-                    ""id"": ""29c14637-f69f-44eb-8db8-e9c0018ad0b3"",
-                    ""expectedControlType"": ""Vector2"",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": true,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""ToggleAuto"",
                     ""type"": ""Button"",
                     ""id"": ""b7cb067e-db6a-4d2b-b4b3-97797f43def1"",
@@ -187,61 +177,6 @@ namespace Pit.Presentation.Input
                     ""action"": ""Point"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""Arrows"",
-                    ""id"": ""ca7ff810-6ac7-43d7-8783-0cbd9b801dfc"",
-                    ""path"": ""2DVector"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": true,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""up"",
-                    ""id"": ""1ff767d1-4f1a-4bbd-a6bf-95ad50db011b"",
-                    ""path"": ""<Keyboard>/upArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""down"",
-                    ""id"": ""458045f1-6410-43ed-b834-645694ba4b0e"",
-                    ""path"": ""<Keyboard>/downArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""left"",
-                    ""id"": ""85759961-e715-4db7-be04-07f3e14be60e"",
-                    ""path"": ""<Keyboard>/leftArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""right"",
-                    ""id"": ""d91d8ed7-2830-4124-913e-b173c0e9b7bb"",
-                    ""path"": ""<Keyboard>/rightArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
                 },
                 {
                     ""name"": """",
@@ -546,7 +481,6 @@ namespace Pit.Presentation.Input
             m_World = asset.FindActionMap("World", throwIfNotFound: true);
             m_World_Click = m_World.FindAction("Click", throwIfNotFound: true);
             m_World_Point = m_World.FindAction("Point", throwIfNotFound: true);
-            m_World_Steer = m_World.FindAction("Steer", throwIfNotFound: true);
             m_World_ToggleAuto = m_World.FindAction("ToggleAuto", throwIfNotFound: true);
             m_World_Zoom = m_World.FindAction("Zoom", throwIfNotFound: true);
             m_World_Pan = m_World.FindAction("Pan", throwIfNotFound: true);
@@ -647,7 +581,6 @@ namespace Pit.Presentation.Input
         private List<IWorldActions> m_WorldActionsCallbackInterfaces = new List<IWorldActions>();
         private readonly InputAction m_World_Click;
         private readonly InputAction m_World_Point;
-        private readonly InputAction m_World_Steer;
         private readonly InputAction m_World_ToggleAuto;
         private readonly InputAction m_World_Zoom;
         private readonly InputAction m_World_Pan;
@@ -671,10 +604,6 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "World/Point".
             /// </summary>
             public InputAction @Point => m_Wrapper.m_World_Point;
-            /// <summary>
-            /// Provides access to the underlying input action "World/Steer".
-            /// </summary>
-            public InputAction @Steer => m_Wrapper.m_World_Steer;
             /// <summary>
             /// Provides access to the underlying input action "World/ToggleAuto".
             /// </summary>
@@ -723,9 +652,6 @@ namespace Pit.Presentation.Input
                 @Point.started += instance.OnPoint;
                 @Point.performed += instance.OnPoint;
                 @Point.canceled += instance.OnPoint;
-                @Steer.started += instance.OnSteer;
-                @Steer.performed += instance.OnSteer;
-                @Steer.canceled += instance.OnSteer;
                 @ToggleAuto.started += instance.OnToggleAuto;
                 @ToggleAuto.performed += instance.OnToggleAuto;
                 @ToggleAuto.canceled += instance.OnToggleAuto;
@@ -755,9 +681,6 @@ namespace Pit.Presentation.Input
                 @Point.started -= instance.OnPoint;
                 @Point.performed -= instance.OnPoint;
                 @Point.canceled -= instance.OnPoint;
-                @Steer.started -= instance.OnSteer;
-                @Steer.performed -= instance.OnSteer;
-                @Steer.canceled -= instance.OnSteer;
                 @ToggleAuto.started -= instance.OnToggleAuto;
                 @ToggleAuto.performed -= instance.OnToggleAuto;
                 @ToggleAuto.canceled -= instance.OnToggleAuto;
@@ -1030,13 +953,6 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnPoint(InputAction.CallbackContext context);
-            /// <summary>
-            /// Method invoked when associated input action "Steer" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-            /// </summary>
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-            void OnSteer(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "ToggleAuto" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

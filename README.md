@@ -21,14 +21,13 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
 | `Space` | Switches the selected character between autobattle and manual control |
 | Left click on the ground | The selected character walks there (manual control only) |
 | Left click on an enemy | The selected character attacks it (manual control only) |
-| Arrow keys | The selected character walks in that screen direction while held (manual control only) |
 | Mouse wheel | Zooms: forward is closer |
 | Middle mouse drag | Pans a free camera, which stops following |
 | `Enter` | The camera follows the selected character again |
 
 A character on autobattle takes no orders until `Space` switches it to manual control. Clicks and the wheel over the
-debug panel don't reach the world, and the panel never takes keyboard focus, so `Enter` and the arrow keys always go
-to the game.
+debug panel don't reach the world, and the panel never takes keyboard focus, so `Enter` and `Space` always go to the
+game.
 
 ### The debug panel
 

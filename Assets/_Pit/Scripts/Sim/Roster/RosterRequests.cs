@@ -99,6 +99,21 @@ namespace Pit.Sim.Roster
         public bool IsLooped;
     }
 
+    /// <summary>
+    /// Swaps two skill-bar slots with everything each holds, anywhere. Names the skill or the item the player saw in each:
+    /// if either holds something else by now, the swap is refused.
+    /// </summary>
+    public struct SwapSkillBarSlotsRequest : IComponentData
+    {
+        public Entity Character;
+        public int From;
+        public ContentId FromSkillId;
+        public ContentId FromItemId;
+        public int To;
+        public ContentId ToSkillId;
+        public ContentId ToItemId;
+    }
+
     /// <summary>Sets a character's HealThreshold (0…100), anywhere.</summary>
     public struct SetHealThresholdRequest : IComponentData
     {

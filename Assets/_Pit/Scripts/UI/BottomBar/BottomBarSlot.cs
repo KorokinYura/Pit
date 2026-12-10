@@ -1,5 +1,6 @@
 using System;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 
 namespace Pit.UI.BottomBar
 {
@@ -12,20 +13,27 @@ namespace Pit.UI.BottomBar
         public readonly SkillRole Role;
         /// <summary>The share of the cooldown left: 1 just used, 0 ready.</summary>
         public readonly float CooldownLeft;
+        /// <summary>The whole seconds until it is ready, rounded up; 0 when it is.</summary>
+        public readonly int SecondsLeft;
         /// <summary>How many of its item the inventory holds; 0 for a skill.</summary>
         public readonly int Count;
-        public readonly bool IsUsableByHand;
+        /// <summary>False dims the slot (<see cref="BottomBarReader"/> decides); cooling down alone doesn't make it so.</summary>
+        public readonly bool CanBeUsed;
 
-        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int count, bool isUsableByHand)
+        public BottomBarSlot(ContentId skillId, ContentId itemId, bool isLooped, SkillRole role, float cooldownLeft, int secondsLeft, int count, bool canBeUsed)
         {
             SkillId = skillId;
             ItemId = itemId;
             IsLooped = isLooped;
             Role = role;
             CooldownLeft = cooldownLeft;
+            SecondsLeft = secondsLeft;
             Count = count;
-            IsUsableByHand = isUsableByHand;
+            CanBeUsed = canBeUsed;
         }
+
+        /// <summary>The slot as a command names it.</summary>
+        public SkillBarSlot Content => new SkillBarSlot { SkillId = SkillId, ItemId = ItemId, IsLooped = IsLooped };
 
         public bool IsEmpty => SkillId.IsNone && ItemId.IsNone;
 
@@ -40,8 +48,9 @@ namespace Pit.UI.BottomBar
                 && IsLooped == other.IsLooped
                 && Role == other.Role
                 && CooldownLeft == other.CooldownLeft
+                && SecondsLeft == other.SecondsLeft
                 && Count == other.Count
-                && IsUsableByHand == other.IsUsableByHand;
+                && CanBeUsed == other.CanBeUsed;
         }
 
         public override bool Equals(object? obj)
@@ -51,7 +60,7 @@ namespace Pit.UI.BottomBar
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, Count, IsUsableByHand);
+            return HashCode.Combine(SkillId, ItemId, IsLooped, CooldownLeft, SecondsLeft, Count, CanBeUsed);
         }
     }
 }

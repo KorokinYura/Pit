@@ -81,4 +81,3 @@ MonoBehaviour:
   MaxZoom: 12
   ZoomStep: 1
   PanSpeed: 1
-  SteerDistance: 1.5

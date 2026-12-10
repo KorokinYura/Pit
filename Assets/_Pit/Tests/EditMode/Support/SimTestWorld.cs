@@ -315,6 +315,14 @@ namespace Pit.Tests.Support
             });
         }
 
+        /// <summary>Requests the swap of two skill-bar slots as they are now and runs one tick.</summary>
+        public void SwapSkillBarSlots(Entity character, int from, int to)
+        {
+            var bar = EntityManager.GetBuffer<SkillBarSlot>(character, true);
+            var (fromSeen, toSeen) = (bar[from], bar[to]);
+            Request(new SwapSkillBarSlotsRequest { Character = character, From = from, FromSkillId = fromSeen.SkillId, FromItemId = fromSeen.ItemId, To = to, ToSkillId = toSeen.SkillId, ToItemId = toSeen.ItemId });
+        }
+
         /// <summary>Requests a character's heal threshold and runs one tick.</summary>
         public void SetHealThreshold(Entity character, int percent)
         {

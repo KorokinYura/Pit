@@ -37,7 +37,8 @@ MonoBehaviour:
   LoopLapSeconds: 1.2
   SlotsPerPage: 10
   RejectionSeconds: 3
-  RejectionGap: 4
+  LineGap: 4
+  CooldownMessageSeconds: 2
   BottomBarPrefab: {fileID: 1734018444391948883, guid: 59d46c3909bafdb45bf4c11f16b4357e, type: 3}
   TooltipPrefab: {fileID: 1182768846178513787, guid: 96800a0a80bc25240a9defc9336d8f19, type: 3}
   TooltipTextWidth: 148

@@ -16,11 +16,12 @@ namespace Pit.Sim.AI
     /// Applies the player's control requests: changes to a known control mode always (resetting the manual order and a
     /// waiting hand use), skill-bar slots used by hand and move and attack orders only for a manually controlled character
     /// of the observed group that is in a location; anything else is rejected. An accepted move order cancels the
-    /// character's swing (its cooldown stays spent); an attack order or a mode change does not. A slot use waits in the
-    /// ManualOrder beside the move or attack order until CharacterDecisionSystem uses it. Mode changes are applied first,
-    /// then slot uses, then orders, so all can arrive in the same tick. Each kind is handled in character PersistentId
-    /// order, then by its content, so entity indices never decide anything: of several mode changes or orders of a kind
-    /// for one character in one tick the last in that order stays, of several slot uses the first (ApplySlotUses).
+    /// character's swing (its cooldown stays spent); an attack order or a mode change does not. A slot use is kept in
+    /// the ManualOrder beside the move or attack order until CharacterDecisionSystem uses it: in the same tick, or when
+    /// the character's swing is over. Mode changes are applied first, then slot uses, then orders, so all can arrive in
+    /// the same tick. Each kind is handled in character PersistentId order, then by its content, so entity indices never
+    /// decide anything: of several mode changes or orders of a kind for one character in one tick the last in that order
+    /// stays, of several slot uses the first (ApplySlotUses).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ObserveGroupSystem))]
@@ -45,6 +46,7 @@ namespace Pit.Sim.AI
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ObservedGroup>();
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<SimClock>();
         }
 
         [BurstCompile]
@@ -146,9 +148,10 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// Skill-bar slots used by hand, by character PersistentId, then slot. An accepted use replaces one waiting from an
-        /// earlier tick and keeps the move or attack order; whether it is ready or has a target is asked when it is used
-        /// (CharacterDecisionSystem). A repeat of the same request in one tick (a double click) counts once, silently; a
-        /// second use by the same character in one tick is refused.
+        /// earlier tick and keeps the move or attack order; whether it has a target is asked when it is used
+        /// (CharacterDecisionSystem). One that isn't ready is refused: nothing waits for a cooldown. A repeat of the same
+        /// request in one tick (a double click) counts once, silently; a second use by the same character in one tick is
+        /// refused.
         /// </summary>
         private void ApplySlotUses(ref SystemState state, Entity observedGroup, ComponentLookup<PersistentId> persistentIds, ref CommandRejections rejections)
         {
@@ -161,7 +164,9 @@ namespace Pit.Sim.AI
             state.CompleteDependency();
             var skillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true);
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>(true);
+            var cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true);
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            uint tick = SystemAPI.GetSingleton<SimClock>().Tick;
             var requests = _useRequests.ToComponentDataArray<UseSkillBarSlotRequest>(Allocator.Temp);
             var ordered = new NativeArray<OrderedUse>(requests.Length, Allocator.Temp);
             for (int i = 0; i < requests.Length; i++)
@@ -189,6 +194,12 @@ namespace Pit.Sim.AI
                 if (!CanTakeOrders(ref state, request.Character, observedGroup, ref rejections)
                     || !IsSlotUsable(request, skillBars[request.Character], new InventoryEditor(inventories[request.Character], content), ref rejections))
                 {
+                    continue;
+                }
+
+                if (!IsReady(request, new SkillCooldownEditor(cooldowns[request.Character]), tick, content))
+                {
+                    rejections.Reject("Not ready yet.");
                     continue;
                 }
 
@@ -231,6 +242,12 @@ namespace Pit.Sim.AI
             }
 
             return true;
+        }
+
+        /// <summary>Whether the skill, or the item's use skill, is ready; one removed from content is refused when it is used.</summary>
+        private bool IsReady(in UseSkillBarSlotRequest request, SkillCooldownEditor cooldowns, uint tick, BlobAssetReference<ContentBlob> content)
+        {
+            return cooldowns.IsReady(content.Value.UsedSkill(request.SkillId, request.ItemId), tick);
         }
 
         /// <summary>Replaces the character's move or attack order; a waiting hand use goes on waiting.</summary>

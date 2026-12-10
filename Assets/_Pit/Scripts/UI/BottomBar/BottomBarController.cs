@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Commands;
+using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Sim.Roster;
 using Pit.UI.Windowing;
@@ -20,6 +21,7 @@ namespace Pit.UI.BottomBar
         private readonly BottomBarReader _reader;
         private readonly CharacterOrders _orders;
         private readonly ICharacterCommandSender _commands;
+        private readonly ContentAssetIndex _assets;
         private readonly WindowStack _windows;
         private readonly Rejections _rejections;
         private readonly Controls _controls;
@@ -27,18 +29,23 @@ namespace Pit.UI.BottomBar
         // By PersistentId; a character not in it is on the first page.
         private readonly Dictionary<ulong, int> _pages = new Dictionary<ulong, int>();
         private InputAction[]? _slotKeys;
+        private float _now;
         private float _rejectionEnd;
+        private float _cooldownEnd;
+        // Whose cooldown message shows.
+        private Entity _cooling;
         // The dragged slot: whose, which, and what the player saw in it. No one's: nothing is dragged.
         private Entity _draggedFrom;
         private int _draggedIndex;
         private BottomBarSlot _dragged;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, WindowStack windows, Rejections rejections, Controls controls, UiConfig config)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, WindowStack windows, Rejections rejections, Controls controls, UiConfig config)
         {
             _view = view;
             _reader = reader;
             _orders = orders;
             _commands = commands;
+            _assets = assets;
             _windows = windows;
             _rejections = rejections;
             _controls = controls;
@@ -50,8 +57,10 @@ namespace Pit.UI.BottomBar
             view.DragEnded = EndDrag;
             view.PageTurned = TurnPage;
             view.ArrowHovered = OnArrowHovered;
+            view.LockToggled = ToggleLock;
             view.AutoToggled = () => _orders.ToggleAuto(Shown.Character);
             view.WindowAsked = id => _windows.Open(id, Shown.Character);
+            view.ShowLock(IsLocked);
         }
 
         /// <summary>The visible page of the shown character, from 0; always one its skill bar has.</summary>
@@ -67,6 +76,9 @@ namespace Pit.UI.BottomBar
         /// <summary>The pages of the shown character's skill bar, at least 1.</summary>
         public int PageCount => math.max(1, (Shown.Slots.Count + SlotsPerPage - 1) / SlotsPerPage);
 
+        /// <summary>Whether the player may not change what is in which slot: one lock for all characters, closed at every start.</summary>
+        public bool IsLocked { get; private set; } = true;
+
         /// <summary>What the player sees on the bar.</summary>
         private BottomBarSnapshot Shown => _reader.Snapshot.Value;
 
@@ -77,6 +89,7 @@ namespace Pit.UI.BottomBar
         /// <summary>Every frame, after the presentation.</summary>
         public void Refresh(float unscaledTime)
         {
+            _now = unscaledTime;
             // Before the new reading: a key, like a click, acts on what the player saw.
             ReadKeys();
             _reader.Read();
@@ -88,15 +101,29 @@ namespace Pit.UI.BottomBar
             _view.Draw(_reader.Snapshot, Page, PageCount);
             _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
-            ShowRejection(unscaledTime);
+            ShowRejection();
+            HideOldCooldown();
         }
 
-        /// <summary>Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing.</summary>
+        /// <summary>
+        /// Uses a slot by hand: a left click or its key. An empty or missing slot sends nothing; nor does one that isn't
+        /// ready, which says how long it still cools down. One that can't be used anyway is sent, for the simulation to
+        /// say why.
+        /// </summary>
         public void UseSlot(int place)
         {
-            if (TryGetFilled(place, out int index, out var slot))
+            if (!TryGetFilled(place, out int index, out var slot))
             {
-                _orders.UseSlot(Shown.Character, index, new SkillBarSlot { SkillId = slot.SkillId, ItemId = slot.ItemId, IsLooped = slot.IsLooped });
+                return;
+            }
+
+            if (slot.SecondsLeft == 0 || !slot.CanBeUsed)
+            {
+                _orders.UseSlot(Shown.Character, index, slot.Content);
+            }
+            else if (_orders.TakesOrders(Shown.Character))
+            {
+                ShowCooldown(slot);
             }
         }
 
@@ -164,11 +191,19 @@ namespace Pit.UI.BottomBar
             _view.ShowDrag(slot);
         }
 
+        /// <summary>The dragged slot moves to an empty one and swaps with a filled one.</summary>
         private void Drop(int place)
         {
-            if (IsDragging && TryGetSlot(place, out int index, out _) && index != _draggedIndex)
+            if (IsDragging && TryGetSlot(place, out int index, out var target) && index != _draggedIndex)
             {
-                _commands.SetSkillBarSlot(_draggedFrom, index, _dragged.SkillId, _dragged.ItemId, _dragged.IsLooped);
+                if (target.IsEmpty)
+                {
+                    _commands.SetSkillBarSlot(_draggedFrom, index, _dragged.SkillId, _dragged.ItemId, _dragged.IsLooped);
+                }
+                else
+                {
+                    _commands.SwapSkillBarSlots(_draggedFrom, _draggedIndex, _dragged.Content, index, target.Content);
+                }
             }
 
             StopDrag();
@@ -185,22 +220,47 @@ namespace Pit.UI.BottomBar
             StopDrag();
         }
 
+        /// <summary>A drag under way is off once the lock closes.</summary>
+        private void ToggleLock()
+        {
+            IsLocked = !IsLocked;
+            StopDrag();
+            _view.ShowLock(IsLocked);
+        }
+
         private void StopDrag()
         {
             _draggedFrom = Entity.Null;
             _view.HideDrag();
         }
 
-        private void ShowRejection(float now)
+        private void ShowRejection()
         {
             if (_rejections.IsNew)
             {
-                _rejectionEnd = now + _config.RejectionSeconds;
+                _rejectionEnd = _now + _config.RejectionSeconds;
                 _view.ShowRejection(_rejections.Reasons[_rejections.Reasons.Count - 1]);
             }
-            else if (now >= _rejectionEnd)
+            else if (_now >= _rejectionEnd)
             {
                 _view.HideRejection();
+            }
+        }
+
+        private void ShowCooldown(in BottomBarSlot slot)
+        {
+            _cooling = Shown.Character;
+            _cooldownEnd = _now + _config.CooldownMessageSeconds;
+            _view.ShowCooldown(slot.ItemId.IsNone ? _assets.SkillName(slot.SkillId) : _assets.ItemName(slot.ItemId), slot.SecondsLeft);
+        }
+
+        /// <summary>The seconds left go after their time, or with the character they are for.</summary>
+        private void HideOldCooldown()
+        {
+            if (_cooling != Entity.Null && (_now >= _cooldownEnd || _cooling != Shown.Character))
+            {
+                _cooling = Entity.Null;
+                _view.HideCooldown();
             }
         }
 

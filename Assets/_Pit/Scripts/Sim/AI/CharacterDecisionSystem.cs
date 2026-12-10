@@ -588,7 +588,7 @@ namespace Pit.Sim.AI
         /// </summary>
         private bool TryUseConsumable(Entity character, ContentId itemId, SkillCooldownEditor cooldowns, ref DecisionContext context)
         {
-            int skillIndex = context.FindUseSkill(itemId, out int itemIndex);
+            int skillIndex = context.Content.Value.FindSkill(context.Content.Value.UsedSkill(default, itemId));
             if (skillIndex < 0)
             {
                 return false;
@@ -600,7 +600,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            bool isWanted = context.Content.Value.Items[itemIndex].UseTrigger == ConsumableTrigger.LowHealth
+            bool isWanted = context.Content.Value.Items[context.Content.Value.FindItem(itemId)].UseTrigger == ConsumableTrigger.LowHealth
                 ? context.IsBelowHealThreshold(character)
                 : !context.HasEffect(character, skill.EffectId);
             if (!isWanted)
@@ -791,9 +791,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging and the skill (an
-        /// item's use skill) is ready, it is used on the target HandUseTarget picks, an item on the character itself; true
-        /// when it is used in this tick. With no target, or none of the item left by then, it is refused with the reason.
+        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging, its skill (an item's
+        /// use skill) is used on the target HandUseTarget picks, an item on the character itself; true when it is used in
+        /// this tick. With none of the item left, the skill not ready, or no target by then, it is refused with the reason.
         /// Either way it waits no more; the order beside it stays.
         /// </summary>
         private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
@@ -804,7 +804,7 @@ namespace Pit.Sim.AI
             }
 
             bool usesItem = !order.UseItemId.IsNone;
-            int skillIndex = usesItem ? context.FindUseSkill(order.UseItemId, out _) : context.Content.Value.FindSkill(order.UseSkillId);
+            int skillIndex = context.Content.Value.FindSkill(context.Content.Value.UsedSkill(order.UseSkillId, order.UseItemId));
             if (skillIndex < 0)
             {
                 // Removed from content since the slot was filled.
@@ -813,14 +813,15 @@ namespace Pit.Sim.AI
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            if (!new SkillCooldownEditor(context.Cooldowns[character]).IsReady(skill.Id, context.Tick))
-            {
-                return false;
-            }
-
             if (usesItem && !context.HasItem(character, order.UseItemId))
             {
                 context.RefuseUse(character, "None left.");
+                return false;
+            }
+
+            if (!new SkillCooldownEditor(context.Cooldowns[character]).IsReady(skill.Id, context.Tick))
+            {
+                context.RefuseUse(character, "Not ready yet.");
                 return false;
             }
 
@@ -966,13 +967,6 @@ namespace Pit.Sim.AI
                 }
 
                 return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
-            }
-
-            /// <summary>The index of the skill a consumable uses; -1 when the content has no such item or skill.</summary>
-            public int FindUseSkill(ContentId itemId, out int itemIndex)
-            {
-                itemIndex = Content.Value.FindItem(itemId);
-                return itemIndex < 0 ? -1 : Content.Value.FindSkill(Content.Value.Items[itemIndex].UseSkillId);
             }
 
             public bool HasItem(Entity character, ContentId itemId)

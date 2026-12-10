@@ -44,16 +44,5 @@ namespace Pit.Tests.Presentation
                 Assert.That(math.distance(local, position), Is.LessThan(1e-4f), $"{position} came back as {local}");
             }
         }
-
-        [Test]
-        public void ToLocalDirection_ScreenUpAndRight()
-        {
-            var up = _projection.ToLocalDirection(Vector2.up);
-            var right = _projection.ToLocalDirection(Vector2.right);
-
-            Assert.That(math.distance(up, new float2(0.7071f, 0.7071f)), Is.LessThan(1e-3f), up.ToString());
-            Assert.That(math.distance(right, new float2(0.7071f, -0.7071f)), Is.LessThan(1e-3f), right.ToString());
-            Assert.That(_projection.ToLocalDirection(Vector2.zero), Is.EqualTo(float2.zero));
-        }
     }
 }

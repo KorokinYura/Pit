@@ -116,11 +116,10 @@ namespace Pit.Tests.UI
 
             var slots = stage.Snapshot.Slots;
             Assert.That(slots[0].Count, Is.EqualTo(3));
-            Assert.That(slots[0].IsUsableByHand, Is.True);
+            Assert.That(slots[0].CanBeUsed, Is.True);
             Assert.That(slots[1].Count, Is.EqualTo(0));
-            Assert.That(slots[1].IsUsableByHand, Is.False, "none left");
-            Assert.That(slots[2].IsUsableByHand, Is.True, "a skill needs no count");
-            Assert.That(slots[3].IsUsableByHand, Is.False, "an empty slot");
+            Assert.That(slots[1].CanBeUsed, Is.False, "none left");
+            Assert.That(slots[2].CanBeUsed, Is.True, "a skill needs no count");
         }
 
         [Test]
@@ -146,22 +145,44 @@ namespace Pit.Tests.UI
             stage.Sim.SetSingleton(new SimClock { Tick = now + (uint)length });
             Read(stage);
             Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(0f), "ready");
+            Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.Zero, "ready");
         }
 
-        [Test]
-        public void Autobattle_SlotsNotUsableByHand()
+        /// <summary>10 ticks a second.</summary>
+        [TestCase(1, 1)]
+        [TestCase(10, 1)]
+        [TestCase(11, 2)]
+        [TestCase(20, 2)]
+        public void Cooldown_SecondsLeft_RoundedUp(int ticks, int seconds)
         {
             using var stage = new BottomBarStage();
             stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + (uint)ticks);
+            SetReady(stage, "drink_rage", stage.Sim.CurrentTick + (uint)ticks);
 
             Read(stage);
-            Assert.That(stage.Snapshot.IsAuto, Is.True, "precondition");
-            Assert.That(stage.Snapshot.Slots[0].IsUsableByHand, Is.False);
 
-            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.EqualTo(seconds));
+            Assert.That(stage.Snapshot.Slots[1].SecondsLeft, Is.EqualTo(seconds), "an item cools down with its skill");
+        }
+
+        /// <summary>Yura: autobattle dims nothing but what can't be used anyway.</summary>
+        [Test]
+        public void CanBeUsed_SameInEveryMode([Values] ControlMode mode)
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.SetControlMode(stage.Hero, mode);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + 50);
+
             Read(stage);
-            Assert.That(stage.Snapshot.IsAuto, Is.False);
-            Assert.That(stage.Snapshot.Slots[0].IsUsableByHand, Is.True);
+
+            Assert.That(stage.Snapshot.Mode, Is.EqualTo(mode), "precondition");
+            Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.True, "cooling down is drawn, not dimmed");
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.GreaterThan(0f));
+            Assert.That(stage.Snapshot.Slots[1].CanBeUsed, Is.False, "none left");
         }
 
         [Test]

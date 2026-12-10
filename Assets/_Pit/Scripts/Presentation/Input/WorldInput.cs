@@ -1,4 +1,3 @@
-using Pit.Presentation.Units;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -12,14 +11,12 @@ namespace Pit.Presentation.Input
     public sealed class WorldInput : ITickable
     {
         private readonly PlayerOrders _orders;
-        private readonly TickClock _clock;
         private readonly Controls _controls;
         private Vector2 _lastPoint;
 
-        public WorldInput(PlayerOrders orders, TickClock clock, Controls controls)
+        public WorldInput(PlayerOrders orders, Controls controls)
         {
             _orders = orders;
-            _clock = clock;
             _controls = controls;
         }
 
@@ -37,8 +34,6 @@ namespace Pit.Presentation.Input
                 _orders.Click(point);
             }
 
-            // The clock was read by last frame's presentation loop, so each new tick steers once, in the frame after it.
-            _orders.Steer(actions.Steer.ReadValue<Vector2>(), _clock.IsNewTick);
             if (actions.ToggleAuto.WasPerformedThisFrame())
             {
                 _orders.ToggleAuto();

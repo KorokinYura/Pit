@@ -12,11 +12,8 @@ namespace Pit.UI.BottomBar
     public sealed class AutoSwitch : MonoBehaviour, IPointerClickHandler
     {
         public Selectable Control = null!;
-        public Image Glyph = null!;
         [Tooltip("The light running round the switch while autobattle is on.")]
         public Image Light = null!;
-        public Sprite AutoGlyph = null!;
-        public Sprite ManualGlyph = null!;
 
         public Action? Toggled { get; set; }
 
@@ -28,7 +25,6 @@ namespace Pit.UI.BottomBar
         public void Show(bool isUsable, bool isAuto, Sprite light)
         {
             Control.interactable = isUsable;
-            Glyph.sprite = isAuto ? AutoGlyph : ManualGlyph;
             Light.sprite = light;
             Light.enabled = isAuto;
         }

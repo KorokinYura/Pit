@@ -3,6 +3,7 @@ using Pit.UI.Common;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Pit.UI
 {
@@ -54,8 +55,11 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        [Tooltip("The distance from the bar to that reason's line.")]
-        public float RejectionGap;
+        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the screen's left edge to the latter.")]
+        [FormerlySerializedAs("RejectionGap")]
+        public float LineGap;
+        [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]
+        public float CooldownMessageSeconds;
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
 

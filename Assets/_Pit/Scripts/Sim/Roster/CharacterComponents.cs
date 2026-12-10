@@ -83,7 +83,8 @@ namespace Pit.Sim.Roster
 
     /// <summary>
     /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
-    /// slot used by hand that waits to be used once. The order and the use are set and end each on its own.
+    /// slot used by hand, used once: in the same tick, or when the swing in progress ends. The order and the use are set
+    /// and end each on its own.
     /// </summary>
     public struct ManualOrder : IComponentData
     {

@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.Content;
@@ -152,7 +154,12 @@ namespace Pit.Tests.UI
             Assert.That(view.HealthText.text, Is.EqualTo($"{snapshot.Health} / {snapshot.MaxHealth}"));
             Assert.That(view.HealthFill.fillAmount, Is.EqualTo((float)snapshot.Health / snapshot.MaxHealth));
             Assert.That(view.Switch.Control.interactable, Is.True);
-            Assert.That(view.Switch.Glyph.sprite, Is.SameAs(view.Switch.AutoGlyph));
+            var glyph = view.Switch.transform.Find("Glyph").GetComponent<Image>();
+            Assert.That(glyph.sprite.name, Is.EqualTo("icon_auto"));
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            _stage.Refresh();
+            Assert.That(glyph.sprite.name, Is.EqualTo("icon_auto"), "in both modes; only the light tells them apart");
+            Assert.That(view.Switch.HasLight, Is.False);
             Assert.That(view.InventoryButton.interactable, Is.False, "no such window yet");
 
             _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
@@ -291,11 +298,12 @@ namespace Pit.Tests.UI
             var view = _stage.View;
             _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
             _stage.Refresh();
-            var texts = new[] { view.Name, view.HealthText, view.PageNumber, view.RejectionText, view.Slots[0].Count, view.Slots[0].Hotkey, view.Slots[1].Hotkey, _stage.Tooltip.Name, _stage.Tooltip.Description };
+            var texts = new[] { view.Name, view.HealthText, view.PageNumber, view.RejectionText, view.CooldownText, view.Slots[0].Count, view.Slots[0].Hotkey, view.Slots[1].Hotkey, _stage.Tooltip.Name, _stage.Tooltip.Description };
             _stage.Hover(view.Slots[0]);
             foreach (string value in new[] { "1", "i", "11", "9 / 10", "98 / 105", "A refusal.", "Another refusal." })
             {
                 view.ShowRejection(value);
+                view.ShowCooldown(value, 12);
                 foreach (var text in texts)
                 {
                     text.SetText(value);
@@ -353,6 +361,7 @@ namespace Pit.Tests.UI
         {
             _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
             _stage.Refresh();
+            _stage.Unlock();
             new GameObject("Window", typeof(RectTransform)).transform.SetParent(_stage.Ui.Canvas.transform, false);
 
             _stage.BeginDrag(_stage.View.Slots[0]);
@@ -366,6 +375,7 @@ namespace Pit.Tests.UI
         [Test]
         public void Drag_IsNoClick()
         {
+            _stage.Unlock();
             var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Right, eligibleForClick = true };
             _stage.View.Slots[0].OnBeginDrag(pointer);
             Assert.That(pointer.eligibleForClick, Is.True, "the right button drags nothing");
@@ -373,6 +383,93 @@ namespace Pit.Tests.UI
             pointer.button = PointerEventData.InputButton.Left;
             _stage.View.Slots[0].OnBeginDrag(pointer);
             Assert.That(pointer.eligibleForClick, Is.False);
+        }
+
+        /// <summary>The layout is locked: there is no drag, so a press that moves is let go as an ordinary click.</summary>
+        [Test]
+        public void Locked_PressThatMoves_IsAClick()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.Refresh();
+
+            Assert.That(_stage.BeginDrag(_stage.View.Slots[0]), Is.True);
+            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void Lock_LooksAsItIs_TooltipSaysWhatItDoes()
+        {
+            _stage.Refresh();
+            var layoutLock = _stage.View.Lock;
+            var tooltip = _stage.Tooltip;
+            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Closed));
+            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.ClosedHover));
+            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.ClosedPressed));
+
+            _stage.Hover(layoutLock);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Skill bar locked"));
+            AssertApart(tooltip, _stage.View);
+
+            _stage.Unlock();
+            Assert.That(tooltip.Name.text, Is.EqualTo("Skill bar unlocked"), "the tooltip on show follows");
+            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Open));
+            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.OpenHover));
+            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.OpenPressed));
+
+            _stage.View.ShowRejection("The reason of a refusal, long enough to lie over the lock as well as over the slots");
+            AssertApart(tooltip, _stage.View.Rejection.transform);
+            ExecuteEvents.Execute(layoutLock.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>The narrowest canvas, too: over the bar's top it can't overlap the bar, however narrow the screen.</summary>
+        [Test]
+        public void CooldownMessage_AtTheLeftEdge_JustOverTheBar_TakesNoPointer()
+        {
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(560f, 384f);
+            _stage.Refresh();
+            var view = _stage.View;
+
+            view.ShowCooldown("Battle Cry", 12);
+
+            Assert.That(view.CooldownLine.activeSelf, Is.True);
+            Assert.That(view.CooldownText.text, Is.EqualTo("Battle Cry: 12 s"));
+            var canvas = Bounds(_stage.Ui.Canvas);
+            var line = Bounds(view.CooldownLine.transform);
+            Assert.That(line.xMin, Is.InRange(canvas.xMin, canvas.xMin + 10f), "the left edge");
+            Assert.That(line.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "just over the bar");
+            Assert.That(line.width, Is.GreaterThan(view.CooldownText.preferredWidth));
+            AssertApart(view.CooldownLine.transform, view);
+            Assert.That(view.CooldownLine.GetComponentsInChildren<Graphic>(true), Has.All.Matches<Graphic>(graphic => !graphic.raycastTarget));
+            Assert.That(view.CooldownLine.transform.parent, Is.SameAs(_stage.Ui.Canvas.transform));
+
+            view.HideCooldown();
+            Assert.That(view.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>The layout the art manifest's bar block says.</summary>
+        [Test]
+        public void VitalsAndLock_LieWhereTheManifestSays()
+        {
+            var bar = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["bar"]!;
+            var vitals = bar["vitals"]!;
+            var health = (RectTransform)_stage.View.HealthFill.transform.parent;
+
+            AssertPlace(health, vitals["hp"]!["x"]!, vitals["y"]!, vitals["hp"]!["w"]!, vitals["h"]!);
+            AssertPlace((RectTransform)_stage.View.ManaBar.transform, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
+            var place = bar["layoutLock"]!;
+            AssertPlace(_stage.View.Lock.Rect, place["x"]!, place["y"]!, place["w"]!, place["h"]!);
+            float inset = (float)vitals["fillInset"]!;
+            Assert.That(_stage.View.HealthFill.rectTransform.rect.size, Is.EqualTo(health.rect.size - new Vector2(2f * inset, 2f * inset)));
+        }
+
+        /// <summary>A rect from its parent's top left, as the manifest gives it.</summary>
+        private void AssertPlace(RectTransform rect, JToken x, JToken y, JToken width, JToken height)
+        {
+            Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)), rect.name);
+            Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2((float)x, -(float)y)), rect.name);
+            Assert.That(rect.rect.size, Is.EqualTo(new Vector2((float)width, (float)height)), rect.name);
         }
 
         private void AssertApart(Component one, Component other)

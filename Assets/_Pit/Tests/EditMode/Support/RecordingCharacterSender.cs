@@ -12,9 +12,16 @@ namespace Pit.Tests.Support
     {
         public List<SentSlot> Sent { get; } = new List<SentSlot>();
 
+        public List<SentSwap> Swaps { get; } = new List<SentSwap>();
+
         public void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped)
         {
             Sent.Add(new SentSlot(character, slot, skillId, itemId, isLooped));
+        }
+
+        public void SwapSkillBarSlots(Entity character, int from, in SkillBarSlot fromSeen, int to, in SkillBarSlot toSeen)
+        {
+            Swaps.Add(new SentSwap(character, from, fromSeen, to, toSeen));
         }
 
         public void SetHealThreshold(Entity character, int percent)

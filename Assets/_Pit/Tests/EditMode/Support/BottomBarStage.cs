@@ -52,12 +52,12 @@ namespace Pit.Tests.Support
                 Selection = new Selection(Sim.World, _watched);
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
-                Reader = new BottomBarReader(Sim.World, Selection, orders, Assets);
+                Reader = new BottomBarReader(Sim.World, Selection, Assets);
                 Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
                 Tooltip.Attach(Ui.Config);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Tooltip);
-                Controller = new BottomBarController(View, Reader, orders, Bar, Ui.CreateStack(), Rejections, new Controls(), Ui.Config);
+                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Ui.CreateStack(), Rejections, new Controls(), Ui.Config);
             }
             catch
             {
@@ -128,14 +128,24 @@ namespace Pit.Tests.Support
             ExecuteEvents.Execute(target.gameObject, Pointer(button), ExecuteEvents.pointerClickHandler);
         }
 
+        /// <summary>Opens the layout's lock, which is closed at the start.</summary>
+        public void Unlock()
+        {
+            Click(View.Lock.Control);
+        }
+
         public void Hover(Component target)
         {
             ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.pointerEnterHandler);
         }
 
-        public void BeginDrag(SlotView slot)
+        /// <summary>The pointer, pressed on a slot, moves; returns whether letting go there is still a click.</summary>
+        public bool BeginDrag(SlotView slot)
         {
-            ExecuteEvents.Execute(slot.gameObject, Pointer(), ExecuteEvents.beginDragHandler);
+            var pointer = Pointer();
+            pointer.eligibleForClick = true;
+            ExecuteEvents.Execute(slot.gameObject, pointer, ExecuteEvents.beginDragHandler);
+            return pointer.eligibleForClick;
         }
 
         /// <summary>Lets the drag of a slot go over another slot, as the input module does: the drop, then the drag's end.</summary>

@@ -32,6 +32,190 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Lock_ClosedAtTheStart_NothingMoves_ClicksKeysAndLoopsWork()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry");
+            _stage.SetSlot(_stage.Hero, 2, skillKey: "whirlwind");
+            _stage.Refresh();
+            Assert.That(_stage.Controller.IsLocked, Is.True);
+
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.Hover(_stage.View.PageDown);
+            Assert.That(_stage.Controller.Page, Is.Zero, "no drag, so no page turn");
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[5]);
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.EndDrag(_stage.View.Slots[1], null);
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+            Assert.That(_stage.Bar.Swaps, Is.Empty);
+
+            _stage.Click(_stage.View.Slots[1]);
+            _stage.Controller.UseSlot(1);
+            _stage.Click(_stage.View.Slots[1], PointerEventData.InputButton.Right);
+            AssertUsed((1, "battle_cry", null), (1, "battle_cry", null));
+            AssertChanged((1, "battle_cry", true));
+        }
+
+        [Test]
+        public void Lock_IsOneForAllCharacters_AndNeedsNone()
+        {
+            _stage.Refresh();
+            _stage.Unlock();
+            _stage.Selection.TrySelect(_stage.Heroes[1]);
+            _stage.Refresh();
+            Assert.That(_stage.Controller.IsLocked, Is.False);
+
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Refresh();
+            Assert.That(_stage.Snapshot.IsEmpty, Is.True, "precondition: nothing selected");
+            _stage.Click(_stage.View.Lock.Control);
+            Assert.That(_stage.Controller.IsLocked, Is.True);
+        }
+
+        [Test]
+        public void Lock_ClosedDuringDrag_CancelsIt()
+        {
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry");
+            _stage.Refresh();
+            _stage.Unlock();
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.True, "precondition: dragged");
+
+            _stage.Click(_stage.View.Lock.Control);
+            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[5]);
+
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void DropOnAFilledSlot_SwapsThem_OnAnotherPageToo()
+        {
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry", isLooped: true);
+            _stage.SetSlot(_stage.Hero, 2, itemKey: "rage_potion");
+            _stage.SetSlot(_stage.Hero, 14, skillKey: "whirlwind");
+            _stage.Refresh();
+            _stage.Unlock();
+
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.Hover(_stage.View.PageDown);
+            _stage.Refresh();
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[4]);
+
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+            var cry = new SkillBarSlot { SkillId = new ContentId("battle_cry"), IsLooped = true };
+            Assert.That(_stage.Bar.Swaps, Is.EqualTo(new[]
+            {
+                new SentSwap(_stage.Hero, 1, cry, 2, new SkillBarSlot { ItemId = new ContentId("rage_potion") }),
+                new SentSwap(_stage.Hero, 1, cry, 14, new SkillBarSlot { SkillId = new ContentId("whirlwind") }),
+            }));
+        }
+
+        /// <summary>What was dragged is named, not what is in the slot by now: the simulation refuses the swap.</summary>
+        [Test]
+        public void DropOnAFilledSlot_DraggedChangedMeanwhile_NamesWhatWasSeen()
+        {
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry");
+            _stage.SetSlot(_stage.Hero, 2, itemKey: "rage_potion");
+            _stage.Refresh();
+            _stage.Unlock();
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "whirlwind");
+            _stage.Refresh();
+
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
+
+            Assert.That(_stage.Bar.Swaps.Single().FromSeen.SkillId, Is.EqualTo(new ContentId("battle_cry")));
+        }
+
+        [Test]
+        public void CoolingSlot_SendsNothing_SaysTheSecondsLeft()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");
+            _stage.Sim.Give(_stage.Hero, "rage_potion", 1);
+            SetReady("battle_cry", 25);
+            SetReady("drink_rage", 5);
+            _stage.Refresh();
+
+            _stage.Click(_stage.View.Slots[0]);
+            AssertCooldown($"{_stage.Assets.SkillName(new ContentId("battle_cry"))}: 3 s");
+            _stage.Click(_stage.View.Slots[1]);
+            AssertCooldown($"{_stage.Assets.ItemName(new ContentId("rage_potion"))}: 1 s");
+
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        /// <summary>Waiting wouldn't help: the simulation refuses it with "None left.".</summary>
+        [Test]
+        public void CoolingItem_NoneLeft_AsksAnyway_SaysNoSeconds()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
+            SetReady("drink_rage", 100);
+            _stage.Refresh();
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            AssertUsed((0, null, "rage_potion"));
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void CooldownMessage_ShowsForItsTime_ANewClickStartsItAgain()
+        {
+            float time = _stage.Ui.Config.CooldownMessageSeconds;
+            Assert.That(time, Is.GreaterThan(0f));
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            SetReady("battle_cry", 100);
+            _stage.Refresh(now: 10f);
+            _stage.Click(_stage.View.Slots[0]);
+            _stage.Refresh(now: 10f + time * 0.9f);
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.True);
+
+            _stage.Click(_stage.View.Slots[0]);
+            _stage.Refresh(now: 10f + time * 1.8f);
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.True);
+            _stage.Refresh(now: 10f + time * 2f);
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void CooldownMessage_GoesWithItsCharacter()
+        {
+            TakeControl();
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            SetReady("battle_cry", 100);
+            _stage.Refresh();
+            _stage.Click(_stage.View.Slots[0]);
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.True, "precondition");
+
+            _stage.Selection.TrySelect(_stage.Heroes[1]);
+            _stage.Refresh();
+
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void CoolingSlot_Autobattle_SaysNothing()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            SetReady("battle_cry", 100);
+            _stage.Refresh();
+
+            _stage.Click(_stage.View.Slots[0]);
+
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.False);
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+        }
+
+        [Test]
         public void LeftClick_Manual_SendsUseSlotWithSeenContent()
         {
             TakeControl();
@@ -87,6 +271,7 @@ namespace Pit.Tests.UI
         {
             _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry", isLooped: true);
             _stage.Refresh();
+            _stage.Unlock();
             _stage.Hover(_stage.View.PageDown);
             Assert.That(_stage.Controller.Page, Is.EqualTo(0), "hovering without a drag turns nothing");
 
@@ -100,10 +285,11 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void DropOnAnotherSlot_MovesIt_OnItsOwn_Nothing()
+        public void DropOnAnEmptySlot_MovesIt_OnItsOwn_Nothing()
         {
             _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");
             _stage.Refresh();
+            _stage.Unlock();
 
             _stage.BeginDrag(_stage.View.Slots[1]);
             Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.True, "the icon follows the pointer");
@@ -252,6 +438,7 @@ namespace Pit.Tests.UI
             TakeControl();
             _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
             _stage.Refresh();
+            _stage.Unlock();
             _stage.BeginDrag(_stage.View.Slots[0]);
             _stage.Sim.EntityManager.DestroyEntity(_stage.Hero);
 
@@ -314,6 +501,7 @@ namespace Pit.Tests.UI
         {
             _stage.SetSlot(_stage.Hero, 2, skillKey: "battle_cry");
             _stage.Refresh();
+            _stage.Unlock();
 
             _stage.BeginDrag(_stage.View.Slots[2]);
             _stage.EndDrag(_stage.View.Slots[2], _stage.View.gameObject);
@@ -331,6 +519,7 @@ namespace Pit.Tests.UI
         {
             _stage.SetSlot(_stage.Hero, 2, skillKey: "battle_cry");
             _stage.Refresh();
+            _stage.Unlock();
             _stage.BeginDrag(_stage.View.Slots[2]);
             _stage.SetSlot(_stage.Hero, 2, itemKey: "rage_potion");
             _stage.Refresh();
@@ -345,6 +534,7 @@ namespace Pit.Tests.UI
         {
             _stage.SetSlot(_stage.Hero, 2, skillKey: "battle_cry");
             _stage.Refresh();
+            _stage.Unlock();
             _stage.BeginDrag(_stage.View.Slots[2]);
             _stage.Selection.TrySelect(_stage.Heroes[1]);
             _stage.Refresh();
@@ -390,6 +580,18 @@ namespace Pit.Tests.UI
                 _stage.Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
                 _stage.Controller.Refresh(10f + i * 0.02f);
             }
+        }
+
+        /// <summary>The hero's skill is ready again so many ticks from now.</summary>
+        private void SetReady(string skillKey, int ticks)
+        {
+            new SkillCooldownEditor(_stage.Sim.EntityManager.GetBuffer<SkillCooldown>(_stage.Hero)).SetReadyTick(new ContentId(skillKey), _stage.Sim.CurrentTick + (uint)ticks);
+        }
+
+        private void AssertCooldown(string message)
+        {
+            Assert.That(_stage.View.CooldownLine.activeSelf, Is.True);
+            Assert.That(_stage.View.CooldownText.text, Is.EqualTo(message));
         }
 
         private void TakeControl()

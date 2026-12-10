@@ -47,6 +47,9 @@ namespace Pit.UI.Common
         /// <summary>A left-button drag was let go over this slot.</summary>
         public Action? Dropped { get; set; }
 
+        /// <summary>When not, a press that moves stays an ordinary click.</summary>
+        public bool IsDraggable { get; set; } = true;
+
         public bool HasLight => Light.enabled;
 
         public RectTransform Rect => (RectTransform)transform;
@@ -109,7 +112,7 @@ namespace Pit.UI.Common
 
         public void OnBeginDrag(PointerEventData pointer)
         {
-            if (pointer.button != PointerEventData.InputButton.Left)
+            if (!IsDraggable || pointer.button != PointerEventData.InputButton.Left)
             {
                 return;
             }
