@@ -1,0 +1,286 @@
+using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using Pit.Commands;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Pit.UI;
+using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using UnityEngine.UIElements;
+using VContainer;
+using Button = UnityEngine.UI.Button;
+using Image = UnityEngine.UI.Image;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.PlayMode
+{
+    /// <summary>
+    /// The UI in the real game: the keys that reach it through the input actions, and what is on top of what. Run it
+    /// through tools/run-editmode-tests.ps1 -Platform PlayMode.
+    /// </summary>
+    public sealed class UiSmokeTests
+    {
+        private const float ControlSeconds = 10f;
+        // A point of the debug panel, from the screen's top left.
+        private const float PanelPoint = 20f;
+
+        private readonly GameScenes _game = new GameScenes();
+        private readonly List<Object> _created = new List<Object>();
+        private Keyboard? _keyboard;
+        private float _timeScale;
+        private InputSettings.BackgroundBehavior _background;
+        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _timeScale = Time.timeScale;
+            // A batchmode editor has no focused game view.
+            var settings = InputSystem.settings;
+            _background = settings.backgroundBehavior;
+            _editorInput = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            _keyboard = InputSystem.AddDevice<Keyboard>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = _timeScale;
+            InputSystem.RemoveDevice(_keyboard);
+            InputSystem.settings.backgroundBehavior = _background;
+            InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+            foreach (var created in _created)
+            {
+                Object.Destroy(created);
+            }
+
+            _created.Clear();
+        }
+
+        /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle, or while the slot cools down, it sends nothing.</summary>
+        [UnityTest]
+        public IEnumerator DigitKey_UsesTheHeroSlot_UnderManualControlOnly()
+        {
+            yield return StartPaused();
+            var entityManager = _game.World.EntityManager;
+            var hero = _game.Container.Resolve<Selection>().Selected;
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            // Owned by the world and disposed with it.
+            var uses = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UseSkillBarSlotRequest>());
+            try
+            {
+                Assert.That(entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId.IsNone, Is.False, "precondition: the first slot is filled");
+                yield return SetMode(hero, ControlMode.Auto);
+                yield return Press(Key.Digit1);
+                Assert.That(uses.CalculateEntityCount(), Is.Zero, "autobattle");
+
+                yield return SetMode(hero, ControlMode.Manual);
+                var skill = entityManager.GetBuffer<SkillBarSlot>(hero, true)[0].SkillId;
+                new SkillCooldownEditor(entityManager.GetBuffer<SkillCooldown>(hero)).SetReadyTick(skill, uint.MaxValue);
+                yield return null;
+                yield return Press(Key.Digit1);
+                Assert.That(uses.CalculateEntityCount(), Is.Zero, "cooling down");
+                Assert.That(_game.Container.Resolve<BottomBarView>().CooldownLine.activeSelf, Is.True, "it says how long");
+
+                entityManager.GetBuffer<SkillCooldown>(hero).Clear();
+                yield return null;
+                yield return Press(Key.Digit1);
+                Assert.That(uses.CalculateEntityCount(), Is.EqualTo(1));
+            }
+            finally
+            {
+                entityManager.DestroyEntity(uses);
+                sender.SetControlMode(hero, ControlMode.Auto);
+            }
+        }
+
+        /// <summary>A click on the layout's lock is the interface's, so it never reaches the world.</summary>
+        [UnityTest]
+        public IEnumerator LayoutLock_IsClickedThroughTheCanvas()
+        {
+            yield return StartPaused();
+            var layoutLock = _game.Container.Resolve<BottomBarView>().Lock;
+            var hits = new List<RaycastResult>();
+            // The overlay canvas's world units are screen pixels.
+            var pointer = new PointerEventData(EventSystem.current) { position = layoutLock.Rect.TransformPoint(layoutLock.Rect.rect.center) };
+
+            EventSystem.current.RaycastAll(pointer, hits);
+
+            // The debug panel may lie over it on a small screen.
+            var hit = hits.Find(candidate => candidate.module is GraphicRaycaster);
+            Assert.That(hit.gameObject, Is.SameAs(layoutLock.gameObject));
+        }
+
+        /// <summary>Esc, through the input action, closes the window opened last. The game has no window yet, so the UI loop runs over a stack of test windows.</summary>
+        [UnityTest]
+        public IEnumerator Esc_ClosesTheNewestWindow()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var hero = _game.Container.Resolve<Selection>().Selected;
+            var config = ScriptableObject.CreateInstance<UiConfig>();
+            _created.Add(config);
+            config.WindowPrefabs = new[]
+            {
+                new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateWindowPrefab() },
+                new WindowPrefab { Id = WindowId.Skills, Prefab = CreateWindowPrefab() },
+            };
+            var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
+            using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), windows, container.Resolve<BottomBarController>());
+            windows.Open(WindowId.Inventory, hero);
+            windows.Open(WindowId.Skills, hero);
+            yield return null;
+            loop.LateTick();
+            Assert.That(windows.IsOpen(WindowId.Skills, hero), Is.True, "nothing closes without the key");
+
+            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState(Key.Escape));
+            yield return null;
+            loop.LateTick();
+            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState());
+            yield return null;
+            loop.LateTick();
+
+            Assert.That(windows.IsOpen(WindowId.Skills, hero), Is.False, "the newest is closed");
+            Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True, "only the newest");
+        }
+
+        /// <summary>Where the debug panel and the canvas overlap, the panel takes the click.</summary>
+        [UnityTest]
+        public IEnumerator DebugPanel_IsOverTheCanvas()
+        {
+            yield return StartPaused();
+            var cover = new GameObject("Cover", typeof(RectTransform), typeof(Image));
+            _created.Add(cover);
+            var rect = (RectTransform)cover.transform;
+            rect.SetParent(_game.Container.Resolve<Canvas>().transform, false);
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.sizeDelta = Vector2.zero;
+            yield return null;
+            yield return null;
+
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = new Vector2(PanelPoint, Screen.height - PanelPoint) }, hits);
+
+            Assert.That(hits, Has.Count.GreaterThanOrEqualTo(2), "the panel and the cover are both there");
+            Assert.That(hits[0].module, Is.InstanceOf<PanelRaycaster>(), "the panel is on top");
+            Assert.That(hits.Exists(hit => hit.gameObject == cover), Is.True);
+        }
+
+        private IEnumerator StartPaused()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            yield return _game.StartFresh();
+            Time.timeScale = 0f;
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>Lets the game run until the character is in a control mode, then pauses it again.</summary>
+        private IEnumerator SetMode(Entity character, ControlMode mode)
+        {
+            var entityManager = _game.World.EntityManager;
+            if (entityManager.GetComponentData<Control>(character).Mode != mode)
+            {
+                _game.Container.Resolve<ISimCommandSender>().SetControlMode(character, mode);
+            }
+
+            Time.timeScale = 1f;
+            float deadline = Time.realtimeSinceStartup + ControlSeconds;
+            while (entityManager.GetComponentData<Control>(character).Mode != mode && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Time.timeScale = 0f;
+            Assert.That(entityManager.GetComponentData<Control>(character).Mode, Is.EqualTo(mode));
+            yield return null;
+            yield return null;
+        }
+
+        private IEnumerator Press(Key key)
+        {
+            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState(key));
+            yield return null;
+            InputSystem.QueueStateEvent(_keyboard!, new KeyboardState());
+            yield return null;
+            yield return null;
+        }
+
+        private WindowView CreateWindowPrefab()
+        {
+            var root = new GameObject("Window", typeof(RectTransform));
+            _created.Add(root);
+            var view = root.AddComponent<WindowView>();
+            view.TitleBand = CreateChild(root.transform);
+            view.Content = CreateChild(root.transform);
+            view.CloseButton = CreateChild(view.TitleBand).gameObject.AddComponent<Button>();
+            return view;
+        }
+
+        private RectTransform CreateChild(Transform parent)
+        {
+            var child = new GameObject("Part", typeof(RectTransform));
+            child.transform.SetParent(parent, false);
+            return (RectTransform)child.transform;
+        }
+
+        private sealed class PlainWindowFactory : IWindowFactory
+        {
+            public PlainWindowFactory(WindowId id)
+            {
+                Id = id;
+            }
+
+            public WindowId Id { get; }
+
+            public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+            {
+                return new PlainWindow(Id, character);
+            }
+        }
+
+        private sealed class PlainWindow : IWindow
+        {
+            public PlainWindow(WindowId id, Entity character)
+            {
+                Id = id;
+                Character = character;
+            }
+
+            public WindowId Id { get; }
+
+            public WindowKind Kind => WindowKind.Character;
+
+            public Entity Character { get; }
+
+            public void Refresh()
+            {
+            }
+
+            public void Close()
+            {
+            }
+        }
+    }
+}

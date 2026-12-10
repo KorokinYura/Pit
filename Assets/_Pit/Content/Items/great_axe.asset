@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: great_axe
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Great axe
+  Description: A two-handed axe that adds attack.
+  Icon: {fileID: 21300000, guid: 5ae2271cc44696a4eac124d5c5d8e4dc, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 3000

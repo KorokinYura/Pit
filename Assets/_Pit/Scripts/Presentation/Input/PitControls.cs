@@ -115,16 +115,6 @@ namespace Pit.Presentation.Input
                     ""priority"": 0
                 },
                 {
-                    ""name"": ""Steer"",
-                    ""type"": ""Value"",
-                    ""id"": ""29c14637-f69f-44eb-8db8-e9c0018ad0b3"",
-                    ""expectedControlType"": ""Vector2"",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": true,
-                    ""priority"": 0
-                },
-                {
                     ""name"": ""ToggleAuto"",
                     ""type"": ""Button"",
                     ""id"": ""b7cb067e-db6a-4d2b-b4b3-97797f43def1"",
@@ -189,61 +179,6 @@ namespace Pit.Presentation.Input
                     ""isPartOfComposite"": false
                 },
                 {
-                    ""name"": ""Arrows"",
-                    ""id"": ""ca7ff810-6ac7-43d7-8783-0cbd9b801dfc"",
-                    ""path"": ""2DVector"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": true,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": ""up"",
-                    ""id"": ""1ff767d1-4f1a-4bbd-a6bf-95ad50db011b"",
-                    ""path"": ""<Keyboard>/upArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""down"",
-                    ""id"": ""458045f1-6410-43ed-b834-645694ba4b0e"",
-                    ""path"": ""<Keyboard>/downArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""left"",
-                    ""id"": ""85759961-e715-4db7-be04-07f3e14be60e"",
-                    ""path"": ""<Keyboard>/leftArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
-                    ""name"": ""right"",
-                    ""id"": ""d91d8ed7-2830-4124-913e-b173c0e9b7bb"",
-                    ""path"": ""<Keyboard>/rightArrow"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": """",
-                    ""action"": ""Steer"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": true
-                },
-                {
                     ""name"": """",
                     ""id"": ""3d4c28e5-501d-4adc-bf44-1d2708a4cbee"",
                     ""path"": ""<Keyboard>/space"",
@@ -299,6 +234,245 @@ namespace Pit.Presentation.Input
                     ""isPartOfComposite"": false
                 }
             ]
+        },
+        {
+            ""name"": ""Ui"",
+            ""id"": ""6d1b7a52-2f0e-4a58-9c43-1a7be0f4d3c1"",
+            ""actions"": [
+                {
+                    ""name"": ""CloseWindow"",
+                    ""type"": ""Button"",
+                    ""id"": ""b3f0c1de-7a44-4c0b-8f5d-52e6a9d0c7f2"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot1"",
+                    ""type"": ""Button"",
+                    ""id"": ""8abd9451-3280-45bb-a657-d6f0e276de22"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot2"",
+                    ""type"": ""Button"",
+                    ""id"": ""c96fa339-76f1-4d4f-bc23-41bf06816625"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot3"",
+                    ""type"": ""Button"",
+                    ""id"": ""f04cc7b0-bbf2-4b05-9fc3-5918dcf53e32"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot4"",
+                    ""type"": ""Button"",
+                    ""id"": ""b98bae6a-2598-4709-a020-166de1030eb6"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot5"",
+                    ""type"": ""Button"",
+                    ""id"": ""e0cd1585-e709-4bd1-b917-740098d716dd"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot6"",
+                    ""type"": ""Button"",
+                    ""id"": ""6a5450c2-2521-431f-88a5-4835c417c132"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot7"",
+                    ""type"": ""Button"",
+                    ""id"": ""2ab38131-e6a8-41a3-823c-1e196d6e7889"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot8"",
+                    ""type"": ""Button"",
+                    ""id"": ""537df70a-0f2d-4d96-b217-e12cbe9872fa"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot9"",
+                    ""type"": ""Button"",
+                    ""id"": ""9fb451e2-6fa9-4c4e-bda4-8bc06039ad84"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""Slot10"",
+                    ""type"": ""Button"",
+                    ""id"": ""b79340ca-8872-4258-8b84-c0d027ffd282"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                }
+            ],
+            ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""e8a4d6f1-90b2-4d37-a6c5-3f1b8e2d7049"",
+                    ""path"": ""<Keyboard>/escape"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""CloseWindow"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""7174e51e-57d2-49b9-9bcc-75f541e050f1"",
+                    ""path"": ""<Keyboard>/1"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot1"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c7ac3020-2c4f-4447-b2ef-694cb1ce4a65"",
+                    ""path"": ""<Keyboard>/2"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot2"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""167321a4-d3fd-43ee-999f-04931f6acc98"",
+                    ""path"": ""<Keyboard>/3"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot3"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""c1f88683-d7e6-4004-ae3b-253fae2c5e45"",
+                    ""path"": ""<Keyboard>/4"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot4"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""6a6d4bc1-f16f-40da-8e2c-7faf27b1836f"",
+                    ""path"": ""<Keyboard>/5"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot5"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""d758137b-81fa-428a-8d3b-e7245c241e6d"",
+                    ""path"": ""<Keyboard>/6"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot6"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""9919dfd7-0675-4689-b6cf-5aada52c0826"",
+                    ""path"": ""<Keyboard>/7"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot7"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""44768a5b-bbd7-4da4-8bf6-7a06cd331d93"",
+                    ""path"": ""<Keyboard>/8"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot8"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""b53c8596-0d24-4fa6-9d50-f596708f31ed"",
+                    ""path"": ""<Keyboard>/9"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot9"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""ebdb5585-e7b8-4f32-9873-200ccf7f6ccc"",
+                    ""path"": ""<Keyboard>/0"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Slot10"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                }
+            ]
         }
     ],
     ""controlSchemes"": []
@@ -307,16 +481,29 @@ namespace Pit.Presentation.Input
             m_World = asset.FindActionMap("World", throwIfNotFound: true);
             m_World_Click = m_World.FindAction("Click", throwIfNotFound: true);
             m_World_Point = m_World.FindAction("Point", throwIfNotFound: true);
-            m_World_Steer = m_World.FindAction("Steer", throwIfNotFound: true);
             m_World_ToggleAuto = m_World.FindAction("ToggleAuto", throwIfNotFound: true);
             m_World_Zoom = m_World.FindAction("Zoom", throwIfNotFound: true);
             m_World_Pan = m_World.FindAction("Pan", throwIfNotFound: true);
             m_World_Follow = m_World.FindAction("Follow", throwIfNotFound: true);
+            // Ui
+            m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
+            m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
+            m_Ui_Slot1 = m_Ui.FindAction("Slot1", throwIfNotFound: true);
+            m_Ui_Slot2 = m_Ui.FindAction("Slot2", throwIfNotFound: true);
+            m_Ui_Slot3 = m_Ui.FindAction("Slot3", throwIfNotFound: true);
+            m_Ui_Slot4 = m_Ui.FindAction("Slot4", throwIfNotFound: true);
+            m_Ui_Slot5 = m_Ui.FindAction("Slot5", throwIfNotFound: true);
+            m_Ui_Slot6 = m_Ui.FindAction("Slot6", throwIfNotFound: true);
+            m_Ui_Slot7 = m_Ui.FindAction("Slot7", throwIfNotFound: true);
+            m_Ui_Slot8 = m_Ui.FindAction("Slot8", throwIfNotFound: true);
+            m_Ui_Slot9 = m_Ui.FindAction("Slot9", throwIfNotFound: true);
+            m_Ui_Slot10 = m_Ui.FindAction("Slot10", throwIfNotFound: true);
         }
 
         ~@PitControls()
         {
             UnityEngine.Debug.Assert(!m_World.enabled, "This will cause a leak and performance issues, PitControls.World.Disable() has not been called.");
+            UnityEngine.Debug.Assert(!m_Ui.enabled, "This will cause a leak and performance issues, PitControls.Ui.Disable() has not been called.");
         }
 
         /// <summary>
@@ -394,7 +581,6 @@ namespace Pit.Presentation.Input
         private List<IWorldActions> m_WorldActionsCallbackInterfaces = new List<IWorldActions>();
         private readonly InputAction m_World_Click;
         private readonly InputAction m_World_Point;
-        private readonly InputAction m_World_Steer;
         private readonly InputAction m_World_ToggleAuto;
         private readonly InputAction m_World_Zoom;
         private readonly InputAction m_World_Pan;
@@ -418,10 +604,6 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "World/Point".
             /// </summary>
             public InputAction @Point => m_Wrapper.m_World_Point;
-            /// <summary>
-            /// Provides access to the underlying input action "World/Steer".
-            /// </summary>
-            public InputAction @Steer => m_Wrapper.m_World_Steer;
             /// <summary>
             /// Provides access to the underlying input action "World/ToggleAuto".
             /// </summary>
@@ -470,9 +652,6 @@ namespace Pit.Presentation.Input
                 @Point.started += instance.OnPoint;
                 @Point.performed += instance.OnPoint;
                 @Point.canceled += instance.OnPoint;
-                @Steer.started += instance.OnSteer;
-                @Steer.performed += instance.OnSteer;
-                @Steer.canceled += instance.OnSteer;
                 @ToggleAuto.started += instance.OnToggleAuto;
                 @ToggleAuto.performed += instance.OnToggleAuto;
                 @ToggleAuto.canceled += instance.OnToggleAuto;
@@ -502,9 +681,6 @@ namespace Pit.Presentation.Input
                 @Point.started -= instance.OnPoint;
                 @Point.performed -= instance.OnPoint;
                 @Point.canceled -= instance.OnPoint;
-                @Steer.started -= instance.OnSteer;
-                @Steer.performed -= instance.OnSteer;
-                @Steer.canceled -= instance.OnSteer;
                 @ToggleAuto.started -= instance.OnToggleAuto;
                 @ToggleAuto.performed -= instance.OnToggleAuto;
                 @ToggleAuto.canceled -= instance.OnToggleAuto;
@@ -550,6 +726,212 @@ namespace Pit.Presentation.Input
         /// Provides a new <see cref="WorldActions" /> instance referencing this action map.
         /// </summary>
         public WorldActions @World => new WorldActions(this);
+
+        // Ui
+        private readonly InputActionMap m_Ui;
+        private List<IUiActions> m_UiActionsCallbackInterfaces = new List<IUiActions>();
+        private readonly InputAction m_Ui_CloseWindow;
+        private readonly InputAction m_Ui_Slot1;
+        private readonly InputAction m_Ui_Slot2;
+        private readonly InputAction m_Ui_Slot3;
+        private readonly InputAction m_Ui_Slot4;
+        private readonly InputAction m_Ui_Slot5;
+        private readonly InputAction m_Ui_Slot6;
+        private readonly InputAction m_Ui_Slot7;
+        private readonly InputAction m_Ui_Slot8;
+        private readonly InputAction m_Ui_Slot9;
+        private readonly InputAction m_Ui_Slot10;
+        /// <summary>
+        /// Provides access to input actions defined in input action map "Ui".
+        /// </summary>
+        public struct UiActions
+        {
+            private @PitControls m_Wrapper;
+
+            /// <summary>
+            /// Construct a new instance of the input action map wrapper class.
+            /// </summary>
+            public UiActions(@PitControls wrapper) { m_Wrapper = wrapper; }
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/CloseWindow".
+            /// </summary>
+            public InputAction @CloseWindow => m_Wrapper.m_Ui_CloseWindow;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot1".
+            /// </summary>
+            public InputAction @Slot1 => m_Wrapper.m_Ui_Slot1;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot2".
+            /// </summary>
+            public InputAction @Slot2 => m_Wrapper.m_Ui_Slot2;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot3".
+            /// </summary>
+            public InputAction @Slot3 => m_Wrapper.m_Ui_Slot3;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot4".
+            /// </summary>
+            public InputAction @Slot4 => m_Wrapper.m_Ui_Slot4;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot5".
+            /// </summary>
+            public InputAction @Slot5 => m_Wrapper.m_Ui_Slot5;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot6".
+            /// </summary>
+            public InputAction @Slot6 => m_Wrapper.m_Ui_Slot6;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot7".
+            /// </summary>
+            public InputAction @Slot7 => m_Wrapper.m_Ui_Slot7;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot8".
+            /// </summary>
+            public InputAction @Slot8 => m_Wrapper.m_Ui_Slot8;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot9".
+            /// </summary>
+            public InputAction @Slot9 => m_Wrapper.m_Ui_Slot9;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Slot10".
+            /// </summary>
+            public InputAction @Slot10 => m_Wrapper.m_Ui_Slot10;
+            /// <summary>
+            /// Provides access to the underlying input action map instance.
+            /// </summary>
+            public InputActionMap Get() { return m_Wrapper.m_Ui; }
+            /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Enable()" />
+            public void Enable() { Get().Enable(); }
+            /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.Disable()" />
+            public void Disable() { Get().Disable(); }
+            /// <inheritdoc cref="UnityEngine.InputSystem.InputActionMap.enabled" />
+            public bool enabled => Get().enabled;
+            /// <summary>
+            /// Implicitly converts an <see ref="UiActions" /> to an <see ref="InputActionMap" /> instance.
+            /// </summary>
+            public static implicit operator InputActionMap(UiActions set) { return set.Get(); }
+            /// <summary>
+            /// Adds <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+            /// </summary>
+            /// <param name="instance">Callback instance.</param>
+            /// <remarks>
+            /// If <paramref name="instance" /> is <c>null</c> or <paramref name="instance"/> have already been added this method does nothing.
+            /// </remarks>
+            /// <seealso cref="UiActions" />
+            public void AddCallbacks(IUiActions instance)
+            {
+                if (instance == null || m_Wrapper.m_UiActionsCallbackInterfaces.Contains(instance)) return;
+                m_Wrapper.m_UiActionsCallbackInterfaces.Add(instance);
+                @CloseWindow.started += instance.OnCloseWindow;
+                @CloseWindow.performed += instance.OnCloseWindow;
+                @CloseWindow.canceled += instance.OnCloseWindow;
+                @Slot1.started += instance.OnSlot1;
+                @Slot1.performed += instance.OnSlot1;
+                @Slot1.canceled += instance.OnSlot1;
+                @Slot2.started += instance.OnSlot2;
+                @Slot2.performed += instance.OnSlot2;
+                @Slot2.canceled += instance.OnSlot2;
+                @Slot3.started += instance.OnSlot3;
+                @Slot3.performed += instance.OnSlot3;
+                @Slot3.canceled += instance.OnSlot3;
+                @Slot4.started += instance.OnSlot4;
+                @Slot4.performed += instance.OnSlot4;
+                @Slot4.canceled += instance.OnSlot4;
+                @Slot5.started += instance.OnSlot5;
+                @Slot5.performed += instance.OnSlot5;
+                @Slot5.canceled += instance.OnSlot5;
+                @Slot6.started += instance.OnSlot6;
+                @Slot6.performed += instance.OnSlot6;
+                @Slot6.canceled += instance.OnSlot6;
+                @Slot7.started += instance.OnSlot7;
+                @Slot7.performed += instance.OnSlot7;
+                @Slot7.canceled += instance.OnSlot7;
+                @Slot8.started += instance.OnSlot8;
+                @Slot8.performed += instance.OnSlot8;
+                @Slot8.canceled += instance.OnSlot8;
+                @Slot9.started += instance.OnSlot9;
+                @Slot9.performed += instance.OnSlot9;
+                @Slot9.canceled += instance.OnSlot9;
+                @Slot10.started += instance.OnSlot10;
+                @Slot10.performed += instance.OnSlot10;
+                @Slot10.canceled += instance.OnSlot10;
+            }
+
+            /// <summary>
+            /// Removes <see cref="InputAction.started"/>, <see cref="InputAction.performed"/> and <see cref="InputAction.canceled"/> callbacks provided via <param cref="instance" /> on all input actions contained in this map.
+            /// </summary>
+            /// <remarks>
+            /// Calling this method when <paramref name="instance" /> have not previously been registered has no side-effects.
+            /// </remarks>
+            /// <seealso cref="UiActions" />
+            private void UnregisterCallbacks(IUiActions instance)
+            {
+                @CloseWindow.started -= instance.OnCloseWindow;
+                @CloseWindow.performed -= instance.OnCloseWindow;
+                @CloseWindow.canceled -= instance.OnCloseWindow;
+                @Slot1.started -= instance.OnSlot1;
+                @Slot1.performed -= instance.OnSlot1;
+                @Slot1.canceled -= instance.OnSlot1;
+                @Slot2.started -= instance.OnSlot2;
+                @Slot2.performed -= instance.OnSlot2;
+                @Slot2.canceled -= instance.OnSlot2;
+                @Slot3.started -= instance.OnSlot3;
+                @Slot3.performed -= instance.OnSlot3;
+                @Slot3.canceled -= instance.OnSlot3;
+                @Slot4.started -= instance.OnSlot4;
+                @Slot4.performed -= instance.OnSlot4;
+                @Slot4.canceled -= instance.OnSlot4;
+                @Slot5.started -= instance.OnSlot5;
+                @Slot5.performed -= instance.OnSlot5;
+                @Slot5.canceled -= instance.OnSlot5;
+                @Slot6.started -= instance.OnSlot6;
+                @Slot6.performed -= instance.OnSlot6;
+                @Slot6.canceled -= instance.OnSlot6;
+                @Slot7.started -= instance.OnSlot7;
+                @Slot7.performed -= instance.OnSlot7;
+                @Slot7.canceled -= instance.OnSlot7;
+                @Slot8.started -= instance.OnSlot8;
+                @Slot8.performed -= instance.OnSlot8;
+                @Slot8.canceled -= instance.OnSlot8;
+                @Slot9.started -= instance.OnSlot9;
+                @Slot9.performed -= instance.OnSlot9;
+                @Slot9.canceled -= instance.OnSlot9;
+                @Slot10.started -= instance.OnSlot10;
+                @Slot10.performed -= instance.OnSlot10;
+                @Slot10.canceled -= instance.OnSlot10;
+            }
+
+            /// <summary>
+            /// Unregisters <param cref="instance" /> and unregisters all input action callbacks via <see cref="UiActions.UnregisterCallbacks(IUiActions)" />.
+            /// </summary>
+            /// <seealso cref="UiActions.UnregisterCallbacks(IUiActions)" />
+            public void RemoveCallbacks(IUiActions instance)
+            {
+                if (m_Wrapper.m_UiActionsCallbackInterfaces.Remove(instance))
+                    UnregisterCallbacks(instance);
+            }
+
+            /// <summary>
+            /// Replaces all existing callback instances and previously registered input action callbacks associated with them with callbacks provided via <param cref="instance" />.
+            /// </summary>
+            /// <remarks>
+            /// If <paramref name="instance" /> is <c>null</c>, calling this method will only unregister all existing callbacks but not register any new callbacks.
+            /// </remarks>
+            /// <seealso cref="UiActions.AddCallbacks(IUiActions)" />
+            /// <seealso cref="UiActions.RemoveCallbacks(IUiActions)" />
+            /// <seealso cref="UiActions.UnregisterCallbacks(IUiActions)" />
+            public void SetCallbacks(IUiActions instance)
+            {
+                foreach (var item in m_Wrapper.m_UiActionsCallbackInterfaces)
+                    UnregisterCallbacks(item);
+                m_Wrapper.m_UiActionsCallbackInterfaces.Clear();
+                AddCallbacks(instance);
+            }
+        }
+        /// <summary>
+        /// Provides a new <see cref="UiActions" /> instance referencing this action map.
+        /// </summary>
+        public UiActions @Ui => new UiActions(this);
         /// <summary>
         /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "World" which allows adding and removing callbacks.
         /// </summary>
@@ -571,13 +953,6 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnPoint(InputAction.CallbackContext context);
-            /// <summary>
-            /// Method invoked when associated input action "Steer" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-            /// </summary>
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-            void OnSteer(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "ToggleAuto" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>
@@ -606,6 +981,91 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnFollow(InputAction.CallbackContext context);
+        }
+        /// <summary>
+        /// Interface to implement callback methods for all input action callbacks associated with input actions defined by "Ui" which allows adding and removing callbacks.
+        /// </summary>
+        /// <seealso cref="UiActions.AddCallbacks(IUiActions)" />
+        /// <seealso cref="UiActions.RemoveCallbacks(IUiActions)" />
+        public interface IUiActions
+        {
+            /// <summary>
+            /// Method invoked when associated input action "CloseWindow" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnCloseWindow(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot1(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot2(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot3(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot4(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot5" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot5(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot6" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot6(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot7" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot7(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot8" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot8(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot9" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot9(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Slot10" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnSlot10(InputAction.CallbackContext context);
         }
     }
 }

@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: weapon_scroll
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Weapon scroll
+  Description: Enhances a weapon of its rank; failure destroys the weapon.
+  Icon: {fileID: 21300000, guid: 020fa0d2547d11e47941b6bd9ff4256a, type: 3}
   Kind: 30
   MaxStack: 99
   Price: 3000

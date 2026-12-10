@@ -1,0 +1,303 @@
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Pit.UI;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI
+{
+    public sealed class BottomBarReaderTests
+    {
+        [Test]
+        public void NothingSelected_EmptySnapshot()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            Assert.That(stage.Snapshot.IsEmpty, Is.False, "precondition: the hero was read");
+
+            stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            Read(stage);
+
+            Assert.That(stage.Selection.Selected, Is.EqualTo(Entity.Null), "precondition");
+            Assert.That(stage.Snapshot.IsEmpty, Is.True);
+            Assert.That(stage.Snapshot.Slots, Is.Empty);
+        }
+
+        [Test]
+        public void Selected_SlotsMatchSkillBar()
+        {
+            using var stage = new BottomBarStage();
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry", isLooped: true);
+            stage.SetSlot(stage.Hero, 25, itemKey: "rage_potion");
+            stage.Sim.RequestDamage(stage.Hero, 7);
+            stage.Sim.Tick();
+
+            Read(stage);
+
+            var snapshot = stage.Snapshot;
+            var entityManager = stage.Sim.EntityManager;
+            Assert.That(snapshot.Character, Is.EqualTo(stage.Hero));
+            Assert.That(snapshot.Id, Is.EqualTo(entityManager.GetComponentData<PersistentId>(stage.Hero).Value));
+            Assert.That(snapshot.Name.ToString(), Is.EqualTo("hero0"));
+            Assert.That(snapshot.MaxHealth, Is.EqualTo(entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp));
+            Assert.That(snapshot.Health, Is.EqualTo(entityManager.GetComponentData<Health>(stage.Hero).Current));
+            Assert.That(snapshot.Health, Is.LessThan(snapshot.MaxHealth), "precondition: hurt");
+            Assert.That(snapshot.Mode, Is.EqualTo(ControlMode.Auto));
+            Assert.That(snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
+            for (int i = 0; i < snapshot.Slots.Count; i++)
+            {
+                var slot = snapshot.Slots[i];
+                Assert.That(slot.SkillId, Is.EqualTo(i == 2 ? new ContentId("battle_cry") : default), $"slot {i}");
+                Assert.That(slot.ItemId, Is.EqualTo(i == 25 ? new ContentId("rage_potion") : default), $"slot {i}");
+                Assert.That(slot.IsLooped, Is.EqualTo(i == 2), $"slot {i}");
+            }
+        }
+
+        [Test]
+        public void SkillRole_FromTargetAndPassive()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            try
+            {
+                catalog.Assets.Add(Skill("strike", SkillTarget.Enemy));
+                catalog.Assets.Add(Skill("brace", SkillTarget.Self));
+                catalog.Assets.Add(Skill("rally", SkillTarget.Group));
+                catalog.Assets.Add(Skill("mend", SkillTarget.Ally));
+                catalog.Assets.Add(Skill("tough", SkillTarget.Enemy, isPassive: true));
+                using var stage = new BottomBarStage(assets: new ContentAssetIndex(catalog));
+                stage.SetSlot(stage.Hero, 0, skillKey: "strike");
+                stage.SetSlot(stage.Hero, 1, skillKey: "brace");
+                stage.SetSlot(stage.Hero, 2, skillKey: "rally");
+                stage.SetSlot(stage.Hero, 3, skillKey: "mend");
+                stage.SetSlot(stage.Hero, 4, skillKey: "tough");
+                stage.SetSlot(stage.Hero, 5, itemKey: "rage_potion");
+
+                Read(stage);
+
+                var expected = new[] { SkillRole.Attack, SkillRole.Buff, SkillRole.Buff, SkillRole.Support, SkillRole.Passive, SkillRole.None, SkillRole.None };
+                for (int i = 0; i < expected.Length; i++)
+                {
+                    Assert.That(stage.Snapshot.Slots[i].Role, Is.EqualTo(expected[i]), $"slot {i}");
+                }
+            }
+            finally
+            {
+                foreach (var asset in catalog.Assets)
+                {
+                    Object.DestroyImmediate(asset);
+                }
+
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
+        public void Consumable_CountFromInventory_ZeroDims()
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            stage.Sim.Give(stage.Hero, "rage_potion", 3);
+            stage.SetSlot(stage.Hero, 0, itemKey: "rage_potion");
+            stage.SetSlot(stage.Hero, 1, itemKey: "heal_potion");
+            stage.SetSlot(stage.Hero, 2, skillKey: "battle_cry");
+
+            Read(stage);
+
+            var slots = stage.Snapshot.Slots;
+            Assert.That(slots[0].Count, Is.EqualTo(3));
+            Assert.That(slots[0].CanBeUsed, Is.True);
+            Assert.That(slots[1].Count, Is.EqualTo(0));
+            Assert.That(slots[1].CanBeUsed, Is.False, "none left");
+            Assert.That(slots[2].CanBeUsed, Is.True, "a skill needs no count");
+        }
+
+        [Test]
+        public void Cooldown_ShareShrinksToZero()
+        {
+            using var stage = new BottomBarStage();
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            int length = CooldownTicks(stage, "battle_cry");
+            uint now = stage.Sim.CurrentTick;
+            SetReady(stage, "battle_cry", now + (uint)length);
+            SetReady(stage, "drink_rage", now + (uint)CooldownTicks(stage, "drink_rage"));
+
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(1f), "just used");
+            Assert.That(stage.Snapshot.Slots[1].CooldownLeft, Is.EqualTo(1f), "an item cools down with its skill");
+            Assert.That(stage.Snapshot.Slots[2].CooldownLeft, Is.EqualTo(0f), "an empty slot");
+
+            stage.Sim.SetSingleton(new SimClock { Tick = now + (uint)(length / 2) });
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(1f - (float)(length / 2) / length).Within(1e-4f));
+
+            stage.Sim.SetSingleton(new SimClock { Tick = now + (uint)length });
+            Read(stage);
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.EqualTo(0f), "ready");
+            Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.Zero, "ready");
+        }
+
+        /// <summary>10 ticks a second.</summary>
+        [TestCase(1, 1)]
+        [TestCase(10, 1)]
+        [TestCase(11, 2)]
+        [TestCase(20, 2)]
+        public void Cooldown_SecondsLeft_RoundedUp(int ticks, int seconds)
+        {
+            using var stage = new BottomBarStage();
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + (uint)ticks);
+            SetReady(stage, "drink_rage", stage.Sim.CurrentTick + (uint)ticks);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Slots[0].SecondsLeft, Is.EqualTo(seconds));
+            Assert.That(stage.Snapshot.Slots[1].SecondsLeft, Is.EqualTo(seconds), "an item cools down with its skill");
+        }
+
+        /// <summary>Yura: autobattle dims nothing but what can't be used anyway.</summary>
+        [Test]
+        public void CanBeUsed_SameInEveryMode([Values] ControlMode mode)
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.SetControlMode(stage.Hero, mode);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry");
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            SetReady(stage, "battle_cry", stage.Sim.CurrentTick + 50);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Mode, Is.EqualTo(mode), "precondition");
+            Assert.That(stage.Snapshot.Slots[0].CanBeUsed, Is.True, "cooling down is drawn, not dimmed");
+            Assert.That(stage.Snapshot.Slots[0].CooldownLeft, Is.GreaterThan(0f));
+            Assert.That(stage.Snapshot.Slots[1].CanBeUsed, Is.False, "none left");
+        }
+
+        [Test]
+        public void BottomBar_LoneHeroDies_Empty()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
+
+            stage.Sim.RequestDamage(stage.Hero, 100000);
+            stage.Sim.Tick();
+            Read(stage);
+
+            Assert.That(stage.Snapshot.IsEmpty, Is.True);
+        }
+
+        [Test]
+        public void BottomBar_SelectedDies_ShowsNextSelected()
+        {
+            using var stage = new BottomBarStage(heroes: 2);
+            Read(stage);
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[0]), "precondition");
+
+            stage.Sim.RequestDamage(stage.Heroes[0], 100000);
+            stage.Sim.Tick();
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Heroes[1]));
+        }
+
+        [Test]
+        public void SameState_SameVersion_ChangedState_NewVersion()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            uint version = stage.Reader.Snapshot.Version;
+
+            Read(stage);
+            Assert.That(stage.Reader.Snapshot.Version, Is.EqualTo(version));
+
+            stage.SetSlot(stage.Hero, 29, skillKey: "battle_cry");
+            Read(stage);
+            Assert.That(stage.Reader.Snapshot.Version, Is.EqualTo(version + 1));
+        }
+
+        [Test]
+        public void ContentMissing_KeepsTheLastSnapshot()
+        {
+            using var stage = new BottomBarStage();
+            Read(stage);
+            using var content = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            stage.Sim.EntityManager.SetEnabled(content.GetSingletonEntity(), false);
+
+            Read(stage);
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero));
+        }
+
+        [Test]
+        public void BottomBarReader_NoAllocationSteadyState()
+        {
+            using var stage = new BottomBarStage();
+            stage.Sim.SetControlMode(stage.Hero, ControlMode.Manual);
+            stage.Sim.Give(stage.Hero, "rage_potion", 3);
+            stage.SetSlot(stage.Hero, 0, skillKey: "battle_cry", isLooped: true);
+            stage.SetSlot(stage.Hero, 1, itemKey: "rage_potion");
+            uint now = stage.Sim.CurrentTick;
+            SetReady(stage, "battle_cry", now + 100);
+            stage.Select();
+            using var clocks = stage.Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
+            var clock = clocks.GetSingletonEntity();
+            ReadFrames(stage, clock, now);
+            uint version = stage.Reader.Snapshot.Version;
+
+            Assert.That(() => ReadFrames(stage, clock, now), Is.Not.AllocatingGCMemory());
+
+            Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
+        }
+
+        /// <summary>100 frames, a tick each.</summary>
+        private void ReadFrames(BottomBarStage stage, Entity clock, uint tick)
+        {
+            for (uint i = 0; i < 100; i++)
+            {
+                stage.Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
+                stage.Reader.Read();
+            }
+        }
+
+        private void Read(BottomBarStage stage)
+        {
+            stage.Select();
+            stage.Reader.Read();
+        }
+
+        private void SetReady(BottomBarStage stage, string skillKey, uint tick)
+        {
+            new SkillCooldownEditor(stage.Sim.EntityManager.GetBuffer<SkillCooldown>(stage.Hero)).SetReadyTick(new ContentId(skillKey), tick);
+        }
+
+        private int CooldownTicks(BottomBarStage stage, string skillKey)
+        {
+            ref var content = ref stage.Sim.GetSingleton<ContentDatabase>().Blob.Value;
+            var stats = stage.Sim.EntityManager.GetComponentData<FinalStats>(stage.Hero).Value;
+            int baseTicks = content.Skills[content.FindSkill(new ContentId(skillKey))].CooldownTicks;
+            return stage.Sim.GetSingleton<CombatRules>().CalculateCooldownTicks(baseTicks, false, stats.AttackSpeed);
+        }
+
+        private SkillAsset Skill(string key, SkillTarget target, bool isPassive = false)
+        {
+            var skill = ScriptableObject.CreateInstance<SkillAsset>();
+            skill.name = key;
+            skill.Target = target;
+            skill.IsPassive = isPassive;
+            return skill;
+        }
+    }
+}

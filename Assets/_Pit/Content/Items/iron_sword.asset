@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: iron_sword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Iron sword
+  Description: A one-handed sword that adds attack.
+  Icon: {fileID: 21300000, guid: 5b2e33fdf27f66344b8d7aaa7dd3d8c1, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 1500

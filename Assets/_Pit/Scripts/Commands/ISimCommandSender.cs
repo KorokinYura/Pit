@@ -34,6 +34,9 @@ namespace Pit.Commands
 
         void OrderAttack(Entity character, Entity target);
 
+        /// <summary>Uses a skill-bar slot once by hand; the ids are what the player saw in the slot.</summary>
+        void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId);
+
         void SetControlMode(Entity character, ControlMode mode);
 
         /// <summary>The group's autobattle target mode.</summary>

@@ -166,7 +166,7 @@ MonoBehaviour:
   RandomSeed: 1
   LocationSpacing: 1000
   InventorySlotCount: 20
-  SkillBarSlotCount: 8
+  SkillBarSlotCount: 30
   StartingActiveCharacterLimit: 3
   DefaultHealThresholdPercent: 50
   MaxActiveQuests: 5

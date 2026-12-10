@@ -91,7 +91,6 @@ namespace Pit.Tests.Support
             Config.MaxZoom = 12f;
             Config.ZoomStep = 1f;
             Config.PanSpeed = 1f;
-            Config.SteerDistance = 1.5f;
             // The project's one number font (TextMeshPro's essential resources); an asset, so not destroyed with the rig.
             Config.NumberFont = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(NumberFontPath);
             Config.EnemyHitColor = Color.white;

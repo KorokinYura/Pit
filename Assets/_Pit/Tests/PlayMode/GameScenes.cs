@@ -1,10 +1,13 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
 using Pit.DevTools;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
@@ -14,6 +17,7 @@ using Pit.Sim.Locations;
 using Pit.Sim.Navigation;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
+using Pit.UI.BottomBar;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -128,6 +132,37 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation, Is.True, $"Quick start got the hero into the field within {EntrySeconds} s");
             Assert.That(HasLivingMember(watched.Group), Is.True, "the hero in the field is alive");
+        }
+
+        /// <summary>
+        /// The bottom bar is on the canvas and shows the selected character's first page, each slot with the icon of what
+        /// is in it, the lights of its looped slots and of autobattle running.
+        /// </summary>
+        public void AssertBarShown()
+        {
+            var bar = Object.FindAnyObjectByType<BottomBarView>();
+            Assert.That(bar, Is.Not.Null, "the bottom bar is on the canvas");
+            var selected = Container.Resolve<Selection>().Selected;
+            Assert.That(World.EntityManager.Exists(selected), Is.True, "a character is selected");
+            var assets = Container.Resolve<ContentAssetIndex>();
+            var skillBar = World.EntityManager.GetBuffer<SkillBarSlot>(selected, true);
+            Assert.That(skillBar.Length, Is.GreaterThanOrEqualTo(bar.Slots.Count));
+            Assert.That(bar.Slots, Is.Not.Empty);
+            bool isAnyFilled = false;
+            for (int i = 0; i < bar.Slots.Count; i++)
+            {
+                var icon = skillBar[i].ItemId.IsNone ? assets.SkillIcon(skillBar[i].SkillId) : assets.ItemIcon(skillBar[i].ItemId);
+                isAnyFilled |= icon != null;
+                Assert.That(bar.Slots[i].Icon.enabled, Is.EqualTo(icon != null), $"slot {i}");
+                if (icon != null)
+                {
+                    Assert.That(bar.Slots[i].Icon.sprite, Is.SameAs(icon), $"slot {i}");
+                }
+            }
+
+            Assert.That(isAnyFilled, Is.True, "the hero's starting skills are on the bar");
+            Assert.That(bar.Slots.Any(slot => slot.HasLight), Is.True, "a looped slot's light");
+            Assert.That(bar.Switch.HasLight, Is.True, "the autobattle switch's light");
         }
 
         /// <summary>Whether a group has a member that is not fallen.</summary>

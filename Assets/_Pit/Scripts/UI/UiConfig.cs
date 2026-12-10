@@ -1,0 +1,76 @@
+using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using TMPro;
+using UnityEngine;
+using UnityEngine.Serialization;
+
+namespace Pit.UI
+{
+    /// <summary>
+    /// Every look-and-feel value of the UI and its prefabs. Sizes are in art pixels (canvas units); the canvas draws each
+    /// as a whole number of screen pixels (<see cref="Common.UiScale"/>).
+    /// </summary>
+    [CreateAssetMenu(menuName = "Pit/UI Config")]
+    public sealed class UiConfig : ScriptableObject
+    {
+        [Header("Scale and text")]
+        [Tooltip("The UI is drawn at the largest whole scale at which the screen is at least this many pixels times it tall, at least 1.")]
+        [Min(1)]
+        public int ReferenceHeight;
+        [Tooltip("The pixel font the prefabs' texts are built with: a point-sampled bitmap font asset at its native size. A test checks the prefabs against it; nothing reads it at run time.")]
+        public TMP_FontAsset Font = null!;
+        [Tooltip("The font's native size: the prefabs' texts are built with it or a whole multiple of it, else its pixels blur. A test checks the prefabs against it; nothing reads it at run time.")]
+        [Min(1)]
+        public int TextSize;
+
+        [Header("Text colors")]
+        public Color TextColor;
+        [Tooltip("Bright: stack counts, the page number, health and mana values.")]
+        public Color DigitColor;
+        [Tooltip("Muted: a slot's hotkey digit.")]
+        public Color HotkeyColor;
+        [Tooltip("Not used yet: for the first text of a disabled control (Plan 05 M2).")]
+        public Color DisabledTextColor;
+        [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
+        public Color TextShadowColor;
+
+        [Header("Slots")]
+        [Tooltip("An item slot's background by rarity, indexed by the rarity value divided by 10 (common first).")]
+        public Color[] RarityColors = new Color[0];
+        public SkillRoleColors SkillRoleColors;
+        [Tooltip("An empty slot's background.")]
+        public Color EmptySlotColor;
+        [Tooltip("The dark part over a slot whose skill cools down; translucent.")]
+        public Color CooldownColor;
+        [Tooltip("Over a slot that can't be used; translucent.")]
+        public Color DimColor;
+        [Tooltip("Seconds of one lap of the light running round a looped slot; all looped slots run in phase.")]
+        [Min(0.1f)]
+        public float LoopLapSeconds;
+
+        [Header("Bottom bar")]
+        [Tooltip("The skill bar slots shown at once: one page.")]
+        [Min(1)]
+        public int SlotsPerPage;
+        [Tooltip("How long the reason of a refused action shows, in seconds.")]
+        public float RejectionSeconds;
+        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the screen's left edge to the latter.")]
+        [FormerlySerializedAs("RejectionGap")]
+        public float LineGap;
+        [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]
+        public float CooldownMessageSeconds;
+        public BottomBarView BottomBarPrefab = null!;
+        public Tooltip TooltipPrefab = null!;
+
+        [Header("Tooltip")]
+        [Tooltip("A longer text wraps.")]
+        public float TooltipTextWidth;
+        [Tooltip("The distance to what it stands over.")]
+        public float TooltipGap;
+
+        [Header("Windows")]
+        [Tooltip("One prefab per window id.")]
+        public WindowPrefab[] WindowPrefabs = new WindowPrefab[0];
+    }
+}

@@ -503,8 +503,8 @@ namespace Pit.Tests.DevTools
         }
 
         /// <summary>
-        /// The EventSystem's Submit (Enter) and Navigate (arrows) reach the focused element, and the game uses those keys
-        /// for following and steering: nothing in the panel may take keyboard focus.
+        /// The EventSystem's Submit (Enter) reaches the focused element, and the game uses that key for following:
+        /// nothing in the panel may take keyboard focus.
         /// </summary>
         [Test]
         public void Build_NoElementTakesKeyboardFocus()

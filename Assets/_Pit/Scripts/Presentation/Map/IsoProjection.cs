@@ -37,15 +37,6 @@ namespace Pit.Presentation.Map
             return ToLocalFromWorld(_scene.ViewRoot.TransformPoint(viewPosition));
         }
 
-        /// <summary>The normalized local direction that moves along a direction on the screen; zero for zero.</summary>
-        public float2 ToLocalDirection(Vector2 screenDirection)
-        {
-            var camera = _scene.Camera.transform;
-            var worldDirection = camera.right * screenDirection.x + camera.up * screenDirection.y;
-            var origin = _scene.Grid.transform.position;
-            return math.normalizesafe(ToLocalFromWorld(origin + worldDirection) - ToLocalFromWorld(origin));
-        }
-
         private float2 ToLocalFromWorld(Vector3 worldPosition)
         {
             var grid = _scene.Grid;

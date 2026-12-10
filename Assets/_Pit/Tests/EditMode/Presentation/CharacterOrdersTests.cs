@@ -3,6 +3,7 @@ using Pit.Commands;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Sim.AI;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -108,6 +109,25 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void UseSlot_AutoCharacter_SendsNothing()
+        {
+            _orders.UseSlot(_hero, 0, BattleCry());
+
+            Assert.That(_sim.CountEntitiesWith<UseSkillBarSlotRequest>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void UseSlot_ManualCharacter_SendsWhatWasSeen()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+
+            _orders.UseSlot(_hero, 2, BattleCry());
+
+            var request = _sim.GetSingleton<UseSkillBarSlotRequest>();
+            Assert.That((request.Character, request.Slot, request.SkillId, request.ItemId), Is.EqualTo((_hero, 2, new ContentId("battle_cry"), default(ContentId))));
+        }
+
+        [Test]
         public void ToggleAuto_FlipsMode()
         {
             _orders.ToggleAuto(_hero);
@@ -119,6 +139,11 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
 
             Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        private SkillBarSlot BattleCry()
+        {
+            return new SkillBarSlot { SkillId = new ContentId("battle_cry"), IsLooped = true };
         }
 
         private ControlMode ModeOf(Entity character)

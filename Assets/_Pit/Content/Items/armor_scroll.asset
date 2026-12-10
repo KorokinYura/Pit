@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: armor_scroll
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Armor scroll
+  Description: Enhances armor or a shield of its rank; failure destroys the item.
+  Icon: {fileID: 21300000, guid: 24cb358150d48a64091cff0816c1b00d, type: 3}
   Kind: 30
   MaxStack: 99
   Price: 2500

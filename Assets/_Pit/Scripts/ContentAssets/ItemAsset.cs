@@ -8,6 +8,15 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Item")]
     public sealed class ItemAsset : ScriptableObject
     {
+        [Header("Interface")]
+        [Tooltip("What the interface calls it; empty: its key. Presentation only, like the icon: no rule reads it.")]
+        public string DisplayName = "";
+        [TextArea]
+        [Tooltip("One line without numbers (they live in the fields below), shown in its tooltip.")]
+        public string Description = "";
+        [Tooltip("Empty: the interface draws an empty slot.")]
+        public Sprite? Icon;
+        [Header("Rules")]
         public ItemKind Kind;
         [Min(1)]
         public int MaxStack = 1;

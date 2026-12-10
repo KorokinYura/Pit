@@ -502,6 +502,28 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
         }
 
+        /// <summary>A save from before the skill bar grew: its slots keep their places and the new ones are empty.</summary>
+        [Test]
+        public void OldSave_ShorterBar_LoadsPaddedToSlotCount()
+        {
+            var save = SaveOf(world => world.SetSkillBarSlot(world.Hire("a", "warrior"), 7, "battle_cry", null, isLooped: true));
+            // A save holds only the filled slots, so one from an 8-slot bar is one with every index below 8.
+            Assert.That(save.Characters.Single().SkillBar.Select(slot => slot.Slot), Is.Not.Empty.And.All.LessThan(8), "precondition: an 8-slot bar's save");
+            using var sim = new SimTestWorld(ticks: 1);
+
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(sim.FindCharacter("a"));
+            Assert.That(bar.Length, Is.EqualTo(30));
+            for (int i = 0; i < bar.Length; i++)
+            {
+                Assert.That(bar[i].SkillId, Is.EqualTo(i == 7 ? new ContentId("battle_cry") : default), $"slot {i}");
+                Assert.That(bar[i].ItemId.IsNone, Is.True, $"slot {i}");
+                Assert.That(bar[i].IsLooped, Is.EqualTo(i == 7), $"slot {i}");
+            }
+        }
+
         /// <summary>
         /// The serializer already refuses an integer or an unknown name in the JSON; the loader takes any SaveGame, so it
         /// checks the value itself.

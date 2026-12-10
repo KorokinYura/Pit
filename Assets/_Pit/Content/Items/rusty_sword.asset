@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: rusty_sword
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Rusty sword
+  Description: A worn one-handed sword that adds attack.
+  Icon: {fileID: 21300000, guid: 4e5f04f376e3d7f40b8496515ac40e21, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 300

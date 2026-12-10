@@ -1,0 +1,512 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.Authoring;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.Common;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools.Constraints;
+using UnityEngine.UI;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI
+{
+    public sealed class BottomBarViewTests
+    {
+        private const float ScreenWidth = 1366f;
+
+        private BottomBarStage _stage = null!;
+
+        [SetUp]
+        public void CreateStage()
+        {
+            _stage = new BottomBarStage();
+        }
+
+        [TearDown]
+        public void DisposeStage()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void View_MakesSlotsPerPage_AllWired()
+        {
+            int perPage = _stage.Ui.Config.SlotsPerPage;
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            for (int i = 0; i < BottomBarStage.SlotCount; i++)
+            {
+                _stage.SetSlot(_stage.Hero, i, itemKey: "rage_potion");
+            }
+
+            Assert.That(_stage.View.Slots, Has.Count.EqualTo(perPage));
+            Assert.That(_stage.View.Slots, Is.Unique);
+            for (int page = 0; page < 3; page++)
+            {
+                _stage.Refresh();
+                for (int i = 0; i < perPage; i++)
+                {
+                    _stage.Orders.Sent.Clear();
+                    _stage.Click(_stage.View.Slots[i]);
+                    Assert.That(_stage.Orders.Sent.Select(sent => sent.Slot), Is.EqualTo(new[] { page * perPage + i }));
+                    Assert.That(_stage.View.Slots[i].Icon.sprite, Is.Not.Null);
+                }
+
+                _stage.Click(_stage.View.PageDown);
+            }
+        }
+
+        [Test]
+        public void ManaBar_HiddenWithoutMana()
+        {
+            _stage.Refresh();
+
+            Assert.That(_stage.View.ManaBar.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void SlotsPerPage_DividesSkillBarSlotCount()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            using var subscene = new SimulationSubscene();
+            int slots = subscene.Find<SimConfigAuthoring>().SkillBarSlotCount;
+
+            Assert.That(slots, Is.EqualTo(30));
+            Assert.That(config.SlotsPerPage, Is.EqualTo(10));
+            Assert.That(slots % config.SlotsPerPage, Is.Zero, "whole pages");
+        }
+
+        [Test]
+        public void BottomBar_FitsAt1366([Values(1, 2)] int scale)
+        {
+            var bar = (RectTransform)_stage.View.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_stage.View.Slots[0].transform.parent);
+            float half = ScreenWidth / scale / 2f;
+            var corners = new Vector3[4];
+
+            Assert.That(bar.anchorMin, Is.EqualTo(new Vector2(0.5f, 0f)), "centered at the bottom");
+            Assert.That(bar.anchorMax, Is.EqualTo(new Vector2(0.5f, 0f)));
+            Assert.That(bar.anchoredPosition, Is.EqualTo(Vector2.zero));
+            foreach (var graphic in bar.GetComponentsInChildren<Graphic>())
+            {
+                graphic.rectTransform.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    float x = Mathf.Abs(bar.InverseTransformPoint(corner).x);
+                    Assert.That(x, Is.LessThanOrEqualTo(half), graphic.name);
+                    Assert.That(x, Is.LessThanOrEqualTo(bar.rect.width / 2f + 0.01f), $"{graphic.name} is inside the bar's own rect");
+                }
+            }
+        }
+
+        [Test]
+        public void UnchangedSnapshot_WritesNothing()
+        {
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            _stage.Sim.Give(_stage.Hero, "rage_potion", 5);
+            _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
+            _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");
+            _stage.Refresh();
+            var view = _stage.View;
+            Assert.That(view.Slots[0].Count.text, Is.EqualTo("5"), "precondition: drawn");
+            Assert.That(view.Name.text, Is.EqualTo("hero0"), "precondition: drawn");
+            // Marks any write would undo.
+            view.Slots[0].Count.text = "mark";
+            view.Slots[0].Back.color = Color.magenta;
+            view.Slots[1].Back.color = Color.magenta;
+            view.Name.text = "mark";
+            view.HealthText.text = "mark";
+            view.HealthFill.fillAmount = 0.123f;
+            view.PageNumber.text = "mark";
+
+            _stage.Refresh();
+            Assert.That(view.Slots[1].Back.color, Is.EqualTo(Color.magenta), "the same snapshot");
+
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry");
+            _stage.Refresh();
+            Assert.That(view.Slots[1].Back.color, Is.Not.EqualTo(Color.magenta), "the slot that changed is drawn");
+            Assert.That(view.Slots[0].Back.color, Is.EqualTo(Color.magenta), "the rest is not written");
+            Assert.That(view.Slots[0].Count.text, Is.EqualTo("mark"));
+            Assert.That(view.Name.text, Is.EqualTo("mark"));
+            Assert.That(view.HealthText.text, Is.EqualTo("mark"));
+            Assert.That(view.HealthFill.fillAmount, Is.EqualTo(0.123f));
+            Assert.That(view.PageNumber.text, Is.EqualTo("mark"));
+        }
+
+        [Test]
+        public void HealthAndSwitchDrawn_EmptyWithNobodySelected()
+        {
+            _stage.Sim.RequestDamage(_stage.Hero, 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            var view = _stage.View;
+            var snapshot = _stage.Snapshot;
+
+            Assert.That(view.HealthText.text, Is.EqualTo($"{snapshot.Health} / {snapshot.MaxHealth}"));
+            Assert.That(view.HealthFill.fillAmount, Is.EqualTo((float)snapshot.Health / snapshot.MaxHealth));
+            Assert.That(view.Switch.Control.interactable, Is.True);
+            var glyph = view.Switch.transform.Find("Glyph").GetComponent<Image>();
+            Assert.That(glyph.sprite.name, Is.EqualTo("icon_auto"));
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            _stage.Refresh();
+            Assert.That(glyph.sprite.name, Is.EqualTo("icon_auto"), "in both modes; only the light tells them apart");
+            Assert.That(view.Switch.HasLight, Is.False);
+            Assert.That(view.InventoryButton.interactable, Is.False, "no such window yet");
+
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Refresh();
+            Assert.That(view.Name.text, Is.Empty);
+            Assert.That(view.HealthText.text, Is.Empty);
+            Assert.That(view.HealthFill.fillAmount, Is.Zero);
+            Assert.That(view.Switch.Control.interactable, Is.False);
+            Assert.That(view.Switch.HasLight, Is.False);
+        }
+
+        [Test]
+        public void Slot_BackByRarityOrRole_CountAndDim()
+        {
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");
+            _stage.Refresh();
+            var config = _stage.Ui.Config;
+            var slots = _stage.View.Slots;
+
+            Assert.That(slots[0].Back.color, Is.EqualTo(config.SkillRoleColors.Buff));
+            Assert.That(slots[0].Dim.enabled, Is.False);
+            Assert.That(slots[0].Count.enabled, Is.False, "a skill has no count");
+            Assert.That(slots[0].Cooldown.enabled, Is.False);
+            Assert.That(slots[1].Back.color, Is.EqualTo(config.RarityColors[0]));
+            Assert.That(slots[1].Dim.enabled, Is.True, "none left");
+            Assert.That(slots[1].Count.text, Is.EqualTo("0"));
+            Assert.That(slots[2].Back.color, Is.EqualTo(config.EmptySlotColor));
+            Assert.That(slots[2].Dim.enabled, Is.False);
+        }
+
+        [Test]
+        public void LoopLight_CyclesFrames_NoAllocation()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry", isLooped: true);
+            _stage.SetSlot(_stage.Hero, 5, skillKey: "whirlwind", isLooped: true);
+            _stage.SetSlot(_stage.Hero, 6, skillKey: "second_wind");
+            _stage.Refresh();
+            var view = _stage.View;
+            float lap = _stage.Ui.Config.LoopLapSeconds;
+            int frames = view.LoopFrames.Length;
+            Assert.That(frames, Is.EqualTo(view.AutoFrames.Length));
+
+            // One lap and a bit, in the middle of each frame.
+            for (int i = 0; i < frames + 2; i++)
+            {
+                view.Animate((i + 0.5f) * lap / frames);
+                Assert.That(view.Slots[0].Light.sprite, Is.SameAs(view.LoopFrames[i % frames]));
+                Assert.That(view.Slots[5].Light.sprite, Is.SameAs(view.LoopFrames[i % frames]), "in phase");
+                Assert.That(view.Switch.Light.sprite, Is.SameAs(view.AutoFrames[i % frames]));
+            }
+
+            Assert.That(view.Slots[0].Light.enabled, Is.True);
+            Assert.That(view.Slots[6].Light.enabled, Is.False, "not looped");
+            Assert.That(view.Switch.Light.enabled, Is.True, "autobattle");
+
+            Assert.That(() => AnimateLap(lap, frames), Is.Not.AllocatingGCMemory());
+
+            _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
+            _stage.Refresh();
+            Assert.That(view.Switch.Light.enabled, Is.False, "manual control");
+        }
+
+        [Test]
+        public void HotkeyDigit_UsesHotkeyColor_CountUsesDigitColor()
+        {
+            var config = _stage.Ui.Config;
+            Assert.That(_stage.View.Slots.Select(slot => slot.Hotkey.text), Is.EqualTo(new[] { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0" }));
+            foreach (var slot in _stage.View.Slots)
+            {
+                Assert.That(slot.Hotkey.color, Is.EqualTo(config.HotkeyColor));
+                Assert.That(slot.Count.color, Is.EqualTo(config.DigitColor));
+            }
+
+            Assert.That(_stage.View.PageNumber.color, Is.EqualTo(config.DigitColor));
+            Assert.That(_stage.View.HealthText.color, Is.EqualTo(config.DigitColor));
+            using var wide = new BottomBarStage(slotsPerPage: 12);
+            Assert.That(wide.View.Slots[10].Hotkey.text, Is.Empty, "no key past the tenth");
+        }
+
+        [Test]
+        public void Hover_ShowsTooltipOnTheCanvas_LeavingHidesIt()
+        {
+            _stage.SetSlot(_stage.Hero, 9, skillKey: "battle_cry");
+            _stage.Refresh();
+            var tooltip = _stage.Tooltip;
+
+            _stage.Hover(_stage.View.Slots[8]);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "an empty slot has none");
+
+            _stage.Hover(_stage.View.Slots[9]);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo(_stage.Assets.SkillName(new ContentId("battle_cry"))));
+            var rect = (RectTransform)tooltip.transform;
+            var canvas = ((RectTransform)_stage.Ui.Canvas.transform).rect;
+            Assert.That(rect.rect.width, Is.GreaterThan(0f));
+            Assert.That(rect.anchoredPosition.x, Is.GreaterThanOrEqualTo(0f));
+            Assert.That(rect.anchoredPosition.x + rect.rect.width, Is.LessThanOrEqualTo(canvas.width));
+            Assert.That(rect.anchoredPosition.y + rect.rect.height, Is.LessThanOrEqualTo(canvas.height));
+
+            ExecuteEvents.Execute(_stage.View.Slots[9].gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>After a click the pointer is still on the slot, so a refusal's reason comes while the tooltip shows; the other way round too.</summary>
+        [Test]
+        public void Tooltip_LeavesTheBarAndTheRejectionFree([Values(0, 9)] int place, [Values] bool isRejectionFirst)
+        {
+            _stage.SetSlot(_stage.Hero, place, skillKey: "battle_cry");
+            _stage.Refresh();
+            var view = _stage.View;
+            if (isRejectionFirst)
+            {
+                view.ShowRejection("The reason of a refusal, long enough to lie over the first slots and the last");
+            }
+
+            _stage.Hover(view.Slots[place]);
+            if (!isRejectionFirst)
+            {
+                AssertApart(_stage.Tooltip, view);
+                view.ShowRejection("The reason of a refusal, long enough to lie over the first slots and the last");
+            }
+
+            AssertApart(_stage.Tooltip, view);
+            AssertApart(_stage.Tooltip, view.Rejection.transform);
+            view.HideRejection();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(Bounds(_stage.Tooltip).yMin, Is.LessThan(Bounds(view).yMax + 10f), "back down to the bar");
+        }
+
+        /// <summary>At scale 1 a canvas unit is a pixel: a glyph off it would draw unevenly.</summary>
+        [Test]
+        public void Texts_LieOnWholePixels()
+        {
+            var view = _stage.View;
+            _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
+            _stage.Refresh();
+            var texts = new[] { view.Name, view.HealthText, view.PageNumber, view.RejectionText, view.CooldownText, view.Slots[0].Count, view.Slots[0].Hotkey, view.Slots[1].Hotkey, _stage.Tooltip.Name, _stage.Tooltip.Description };
+            _stage.Hover(view.Slots[0]);
+            foreach (string value in new[] { "1", "i", "11", "9 / 10", "98 / 105", "A refusal.", "Another refusal." })
+            {
+                view.ShowRejection(value);
+                view.ShowCooldown(value, 12);
+                foreach (var text in texts)
+                {
+                    text.SetText(value);
+                    text.ForceMeshUpdate();
+                    foreach (var quad in Quads(text))
+                    {
+                        var point = view.transform.InverseTransformPoint(text.transform.TransformPoint(quad.Corner));
+                        Assert.That(point.x, Is.EqualTo(Mathf.Round(point.x)).Within(0.05f), $"{text.name} '{value}' x");
+                        Assert.That(point.y, Is.EqualTo(Mathf.Round(point.y)).Within(0.05f), $"{text.name} '{value}' y");
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void SlotDigits_AreRingedInTheShadowColor()
+        {
+            var slot = _stage.View.Slots[0];
+            Canvas.ForceUpdateCanvases();
+            foreach (var text in new[] { slot.Hotkey, slot.Count })
+            {
+                text.enabled = true;
+                text.SetText("12");
+                text.ForceMeshUpdate();
+                var quads = Quads(text);
+                var face = quads.Where(quad => quad.Color.Equals((Color32)text.color)).Select(quad => quad.Corner).ToList();
+                Assert.That(face, Has.Count.EqualTo(2), text.name);
+                var ring = quads.Take(quads.Count - face.Count).ToList();
+                Assert.That(ring.Select(quad => quad.Color), Has.All.EqualTo(new Color32(9, 7, 20, 255)), "the ring is drawn first, under the face");
+                var around = from digit in face
+                    from x in new[] { -1, 0, 1 }
+                    from y in new[] { -1, 0, 1 }
+                    where x != 0 || y != 0
+                    select digit + new Vector3(x, y, 0f);
+                Assert.That(ring.Select(quad => quad.Corner), Is.EquivalentTo(around), text.name);
+            }
+        }
+
+        [Test]
+        public void LongName_EndsWithAnEllipsis_ClearOfTheValue()
+        {
+            var view = _stage.View;
+            view.HealthText.SetText("99999 / 99999");
+
+            Assert.That(view.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.HealthText.preferredWidth, Is.LessThanOrEqualTo(view.HealthText.rectTransform.rect.width));
+            Assert.That(Bounds(view.Name).Overlaps(Bounds(view.HealthText)), Is.False);
+            view.Name.SetText("A name far too long for the bar");
+            view.Name.ForceMeshUpdate();
+            Assert.That(view.Name.textInfo.characterInfo.Take(view.Name.textInfo.characterCount).Select(info => info.character), Does.Contain('\u2026'));
+        }
+
+        [Test]
+        public void DragIcon_IsOverEverything()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.Refresh();
+            _stage.Unlock();
+            new GameObject("Window", typeof(RectTransform)).transform.SetParent(_stage.Ui.Canvas.transform, false);
+
+            _stage.BeginDrag(_stage.View.Slots[0]);
+
+            var icon = _stage.View.DragIcon.transform;
+            Assert.That(icon.parent, Is.SameAs(_stage.Ui.Canvas.transform));
+            Assert.That(icon.GetSiblingIndex(), Is.EqualTo(icon.parent.childCount - 1));
+        }
+
+        /// <summary>The input module drops only a pointer that is no longer a click, and clicks one that still is.</summary>
+        [Test]
+        public void Drag_IsNoClick()
+        {
+            _stage.Unlock();
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Right, eligibleForClick = true };
+            _stage.View.Slots[0].OnBeginDrag(pointer);
+            Assert.That(pointer.eligibleForClick, Is.True, "the right button drags nothing");
+
+            pointer.button = PointerEventData.InputButton.Left;
+            _stage.View.Slots[0].OnBeginDrag(pointer);
+            Assert.That(pointer.eligibleForClick, Is.False);
+        }
+
+        /// <summary>The layout is locked: there is no drag, so a press that moves is let go as an ordinary click.</summary>
+        [Test]
+        public void Locked_PressThatMoves_IsAClick()
+        {
+            _stage.SetSlot(_stage.Hero, 0, skillKey: "battle_cry");
+            _stage.Refresh();
+
+            Assert.That(_stage.BeginDrag(_stage.View.Slots[0]), Is.True);
+            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void Lock_LooksAsItIs_TooltipSaysWhatItDoes()
+        {
+            _stage.Refresh();
+            var layoutLock = _stage.View.Lock;
+            var tooltip = _stage.Tooltip;
+            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Closed));
+            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.ClosedHover));
+            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.ClosedPressed));
+
+            _stage.Hover(layoutLock);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Skill bar locked"));
+            AssertApart(tooltip, _stage.View);
+
+            _stage.Unlock();
+            Assert.That(tooltip.Name.text, Is.EqualTo("Skill bar unlocked"), "the tooltip on show follows");
+            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Open));
+            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.OpenHover));
+            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.OpenPressed));
+
+            _stage.View.ShowRejection("The reason of a refusal, long enough to lie over the lock as well as over the slots");
+            AssertApart(tooltip, _stage.View.Rejection.transform);
+            ExecuteEvents.Execute(layoutLock.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>The narrowest canvas, too: over the bar's top it can't overlap the bar, however narrow the screen.</summary>
+        [Test]
+        public void CooldownMessage_AtTheLeftEdge_JustOverTheBar_TakesNoPointer()
+        {
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(560f, 384f);
+            _stage.Refresh();
+            var view = _stage.View;
+
+            view.ShowCooldown("Battle Cry", 12);
+
+            Assert.That(view.CooldownLine.activeSelf, Is.True);
+            Assert.That(view.CooldownText.text, Is.EqualTo("Battle Cry: 12 s"));
+            var canvas = Bounds(_stage.Ui.Canvas);
+            var line = Bounds(view.CooldownLine.transform);
+            Assert.That(line.xMin, Is.InRange(canvas.xMin, canvas.xMin + 10f), "the left edge");
+            Assert.That(line.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "just over the bar");
+            Assert.That(line.width, Is.GreaterThan(view.CooldownText.preferredWidth));
+            AssertApart(view.CooldownLine.transform, view);
+            Assert.That(view.CooldownLine.GetComponentsInChildren<Graphic>(true), Has.All.Matches<Graphic>(graphic => !graphic.raycastTarget));
+            Assert.That(view.CooldownLine.transform.parent, Is.SameAs(_stage.Ui.Canvas.transform));
+
+            view.HideCooldown();
+            Assert.That(view.CooldownLine.activeSelf, Is.False);
+        }
+
+        /// <summary>The layout the art manifest's bar block says.</summary>
+        [Test]
+        public void VitalsAndLock_LieWhereTheManifestSays()
+        {
+            var bar = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["bar"]!;
+            var vitals = bar["vitals"]!;
+            var health = (RectTransform)_stage.View.HealthFill.transform.parent;
+
+            AssertPlace(health, vitals["hp"]!["x"]!, vitals["y"]!, vitals["hp"]!["w"]!, vitals["h"]!);
+            AssertPlace((RectTransform)_stage.View.ManaBar.transform, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
+            var place = bar["layoutLock"]!;
+            AssertPlace(_stage.View.Lock.Rect, place["x"]!, place["y"]!, place["w"]!, place["h"]!);
+            float inset = (float)vitals["fillInset"]!;
+            Assert.That(_stage.View.HealthFill.rectTransform.rect.size, Is.EqualTo(health.rect.size - new Vector2(2f * inset, 2f * inset)));
+        }
+
+        /// <summary>A rect from its parent's top left, as the manifest gives it.</summary>
+        private void AssertPlace(RectTransform rect, JToken x, JToken y, JToken width, JToken height)
+        {
+            Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)), rect.name);
+            Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2((float)x, -(float)y)), rect.name);
+            Assert.That(rect.rect.size, Is.EqualTo(new Vector2((float)width, (float)height)), rect.name);
+        }
+
+        private void AssertApart(Component one, Component other)
+        {
+            Assert.That(Bounds(one).Overlaps(Bounds(other)), Is.False, $"{one.name} {Bounds(one)} and {other.name} {Bounds(other)}");
+        }
+
+        private Rect Bounds(Component component)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)component.transform).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        /// <summary>A text's drawn glyphs, in drawing order: the bottom left corner and the color.</summary>
+        private List<(Vector3 Corner, Color32 Color)> Quads(TMP_Text text)
+        {
+            var vertices = text.mesh.vertices;
+            var colors = text.mesh.colors32;
+            var quads = new List<(Vector3, Color32)>();
+            for (int i = 0; i < vertices.Length; i += 4)
+            {
+                if (vertices[i] != vertices[i + 2])
+                {
+                    quads.Add((vertices[i], colors[i]));
+                }
+            }
+
+            return quads;
+        }
+
+        private void AnimateLap(float lap, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                _stage.View.Animate((i + 0.5f) * lap / frames);
+            }
+        }
+    }
+}

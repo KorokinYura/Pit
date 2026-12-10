@@ -1,0 +1,998 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Pit.Tests.AI
+{
+    /// <summary>
+    /// A skill-bar slot used once by hand. The heroes arrive in the arena at (1.5, 1.5) and, unless a test says otherwise,
+    /// are on manual control in the watched group; enemies don't decide. Bodies are 0.3 in radius, whirlwind reaches 0.5.
+    /// </summary>
+    public sealed class HandUseTests
+    {
+        private const int Slot = 1;
+        private const int OtherSlot = 2;
+        private const int SwingSlot = 3;
+        private const int SwingTicks = 6;
+
+        [Test]
+        public void UseSlot_SelfBuff_UsedNextTick()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
+            Assert.That(IsWaiting(sim, hero), Is.False, "used once");
+            Assert.That(Rejections(sim), Is.Empty);
+        }
+
+        [Test]
+        public void UseSlot_OnCooldown_RefusedAndNotRemembered([Values] bool isItem)
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            if (isItem)
+            {
+                PutItem(sim, hero, Slot, "rage_potion");
+                sim.Give(hero, "rage_potion", 1);
+            }
+            else
+            {
+                PutSkill(sim, hero, Slot, "drink_rage");
+            }
+
+            // The tick that handles the click is the last one before it is ready.
+            uint ready = SetCooling(sim, hero, "drink_rage", 2);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertRefused(sim, hero, "Not ready yet.");
+            TickUntil(sim, ready + 2);
+            AssertNotUsed(sim, hero, "drink_rage");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertUsedNow(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_OnCooldown_ReadyInItsTick_Used()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutCoolingSkill(sim, hero, Slot, "drink_rage", 1);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+        }
+
+        /// <summary>A use that can't be accepted replaces nothing.</summary>
+        [Test]
+        public void UseSlot_OnCooldown_KeepsTheWaitingUse()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            PutCoolingSkill(sim, hero, OtherSlot, "second_wind", 100);
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            Click(sim, hero, OtherSlot);
+            sim.Tick();
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Not ready yet." }));
+            TickUntil(sim, landed);
+
+            AssertUsedNow(sim, hero, "drink_rage");
+        }
+
+        /// <summary>The skill cools down again while the use waits for the swing: it is refused, not kept for later.</summary>
+        [Test]
+        public void UseSlot_NotReadyWhenTheSwingEnds_Refused()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            SetCooling(sim, hero, "drink_rage", 100);
+
+            TickUntil(sim, landed);
+
+            AssertRefused(sim, hero, "Not ready yet.");
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_WhileSwinging_UsedAfterSwing()
+        {
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = 3;
+            using var sim = HandUseWorld(content);
+            var hero = Hero(sim);
+            PutSkill(sim, hero, OtherSlot, "battle_cry");
+            PutSkill(sim, hero, Slot, "drink_rage");
+            Click(sim, hero, OtherSlot);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.True, "precondition: it swings");
+
+            Click(sim, hero, Slot);
+            sim.Tick(3);
+            AssertNotUsed(sim, hero, "drink_rage");
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True, "the swing in progress landed");
+        }
+
+        [Test]
+        public void UseSlot_EnemySkill_TargetsAttackOrderTarget()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            var (_, farther) = TwoRatsInRange(sim);
+
+            sim.Queue(new ManualAttackRequest { Character = hero, Target = farther });
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "whirlwind");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(farther));
+        }
+
+        [Test]
+        public void UseSlot_EnemySkill_OrderTargetOutOfRange_NearestInRange()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            var (nearest, _) = TwoRatsInRange(sim);
+            var outOfRange = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+
+            sim.Queue(new ManualAttackRequest { Character = hero, Target = outOfRange });
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "whirlwind");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
+        }
+
+        [Test]
+        public void UseSlot_EnemySkill_NoOrder_NearestInRange()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            var (nearest, _) = TwoRatsInRange(sim);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "whirlwind");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
+        }
+
+        [Test]
+        public void UseSlot_EnemySkill_NoneInRange_RefusedWithReason()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "whirlwind");
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.Tick();
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "No target in range.");
+            AssertNotUsed(sim, hero, "whirlwind");
+        }
+
+        [Test]
+        public void UseSlot_AllySkill_LowestHealthShare()
+        {
+            using var sim = HandUseWorld(Content());
+            var caster = sim.Hire("caster", "warrior");
+            var lowHealth = sim.Hire("low health", "warrior");
+            var lowShare = sim.Hire("low share", "warrior");
+            var outOfRange = sim.Hire("out of range", "warrior");
+            Send(sim, "arena", caster, lowHealth, lowShare, outOfRange);
+            PutSkill(sim, caster, Slot, "mend");
+            SetHealth(sim, caster, 50, 100);
+            SetHealth(sim, lowHealth, 40, 100);
+            SetHealth(sim, lowShare, 60, 200);
+            SetHealth(sim, outOfRange, 1, 100);
+            sim.Teleport(outOfRange, new float2(8.5f, 8.5f));
+
+            Click(sim, caster, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, caster, "mend");
+            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(lowShare), "60 of 200 is a lower share than 40 of 100");
+        }
+
+        [Test]
+        public void UseSlot_AllyTie_LowerIdWins()
+        {
+            using var sim = HandUseWorld(Content());
+            var lowerId = sim.Hire("lower id", "warrior");
+            var caster = sim.Hire("caster", "warrior");
+            // The caster is first in its group.
+            Send(sim, "arena", caster, lowerId);
+            PutSkill(sim, caster, Slot, "mend");
+            SetHealth(sim, caster, 50, 100);
+            SetHealth(sim, lowerId, 100, 200);
+
+            Click(sim, caster, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, caster, "mend");
+            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(lowerId), "the same share");
+        }
+
+        /// <summary>The death outcomes are off, so the dead member is still a unit here, with the lowest share.</summary>
+        [Test]
+        public void UseSlot_AllySkill_DeadMember_NotPicked()
+        {
+            using var sim = HandUseWorld(Content());
+            var caster = sim.Hire("caster", "warrior");
+            var hurt = sim.Hire("hurt", "warrior");
+            var dead = sim.Hire("dead", "warrior");
+            Send(sim, "arena", caster, hurt, dead);
+            PutSkill(sim, caster, Slot, "mend");
+            sim.DisableSystem<CharacterDeathSystem>();
+            SetHealth(sim, hurt, 40, 100);
+            SetHealth(sim, dead, 0, 100);
+            sim.EntityManager.SetComponentEnabled<Dead>(dead, true);
+
+            Click(sim, caster, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, caster, "mend");
+            Assert.That(SwingOf(sim, caster).Target, Is.EqualTo(hurt));
+        }
+
+        [Test]
+        public void UseSlot_AllySkill_Alone_OnItself()
+        {
+            using var sim = HandUseWorld(Content());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "mend");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "mend");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(hero));
+        }
+
+        [Test]
+        public void UseSlot_Consumable_UsesOneItem()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 3);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2));
+            Assert.That(HasEffect(sim, hero, "rage_fx"), Is.True);
+        }
+
+        [Test]
+        public void UseSlot_ItemRanOut_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        [Test]
+        public void UseSlot_ItemGoneWhilePending_Refused()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            uint landed = StartSwing(sim, hero);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+            sim.Unload(hero);
+            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(0), "precondition: unloaded");
+            TickUntil(sim, landed);
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        /// <summary>Waiting wouldn't help, so it isn't "Not ready yet.".</summary>
+        [Test]
+        public void UseSlot_ItemRanOut_OnCooldown_NoneLeft()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            SetCooling(sim, hero, "drink_rage", 100);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        [Test]
+        public void UseSlot_ItemGoneAndOnCooldownWhilePending_NoneLeft()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 1);
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            sim.Unload(hero);
+            SetCooling(sim, hero, "drink_rage", 100);
+
+            TickUntil(sim, landed);
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        /// <summary>The move order cancels the swing the use waits for.</summary>
+        [Test]
+        public void UseSlot_WhileSwinging_MoveOrder_UsedAndWalks()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.OrderManualMove(hero, new float2(1.5f, 2.5f));
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Move));
+        }
+
+        [Test]
+        public void UseSlot_WhileSwinging_AttackTargetDies_StillUsed()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            sim.OrderManualAttack(hero, rat);
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.Attack), "precondition: it is to attack the rat");
+            sim.RequestDamage(rat, 1000);
+            sim.Tick(2);
+            Assert.That(OrderOf(sim, hero).Kind, Is.EqualTo(ManualOrderKind.None), "precondition: the rat is dead");
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use still waits");
+            TickUntil(sim, landed);
+
+            AssertUsedNow(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_SwingingSkill_MoveOrder_SwingCancelled()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            uint landed = StartSwing(sim, hero);
+            uint ready = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(hero)).GetReadyTick(new ContentId("battle_cry"));
+
+            sim.OrderManualMove(hero, new float2(1.5f, 2.5f));
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(hero), Is.False);
+            TickUntil(sim, landed + 1);
+
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.False, "no effect");
+            Assert.That(ready, Is.GreaterThan(sim.CurrentTick), "the cooldown stays spent");
+            Assert.That(IsWaiting(sim, hero), Is.False, "and it is not tried again");
+        }
+
+        /// <summary>Only clicks of one tick count as a double click; a second one in the next tick is a use of its own.</summary>
+        [Test]
+        public void UseSlot_TwiceInConsecutiveTicks_SecondRefused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 3);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertUsedNow(sim, hero, "drink_rage");
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Not ready yet.");
+            sim.Tick(40);
+            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+        }
+
+        [Test]
+        public void UseSlot_NewerUse_ReplacesPending()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            PutSkill(sim, hero, OtherSlot, "second_wind");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the first use waits");
+
+            Click(sim, hero, OtherSlot);
+            TickUntil(sim, landed);
+            AssertUsedNow(sim, hero, "second_wind");
+            sim.Tick(2);
+
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_GroupUnwatchedWhilePending_Dropped()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.Observe(Entity.Null);
+            Assert.That(IsWaiting(sim, hero), Is.False);
+            sim.Observe(GroupOf(sim, hero));
+            TickUntil(sim, landed + 2);
+
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        /// <summary>The player clicks on what the last tick showed: a character that died in it.</summary>
+        [Test]
+        public void UseSlot_CharacterDiedSameTick_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = HeroWithFriend(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.RequestDamage(hero, 100000);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Fallen>(hero), Is.True, "precondition: it died");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Character is dead." }));
+        }
+
+        [Test]
+        public void UseSlot_DiesWhilePending_Dropped()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = HeroWithFriend(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.RequestDamage(hero, 100000);
+            sim.Tick();
+            sim.Rejoin(GroupOf(sim, hero));
+            Assert.That(sim.EntityManager.HasComponent<ManualOrder>(hero), Is.True, "precondition: it is back");
+            Assert.That(IsWaiting(sim, hero), Is.False);
+            TickUntil(sim, landed + 2);
+
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_SlotChangedSinceSeen_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = Slot, SkillId = new ContentId("second_wind") });
+            sim.Tick();
+
+            AssertRefused(sim, hero, "The skill bar changed.");
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        /// <summary>It names nothing, so only the range check refuses it like this: an empty slot has its own reason.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UseSlot_NoSuchSlot_Refused(bool isPastEnd)
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            int slot = isPastEnd ? sim.EntityManager.GetBuffer<SkillBarSlot>(hero, true).Length : -1;
+
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = slot });
+            sim.Tick();
+
+            AssertRefused(sim, hero, "The skill bar changed.");
+        }
+
+        /// <summary>An empty slot names nothing to use, so it must not wipe a use that waits.</summary>
+        [Test]
+        public void UseSlot_EmptySlot_RefusedAndKeepsPending()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            Click(sim, hero, OtherSlot);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "The skill bar slot is empty." }));
+            Assert.That(IsWaiting(sim, hero), Is.True);
+        }
+
+        /// <summary>A skill removed from content since the slot was filled.</summary>
+        [Test]
+        public void UseSlot_UnknownSkill_RefusedWithReason()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "no_such_skill");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "This slot can't be used.");
+        }
+
+        [Test]
+        public void UseSlot_TwiceSameTick_OnceUsed_NoMessage()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+            sim.Give(hero, "rage_potion", 3);
+
+            Click(sim, hero, Slot);
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(Rejections(sim), Is.Empty);
+            sim.Tick(40);
+            Assert.That(CountOf(sim, hero, "rage_potion"), Is.EqualTo(2), "one potion, also once the cooldown is over");
+        }
+
+        [Test]
+        public void UseSlot_RefusedTwiceSameTick_OneMessage()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutItem(sim, hero, Slot, "rage_potion");
+
+            Click(sim, hero, Slot);
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "None left.");
+        }
+
+        /// <summary>Requests are handled in slot order, whatever the order of the clicks.</summary>
+        [Test]
+        public void UseSlot_TwoSlotsSameTick_LowerSlotUsed([Values(false, true)] bool reversed)
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            PutSkill(sim, hero, OtherSlot, "second_wind");
+
+            Click(sim, hero, reversed ? OtherSlot : Slot);
+            Click(sim, hero, reversed ? Slot : OtherSlot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Already using a slot." }));
+        }
+
+        [Test]
+        public void UseSlot_OnAutobattle_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.SetControlMode(hero, ControlMode.Auto);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Character is not under manual control.");
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void SwitchToAuto_DropsPendingUse()
+        {
+            using var sim = HandUseWorld(SlowContent());
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            uint landed = StartSwing(sim, hero);
+            Click(sim, hero, Slot);
+            sim.Tick();
+            Assert.That(IsWaiting(sim, hero), Is.True, "precondition: the use waits");
+
+            sim.SetControlMode(hero, ControlMode.Auto);
+            Assert.That(IsWaiting(sim, hero), Is.False);
+            sim.SetControlMode(hero, ControlMode.Manual);
+            TickUntil(sim, landed + 2);
+
+            AssertNotUsed(sim, hero, "drink_rage");
+        }
+
+        [Test]
+        public void UseSlot_NotWatchedGroup_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.Observe(Entity.Null);
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertRefused(sim, hero, "Character's group is not observed.");
+        }
+
+        [Test]
+        public void UseSlot_InHub_Refused()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.Recall(GroupOf(sim, hero));
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { "Character is not in a location." }));
+        }
+
+        [Test]
+        public void UseSlot_KeepsAttackOrder_ResumesAfter()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            var (nearest, _) = TwoRatsInRange(sim);
+            SetCooling(sim, hero, "slash", 0);
+            sim.Queue(new ManualAttackRequest { Character = hero, Target = nearest });
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That((OrderOf(sim, hero).Kind, OrderOf(sim, hero).Target), Is.EqualTo((ManualOrderKind.Attack, nearest)));
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "slash");
+            Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(nearest));
+        }
+
+        /// <summary>A leader's attack order stays its focus group's target in the tick the leader uses a slot.</summary>
+        [Test]
+        public void UseSlot_FocusLeader_GroupKeepsItsTarget()
+        {
+            using var sim = HandUseWorld();
+            var leader = sim.Hire("leader", "warrior");
+            var member = sim.Hire("member", "warrior");
+            Send(sim, "arena", leader, member);
+            sim.SetGroupTargetMode(GroupOf(sim, leader), GroupTargetMode.Focus);
+            sim.SetControlMode(member, ControlMode.Auto);
+            PutSkill(sim, leader, Slot, "drink_rage");
+            sim.Teleport(leader, new float2(1.5f, 1.5f));
+            sim.Teleport(member, new float2(3.5f, 1.5f));
+            sim.SpawnEnemy("rat", "arena", new float2(3.5f, 4.5f));
+            var ordered = sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+
+            sim.Queue(new ManualAttackRequest { Character = leader, Target = ordered });
+            Click(sim, leader, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, leader, "drink_rage");
+            Assert.That(sim.EntityManager.GetComponentData<MoveIntent>(member).TargetPosition, Is.EqualTo(sim.EntityManager.GetComponentData<LocalTransform>(ordered).Position.xy));
+        }
+
+        /// <summary>The walk autobattle left behind ends in the very tick the player takes over with a slot.</summary>
+        [Test]
+        public void UseSlot_TakenOverSameTick_StandsStill()
+        {
+            using var sim = HandUseWorld();
+            var hero = Hero(sim);
+            PutSkill(sim, hero, Slot, "drink_rage");
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.SetControlMode(hero, ControlMode.Auto);
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.True, "precondition: autobattle walks");
+
+            sim.Queue(new SetControlModeRequest { Character = hero, Mode = ControlMode.Manual });
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "drink_rage");
+            Assert.That(sim.EntityManager.IsComponentEnabled<MoveIntent>(hero), Is.False);
+        }
+
+        [Test]
+        public void SameSeed_SameResult_WithHandUses()
+        {
+            ulong first = RunField(usesSlots: true);
+
+            Assert.That(RunField(usesSlots: true), Is.EqualTo(first));
+            Assert.That(RunField(usesSlots: false), Is.Not.EqualTo(first), "the hand uses did something");
+        }
+
+        /// <summary>A hero on manual control and one on autobattle in the field for 400 ticks; the state hash at the end.</summary>
+        private ulong RunField(bool usesSlots)
+        {
+            using var sim = new SimTestWorld(Content(), seed: 5);
+            var hero = sim.Hire("hero", "warrior");
+            var other = sim.Hire("other", "warrior");
+            Send(sim, "field", hero, other);
+            sim.SetControlMode(other, ControlMode.Auto);
+            PutSkill(sim, hero, 0, "battle_cry");
+            PutSkill(sim, hero, 1, "whirlwind");
+            PutSkill(sim, hero, 2, "mend");
+            PutItem(sim, hero, 3, "rage_potion");
+            sim.Give(hero, "rage_potion", 5);
+            sim.OrderManualMove(hero, new float2(10.5f, 9.5f));
+            for (int tick = 0; tick < 400; tick++)
+            {
+                if (usesSlots && tick % 15 == 0)
+                {
+                    Click(sim, hero, tick / 15 % 4);
+                }
+
+                sim.Tick();
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>The test content and "mend", a skill that heals an ally within 3.</summary>
+        private ContentDefinitions Content()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Ally, Range = 3f, CooldownTicks = 30, HealPercent = 10 });
+            return content;
+        }
+
+        /// <summary>The content with a battle cry that swings for SwingTicks.</summary>
+        private ContentDefinitions SlowContent()
+        {
+            var content = Content();
+            content.Skills.Find(skill => skill.Key == "battle_cry").ImpactTicks = SwingTicks;
+            return content;
+        }
+
+        /// <summary>A test world in which enemies don't decide.</summary>
+        private SimTestWorld HandUseWorld(ContentDefinitions? content = null)
+        {
+            var sim = new SimTestWorld(content);
+            try
+            {
+                sim.DisableSystem<EnemyDecisionSystem>();
+            }
+            catch
+            {
+                sim.Dispose();
+                throw;
+            }
+
+            return sim;
+        }
+
+        private Entity Hero(SimTestWorld sim)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            Send(sim, "arena", hero);
+            return hero;
+        }
+
+        /// <summary>A hero whose group lives on when it dies.</summary>
+        private Entity HeroWithFriend(SimTestWorld sim)
+        {
+            var hero = sim.Hire("hero", "warrior");
+            Send(sim, "arena", hero, sim.Hire("friend", "warrior"));
+            return hero;
+        }
+
+        /// <summary>
+        /// Sends the characters to the location as one watched group, all under manual control from their first tick there
+        /// and with empty skill bars.
+        /// </summary>
+        private void Send(SimTestWorld sim, string locationKey, params Entity[] characters)
+        {
+            var group = sim.CreateGroup(characters);
+            foreach (var character in characters)
+            {
+                sim.SetControlMode(character, ControlMode.Manual);
+                var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+                for (int slot = 0; slot < bar.Length; slot++)
+                {
+                    bar[slot] = default;
+                }
+            }
+
+            sim.Observe(group);
+            sim.SendGroup(group, locationKey);
+        }
+
+        private void PutSkill(SimTestWorld sim, Entity character, int slot, string skillKey)
+        {
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+            bar[slot] = new SkillBarSlot { SkillId = new ContentId(skillKey) };
+        }
+
+        private void PutItem(SimTestWorld sim, Entity character, int slot, string itemKey)
+        {
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+            bar[slot] = new SkillBarSlot { ItemId = new ContentId(itemKey) };
+        }
+
+        /// <summary>Puts the skill on the bar, ready again <paramref name="ticks"/> ticks from now; returns the tick it is ready in.</summary>
+        private uint PutCoolingSkill(SimTestWorld sim, Entity character, int slot, string skillKey, int ticks)
+        {
+            PutSkill(sim, character, slot, skillKey);
+            return SetCooling(sim, character, skillKey, ticks);
+        }
+
+        private uint SetCooling(SimTestWorld sim, Entity character, string skillKey, int ticks)
+        {
+            uint ready = sim.CurrentTick + (uint)ticks;
+            new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(character)).SetReadyTick(new ContentId(skillKey), ready);
+            return ready;
+        }
+
+        /// <summary>Queues the use of the slot as the player sees it now.</summary>
+        private void Click(SimTestWorld sim, Entity character, int slot)
+        {
+            var seen = sim.EntityManager.GetBuffer<SkillBarSlot>(character)[slot];
+            sim.Queue(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = seen.SkillId, ItemId = seen.ItemId });
+        }
+
+        /// <summary>
+        /// Starts a swing that takes SwingTicks (a hand-used battle cry of <see cref="SlowContent"/>); returns the first
+        /// tick the character can act in after it.
+        /// </summary>
+        private uint StartSwing(SimTestWorld sim, Entity character)
+        {
+            PutSkill(sim, character, SwingSlot, "battle_cry");
+            Click(sim, character, SwingSlot);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(character), Is.True, "precondition: it swings");
+            return SwingOf(sim, character).ImpactTick + 1;
+        }
+
+        private void TickUntil(SimTestWorld sim, uint tick)
+        {
+            while (sim.CurrentTick < tick)
+            {
+                sim.Tick();
+            }
+        }
+
+        /// <summary>
+        /// Two rats within whirlwind's reach of the hero, one tick old (the sensor reads the last physics step); the
+        /// farther one has the lower id.
+        /// </summary>
+        private (Entity Nearest, Entity Farther) TwoRatsInRange(SimTestWorld sim)
+        {
+            var farther = sim.SpawnEnemy("rat", "arena", new float2(2.45f, 1.5f));
+            var nearest = sim.SpawnEnemy("rat", "arena", new float2(1.5f, 2.3f));
+            sim.Tick();
+            return (nearest, farther);
+        }
+
+        private void SetHealth(SimTestWorld sim, Entity character, int current, int max)
+        {
+            var stats = sim.EntityManager.GetComponentData<FinalStats>(character);
+            stats.Value.MaxHp = max;
+            sim.EntityManager.SetComponentData(character, stats);
+            sim.EntityManager.SetComponentData(character, new Health { Current = current });
+        }
+
+        private Entity GroupOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<GroupMember>(character).Group;
+        }
+
+        private ManualOrder OrderOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<ManualOrder>(character);
+        }
+
+        private bool IsWaiting(SimTestWorld sim, Entity character)
+        {
+            return OrderOf(sim, character).HasUse;
+        }
+
+        /// <summary>The character's last swing; it keeps its values once it has landed.</summary>
+        private Swing SwingOf(SimTestWorld sim, Entity character)
+        {
+            return sim.EntityManager.GetComponentData<Swing>(character);
+        }
+
+        private void AssertUsedNow(SimTestWorld sim, Entity character, string skillKey)
+        {
+            var swing = SwingOf(sim, character);
+            Assert.That((swing.SkillId, swing.StartTick), Is.EqualTo((new ContentId(skillKey), sim.CurrentTick)), $"{skillKey} used in this tick; refusals: {string.Join(" ", Rejections(sim))}");
+        }
+
+        /// <summary>The character's latest skill is not this one.</summary>
+        private void AssertNotUsed(SimTestWorld sim, Entity character, string skillKey)
+        {
+            Assert.That(SwingOf(sim, character).SkillId, Is.Not.EqualTo(new ContentId(skillKey)), $"{skillKey} used");
+        }
+
+        private void AssertRefused(SimTestWorld sim, Entity character, string reason)
+        {
+            Assert.That(Rejections(sim), Is.EqualTo(new[] { reason }));
+            Assert.That(IsWaiting(sim, character), Is.False);
+        }
+
+        /// <summary>The reasons of the newest tick's refusals.</summary>
+        private string[] Rejections(SimTestWorld sim)
+        {
+            using var query = sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
+            using var events = query.ToComponentDataArray<CommandRejectedEvent>(Allocator.Temp);
+            return events.ToArray().Select(rejection => rejection.Reason.ToString()).ToArray();
+        }
+
+        private int CountOf(SimTestWorld sim, Entity character, string itemKey)
+        {
+            var id = new ContentId(itemKey);
+            return sim.EntityManager.GetBuffer<InventorySlot>(character).AsNativeArray().ToArray().Where(slot => slot.ItemId == id).Sum(slot => slot.Count);
+        }
+
+        private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)
+        {
+            var id = new ContentId(effectKey);
+            return sim.EntityManager.GetBuffer<ActiveEffect>(unit).AsNativeArray().ToArray().Any(effect => effect.EffectId == id);
+        }
+    }
+}

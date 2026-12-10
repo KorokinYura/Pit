@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: rare_spellbook
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Rare spellbook
+  Description: Used up to learn a skill that requires it.
+  Icon: {fileID: 21300000, guid: f8b0cfa612300e14f802c2e211417a28, type: 3}
   Kind: 50
   MaxStack: 99
   Price: 20000

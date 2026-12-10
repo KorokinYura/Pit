@@ -102,6 +102,8 @@ namespace Pit.Tests.App
             var character = entityManager.CreateEntity();
 
             sender.SetSkillBarSlot(character, 2, new ContentId("whirlwind"), new ContentId("rage_potion"), true);
+            var fromSeen = new SkillBarSlot { SkillId = new ContentId("whirlwind"), IsLooped = true };
+            sender.SwapSkillBarSlots(character, 1, fromSeen, 12, new SkillBarSlot { ItemId = new ContentId("rage_potion") });
             sender.SetHealThreshold(character, 40);
             sender.LearnSkill(character, new ContentId("second_wind"));
             var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_tan") };
@@ -109,6 +111,9 @@ namespace Pit.Tests.App
 
             var bar = Request<SetSkillBarSlotRequest>(entityManager);
             Assert.That((bar.Character, bar.Slot, bar.SkillId, bar.ItemId, bar.IsLooped), Is.EqualTo((character, 2, new ContentId("whirlwind"), new ContentId("rage_potion"), true)));
+            var swap = Request<SwapSkillBarSlotsRequest>(entityManager);
+            Assert.That((swap.Character, swap.From, swap.FromSkillId, swap.FromItemId), Is.EqualTo((character, 1, new ContentId("whirlwind"), default(ContentId))));
+            Assert.That((swap.To, swap.ToSkillId, swap.ToItemId), Is.EqualTo((12, default(ContentId), new ContentId("rage_potion"))));
             var threshold = Request<SetHealThresholdRequest>(entityManager);
             Assert.That((threshold.Character, threshold.Percent), Is.EqualTo((character, 40)));
             var learn = Request<LearnSkillRequest>(entityManager);

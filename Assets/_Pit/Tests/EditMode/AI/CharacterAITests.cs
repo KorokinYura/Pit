@@ -47,6 +47,34 @@ namespace Pit.Tests.AI
             Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
         }
 
+        /// <summary>Autobattle walks the whole skill bar, whichever page the player sees, in slot order.</summary>
+        [Test]
+        public void LoopedSlotOnHiddenPage_StillUsedByAutobattle()
+        {
+            using var sim = new SimTestWorld();
+            // Nothing is used before the tick counting below.
+            sim.DisableSystem<CharacterDecisionSystem>();
+            var hero = Solo(sim, "arena");
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
+            Assert.That(bar.Length, Is.EqualTo(30), "precondition: three pages");
+            bar[0] = new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true };
+            bar[25] = new SkillBarSlot { SkillId = new ContentId("battle_cry"), IsLooped = true };
+            sim.Give(hero, "rage_potion", 1);
+            sim.SpawnEnemy("rat", "arena", new float2(8.5f, 8.5f));
+            sim.EnableSystem<CharacterDecisionSystem>();
+            int potionTick = -1, cryTick = -1;
+
+            for (int tick = 0; tick < 20; tick++)
+            {
+                sim.Tick();
+                potionTick = potionTick < 0 && HasEffect(sim, hero, "rage_fx") ? tick : potionTick;
+                cryTick = cryTick < 0 && HasEffect(sim, hero, "battle_cry_fx") ? tick : cryTick;
+            }
+
+            Assert.That(cryTick, Is.GreaterThanOrEqualTo(0), "slot 25 is used");
+            Assert.That(potionTick, Is.GreaterThanOrEqualTo(0).And.LessThan(cryTick), "slot 0 goes first");
+        }
+
         /// <summary>A looped Group buff is wanted while any living member of the group lacks it, not only the caster.</summary>
         [Test]
         public void GroupBuff_RecastWhenAMemberLacksIt()
@@ -527,6 +555,8 @@ namespace Pit.Tests.AI
             sim.Observe(observe ? group : Entity.Null);
             sim.SendGroup(group, "field");
             sim.Tick(500);
+            // The hash includes the control mode; what is compared is the outcome.
+            sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
         }
 

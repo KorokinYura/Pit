@@ -1,5 +1,6 @@
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
@@ -17,6 +18,7 @@ namespace Pit.Presentation
         private readonly WatchedLocation _watched;
         private readonly MapView _map;
         private readonly TickClock _clock;
+        private readonly Rejections _rejections;
         private readonly UnitViews _units;
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
@@ -24,11 +26,12 @@ namespace Pit.Presentation
         private readonly Selection _selection;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, Selection selection, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, Selection selection, CameraRig camera)
         {
             _watched = watched;
             _map = map;
             _clock = clock;
+            _rejections = rejections;
             _units = units;
             _fade = fade;
             _numbers = numbers;
@@ -44,6 +47,7 @@ namespace Pit.Presentation
             _watched.Refresh();
             _map.Sync();
             _clock.Observe(now);
+            _rejections.Sync();
             _units.Sync(now);
             // Unscaled: a fade is a view effect, so it finishes while the game is paused or sped up.
             _fade.Sync(Time.unscaledDeltaTime);

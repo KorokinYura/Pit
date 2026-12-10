@@ -1,0 +1,272 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using Unity.Entities;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Pit.UI.Windowing
+{
+    /// <summary>
+    /// The open windows, the last opened last, and the only place that opens or closes one. A global window closes the
+    /// open global one; a character window opens once per character and stays where it was put for the session.
+    /// </summary>
+    public sealed class WindowStack : IWindowOpener, IDisposable
+    {
+        private readonly World _world;
+        private readonly UiConfig _config;
+        private readonly Canvas _canvas;
+        private readonly RectTransform _canvasRect;
+        private readonly ViewDestroyer _destroyer;
+        private readonly Dictionary<WindowId, IWindowFactory> _factories = new Dictionary<WindowId, IWindowFactory>();
+        private readonly Dictionary<(Entity Character, WindowId Id), Vector2> _positions = new Dictionary<(Entity Character, WindowId Id), Vector2>();
+        private readonly List<OpenWindow> _open = new List<OpenWindow>();
+        // The windows a refresh goes through: they may open and close windows meanwhile.
+        private readonly List<IWindow> _refreshing = new List<IWindow>();
+        // The canvas size last frame, and the one the windows were last brought back onto.
+        private Vector2 _lastCanvasSize;
+        private Vector2 _fittedCanvasSize;
+
+        public WindowStack(World world, UiConfig config, Canvas canvas, ViewDestroyer destroyer, IEnumerable<IWindowFactory> factories)
+        {
+            _world = world;
+            _config = config;
+            _canvas = canvas;
+            _canvasRect = (RectTransform)canvas.transform;
+            _destroyer = destroyer;
+            foreach (var factory in factories)
+            {
+                _factories.Add(factory.Id, factory);
+            }
+        }
+
+        /// <summary>Opens a window, or brings the open one to the front (and makes it the newest).</summary>
+        public IWindow Open(WindowId id, Entity character = default)
+        {
+            int index = IndexOf(id, character);
+            if (index >= 0)
+            {
+                var opened = _open[index];
+                _open.RemoveAt(index);
+                _open.Add(opened);
+                opened.View.BringToFront();
+                return opened.Window;
+            }
+
+            if (!_factories.TryGetValue(id, out var factory))
+            {
+                throw new InvalidOperationException($"No window factory for {id}; register one in UiInstaller.");
+            }
+
+            var view = Object.Instantiate(PrefabOf(id), _canvasRect, false);
+            IWindow window;
+            try
+            {
+                window = factory.Create(view, character, this);
+            }
+            catch
+            {
+                _destroyer.Destroy(view.gameObject);
+                throw;
+            }
+
+            if (window.Kind == WindowKind.Global)
+            {
+                CloseGlobal();
+            }
+
+            var drag = window.Kind == WindowKind.Character ? MakeMovable(view, id, character) : null;
+            view.SetClose(() => Close(window));
+            _open.Add(new OpenWindow(window, view, drag));
+            return window;
+        }
+
+        /// <summary>Closes a window; one that isn't open is left alone.</summary>
+        public void Close(IWindow window)
+        {
+            int index = IndexOf(window);
+            if (index >= 0)
+            {
+                CloseAt(index);
+            }
+        }
+
+        /// <summary>Closes the window opened last, if any is open.</summary>
+        public void CloseNewest()
+        {
+            if (_open.Count > 0)
+            {
+                CloseAt(_open.Count - 1);
+            }
+        }
+
+        /// <summary>Whether the game has this window: its factory is registered.</summary>
+        public bool CanOpen(WindowId id)
+        {
+            return _factories.ContainsKey(id);
+        }
+
+        public bool IsOpen(WindowId id, Entity character = default)
+        {
+            return IndexOf(id, character) >= 0;
+        }
+
+        /// <summary>
+        /// Every frame: closes the windows whose character is gone and refreshes the others, once each. A window opened
+        /// meanwhile waits for the next frame; one closed meanwhile is not refreshed.
+        /// </summary>
+        public void Refresh()
+        {
+            KeepOnScreen();
+            _refreshing.Clear();
+            foreach (var open in _open)
+            {
+                _refreshing.Add(open.Window);
+            }
+
+            foreach (var window in _refreshing)
+            {
+                int index = IndexOf(window);
+                if (index < 0)
+                {
+                    continue;
+                }
+
+                if (window.Character != Entity.Null && !_world.EntityManager.Exists(window.Character))
+                {
+                    CloseAt(index);
+                    continue;
+                }
+
+                window.Refresh();
+            }
+        }
+
+        /// <summary>With the scope: closes every window.</summary>
+        public void Dispose()
+        {
+            while (_open.Count > 0)
+            {
+                CloseAt(_open.Count - 1);
+            }
+        }
+
+        private WindowDrag MakeMovable(WindowView view, WindowId id, Entity character)
+        {
+            var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
+            drag.Attach(view.Rect, _canvas, position => _positions[(character, id)] = position);
+            if (_positions.TryGetValue((character, id), out var lastPosition))
+            {
+                view.Rect.anchoredPosition = lastPosition;
+            }
+
+            drag.KeepOnScreen();
+            return drag;
+        }
+
+        /// <summary>
+        /// When the canvas changed size (the screen or the scale did), brings the movable windows back onto it, once the
+        /// size has held for a frame: the scaler applies a new scale only when the canvas renders, so a resize across a
+        /// scale step passes through a canvas of the wrong size that would pull the windows in for good.
+        /// </summary>
+        private void KeepOnScreen()
+        {
+            var size = _canvasRect.rect.size;
+            bool hasSettled = size == _lastCanvasSize;
+            _lastCanvasSize = size;
+            if (!hasSettled || size == _fittedCanvasSize)
+            {
+                return;
+            }
+
+            _fittedCanvasSize = size;
+            foreach (var open in _open)
+            {
+                if (open.Drag != null)
+                {
+                    open.Drag.KeepOnScreen();
+                }
+            }
+        }
+
+        private void CloseGlobal()
+        {
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].Window.Kind == WindowKind.Global)
+                {
+                    CloseAt(i);
+                    return;
+                }
+            }
+        }
+
+        private void CloseAt(int index)
+        {
+            var closed = _open[index];
+            _open.RemoveAt(index);
+            closed.Window.Close();
+            // Already gone when the scene was unloaded first.
+            if (closed.View != null)
+            {
+                _destroyer.Destroy(closed.View.gameObject);
+            }
+        }
+
+        private int IndexOf(IWindow window)
+        {
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].Window == window)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private int IndexOf(WindowId id, Entity character)
+        {
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].Window.Id == id && _open[i].Window.Character == character)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
+        private WindowView PrefabOf(WindowId id)
+        {
+            foreach (var window in _config.WindowPrefabs)
+            {
+                if (window.Id == id)
+                {
+                    return window.Prefab;
+                }
+            }
+
+            throw new InvalidOperationException($"No window prefab for {id}; add it to UiConfig.");
+        }
+
+        private readonly struct OpenWindow
+        {
+            public OpenWindow(IWindow window, WindowView view, WindowDrag? drag)
+            {
+                Window = window;
+                View = view;
+                Drag = drag;
+            }
+
+            public IWindow Window { get; }
+
+            public WindowView View { get; }
+
+            /// <summary>Set on a movable window.</summary>
+            public WindowDrag? Drag { get; }
+        }
+    }
+}

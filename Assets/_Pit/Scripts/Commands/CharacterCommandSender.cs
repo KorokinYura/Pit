@@ -19,6 +19,20 @@ namespace Pit.Commands
             _writer.Write(new SetSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId, IsLooped = isLooped });
         }
 
+        public void SwapSkillBarSlots(Entity character, int from, in SkillBarSlot fromSeen, int to, in SkillBarSlot toSeen)
+        {
+            _writer.Write(new SwapSkillBarSlotsRequest
+            {
+                Character = character,
+                From = from,
+                FromSkillId = fromSeen.SkillId,
+                FromItemId = fromSeen.ItemId,
+                To = to,
+                ToSkillId = toSeen.SkillId,
+                ToItemId = toSeen.ItemId,
+            });
+        }
+
         public void SetHealThreshold(Entity character, int percent)
         {
             _writer.Write(new SetHealThresholdRequest { Character = character, Percent = percent });

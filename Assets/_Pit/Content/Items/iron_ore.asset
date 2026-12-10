@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: iron_ore
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Iron ore
+  Description: A resource for crafting.
+  Icon: {fileID: 21300000, guid: d7b5e648970e0694ba9051bbd92e71af, type: 3}
   Kind: 0
   MaxStack: 999
   Price: 2

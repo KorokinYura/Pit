@@ -35,7 +35,7 @@ namespace Pit.Authoring
         [Min(1)]
         public int InventorySlotCount = 20;
         [Min(1)]
-        public int SkillBarSlotCount = 8;
+        public int SkillBarSlotCount = 30;
         [Min(1)]
         [Tooltip("How many characters may be in groups at once at the start of a game; quest rewards raise it.")]
         public int StartingActiveCharacterLimit = 3;

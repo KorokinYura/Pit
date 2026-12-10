@@ -340,9 +340,9 @@ namespace Pit.DevTools
         }
 
         /// <summary>
-        /// The EventSystem sends Enter (Submit) and the arrow keys (Navigate) to the focused element, and the game uses
-        /// those keys for following and steering: a button focused by its click would be pressed again by Enter. Nothing
-        /// in the panel takes focus; the mouse needs none (dropdowns still open on a click).
+        /// The EventSystem sends Enter (Submit) to the focused element, and the game uses that key for following: a button
+        /// focused by its click would be pressed again by it. Nothing in the panel takes focus; the mouse needs none
+        /// (dropdowns still open on a click).
         /// </summary>
         private void DisableFocus(VisualElement subtree)
         {

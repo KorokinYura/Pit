@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Authoring;
+using Pit.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Tests.Support;
+using Unity.Entities;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.U2D;
+using Hash128 = Unity.Entities.Hash128;
+
+namespace Pit.Tests.Content
+{
+    /// <summary>The interface's content fields: every item and character skill has its icon, display name and description, and the simulation never sees them.</summary>
+    public sealed class ContentUiFieldsTests
+    {
+        private const string AtlasPath = "Assets/_Pit/Art/UI/UiAtlas.spriteatlasv2";
+        private const float IconSize = 32f;
+        private const string Digit = "[0-9]";
+        private readonly List<ScriptableObject> _created = new List<ScriptableObject>();
+
+        [TearDown]
+        public void DestroyAssets()
+        {
+            foreach (var asset in _created)
+            {
+                Object.DestroyImmediate(asset);
+            }
+
+            _created.Clear();
+        }
+
+        [Test]
+        public void EveryShippedItem_HasIconNameAndDescription()
+        {
+            var items = Items();
+
+            Assert.That(items, Is.Not.Empty);
+            foreach (var item in items)
+            {
+                AssertShown(item.name, item.Icon, item.DisplayName, item.Description);
+            }
+        }
+
+        [Test]
+        public void EveryCharacterSkill_HasIconNameAndDescription()
+        {
+            var skills = CharacterSkills();
+
+            Assert.That(skills, Is.Not.Empty);
+            foreach (var skill in skills)
+            {
+                AssertShown(skill.name, skill.Icon, skill.DisplayName, skill.Description);
+            }
+        }
+
+        [Test]
+        public void Icons_Are32ArtPixels_InUiAtlas()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+            var icons = Items().Select(item => item.Icon).Concat(CharacterSkills().Select(skill => skill.Icon)).ToList();
+
+            Assert.That(icons, Is.Not.Empty);
+            foreach (var icon in icons)
+            {
+                Assert.That(icon != null, Is.True, "an icon is missing");
+                Assert.That(icon!.rect.size, Is.EqualTo(new Vector2(IconSize, IconSize)), icon.name);
+                Assert.That(atlas.CanBindTo(icon), Is.True, icon.name);
+            }
+        }
+
+        [Test]
+        public void Converter_IgnoresUiFields_BlobUnchanged()
+        {
+            var shipped = new ShippedContent().LoadCatalog().Assets;
+            var bare = Copies(shipped);
+            foreach (var item in bare.OfType<ItemAsset>())
+            {
+                item.DisplayName = "";
+                item.Description = "";
+                item.Icon = null;
+            }
+
+            foreach (var skill in bare.OfType<SkillAsset>())
+            {
+                skill.DisplayName = "";
+                skill.Description = "";
+                skill.Icon = null;
+            }
+
+            var changed = Copies(shipped);
+            changed.OfType<ItemAsset>().First().Price++;
+
+            using var blobs = new BlobAssetStore(shipped.Count);
+            var hash = BlobHash(blobs, shipped);
+            Assert.That(BlobHash(blobs, bare), Is.EqualTo(hash));
+            Assert.That(BlobHash(blobs, changed), Is.Not.EqualTo(hash), "a field the rules read changes the hash");
+        }
+
+        private void AssertShown(string key, Sprite? icon, string displayName, string description)
+        {
+            Assert.That(icon != null, Is.True, $"{key}: no icon");
+            Assert.That(icon!.name, Is.EqualTo(key), "its own icon");
+            Assert.That(displayName, Is.Not.Empty, $"{key}: no display name");
+            Assert.That(displayName, Does.Not.Contain("_"), $"{key}: the key instead of a name");
+            Assert.That(description, Is.Not.Empty, $"{key}: no description");
+            Assert.That(description, Does.Not.Contain("\n"), $"{key}: one line");
+            Assert.That(description, Does.Not.Match(Digit), $"{key}: a number in prose goes stale when the content is tuned");
+        }
+
+        private List<ItemAsset> Items()
+        {
+            return new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().ToList();
+        }
+
+        /// <summary>The skills a class starts with or can learn; enemy skills and the consumables' use skills are never shown.</summary>
+        private List<SkillAsset> CharacterSkills()
+        {
+            var classes = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>();
+            return classes.SelectMany(characterClass => characterClass.Skills.Concat(characterClass.Learnable.Select(learnable => learnable.Skill!))).Distinct().ToList();
+        }
+
+        /// <summary>Copies that keep the assets' names, which are their content keys.</summary>
+        private List<ScriptableObject> Copies(List<ScriptableObject> assets)
+        {
+            var copies = new List<ScriptableObject>();
+            foreach (var asset in assets)
+            {
+                var copy = Object.Instantiate(asset);
+                copy.name = asset.name;
+                copies.Add(copy);
+                _created.Add(copy);
+            }
+
+            return copies;
+        }
+
+        /// <summary>The hash the baker registers the blob under; the store owns the blob.</summary>
+        private Hash128 BlobHash(BlobAssetStore blobs, List<ScriptableObject> assets)
+        {
+            var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(assets));
+            blobs.TryAdd(ref blob, out Hash128 hash);
+            return hash;
+        }
+    }
+}

@@ -81,11 +81,21 @@ namespace Pit.Sim.Roster
         Attack = 20,
     }
 
-    /// <summary>The player's current order for a manually controlled character.</summary>
+    /// <summary>
+    /// The player's current order for a manually controlled character: a move or attack order, and beside it a skill-bar
+    /// slot used by hand, used once: in the same tick, or when the swing in progress ends. The order and the use are set
+    /// and end each on its own.
+    /// </summary>
     public struct ManualOrder : IComponentData
     {
         public ManualOrderKind Kind;
         public float2 Position;
         public Entity Target;
+        /// <summary>The waiting use's skill; none for an item's use or with no use waiting.</summary>
+        public ContentId UseSkillId;
+        /// <summary>The waiting use's consumable; none for a skill's use or with no use waiting.</summary>
+        public ContentId UseItemId;
+
+        public readonly bool HasUse => !UseSkillId.IsNone || !UseItemId.IsNone;
     }
 }

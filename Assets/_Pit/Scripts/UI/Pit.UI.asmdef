@@ -1,0 +1,26 @@
+{
+  "name": "Pit.UI",
+  "rootNamespace": "Pit.UI",
+  "references": [
+    "Pit.Sim",
+    "Pit.ContentAssets",
+    "Pit.Commands",
+    "Pit.Presentation",
+    "Unity.Entities",
+    "Unity.Collections",
+    "Unity.Mathematics",
+    "VContainer",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

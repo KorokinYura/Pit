@@ -121,6 +121,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsLocation && watched.Index == fieldIndex, Is.True, "the hero's group stayed in the field");
             Assert.That(container.Resolve<Selection>().Selected, Is.Not.EqualTo(Entity.Null), "the hero is alive and selected (nobody died)");
+            _game.AssertBarShown();
             int living = _game.Living(fieldIndex).Length;
             var map = container.Resolve<MapView>().Instance;
             Assert.That(map, Is.Not.Null, "the field's map is drawn");
@@ -144,7 +145,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");

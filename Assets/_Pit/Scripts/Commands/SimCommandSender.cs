@@ -68,6 +68,11 @@ namespace Pit.Commands
             _writer.Write(new ManualAttackRequest { Character = character, Target = target });
         }
 
+        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId)
+        {
+            _writer.Write(new UseSkillBarSlotRequest { Character = character, Slot = slot, SkillId = skillId, ItemId = itemId });
+        }
+
         public void SetControlMode(Entity character, ControlMode mode)
         {
             _writer.Write(new SetControlModeRequest { Character = character, Mode = mode });

@@ -17,7 +17,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Humanoid crowd draw cost | not planned yet, order not set (found by the M3 milestone review of Death and the new look, 2026-12-09), tech debt in presentation: the humanoid crowd (`WallDenseFieldTests.WallDenseMap_250Humanoids_FrameUnderCeiling`) is the binding `FrameCeilingMs` case. Since Yura's limit of characters with layers on one screen (2026-12-09; the test constant `MaxLayeredCharactersOnScreen`, the test spawns exactly that many, bandits for the rest) its tick-frame average keeps several times the run-to-run noise to spare (far more than with the ~120-character crowd; figures in `measurements.md`), so this follow-up is needed only if the character limit grows. Steps then: measure its vertices (printed since the M3 review fixes; see `measurements.md` for what they showed); try FullRect unit sheets with dynamic batching instead of the SRP Batcher for sprites; only if that does not win back about 2 ms, bake a character's static gear into one sprite per look and clip |
 | Death and the new look | before Plan 05 (Yura, 2026-12-07); plan approved by Yura (2026-12-08, PR #29, `2026-12-08-death-and-new-look.md`); M1 "bodies stay" done (PR #31, with Task 5b: a wiped group lies in its location until Recall, Yura 2026-12-08); M2 "the new character look" done (PR #32: front-only drawing, appearance, the cloak slot and hood, the humanoid set in the new art); M3 "the enemies redrawn" done (PR #33: rat, rat king and wolf side-on, one fixed bandit look, the humanoid crowd measured); plan done; its whole-`main` review ran on 2026-12-09, fixed by "Main review fixes" |
 | Main review fixes (after Death and the new look) | done (PR #34) (`2026-12-09-main-review-fixes.md`, one milestone, Tasks 1–5 and the milestone review fixes; Task 5 on `claude/project-thread-dqxzfe`, on top of the PR): the fixes of the whole-`main` review of 2026-12-09; the number of characters drawn at once stays Yura's limit `MaxLayeredCharactersOnScreen` (2026-12-09) |
-| 05 — UI and hub | plan approved by Yura (2026-12-10, PR #35, `2026-12-09-05-ui-and-hub.md`); five milestones: the bottom bar, groups, character windows, the village, the village's windows and the rest |
+| 05 — UI and hub | plan approved by Yura (2026-12-10, PR #35, `2026-12-09-05-ui-and-hub.md`); five milestones: M1 "the bottom bar" done (the window layer, hand use of slots, the bar with looping and the autobattle switch); next M2 groups, then M3 character windows, M4 the village, M5 the village's windows and the rest |
 | Class and skill content | after the first playable hub, order with 05 open |
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
@@ -71,7 +71,7 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 - Drag & drop inventory and right-click equip, lock icons, the quick unload button, dropping a scroll on an item to enhance it.
 - Idea (Yura, 2026-12-05): a groups window: the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; double-clicking a group opens its settings (likely the same window).
 - Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
-- Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, uGUI since Yura's choice of 2026-12-09) and add `ui` to the review table in `CLAUDE.md`.
+- Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, uGUI since Yura's choice of 2026-12-09) and add `ui` to the review table in `CLAUDE.md`. Done (Plan 05 Task 1).
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 - Moving a character between groups: the design promises it (characters and progression), but there is no command for it yet (Yura, 2026-12-06).
@@ -81,9 +81,8 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
-- Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 920 lines since the 2026-12-08 review fixes).
+- Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (1037 lines since Plan 05 Task 5).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
-- `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
 - No end-to-end test of the quit save (that leaving play mode writes `save.json`).
 - `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
@@ -112,6 +111,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 ## Class and skill content
 
 - The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
+- Found in Plan 05 M1: whirlwind hits a single target; coal and iron ore have no source, so the long sword can't be crafted; treated leather can be made but no recipe takes it.
 - Skill upgrades (passives that change one active skill): multi-hit and area attacks first.
 - Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
 - Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
@@ -120,7 +120,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 ## Later
 
-- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way.
+- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`).
 
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:

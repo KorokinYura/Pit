@@ -51,7 +51,7 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
-    /// <summary>Always applies; switching resets the character's manual order.</summary>
+    /// <summary>Always applies; switching resets the character's manual order and a waiting hand use.</summary>
     public struct SetControlModeRequest : IComponentData
     {
         public Entity Character;
@@ -74,6 +74,19 @@ namespace Pit.Sim.Roster
     }
 
     /// <summary>
+    /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
+    /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
+    /// refused.
+    /// </summary>
+    public struct UseSkillBarSlotRequest : IComponentData
+    {
+        public Entity Character;
+        public int Slot;
+        public ContentId SkillId;
+        public ContentId ItemId;
+    }
+
+    /// <summary>
     /// Puts a non-basic class skill or a consumable item (never both) into a skill-bar slot, anywhere; both none clear
     /// it. The same skill or item in another slot moves here.
     /// </summary>
@@ -84,6 +97,21 @@ namespace Pit.Sim.Roster
         public ContentId SkillId;
         public ContentId ItemId;
         public bool IsLooped;
+    }
+
+    /// <summary>
+    /// Swaps two skill-bar slots with everything each holds, anywhere. Names the skill or the item the player saw in each:
+    /// if either holds something else by now, the swap is refused.
+    /// </summary>
+    public struct SwapSkillBarSlotsRequest : IComponentData
+    {
+        public Entity Character;
+        public int From;
+        public ContentId FromSkillId;
+        public ContentId FromItemId;
+        public int To;
+        public ContentId ToSkillId;
+        public ContentId ToItemId;
     }
 
     /// <summary>Sets a character's HealThreshold (0…100), anywhere.</summary>

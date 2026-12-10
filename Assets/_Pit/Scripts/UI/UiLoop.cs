@@ -1,0 +1,42 @@
+using Pit.Presentation.Input;
+using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using UnityEngine;
+using VContainer.Unity;
+
+namespace Pit.UI
+{
+    /// <summary>
+    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, the key that
+    /// closes windows, the open windows (so one closed this frame reads nothing), then the bottom bar.
+    /// </summary>
+    public sealed class UiLoop : ILateTickable
+    {
+        private readonly UiScale _scale;
+        private readonly Controls _controls;
+        private readonly WindowStack _windows;
+        private readonly BottomBarController _bar;
+
+        public UiLoop(UiScale scale, Controls controls, WindowStack windows, BottomBarController bar)
+        {
+            _scale = scale;
+            _controls = controls;
+            _windows = windows;
+            _bar = bar;
+        }
+
+        public void LateTick()
+        {
+            _scale.Sync(Screen.height);
+            if (_controls.Actions != null && _controls.Actions.Ui.CloseWindow.WasPerformedThisFrame())
+            {
+                _windows.CloseNewest();
+            }
+
+            _windows.Refresh();
+            // Unscaled: the running lights and the rejection line go on while the game is paused.
+            _bar.Refresh(Time.unscaledTime);
+        }
+    }
+}

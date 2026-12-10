@@ -7,6 +7,7 @@
     "Pit.App",
     "Pit.Commands",
     "Pit.Presentation",
+    "Pit.UI",
     "Pit.DevTools",
     "Unity.Entities",
     "Unity.Collections",
@@ -14,6 +15,8 @@
     "Unity.Mathematics",
     "Unity.Physics",
     "VContainer",
+    "Unity.InputSystem",
+    "UnityEngine.UI",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner"
   ],

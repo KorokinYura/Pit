@@ -27,7 +27,7 @@ namespace Pit.Tests.Roster
             Assert.That(sim.EntityManager.GetComponentData<GroupMember>(hero).Group, Is.EqualTo(Entity.Null));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(hero).Length, Is.EqualTo(20));
             var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(hero);
-            Assert.That(bar.Length, Is.EqualTo(8));
+            Assert.That(bar.Length, Is.EqualTo(30));
             Assert.That(bar[0].SkillId, Is.EqualTo(new ContentId("battle_cry")));
             Assert.That(bar[0].IsLooped, Is.True);
             Assert.That(bar[1].SkillId.IsNone, Is.True);

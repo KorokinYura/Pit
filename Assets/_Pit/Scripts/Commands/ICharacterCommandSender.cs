@@ -10,6 +10,9 @@ namespace Pit.Commands
         /// <summary>Puts a skill or an item into a skill-bar slot; both none clear it.</summary>
         void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped);
 
+        /// <summary>Swaps two skill-bar slots with everything each holds; <paramref name="fromSeen"/> and <paramref name="toSeen"/> are what the player saw in them.</summary>
+        void SwapSkillBarSlots(Entity character, int from, in SkillBarSlot fromSeen, int to, in SkillBarSlot toSeen);
+
         /// <summary>The HP percent (0…100) below which this character is healed: its potions, its heal skills and allies' group heals.</summary>
         void SetHealThreshold(Entity character, int percent);
 

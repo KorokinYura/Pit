@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: rat_tail
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Rat tail
+  Description: A rat's tail; some quests ask for it.
+  Icon: {fileID: 21300000, guid: d354f589a796c1f4790a7275586912e1, type: 3}
   Kind: 0
   MaxStack: 99
   Price: 4

@@ -143,6 +143,8 @@ namespace Pit.Tests.Integration
             sim.SendGroup(sim.CreateGroup(b, c), "cellar");
             sim.Observe(observedGroup);
             sim.Tick(2000);
+            // The hash includes the control mode; what is compared is the outcome.
+            sim.EntityManager.SetComponentData(b, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
         }
 

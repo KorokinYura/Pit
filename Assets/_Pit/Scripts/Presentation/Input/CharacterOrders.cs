@@ -41,6 +41,15 @@ namespace Pit.Presentation.Input
             }
         }
 
+        /// <summary>Uses a skill-bar slot once; <paramref name="seen"/> is what the player saw in it.</summary>
+        public void UseSlot(Entity character, int slot, in SkillBarSlot seen)
+        {
+            if (TakesOrders(character))
+            {
+                _commands.UseSkillBarSlot(character, slot, seen.SkillId, seen.ItemId);
+            }
+        }
+
         /// <summary>Whether the character takes the player's orders: it is under manual control.</summary>
         public bool TakesOrders(Entity character)
         {

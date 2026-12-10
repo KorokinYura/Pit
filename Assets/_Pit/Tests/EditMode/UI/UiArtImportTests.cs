@@ -1,0 +1,154 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.UI;
+using TMPro;
+using UnityEditor;
+using UnityEditor.U2D;
+using UnityEngine;
+using UnityEngine.TextCore.LowLevel;
+using UnityEngine.U2D;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>The UI art is imported as its manifest says: sharp pixels at the canvas's scale, 9-slice borders, one atlas, one pixel font.</summary>
+    public sealed class UiArtImportTests
+    {
+        /// <summary>The canvas's reference pixels per unit; MainSceneTests holds the canvas to the same number.</summary>
+        public const float PixelsPerUnit = 32f;
+
+        private const string ArtRoot = "Assets/_Pit/Art";
+        private const string UiFolder = ArtRoot + "/UI";
+        private const string IconsFolder = ArtRoot + "/Icons";
+        private const string FontFolder = UiFolder + "/Fonts";
+        private const string ManifestPath = UiFolder + "/ui.manifest.json";
+        private const string AtlasPath = UiFolder + "/UiAtlas.spriteatlasv2";
+        private const string LicensePath = FontFolder + "/LICENSE.md";
+        private const string ConfigPath = "Assets/_Pit/Presentation/UiConfig.asset";
+        private const char FirstCapital = 'А';
+        private const char LastSmall = 'я';
+        private const char CapitalIo = 'Ё';
+        private const char SmallIo = 'ё';
+
+        [Test]
+        public void UiSprites_PointFilter_NoCompression_NoMips_PpuMatchesCanvas()
+        {
+            var entries = Entries();
+            Assert.That(SpritePaths(), Is.EquivalentTo(entries.Select(PathOf)), "the manifest lists every sprite");
+            foreach (var entry in entries)
+            {
+                string path = PathOf(entry);
+                var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+                Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), path);
+                Assert.That(importer.spriteImportMode, Is.EqualTo(SpriteImportMode.Single), path);
+                Assert.That(importer.filterMode, Is.EqualTo(FilterMode.Point), path);
+                Assert.That(importer.textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed), path);
+                Assert.That(importer.mipmapEnabled, Is.False, path);
+                Assert.That(importer.spritePixelsPerUnit, Is.EqualTo(PixelsPerUnit), path);
+
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+                var size = VectorOf(entry["size"]!);
+                Assert.That(sprite.rect.size, Is.EqualTo(size), path);
+                Assert.That(sprite.pivot, Is.EqualTo(VectorOf(entry["pivot"]!) * size), path);
+            }
+        }
+
+        [Test]
+        public void NineSliceSprites_HaveBorders()
+        {
+            int sliced = 0;
+            foreach (var entry in Entries())
+            {
+                var border = entry["border"];
+                if (border == null)
+                {
+                    continue;
+                }
+
+                var expected = new Vector4((float)border["left"]!, (float)border["bottom"]!, (float)border["right"]!, (float)border["top"]!);
+                Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(PathOf(entry)).border, Is.EqualTo(expected), PathOf(entry));
+                sliced += expected == Vector4.zero ? 0 : 1;
+            }
+
+            Assert.That(sliced, Is.GreaterThan(0));
+        }
+
+        [Test]
+        public void UiAtlas_PacksUiAndIcons_IncludedInBuild()
+        {
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+            Assert.That(atlas, Is.Not.Null, "the UI atlas ships");
+            var importer = (SpriteAtlasImporter)AssetImporter.GetAtPath(AtlasPath);
+            Assert.That(importer.includeInBuild, Is.True, "packed into players");
+            Assert.That(importer.textureSettings.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(importer.textureSettings.generateMipMaps, Is.False);
+            Assert.That(importer.GetPlatformSettings("DefaultTexturePlatform").textureCompression, Is.EqualTo(TextureImporterCompression.Uncompressed));
+            Assert.That(importer.packingSettings.enableRotation, Is.False, "a rotated sprite breaks in a UI Image");
+            Assert.That(importer.packingSettings.enableTightPacking, Is.False, "a tightly packed sprite shows its neighbours in a UI Image");
+            Assert.That(atlas.GetPackables().Select(AssetDatabase.GetAssetPath), Is.EquivalentTo(new[] { UiFolder, IconsFolder }));
+            foreach (string path in SpritePaths())
+            {
+                Assert.That(atlas.CanBindTo(AssetDatabase.LoadAssetAtPath<Sprite>(path)), Is.True, path);
+            }
+        }
+
+        [Test]
+        public void Font_HasLicenseFile_AndCyrillic()
+        {
+            Assert.That(File.Exists(LicensePath), Is.True, "the font's license ships next to it");
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath);
+            Assert.That(config, Is.Not.Null);
+            var font = config.Font;
+            Assert.That(font, Is.Not.Null);
+            Assert.That(AssetDatabase.GetAssetPath(font), Does.StartWith(FontFolder + "/"));
+
+            Assert.That(font.atlasPopulationMode, Is.EqualTo(AtlasPopulationMode.Static));
+            Assert.That(font.atlasRenderMode, Is.EqualTo(GlyphRenderMode.RASTER), "a bitmap, not an SDF");
+            Assert.That(font.atlasTextures, Has.Length.EqualTo(1));
+            Assert.That(font.atlasTexture.filterMode, Is.EqualTo(FilterMode.Point));
+            Assert.That(config.TextSize, Is.GreaterThan(0));
+            Assert.That(config.TextSize % font.faceInfo.pointSize, Is.Zero, "texts are drawn at the native size or a whole multiple");
+            for (char character = ' '; character <= '~'; character++)
+            {
+                Assert.That(font.HasCharacter(character), Is.True, $"'{character}'");
+            }
+
+            for (char letter = FirstCapital; letter <= LastSmall; letter++)
+            {
+                Assert.That(font.HasCharacter(letter), Is.True, $"'{letter}'");
+            }
+
+            Assert.That(font.HasCharacter(CapitalIo), Is.True);
+            Assert.That(font.HasCharacter(SmallIo), Is.True);
+
+            var alphas = font.atlasTexture.GetPixels32().Select(pixel => pixel.a).Distinct();
+            Assert.That(alphas, Is.EquivalentTo(new byte[] { 0, 255 }), "drawn, and without antialiasing");
+        }
+
+        private List<JToken> Entries()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            var entries = manifest["sprites"]!.ToList();
+            entries.AddRange(manifest["icons"]!["items"]!.Children<JProperty>().Select(icon => icon.Value));
+            entries.AddRange(manifest["icons"]!["skills"]!.Children<JProperty>().Select(icon => icon.Value));
+            return entries;
+        }
+
+        private string PathOf(JToken entry)
+        {
+            return $"{ArtRoot}/{entry["file"]}";
+        }
+
+        private Vector2 VectorOf(JToken pair)
+        {
+            return new Vector2((float)pair[0]!, (float)pair[1]!);
+        }
+
+        private IEnumerable<string> SpritePaths()
+        {
+            return AssetDatabase.FindAssets("t:Texture2D", new[] { UiFolder, IconsFolder }).Select(AssetDatabase.GUIDToAssetPath).Where(path => path.EndsWith(".png")).Distinct();
+        }
+    }
+}

@@ -6,5 +6,6 @@ namespace Pit.Tests.Support
         Move = 10,
         Attack = 20,
         ControlMode = 30,
+        UseSlot = 40,
     }
 }

@@ -1,0 +1,467 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using TMPro;
+using Unity.Collections;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Pit.UI.BottomBar
+{
+    /// <summary>
+    /// The bottom bar's prefab: it draws the snapshot's visible page and tells <see cref="BottomBarController"/> what the
+    /// player did. It decides nothing and writes only what changed. A "place" is a slot's place on the visible page.
+    /// </summary>
+    public sealed class BottomBarView : MonoBehaviour
+    {
+        private const int HotkeyCount = 10;
+
+        [Header("Character")]
+        public TMP_Text Name = null!;
+        public Image HealthFill = null!;
+        public TMP_Text HealthText = null!;
+        [Tooltip("Hidden until the game has mana.")]
+        public GameObject ManaBar = null!;
+
+        [Header("Page")]
+        [Tooltip("The first slot; the bar makes the rest of the page from it.")]
+        public SlotView FirstSlot = null!;
+        public Button PageUp = null!;
+        public Button PageDown = null!;
+        public HoverArea PageUpHover = null!;
+        public HoverArea PageDownHover = null!;
+        public TMP_Text PageNumber = null!;
+
+        [Header("Side panels")]
+        public Button InventoryButton = null!;
+        public Button StatsButton = null!;
+        public Button SkillsButton = null!;
+        public AutoSwitch Switch = null!;
+
+        [Header("Layout")]
+        public LayoutLock Lock = null!;
+
+        [Header("Over the bar")]
+        public GameObject Rejection = null!;
+        public TMP_Text RejectionText = null!;
+        [Tooltip("The seconds left of a skill that isn't ready; the bar moves it onto the canvas, to the screen's left edge.")]
+        public GameObject CooldownLine = null!;
+        public TMP_Text CooldownText = null!;
+        [Tooltip("The icon under the pointer while a slot is dragged; the bar moves it onto the canvas, over the windows.")]
+        public Image DragIcon = null!;
+
+        [Header("Running lights, one lap each")]
+        public Sprite[] LoopFrames = new Sprite[0];
+        public Sprite[] AutoFrames = new Sprite[0];
+
+        private readonly List<SlotView> _slots = new List<SlotView>();
+        // What each slot view shows.
+        private BottomBarSlot[] _drawn = new BottomBarSlot[0];
+        private UiConfig _config = null!;
+        private ContentAssetIndex _assets = null!;
+        private Tooltip _tooltip = null!;
+        private uint _version;
+        private int _page = -1;
+        private int _pageCount;
+        private FixedString64Bytes _name;
+        private int _health = -1;
+        private int _maxHealth = -1;
+        private int _frame;
+        private int _hovered = -1;
+        private bool _isLockHovered;
+
+        private RectTransform Bar => (RectTransform)transform;
+
+        public IReadOnlyList<SlotView> Slots => _slots;
+
+        /// <summary>A slot was left-clicked.</summary>
+        public Action<int>? SlotUsed { get; set; }
+
+        /// <summary>A slot was right-clicked.</summary>
+        public Action<int>? SlotLooped { get; set; }
+
+        public Action<int>? DragStarted { get; set; }
+
+        /// <summary>The drag was let go over this slot.</summary>
+        public Action<int>? Dropped { get; set; }
+
+        /// <summary>The drag ended, over the bar (true) or off it. After <see cref="Dropped"/>.</summary>
+        public Action<bool>? DragEnded { get; set; }
+
+        /// <summary>A page arrow was clicked: -1 for the page before, 1 for the next.</summary>
+        public Action<int>? PageTurned { get; set; }
+
+        /// <summary>The pointer came over a page arrow; the step as in <see cref="PageTurned"/>.</summary>
+        public Action<int>? ArrowHovered { get; set; }
+
+        /// <summary>The layout's lock was clicked.</summary>
+        public Action? LockToggled { get; set; }
+
+        public Action? AutoToggled { get; set; }
+
+        public Action<WindowId>? WindowAsked { get; set; }
+
+        /// <summary>Makes the page's slots and wires everything; once, before the first draw.</summary>
+        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip)
+        {
+            _config = config;
+            _assets = assets;
+            _tooltip = tooltip;
+            Name.color = config.TextColor;
+            HealthText.color = config.DigitColor;
+            PageNumber.color = config.DigitColor;
+            RejectionText.color = config.TextColor;
+            CooldownText.color = config.TextColor;
+            MakeSlots(config.SlotsPerPage);
+            // Over the bar, under the windows.
+            CooldownLine.transform.SetParent(transform.parent, false);
+            CooldownLine.transform.SetSiblingIndex(transform.GetSiblingIndex() + 1);
+            DragIcon.transform.SetParent(tooltip.transform.parent, false);
+            PageUp.onClick.AddListener(() => PageTurned?.Invoke(-1));
+            PageDown.onClick.AddListener(() => PageTurned?.Invoke(1));
+            PageUpHover.Entered = () => ArrowHovered?.Invoke(-1);
+            PageDownHover.Entered = () => ArrowHovered?.Invoke(1);
+            InventoryButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Inventory));
+            StatsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Stats));
+            SkillsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Skills));
+            Lock.Control.onClick.AddListener(() => LockToggled?.Invoke());
+            Lock.Hovered = OnLockHovered;
+            Switch.Toggled = () => AutoToggled?.Invoke();
+        }
+
+        /// <summary>Draws the snapshot's page when either changed since the last draw.</summary>
+        public void Draw(ObservableData<BottomBarSnapshot> data, int page, int pageCount)
+        {
+            if (data.Version == _version && page == _page && pageCount == _pageCount)
+            {
+                return;
+            }
+
+            _version = data.Version;
+            var snapshot = data.Value;
+            DrawName(snapshot.Name);
+            DrawHealth(snapshot);
+            DrawPage(page, pageCount);
+            DrawSlots(snapshot.Slots, page);
+            Switch.Show(!snapshot.IsEmpty, snapshot.IsAuto, AutoFrames[_frame]);
+        }
+
+        public void ShowWindowButtons(bool inventory, bool stats, bool skills)
+        {
+            InventoryButton.interactable = inventory;
+            StatsButton.interactable = stats;
+            SkillsButton.interactable = skills;
+        }
+
+        /// <summary>Every frame: moves the running lights on, all in phase.</summary>
+        public void Animate(float unscaledTime)
+        {
+            float lap = _config.LoopLapSeconds;
+            int frame = Mathf.Min((int)(Mathf.Repeat(unscaledTime, lap) / lap * LoopFrames.Length), LoopFrames.Length - 1);
+            if (frame == _frame)
+            {
+                return;
+            }
+
+            _frame = frame;
+            foreach (var slot in _slots)
+            {
+                if (slot.HasLight)
+                {
+                    slot.ShowLight(LoopFrames[frame]);
+                }
+            }
+
+            if (Switch.HasLight)
+            {
+                Switch.ShowLight(AutoFrames[frame]);
+            }
+        }
+
+        public void ShowRejection(string reason)
+        {
+            RejectionText.SetText(reason);
+            Rejection.SetActive(true);
+            var rect = (RectTransform)Rejection.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+            // Half an odd width is not whole.
+            rect.anchoredPosition = new Vector2(-Mathf.Floor(rect.rect.width / 2f), LineBottom(rect, 0f));
+            PlaceTooltip();
+        }
+
+        public void HideRejection()
+        {
+            if (Rejection.activeSelf)
+            {
+                Rejection.SetActive(false);
+                PlaceTooltip();
+            }
+        }
+
+        /// <summary>Says at the screen's left edge, just over the bar, how long a skill still cools down.</summary>
+        public void ShowCooldown(string name, int seconds)
+        {
+            CooldownText.SetText($"{name}: {seconds} s");
+            CooldownLine.SetActive(true);
+            var rect = (RectTransform)CooldownLine.transform;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+            rect.anchoredPosition = new Vector2(_config.LineGap, LineBottom(rect, Bar.rect.height));
+        }
+
+        public void HideCooldown()
+        {
+            CooldownLine.SetActive(false);
+        }
+
+        /// <summary>Opens or closes the layout's lock: closed, no slot can be dragged.</summary>
+        public void ShowLock(bool isClosed)
+        {
+            foreach (var slot in _slots)
+            {
+                slot.IsDraggable = !isClosed;
+            }
+
+            Lock.Show(isClosed);
+            PlaceTooltip();
+        }
+
+        /// <summary>The slot's icon follows the pointer until <see cref="HideDrag"/>.</summary>
+        public void ShowDrag(in BottomBarSlot slot)
+        {
+            _tooltip.Hide();
+            DragIcon.sprite = IconOf(slot);
+            DragIcon.transform.SetAsLastSibling();
+            DragIcon.gameObject.SetActive(DragIcon.sprite != null);
+        }
+
+        public void HideDrag()
+        {
+            DragIcon.gameObject.SetActive(false);
+        }
+
+        /// <summary>The slot of the skill bar shown at a place of a page.</summary>
+        public int SlotIndex(int page, int place)
+        {
+            return page * _slots.Count + place;
+        }
+
+        private void MakeSlots(int count)
+        {
+            _drawn = new BottomBarSlot[count];
+            for (int i = 0; i < count; i++)
+            {
+                var slot = i == 0 ? FirstSlot : Instantiate(FirstSlot, FirstSlot.transform.parent, false);
+                int place = i;
+                slot.Attach(_config);
+                slot.Hotkey.SetText(i < HotkeyCount ? ((i + 1) % HotkeyCount).ToString() : "");
+                slot.Clicked = button => OnClicked(place, button);
+                slot.Hovered = isOver => OnHovered(place, isOver);
+                slot.DragStarted = () => DragStarted?.Invoke(place);
+                slot.DragMoved = point => DragIcon.transform.position = point;
+                slot.DragEnded = over => DragEnded?.Invoke(over != null && over.transform.IsChildOf(transform));
+                slot.Dropped = () => Dropped?.Invoke(place);
+                slot.Show(LookOf(default));
+                slot.ShowLight(null);
+                _slots.Add(slot);
+            }
+        }
+
+        private void DrawName(in FixedString64Bytes name)
+        {
+            if (_name != name)
+            {
+                _name = name;
+                Name.SetText(name.ToString());
+            }
+        }
+
+        private void DrawHealth(BottomBarSnapshot snapshot)
+        {
+            int health = snapshot.Health;
+            int maxHealth = snapshot.MaxHealth;
+            if (health == _health && maxHealth == _maxHealth)
+            {
+                return;
+            }
+
+            _health = health;
+            _maxHealth = maxHealth;
+            HealthFill.fillAmount = maxHealth > 0 ? (float)health / maxHealth : 0f;
+            if (snapshot.IsEmpty)
+            {
+                HealthText.SetText("");
+            }
+            else
+            {
+                HealthText.SetText("{0} / {1}", (float)health, (float)maxHealth);
+            }
+        }
+
+        private void DrawPage(int page, int pageCount)
+        {
+            if (page != _page)
+            {
+                PageNumber.SetText("{0}", page + 1);
+            }
+
+            _page = page;
+            _pageCount = pageCount;
+            PageUp.interactable = page > 0;
+            PageDown.interactable = page < pageCount - 1;
+        }
+
+        private void DrawSlots(List<BottomBarSlot> slots, int page)
+        {
+            for (int i = 0; i < _slots.Count; i++)
+            {
+                int index = SlotIndex(page, i);
+                bool isSlot = index < slots.Count;
+                _slots[i].Control.interactable = isSlot;
+                var slot = isSlot ? slots[index] : default;
+                if (slot.Equals(_drawn[i]))
+                {
+                    continue;
+                }
+
+                bool isOther = !slot.HoldsSameAs(_drawn[i]);
+                _drawn[i] = slot;
+                _slots[i].Show(LookOf(slot));
+                _slots[i].ShowLight(slot.IsLooped && !slot.IsEmpty ? LoopFrames[_frame] : null);
+                if (isOther && i == _hovered)
+                {
+                    ShowTooltip(i);
+                }
+            }
+        }
+
+        private SlotLook LookOf(in BottomBarSlot slot)
+        {
+            if (slot.IsEmpty)
+            {
+                return new SlotLook(null, _config.EmptySlotColor, SlotLook.NoCount, 0f, false);
+            }
+
+            int count = slot.ItemId.IsNone ? SlotLook.NoCount : slot.Count;
+            return new SlotLook(IconOf(slot), BackOf(slot), count, slot.CooldownLeft, !slot.CanBeUsed);
+        }
+
+        private Sprite? IconOf(in BottomBarSlot slot)
+        {
+            return slot.ItemId.IsNone ? _assets.SkillIcon(slot.SkillId) : _assets.ItemIcon(slot.ItemId);
+        }
+
+        private Color BackOf(in BottomBarSlot slot)
+        {
+            if (_assets.TryGetItem(slot.ItemId, out var item))
+            {
+                return _config.RarityColors[(int)item.Rarity / 10];
+            }
+
+            return slot.Role == SkillRole.None ? _config.EmptySlotColor : _config.SkillRoleColors.Of(slot.Role);
+        }
+
+        /// <summary>
+        /// Where a line the gap over a height starts. Its top lies on a whole unit, so the text in it does: a text's height
+        /// is not whole.
+        /// </summary>
+        private float LineBottom(RectTransform line, float height)
+        {
+            float lineHeight = line.rect.height;
+            return Mathf.Ceil(height + _config.LineGap + lineHeight) - lineHeight;
+        }
+
+        private void OnClicked(int place, PointerEventData.InputButton button)
+        {
+            if (button == PointerEventData.InputButton.Left)
+            {
+                SlotUsed?.Invoke(place);
+            }
+            else if (button == PointerEventData.InputButton.Right)
+            {
+                SlotLooped?.Invoke(place);
+            }
+        }
+
+        private void OnHovered(int place, bool isOver)
+        {
+            if (isOver)
+            {
+                _hovered = place;
+                ShowTooltip(place);
+            }
+            else if (_hovered == place)
+            {
+                _hovered = -1;
+                _tooltip.Hide();
+            }
+        }
+
+        private void OnLockHovered(bool isOver)
+        {
+            _isLockHovered = isOver;
+            if (isOver)
+            {
+                ShowLockTooltip();
+            }
+            else
+            {
+                _tooltip.Hide();
+            }
+        }
+
+        /// <summary>
+        /// What the tooltip on show lies over or says changed: the reason's line came or went, and it moves over it or back
+        /// down; or the lock was toggled.
+        /// </summary>
+        private void PlaceTooltip()
+        {
+            if (_hovered >= 0)
+            {
+                ShowTooltip(_hovered);
+            }
+            else if (_isLockHovered)
+            {
+                ShowLockTooltip();
+            }
+        }
+
+        private void ShowLockTooltip()
+        {
+            if (DragIcon.gameObject.activeSelf)
+            {
+                _tooltip.Hide();
+            }
+            else
+            {
+                _tooltip.Show(Lock.Rect, TooltipBase(), Lock.Name, Lock.Description);
+            }
+        }
+
+        /// <summary>What a tooltip stands over: the reason's line while it shows, else the bar.</summary>
+        private RectTransform TooltipBase()
+        {
+            return Rejection.activeSelf ? (RectTransform)Rejection.transform : Bar;
+        }
+
+        private void ShowTooltip(int place)
+        {
+            var slot = _drawn[place];
+            bool isDragging = DragIcon.gameObject.activeSelf;
+            if (slot.IsEmpty || isDragging)
+            {
+                _tooltip.Hide();
+            }
+            else if (slot.ItemId.IsNone)
+            {
+                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.SkillName(slot.SkillId), _assets.SkillDescription(slot.SkillId));
+            }
+            else
+            {
+                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.ItemName(slot.ItemId), _assets.ItemDescription(slot.ItemId));
+            }
+        }
+    }
+}

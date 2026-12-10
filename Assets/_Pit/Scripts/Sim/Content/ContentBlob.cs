@@ -49,6 +49,18 @@ namespace Pit.Sim.Content
 
         public int FindQuest(ContentId id) => Find(ref Quests, id);
 
+        /// <summary>The skill that using a skill or an item uses: its own, or the item's use skill; none for an item not in the content.</summary>
+        public ContentId UsedSkill(ContentId skillId, ContentId itemId)
+        {
+            if (itemId.IsNone)
+            {
+                return skillId;
+            }
+
+            int item = FindItem(itemId);
+            return item >= 0 ? Items[item].UseSkillId : default;
+        }
+
         private int Find<T>(ref BlobArray<T> entries, ContentId id) where T : unmanaged, IContentEntry
         {
             int low = 0;

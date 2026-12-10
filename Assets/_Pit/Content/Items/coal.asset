@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: coal
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Coal
+  Description: A resource for crafting.
+  Icon: {fileID: 21300000, guid: 313e52479b75f554db9af4c3f75e92c5, type: 3}
   Kind: 0
   MaxStack: 999
   Price: 1

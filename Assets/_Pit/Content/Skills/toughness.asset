@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
   m_Name: toughness
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: Toughness
+  Description: Passively raises maximum health.
+  Icon: {fileID: 21300000, guid: c9b6741618cacbe40b6b3f964706e0e1, type: 3}
   Target: 0
   Range: 0
   CooldownTicks: 0

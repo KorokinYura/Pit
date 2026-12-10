@@ -1,0 +1,2661 @@
+{
+  "version": 6,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock",
+  "root": "Assets/_Pit/Art",
+  "paths": "every file path is relative to root",
+  "wear": false,
+  "import": {
+    "pixelsPerUnit": 32,
+    "filterMode": "Point",
+    "compression": "None",
+    "mipmaps": false,
+    "spriteMode": "Single",
+    "meshType": "FullRect",
+    "borderOrder": "left, bottom, right, top (Unity's Vector4)"
+  },
+  "sprites": [
+    {
+      "name": "window",
+      "file": "UI/window.png",
+      "size": [
+        64,
+        64
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 18,
+        "right": 18,
+        "top": 21,
+        "bottom": 18
+      },
+      "imageType": "Sliced",
+      "note": "frame with the title band (rows 4..15 from the top); corner brackets and wear stay in the corners"
+    },
+    {
+      "name": "panel",
+      "file": "UI/panel.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 5,
+        "right": 5,
+        "top": 5,
+        "bottom": 5
+      },
+      "imageType": "Sliced",
+      "note": "recessed inner panel"
+    },
+    {
+      "name": "bottom_bar",
+      "file": "UI/bottom_bar.png",
+      "size": [
+        64,
+        64
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 18,
+        "right": 18,
+        "top": 18,
+        "bottom": 18
+      },
+      "imageType": "Sliced",
+      "note": "the bottom bar's frame: its center and both wings use it; same frame thickness as window"
+    },
+    {
+      "name": "slot",
+      "file": "UI/slot.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "drawn over slot_back and the icon; icon at (2, 2) inside, 32x32"
+    },
+    {
+      "name": "slot_hover",
+      "file": "UI/slot_hover.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "replaces slot while hovered"
+    },
+    {
+      "name": "slot_pressed",
+      "file": "UI/slot_pressed.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "replaces slot while the mouse button is down on it (bevel inverted)"
+    },
+    {
+      "name": "slot_lock",
+      "file": "UI/slot_lock.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "overlay the slot's size: a steel padlock in the bottom-left corner (x 3..13, y 21..32) on a locked item; over the frame"
+    },
+    {
+      "name": "slot_disabled",
+      "file": "UI/slot_disabled.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "overlay the slot's size: the icon rect under black alpha 130 (colors.dim); under the frame"
+    },
+    {
+      "name": "slot_back",
+      "file": "UI/slot_back.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "greys, tinted by rarity or skill role color (Image.color); 32x32 at (2, 2) inside the slot"
+    },
+    {
+      "name": "slot_loop_anim_00",
+      "file": "UI/slot_loop_anim_00.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 0 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_00",
+      "file": "UI/button_auto_anim_00.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 0 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_01",
+      "file": "UI/slot_loop_anim_01.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 1 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_01",
+      "file": "UI/button_auto_anim_01.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 1 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_02",
+      "file": "UI/slot_loop_anim_02.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 2 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_02",
+      "file": "UI/button_auto_anim_02.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 2 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_03",
+      "file": "UI/slot_loop_anim_03.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 3 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_03",
+      "file": "UI/button_auto_anim_03.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 3 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_04",
+      "file": "UI/slot_loop_anim_04.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 4 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_04",
+      "file": "UI/button_auto_anim_04.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 4 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_05",
+      "file": "UI/slot_loop_anim_05.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 5 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_05",
+      "file": "UI/button_auto_anim_05.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 5 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_06",
+      "file": "UI/slot_loop_anim_06.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 6 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_06",
+      "file": "UI/button_auto_anim_06.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 6 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_07",
+      "file": "UI/slot_loop_anim_07.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 7 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_07",
+      "file": "UI/button_auto_anim_07.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 7 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_08",
+      "file": "UI/slot_loop_anim_08.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 8 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_08",
+      "file": "UI/button_auto_anim_08.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 8 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_09",
+      "file": "UI/slot_loop_anim_09.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 9 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_09",
+      "file": "UI/button_auto_anim_09.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 9 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_10",
+      "file": "UI/slot_loop_anim_10.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 10 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_10",
+      "file": "UI/button_auto_anim_10.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 10 of 12; over button_square"
+    },
+    {
+      "name": "slot_loop_anim_11",
+      "file": "UI/slot_loop_anim_11.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "looped slot light, frame 11 of 12 (one clockwise lap); over the slot's frame"
+    },
+    {
+      "name": "button_auto_anim_11",
+      "file": "UI/button_auto_anim_11.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "autobattle switch light while autobattle is on, frame 11 of 12; over button_square"
+    },
+    {
+      "name": "button",
+      "file": "UI/button.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "text button; Button sprite swap; pressed: move the label 1 px down"
+    },
+    {
+      "name": "button_square",
+      "file": "UI/button_square.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 7,
+        "bottom": 7
+      },
+      "imageType": "Sliced",
+      "note": "square icon button frame (the auto switch); a 20x20 glyph at (6, 6), (6, 7) when pressed"
+    },
+    {
+      "name": "button_inventory",
+      "file": "UI/button_inventory.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a satchel) baked in"
+    },
+    {
+      "name": "button_stats",
+      "file": "UI/button_stats.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a bust) baked in"
+    },
+    {
+      "name": "button_skills",
+      "file": "UI/button_skills.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (an open book with a star) baked in"
+    },
+    {
+      "name": "button_hover",
+      "file": "UI/button_hover.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "text button; Button sprite swap; pressed: move the label 1 px down"
+    },
+    {
+      "name": "button_square_hover",
+      "file": "UI/button_square_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 7,
+        "bottom": 7
+      },
+      "imageType": "Sliced",
+      "note": "square icon button frame (the auto switch); a 20x20 glyph at (6, 6), (6, 7) when pressed"
+    },
+    {
+      "name": "button_inventory_hover",
+      "file": "UI/button_inventory_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a satchel) baked in"
+    },
+    {
+      "name": "button_stats_hover",
+      "file": "UI/button_stats_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a bust) baked in"
+    },
+    {
+      "name": "button_skills_hover",
+      "file": "UI/button_skills_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (an open book with a star) baked in"
+    },
+    {
+      "name": "button_pressed",
+      "file": "UI/button_pressed.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "text button; Button sprite swap; pressed: move the label 1 px down"
+    },
+    {
+      "name": "button_square_pressed",
+      "file": "UI/button_square_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 7,
+        "bottom": 7
+      },
+      "imageType": "Sliced",
+      "note": "square icon button frame (the auto switch); a 20x20 glyph at (6, 6), (6, 7) when pressed"
+    },
+    {
+      "name": "button_inventory_pressed",
+      "file": "UI/button_inventory_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a satchel) baked in"
+    },
+    {
+      "name": "button_stats_pressed",
+      "file": "UI/button_stats_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a bust) baked in"
+    },
+    {
+      "name": "button_skills_pressed",
+      "file": "UI/button_skills_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (an open book with a star) baked in"
+    },
+    {
+      "name": "button_disabled",
+      "file": "UI/button_disabled.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "text button; Button sprite swap; pressed: move the label 1 px down"
+    },
+    {
+      "name": "button_square_disabled",
+      "file": "UI/button_square_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 7,
+        "bottom": 7
+      },
+      "imageType": "Sliced",
+      "note": "square icon button frame (the auto switch); a 20x20 glyph at (6, 6), (6, 7) when pressed"
+    },
+    {
+      "name": "button_inventory_disabled",
+      "file": "UI/button_inventory_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a satchel) baked in"
+    },
+    {
+      "name": "button_stats_disabled",
+      "file": "UI/button_stats_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (a bust) baked in"
+    },
+    {
+      "name": "button_skills_disabled",
+      "file": "UI/button_skills_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window button, the glyph (an open book with a star) baked in"
+    },
+    {
+      "name": "icon_auto",
+      "file": "UI/icon_auto.png",
+      "size": [
+        20,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "20x20 glyph: the autobattle switch, on button_square at (6, 6), in both states (Yura, 2026-12-10); on and off differ only by the button_auto_anim light"
+    },
+    {
+      "name": "icon_manual",
+      "file": "UI/icon_manual.png",
+      "size": [
+        20,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "20x20 glyph: manual control; unused since 2026-12-10 (the switch always shows icon_auto), kept"
+    },
+    {
+      "name": "page_up",
+      "file": "UI/page_up.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_up_hover",
+      "file": "UI/page_up_hover.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_up_pressed",
+      "file": "UI/page_up_pressed.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_up_disabled",
+      "file": "UI/page_up_disabled.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11; disabled on the first (up) or last (down) page"
+    },
+    {
+      "name": "page_down",
+      "file": "UI/page_down.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_down_hover",
+      "file": "UI/page_down_hover.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_down_pressed",
+      "file": "UI/page_down_pressed.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11"
+    },
+    {
+      "name": "page_down_disabled",
+      "file": "UI/page_down_disabled.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar page switcher, 11x11; disabled on the first (up) or last (down) page"
+    },
+    {
+      "name": "lock_closed",
+      "file": "UI/lock_closed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_closed_hover",
+      "file": "UI/lock_closed_hover.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_closed_pressed",
+      "file": "UI/lock_closed_pressed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; locked: the slots can't be dragged, swapped or removed"
+    },
+    {
+      "name": "lock_open",
+      "file": "UI/lock_open.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
+    },
+    {
+      "name": "lock_open_hover",
+      "file": "UI/lock_open_hover.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
+    },
+    {
+      "name": "lock_open_pressed",
+      "file": "UI/lock_open_pressed.png",
+      "size": [
+        11,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "skill bar layout lock, 11x12, Button sprite swap; unlocked: the layout is editable"
+    },
+    {
+      "name": "close",
+      "file": "UI/close.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window close button, 11x11, Button sprite swap; on the title band at (w - 29, 4) from the window's top left (clear of the corner bracket)"
+    },
+    {
+      "name": "close_hover",
+      "file": "UI/close_hover.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window close button, 11x11, Button sprite swap; on the title band at (w - 29, 4) from the window's top left (clear of the corner bracket)"
+    },
+    {
+      "name": "close_pressed",
+      "file": "UI/close_pressed.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "window close button, 11x11, Button sprite swap; on the title band at (w - 29, 4) from the window's top left (clear of the corner bracket)"
+    },
+    {
+      "name": "tooltip",
+      "file": "UI/tooltip.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 5,
+        "right": 5,
+        "top": 5,
+        "bottom": 5
+      },
+      "imageType": "Sliced",
+      "note": "tooltip frame; text inset 6 px; the slimmer frame keeps it apart from windows"
+    },
+    {
+      "name": "tab",
+      "file": "UI/tab.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "window tab, not selected; tabs sit on the panel's top edge, the active one overlaps it by 1 px"
+    },
+    {
+      "name": "tab_active",
+      "file": "UI/tab_active.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "window tab, selected: open at the foot, joins the panel under it"
+    },
+    {
+      "name": "scroll_track",
+      "file": "UI/scroll_track.png",
+      "size": [
+        12,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 5,
+        "right": 5,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "vertical scrollbar track, 12 px wide (Sliced along its height)"
+    },
+    {
+      "name": "scroll_thumb",
+      "file": "UI/scroll_thumb.png",
+      "size": [
+        8,
+        14
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "scrollbar thumb, 8 px wide, inside the track at x 2 (Sliced along its height)"
+    },
+    {
+      "name": "icon_combat",
+      "file": "UI/icon_combat.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 group panel icon: in combat (crossed swords)"
+    },
+    {
+      "name": "icon_dead",
+      "file": "UI/icon_dead.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 group panel icon: dead (a skull)"
+    },
+    {
+      "name": "bar_back",
+      "file": "UI/bar_back.png",
+      "size": [
+        16,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 6,
+        "right": 6,
+        "top": 2,
+        "bottom": 2
+      },
+      "imageType": "Sliced",
+      "note": "track; a fill sits inside with a 2 px inset (8 px tall)"
+    },
+    {
+      "name": "bar_health",
+      "file": "UI/bar_health.png",
+      "size": [
+        4,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched)"
+    },
+    {
+      "name": "bar_xp",
+      "file": "UI/bar_xp.png",
+      "size": [
+        4,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "experience fill, 8 px tall, in bar_back; Image Filled Horizontal (or Simple stretched)"
+    },
+    {
+      "name": "bar_mana",
+      "file": "UI/bar_mana.png",
+      "size": [
+        4,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "fill, 8 px tall; Image Filled Horizontal (or Simple stretched); hidden until mana exists"
+    },
+    {
+      "name": "bar_tuck_shadow_left",
+      "file": "UI/bar_tuck_shadow_left.png",
+      "size": [
+        3,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the center's shadow on the left wing; dark column on the right, against the center's left edge; Simple, stretched to the wing's height"
+    },
+    {
+      "name": "bar_tuck_shadow_right",
+      "file": "UI/bar_tuck_shadow_right.png",
+      "size": [
+        3,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "mirror of bar_tuck_shadow_left, on the right wing"
+    },
+    {
+      "name": "slot_equip_main_hand",
+      "file": "UI/slot_equip_main_hand.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_off_hand",
+      "file": "UI/slot_equip_off_hand.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_helmet",
+      "file": "UI/slot_equip_helmet.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_armor",
+      "file": "UI/slot_equip_armor.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_gloves",
+      "file": "UI/slot_equip_gloves.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_boots",
+      "file": "UI/slot_equip_boots.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_ring",
+      "file": "UI/slot_equip_ring.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_earring",
+      "file": "UI/slot_equip_earring.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_necklace",
+      "file": "UI/slot_equip_necklace.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "slot_equip_cloak",
+      "file": "UI/slot_equip_cloak.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty equipment slot silhouette, on the icon rect (2, 2) of an empty slot"
+    }
+  ],
+  "slot": {
+    "size": [
+      36,
+      36
+    ],
+    "iconRect": {
+      "x": 2,
+      "y": 2,
+      "w": 32,
+      "h": 32
+    },
+    "layers_bottom_first": [
+      "slot_back (tinted)",
+      "icon or slot_equip_<kind>",
+      "cooldown (dark, Filled)",
+      "slot_disabled (no charges, or the slot can't be used)",
+      "slot | slot_hover | slot_pressed",
+      "slot_loop_anim_<frame> (looped slots only, over the frame)",
+      "slot_lock (locked items only)",
+      "count text (top left, colors.text.digits)",
+      "hotkey text (bottom right, bar only, colors.text.hotkey)"
+    ]
+  },
+  "loop": {
+    "frames": [
+      "slot_loop_anim_00",
+      "slot_loop_anim_01",
+      "slot_loop_anim_02",
+      "slot_loop_anim_03",
+      "slot_loop_anim_04",
+      "slot_loop_anim_05",
+      "slot_loop_anim_06",
+      "slot_loop_anim_07",
+      "slot_loop_anim_08",
+      "slot_loop_anim_09",
+      "slot_loop_anim_10",
+      "slot_loop_anim_11"
+    ],
+    "frameCount": 12,
+    "lapSeconds": 1.2,
+    "frameSeconds": 0.1,
+    "autoFrames": [
+      "button_auto_anim_00",
+      "button_auto_anim_01",
+      "button_auto_anim_02",
+      "button_auto_anim_03",
+      "button_auto_anim_04",
+      "button_auto_anim_05",
+      "button_auto_anim_06",
+      "button_auto_anim_07",
+      "button_auto_anim_08",
+      "button_auto_anim_09",
+      "button_auto_anim_10",
+      "button_auto_anim_11"
+    ],
+    "note": "a looped slot cycles slot_loop_anim frames over its frame (clockwise, looping, frame time = lapSeconds / frameCount); no badge (Yura, 2026-12-10: the light alone); the autobattle switch cycles button_auto_anim frames while autobattle is on; all run in phase; lapSeconds goes to UiConfig"
+  },
+  "bar": {
+    "center": {
+      "w": 406,
+      "h": 64,
+      "note": "bottom_bar Sliced; holds the vitals row and the slot row; drawn over both wings"
+    },
+    "vitals": {
+      "y": 7,
+      "h": 12,
+      "hp": {
+        "x": 21,
+        "w": 187
+      },
+      "mana": {
+        "x": 212,
+        "w": 187
+      },
+      "fillInset": 2,
+      "note": "bar_back Sliced with bar_health / bar_mana inside (2 px inset, 8 px tall); value text centered"
+    },
+    "pageSwitcher": {
+      "x": 7,
+      "y": 21,
+      "w": 11,
+      "up": {
+        "y": 21
+      },
+      "number": {
+        "y": 32,
+        "h": 14
+      },
+      "down": {
+        "y": 46
+      }
+    },
+    "layoutLock": {
+      "x": 7,
+      "y": 7,
+      "w": 11,
+      "h": 12,
+      "locked": [
+        "lock_closed",
+        "lock_closed_hover",
+        "lock_closed_pressed"
+      ],
+      "unlocked": [
+        "lock_open",
+        "lock_open_hover",
+        "lock_open_pressed"
+      ],
+      "note": "a toggle: shows lock_closed* while the layout is locked, lock_open* while editable; Button sprite swap (normal, hover, pressed); x and y from the center's top left"
+    },
+    "slots": {
+      "x": 21,
+      "y": 21,
+      "count": 10,
+      "pitch": 38,
+      "size": 36,
+      "hotkeys": "1..9, 0 at the bottom right",
+      "pages": 3
+    },
+    "leftWing": {
+      "w": 125,
+      "h": 50,
+      "y": 14,
+      "overlap": 14,
+      "buttons": [
+        "inventory",
+        "stats",
+        "skills"
+      ],
+      "buttonX": 7,
+      "buttonY": 9,
+      "buttonSize": 32,
+      "buttonPitch": 34,
+      "note": "bottom_bar Sliced, drawn under the center; its inner 14 px (x 111..124) lie under the center; y is from the center's top; buttonX and buttonY from the wing's top left"
+    },
+    "rightWing": {
+      "w": 57,
+      "h": 50,
+      "y": 14,
+      "overlap": 14,
+      "buttons": [
+        "auto"
+      ],
+      "buttonX": 18,
+      "buttonY": 9,
+      "note": "bottom_bar Sliced, drawn under the center; its inner 14 px (x 0..13) lie under the center; the auto switch is button_square with icon_auto in both states (Yura, 2026-12-10); on adds the button_auto_anim light, off is the glyph alone"
+    },
+    "tuckShadow": {
+      "w": 3,
+      "sprites": [
+        "bar_tuck_shadow_left",
+        "bar_tuck_shadow_right"
+      ],
+      "note": "on each wing, over its frame and buttons, under the center; touching the center's edge; full wing height (stretched)"
+    },
+    "drawOrder": [
+      "leftWing, rightWing",
+      "wing buttons",
+      "tuck shadows",
+      "center",
+      "vitals, layout lock, page switcher, slots"
+    ],
+    "totalWidth": 560
+  },
+  "window": {
+    "titleBand": {
+      "y": 4,
+      "h": 12,
+      "note": "the title text is centered in it, colors.text.title"
+    },
+    "content": {
+      "inset": 7,
+      "top": 25,
+      "note": "content rect from the window's top left: x 7, y 25, to 7 px from the right and the bottom"
+    },
+    "close": {
+      "right": 29,
+      "y": 4,
+      "size": 11,
+      "note": "the close button's top left is at (w - 29, 4)"
+    },
+    "tabs": {
+      "h": 16,
+      "overlap": 1,
+      "pitch": "tab width + 0",
+      "note": "tabs stand on a panel's top edge; tab_active overlaps the panel by 1 px so it joins it, tab sits 1 px higher than its foot"
+    },
+    "tooltip": {
+      "padding": 6,
+      "maxWidth": 160
+    },
+    "scroll": {
+      "trackW": 12,
+      "thumbW": 8,
+      "thumbX": 2,
+      "thumbInsetY": 2
+    }
+  },
+  "equipSlots": {
+    "MainHand": "slot_equip_main_hand",
+    "OffHand": "slot_equip_off_hand",
+    "Helmet": "slot_equip_helmet",
+    "Armor": "slot_equip_armor",
+    "Gloves": "slot_equip_gloves",
+    "Boots": "slot_equip_boots",
+    "Ring": "slot_equip_ring",
+    "Earring": "slot_equip_earring",
+    "Necklace": "slot_equip_necklace",
+    "Cloak": "slot_equip_cloak"
+  },
+  "inventory": {
+    "equipment": {
+      "left": [
+        "helmet",
+        "armor",
+        "gloves",
+        "boots"
+      ],
+      "right": [
+        "earring",
+        "earring",
+        "necklace",
+        "cloak"
+      ],
+      "bottom": [
+        "ring",
+        "main_hand",
+        null,
+        "off_hand",
+        "ring"
+      ]
+    },
+    "bag": {
+      "columns": 5
+    }
+  },
+  "icons": {
+    "items": {
+      "rusty_sword": {
+        "file": "Icons/Items/rusty_sword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "heal_potion": {
+        "file": "Icons/Items/heal_potion.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "cloth_armor": {
+        "file": "Icons/Items/cloth_armor.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "weapon_scroll": {
+        "file": "Icons/Items/weapon_scroll.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "armor_scroll": {
+        "file": "Icons/Items/armor_scroll.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "stable_weapon_scroll": {
+        "file": "Icons/Items/stable_weapon_scroll.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rage_potion": {
+        "file": "Icons/Items/rage_potion.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "bandage": {
+        "file": "Icons/Items/bandage.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rare_spellbook": {
+        "file": "Icons/Items/rare_spellbook.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "coal": {
+        "file": "Icons/Items/coal.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "iron_ore": {
+        "file": "Icons/Items/iron_ore.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "crystal": {
+        "file": "Icons/Items/crystal.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "copper_ring": {
+        "file": "Icons/Items/copper_ring.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "leather": {
+        "file": "Icons/Items/leather.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "treated_leather": {
+        "file": "Icons/Items/treated_leather.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "wolf_pelt": {
+        "file": "Icons/Items/wolf_pelt.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rat_tail": {
+        "file": "Icons/Items/rat_tail.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "iron_sword": {
+        "file": "Icons/Items/iron_sword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "long_sword": {
+        "file": "Icons/Items/long_sword.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "long_sword_blade": {
+        "file": "Icons/Items/long_sword_blade.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "great_axe": {
+        "file": "Icons/Items/great_axe.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "wooden_shield": {
+        "file": "Icons/Items/wooden_shield.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "iron_helmet": {
+        "file": "Icons/Items/iron_helmet.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "leather_cap": {
+        "file": "Icons/Items/leather_cap.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "cloth_hood": {
+        "file": "Icons/Items/cloth_hood.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "cloth_cloak": {
+        "file": "Icons/Items/cloth_cloak.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "cloth_gloves": {
+        "file": "Icons/Items/cloth_gloves.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "cloth_boots": {
+        "file": "Icons/Items/cloth_boots.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "skills": {
+      "slash": {
+        "file": "Icons/Skills/slash.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "battle_cry": {
+        "file": "Icons/Skills/battle_cry.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "second_wind": {
+        "file": "Icons/Skills/second_wind.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "buff"
+      },
+      "whirlwind": {
+        "file": "Icons/Skills/whirlwind.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "attack"
+      },
+      "toughness": {
+        "file": "Icons/Skills/toughness.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "pack_mule": {
+        "file": "Icons/Skills/pack_mule.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      }
+    }
+  },
+  "colors": {
+    "rarity": {
+      "common": [
+        150,
+        138,
+        126
+      ],
+      "uncommon": [
+        104,
+        160,
+        86
+      ],
+      "rare": [
+        84,
+        136,
+        214
+      ],
+      "epic": [
+        164,
+        96,
+        210
+      ],
+      "legendary": [
+        232,
+        150,
+        60
+      ]
+    },
+    "skillRole": {
+      "attack": [
+        206,
+        72,
+        60
+      ],
+      "buff": [
+        226,
+        174,
+        64
+      ],
+      "support": [
+        92,
+        172,
+        104
+      ],
+      "passive": [
+        118,
+        134,
+        166
+      ]
+    },
+    "text": {
+      "text": [
+        222,
+        208,
+        178
+      ],
+      "title": [
+        236,
+        222,
+        190
+      ],
+      "disabled": [
+        120,
+        114,
+        104
+      ],
+      "shadow": [
+        9,
+        7,
+        20
+      ],
+      "digits": [
+        236,
+        228,
+        210
+      ],
+      "hotkey": [
+        146,
+        138,
+        124
+      ]
+    },
+    "emptySlot": [
+      78,
+      72,
+      68
+    ],
+    "cooldown": [
+      0,
+      0,
+      0,
+      150
+    ],
+    "dim": [
+      0,
+      0,
+      0,
+      130
+    ],
+    "loop": {
+      "light": [
+        206,
+        255,
+        160
+      ],
+      "main": [
+        96,
+        228,
+        84
+      ],
+      "shade": [
+        42,
+        152,
+        58
+      ],
+      "coin": [
+        12,
+        30,
+        20
+      ]
+    }
+  }
+}

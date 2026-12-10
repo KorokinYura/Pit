@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 16afc99c20ac2884386ababd32ae98a6, type: 3}
   m_Name: copper_ring
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ItemAsset
+  DisplayName: Copper ring
+  Description: A ring that raises attack.
+  Icon: {fileID: 21300000, guid: 8852582ed8958d043af2cf155de657ca, type: 3}
   Kind: 10
   MaxStack: 1
   Price: 800

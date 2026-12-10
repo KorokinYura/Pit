@@ -1,10 +1,13 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
+using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
@@ -18,7 +21,11 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using VContainer;
 using Object = UnityEngine.Object;
 
@@ -51,10 +58,14 @@ namespace Pit.Tests.PlayMode
         private const float CameraTolerance = 0.5f;
         // The gear picture is a crop of the screen's middle: the camera centered on the hero to a few pixels.
         private const float PictureTolerance = 0.02f;
+        private const float ControlSeconds = 10f;
+        // How many steps the search for a ground point splits the screen into, each way.
+        private const int GroundSteps = 10;
         // Unit views are built in code under this name (UnitViewFactory); loot views share the view root.
         private const string UnitViewName = "Unit";
 
         private readonly GameScenes _game = new GameScenes();
+        private readonly List<RaycastResult> _overUi = new List<RaycastResult>();
         // The gear picture's items, one shipped item per drawn slot.
         private readonly (EquipmentSlotKind Slot, string Item)[] _gear =
         {
@@ -154,6 +165,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(character.Level > 1 || character.Xp > 0, Is.True, "the hero gained experience");
 
             Assert.That(selection.Selected, Is.EqualTo(hero), "the hero is selected");
+            _game.AssertBarShown();
             Assert.That(units.TryGetViewPosition(hero, out var viewPosition), Is.True, "the hero is drawn");
             var heroOnScreen = scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(scene.CameraTarget.position, heroOnScreen), Is.LessThan(CameraTolerance), "the camera follows the hero");
@@ -195,6 +207,115 @@ namespace Pit.Tests.PlayMode
             AssertGearShown(units, hero);
             SaveGearCloseUp(scene.Camera);
             LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>
+        /// A click over a UI graphic is the UI's: it sends no order into the world. The same click with the graphic gone
+        /// sends one, so the test sees that the click would have landed. Paused, so the requests stay to be counted.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator UiGraphic_TakesTheClickFromTheWorld()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            yield return _game.StartFresh();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var hero = FindOnlyCharacter(entityManager);
+            var sender = container.Resolve<ISimCommandSender>();
+            _game.SetDecisions(false);
+            _decisionsOff = true;
+            sender.SetControlMode(hero, ControlMode.Manual);
+            float deadline = Time.realtimeSinceStartup + ControlSeconds;
+            while (entityManager.GetComponentData<Control>(hero).Mode != ControlMode.Manual && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(entityManager.GetComponentData<Control>(hero).Mode, Is.EqualTo(ControlMode.Manual), "the hero takes orders");
+            Time.timeScale = 0f;
+            yield return null;
+            yield return null;
+            Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero is selected");
+
+            // Owned by the world and disposed with it.
+            var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
+            var pointer = container.Resolve<EventSystemPointer>();
+            var point = GroundPoint(container);
+            var settings = InputSystem.settings;
+            var background = settings.backgroundBehavior;
+            var editorInput = settings.editorInputBehaviorInPlayMode;
+            // A batchmode editor has no focused game view.
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var cover = new GameObject("Cover", typeof(RectTransform), typeof(Image));
+            try
+            {
+                var rect = (RectTransform)cover.transform;
+                rect.SetParent(container.Resolve<Canvas>().transform, false);
+                rect.anchorMin = Vector2.zero;
+                rect.anchorMax = Vector2.one;
+                rect.sizeDelta = Vector2.zero;
+
+                yield return Click(mouse, point);
+                Assert.That(pointer.IsPointerOverUi(), Is.True, "the pointer is over the graphic");
+                Assert.That(moves.CalculateEntityCount(), Is.Zero, "a click over the UI sends no order");
+
+                Object.Destroy(cover);
+                yield return null;
+                yield return Click(mouse, point);
+                Assert.That(pointer.IsPointerOverUi(), Is.False, "the graphic is gone");
+                Assert.That(moves.CalculateEntityCount(), Is.EqualTo(1), "the same click reaches the world without it");
+            }
+            finally
+            {
+                Object.Destroy(cover);
+                InputSystem.RemoveDevice(mouse);
+                settings.backgroundBehavior = background;
+                settings.editorInputBehaviorInPlayMode = editorInput;
+                entityManager.DestroyEntity(moves);
+                sender.SetControlMode(hero, ControlMode.Auto);
+            }
+        }
+
+        /// <summary>Moves a mouse to a screen point, presses its left button and lets it go, one frame each.</summary>
+        private IEnumerator Click(Mouse mouse, Vector2 point)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+        }
+
+        /// <summary>A screen point that shows the map's ground, with no unit and no UI over it.</summary>
+        private Vector2 GroundPoint(IObjectResolver container)
+        {
+            var world = container.Resolve<WorldPointer>();
+            var screen = container.Resolve<PresentationScene>().Camera.pixelRect;
+            for (int y = 1; y < GroundSteps; y++)
+            {
+                for (int x = 1; x < GroundSteps; x++)
+                {
+                    var point = new Vector2(screen.width * x / GroundSteps, screen.height * y / GroundSteps);
+                    // The debug panel is over the world too: what it covers isn't ground to click on.
+                    EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, _overUi);
+                    if (_overUi.Count == 0 && world.Pick(point).Kind == PointerHitKind.Ground)
+                    {
+                        return point;
+                    }
+                }
+            }
+
+            Assert.Fail("no ground on screen");
+            return default;
         }
 
         /// <summary>

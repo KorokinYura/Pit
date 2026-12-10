@@ -21,8 +21,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A 64-bit FNV-1a hash of the gameplay state: tick, gold, the active character limit, the stash, every character
-    /// (level, xp, inventory with locks, equipment, known skills, heal threshold, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, position, swing),
-    /// every group (target mode), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
+    /// (level, xp, control mode, skill bar, inventory with locks, equipment, known skills, heal threshold, search distance, appearance, fallen and its tick, its body's location and position, on its way back after a Rejoin, health, position, swing, manual order),
+    /// every group (target mode, location, members in order), every item instance (item, enhancement level), the buyback list, the quest log with progress per objective,
     /// every enemy (location, health, position, effects, cooldowns, swing), spawn slot timers, every ground item, the random
     /// state and the id allocator and the watched group; entities ordered by PersistentId, slots by index. Positions are
     /// compared bit for bit.
@@ -65,6 +65,16 @@ namespace Pit.Tests.Support
                     Add(skill.SkillId.Value);
                 }
 
+                Add((int)sim.EntityManager.GetComponentData<Control>(character).Mode);
+                var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+                Add(bar.Length);
+                foreach (var slot in bar)
+                {
+                    Add(slot.SkillId.Value);
+                    Add(slot.ItemId.Value);
+                    Add(slot.IsLooped ? 1 : 0);
+                }
+
                 Add(sim.EntityManager.GetComponentData<HealThreshold>(character).Percent);
                 Add((ulong)math.asuint(sim.EntityManager.GetComponentData<SearchRadius>(character).Value));
                 var look = sim.EntityManager.GetComponentData<Appearance>(character);
@@ -84,6 +94,14 @@ namespace Pit.Tests.Support
             {
                 Add(sim.EntityManager.GetComponentData<PersistentId>(group).Value);
                 Add((ulong)TargetModeOf(sim, group));
+                var location = sim.EntityManager.GetComponentData<Group>(group).Location;
+                Add(location == Entity.Null ? -1 : sim.EntityManager.GetComponentData<Location>(location).Index);
+                var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(group);
+                Add(members.Length);
+                foreach (var member in members)
+                {
+                    Add(IdOf(sim, member.Character));
+                }
             }
 
             foreach (var instance in SortedByPersistentId<ItemInstance>(sim))
@@ -246,7 +264,7 @@ namespace Pit.Tests.Support
         /// <summary>
         /// Skill cooldowns of any unit or character (a character keeps them in the hub), then health, death, exact
         /// position, effects, swing (enabled, skill, target's PersistentId, start and impact ticks) and manual order of
-        /// a unit in a location. Control mode is input, not outcome, so it is left out.
+        /// a unit in a location.
         /// </summary>
         private void AddUnitState(SimTestWorld sim, Entity unit)
         {
@@ -279,14 +297,25 @@ namespace Pit.Tests.Support
             var swing = entities.GetComponentData<Swing>(unit);
             Add(entities.IsComponentEnabled<Swing>(unit) ? 1 : 0);
             Add(swing.SkillId.Value);
-            Add(entities.HasComponent<PersistentId>(swing.Target) ? entities.GetComponentData<PersistentId>(swing.Target).Value : 0);
+            Add(IdOf(sim, swing.Target));
             Add((ulong)swing.StartTick);
             Add((ulong)swing.ImpactTick);
 
             if (entities.HasComponent<ManualOrder>(unit))
             {
-                Add((int)entities.GetComponentData<ManualOrder>(unit).Kind);
+                var order = entities.GetComponentData<ManualOrder>(unit);
+                Add((int)order.Kind);
+                AddPosition(order.Position);
+                Add(IdOf(sim, order.Target));
+                Add(order.UseSkillId.Value);
+                Add(order.UseItemId.Value);
             }
+        }
+
+        /// <summary>An entity's PersistentId; 0 for one without it (none, or destroyed).</summary>
+        private ulong IdOf(SimTestWorld sim, Entity entity)
+        {
+            return sim.EntityManager.HasComponent<PersistentId>(entity) ? sim.EntityManager.GetComponentData<PersistentId>(entity).Value : 0;
         }
 
         /// <summary>Bit-exact: the same build on the same machine must produce the very same floats.</summary>

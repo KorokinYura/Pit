@@ -9,6 +9,15 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Skill")]
     public sealed class SkillAsset : ScriptableObject
     {
+        [Header("Interface")]
+        [Tooltip("What the interface calls it; empty: its key. Presentation only, like the icon: no rule reads it.")]
+        public string DisplayName = "";
+        [TextArea]
+        [Tooltip("One line without numbers (they live in the fields below), shown in its tooltip.")]
+        public string Description = "";
+        [Tooltip("Empty: the interface draws an empty slot.")]
+        public Sprite? Icon;
+        [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units.")]
         public float Range;
