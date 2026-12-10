@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// Keeps the glyphs of the text beside it on whole canvas units, which centering by half an odd width breaks, and can
-    /// ring them with a color, one unit wide.
+    /// Keeps the glyphs of the single-line text beside it on whole canvas units, which centering by half an odd width
+    /// breaks, and can ring them with a color, one unit wide. Not for texts of several lines: it shifts all glyphs by what
+    /// the first one is off by, and a centered line is off by its own amount.
     /// </summary>
     [ExecuteAlways]
     [RequireComponent(typeof(TMP_Text))]

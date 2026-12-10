@@ -471,14 +471,16 @@ namespace Pit.Tests.AI
             AssertNotUsed(sim, hero, "drink_rage");
         }
 
-        [TestCase(-1)]
-        [TestCase(8)]
-        public void UseSlot_NoSuchSlot_Refused(int slot)
+        /// <summary>It names nothing, so only the range check refuses it like this: an empty slot has its own reason.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void UseSlot_NoSuchSlot_Refused(bool isPastEnd)
         {
             using var sim = HandUseWorld();
             var hero = Hero(sim);
+            int slot = isPastEnd ? sim.EntityManager.GetBuffer<SkillBarSlot>(hero, true).Length : -1;
 
-            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = slot, SkillId = new ContentId("drink_rage") });
+            sim.Queue(new UseSkillBarSlotRequest { Character = hero, Slot = slot });
             sim.Tick();
 
             AssertRefused(sim, hero, "The skill bar changed.");

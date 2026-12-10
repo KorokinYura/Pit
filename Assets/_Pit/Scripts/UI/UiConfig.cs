@@ -15,10 +15,12 @@ namespace Pit.UI
     {
         [Header("Scale and text")]
         [Tooltip("The UI is drawn at the largest whole scale at which the screen is at least this many pixels times it tall, at least 1.")]
+        [Min(1)]
         public int ReferenceHeight;
-        [Tooltip("The pixel font: a point-sampled bitmap font asset at its native size.")]
+        [Tooltip("The pixel font the prefabs' texts are built with: a point-sampled bitmap font asset at its native size. A test checks the prefabs against it; nothing reads it at run time.")]
         public TMP_FontAsset Font = null!;
-        [Tooltip("The size of every text: the font's native size or a whole multiple of it, else its pixels blur.")]
+        [Tooltip("The font's native size: the prefabs' texts are built with it or a whole multiple of it, else its pixels blur. A test checks the prefabs against it; nothing reads it at run time.")]
+        [Min(1)]
         public int TextSize;
 
         [Header("Text colors")]
@@ -27,6 +29,7 @@ namespace Pit.UI
         public Color DigitColor;
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
+        [Tooltip("Not used yet: for the first text of a disabled control (Plan 05 M2).")]
         public Color DisabledTextColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
@@ -42,10 +45,12 @@ namespace Pit.UI
         [Tooltip("Over a slot that can't be used; translucent.")]
         public Color DimColor;
         [Tooltip("Seconds of one lap of the light running round a looped slot; all looped slots run in phase.")]
+        [Min(0.1f)]
         public float LoopLapSeconds;
 
         [Header("Bottom bar")]
         [Tooltip("The skill bar slots shown at once: one page.")]
+        [Min(1)]
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;

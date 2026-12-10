@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -63,6 +64,28 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>Another font, or a size between whole multiples of the font's own, blurs.</summary>
+        [Test]
+        public void Prefabs_TextsUseTheConfigFontAndSize()
+        {
+            var config = Config();
+            int count = 0;
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var text in prefab.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    string where = $"{prefab.name}/{text.name}";
+                    Assert.That(text.font, Is.EqualTo(config.Font), where);
+                    Assert.That(text.enableAutoSizing, Is.False, where);
+                    Assert.That(text.fontSize, Is.GreaterThan(0f), where);
+                    Assert.That(text.fontSize % config.TextSize, Is.Zero, where);
+                    count++;
+                }
+            }
+
+            Assert.That(count, Is.GreaterThan(0), "the prefabs have texts");
+        }
+
         [Test]
         public void SlotsMadeAtRunTime_TakeNoKeyboardFocus()
         {
@@ -74,9 +97,14 @@ namespace Pit.Tests.UI
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
         }
 
+        private UiConfig Config()
+        {
+            return AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+        }
+
         private IEnumerable<GameObject> Prefabs()
         {
-            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            var config = Config();
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)

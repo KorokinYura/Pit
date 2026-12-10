@@ -81,9 +81,8 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 
 Found by the whole-`main` review of Plan 03 and deferred; each is small, best done when the code around it changes.
 
-- Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (about 920 lines since the 2026-12-08 review fixes).
+- Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (1037 lines since Plan 05 Task 5).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
-- `SimStateHasher` does not hash groups (members, location), the control mode or the skill bar.
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
 - No end-to-end test of the quit save (that leaving play mode writes `save.json`).
 - `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
@@ -112,6 +111,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 ## Class and skill content
 
 - The second class of the first version, with a learnable skill from the same book as the warrior's, so the shared-book rule shows in real content. Every new enemy gets its own loot table.
+- Found in Plan 05 M1: whirlwind hits a single target; coal and iron ore have no source, so the long sword can't be crafted; treated leather can be made but no recipe takes it.
 - Skill upgrades (passives that change one active skill): multi-hit and area attacks first.
 - Damage types, enemy vulnerabilities and resistances, monster tiers (design: combat).
 - Mana, mana and HP regeneration, toggle skills, exclusive buffs (design: skills).
@@ -120,7 +120,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 
 ## Later
 
-- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way.
+- Release builds: add a release build profile with its own scene list (`overrideGlobalScenes`) that leaves out `DevTools.unity`; keep `DevToolsSceneStripper` as the safety net for builds started any other way. The build ships the interface font's license (`Assets/_Pit/Art/UI/Fonts/LICENSE.md`).
 
 - Accuracy and dodge.
 - Ideas from Yura (2026-12-05), order not set:

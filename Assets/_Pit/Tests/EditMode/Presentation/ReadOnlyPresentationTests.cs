@@ -96,9 +96,7 @@ namespace Pit.Tests.Presentation
             config.RefreshPerSecond = 4;
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
-            new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, new DisplaySettings()).Install(builder);
-            new UiInstaller(stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
             using var container = builder.Build();
             try
             {

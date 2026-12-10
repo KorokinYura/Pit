@@ -5,7 +5,10 @@ using Unity.Entities;
 
 namespace Pit.UI.BottomBar
 {
-    /// <summary>What the bottom bar shows: the selected character and its whole skill bar, every page. <see cref="BottomBarReader"/> fills the same object again and again.</summary>
+    /// <summary>
+    /// What the bottom bar shows: the selected character and its whole skill bar, every page. <see cref="BottomBarReader"/>
+    /// fills a spare one and swaps it in, then reuses the old one: don't keep a reference past the frame.
+    /// </summary>
     public sealed class BottomBarSnapshot
     {
         /// <summary>The selected character; <see cref="Entity.Null"/> when none is.</summary>

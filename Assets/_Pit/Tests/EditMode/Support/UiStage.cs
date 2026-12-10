@@ -15,6 +15,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// A UI built in code: a canvas of <see cref="ScreenSize"/> canvas units at <see cref="Scale"/> (world space, so its
     /// size doesn't follow the batchmode screen), the shipped config with one window prefab per id of <see cref="Add"/> instead of its own, and a world.
+    /// A throw while building disposes what was built.
     /// </summary>
     public sealed class UiStage : IDisposable
     {
@@ -30,28 +31,36 @@ namespace Pit.Tests.Support
         public UiStage()
         {
             World = new World("UI");
-            Canvas = CreateObject("UiCanvas").AddComponent<Canvas>();
-            Canvas.renderMode = RenderMode.WorldSpace;
-            Canvas.scaleFactor = Scale;
-            Scaler = Canvas.gameObject.AddComponent<CanvasScaler>();
-            Scaler.dynamicPixelsPerUnit = Scale;
-            ((RectTransform)Canvas.transform).sizeDelta = ScreenSize;
-            // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
-            Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));
-            _created.Add(Config);
-            Config.WindowPrefabs = Array.Empty<WindowPrefab>();
-            Config.ReferenceHeight = 540;
+            try
+            {
+                Canvas = CreateObject("UiCanvas").AddComponent<Canvas>();
+                Canvas.renderMode = RenderMode.WorldSpace;
+                Canvas.scaleFactor = Scale;
+                Scaler = Canvas.gameObject.AddComponent<CanvasScaler>();
+                Scaler.dynamicPixelsPerUnit = Scale;
+                ((RectTransform)Canvas.transform).sizeDelta = ScreenSize;
+                // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
+                Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));
+                _created.Add(Config);
+                Config.WindowPrefabs = Array.Empty<WindowPrefab>();
+                Config.ReferenceHeight = 540;
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
         }
 
         public Vector2 ScreenSize { get; } = new Vector2(1000f, 600f);
 
         public World World { get; }
 
-        public Canvas Canvas { get; }
+        public Canvas Canvas { get; } = null!;
 
-        public CanvasScaler Scaler { get; }
+        public CanvasScaler Scaler { get; } = null!;
 
-        public UiConfig Config { get; }
+        public UiConfig Config { get; } = null!;
 
         public IReadOnlyList<TestWindowFactory> Factories => _factories;
 
