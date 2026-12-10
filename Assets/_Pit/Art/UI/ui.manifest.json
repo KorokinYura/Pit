@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window)",
+  "version": 8,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -2593,6 +2593,266 @@
       },
       "imageType": "Sliced",
       "note": "the group panel's frame round one group, Sliced, translucent inside; _watched: the watched group"
+    },
+    {
+      "name": "icon_crown",
+      "file": "UI/icon_crown.png",
+      "size": [
+        11,
+        9
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "11x9: the group's leader, left of its name"
+    },
+    {
+      "name": "button_small_gear",
+      "file": "UI/button_small_gear.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's gear: opens the groups window at the group's settings"
+    },
+    {
+      "name": "button_small_effects",
+      "file": "UI/button_small_effects.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's toggle: effects shown"
+    },
+    {
+      "name": "button_small_effects_off",
+      "file": "UI/button_small_effects_off.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+    },
+    {
+      "name": "button_small_gear_hover",
+      "file": "UI/button_small_gear_hover.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's gear: opens the groups window at the group's settings"
+    },
+    {
+      "name": "button_small_effects_hover",
+      "file": "UI/button_small_effects_hover.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's toggle: effects shown"
+    },
+    {
+      "name": "button_small_effects_off_hover",
+      "file": "UI/button_small_effects_off_hover.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+    },
+    {
+      "name": "button_small_gear_pressed",
+      "file": "UI/button_small_gear_pressed.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's gear: opens the groups window at the group's settings"
+    },
+    {
+      "name": "button_small_effects_pressed",
+      "file": "UI/button_small_effects_pressed.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: a group entry's toggle: effects shown"
+    },
+    {
+      "name": "button_small_effects_off_pressed",
+      "file": "UI/button_small_effects_off_pressed.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+    },
+    {
+      "name": "bar_mana_small",
+      "file": "UI/bar_mana_small.png",
+      "size": [
+        4,
+        3
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "thin mana fill, 3 px tall, in bar_back_small"
+    },
+    {
+      "name": "effect_frame_buff",
+      "file": "UI/effect_frame_buff.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1): buff"
+    },
+    {
+      "name": "effect_frame_debuff",
+      "file": "UI/effect_frame_debuff.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1): debuff"
     }
   ],
   "slot": {
@@ -2781,14 +3041,66 @@
       "gap": 3,
       "title": {
         "h": 12,
-        "note": "the name left, the place right (colors.text.disabled), icon_combat 16x16 at the right end when in combat, the place just left of it"
+        "note": "the name left, the place right (colors.text.text since Task 10c), icon_combat 16x16 at the right end when in combat, the place just left of it"
       },
       "member": {
-        "h": 12,
+        "h": 28,
         "gap": 2,
-        "bar": "bar_back + bar_health (the bottom bar's vitals pieces)",
-        "dead": "icon_dead 16x16 at the right end, the bar empty",
-        "note": "the name inside the bar, left, colors.text.text; the leader first"
+        "classIcon": {
+          "x": 0,
+          "y": 6,
+          "size": 16,
+          "note": "Icons/Classes/<class>.png"
+        },
+        "crown": {
+          "x": 18,
+          "y": 1,
+          "sprite": "icon_crown",
+          "note": "the leader only; the name moves right by 13"
+        },
+        "name": {
+          "x": 18,
+          "y": 0,
+          "h": 10,
+          "note": "colors.text.text; icon_dead 16x16 at the right end for a dead member"
+        },
+        "health": {
+          "x": 18,
+          "y": 12,
+          "h": 7,
+          "track": "bar_back_small",
+          "fill": "bar_health_small"
+        },
+        "mana": {
+          "x": 18,
+          "y": 20,
+          "h": 7,
+          "track": "bar_back_small",
+          "fill": "bar_mana_small",
+          "note": "the place is kept; drawn once mana exists"
+        },
+        "effects": {
+          "x": "the panel's right edge + 2",
+          "y": 8,
+          "size": 12,
+          "pitch": 13,
+          "frames": [
+            "effect_frame_buff",
+            "effect_frame_debuff"
+          ],
+          "icon": "Icons/Effects/<key>.png at (1, 1)",
+          "note": "outside the panel, over the map; a row per member; hidden by the group's toggle"
+        }
+      },
+      "buttons": {
+        "gear": "button_small_gear",
+        "effects": [
+          "button_small_effects",
+          "button_small_effects_off"
+        ],
+        "size": 12,
+        "y": 0,
+        "note": "on the entry's title row, right end, gear rightmost, the effects toggle left of it, icon_combat left of them"
       }
     }
   },
@@ -3296,6 +3608,54 @@
           0.5
         ],
         "role": "passive"
+      }
+    },
+    "effects": {
+      "battle_cry_fx": {
+        "file": "Icons/Effects/battle_cry_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "rage_fx": {
+        "file": "Icons/Effects/rage_fx.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "poison": {
+        "file": "Icons/Effects/poison.png",
+        "size": [
+          10,
+          10
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      }
+    },
+    "classes": {
+      "warrior": {
+        "file": "Icons/Classes/warrior.png",
+        "size": [
+          16,
+          16
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
       }
     }
   },
