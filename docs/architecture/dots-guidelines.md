@@ -66,7 +66,7 @@ Assets/_Pit/
     ContentAssets/  Pit.ContentAssets.asmdef ScriptableObject content definitions, ContentCatalog (the one list of them) and LocationMap (the root of a painted map prefab)
     Authoring/      Pit.Authoring.asmdef     MonoBehaviour authorings, bakers, the content asset converter
     Presentation/   Pit.Presentation.asmdef  presentation classes driven by PresentationLoop: Map/, Units/, Loot/, Hits/ (views), Follow/ (camera, selection), Roster/ (the shared reads of groups, characters and locations), Input/, Settings/ (display settings); ObservableData
-    UI/             Pit.UI.asmdef            the UI (uGUI): UiLoop, UiInstaller, UiConfig; Common/ (UiScale, SlotView, Tooltip), BottomBar/, Windowing/ (WindowStack, WindowView, WindowDrag)
+    UI/             Pit.UI.asmdef            the UI (uGUI): UiLoop, UiInstaller, UiConfig; Common/ (UiScale, SlotView, Tooltip, PixelScroll), BottomBar/, GroupPanel/, Windowing/ (WindowStack, WindowView, WindowDrag)
     Save/           Pit.Save.asmdef          save records, writer, loader, JSON (Newtonsoft), file store
     Commands/       Pit.Commands.asmdef      command senders (UI -> ECS request entities), SimRequestWriter
     App/            Pit.App.asmdef           composition root (VContainer), save session, save location
@@ -75,7 +75,7 @@ Assets/_Pit/
   Tests/
     EditMode/       Pit.Tests.EditMode.asmdef system tests on a test World
       Support/      the shared harness: SimTestWorld, TestContent, TestConfig, SimStateHasher, ScriptedRun, ...
-    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`) on the real scenes (`GameScenes` loads them)
+    PlayMode/       Pit.Tests.PlayMode.asmdef the slice smoke test and the rendered frame-time tests (`WallDenseFieldTests`, `BigFieldTests`, `GroupPanelFieldTests`) on the real scenes (`GameScenes` loads them)
   Content/          ScriptableObject definitions (items, skills, effects, enemies, loot, quests) and ContentCatalog.asset listing them all
   Balance/          BalanceScenarios.asset: the balance report's scenarios (a test-only asset type from Pit.Tests.EditMode)
   Art/Placeholders/ generated placeholder sprites (a blending ground tile's 16 blend sprites are `<name>_blend_00` … `_15`); Tiles/ their `MapTile`s, one asset per tile, named `<name>_tile` (ground, walls, decor and the zones `zone_01_tile` … `zone_16_tile`)

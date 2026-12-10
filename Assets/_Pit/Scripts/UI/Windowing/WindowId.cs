@@ -7,5 +7,6 @@ namespace Pit.UI.Windowing
         Inventory = 10,
         Skills = 20,
         Stats = 30,
+        Groups = 40,
     }
 }

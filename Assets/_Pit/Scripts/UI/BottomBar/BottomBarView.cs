@@ -47,7 +47,7 @@ namespace Pit.UI.BottomBar
         [Header("Over the bar")]
         public GameObject Rejection = null!;
         public TMP_Text RejectionText = null!;
-        [Tooltip("The seconds left of a skill that isn't ready; the bar moves it onto the canvas, to the screen's left edge.")]
+        [Tooltip("The seconds left of a skill that isn't ready; the bar moves it onto the canvas, to the left of the screen.")]
         public GameObject CooldownLine = null!;
         public TMP_Text CooldownText = null!;
         [Tooltip("The icon under the pointer while a slot is dragged; the bar moves it onto the canvas, over the windows.")]
@@ -201,14 +201,15 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>Says at the screen's left edge, just over the bar, how long a skill still cools down.</summary>
+        /// <summary>Says at the screen's left, beside the group panel and just over the bar, how long a skill still cools down.</summary>
         public void ShowCooldown(string name, int seconds)
         {
             CooldownText.SetText($"{name}: {seconds} s");
             CooldownLine.SetActive(true);
             var rect = (RectTransform)CooldownLine.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            rect.anchoredPosition = new Vector2(_config.LineGap, LineBottom(rect, Bar.rect.height));
+            float panelRight = _config.GroupPanelMargin + _config.GroupPanelWidth;
+            rect.anchoredPosition = new Vector2(panelRight + _config.LineGap, LineBottom(rect, Bar.rect.height));
         }
 
         public void HideCooldown()

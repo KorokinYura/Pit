@@ -1,0 +1,137 @@
+using System;
+using System.Linq;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
+using Pit.Sim.Roster;
+using Pit.UI.Common;
+using Pit.UI.GroupPanel;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Support
+{
+    /// <summary>
+    /// The shipped group panel over a test world where nobody decides anything and many characters may be active. The
+    /// sender only writes down what it was asked. A throw while building disposes what was built.
+    /// </summary>
+    public sealed class GroupPanelStage : IDisposable
+    {
+        private readonly TickClock _clock = null!;
+        private readonly PresentationRig? _rig;
+        private readonly Bodies? _bodies;
+        private float _now;
+        private int _hired;
+
+        public GroupPanelStage()
+        {
+            Sim = new SimTestWorld(decisions: false, ticks: 1);
+            try
+            {
+                Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
+                Ui = new UiStage();
+                Watched = new WatchedLocation(Sim.World);
+                _clock = new TickClock(Sim.World);
+                Selection = new Selection(Sim.World, Watched);
+                Roster = new RosterReader(Sim.World, new ContentAssetIndex(new ShippedContent().LoadCatalog()), _clock, new ShippedPresentation().LoadConfig());
+                _rig = new PresentationRig();
+                var units = _rig.CreateUnitViews(Sim, Watched, _clock, new IsoProjection(_rig.Scene), out _bodies);
+                Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
+                Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
+                Tooltip.Attach(Ui.Config);
+                View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
+                View.Attach(Ui.Config, Tooltip, BarHeight);
+                Controller = new GroupPanelController(View, Sim.World, Roster, Watched, Selection, Camera, Orders, Ui.CreateStack(), new Controls());
+            }
+            catch
+            {
+                Dispose();
+                throw;
+            }
+        }
+
+        public SimTestWorld Sim { get; }
+
+        public UiStage Ui { get; } = null!;
+
+        /// <summary>The bottom bar's height, as the panel is told.</summary>
+        public float BarHeight => ((RectTransform)Ui.Config.BottomBarPrefab.transform).rect.height;
+
+        public WatchedLocation Watched { get; } = null!;
+
+        public Selection Selection { get; } = null!;
+
+        public CameraRig Camera { get; } = null!;
+
+        public RosterReader Roster { get; } = null!;
+
+        public Tooltip Tooltip { get; } = null!;
+
+        public GroupPanelView View { get; } = null!;
+
+        public GroupPanelController Controller { get; } = null!;
+
+        public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
+
+        /// <summary>The groups the panel shows, in order.</summary>
+        public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
+
+        /// <summary>The members an entry shows, in order.</summary>
+        public MemberEntryView[] MembersOf(GroupEntryView group)
+        {
+            return group.Members.Where(member => member.gameObject.activeSelf).ToArray();
+        }
+
+        /// <summary>A group of new warriors in the hub, or sent to a location.</summary>
+        public Entity CreateGroup(int members, string? location = null)
+        {
+            var group = Sim.CreateGroup(Enumerable.Range(0, members).Select(_ => Sim.Hire($"hero{_hired++}", "warrior")).ToArray());
+            if (location != null)
+            {
+                Sim.SendGroup(group, location);
+            }
+
+            return group;
+        }
+
+        public Entity Member(Entity group, int index)
+        {
+            return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
+        }
+
+        /// <summary>One frame: what is watched and selected, the roster, then the panel.</summary>
+        public void Refresh()
+        {
+            _now += 1f;
+            Watched.Refresh();
+            _clock.Observe(_now);
+            Selection.Sync();
+            Camera.Sync();
+            Roster.Read();
+            Controller.Refresh();
+        }
+
+        public void Click(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+        }
+
+        public void Hover(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
+        }
+
+        public void Dispose()
+        {
+            Ui?.Dispose();
+            _bodies?.Dispose();
+            _rig?.Dispose();
+            Sim.Dispose();
+        }
+    }
+}

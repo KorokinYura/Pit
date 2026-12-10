@@ -155,6 +155,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "OpenGroups",
+                    "type": "Button",
+                    "id": "d54db097-5736-43a0-a397-ac68241cfdbd",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Slot1",
                     "type": "Button",
                     "id": "8abd9451-3280-45bb-a657-d6f0e276de22",
@@ -254,6 +263,17 @@
                     "processors": "",
                     "groups": "",
                     "action": "CloseWindow",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "54ae2db3-5b5b-4af0-9702-9aa1902b8d94",
+                    "path": "<Keyboard>/g",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "OpenGroups",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

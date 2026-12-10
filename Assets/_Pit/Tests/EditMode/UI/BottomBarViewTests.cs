@@ -425,7 +425,7 @@ namespace Pit.Tests.UI
 
         /// <summary>The narrowest canvas, too: over the bar's top it can't overlap the bar, however narrow the screen.</summary>
         [Test]
-        public void CooldownMessage_AtTheLeftEdge_JustOverTheBar_TakesNoPointer()
+        public void CooldownMessage_AtTheLeft_BesideTheGroupPanel_JustOverTheBar_TakesNoPointer()
         {
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(560f, 384f);
             _stage.Refresh();
@@ -437,7 +437,9 @@ namespace Pit.Tests.UI
             Assert.That(view.CooldownText.text, Is.EqualTo("Battle Cry: 12 s"));
             var canvas = Bounds(_stage.Ui.Canvas);
             var line = Bounds(view.CooldownLine.transform);
-            Assert.That(line.xMin, Is.InRange(canvas.xMin, canvas.xMin + 10f), "the left edge");
+            var config = _stage.Ui.Config;
+            float panelRight = canvas.xMin + config.GroupPanelMargin + config.GroupPanelWidth;
+            Assert.That(line.xMin, Is.InRange(panelRight + 1f, panelRight + 10f), "right of the group panel");
             Assert.That(line.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "just over the bar");
             Assert.That(line.width, Is.GreaterThan(view.CooldownText.preferredWidth));
             AssertApart(view.CooldownLine.transform, view);

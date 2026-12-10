@@ -17,6 +17,7 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.GroupPanel;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -76,6 +77,13 @@ namespace Pit.Tests.Presentation
         public void RosterRead_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, readsLocations: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The panel draws every frame a group that fights and loses a member.</summary>
+        [Test]
+        public void GroupPanelFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPanel: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
         [Test]
@@ -162,7 +170,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
@@ -220,6 +228,16 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero was selected");
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
+                    if (readsPanel)
+                    {
+                        var panel = container.Resolve<GroupPanelView>();
+                        Assert.That(panel.Groups, Is.Not.Empty, "the panel drew");
+                        var entry = panel.Groups[0];
+                        Assert.That(entry.Group, Is.EqualTo(group), "the panel shows the group");
+                        Assert.That(entry.Frame.sprite, Is.SameAs(entry.Watched), "as the watched one");
+                        Assert.That(entry.Members[1].Dead.enabled, Is.True, "its dead member marked");
+                    }
+
                     var heroRow = snapshot!.Characters[0];
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)

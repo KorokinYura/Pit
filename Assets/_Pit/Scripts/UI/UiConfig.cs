@@ -1,5 +1,6 @@
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.GroupPanel;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -30,7 +31,7 @@ namespace Pit.UI
         public Color DigitColor;
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
-        [Tooltip("Not used yet: for the first text of a disabled control (Plan 05 M2).")]
+        [Tooltip("Muted: a group's place.")]
         public Color DisabledTextColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
@@ -55,13 +56,26 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the screen's left edge to the latter.")]
+        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the group panel to the latter.")]
         [FormerlySerializedAs("RejectionGap")]
         public float LineGap;
         [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]
         public float CooldownMessageSeconds;
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
+
+        [Header("Group panel")]
+        [Tooltip("The panel's width.")]
+        public float GroupPanelWidth;
+        [Tooltip("The distance to the screen's edges and the bottom bar.")]
+        public float GroupPanelMargin;
+        [Tooltip("The distance between two groups.")]
+        public float GroupEntrySpacing;
+        [Tooltip("The most a group's place takes of the title line; a longer one ends with an ellipsis, and the name gets the rest.")]
+        public float GroupPlaceWidth;
+        [Tooltip("Between the name, the place and the combat icon.")]
+        public float GroupTitleGap;
+        public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Presentation;
@@ -10,6 +11,7 @@ using Pit.Sim.Units;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.GroupPanel;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -22,6 +24,7 @@ using UnityEngine.UIElements;
 using VContainer;
 using Button = UnityEngine.UI.Button;
 using Image = UnityEngine.UI.Image;
+using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.PlayMode
@@ -33,7 +36,7 @@ namespace Pit.Tests.PlayMode
     public sealed class UiSmokeTests
     {
         private const float ControlSeconds = 10f;
-        // A point of the debug panel, from the screen's top left.
+        // A point of the debug panel, from the screen's top right.
         private const float PanelPoint = 20f;
 
         private readonly GameScenes _game = new GameScenes();
@@ -125,6 +128,48 @@ namespace Pit.Tests.PlayMode
             Assert.That(hit.gameObject, Is.SameAs(layoutLock.gameObject));
         }
 
+        /// <summary>The group panel shows Quick start's group, the watched one, and a click on it is the interface's.</summary>
+        [UnityTest]
+        public IEnumerator GroupPanel_ShowsTheQuickStartGroup_AndTakesTheClickFromTheWorld()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var hero = container.Resolve<Selection>().Selected;
+            var sender = container.Resolve<ISimCommandSender>();
+            // Owned by the world and disposed with it.
+            var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                yield return SetMode(hero, ControlMode.Manual);
+                var shown = container.Resolve<GroupPanelView>().Groups.Single(entry => entry.gameObject.activeInHierarchy);
+                var group = entityManager.GetComponentData<GroupMember>(hero).Group;
+                Assert.That(shown.Group, Is.EqualTo(group));
+                Assert.That(shown.Name.text, Is.EqualTo(entityManager.GetComponentData<GroupName>(group).Value.ToString()));
+                Assert.That(shown.Frame.sprite, Is.SameAs(shown.Watched));
+                Assert.That(shown.Members[0].Drawn.Character, Is.EqualTo(hero));
+                Assert.That(shown.Members[0].Name.text, Is.EqualTo(entityManager.GetComponentData<CharacterName>(hero).Value.ToString()));
+
+                var row = (RectTransform)shown.Members[0].transform;
+                var rect = (RectTransform)shown.transform;
+                // On the member, then on the frame's top edge, above the group's name.
+                foreach (var point in new[] { row.TransformPoint(row.rect.center), rect.TransformPoint(new Vector2(rect.rect.center.x, rect.rect.yMax - 2f)) })
+                {
+                    yield return Click(mouse, point);
+                    Assert.That(container.Resolve<EventSystemPointer>().IsPointerOverUi(), Is.True);
+                    Assert.That(moves.CalculateEntityCount(), Is.Zero, "no order");
+                    Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero));
+                }
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+                entityManager.DestroyEntity(moves);
+                sender.SetControlMode(hero, ControlMode.Auto);
+            }
+        }
+
         /// <summary>Esc, through the input action, closes the window opened last. The game has no window yet, so the UI loop runs over a stack of test windows.</summary>
         [UnityTest]
         public IEnumerator Esc_ClosesTheNewestWindow()
@@ -141,7 +186,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), windows, container.Resolve<BottomBarController>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -175,7 +220,7 @@ namespace Pit.Tests.PlayMode
             yield return null;
 
             var hits = new List<RaycastResult>();
-            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = new Vector2(PanelPoint, Screen.height - PanelPoint) }, hits);
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = new Vector2(Screen.width - PanelPoint, Screen.height - PanelPoint) }, hits);
 
             Assert.That(hits, Has.Count.GreaterThanOrEqualTo(2), "the panel and the cover are both there");
             Assert.That(hits[0].module, Is.InstanceOf<PanelRaycaster>(), "the panel is on top");
@@ -215,6 +260,17 @@ namespace Pit.Tests.PlayMode
             Time.timeScale = 0f;
             Assert.That(entityManager.GetComponentData<Control>(character).Mode, Is.EqualTo(mode));
             yield return null;
+            yield return null;
+        }
+
+        private IEnumerator Click(Mouse mouse, Vector2 point)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;
         }
 

@@ -1,0 +1,395 @@
+using System;
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Commands;
+using Pit.Presentation;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Settings;
+using Pit.Presentation.Units;
+using Pit.Sim.AI;
+using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Units;
+using Pit.UI.Common;
+using Pit.UI.GroupPanel;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
+using UnityEngine.UI;
+using VContainer;
+using Group = Pit.Sim.Roster.Group;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.PlayMode
+{
+    /// <summary>
+    /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
+    /// warriors fight in the field next to Quick start's hero, so the panel scrolls and its health bars change all the
+    /// time: whatever the fight does, every one of them loses some health in one tick and gets it back in the next. The
+    /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
+    /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
+    /// overlay would have the batchmode screen's size); at the end it saves a picture of the interface
+    /// (TestResults/group-panel-*.png). The hired characters are gone afterwards. Run it through
+    /// tools/run-editmode-tests.ps1 -Platform PlayMode.
+    /// </summary>
+    [Category("Performance")]
+    [TestFixture(1366, 768)]
+    [TestFixture(1920, 1080)]
+    public sealed class GroupPanelFieldTests
+    {
+        private const int GroupCount = 8;
+        private const int GroupSize = 4;
+        private const int WarmUpFrames = 120;
+        private const int MainCapacity = 14000;
+        private const double FrameCeilingMs = 1000.0 / 60.0;
+        // Big field's ceiling: about twice the measured p99s (measurements.md).
+        private const double TickFrameP99CeilingMs = 24.0;
+        // A bar redraws at any change.
+        private const int HealthChange = 5;
+        private const float StepSeconds = 30f;
+        private const float SettleTimeScale = 4f;
+        // Some wait for their place among the others.
+        private const float HomeDistance = 2f;
+        // Over everything the camera draws.
+        private const int PictureOrder = 1000;
+
+        private readonly GameScenes _game = new GameScenes();
+        private readonly int _width;
+        private readonly int _height;
+        // Who was there before this test changed anything; null until then.
+        private Entity[]? _charactersBefore;
+        private Entity[] _groupsBefore = Array.Empty<Entity>();
+        private Entity[] _warriors = Array.Empty<Entity>();
+        private float _timeScale;
+        private Camera? _camera;
+        private int _previousLimit;
+        private long _previousGold;
+        private bool _showedDamage;
+        private bool _showedHeal;
+        private RenderTexture? _screen;
+        private float _scale;
+
+        public GroupPanelFieldTests(int width, int height)
+        {
+            _width = width;
+            _height = height;
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            _timeScale = Time.timeScale;
+        }
+
+        /// <summary>
+        /// Play mode lasts the whole run: the next test finds the canvas as it was and only the hero, in the hub, with the
+        /// enemies the warriors drew to the entry back home, else they would all fall on the hero. Every wait here ends in
+        /// time without failing, so everything is put back whatever went wrong.
+        /// </summary>
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            RestoreScreen();
+            Time.timeScale = SettleTimeScale;
+            if (_charactersBefore != null)
+            {
+                yield return Settle();
+                Array.ForEach(Hired(), _game.World.EntityManager.DestroyEntity);
+                Set(new ActiveCharacterLimit { Value = _previousLimit });
+                Set(new PlayerWallet { Gold = _previousGold });
+                var display = _game.Container.Resolve<DisplaySettings>();
+                display.ShowDamageNumbers = _showedDamage;
+                display.ShowHealNumbers = _showedHeal;
+                _charactersBefore = null;
+            }
+
+            Time.timeScale = _timeScale;
+        }
+
+        /// <summary>Everyone back to the hub, the warriors' groups gone, the enemies home.</summary>
+        private IEnumerator Settle()
+        {
+            var entityManager = _game.World.EntityManager;
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            Array.ForEach(Find<Group>(), sender.RecallGroup);
+            yield return Wait(() => Find<Group>().All(group => entityManager.GetComponentData<Group>(group).Location == Entity.Null));
+            var groups = Groups();
+            Array.ForEach(groups, sender.DisbandGroup);
+            yield return Wait(() => !groups.Any(entityManager.Exists));
+            yield return Wait(AreEnemiesHome);
+        }
+
+        [UnityTest]
+        public IEnumerator EightGroupsOfFour_InTheField_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return CreateGroups();
+            yield return SendGroups(_game.FindLocation(watched.Index).DefinitionId);
+
+            var panel = container.Resolve<GroupPanelView>();
+            yield return null;
+            Assert.That(panel.Groups.Count(entry => entry.gameObject.activeInHierarchy), Is.EqualTo(GroupCount + 1), "every group is on the panel");
+
+            ShowOnCamera(container);
+            yield return null;
+            var clock = container.Resolve<TickClock>();
+            var roster = container.Resolve<RosterReader>().Snapshot;
+            using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+            int changedTicks = 0;
+            bool isHurt = false;
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                uint version = roster.Version;
+                int ticks = frames.TickFrameCount;
+                yield return frames.Next(frame >= WarmUpFrames);
+                if (frames.TickFrameCount > ticks && roster.Version != version)
+                {
+                    changedTicks++;
+                }
+
+                // Asked in the frame after a tick, so it is done in the next one, whose frame draws it.
+                if (clock.IsNewTick)
+                {
+                    isHurt = !isHurt;
+                    ChangeHealth(isHurt);
+                }
+            }
+
+            Assert.That(watched.IsLocation, Is.True, "still in the field");
+            Assert.That(changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
+            var tickMs = frames.TickFrameMs();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            yield return PrepareForPicture(panel);
+            yield return Picture(container);
+            Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>Hires the warriors, for gold it adds, and groups them in the hub, while time runs.</summary>
+        private IEnumerator CreateGroups()
+        {
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            _previousLimit = Get<ActiveCharacterLimit>().Value;
+            _previousGold = Get<PlayerWallet>().Gold;
+            var display = _game.Container.Resolve<DisplaySettings>();
+            _showedDamage = display.ShowDamageNumbers;
+            _showedHeal = display.ShowHealNumbers;
+            _groupsBefore = Find<Group>();
+            _charactersBefore = Find<Character>();
+            // The numbers of the health this test changes would be measured too.
+            display.ShowDamageNumbers = false;
+            display.ShowHealNumbers = false;
+            Set(new ActiveCharacterLimit { Value = GroupCount * GroupSize + 1 });
+            Set(new PlayerWallet { Gold = long.MaxValue / 2 });
+            for (int i = 0; i < GroupCount * GroupSize; i++)
+            {
+                sender.Hire($"Warrior {i + 1}", new ContentId("warrior"));
+            }
+
+            yield return Until(() => Hired().Length == GroupCount * GroupSize);
+            var hired = Hired();
+            _warriors = hired;
+            for (int i = 0; i < GroupCount; i++)
+            {
+                sender.CreateGroup(hired.Skip(i * GroupSize).Take(GroupSize).ToArray(), GroupTargetMode.Defend, i == 0 ? "The long and winding name" : "");
+            }
+
+            yield return Until(() => Groups().Length == GroupCount);
+        }
+
+        private IEnumerator SendGroups(ContentId location)
+        {
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            var groups = Groups();
+            foreach (var group in groups)
+            {
+                sender.SendGroup(group, location);
+            }
+
+            var entityManager = _game.World.EntityManager;
+            yield return Until(() => groups.All(group => entityManager.GetComponentData<Group>(group).Location != Entity.Null));
+        }
+
+        /// <summary>Something of everything the panel shows: a hurt member, a dead one, a group in combat.</summary>
+        private IEnumerator PrepareForPicture(GroupPanelView panel)
+        {
+            var entityManager = _game.World.EntityManager;
+            var members = entityManager.GetBuffer<GroupMemberEntry>(Groups()[0], true);
+            var hurt = members[0].Character;
+            var dead = members[1].Character;
+            _game.SetDecisions(false);
+            try
+            {
+                entityManager.SetComponentData(Find<EnemyTarget>()[0], new EnemyTarget { Value = hurt });
+                Damage(hurt, 60);
+                Damage(dead, 100000);
+                yield return Until(() => EntryOf(panel, dead).Drawn.IsDead);
+            }
+            finally
+            {
+                _game.SetDecisions(true);
+            }
+        }
+
+        private MemberEntryView EntryOf(GroupPanelView panel, Entity character)
+        {
+            return panel.Groups.SelectMany(group => group.Members).Single(member => member.gameObject.activeInHierarchy && member.Drawn.Character == character);
+        }
+
+        private void Damage(Entity target, int amount)
+        {
+            var request = _game.World.EntityManager.CreateEntity();
+            _game.World.EntityManager.AddComponentData(request, new DamageRequest { Target = target, Amount = amount });
+        }
+
+        /// <summary>The canvas gets the test's screen size and is drawn by the camera, over everything else in the picture.</summary>
+        private void ShowOnCamera(IObjectResolver container)
+        {
+            _camera = container.Resolve<PresentationScene>().Camera;
+            _screen = new RenderTexture(_width, _height, 24);
+            _camera.targetTexture = _screen;
+            // The test asks for every picture; enabled, a camera with a target would draw one more each frame.
+            _camera.enabled = false;
+            var canvas = container.Resolve<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = _camera;
+            canvas.planeDistance = 1f;
+            canvas.sortingLayerID = SortingLayer.layers[^1].id;
+            canvas.sortingOrder = PictureOrder;
+            var scaler = container.Resolve<CanvasScaler>();
+            _scale = scaler.scaleFactor;
+            scaler.scaleFactor = container.Resolve<UiScale>().ScaleFor(_height);
+        }
+
+        private void RestoreScreen()
+        {
+            if (_screen == null)
+            {
+                return;
+            }
+
+            var container = _game.Container;
+            container.Resolve<Tooltip>().Hide();
+            var canvas = container.Resolve<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.worldCamera = null;
+            canvas.sortingLayerID = 0;
+            canvas.sortingOrder = 0;
+            container.Resolve<CanvasScaler>().scaleFactor = _scale;
+            _camera!.targetTexture = null;
+            _camera.enabled = true;
+            _camera.ResetAspect();
+            _screen.Release();
+            Object.Destroy(_screen);
+            _screen = null;
+        }
+
+        /// <summary>Saves what the player sees.</summary>
+        private IEnumerator Picture(IObjectResolver container)
+        {
+            Time.timeScale = 0f;
+            var hovered = container.Resolve<GroupPanelView>().Groups[1].Members[0];
+            ExecuteEvents.Execute(hovered.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return null;
+            var image = new Texture2D(_width, _height, TextureFormat.RGB24, false);
+            var active = RenderTexture.active;
+            try
+            {
+                _game.Render(_camera!, _screen!);
+                RenderTexture.active = _screen;
+                image.ReadPixels(new Rect(0, 0, _width, _height), 0, 0);
+                image.Apply();
+                _game.Save(image, $"group-panel-{_width}x{_height}.png");
+            }
+            finally
+            {
+                RenderTexture.active = active;
+                Object.Destroy(image);
+            }
+        }
+
+        private Entity[] Hired()
+        {
+            return Find<Character>().Except(_charactersBefore!).ToArray();
+        }
+
+        private Entity[] Groups()
+        {
+            return Find<Group>().Except(_groupsBefore).ToArray();
+        }
+
+        /// <summary>Every warrior loses some health in the next tick, or gets it back.</summary>
+        private void ChangeHealth(bool isLost)
+        {
+            var entityManager = _game.World.EntityManager;
+            foreach (var warrior in _warriors)
+            {
+                if (isLost)
+                {
+                    Damage(warrior, HealthChange);
+                }
+                else
+                {
+                    var request = entityManager.CreateEntity();
+                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange });
+                }
+            }
+        }
+
+        private bool AreEnemiesHome()
+        {
+            var entityManager = _game.World.EntityManager;
+            return Find<EnemyTarget>().All(enemy => math.distance(entityManager.GetComponentData<LocalTransform>(enemy).Position.xy, entityManager.GetComponentData<HomePosition>(enemy).Value) <= HomeDistance);
+        }
+
+        private IEnumerator Until(Func<bool> isDone)
+        {
+            yield return Wait(isDone);
+            Assert.That(isDone(), Is.True, $"the simulation did it within {StepSeconds} s");
+        }
+
+        private IEnumerator Wait(Func<bool> isDone)
+        {
+            float deadline = Time.realtimeSinceStartup + StepSeconds;
+            while (!isDone() && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+        }
+
+        private Entity[] Find<T>() where T : unmanaged, IComponentData
+        {
+            using var query = _game.World.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
+            using var found = query.ToEntityArray(Allocator.Temp);
+            return found.ToArray();
+        }
+
+        private T Get<T>() where T : unmanaged, IComponentData
+        {
+            return _game.World.EntityManager.GetComponentData<T>(Find<T>().Single());
+        }
+
+        private void Set<T>(T value) where T : unmanaged, IComponentData
+        {
+            _game.World.EntityManager.SetComponentData(Find<T>().Single(), value);
+        }
+    }
+}

@@ -1,7 +1,7 @@
 /* The debug panel's look (DevToolsConfig.Style); the panel adds these classes in code. */
 .pit-debug {
     position: absolute;
-    left: 8px;
+    right: 8px;
     top: 8px;
     width: 380px;
     max-height: 96%;

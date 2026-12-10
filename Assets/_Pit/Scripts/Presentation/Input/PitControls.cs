@@ -250,6 +250,16 @@ namespace Pit.Presentation.Input
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""OpenGroups"",
+                    ""type"": ""Button"",
+                    ""id"": ""d54db097-5736-43a0-a397-ac68241cfdbd"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""Slot1"",
                     ""type"": ""Button"",
                     ""id"": ""8abd9451-3280-45bb-a657-d6f0e276de22"",
@@ -359,6 +369,17 @@ namespace Pit.Presentation.Input
                     ""processors"": """",
                     ""groups"": """",
                     ""action"": ""CloseWindow"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""54ae2db3-5b5b-4af0-9702-9aa1902b8d94"",
+                    ""path"": ""<Keyboard>/g"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenGroups"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -488,6 +509,7 @@ namespace Pit.Presentation.Input
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
+            m_Ui_OpenGroups = m_Ui.FindAction("OpenGroups", throwIfNotFound: true);
             m_Ui_Slot1 = m_Ui.FindAction("Slot1", throwIfNotFound: true);
             m_Ui_Slot2 = m_Ui.FindAction("Slot2", throwIfNotFound: true);
             m_Ui_Slot3 = m_Ui.FindAction("Slot3", throwIfNotFound: true);
@@ -731,6 +753,7 @@ namespace Pit.Presentation.Input
         private readonly InputActionMap m_Ui;
         private List<IUiActions> m_UiActionsCallbackInterfaces = new List<IUiActions>();
         private readonly InputAction m_Ui_CloseWindow;
+        private readonly InputAction m_Ui_OpenGroups;
         private readonly InputAction m_Ui_Slot1;
         private readonly InputAction m_Ui_Slot2;
         private readonly InputAction m_Ui_Slot3;
@@ -756,6 +779,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "Ui/CloseWindow".
             /// </summary>
             public InputAction @CloseWindow => m_Wrapper.m_Ui_CloseWindow;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/OpenGroups".
+            /// </summary>
+            public InputAction @OpenGroups => m_Wrapper.m_Ui_OpenGroups;
             /// <summary>
             /// Provides access to the underlying input action "Ui/Slot1".
             /// </summary>
@@ -825,6 +852,9 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started += instance.OnCloseWindow;
                 @CloseWindow.performed += instance.OnCloseWindow;
                 @CloseWindow.canceled += instance.OnCloseWindow;
+                @OpenGroups.started += instance.OnOpenGroups;
+                @OpenGroups.performed += instance.OnOpenGroups;
+                @OpenGroups.canceled += instance.OnOpenGroups;
                 @Slot1.started += instance.OnSlot1;
                 @Slot1.performed += instance.OnSlot1;
                 @Slot1.canceled += instance.OnSlot1;
@@ -869,6 +899,9 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started -= instance.OnCloseWindow;
                 @CloseWindow.performed -= instance.OnCloseWindow;
                 @CloseWindow.canceled -= instance.OnCloseWindow;
+                @OpenGroups.started -= instance.OnOpenGroups;
+                @OpenGroups.performed -= instance.OnOpenGroups;
+                @OpenGroups.canceled -= instance.OnOpenGroups;
                 @Slot1.started -= instance.OnSlot1;
                 @Slot1.performed -= instance.OnSlot1;
                 @Slot1.canceled -= instance.OnSlot1;
@@ -996,6 +1029,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnCloseWindow(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenGroups" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenGroups(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Slot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

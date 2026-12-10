@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.GroupPanel;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -49,7 +50,7 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>Only a control's own graphic and the bar's panels, which keep clicks off the world, take the pointer.</summary>
+        /// <summary>Only a control's own graphic and the panels, which keep clicks off the world, take the pointer.</summary>
         [Test]
         public void Prefabs_DecorationTakesNoPointer()
         {
@@ -59,8 +60,7 @@ namespace Pit.Tests.UI
                 Assert.That(targets, Is.Unique);
                 Assert.That(targets, Has.All.Matches<Graphic>(graphic => graphic != null && graphic.raycastTarget), prefab.name);
                 var others = prefab.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && !targets.Contains(graphic)).Select(graphic => graphic.name);
-                var panels = prefab.GetComponent<BottomBarView>() != null ? new[] { "LeftPanel", "RightPanel", "CenterPanel" } : new string[0];
-                Assert.That(others, Is.EquivalentTo(panels), prefab.name);
+                Assert.That(others, Is.EquivalentTo(PanelsOf(prefab)), prefab.name);
             }
         }
 
@@ -97,6 +97,17 @@ namespace Pit.Tests.UI
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
         }
 
+        private string[] PanelsOf(GameObject prefab)
+        {
+            if (prefab.GetComponent<BottomBarView>() != null)
+            {
+                return new[] { "LeftPanel", "RightPanel", "CenterPanel" };
+            }
+
+            // The list, its gaps too, and the scrollbar's track.
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar" } : new string[0];
+        }
+
         private UiConfig Config()
         {
             return AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
@@ -107,6 +118,7 @@ namespace Pit.Tests.UI
             var config = Config();
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
+            yield return config.GroupPanelPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

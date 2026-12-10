@@ -231,14 +231,15 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// The UI canvases' main thread time per frame, rebuilding and batching what changed; the drawing isn't
-        /// in it. The canvas follows the screen, not this set's texture, so it prints the screen too.
+        /// in it. The canvas follows the screen, not this set's texture, unless the test gave it to the camera, so it
+        /// prints the canvas's size too.
         /// </summary>
         public string CanvasTimes()
         {
             const string marker = "PostLateUpdate.PlayerUpdateCanvases";
             Assert.That(_markers.Any(recorded => recorded.Name == marker), Is.True, $"the profiler has the marker {marker}");
-            float scale = _game.Container.Resolve<Canvas>().scaleFactor;
-            return $"{MarkerTimes("UI canvas", name => name == marker)} (on a {Screen.width}x{Screen.height} screen at scale {scale})";
+            var canvas = _game.Container.Resolve<Canvas>();
+            return $"{MarkerTimes("UI canvas", name => name == marker)} (on a {canvas.pixelRect.width}x{canvas.pixelRect.height} screen at scale {canvas.scaleFactor})";
         }
 
         /// <summary>

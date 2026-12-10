@@ -1,0 +1,234 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Pit.UI.GroupPanel;
+using Unity.Entities;
+using UnityEngine;
+
+namespace Pit.Tests.UI
+{
+    public sealed class GroupPanelControllerTests
+    {
+        private GroupPanelStage _stage = null!;
+        // Away and watched, away, in the hub; two members each.
+        private Entity _watched;
+        private Entity _away;
+        private Entity _home;
+
+        [SetUp]
+        public void CreateStage()
+        {
+            _stage = new GroupPanelStage();
+            _watched = _stage.CreateGroup(2, "arena");
+            _away = _stage.CreateGroup(2, "field");
+            _home = _stage.CreateGroup(2);
+            _stage.Sim.Observe(_watched);
+            _stage.Refresh();
+        }
+
+        [TearDown]
+        public void DisposeStage()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void ClickLocationGroup_ObservesIt()
+        {
+            _stage.Click(_stage.Shown[1]);
+
+            AssertObserved(_away);
+        }
+
+        [Test]
+        public void ClickWatchedGroup_SendsNothing()
+        {
+            _stage.Click(Entry(0, 1));
+            var selected = _stage.Selection.Selected;
+
+            _stage.Click(_stage.Shown[0]);
+
+            AssertObserved();
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(selected));
+        }
+
+        [Test]
+        public void ClickHubGroup_HubViewAndPicksFirstNotFallenMember()
+        {
+            Fell(_stage.Member(_home, 0));
+            _stage.Refresh();
+
+            _stage.Click(_stage.Shown[2]);
+
+            AssertObserved(Entity.Null);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 1)));
+            _stage.Click(_stage.Shown[2]);
+            AssertObserved();
+        }
+
+        [Test]
+        public void ClickHubGroup_AllFallen_PicksNobody()
+        {
+            Fell(_stage.Member(_home, 0));
+            Fell(_stage.Member(_home, 1));
+            _stage.Refresh();
+
+            _stage.Click(_stage.Shown[2]);
+
+            AssertObserved(Entity.Null);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void ClickMember_WatchedLocation_SelectsIt()
+        {
+            _stage.Click(Entry(0, 1));
+
+            AssertObserved();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_watched, 1)));
+        }
+
+        /// <summary>As a click on the drawn character does.</summary>
+        [Test]
+        public void ClickSelectedMember_AfterAPan_CameraFollowsAgain()
+        {
+            _stage.Camera.Pan(new Vector2(10f, 0f));
+            Assert.That(_stage.Camera.IsFollowing, Is.False, "precondition: panned away");
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_watched, 0)), "precondition: selected");
+
+            _stage.Click(Entry(0, 0));
+
+            Assert.That(_stage.Camera.IsFollowing, Is.True);
+        }
+
+        [Test]
+        public void ClickMember_UnwatchedGroup_ObservesAndPicks()
+        {
+            _stage.Click(Entry(1, 1));
+
+            AssertObserved(_away);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_away, 1)));
+        }
+
+        /// <summary>Two groups in one location: only the watched one's members can be selected at once.</summary>
+        [Test]
+        public void ClickMember_AnotherGroupInTheWatchedLocation_ObservesAndPicks()
+        {
+            var neighbour = _stage.CreateGroup(2, "arena");
+            _stage.Refresh();
+
+            _stage.Click(Entry(3, 1));
+
+            AssertObserved(neighbour);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(neighbour, 1)));
+        }
+
+        [Test]
+        public void ClickDeadMember_ObservesGroupOnly()
+        {
+            _stage.Sim.RequestDamage(_stage.Member(_away, 1), 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(Entry(1, 1).Drawn.IsDead, Is.True, "precondition: dead");
+
+            _stage.Click(Entry(1, 1));
+
+            AssertObserved(_away);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_away, 0)), "the first living one, as any watched group's");
+        }
+
+        [Test]
+        public void ClickDeadMember_WatchedGroup_SendsNothing()
+        {
+            _stage.Sim.RequestDamage(_stage.Member(_watched, 1), 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+
+            _stage.Click(Entry(0, 1));
+
+            AssertObserved();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_watched, 0)));
+        }
+
+        [Test]
+        public void ClickHubMember_HubViewAndPicks()
+        {
+            _stage.Click(Entry(2, 1));
+
+            AssertObserved(Entity.Null);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 1)));
+            _stage.Click(Entry(2, 0));
+            AssertObserved();
+            _stage.Refresh();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 0)));
+        }
+
+        [Test]
+        public void HubButton_ObservesNone()
+        {
+            _stage.Click(_stage.View.HubButton);
+
+            AssertObserved(Entity.Null);
+        }
+
+        [Test]
+        public void GroupsButton_DisabledWithoutTheWindow()
+        {
+            Assert.That(_stage.View.GroupsButton.interactable, Is.False);
+        }
+
+        [Test]
+        public void ClickGroupGoneSinceDrawn_SendsNothing()
+        {
+            var group = _stage.Shown[1];
+            var member = Entry(1, 0);
+            var homeMember = Entry(2, 0);
+            _stage.Sim.EntityManager.DestroyEntity(_stage.Member(_home, 0));
+            _stage.Sim.EntityManager.DestroyEntity(_stage.Member(_away, 0));
+            _stage.Sim.EntityManager.DestroyEntity(_away);
+
+            _stage.Click(group);
+            _stage.Click(member);
+            _stage.Click(homeMember);
+
+            AssertObserved();
+        }
+
+        private MemberEntryView Entry(int group, int member)
+        {
+            return _stage.MembersOf(_stage.Shown[group])[member];
+        }
+
+        private void Fell(Entity character)
+        {
+            _stage.Sim.EntityManager.SetComponentEnabled<Fallen>(character, true);
+        }
+
+        /// <summary>The simulation does what was sent, and the next frame shows it.</summary>
+        private void Follow()
+        {
+            foreach (var sent in _stage.Orders.Sent.Where(sent => sent.Kind == SentCommandKind.ObserveGroup))
+            {
+                _stage.Sim.Queue(new ObserveGroupRequest { Group = sent.Target });
+            }
+
+            _stage.Orders.Sent.Clear();
+            _stage.Sim.Tick();
+            _stage.Refresh();
+        }
+
+        /// <summary>What was sent: a watch of each of these, and nothing else.</summary>
+        private void AssertObserved(params Entity[] groups)
+        {
+            Assert.That(_stage.Orders.Sent.Select(sent => (sent.Kind, sent.Target)), Is.EqualTo(groups.Select(group => (SentCommandKind.ObserveGroup, group))));
+        }
+    }
+}

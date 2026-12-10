@@ -9,6 +9,8 @@ namespace Pit.Presentation.Roster
     /// <summary>One group as the interface lists it; <see cref="RosterSnapshot.MemberOf"/> gives its members.</summary>
     public readonly struct RosterGroup : IEquatable<RosterGroup>
     {
+        private const string HubName = "Hub";
+
         public readonly Entity Group;
         /// <summary>The group's PersistentId.</summary>
         public readonly ulong Id;
@@ -40,6 +42,9 @@ namespace Pit.Presentation.Roster
         }
 
         public bool IsInHub => LocationId.IsNone;
+
+        /// <summary>Where it is, as the interface says it: the hub or the location's display name.</summary>
+        public string PlaceName => IsInHub ? HubName : LocationName;
 
         public bool Equals(RosterGroup other)
         {

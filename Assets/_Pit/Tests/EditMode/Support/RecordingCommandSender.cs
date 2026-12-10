@@ -45,7 +45,7 @@ namespace Pit.Tests.Support
 
         public void ObserveGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.ObserveGroup, target: group));
         }
 
         public void OrderMove(Entity character, float2 position)

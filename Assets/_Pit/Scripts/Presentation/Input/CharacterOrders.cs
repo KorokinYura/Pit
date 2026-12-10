@@ -1,8 +1,6 @@
 using Pit.Commands;
 using Pit.Presentation.Map;
-using Pit.Sim.Locations;
 using Pit.Sim.Roster;
-using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -55,7 +53,7 @@ namespace Pit.Presentation.Input
         /// <summary>Whether the character takes the player's orders: under manual control, a living unit of the watched group.</summary>
         public bool TakesOrders(Entity character)
         {
-            return TryGetMode(character, out var mode) && mode == ControlMode.Manual && IsLivingInWatchedGroup(character);
+            return TryGetMode(character, out var mode) && mode == ControlMode.Manual && _watched.IsLivingMember(character);
         }
 
         /// <summary>Switches between autobattle and manual control.</summary>
@@ -67,16 +65,6 @@ namespace Pit.Presentation.Input
             }
 
             _commands.SetControlMode(character, mode == ControlMode.Auto ? ControlMode.Manual : ControlMode.Auto);
-        }
-
-        private bool IsLivingInWatchedGroup(Entity character)
-        {
-            return _watched.IsLocation
-                && _entityManager.HasComponent<LocationId>(character)
-                && _entityManager.HasComponent<Dead>(character)
-                && !_entityManager.IsComponentEnabled<Dead>(character)
-                && _entityManager.HasComponent<GroupMember>(character)
-                && _entityManager.GetComponentData<GroupMember>(character).Group == _watched.Group;
         }
 
         private bool TryGetMode(Entity character, out ControlMode mode)

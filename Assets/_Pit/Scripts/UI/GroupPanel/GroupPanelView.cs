@@ -1,0 +1,120 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using Pit.Presentation.Roster;
+using Pit.UI.Common;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Pit.UI.GroupPanel
+{
+    /// <summary>
+    /// The group panel's prefab: two buttons and a scrolled list of the groups. It tells <see cref="GroupPanelController"/>
+    /// what the player clicked, makes its entries on demand and reuses them. It decides nothing.
+    /// </summary>
+    public sealed class GroupPanelView : MonoBehaviour
+    {
+        public Button HubButton = null!;
+        public Button GroupsButton = null!;
+        public PixelScroll Scroll = null!;
+        [Tooltip("Stacks the groups.")]
+        public VerticalLayoutGroup List = null!;
+        [Tooltip("The first group; the panel makes the rest from it.")]
+        public GroupEntryView FirstGroup = null!;
+
+        private readonly List<GroupEntryView> _groups = new List<GroupEntryView>();
+        private UiConfig _config = null!;
+        private Tooltip _tooltip = null!;
+        private uint _version;
+        private Entity _watched;
+
+        /// <summary>Every entry made so far; those past the groups are hidden.</summary>
+        public IReadOnlyList<GroupEntryView> Groups => _groups;
+
+        public Action? HubAsked { get; set; }
+
+        public Action? GroupsAsked { get; set; }
+
+        public Action<Entity>? GroupClicked { get; set; }
+
+        public Action<Entity>? MemberClicked { get; set; }
+
+        /// <summary>Places it and wires everything; once, before the first draw.</summary>
+        /// <param name="barHeight">The bottom bar's height, which it stays above.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, float barHeight)
+        {
+            _config = config;
+            _tooltip = tooltip;
+            float margin = config.GroupPanelMargin;
+            var rect = (RectTransform)transform;
+            rect.offsetMin = new Vector2(margin, barHeight + margin);
+            rect.offsetMax = new Vector2(margin + config.GroupPanelWidth, -margin);
+            List.spacing = config.GroupEntrySpacing;
+            FirstGroup.gameObject.SetActive(false);
+            HubButton.onClick.AddListener(() => HubAsked?.Invoke());
+            GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
+        }
+
+        /// <summary>Draws the groups when they or the watched one (<see cref="Entity.Null"/>: none) changed since the last draw.</summary>
+        public void Draw(ObservableData<RosterSnapshot> data, Entity watched)
+        {
+            if (data.Version == _version && watched == _watched)
+            {
+                return;
+            }
+
+            _version = data.Version;
+            _watched = watched;
+            var roster = data.Value;
+            for (int i = 0; i < roster.Groups.Count; i++)
+            {
+                if (i == _groups.Count)
+                {
+                    MakeGroup();
+                }
+
+                var group = roster.Groups[i];
+                _groups[i].Show(roster, group, group.Group == watched);
+            }
+
+            for (int i = roster.Groups.Count; i < _groups.Count; i++)
+            {
+                _groups[i].Hide();
+            }
+        }
+
+        public void ShowGroupsButton(bool isUsable)
+        {
+            GroupsButton.interactable = isUsable;
+        }
+
+        private void MakeGroup()
+        {
+            var group = _groups.Count == 0 ? FirstGroup : Instantiate(_config.GroupPanelPrefab.FirstGroup, FirstGroup.transform.parent, false);
+            group.Attach(_config);
+            group.Clicked = clicked => GroupClicked?.Invoke(clicked.Group);
+            group.MemberClicked = member => MemberClicked?.Invoke(member.Drawn.Character);
+            group.MemberHovered = OnMemberHovered;
+            _groups.Add(group);
+        }
+
+        private void OnMemberHovered(MemberEntryView member, bool isOver)
+        {
+            if (isOver)
+            {
+                _tooltip.ShowBeside(member.Rect, (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+            }
+            else
+            {
+                _tooltip.Hide();
+            }
+        }
+
+        private string Describe(in RosterCharacter member)
+        {
+            string health = member.IsDead ? "Dead" : $"Health: {member.Health} / {member.MaxHealth}";
+            return $"{member.ClassName}, level {member.Level}\n{health}";
+        }
+    }
+}

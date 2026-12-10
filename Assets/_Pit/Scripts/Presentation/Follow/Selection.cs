@@ -136,17 +136,7 @@ namespace Pit.Presentation.Follow
         {
             return _entityManager.HasComponent<Character>(character)
                 && _entityManager.HasComponent<GroupMember>(character)
-                && (_watched.IsLocation ? IsLivingInWatchedGroup(character) : IsInHub(character));
-        }
-
-        private bool IsLivingInWatchedGroup(Entity character)
-        {
-            return _entityManager.HasComponent<Health>(character)
-                && _entityManager.HasComponent<LocationId>(character)
-                && _entityManager.HasComponent<Dead>(character)
-                && !_entityManager.IsComponentEnabled<Dead>(character)
-                && _entityManager.GetComponentData<Health>(character).Current > 0
-                && _entityManager.GetComponentData<GroupMember>(character).Group == _watched.Group;
+                && (_watched.IsLocation ? _watched.IsLivingMember(character) : IsInHub(character));
         }
 
         /// <summary>In the pool or in a group in the hub, and not fallen (a loaded group brings its dead back to the hub).</summary>
