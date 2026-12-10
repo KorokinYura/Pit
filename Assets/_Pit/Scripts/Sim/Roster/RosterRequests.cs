@@ -51,7 +51,7 @@ namespace Pit.Sim.Roster
         public Entity Group;
     }
 
-    /// <summary>Always applies; switching resets the character's manual order.</summary>
+    /// <summary>Always applies; switching resets the character's manual order and a waiting hand use.</summary>
     public struct SetControlModeRequest : IComponentData
     {
         public Entity Character;
@@ -71,6 +71,19 @@ namespace Pit.Sim.Roster
     {
         public Entity Character;
         public Entity Target;
+    }
+
+    /// <summary>
+    /// Uses a skill-bar slot once by hand; applies only to a manually controlled character of the observed group, alive in
+    /// a location. Names the skill or the item the player saw in the slot: a slot that holds something else by now is
+    /// refused.
+    /// </summary>
+    public struct UseSkillBarSlotRequest : IComponentData
+    {
+        public Entity Character;
+        public int Slot;
+        public ContentId SkillId;
+        public ContentId ItemId;
     }
 
     /// <summary>

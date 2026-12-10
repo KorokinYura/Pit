@@ -25,7 +25,8 @@ namespace Pit.Sim.AI
     /// first, then the other characters, each by PersistentId, so a group shares its leader's pick and its spread claims
     /// of this tick (GroupLeaders); before any of them, the attack targets of the manually controlled characters are
     /// claimed for their spread groups (ReserveManualTarget).
-    /// A manually controlled character of the observed group follows its ManualOrder; every other character runs
+    /// A manually controlled character of the observed group follows its ManualOrder, after a skill-bar slot used by hand
+    /// that waits in it (TryHandUse); every other character runs
     /// autobattle (spec 5.3): looped skill-bar skills and consumables first, then ground loot while no enemy is near, then
     /// a reachable enemy of its location picked by the group's target mode (TargetPick), else, idle, it keeps to its
     /// group's leader (defend and focus) or stands (spread). A member on its way back after a Rejoin (Rejoining) decides as
@@ -89,7 +90,12 @@ namespace Pit.Sim.AI
             var dead = SystemAPI.GetComponentLookup<Dead>(true);
             var teams = SystemAPI.GetComponentLookup<Team>(true);
             var groupMembers = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var healths = SystemAPI.GetComponentLookup<Health>(true);
+            var stats = SystemAPI.GetComponentLookup<FinalStats>(true);
+            var groupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true);
             var movement = SystemAPI.GetSingleton<MovementRules>();
+            var sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms);
+            var living = new LivingUnits(teams, dead, state.EntityManager);
             var context = new DecisionContext
             {
                 Entities = state.EntityManager,
@@ -100,7 +106,7 @@ namespace Pit.Sim.AI
                 LootSafeRadius = SystemAPI.GetSingleton<SimConfig>().LootSafeRadius,
                 ObservedGroup = SystemAPI.GetSingleton<ObservedGroup>().Group,
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
-                Sensor = new UnitSensor(SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld, movement.SensorMargin, persistentIds, dead, radii, transforms),
+                Sensor = sensor,
                 PersistentIds = persistentIds,
                 Transforms = transforms,
                 Radii = radii,
@@ -109,7 +115,7 @@ namespace Pit.Sim.AI
                 Characters = SystemAPI.GetComponentLookup<Character>(true),
                 Controls = SystemAPI.GetComponentLookup<Control>(true),
                 GroupMembers = groupMembers,
-                GroupEntries = SystemAPI.GetBufferLookup<GroupMemberEntry>(true),
+                GroupEntries = groupEntries,
                 SkillBars = SystemAPI.GetBufferLookup<SkillBarSlot>(true),
                 Cooldowns = SystemAPI.GetBufferLookup<SkillCooldown>(true),
                 Effects = SystemAPI.GetBufferLookup<ActiveEffect>(true),
@@ -117,8 +123,8 @@ namespace Pit.Sim.AI
                 Velocities = SystemAPI.GetComponentLookup<PhysicsVelocity>(true),
                 GroundItems = SystemAPI.GetComponentLookup<GroundItem>(true),
                 Inventories = SystemAPI.GetBufferLookup<InventorySlot>(true),
-                Healths = SystemAPI.GetComponentLookup<Health>(true),
-                Stats = SystemAPI.GetComponentLookup<FinalStats>(true),
+                Healths = healths,
+                Stats = stats,
                 HealThresholds = SystemAPI.GetComponentLookup<HealThreshold>(true),
                 SearchRadii = SystemAPI.GetComponentLookup<SearchRadius>(true),
                 Rejoining = SystemAPI.GetComponentLookup<Rejoining>(true),
@@ -129,11 +135,11 @@ namespace Pit.Sim.AI
                 Swings = SystemAPI.GetComponentLookup<Swing>(true),
                 Tactics = SystemAPI.GetComponentLookup<GroupTactics>(true),
                 Picks = new TargetPick(SystemAPI.GetComponentLookup<EnemyTarget>(true), groupMembers),
+                HandTargets = new HandUseTarget(sensor, living, persistentIds, transforms, radii, healths, stats, groupMembers, groupEntries),
                 Candidates = new NativeList<SensedUnit>(16, Allocator.Temp),
             };
             var groups = _groups.ToEntityArray(Allocator.Temp);
             var groupData = SystemAPI.GetComponentLookup<Group>(true);
-            var living = new LivingUnits(teams, dead, state.EntityManager);
             context.Leaders = new GroupLeaders(groups.Length, Allocator.Temp);
 
             var registry = new LocationLookup(SystemAPI.GetSingletonBuffer<LocationEntry>(true));
@@ -192,6 +198,11 @@ namespace Pit.Sim.AI
             context.Candidates.Dispose();
             context.Leaders.Dispose();
             groups.Dispose();
+            if (context.Refusals.IsCreated)
+            {
+                context.Refusals.Playback(state.EntityManager);
+                context.Refusals.Dispose();
+            }
         }
 
         /// <summary>
@@ -233,8 +244,9 @@ namespace Pit.Sim.AI
                 return;
             }
 
-            // Orders belong to the observed manual character; one left from before must not resume later.
-            if (context.ManualOrders[character].Kind != ManualOrderKind.None)
+            // Orders and waiting hand uses belong to the observed manual character; one left from before must not resume later.
+            var leftOrder = context.ManualOrders[character];
+            if (leftOrder.Kind != ManualOrderKind.None || leftOrder.HasUse)
             {
                 context.ManualOrders[character] = new ManualOrder();
             }
@@ -576,26 +588,19 @@ namespace Pit.Sim.AI
         /// </summary>
         private bool TryUseConsumable(Entity character, ContentId itemId, SkillCooldownEditor cooldowns, ref DecisionContext context)
         {
-            int itemIndex = context.Content.Value.FindItem(itemId);
-            if (itemIndex < 0)
-            {
-                return false;
-            }
-
-            ref var item = ref context.Content.Value.Items[itemIndex];
-            int skillIndex = context.Content.Value.FindSkill(item.UseSkillId);
-            if (skillIndex < 0 || !cooldowns.IsReady(item.UseSkillId, context.Tick))
-            {
-                return false;
-            }
-
-            if (new InventoryEditor(context.Inventories[character], context.Content).CountOf(itemId) <= 0)
+            int skillIndex = context.FindUseSkill(itemId, out int itemIndex);
+            if (skillIndex < 0)
             {
                 return false;
             }
 
             ref var skill = ref context.Content.Value.Skills[skillIndex];
-            bool isWanted = item.UseTrigger == ConsumableTrigger.LowHealth
+            if (!cooldowns.IsReady(skill.Id, context.Tick) || !context.HasItem(character, itemId))
+            {
+                return false;
+            }
+
+            bool isWanted = context.Content.Value.Items[itemIndex].UseTrigger == ConsumableTrigger.LowHealth
                 ? context.IsBelowHealThreshold(character)
                 : !context.HasEffect(character, skill.EffectId);
             if (!isWanted)
@@ -603,7 +608,7 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            context.Act(character, item.UseSkillId, character, itemId);
+            context.Act(character, skill.Id, character, itemId);
             return true;
         }
 
@@ -740,6 +745,19 @@ namespace Pit.Sim.AI
         private void FollowManualOrder(Entity character, ref SkillBlob basicAttack, ref DecisionContext context)
         {
             var order = context.ManualOrders[character];
+            bool isAttacking = order.Kind == ManualOrderKind.Attack && IsLivingEnemyHere(character, order.Target, ref context);
+            var group = context.GroupMembers[character].Group;
+            if (isAttacking && context.Leaders.IsLeader(character, group))
+            {
+                // A watched manual leader's attack order is its group's focus target, also in a tick it uses a slot.
+                context.Leaders.SetLeaderTarget(group, order.Target);
+            }
+
+            if (TryHandUse(character, order, isAttacking ? order.Target : Entity.Null, ref context))
+            {
+                return;
+            }
+
             switch (order.Kind)
             {
                 case ManualOrderKind.Move:
@@ -747,21 +765,14 @@ namespace Pit.Sim.AI
                     return;
 
                 case ManualOrderKind.Attack:
-                    if (IsLivingEnemyHere(character, order.Target, ref context))
+                    if (isAttacking)
                     {
-                        // A watched manual leader's attack order is its group's focus target.
-                        var group = context.GroupMembers[character].Group;
-                        if (context.Leaders.IsLeader(character, group))
-                        {
-                            context.Leaders.SetLeaderTarget(group, order.Target);
-                        }
-
                         Engage(character, order.Target, ref basicAttack, true, ref context);
                         return;
                     }
 
                     // The target died or left: the order is done.
-                    context.ManualOrders[character] = new ManualOrder();
+                    context.EndOrder(character);
                     context.MoveIntents.SetComponentEnabled(character, false);
                     return;
 
@@ -779,6 +790,58 @@ namespace Pit.Sim.AI
             }
         }
 
+        /// <summary>
+        /// The skill-bar slot used by hand that waits in the order: once the character is not swinging and the skill (an
+        /// item's use skill) is ready, it is used on the target HandUseTarget picks, an item on the character itself; true
+        /// when it is used in this tick. With no target, or none of the item left by then, it is refused with the reason.
+        /// Either way it waits no more; the order beside it stays.
+        /// </summary>
+        private bool TryHandUse(Entity character, in ManualOrder order, Entity attackTarget, ref DecisionContext context)
+        {
+            if (!order.HasUse || context.Swings.IsComponentEnabled(character))
+            {
+                return false;
+            }
+
+            bool usesItem = !order.UseItemId.IsNone;
+            int skillIndex = usesItem ? context.FindUseSkill(order.UseItemId, out _) : context.Content.Value.FindSkill(order.UseSkillId);
+            if (skillIndex < 0)
+            {
+                // Removed from content since the slot was filled.
+                context.RefuseUse(character, "This slot can't be used.");
+                return false;
+            }
+
+            ref var skill = ref context.Content.Value.Skills[skillIndex];
+            if (!new SkillCooldownEditor(context.Cooldowns[character]).IsReady(skill.Id, context.Tick))
+            {
+                return false;
+            }
+
+            if (usesItem && !context.HasItem(character, order.UseItemId))
+            {
+                context.RefuseUse(character, "None left.");
+                return false;
+            }
+
+            var target = usesItem ? character : context.HandTargets.Pick(character, context.LocationIndex, attackTarget, ref skill);
+            if (target == Entity.Null)
+            {
+                context.RefuseUse(character, "No target in range.");
+                return false;
+            }
+
+            if (order.Kind == ManualOrderKind.None)
+            {
+                // No order: never move, whatever walk was left from autobattle.
+                context.MoveIntents.SetComponentEnabled(character, false);
+            }
+
+            context.ClearUse(character);
+            context.Act(character, skill.Id, target, order.UseItemId);
+            return true;
+        }
+
         /// <summary>Walks to the ordered point; the order ends on arrival, when stuck covering it, or when no path leads there.</summary>
         private void FollowMoveOrder(Entity character, float2 position, ref DecisionContext context)
         {
@@ -791,7 +854,7 @@ namespace Pit.Sim.AI
             bool unreachable = path.PathFailed && math.distance(path.PlannedTarget, position) <= context.ReachDistance;
             if (arrived || unreachable)
             {
-                context.ManualOrders[character] = new ManualOrder();
+                context.EndOrder(character);
                 context.MoveIntents.SetComponentEnabled(character, false);
                 return;
             }
@@ -849,6 +912,9 @@ namespace Pit.Sim.AI
             public ComponentLookup<Swing> Swings;
             public ComponentLookup<GroupTactics> Tactics;
             public TargetPick Picks;
+            public HandUseTarget HandTargets;
+            /// <summary>This tick's refused hand uses, played back at the end of OnUpdate; created by the first one.</summary>
+            public EntityCommandBuffer Refusals;
             /// <summary>The leaders of the location being decided, and what their groups share this tick.</summary>
             public GroupLeaders Leaders;
             public NativeList<SensedUnit> Candidates;
@@ -902,6 +968,18 @@ namespace Pit.Sim.AI
                 return (long)Healths[unit].Current * 100 < (long)Stats[unit].Value.MaxHp * HealThresholds[unit].Percent;
             }
 
+            /// <summary>The index of the skill a consumable uses; -1 when the content has no such item or skill.</summary>
+            public int FindUseSkill(ContentId itemId, out int itemIndex)
+            {
+                itemIndex = Content.Value.FindItem(itemId);
+                return itemIndex < 0 ? -1 : Content.Value.FindSkill(Content.Value.Items[itemIndex].UseSkillId);
+            }
+
+            public bool HasItem(Entity character, ContentId itemId)
+            {
+                return new InventoryEditor(Inventories[character], Content).CountOf(itemId) > 0;
+            }
+
             public void Act(Entity unit, ContentId skillId, Entity target)
             {
                 Act(unit, skillId, target, default);
@@ -920,6 +998,33 @@ namespace Pit.Sim.AI
 
                 ActionIntents[unit] = new ActionIntent { SkillId = skillId, Target = target, ItemId = itemId };
                 ActionIntents.SetComponentEnabled(unit, true);
+            }
+
+            /// <summary>Ends the move or attack order; a waiting hand use goes on waiting.</summary>
+            public void EndOrder(Entity character)
+            {
+                var order = ManualOrders[character];
+                ManualOrders[character] = new ManualOrder { UseSkillId = order.UseSkillId, UseItemId = order.UseItemId };
+            }
+
+            /// <summary>Ends the waiting hand use; the move or attack order goes on.</summary>
+            public void ClearUse(Entity character)
+            {
+                var order = ManualOrders[character];
+                order.UseSkillId = default;
+                order.UseItemId = default;
+                ManualOrders[character] = order;
+            }
+
+            public void RefuseUse(Entity character, in FixedString128Bytes reason)
+            {
+                ClearUse(character);
+                if (!Refusals.IsCreated)
+                {
+                    Refusals = new EntityCommandBuffer(Allocator.Temp);
+                }
+
+                new CommandRejections(Refusals).Reject(reason);
             }
 
             public void Move(Entity unit, float2 targetPosition, float stopDistance)

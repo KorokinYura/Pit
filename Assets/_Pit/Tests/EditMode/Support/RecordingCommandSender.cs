@@ -58,6 +58,11 @@ namespace Pit.Tests.Support
             Sent.Add(new SentCommand(SentCommandKind.Attack, character, target: target));
         }
 
+        public void UseSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId)
+        {
+            Sent.Add(new SentCommand(SentCommandKind.UseSlot, character, slot: slot, skillId: skillId, itemId: itemId));
+        }
+
         public void SetControlMode(Entity character, ControlMode mode)
         {
             Sent.Add(new SentCommand(SentCommandKind.ControlMode, character, mode: mode));

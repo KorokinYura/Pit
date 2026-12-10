@@ -1,7 +1,10 @@
+using System;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
@@ -63,7 +66,56 @@ namespace Pit.Tests.Integration
             Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before));
         }
 
-        private Unity.Entities.Entity FallenBodyOfTwo(SimTestWorld sim)
+        /// <summary>What the interface's commands touch: a group's order and location, control, the skill bar and the manual order.</summary>
+        [Test]
+        public void Hash_ChangesWith_GroupOrder_Control_SkillBar_ManualOrder()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            var group = sim.CreateGroup(hero, sim.Hire("b", "warrior"));
+            sim.SendGroup(group, "arena");
+            var entities = sim.EntityManager;
+
+            AssertChangesHash(sim, "group order", () =>
+            {
+                var members = entities.GetBuffer<GroupMemberEntry>(group);
+                (members[0], members[1]) = (members[1], members[0]);
+            });
+            AssertChangesHash(sim, "group location", () => entities.SetComponentData(group, new Group { Location = sim.GetLocation("field") }));
+            AssertChangesHash(sim, "control", () => entities.SetComponentData(hero, new Control { Mode = ControlMode.Manual }));
+            AssertChangesHash(sim, "bar skill", () => SetSlot(sim, hero, new SkillBarSlot { SkillId = new ContentId("drink_rage") }));
+            AssertChangesHash(sim, "bar item", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion") }));
+            AssertChangesHash(sim, "bar loop", () => SetSlot(sim, hero, new SkillBarSlot { ItemId = new ContentId("rage_potion"), IsLooped = true }));
+            AssertChangesHash(sim, "order kind", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Kind = ManualOrderKind.Attack));
+            AssertChangesHash(sim, "order position", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Position = new float2(1f, 2f)));
+            AssertChangesHash(sim, "order target", () => EditOrder(sim, hero, (ref ManualOrder order) => order.Target = hero));
+            AssertChangesHash(sim, "waiting skill", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseSkillId = new ContentId("drink_rage")));
+            AssertChangesHash(sim, "waiting item", () => EditOrder(sim, hero, (ref ManualOrder order) => order.UseItemId = new ContentId("rage_potion")));
+        }
+
+        private delegate void OrderEdit(ref ManualOrder order);
+
+        private void EditOrder(SimTestWorld sim, Entity character, OrderEdit edit)
+        {
+            var order = sim.EntityManager.GetComponentData<ManualOrder>(character);
+            edit(ref order);
+            sim.EntityManager.SetComponentData(character, order);
+        }
+
+        private void SetSlot(SimTestWorld sim, Entity character, SkillBarSlot slot)
+        {
+            var bar = sim.EntityManager.GetBuffer<SkillBarSlot>(character);
+            bar[2] = slot;
+        }
+
+        private void AssertChangesHash(SimTestWorld sim, string what, Action change)
+        {
+            var before = new SimStateHasher().Hash(sim);
+            change();
+            Assert.That(new SimStateHasher().Hash(sim), Is.Not.EqualTo(before), what);
+        }
+
+        private Entity FallenBodyOfTwo(SimTestWorld sim)
         {
             var dead = sim.CreateDeadMember();
             var body = sim.EntityManager.GetComponentData<Fallen>(dead).Body;

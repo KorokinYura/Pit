@@ -72,6 +72,7 @@ namespace Pit.Tests.App
             sender.OrderMove(character, new float2(3f, 4f));
             sender.OrderAttack(character, target);
             sender.SetControlMode(character, ControlMode.Manual);
+            sender.UseSkillBarSlot(character, 3, new ContentId("battle_cry"), new ContentId("rage_potion"));
 
             Assert.That(OnlyMember(entityManager).Character, Is.EqualTo(character));
             Assert.That(Request<DisbandGroupRequest>(entityManager).Group, Is.EqualTo(group));
@@ -89,6 +90,11 @@ namespace Pit.Tests.App
             var mode = Request<SetControlModeRequest>(entityManager);
             Assert.That(mode.Character, Is.EqualTo(character));
             Assert.That(mode.Mode, Is.EqualTo(ControlMode.Manual));
+            var use = Request<UseSkillBarSlotRequest>(entityManager);
+            Assert.That(use.Character, Is.EqualTo(character));
+            Assert.That(use.Slot, Is.EqualTo(3));
+            Assert.That(use.SkillId, Is.EqualTo(new ContentId("battle_cry")));
+            Assert.That(use.ItemId, Is.EqualTo(new ContentId("rage_potion")));
         }
 
         [Test]

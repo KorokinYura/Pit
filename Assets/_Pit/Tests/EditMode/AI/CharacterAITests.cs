@@ -527,6 +527,8 @@ namespace Pit.Tests.AI
             sim.Observe(observe ? group : Entity.Null);
             sim.SendGroup(group, "field");
             sim.Tick(500);
+            // The hash includes the control mode; what is compared is the outcome.
+            sim.EntityManager.SetComponentData(hero, new Control { Mode = ControlMode.Auto });
             return new SimStateHasher().Hash(sim);
         }
 
