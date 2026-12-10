@@ -5,5 +5,7 @@ namespace Pit.UI.Groups
     {
         Pool = 0,
         Create = 10,
+        Settings = 20,
+        Locations = 30,
     }
 }

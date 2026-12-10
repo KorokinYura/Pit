@@ -11,10 +11,11 @@ using UnityEngine.UI;
 namespace Pit.UI.Groups
 {
     /// <summary>
-    /// A tile of the groups window, a group's or the Pool's or the one that adds a group: it is clicked, and characters
-    /// are dropped on it. It writes only what changed, decides nothing and is reused for any group.
+    /// A tile of the groups window, a group's or the Pool's or the one that adds a group: it is clicked or
+    /// double-clicked, and characters are dropped on it. It writes only what changed, decides nothing and is reused for
+    /// any group.
     /// </summary>
-    public sealed class GroupTileView : MonoBehaviour, IDropHandler
+    public sealed class GroupTileView : MonoBehaviour, IDropHandler, IPointerClickHandler
     {
         [Tooltip("The whole tile; no navigation, so no key presses it.")]
         public ChoiceButton Control = null!;
@@ -28,6 +29,8 @@ namespace Pit.UI.Groups
         [Tooltip("Shows the name in full when it is cut.")]
         public FullNameTip Tip = null!;
 
+        // The group a click showed; a second click on it is a double one.
+        private Entity _clickedGroup;
         private FixedString32Bytes _name;
         private string _place = "";
         private int _count = -1;
@@ -38,6 +41,9 @@ namespace Pit.UI.Groups
         public Entity Group { get; private set; }
 
         public Action<GroupTileView>? Clicked { get; set; }
+
+        /// <summary>The group was double-clicked.</summary>
+        public Action<Entity>? Opened { get; set; }
 
         /// <summary>A drag was let go over it.</summary>
         public Action<GroupTileView>? Dropped { get; set; }
@@ -100,6 +106,23 @@ namespace Pit.UI.Groups
             Group = Entity.Null;
             gameObject.SetActive(false);
             Tip.Leave();
+        }
+
+        public void OnPointerClick(PointerEventData pointer)
+        {
+            if (pointer.button != PointerEventData.InputButton.Left)
+            {
+                return;
+            }
+
+            if (pointer.clickCount == 1)
+            {
+                _clickedGroup = Group;
+            }
+            else if (pointer.clickCount == 2 && Group != Entity.Null && Group == _clickedGroup)
+            {
+                Opened?.Invoke(Group);
+            }
         }
 
         public void OnDrop(PointerEventData pointer)

@@ -1,6 +1,7 @@
 using System;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
+using TMPro;
 using UnityEngine;
 
 namespace Pit.UI.Groups
@@ -10,6 +11,7 @@ namespace Pit.UI.Groups
     {
         [Tooltip("The pool; the chosen ones are marked.")]
         public CharacterListView Candidates = null!;
+        public TMP_Text MembersTitle = null!;
         [Tooltip("The chosen ones in the group's order.")]
         public CharacterListView Members = null!;
         public NameField Name = null!;
@@ -22,6 +24,7 @@ namespace Pit.UI.Groups
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             Candidates.Attach(config, tooltip);
+            MembersTitle.color = config.DisabledTextColor;
             Members.Attach(config, tooltip);
             Name.Attach(config);
             Modes.Attach(config);

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Entities;
 
 namespace Pit.Presentation.Roster
 {
@@ -27,6 +28,21 @@ namespace Pit.Presentation.Roster
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
             return Members[group.FirstMember + index];
+        }
+
+        public bool TryFindGroup(Entity entity, out RosterGroup found)
+        {
+            for (int i = 0; i < Groups.Count; i++)
+            {
+                if (Groups[i].Group == entity)
+                {
+                    found = Groups[i];
+                    return true;
+                }
+            }
+
+            found = default;
+            return false;
         }
 
         public void Clear()

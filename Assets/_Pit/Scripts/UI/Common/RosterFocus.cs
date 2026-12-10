@@ -32,7 +32,7 @@ namespace Pit.UI.Common
         /// <summary>A group in a location is watched; one in the hub shows its first member that isn't fallen there.</summary>
         public void ShowGroup(Entity entity)
         {
-            if (!TryFindGroup(entity, out var group))
+            if (!_roster.Snapshot.Value.TryFindGroup(entity, out var group) || !_entityManager.Exists(entity))
             {
                 return;
             }
@@ -132,23 +132,6 @@ namespace Pit.UI.Common
                 }
             }
 
-            return false;
-        }
-
-        /// <summary>The group as drawn; false when it is gone since.</summary>
-        private bool TryFindGroup(Entity entity, out RosterGroup found)
-        {
-            var groups = _roster.Snapshot.Value.Groups;
-            for (int i = 0; i < groups.Count; i++)
-            {
-                if (groups[i].Group == entity)
-                {
-                    found = groups[i];
-                    return _entityManager.Exists(entity);
-                }
-            }
-
-            found = default;
             return false;
         }
 

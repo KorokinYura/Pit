@@ -35,6 +35,9 @@ namespace Pit.Presentation.Roster
             Mode = mode;
         }
 
+        /// <summary>From 0 to 1; 0 for a dead one.</summary>
+        public float HealthShare => MaxHealth > 0 && !IsDead ? (float)Health / MaxHealth : 0f;
+
         public bool Equals(RosterCharacter other)
         {
             return Character == other.Character

@@ -41,7 +41,7 @@ namespace Pit.Presentation.Input
             return key.WasPerformedThisFrame() && !IsTyping;
         }
 
-        /// <summary>Takes the keyboard from the text field; false when none had it this frame.</summary>
+        /// <summary>Takes the keyboard from the text field, as Esc does; false when none had it this frame.</summary>
         public bool TryLeaveField()
         {
             if (!IsTyping)
@@ -51,7 +51,10 @@ namespace Pit.Presentation.Input
 
             if (IsFieldFocused())
             {
-                EventSystem.current.SetSelectedGameObject(null);
+                // As the event system does for Esc, if it hasn't done it yet this frame.
+                var eventSystem = EventSystem.current;
+                ExecuteEvents.Execute(eventSystem.currentSelectedGameObject, new BaseEventData(eventSystem), ExecuteEvents.cancelHandler);
+                eventSystem.SetSelectedGameObject(null);
             }
 
             return true;

@@ -26,7 +26,6 @@ namespace Pit.Tests.Support
     /// </summary>
     public sealed class GroupPanelStage : IDisposable
     {
-        private readonly TickClock _clock = null!;
         private readonly PresentationRig? _rig;
         private readonly Bodies? _bodies;
         private float _now;
@@ -41,21 +40,24 @@ namespace Pit.Tests.Support
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
                 Ui = new UiStage();
                 Watched = new WatchedLocation(Sim.World);
-                _clock = new TickClock(Sim.World);
                 Selection = new Selection(Sim.World, Watched);
-                Roster = new RosterReader(Sim.World, new ContentAssetIndex(new ShippedContent().LoadCatalog()), _clock, new ShippedPresentation().LoadConfig());
+                var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                Locations = new SendableLocations(Sim.World, assets);
+                Clock = new TickClock(Sim.World);
+                Roster = new RosterReader(Sim.World, assets, Clock, new ShippedPresentation().LoadConfig());
                 _rig = new PresentationRig();
-                var units = _rig.CreateUnitViews(Sim, Watched, _clock, new IsoProjection(_rig.Scene), out _bodies);
+                var units = _rig.CreateUnitViews(Sim, Watched, Clock, new IsoProjection(_rig.Scene), out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
                 Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
                 Tooltip.Attach(Ui.Config);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
+                Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 if (hasGroupsWindow)
                 {
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(new GroupsWindowFactory(Sim.World, Roster, Focus, Orders, GroupOrders, Ui.Config, Tooltip));
+                    Windows = Ui.CreateStack(new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, Ui.Config, Tooltip));
                 }
                 else
                 {
@@ -85,6 +87,12 @@ namespace Pit.Tests.Support
         public CameraRig Camera { get; } = null!;
 
         public RosterReader Roster { get; } = null!;
+
+        public SendableLocations Locations { get; } = null!;
+
+        public TickClock Clock { get; } = null!;
+
+        public GroupReorders Reorders { get; } = null!;
 
         public Tooltip Tooltip { get; } = null!;
 
@@ -129,15 +137,16 @@ namespace Pit.Tests.Support
             return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the open windows, then the panel.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, then the panel.</summary>
         public void Refresh()
         {
             _now += 1f;
             Watched.Refresh();
-            _clock.Observe(_now);
+            Clock.Observe(_now);
             Selection.Sync();
             Camera.Sync();
             Roster.Read();
+            Reorders.Sync();
             Windows.Refresh();
             Controller.Refresh();
         }

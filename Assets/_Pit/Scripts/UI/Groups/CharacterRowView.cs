@@ -8,8 +8,8 @@ using UnityEngine.EventSystems;
 namespace Pit.UI.Groups
 {
     /// <summary>
-    /// One character in a list of the groups window: its name, class and level. It is clicked and dragged; it writes only
-    /// what changed, decides nothing and is reused for any character.
+    /// One character in a list of the groups window: its name, class and level, and its health where the list
+    /// shows it. It is clicked and dragged; it writes only what changed, decides nothing and is reused for any character.
     /// </summary>
     public sealed class CharacterRowView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
@@ -22,6 +22,8 @@ namespace Pit.UI.Groups
         public FullNameTip Tip = null!;
 
         private RosterCharacter _drawn;
+        // Only a row that shows the health has one.
+        private CharacterHealthView? _health;
         private bool _isDragged;
 
         public Action<CharacterRowView>? Clicked { get; set; }
@@ -39,6 +41,7 @@ namespace Pit.UI.Groups
         /// <summary>Once, before the first draw.</summary>
         public void Attach(UiConfig config, Tooltip tooltip)
         {
+            _health = GetComponent<CharacterHealthView>();
             Tip.Attach(tooltip);
             Name.color = config.TextColor;
             Class.color = config.DisabledTextColor;
@@ -61,6 +64,10 @@ namespace Pit.UI.Groups
             }
 
             _drawn = character;
+            if (_health != null)
+            {
+                _health.Show(character);
+            }
         }
 
         /// <summary>Until the next <see cref="Show"/>.</summary>

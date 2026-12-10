@@ -9,6 +9,7 @@ using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace Pit.Tests.UI
@@ -46,7 +47,7 @@ namespace Pit.Tests.UI
             ui.Config.WindowPrefabs = shipped.Concat(ui.Config.WindowPrefabs).ToArray();
             var panel = _stage.Panel;
             panel.Refresh();
-            using var windows = ui.CreateStack(new GroupsWindowFactory(panel.Sim.World, panel.Roster, panel.Focus, panel.Orders, panel.GroupOrders, ui.Config, panel.Tooltip));
+            using var windows = ui.CreateStack(new GroupsWindowFactory(panel.Sim.World, panel.Roster, panel.Focus, panel.Reorders, panel.Locations, panel.Orders, panel.GroupOrders, ui.Config, panel.Tooltip));
             windows.Open(other);
 
             var window = windows.Open(WindowId.Groups);
@@ -271,7 +272,7 @@ namespace Pit.Tests.UI
             var panel = _stage.Panel;
             panel.Controls.Start();
             _stage.OpenCreate();
-            var loop = new UiLoop(new UiScale(panel.Ui.Config, panel.Ui.Scaler), panel.Controls, panel.Windows, panel.Controller, bar.Controller);
+            var loop = CreateLoop(bar);
             var window = _stage.View.transform;
             window.SetAsFirstSibling();
             input.Focus(_stage.View.Create.Name.Field);
@@ -481,6 +482,697 @@ namespace Pit.Tests.UI
             Assert.That(_stage.View.Active.text, Is.EqualTo("Active: 3 / 7"));
         }
 
+        [Test]
+        public void DoubleClickTile_ShowsSettings_MembersInOrder()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var other = _stage.Panel.CreateGroup(1);
+            var members = Members(group);
+            _stage.Sim.Reorder(group, members[2], members[0], members[1]);
+            _stage.Open();
+
+            _stage.Click(_stage.Tile(group), 1);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.True, "one click");
+
+            _stage.Click(_stage.Tile(group), 2);
+            _stage.Panel.Refresh();
+            var settings = _stage.View.Settings;
+            Assert.That(settings.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.False);
+            AssertOrder(members[2], members[0], members[1]);
+            Assert.That(settings.Name.Text, Is.EqualTo("Group 1"));
+            Assert.That(settings.Place.text, Is.EqualTo("Hub"));
+            Assert.That(_stage.Tile(group).Control.IsChosen, Is.True);
+            Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
+            Assert.That(_stage.View.PoolTile.Control.IsChosen, Is.False);
+
+            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Panel.Refresh();
+            AssertOrder(_stage.Panel.Member(other, 0));
+            Assert.That(settings.Name.Text, Is.EqualTo("Group 2"));
+            Assert.That(_stage.Tile(group).Control.IsChosen, Is.False);
+
+            _stage.Click(settings.BackButton);
+            _stage.Panel.Refresh();
+            AssertPoolShown();
+            Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
+        }
+
+        [Test]
+        public void DoubleClick_TileShowsAnotherGroupBetween_OpensNothing()
+        {
+            var first = _stage.Panel.CreateGroup(1);
+            _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            var tile = _stage.Tile(first);
+
+            _stage.Click(tile, 1);
+            _stage.Sim.Disband(first);
+            _stage.Panel.Refresh();
+            _stage.Click(tile, 2);
+            _stage.Panel.Refresh();
+
+            AssertPoolShown();
+            _stage.DoubleClick(_stage.View.PoolTile);
+            _stage.Panel.Refresh();
+            AssertPoolShown();
+        }
+
+        [Test]
+        public void DragMember_SendsReorderWithWholeOrder()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            _stage.OpenSettings(group);
+
+            DragMember(members[2], 0);
+
+            AssertReorders(group, new[] { members[2], members[0], members[1] });
+            AssertOrder(members[2], members[0], members[1]);
+        }
+
+        [Test]
+        public void DragMemberToItsOwnPlace_SendsNothing()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            _stage.OpenSettings(group);
+
+            DragMember(members[1], 1);
+            DragMember(members[1], 2);
+
+            Assert.That(_stage.Panel.GroupOrders.Reorders, Is.Empty);
+            AssertOrder(members);
+        }
+
+        [Test]
+        public void ReorderInLocation_Sent()
+        {
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            var members = Members(group);
+            _stage.OpenSettings(group);
+
+            DragMember(members[0], 2);
+
+            AssertReorders(group, new[] { members[1], members[0] });
+        }
+
+        [Test]
+        public void DragMemberOnPoolTile_SendsMoveToPool()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            var members = Members(group);
+            _stage.OpenSettings(group);
+
+            _stage.Drag(MemberRow(members[0]), _stage.View.PoolTile);
+
+            AssertMoved((members[0], Entity.Null));
+            _stage.Sim.MoveMember(members[0], Entity.Null);
+            _stage.Panel.Refresh();
+            AssertOrder(members[1]);
+            _stage.Sim.MoveMember(members[1], Entity.Null);
+            _stage.Panel.Refresh();
+            AssertPoolShown();
+        }
+
+        [Test]
+        public void DragMemberOnOtherTile_SendsMove()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            var other = _stage.Panel.CreateGroup(1);
+            var member = _stage.Panel.Member(group, 1);
+            _stage.OpenSettings(group);
+
+            _stage.Drag(MemberRow(member), _stage.Tile(group));
+            Assert.That(_stage.Panel.GroupOrders.Moves, Is.Empty, "its own group");
+            _stage.Drag(MemberRow(member), _stage.Tile(other));
+
+            AssertMoved((member, other));
+            Assert.That(_stage.Panel.GroupOrders.Reorders, Is.Empty);
+        }
+
+        [Test]
+        public void ClickMember_SelectsIt()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            _stage.OpenSettings(group);
+
+            _stage.Click(MemberRow(_stage.Panel.Member(group, 1)));
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.Panel.Selection.Selected, Is.EqualTo(_stage.Panel.Member(group, 1)));
+        }
+
+        [Test]
+        public void ModeToggle_SendsTargetMode()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var modes = _stage.View.Settings.Modes;
+            Assert.That(modes.Defend.IsChosen, Is.True, "the group's");
+
+            _stage.Click(modes.Focus);
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Target, sent.GroupMode), Is.EqualTo((SentCommandKind.GroupMode, group, GroupTargetMode.Focus)));
+            Assert.That(modes.Focus.IsChosen, Is.False, "until the simulation has it");
+            _stage.Sim.SetGroupTargetMode(group, GroupTargetMode.Focus);
+            _stage.Panel.Refresh();
+            Assert.That(modes.Focus.IsChosen, Is.True);
+            Assert.That(modes.Defend.IsChosen, Is.False);
+        }
+
+        [Test]
+        public void RenameField_SendsOnceOnCommit_UnchangedSendsNothing()
+        {
+            using var input = new EditModeInput();
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var field = _stage.View.Settings.Name.Field;
+            var renames = _stage.Panel.GroupOrders.Renames;
+
+            input.Focus(field);
+            field.DeactivateInputField();
+            input.Focus(field);
+            field.text = "  Group 1 ";
+            field.DeactivateInputField();
+            Assert.That(renames, Is.Empty, "unchanged");
+            Assert.That(field.text, Is.EqualTo("Group 1"));
+
+            input.Focus(field);
+            field.text = " Scouts ";
+            Assert.That(renames, Is.Empty, "still typing");
+            field.DeactivateInputField();
+            _stage.Panel.Refresh();
+
+            Assert.That(renames, Is.EqualTo(new[] { (group, "Scouts") }));
+            Assert.That(field.text.Trim(), Is.EqualTo("Scouts"));
+            _stage.Sim.Rename(group, "Scouts");
+            _stage.Panel.Refresh();
+            Assert.That(field.text, Is.EqualTo("Scouts"));
+            Assert.That(renames, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void RenameField_Blank_ReturnsToTheName()
+        {
+            using var input = new EditModeInput();
+            _stage.OpenSettings(_stage.Panel.CreateGroup(1));
+            var field = _stage.View.Settings.Name.Field;
+
+            input.Focus(field);
+            field.text = "   ";
+            field.DeactivateInputField();
+
+            Assert.That(_stage.Panel.GroupOrders.Renames, Is.Empty);
+            Assert.That(field.text, Is.EqualTo("Group 1"));
+        }
+
+        [Test]
+        public void RenameField_LeftByEsc_DiscardsTheEdit()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var field = _stage.View.Settings.Name.Field;
+            input.Focus(field);
+            field.text = "Scouts";
+
+            Assert.That(_stage.Panel.Controls.TryLeaveField(), Is.True);
+
+            Assert.That(field.isFocused, Is.False);
+            Assert.That(_stage.Panel.GroupOrders.Renames, Is.Empty);
+            Assert.That(field.text, Is.EqualTo("Group 1"));
+
+            // Renamed while it was typed in: Esc shows the newest name.
+            input.Focus(field);
+            field.text = "Scouts";
+            _stage.Sim.Rename(group, "Rats");
+            _stage.Panel.Refresh();
+            _stage.Panel.Controls.TryLeaveField();
+            Assert.That(field.text, Is.EqualTo("Rats"));
+        }
+
+        /// <summary>A new group's name isn't an edit of one: Esc only leaves the field.</summary>
+        [Test]
+        public void CreateName_LeftByEsc_TextStays()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            _stage.OpenCreate();
+            var field = _stage.View.Create.Name.Field;
+            input.Focus(field);
+            field.text = "Scouts";
+
+            Assert.That(_stage.Panel.Controls.TryLeaveField(), Is.True);
+
+            Assert.That(field.isFocused, Is.False);
+            Assert.That(field.text, Is.EqualTo("Scouts"));
+        }
+
+        [Test]
+        public void RenamedWhileTyping_TypedTextStays()
+        {
+            using var input = new EditModeInput();
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var field = _stage.View.Settings.Name.Field;
+
+            input.Focus(field);
+            field.text = "Sco";
+            _stage.Sim.Rename(group, "Rats");
+            _stage.Panel.Refresh();
+            Assert.That(field.text, Is.EqualTo("Sco"));
+            Assert.That(_stage.Tile(group).Name.text, Is.EqualTo("Rats"), "precondition: the new name was drawn");
+            field.text = "Scouts";
+            field.DeactivateInputField();
+            Assert.That(_stage.Panel.GroupOrders.Renames, Is.EqualTo(new[] { (group, "Scouts") }));
+
+            input.Focus(field);
+            _stage.Sim.Rename(group, "Cats");
+            _stage.Panel.Refresh();
+            field.DeactivateInputField();
+            Assert.That(_stage.Panel.GroupOrders.Renames, Has.Count.EqualTo(1), "nothing was typed");
+            Assert.That(field.text, Is.EqualTo("Cats"));
+        }
+
+        [Test]
+        public void RenameField_LeftByOpeningAnotherGroup_RenamesTheFirst()
+        {
+            using var input = new EditModeInput();
+            var group = _stage.Panel.CreateGroup(1);
+            var other = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var field = _stage.View.Settings.Name.Field;
+            input.Focus(field);
+            field.text = "Scouts";
+
+            // The press on the tile takes the keyboard, then the click comes.
+            EventSystem.current.SetSelectedGameObject(null);
+            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.Panel.GroupOrders.Renames, Is.EqualTo(new[] { (group, "Scouts") }));
+            Assert.That(field.text, Is.EqualTo("Group 2"));
+        }
+
+        [Test]
+        public void Send_OnlyInHub_ShowsLocations_ChoiceSendsGroup()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            var away = _stage.Panel.CreateGroup(1, "arena");
+            _stage.OpenSettings(away);
+            var view = _stage.View;
+            Assert.That(view.Settings.SendButton.interactable, Is.False);
+            _stage.DoubleClick(_stage.Tile(group));
+            _stage.Panel.Refresh();
+            Assert.That(view.Settings.SendButton.interactable, Is.True);
+
+            _stage.Click(view.Settings.SendButton);
+            _stage.Panel.Refresh();
+            Assert.That(view.Locations.gameObject.activeSelf, Is.True);
+            Assert.That(view.Settings.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Tile(group).Control.IsChosen, Is.True);
+            _stage.Click(view.Locations.BackButton);
+            _stage.Panel.Refresh();
+            Assert.That(view.Settings.gameObject.activeSelf, Is.True, "back to the settings");
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+
+            _stage.Click(view.Settings.SendButton);
+            _stage.Panel.Refresh();
+            var button = Locations()[1];
+            _stage.Click(button);
+            _stage.Click(button);
+            _stage.Panel.Refresh();
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Target, sent.LocationId), Is.EqualTo((SentCommandKind.SendGroup, group, _stage.Panel.Locations.All[1].Id)));
+            Assert.That(view.Settings.gameObject.activeSelf, Is.True, "the settings again");
+            Assert.That(view.Locations.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void SentElsewhereWhileChoosing_ShowsSettings()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            OpenLocations(group);
+            Assert.That(_stage.View.Locations.gameObject.activeSelf, Is.True, "precondition");
+
+            _stage.Sim.SendGroup(group, "arena");
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.View.Locations.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void LocationList_InLocationOrder_WithoutHub()
+        {
+            OpenLocations(_stage.Panel.CreateGroup(1));
+
+            Assert.That(Locations().Select(button => button.Label.text), Is.EqualTo(_stage.Panel.Locations.All.Select(location => location.DisplayName)));
+            Assert.That(Locations()[0].Label.text, Is.EqualTo("Field"));
+            Assert.That(Locations().Select(button => button.Label.text), Has.None.EqualTo("Hub"));
+        }
+
+        [Test]
+        public void LocationList_SaysWhichGroup()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            OpenLocations(group);
+            var title = _stage.View.Locations.Title;
+            Assert.That(title.text, Is.EqualTo("Send Group 1 to"));
+
+            _stage.Sim.Rename(group, "Scouts");
+            _stage.Panel.Refresh();
+            Assert.That(title.text, Is.EqualTo("Send Scouts to"));
+
+            title.text = "mark";
+            _stage.Sim.RequestDamage(_stage.Panel.Member(_stage.Panel.CreateGroup(1, "arena"), 0), 1);
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            Assert.That(title.text, Is.EqualTo("mark"), "unchanged, not written");
+            Assert.That(title.overflowMode, Is.EqualTo(TMPro.TextOverflowModes.Ellipsis));
+            Assert.That(title.richText, Is.False, "a name may look like a tag");
+        }
+
+        [Test]
+        public void Recall_OnlyInLocation()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var button = _stage.View.Settings.RecallButton;
+            Assert.That(button.interactable, Is.False);
+
+            _stage.Sim.SendGroup(group, "arena");
+            _stage.Panel.Refresh();
+            Assert.That(button.interactable, Is.True);
+            Assert.That(_stage.View.Settings.Place.text, Is.EqualTo(_stage.Tile(group).Place.text));
+            _stage.Click(button);
+
+            AssertSent(SentCommandKind.RecallGroup, group);
+        }
+
+        [Test]
+        public void Rejoin_OnlyWhenCanRejoin()
+        {
+            var config = _stage.Sim.GetSingleton<SimConfig>();
+            config.RejoinDelayTicks = 3;
+            _stage.Sim.SetSingleton(config);
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            _stage.OpenSettings(group);
+            var button = _stage.View.Settings.RejoinButton;
+            _stage.Sim.RequestDamage(_stage.Panel.Member(group, 1), 100000);
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            Assert.That(button.interactable, Is.False, "too early");
+
+            _stage.Sim.Tick(5);
+            _stage.Panel.Refresh();
+            Assert.That(button.interactable, Is.True);
+            _stage.Click(button);
+
+            AssertSent(SentCommandKind.RejoinGroup, group);
+        }
+
+        [Test]
+        public void Disband_OnlyInHub_ThenPoolView()
+        {
+            var group = _stage.Panel.CreateGroup(1, "arena");
+            _stage.OpenSettings(group);
+            var button = _stage.View.Settings.DisbandButton;
+            Assert.That(button.interactable, Is.False);
+
+            _stage.Sim.Recall(group);
+            _stage.Panel.Refresh();
+            Assert.That(button.interactable, Is.True);
+            _stage.Click(button);
+            _stage.Click(button);
+            _stage.Panel.Refresh();
+
+            AssertSent(SentCommandKind.DisbandGroup, group);
+            AssertPoolShown();
+        }
+
+        [Test]
+        public void GroupGoneWhileOpen_ShowsPool()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            _stage.OpenSettings(group);
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.True, "precondition");
+            _stage.Sim.Disband(group);
+            // Clicked in the frame it went.
+            _stage.Click(_stage.View.Settings.Modes.Focus);
+            _stage.Click(_stage.View.Settings.SendButton);
+            _stage.Panel.Refresh();
+            AssertPoolShown();
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+
+            var other = _stage.Panel.CreateGroup(1);
+            _stage.Panel.Refresh();
+            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Panel.Refresh();
+            _stage.Click(_stage.View.Settings.SendButton);
+            _stage.Panel.Refresh();
+            _stage.Sim.Disband(other);
+            _stage.Click(Locations()[0]);
+            _stage.Panel.Refresh();
+            AssertPoolShown();
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+        }
+
+        [TestCase(null)]
+        [TestCase("arena")]
+        public void SecondDragBeforeSnapshot_SentAfterIt_NewestOrderWins(string? location)
+        {
+            var group = _stage.Panel.CreateGroup(3, location);
+            var members = Members(group);
+            var sent = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+
+            DragMember(members[2], 0);
+            DragMember(members[0], 3);
+            DragMember(members[1], 0);
+            var newest = new[] { members[1], members[2], members[0] };
+            AssertOrder(newest);
+            AssertReorders(group, sent);
+
+            _stage.Sim.Reorder(group, sent);
+            _stage.Panel.Refresh();
+            AssertOrder(newest);
+            AssertReorders(group, sent, newest);
+
+            _stage.Panel.Refresh();
+            _stage.Sim.Reorder(group, newest);
+            _stage.Panel.Refresh();
+            AssertOrder(newest);
+            AssertReorders(group, sent, newest);
+
+            // Settled: another is sent at once.
+            DragMember(members[0], 0);
+            AssertReorders(group, sent, newest, new[] { members[0], members[1], members[2] });
+        }
+
+        /// <summary>The order of a group isn't lost while another group's settings are shown.</summary>
+        [Test]
+        public void SecondDragBeforeSnapshot_SentAfterIt_AnotherGroupOpen()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var other = _stage.Panel.CreateGroup(2);
+            var members = Members(group);
+            var sent = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            DragMember(members[0], 3);
+            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Panel.Refresh();
+            AssertOrder(Members(other));
+
+            _stage.Sim.Reorder(group, sent);
+            _stage.Panel.Refresh();
+
+            AssertReorders(group, sent, new[] { members[2], members[1], members[0] });
+            AssertOrder(Members(other));
+        }
+
+        [Test]
+        public void PendingReorder_MembersChanged_Dropped()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            var sent = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            DragMember(members[0], 3);
+            _stage.Drag(MemberRow(members[2]), _stage.View.PoolTile);
+
+            // The simulation handles moves first, so it refuses the reorder.
+            _stage.Sim.MoveMember(members[2], Entity.Null);
+            _stage.Panel.Refresh();
+            _stage.Panel.Refresh();
+
+            AssertReorders(group, sent);
+            AssertOrder(members[0], members[1]);
+            DragMember(members[1], 0);
+            AssertReorders(group, sent, new[] { members[1], members[0] });
+        }
+
+        [Test]
+        public void PendingReorder_NoSnapshotChange_ReleasedAfterTick()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            var refused = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            _stage.Panel.Refresh();
+            AssertOrder(refused);
+
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            AssertOrder(members);
+            AssertReorders(group, refused);
+
+            // A newer one waiting behind a refused one still goes out.
+            DragMember(members[2], 0);
+            DragMember(members[1], 0);
+            var newest = new[] { members[1], members[2], members[0] };
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            AssertOrder(newest);
+            AssertReorders(group, refused, refused, newest);
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            AssertOrder(members);
+            AssertReorders(group, refused, refused, newest);
+        }
+
+        /// <summary>The order is refused, and the one dragged back meanwhile is what the roster shows already: it still waits for its tick.</summary>
+        [Test]
+        public void PendingReorder_DraggedBack_HeldUntilATick()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            var refused = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            DragMember(members[2], 3);
+
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            AssertReorders(group, refused, members);
+            _stage.Panel.Refresh();
+            DragMember(members[1], 0);
+            AssertReorders(group, refused, members);
+
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            AssertReorders(group, refused, members, new[] { members[1], members[0], members[2] });
+        }
+
+        [Test]
+        public void WaitingReorder_WindowClosed_StillSent()
+        {
+            using var bar = new BottomBarStage();
+            var panel = _stage.Panel;
+            var loop = CreateLoop(bar);
+            var group = panel.CreateGroup(3);
+            var members = Members(group);
+            var sent = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            DragMember(members[0], 3);
+            panel.Windows.CloseNewest();
+
+            _stage.Sim.Reorder(group, sent);
+            panel.Clock.Observe(1000f);
+            panel.Roster.Read();
+            loop.LateTick();
+
+            AssertReorders(group, sent, new[] { members[2], members[1], members[0] });
+        }
+
+        [Test]
+        public void WindowReopenedBeforeATick_NoSecondReorder()
+        {
+            var group = _stage.Panel.CreateGroup(3);
+            var members = Members(group);
+            var sent = new[] { members[2], members[0], members[1] };
+            _stage.OpenSettings(group);
+            DragMember(members[2], 0);
+            _stage.Panel.Windows.CloseNewest();
+            _stage.OpenSettings(group);
+
+            AssertOrder(sent);
+            DragMember(members[0], 3);
+
+            AssertReorders(group, sent);
+            AssertOrder(members[2], members[1], members[0]);
+        }
+
+        private UiLoop CreateLoop(BottomBarStage bar)
+        {
+            var panel = _stage.Panel;
+            return new UiLoop(new UiScale(panel.Ui.Config, panel.Ui.Scaler), panel.Controls, panel.Reorders, panel.Windows, panel.Controller, bar.Controller);
+        }
+
+        private void OpenLocations(Entity group)
+        {
+            _stage.OpenSettings(group);
+            _stage.Click(_stage.View.Settings.SendButton);
+            _stage.Panel.Refresh();
+        }
+
+        /// <summary>The buttons the location list shows.</summary>
+        private TextButton[] Locations()
+        {
+            return _stage.View.Locations.Buttons.Where(button => button.gameObject.activeSelf).ToArray();
+        }
+
+        private Entity[] Members(Entity group)
+        {
+            var entries = _stage.Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true);
+            return Enumerable.Range(0, entries.Length).Select(i => _stage.Panel.Member(group, i)).ToArray();
+        }
+
+        private CharacterRowView MemberRow(Entity character)
+        {
+            return _stage.Row(_stage.View.Settings.Members, character);
+        }
+
+        /// <summary>Drags a member within the settings' list, and the frame after it.</summary>
+        private void DragMember(Entity character, int place)
+        {
+            _stage.BeginDrag(MemberRow(character));
+            DropAtPlace(_stage.View.Settings.Members, character, place);
+        }
+
+        private void AssertOrder(params Entity[] members)
+        {
+            Assert.That(_stage.Shown(_stage.View.Settings.Members).Select(row => row.Drawn.Character), Is.EqualTo(members));
+        }
+
+        private void AssertReorders(Entity group, params Entity[][] orders)
+        {
+            Assert.That(_stage.Panel.GroupOrders.Reorders.Select(sent => sent.Group), Has.All.EqualTo(group));
+            Assert.That(_stage.Panel.GroupOrders.Reorders.Select(sent => sent.Members), Is.EqualTo(orders));
+        }
+
+        private void AssertSent(SentCommandKind kind, Entity group)
+        {
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Target), Is.EqualTo((kind, group)));
+        }
+
+        private void AssertPoolShown()
+        {
+            Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.View.Locations.gameObject.activeSelf, Is.False);
+        }
+
         private void Choose(Entity character)
         {
             _stage.Click(_stage.Row(_stage.View.Create.Candidates, character));
@@ -502,7 +1194,11 @@ namespace Pit.Tests.UI
         /// <summary>Lets a dragged member go at a place of the list.</summary>
         private void DropAtPlace(Entity character, int place)
         {
-            var list = _stage.View.Create.Members;
+            DropAtPlace(_stage.View.Create.Members, character, place);
+        }
+
+        private void DropAtPlace(CharacterListView list, Entity character, int place)
+        {
             Canvas.ForceUpdateCanvases();
             var content = list.Scroll.content;
             float pitch = list.Grid.cellSize.y + list.Grid.spacing.y;

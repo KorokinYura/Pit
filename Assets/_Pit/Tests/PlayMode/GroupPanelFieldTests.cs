@@ -39,7 +39,7 @@ namespace Pit.Tests.PlayMode
     /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size); at the end it saves a picture of the interface
-    /// (TestResults/group-panel-*.png) and of the groups window's two views (groups-window-*.png). The hired characters are gone afterwards. Run it through
+    /// (TestResults/group-panel-*.png) and of the groups window's four views (groups-window-*.png). The hired characters are gone afterwards. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
@@ -318,7 +318,7 @@ namespace Pit.Tests.PlayMode
             SavePicture("group-panel");
         }
 
-        /// <summary>The pool view, then the create view with some chosen, and the groups window closed again.</summary>
+        /// <summary>The pool view, the create view with some chosen, the settings of a group with a hurt and a dead member, the locations for one in the hub, and the groups window closed again.</summary>
         private IEnumerator WindowPictures(IObjectResolver container)
         {
             container.Resolve<Tooltip>().Hide();
@@ -341,6 +341,16 @@ namespace Pit.Tests.PlayMode
                 yield return null;
                 yield return null;
                 SavePicture("groups-window-create");
+
+                var groups = Groups();
+                yield return OpenSettings(view, groups[0]);
+                SavePicture("groups-window-settings");
+
+                yield return OpenSettings(view, groups.Single(group => _game.World.EntityManager.GetComponentData<Group>(group).Location == Entity.Null));
+                view.Settings.SendButton.onClick.Invoke();
+                yield return null;
+                yield return null;
+                SavePicture("groups-window-locations");
             }
             finally
             {
@@ -348,7 +358,19 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>A pool for the groups window's picture, with room for some of them in a group.</summary>
+        private IEnumerator OpenSettings(GroupsWindowView view, Entity group)
+        {
+            var tile = view.Tiles.Single(shown => shown.Group == group);
+            for (int click = 1; click <= 2; click++)
+            {
+                tile.OnPointerClick(new PointerEventData(EventSystem.current) { clickCount = click });
+            }
+
+            yield return null;
+            yield return null;
+        }
+
+        /// <summary>A pool and a group in the hub for the groups window's pictures, with room for more in a group.</summary>
         private IEnumerator HireRecruits()
         {
             int before = Hired().Length;
@@ -360,6 +382,9 @@ namespace Pit.Tests.PlayMode
             }
 
             yield return Until(() => Hired().Length == before + RecruitCount);
+            var pool = Hired().Where(recruit => _game.World.EntityManager.GetComponentData<GroupMember>(recruit).Group == Entity.Null);
+            sender.CreateGroup(pool.Take(3).ToArray(), GroupTargetMode.Spread, "");
+            yield return Until(() => Groups().Length == GroupCount + 1);
             yield return null;
         }
 

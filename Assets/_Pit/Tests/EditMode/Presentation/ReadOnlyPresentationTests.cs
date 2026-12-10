@@ -23,6 +23,7 @@ using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using VContainer;
 using VContainer.Unity;
 
@@ -93,6 +94,20 @@ namespace Pit.Tests.Presentation
         public void GroupsWindowFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsWindow: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The settings of a group that fights and loses a member.</summary>
+        [Test]
+        public void SettingsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsSettings: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The locations that a group in the hub can be sent to.</summary>
+        [Test]
+        public void LocationsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsSettings: true, hasHubGroup: true), Is.EqualTo(RunWatchedField(withReads: false, hasHubGroup: true)));
         }
 
         [Test]
@@ -175,16 +190,24 @@ namespace Pit.Tests.Presentation
             };
         }
 
+        private void OpenSettings(GroupTileView tile)
+        {
+            for (int click = 1; click <= 2; click++)
+            {
+                tile.OnPointerClick(new PointerEventData(null) { clickCount = click });
+            }
+        }
+
         /// <summary>
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            if (readsWindow)
+            if (readsWindow || readsSettings)
             {
                 stage.UseShippedWindows();
             }
@@ -206,6 +229,11 @@ namespace Pit.Tests.Presentation
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
                 sim.SendGroup(group, "field");
+                if (hasHubGroup)
+                {
+                    sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                }
+
                 sim.Observe(group);
                 if (isManual)
                 {
@@ -225,9 +253,17 @@ namespace Pit.Tests.Presentation
                     {
                         loop.LateTick();
                         uiLoop.LateTick();
-                        if (readsWindow && tick == 0)
+                        if ((readsWindow || readsSettings) && tick == 0)
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Groups);
+                        }
+                        else if (readsSettings && tick == 2)
+                        {
+                            OpenSettings(stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0]);
+                        }
+                        else if (readsSettings && hasHubGroup && tick == 4)
+                        {
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().Settings.SendButton.onClick.Invoke();
                         }
                         else if (readsWindow && tick == 2 * KillTick)
                         {
@@ -267,6 +303,20 @@ namespace Pit.Tests.Presentation
                         Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
                         Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
                         Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
+                    }
+
+                    if (readsSettings && hasHubGroup)
+                    {
+                        var locations = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Locations;
+                        Assert.That(locations.isActiveAndEnabled, Is.True, "the locations are open");
+                        Assert.That(locations.Buttons, Is.Not.Empty, "and listed");
+                    }
+                    else if (readsSettings)
+                    {
+                        var settings = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Settings;
+                        Assert.That(settings.isActiveAndEnabled, Is.True, "the settings are open");
+                        Assert.That(settings.Members.Rows[0].Drawn.Character, Is.EqualTo(hero), "and list the hero");
+                        Assert.That(settings.Members.Rows[1].Drawn.IsDead, Is.True, "and its dead member");
                     }
 
                     var heroRow = snapshot!.Characters[0];

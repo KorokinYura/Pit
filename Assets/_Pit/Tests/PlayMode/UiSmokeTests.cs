@@ -249,6 +249,73 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>Two clicks of the mouse on a group's tile open its settings; Esc in the name field forgets the edit, leaving it renames.</summary>
+        [UnityTest]
+        public IEnumerator GroupSettings_OpenByDoubleClick_EscForgetsTheName()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var windows = container.Resolve<WindowStack>();
+            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // Owned by the world and disposed with it.
+            var renames = entityManager.CreateEntityQuery(ComponentType.ReadOnly<RenameGroupRequest>());
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                debugPanel.style.display = DisplayStyle.None;
+                yield return Press(Key.G);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                yield return null;
+                Assert.That(view.Settings.isActiveAndEnabled, Is.False, "one click");
+                // Not a second click of the first one.
+                yield return new WaitForSecondsRealtime(1f);
+                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                yield return null;
+                Assert.That(view.Settings.isActiveAndEnabled, Is.True);
+
+                var field = view.Settings.Name.Field;
+                string name = field.text;
+                yield return Click(mouse, CenterOf(field));
+                Assert.That(field.isFocused, Is.True);
+                field.text = "Scouts";
+                yield return Press(Key.Escape);
+                Assert.That(field.isFocused, Is.False);
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.True);
+                Assert.That(field.text, Is.EqualTo(name), "forgotten");
+                Assert.That(renames.CalculateEntityCount(), Is.Zero);
+
+                yield return Click(mouse, CenterOf(field));
+                field.text = "Scouts";
+                yield return Press(Key.Enter);
+                Assert.That(field.isFocused, Is.False);
+                Assert.That(renames.CalculateEntityCount(), Is.EqualTo(1));
+
+                // A new group's name isn't an edit of one.
+                yield return Click(mouse, CenterOf(view.AddTile));
+                yield return null;
+                var newName = view.Create.Name.Field;
+                yield return Click(mouse, CenterOf(newName));
+                newName.text = "Scouts";
+                yield return Press(Key.Escape);
+                Assert.That(newName.isFocused, Is.False);
+                Assert.That(newName.text, Is.EqualTo("Scouts"));
+            }
+            finally
+            {
+                debugPanel.style.display = DisplayStyle.Flex;
+                while (windows.IsOpen(WindowId.Groups))
+                {
+                    windows.CloseNewest();
+                }
+
+                InputSystem.RemoveDevice(mouse);
+                entityManager.DestroyEntity(renames);
+            }
+        }
+
         /// <summary>Esc, through the input action, closes the window opened last. The UI loop runs over a stack of test windows.</summary>
         [UnityTest]
         public IEnumerator Esc_ClosesTheNewestWindow()
@@ -265,7 +332,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;

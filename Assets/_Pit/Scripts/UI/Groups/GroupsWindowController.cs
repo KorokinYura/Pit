@@ -11,9 +11,9 @@ using UnityEngine.EventSystems;
 namespace Pit.UI.Groups
 {
     /// <summary>
-    /// The groups window: the player's groups as tiles, with the pool or the create view below. Characters are dragged
-    /// between the pool and the groups, clicked to be selected, and put together into a new group. It redraws when the
-    /// roster or what it shows changed; an action on anything that is gone since it was drawn does nothing.
+    /// The groups window: the player's groups as tiles, with one page below: the pool, the create view, or a group's
+    /// (<see cref="GroupSettingsController"/>). Characters are dragged between the pool and the groups, clicked to be
+    /// selected, and put together into a new group. It redraws when the roster or what it shows changed; an action on anything that is gone since it was drawn does nothing.
     /// </summary>
     public sealed class GroupsWindowController : IWindow
     {
@@ -23,6 +23,8 @@ namespace Pit.UI.Groups
         private readonly RosterFocus _focus;
         private readonly ISimCommandSender _commands;
         private readonly IGroupCommandSender _groupCommands;
+        private readonly GroupSettingsController _settings;
+        private readonly GroupReorders _reorders;
         private readonly NewGroup _draft = new NewGroup();
 
         private GroupsWindowPage _page;
@@ -30,9 +32,10 @@ namespace Pit.UI.Groups
         private FixedString32Bytes _defaultName;
         // The roster drawn last, and whether something of the window's own changed since.
         private uint _version;
+        private uint _reordersVersion;
         private bool _isChanged;
 
-        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, ISimCommandSender commands, IGroupCommandSender groupCommands)
+        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands)
         {
             _view = view;
             _entityManager = world.EntityManager;
@@ -40,8 +43,14 @@ namespace Pit.UI.Groups
             _focus = focus;
             _commands = commands;
             _groupCommands = groupCommands;
+            _reorders = reorders;
+            _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands)
+            {
+                Changed = () => _isChanged = true,
+            };
             view.PageAsked = ShowPage;
-            view.PoolRowClicked = row => _focus.ShowCharacter(row.Drawn.Character);
+            view.GroupOpened = OpenGroup;
+            view.CharacterClicked = row => _focus.ShowCharacter(row.Drawn.Character);
             view.CandidateClicked = ToggleCandidate;
             view.DragStarted = StartDrag;
             view.DragMoved = MoveDrag;
@@ -70,7 +79,7 @@ namespace Pit.UI.Groups
             }
 
             uint version = _roster.Snapshot.Version;
-            if (version == _version && !_isChanged)
+            if (version == _version && _reorders.Version == _reordersVersion && !_isChanged)
             {
                 return;
             }
@@ -85,12 +94,52 @@ namespace Pit.UI.Groups
                 }
             }
 
+            _reordersVersion = _reorders.Version;
             _isChanged = false;
-            _view.Draw(Roster, _page, _draft);
+            if (IsGroupPage)
+            {
+                ShowGroupPage();
+            }
+
+            Draw();
         }
 
         public void Close()
         {
+            // A field left by the closing view renames nothing.
+            _settings.Hide();
+        }
+
+        private bool IsGroupPage => _page == GroupsWindowPage.Settings || _page == GroupsWindowPage.Locations;
+
+        private void Draw()
+        {
+            _view.Draw(Roster, _page, _settings.Group);
+            if (_page == GroupsWindowPage.Create)
+            {
+                _view.Create.Draw(Roster, _draft);
+            }
+            else if (IsGroupPage)
+            {
+                _settings.Draw();
+            }
+        }
+
+        private void OpenGroup(Entity group)
+        {
+            _settings.Show(group);
+            _page = GroupsWindowPage.Settings;
+            _isChanged = true;
+        }
+
+        /// <summary>The settings or the locations, or the pool when the group is gone or left.</summary>
+        private void ShowGroupPage()
+        {
+            _page = _settings.UpdatePage();
+            if (!IsGroupPage)
+            {
+                _settings.Hide();
+            }
         }
 
         /// <summary>Opening the create view starts a new group.</summary>
@@ -103,6 +152,7 @@ namespace Pit.UI.Groups
 
             _page = page;
             _isChanged = true;
+            _settings.Hide();
             if (page == GroupsWindowPage.Create)
             {
                 _draft.Clear();
@@ -157,7 +207,7 @@ namespace Pit.UI.Groups
             // None when the dragged character is gone.
             if (!_drag.IsNone)
             {
-                _view.MoveDrag(pointer, _draft.Has(_drag.Character));
+                _view.MoveDrag(pointer, ListOf(_drag.Character));
             }
         }
 
@@ -177,9 +227,28 @@ namespace Pit.UI.Groups
             }
         }
 
+        /// <summary>The shown list whose order the character has a place in.</summary>
+        private CharacterListView? ListOf(Entity character)
+        {
+            if (_page == GroupsWindowPage.Create)
+            {
+                return _draft.Has(character) ? _view.Create.Members : null;
+            }
+
+            return _page == GroupsWindowPage.Settings && _settings.Has(character) ? _view.Settings.Members : null;
+        }
+
         private void ReorderDragged(int index)
         {
-            _draft.Move(_drag.Character, index);
+            if (_page == GroupsWindowPage.Settings)
+            {
+                _settings.Reorder(_drag.Character, index);
+            }
+            else
+            {
+                _draft.Move(_drag.Character, index);
+            }
+
             _isChanged = true;
         }
 

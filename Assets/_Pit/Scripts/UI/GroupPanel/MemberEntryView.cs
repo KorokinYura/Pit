@@ -55,10 +55,9 @@ namespace Pit.UI.GroupPanel
                 Name.SetText(member.Name.ToString());
             }
 
-            float share = ShareOf(member);
-            if (share != ShareOf(_drawn))
+            if (member.HealthShare != _drawn.HealthShare)
             {
-                HealthFill.fillAmount = share;
+                HealthFill.fillAmount = member.HealthShare;
             }
 
             if (member.IsDead != _drawn.IsDead)
@@ -101,11 +100,6 @@ namespace Pit.UI.GroupPanel
                 && a.Health == b.Health
                 && a.MaxHealth == b.MaxHealth
                 && a.IsDead == b.IsDead;
-        }
-
-        private float ShareOf(in RosterCharacter member)
-        {
-            return member.MaxHealth > 0 && !member.IsDead ? (float)member.Health / member.MaxHealth : 0f;
         }
 
         private void SetHovered(bool isHovered)

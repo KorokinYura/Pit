@@ -7,6 +7,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using TMPro;
@@ -210,15 +211,7 @@ namespace Pit.Tests.UI
             AssertScrolls(create.Members);
             AssertInside(Bounds(create.CreateButton), create.CreateButton.Label);
             AssertInside(Bounds(create), create.Modes.Name);
-            // Nothing lies over anything else.
-            var parts = new Component[] { create.Candidates, create.Members, create.Name, create.Modes, create.CreateButton };
-            for (int i = 0; i < parts.Length; i++)
-            {
-                for (int k = 0; k < i; k++)
-                {
-                    Assert.That(Bounds(parts[i]).Overlaps(Bounds(parts[k])), Is.False, $"{parts[i].name} and {parts[k].name}");
-                }
-            }
+            AssertApart(new Component[] { create.Candidates, create.Members, create.Name, create.Modes, create.CreateButton });
         }
 
         [Test]
@@ -449,6 +442,167 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(rows[1]).xMin - Bounds(rows[0]).xMax, Is.EqualTo((float)layout["row"]!["gap"]!).Within(0.01f));
             Assert.That(Bounds(rows[0]).yMin - Bounds(rows[2]).yMax, Is.EqualTo((float)layout["row"]!["gap"]!).Within(0.01f));
             Assert.That(Bounds(rows[2]).xMin, Is.EqualTo(Bounds(rows[0]).xMin), "two columns");
+        }
+
+        [Test]
+        public void Settings_RowsShowHealthAndDead()
+        {
+            var group = _stage.Panel.CreateGroup(3, "arena");
+            _stage.OpenSettings(group);
+            var rows = _stage.Shown(_stage.View.Settings.Members);
+            var health = rows.Select(row => row.GetComponent<CharacterHealthView>()).ToArray();
+            Assert.That(health, Has.Length.EqualTo(3));
+            Assert.That(health.Select(view => view.Fill.fillAmount), Has.All.EqualTo(1f));
+            Assert.That(health.Select(view => view.Dead.enabled), Has.All.False);
+
+            _stage.Sim.EntityManager.SetComponentData(rows[1].Drawn.Character, new Health { Current = rows[1].Drawn.MaxHealth / 2 });
+            _stage.Sim.RequestDamage(rows[2].Drawn.Character, 100000);
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+
+            Assert.That(health[0].Fill.fillAmount, Is.EqualTo(1f));
+            Assert.That(health[1].Fill.fillAmount, Is.EqualTo(0.5f).Within(0.05f));
+            Assert.That(health[2].Fill.fillAmount, Is.Zero);
+            Assert.That(health.Select(view => view.Dead.enabled), Is.EqualTo(new[] { false, false, true }));
+        }
+
+        [Test]
+        public void Settings_UnchangedWritesNothing_NoAllocation()
+        {
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            _stage.OpenSettings(group);
+            var settings = _stage.View.Settings;
+            var row = _stage.Shown(settings.Members)[1];
+            var dead = row.GetComponent<CharacterHealthView>().Dead;
+            var texts = new[] { settings.Place, settings.Modes.Name, row.Name, row.Class };
+            foreach (var text in texts)
+            {
+                text.text = "mark";
+            }
+
+            settings.Name.Field.SetTextWithoutNotify("mark");
+            dead.enabled = true;
+            var hurt = _stage.Panel.Member(group, 0);
+            RefreshFrames(hurt, 60);
+
+            Assert.That(texts.Select(text => text.text), Has.All.EqualTo("mark"));
+            Assert.That(settings.Name.Text, Is.EqualTo("mark"));
+            Assert.That(dead.enabled, Is.True);
+            Assert.That(() => RefreshFrames(hurt, 40), Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void Locations_ButtonsReused_NoAllocation()
+        {
+            var away = _stage.Panel.CreateGroup(1, "arena");
+            _stage.OpenSettings(_stage.Panel.CreateGroup(1));
+            _stage.Click(_stage.View.Settings.SendButton);
+            _stage.Panel.Refresh();
+            var buttons = _stage.View.Locations.Buttons.ToArray();
+            Assert.That(buttons, Has.Length.EqualTo(_stage.Panel.Locations.All.Count));
+            var hurt = _stage.Panel.Member(away, 0);
+            RefreshFrames(hurt, 60);
+
+            Assert.That(() => RefreshFrames(hurt, 40), Is.Not.AllocatingGCMemory());
+            Assert.That(_stage.View.Locations.Buttons, Is.EqualTo(buttons));
+        }
+
+        [Test]
+        public void SettingsAndLocations_FitAt1366x768()
+        {
+            ((RectTransform)_stage.Panel.Ui.Canvas.transform).sizeDelta = new Vector2(1366f, 768f);
+            var group = _stage.Panel.CreateGroup(20);
+            _stage.Sim.Rename(group, "The long and winding name");
+            _stage.OpenSettings(group);
+            LayOut();
+            var settings = _stage.View.Settings;
+            var parts = new Component[]
+            {
+                settings.BackButton, settings.Name, settings.Place, settings.Members, settings.Modes, settings.Modes.Name,
+                settings.SendButton, settings.RecallButton, settings.RejoinButton, settings.DisbandButton,
+            };
+            AssertInside(Bounds(_stage.View.Body), parts);
+            AssertApart(parts);
+            AssertScrolls(settings.Members);
+            var row = _stage.Shown(settings.Members)[0];
+            var health = row.GetComponent<CharacterHealthView>();
+            var inRow = new Component[] { row.Name, row.Class, health.Fill, health.Dead };
+            AssertInside(Bounds(row), inRow);
+            AssertApart(inRow);
+            foreach (var button in new[] { settings.BackButton, settings.SendButton, settings.RecallButton, settings.RejoinButton, settings.DisbandButton })
+            {
+                AssertLabelFits(button);
+            }
+
+            Assert.That(settings.Place.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(settings.Place.richText, Is.False);
+            _stage.Click(settings.SendButton);
+            _stage.Panel.Refresh();
+            LayOut();
+            var locations = _stage.View.Locations;
+            parts = new Component[] { locations.BackButton, locations.Title, locations.Scroll };
+            AssertInside(Bounds(_stage.View.Body), parts);
+            AssertApart(parts);
+            Assert.That(locations.Buttons, Is.Not.Empty);
+            foreach (var button in locations.Buttons)
+            {
+                AssertInside(Bounds(locations.Scroll.viewport), button);
+                AssertLabelFits(button);
+            }
+        }
+
+        [Test]
+        public void Settings_AsTheManifestSays()
+        {
+            var layout = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupsWindow"]!;
+            _stage.OpenSettings(_stage.Panel.CreateGroup(2));
+            LayOut();
+            var settings = _stage.View.Settings;
+            float buttonHeight = (float)layout["settings"]!["buttonH"]!;
+            var buttons = new[] { settings.SendButton, settings.RecallButton, settings.RejoinButton, settings.DisbandButton };
+            Assert.That(buttons.Select(button => Bounds(button).height), Has.All.EqualTo(buttonHeight).Within(0.01f));
+            Assert.That(buttons.Select(button => button.Label.text), Is.EqualTo(layout["settings"]!["buttons"]!.Select(name => (string)name!)));
+            Assert.That(Bounds(settings.Modes.Defend).xMin - Bounds(settings.Modes.Focus).xMin, Is.EqualTo((float)layout["settings"]!["modePitch"]!).Within(0.01f));
+            Assert.That(Bounds(settings.Name).height, Is.EqualTo(14f).Within(0.01f));
+            var rows = _stage.Shown(settings.Members);
+            Assert.That(Bounds(rows[0]).height, Is.EqualTo((float)layout["row"]!["h"]!).Within(0.01f));
+            Assert.That(Bounds(rows[0]).yMin - Bounds(rows[1]).yMax, Is.EqualTo((float)layout["row"]!["gap"]!).Within(0.01f), "one under another");
+            Assert.That(Bounds(rows[0].GetComponent<CharacterHealthView>().Fill.transform.parent).width, Is.EqualTo(60f).Within(0.01f));
+        }
+
+        [Test]
+        public void DragInTheSettings_ShowsWhereItLands()
+        {
+            _stage.OpenSettings(_stage.Panel.CreateGroup(3));
+            LayOut();
+            var list = _stage.View.Settings.Members;
+            var rows = _stage.Shown(list);
+
+            _stage.BeginDrag(rows[0]);
+            Move(rows[0], new Vector2(Bounds(rows[1]).center.x, Bounds(rows[1]).yMin));
+            Assert.That(list.DropLine.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.View.Create.Members.DropLine.gameObject.activeSelf, Is.False);
+
+            _stage.DropOn(rows[0], _stage.View.PoolTile);
+            Assert.That(list.DropLine.gameObject.activeSelf, Is.False);
+        }
+
+        private void AssertLabelFits(TextButton button)
+        {
+            button.Label.ForceMeshUpdate();
+            Assert.That(button.Label.preferredWidth, Is.LessThan(Bounds(button).width), button.Label.text);
+        }
+
+        /// <summary>Nothing lies over anything else.</summary>
+        private void AssertApart(Component[] parts)
+        {
+            for (int i = 0; i < parts.Length; i++)
+            {
+                for (int k = 0; k < i; k++)
+                {
+                    Assert.That(Bounds(parts[i]).Overlaps(Bounds(parts[k])), Is.False, $"{parts[i].name} and {parts[k].name}");
+                }
+            }
         }
 
         private void AssertOrder()

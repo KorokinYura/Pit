@@ -31,6 +31,8 @@ namespace Pit.UI.Groups
         public RectTransform Body = null!;
         public CharacterListView Pool = null!;
         public CreateGroupView Create = null!;
+        public GroupSettingsView Settings = null!;
+        public LocationListView Locations = null!;
         [Tooltip("The dragged character's name, at the pointer.")]
         public RectTransform DragLabel = null!;
         public TMP_Text DragName = null!;
@@ -46,7 +48,11 @@ namespace Pit.UI.Groups
 
         public Action<GroupsWindowPage>? PageAsked { get; set; }
 
-        public Action<CharacterRowView>? PoolRowClicked { get; set; }
+        /// <summary>A group's tile was double-clicked.</summary>
+        public Action<Entity>? GroupOpened { get; set; }
+
+        /// <summary>A character of the pool or a member of the shown group.</summary>
+        public Action<CharacterRowView>? CharacterClicked { get; set; }
 
         /// <summary>One of the pool to choose from, or one chosen already.</summary>
         public Action<CharacterRowView>? CandidateClicked { get; set; }
@@ -63,7 +69,7 @@ namespace Pit.UI.Groups
 
         public Action? DroppedOnPool { get; set; }
 
-        /// <summary>The drag was let go over the chosen ones: the index it would be inserted at.</summary>
+        /// <summary>The drag was let go over the chosen ones or the shown group's members: the index it would be inserted at.</summary>
         public Action<int>? DroppedOnMembers { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
@@ -82,27 +88,30 @@ namespace Pit.UI.Groups
             AddTile.Clicked = _ => PageAsked?.Invoke(GroupsWindowPage.Create);
             Pool.Attach(config, tooltip);
             Create.Attach(config, tooltip);
-            Wire(Pool, row => PoolRowClicked?.Invoke(row));
+            Settings.Attach(config, tooltip);
+            Locations.Attach(config);
+            Wire(Pool, row => CharacterClicked?.Invoke(row));
             Wire(Create.Candidates, row => CandidateClicked?.Invoke(row));
             Wire(Create.Members, row => CandidateClicked?.Invoke(row));
             Create.Members.Dropped = index => DroppedOnMembers?.Invoke(index);
+            Wire(Settings.Members, row => CharacterClicked?.Invoke(row));
+            Settings.Members.Dropped = index => DroppedOnMembers?.Invoke(index);
             HideDrag();
         }
 
-        /// <summary>Draws the tiles and a page.</summary>
-        public void Draw(RosterSnapshot roster, GroupsWindowPage page, NewGroup draft)
+        /// <summary>Draws the tiles and shows a page; the pool is drawn with it.</summary>
+        /// <param name="shownGroup">The group the page is about; <see cref="Entity.Null"/> for none.</param>
+        public void Draw(RosterSnapshot roster, GroupsWindowPage page, Entity shownGroup)
         {
-            DrawTiles(roster);
+            DrawTiles(roster, shownGroup);
             DrawActive(roster);
             PoolTile.Control.Choose(page == GroupsWindowPage.Pool);
             AddTile.Control.Choose(page == GroupsWindowPage.Create);
             Pool.gameObject.SetActive(page == GroupsWindowPage.Pool);
             Create.gameObject.SetActive(page == GroupsWindowPage.Create);
-            if (page == GroupsWindowPage.Create)
-            {
-                Create.Draw(roster, draft);
-            }
-            else
+            Settings.gameObject.SetActive(page == GroupsWindowPage.Settings);
+            Locations.gameObject.SetActive(page == GroupsWindowPage.Locations);
+            if (page == GroupsWindowPage.Pool)
             {
                 DrawPool(roster);
             }
@@ -116,28 +125,35 @@ namespace Pit.UI.Groups
         }
 
         /// <summary>The name goes to the pointer.</summary>
-        /// <param name="isMember">It is one of the chosen, so it can land among them.</param>
-        public void MoveDrag(PointerEventData pointer, bool isMember)
+        /// <param name="list">The list it can be moved within; null for none.</param>
+        public void MoveDrag(PointerEventData pointer, CharacterListView? list)
         {
             // An overlay canvas's world units are screen pixels.
             DragLabel.position = pointer.position;
-            if (isMember && Create.isActiveAndEnabled)
-            {
-                Create.Members.ShowDropLine(pointer);
-            }
-            else
-            {
-                Create.Members.HideDropLine();
-            }
+            MoveDropLine(Create.Members, list, pointer);
+            MoveDropLine(Settings.Members, list, pointer);
         }
 
         public void HideDrag()
         {
             DragLabel.gameObject.SetActive(false);
             Create.Members.HideDropLine();
+            Settings.Members.HideDropLine();
         }
 
-        private void DrawTiles(RosterSnapshot roster)
+        private void MoveDropLine(CharacterListView list, CharacterListView? target, PointerEventData pointer)
+        {
+            if (list == target)
+            {
+                list.ShowDropLine(pointer);
+            }
+            else
+            {
+                list.HideDropLine();
+            }
+        }
+
+        private void DrawTiles(RosterSnapshot roster, Entity shownGroup)
         {
             PoolTile.ShowCount(roster.Pool.Count);
             for (int i = 0; i < roster.Groups.Count; i++)
@@ -149,6 +165,7 @@ namespace Pit.UI.Groups
 
                 var group = roster.Groups[i];
                 _tiles[i].Show(group, HasDead(roster, group));
+                _tiles[i].Control.Choose(group.Group == shownGroup);
             }
 
             for (int i = roster.Groups.Count; i < _tiles.Count; i++)
@@ -196,6 +213,7 @@ namespace Pit.UI.Groups
             // The last one stays last.
             tile.transform.SetSiblingIndex(AddTile.transform.GetSiblingIndex());
             tile.Attach(_config, _tooltip);
+            tile.Opened = group => GroupOpened?.Invoke(group);
             tile.Dropped = target => DroppedOnGroup?.Invoke(target.Group);
             _tiles.Add(tile);
         }

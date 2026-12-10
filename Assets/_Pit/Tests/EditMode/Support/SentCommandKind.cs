@@ -9,5 +9,11 @@ namespace Pit.Tests.Support
         UseSlot = 40,
         /// <summary>The group is the command's Target.</summary>
         ObserveGroup = 50,
+        /// <summary>The group is the command's Target, as for the rest.</summary>
+        SendGroup = 60,
+        RecallGroup = 70,
+        RejoinGroup = 80,
+        DisbandGroup = 90,
+        GroupMode = 100,
     }
 }

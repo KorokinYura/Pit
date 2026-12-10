@@ -30,22 +30,22 @@ namespace Pit.Tests.Support
 
         public void DisbandGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.DisbandGroup, target: group));
         }
 
         public void SendGroup(Entity group, ContentId locationId)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.SendGroup, target: group, locationId: locationId));
         }
 
         public void RecallGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.RecallGroup, target: group));
         }
 
         public void RejoinGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.RejoinGroup, target: group));
         }
 
         public void ObserveGroup(Entity group)
@@ -75,7 +75,7 @@ namespace Pit.Tests.Support
 
         public void SetGroupTargetMode(Entity group, GroupTargetMode mode)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.GroupMode, target: group, groupMode: mode));
         }
     }
 }

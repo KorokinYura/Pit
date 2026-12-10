@@ -42,6 +42,7 @@ namespace Pit.UI
             builder.Register<UiScale>(Lifetime.Singleton);
             builder.Register<WindowStack>(Lifetime.Singleton);
             builder.Register<RosterFocus>(Lifetime.Singleton);
+            builder.Register<GroupReorders>(Lifetime.Singleton);
             builder.Register<GroupsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);

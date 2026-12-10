@@ -68,11 +68,13 @@ The windows and panels that are not built yet are in the next section; the debug
 - **Dragging a character** from the pool onto a group's tile moves it into that group **[Yura, 2026-12-05]**; every tile takes a drop, the Pool's takes the character out of its group; onto its own group's tile it does nothing. A move the simulation refuses (a group out in a location) shows its reason on the line above the bottom bar. **[builder; Yura agreed, 2026-12-10]** **[builder]** Onto the "+" or anything that is no tile it does nothing.
 - **A click on a character** in the hub goes to the hub view and selects it. **[builder; Yura agreed, 2026-12-10]**
 - **The create view** ("+") **[Yura, 2026-12-05]**: the members are picked in order, the first leads, and the target mode is chosen before Create. **[builder; Yura agreed, 2026-12-10]** **[builder]** A click on a character of the pool chooses it, a second one (or one on it among the chosen) lets it go; the chosen are reordered by dragging. Three toggles choose the mode, Defend at first. The name may stay empty: the grey hint is the name the group gets then. It is at most `GroupNameMaxLength` (`UiConfig`) letters, and fewer when its letters take several bytes, such as Cyrillic. Create makes the group in the hub and returns to the pool view; it is disabled with nobody chosen or when they would pass the limit of active characters. A chosen character that left the pool meanwhile is dropped. Leaving the view forgets what was chosen.
-- **[builder]** While the name is typed, the game's keys do nothing. `Esc` then only leaves the field; another one closes the window.
+- **A group's settings:** a double click on a group's tile shows them. **[Yura, 2026-12-05]** They have the group's name and place, its members in order (the first leads), dragged to reorder **[Yura, 2026-12-08]**, its three target mode toggles, and Send, Recall, Rejoin and Disband. A member dragged onto another group's tile or the Pool's moves there, as from the pool. **[builder]** A member's row also shows a thin health bar and the skull of a dead one; a click on it selects it as the group panel does. The name is changed by leaving the field or `Enter`; `Esc` there forgets the edit, and a blank name brings the old one back. A name changed elsewhere while the player types doesn't replace what is typed. Send and Disband work only in the hub, Recall only in a location, Rejoin only when some member can rejoin. The list shows the player's new order at once, and the order still goes out when the window is closed; one the simulation refuses goes back. Back, Disband, or the group's end shows the pool view.
+- **The location window** is a view of this window: Send shows it, a button for each location a group can be sent to, by its display name; choosing one sends the group **[Yura, 2026-12-09]** and shows its settings again **[builder]**, as Back does. **[builder]** Its title names the group. When the group is sent elsewhere meanwhile, its settings show again.
+- **[builder]** While a name is typed, the game's keys do nothing. `Esc` then leaves the field (a group's settings forget the edit, the create view keeps what was typed); another one closes the window.
 
 ## Planned: the interface (Plan 05) **[Yura, 2026-12-09]**
 
-Decided with Yura in the Plan 05 discussion (2026-12-09); built by `docs/plans/2026-12-09-05-ui-and-hub.md`. The look, the bottom bar, the group panel and the groups window's pool and create views are built (above).
+Decided with Yura in the Plan 05 discussion (2026-12-09); built by `docs/plans/2026-12-09-05-ui-and-hub.md`. The look, the bottom bar, the group panel and the groups window with the location window are built (above).
 
 ### Two kinds of windows
 
@@ -83,8 +85,7 @@ Decided with Yura in the Plan 05 discussion (2026-12-09); built by `docs/plans/2
 
 ### Global windows
 
-- **Groups window** (built, above). **[Yura, 2026-12-05]** Double-clicking a group's tile opens its settings in the same window: its members in order (the first leads), dragged to reorder **[Yura, 2026-12-08]**, its autobattle target mode (focus, defend, spread), Send (opens the location window), Recall, Rejoin and Disband. **[builder]** A member is dragged from that list onto a tile, as from the pool; a click on one in a location selects it as the group panel does. A character's entry opens its character windows.
-- **Location window:** the locations a group can be sent to, each by its display name; choosing one sends the group. **[builder]** It opens from a group's Send, as a view inside the groups window (one global window at a time).
+- **Groups window** and **location window** (built, above). **Planned:** a character's entry opens its character windows.
 - **Game settings:** the damage numbers and heal numbers switches, and the path display (planned final-version interface, below; brought into Plan 05 because it needs this window).
 
 ### Character windows
