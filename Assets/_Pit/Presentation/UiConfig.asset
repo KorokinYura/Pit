@@ -16,10 +16,13 @@ MonoBehaviour:
   Font: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   TextSize: 10
   TextColor: {r: 0.87058824, g: 0.8156863, b: 0.69803923, a: 1}
+  TitleColor: {r: 0.9254902, g: 0.87058824, b: 0.74509805, a: 1}
   DigitColor: {r: 0.9254902, g: 0.89411765, b: 0.8235294, a: 1}
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
   TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
+  SelectionColor: {r: 0.5019608, g: 0.39215687, b: 0.20392157, a: 0.74509805}
+  PressedLabelDrop: 1
   RarityColors:
   - {r: 0.5882353, g: 0.5411765, b: 0.49411765, a: 1}
   - {r: 0.40784314, g: 0.627451, b: 0.3372549, a: 1}
@@ -49,4 +52,7 @@ MonoBehaviour:
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
   TooltipTextWidth: 148
   TooltipGap: 2
-  WindowPrefabs: []
+  WindowPrefabs:
+  - Id: 40
+    Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
+  GroupNameMaxLength: 24

@@ -59,6 +59,7 @@ namespace Pit.UI.Windowing
             }
 
             var view = Object.Instantiate(PrefabOf(id), _canvasRect, false);
+            view.Title.color = _config.TitleColor;
             IWindow window;
             try
             {

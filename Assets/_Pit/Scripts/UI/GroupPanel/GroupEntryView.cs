@@ -61,7 +61,7 @@ namespace Pit.UI.GroupPanel
         public void Show(RosterSnapshot roster, in RosterGroup group, bool isWatched)
         {
             Group = group.Group;
-            SetActive(true);
+            gameObject.SetActive(true);
             DrawTitle(group);
             if (isWatched != _isWatched)
             {
@@ -86,7 +86,7 @@ namespace Pit.UI.GroupPanel
         public void Hide()
         {
             Group = Entity.Null;
-            SetActive(false);
+            gameObject.SetActive(false);
             HideMembersFrom(0);
         }
 
@@ -141,14 +141,6 @@ namespace Pit.UI.GroupPanel
             for (int i = index; i < _members.Count; i++)
             {
                 _members[i].Hide();
-            }
-        }
-
-        private void SetActive(bool isActive)
-        {
-            if (gameObject.activeSelf != isActive)
-            {
-                gameObject.SetActive(isActive);
             }
         }
     }

@@ -27,14 +27,23 @@ namespace Pit.UI
 
         [Header("Text colors")]
         public Color TextColor;
+        [Tooltip("A window's title.")]
+        public Color TitleColor;
         [Tooltip("Bright: stack counts, the page number, health and mana values.")]
         public Color DigitColor;
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
-        [Tooltip("Muted: a group's place.")]
+        [Tooltip("Muted: a group's place, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
+
+        [Tooltip("Behind the selected part of a text field's text; translucent.")]
+        public Color SelectionColor;
+
+        [Header("Buttons")]
+        [Tooltip("How far a text button's label goes down with the pressed button.")]
+        public float PressedLabelDrop;
 
         [Header("Slots")]
         [Tooltip("An item slot's background by rarity, indexed by the rarity value divided by 10 (common first).")]
@@ -86,5 +95,10 @@ namespace Pit.UI
         [Header("Windows")]
         [Tooltip("One prefab per window id.")]
         public WindowPrefab[] WindowPrefabs = new WindowPrefab[0];
+
+        [Header("Groups window")]
+        [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
+        [Min(1)]
+        public int GroupNameMaxLength;
     }
 }

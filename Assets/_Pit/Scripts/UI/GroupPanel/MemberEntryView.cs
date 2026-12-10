@@ -44,7 +44,7 @@ namespace Pit.UI.GroupPanel
 
         public void Show(in RosterCharacter member)
         {
-            SetActive(true);
+            gameObject.SetActive(true);
             if (member.Equals(_drawn))
             {
                 return;
@@ -77,7 +77,7 @@ namespace Pit.UI.GroupPanel
         /// <summary>Until the next <see cref="Show"/>.</summary>
         public void Hide()
         {
-            SetActive(false);
+            gameObject.SetActive(false);
             // A hidden object may not hear that the pointer left it.
             SetHovered(false);
         }
@@ -106,14 +106,6 @@ namespace Pit.UI.GroupPanel
         private float ShareOf(in RosterCharacter member)
         {
             return member.MaxHealth > 0 && !member.IsDead ? (float)member.Health / member.MaxHealth : 0f;
-        }
-
-        private void SetActive(bool isActive)
-        {
-            if (gameObject.activeSelf != isActive)
-            {
-                gameObject.SetActive(isActive);
-            }
         }
 
         private void SetHovered(bool isHovered)

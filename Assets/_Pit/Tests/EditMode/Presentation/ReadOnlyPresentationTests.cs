@@ -18,6 +18,8 @@ using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -84,6 +86,13 @@ namespace Pit.Tests.Presentation
         public void GroupPanelFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPanel: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The groups window open too, its pool view and then its create view.</summary>
+        [Test]
+        public void GroupsWindowFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsWindow: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
         [Test]
@@ -170,11 +179,16 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
+            if (readsWindow)
+            {
+                stage.UseShippedWindows();
+            }
+
             var config = ScriptableObject.CreateInstance<DevToolsConfig>();
             config.RefreshPerSecond = 4;
             config.RejectionCount = 10;
@@ -211,6 +225,15 @@ namespace Pit.Tests.Presentation
                     {
                         loop.LateTick();
                         uiLoop.LateTick();
+                        if (readsWindow && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Groups);
+                        }
+                        else if (readsWindow && tick == 2 * KillTick)
+                        {
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().AddTile.Control.onClick.Invoke();
+                        }
+
                         if (readsLocations)
                         {
                             Assert.That(container.Resolve<SendableLocations>().All, Is.Not.Empty);
@@ -236,6 +259,14 @@ namespace Pit.Tests.Presentation
                         Assert.That(entry.Group, Is.EqualTo(group), "the panel shows the group");
                         Assert.That(entry.Frame.sprite, Is.SameAs(entry.Watched), "as the watched one");
                         Assert.That(entry.Members[1].Dead.enabled, Is.True, "its dead member marked");
+                    }
+
+                    if (readsWindow)
+                    {
+                        var window = stage.Canvas.GetComponentInChildren<GroupsWindowView>();
+                        Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
+                        Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
+                        Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
                     }
 
                     var heroRow = snapshot!.Characters[0];

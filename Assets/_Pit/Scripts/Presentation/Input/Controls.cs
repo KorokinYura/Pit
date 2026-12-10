@@ -1,13 +1,25 @@
 using System;
+using TMPro;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using VContainer.Unity;
 
 namespace Pit.Presentation.Input
 {
-    /// <summary>The one owner of the game's input actions: the world's and the UI's input read them here.</summary>
-    public sealed class Controls : IStartable, IDisposable
+    /// <summary>
+    /// The one owner of the game's input actions: the world's and the UI's input read them here. While the player types
+    /// in a text field the keyboard is the field's: every reader of a key asks <see cref="IsPressed"/>.
+    /// </summary>
+    public sealed class Controls : IStartable, ITickable, IDisposable
     {
+        // A field is left in the middle of a frame (by Enter, Esc or a click); that frame's keys are still its.
+        private bool _wasTyping;
+
         /// <summary>The enabled actions; null before the start and after the end.</summary>
         public PitControls? Actions { get; private set; }
+
+        /// <summary>A text field has the keyboard, or had it when this frame started.</summary>
+        public bool IsTyping => _wasTyping || IsFieldFocused();
 
         public void Start()
         {
@@ -15,6 +27,34 @@ namespace Pit.Presentation.Input
             Actions = new PitControls();
             Actions.World.Enable();
             Actions.Ui.Enable();
+        }
+
+        /// <summary>The frame's start, before the event system and every reader.</summary>
+        public void Tick()
+        {
+            _wasTyping = IsFieldFocused();
+        }
+
+        /// <summary>Whether a key of the game went down this frame; never while the player types.</summary>
+        public bool IsPressed(InputAction key)
+        {
+            return key.WasPerformedThisFrame() && !IsTyping;
+        }
+
+        /// <summary>Takes the keyboard from the text field; false when none had it this frame.</summary>
+        public bool TryLeaveField()
+        {
+            if (!IsTyping)
+            {
+                return false;
+            }
+
+            if (IsFieldFocused())
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+
+            return true;
         }
 
         public void Dispose()
@@ -29,6 +69,13 @@ namespace Pit.Presentation.Input
             Actions.Ui.Disable();
             Actions.Dispose();
             Actions = null;
+        }
+
+        private bool IsFieldFocused()
+        {
+            var eventSystem = EventSystem.current;
+            var selected = eventSystem != null ? eventSystem.currentSelectedGameObject : null;
+            return selected != null && selected.TryGetComponent<TMP_InputField>(out var field) && field.isFocused;
         }
     }
 }

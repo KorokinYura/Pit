@@ -12,6 +12,7 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -170,7 +171,85 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Esc, through the input action, closes the window opened last. The game has no window yet, so the UI loop runs over a stack of test windows.</summary>
+        /// <summary>The panel's Groups button and the G key open the groups window; while its name field is typed in, the keyboard is the field's.</summary>
+        [UnityTest]
+        public IEnumerator GroupsWindow_OpensByButtonAndKey_AndItsFieldTakesTheKeyboard()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var hero = container.Resolve<Selection>().Selected;
+            var sender = container.Resolve<ISimCommandSender>();
+            var windows = container.Resolve<WindowStack>();
+            var canvas = container.Resolve<Canvas>();
+            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // Owned by the world and disposed with it.
+            var uses = entityManager.CreateEntityQuery(ComponentType.ReadOnly<UseSkillBarSlotRequest>());
+            var modes = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SetControlModeRequest>());
+            var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ManualMoveRequest>());
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                // It covers the window's right half on the batchmode screen.
+                debugPanel.style.display = DisplayStyle.None;
+                yield return SetMode(hero, ControlMode.Manual);
+                yield return Click(mouse, CenterOf(container.Resolve<GroupPanelView>().GroupsButton));
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.True, "the button");
+                yield return Press(Key.Escape);
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.False, "Esc");
+                yield return Press(Key.G);
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.True, "the key");
+
+                var view = canvas.GetComponentInChildren<GroupsWindowView>();
+                yield return Click(mouse, CenterOf(view.AddTile));
+                // The window redraws at the end of the frame that clicked.
+                yield return null;
+                Assert.That(view.Create.isActiveAndEnabled, Is.True);
+                var field = view.Create.Name.Field;
+                yield return Click(mouse, CenterOf(field));
+                Assert.That(field.isFocused, Is.True);
+                // Those the other tests left behind, paused.
+                entityManager.DestroyEntity(modes);
+                var camera = container.Resolve<CameraRig>();
+                camera.Pan(Vector2.right);
+                Assert.That(camera.IsFollowing, Is.False, "precondition: the camera is free");
+                foreach (var key in new[] { Key.Space, Key.Digit1, Key.Digit2, Key.Digit0, Key.G, Key.Enter })
+                {
+                    yield return Press(key);
+                }
+
+                Assert.That(camera.IsFollowing, Is.False, "Enter ended the typing and nothing else");
+                Assert.That(uses.CalculateEntityCount(), Is.Zero, "no skill was used");
+                Assert.That(modes.CalculateEntityCount(), Is.Zero, "autobattle wasn't switched");
+                Assert.That(moves.CalculateEntityCount(), Is.Zero, "no click reached the world");
+
+                yield return Click(mouse, CenterOf(field));
+                yield return Press(Key.Escape);
+                Assert.That(field.isFocused, Is.False, "Esc leaves the field");
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.True, "and not the window");
+                yield return Press(Key.Space);
+                Assert.That(modes.CalculateEntityCount(), Is.EqualTo(1), "the keys are the game's again");
+                yield return Press(Key.Escape);
+                Assert.That(windows.IsOpen(WindowId.Groups), Is.False);
+            }
+            finally
+            {
+                debugPanel.style.display = DisplayStyle.Flex;
+                while (windows.IsOpen(WindowId.Groups))
+                {
+                    windows.CloseNewest();
+                }
+
+                InputSystem.RemoveDevice(mouse);
+                entityManager.DestroyEntity(uses);
+                entityManager.DestroyEntity(modes);
+                entityManager.DestroyEntity(moves);
+                container.Resolve<CameraRig>().Follow();
+                sender.SetControlMode(hero, ControlMode.Auto);
+            }
+        }
+
+        /// <summary>Esc, through the input action, closes the window opened last. The UI loop runs over a stack of test windows.</summary>
         [UnityTest]
         public IEnumerator Esc_ClosesTheNewestWindow()
         {
@@ -274,6 +353,13 @@ namespace Pit.Tests.PlayMode
             yield return null;
         }
 
+        /// <summary>On the screen: the overlay canvas's world units are its pixels.</summary>
+        private Vector2 CenterOf(Component component)
+        {
+            var rect = (RectTransform)component.transform;
+            return rect.TransformPoint(rect.rect.center);
+        }
+
         private IEnumerator Press(Key key)
         {
             InputSystem.QueueStateEvent(_keyboard!, new KeyboardState(key));
@@ -290,6 +376,7 @@ namespace Pit.Tests.PlayMode
             var view = root.AddComponent<WindowView>();
             view.TitleBand = CreateChild(root.transform);
             view.Content = CreateChild(root.transform);
+            view.Title = CreateChild(view.TitleBand).gameObject.AddComponent<TMPro.TextMeshProUGUI>();
             view.CloseButton = CreateChild(view.TitleBand).gameObject.AddComponent<Button>();
             return view;
         }

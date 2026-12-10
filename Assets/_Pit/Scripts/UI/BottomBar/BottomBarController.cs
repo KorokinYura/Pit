@@ -137,7 +137,7 @@ namespace Pit.UI.BottomBar
             _slotKeys ??= SlotKeys(_controls.Actions.Ui);
             for (int i = 0; i < _slotKeys.Length; i++)
             {
-                if (_slotKeys[i].WasPerformedThisFrame())
+                if (_controls.IsPressed(_slotKeys[i]))
                 {
                     UseSlot(i);
                 }

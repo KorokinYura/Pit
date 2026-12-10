@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -13,6 +14,9 @@ namespace Pit.Tests.Support
     {
         public List<SentCommand> Sent { get; } = new List<SentCommand>();
 
+        /// <summary>The new groups of <see cref="Sent"/>.</summary>
+        public List<(Entity[] Characters, GroupTargetMode Mode, string Name)> Created { get; } = new List<(Entity[] Characters, GroupTargetMode Mode, string Name)>();
+
         public void Hire(FixedString64Bytes name, ContentId classId)
         {
             Sent.Add(new SentCommand(SentCommandKind.Other));
@@ -20,6 +24,7 @@ namespace Pit.Tests.Support
 
         public void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name)
         {
+            Created.Add((characters.ToArray(), mode, name));
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 

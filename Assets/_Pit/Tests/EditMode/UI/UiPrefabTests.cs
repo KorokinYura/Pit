@@ -6,6 +6,8 @@ using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -87,6 +89,14 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void GroupsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Groups).Prefab;
+
+            Assert.That(prefab.GetComponent<GroupsWindowView>(), Is.Not.Null);
+        }
+
+        [Test]
         public void SlotsMadeAtRunTime_TakeNoKeyboardFocus()
         {
             using var stage = new BottomBarStage();
@@ -102,6 +112,12 @@ namespace Pit.Tests.UI
             if (prefab.GetComponent<BottomBarView>() != null)
             {
                 return new[] { "LeftPanel", "RightPanel", "CenterPanel" };
+            }
+
+            if (prefab.GetComponent<GroupsWindowView>() != null)
+            {
+                // The frame, the tiles row and the three lists with their scrollbars' tracks.
+                return new[] { "GroupsWindow", "Tiles", "Pool", "Candidates", "Members", "Scrollbar", "Scrollbar", "Scrollbar" };
             }
 
             // The list, its gaps too, and the scrollbar's track.

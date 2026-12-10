@@ -738,9 +738,7 @@ namespace Pit.Save
 
             private void RestoreGroupName(Entity group, string? saved)
             {
-                var name = new FixedString32Bytes();
-                name.CopyFromTruncated(saved ?? string.Empty);
-                name = default(GroupNames).Trim(name);
+                var name = default(GroupNames).Trim(default(GroupNames).Cut(saved ?? string.Empty));
                 if (name.IsEmpty)
                 {
                     _unnamedGroups.Add(group);

@@ -16,6 +16,8 @@ using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -37,7 +39,7 @@ namespace Pit.Tests.PlayMode
     /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size); at the end it saves a picture of the interface
-    /// (TestResults/group-panel-*.png). The hired characters are gone afterwards. Run it through
+    /// (TestResults/group-panel-*.png) and of the groups window's two views (groups-window-*.png). The hired characters are gone afterwards. Run it through
     /// tools/run-editmode-tests.ps1 -Platform PlayMode.
     /// </summary>
     [Category("Performance")]
@@ -48,6 +50,8 @@ namespace Pit.Tests.PlayMode
         private const int GroupCount = 8;
         private const int GroupSize = 4;
         private const int WarmUpFrames = 120;
+        // More than the groups window's lists show at once.
+        private const int RecruitCount = 24;
         private const int MainCapacity = 14000;
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // Big field's ceiling: about twice the measured p99s (measurements.md).
@@ -178,7 +182,9 @@ namespace Pit.Tests.PlayMode
             double tickP99 = frames.P99Ms(tickMs);
             TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return PrepareForPicture(panel);
+            yield return HireRecruits();
             yield return Picture(container);
+            yield return WindowPictures(container);
             Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
         }
@@ -309,6 +315,56 @@ namespace Pit.Tests.PlayMode
             var hovered = container.Resolve<GroupPanelView>().Groups[1].Members[0];
             ExecuteEvents.Execute(hovered.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
             yield return null;
+            SavePicture("group-panel");
+        }
+
+        /// <summary>The pool view, then the create view with some chosen, and the groups window closed again.</summary>
+        private IEnumerator WindowPictures(IObjectResolver container)
+        {
+            container.Resolve<Tooltip>().Hide();
+            var windows = container.Resolve<WindowStack>();
+            var window = windows.Open(WindowId.Groups);
+            try
+            {
+                yield return null;
+                yield return null;
+                SavePicture("groups-window-pool");
+
+                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                view.AddTile.Control.onClick.Invoke();
+                yield return null;
+                foreach (int row in new[] { 4, 0, 2 })
+                {
+                    view.Create.Candidates.Rows[row].Control.onClick.Invoke();
+                }
+
+                yield return null;
+                yield return null;
+                SavePicture("groups-window-create");
+            }
+            finally
+            {
+                windows.Close(window);
+            }
+        }
+
+        /// <summary>A pool for the groups window's picture, with room for some of them in a group.</summary>
+        private IEnumerator HireRecruits()
+        {
+            int before = Hired().Length;
+            Set(new ActiveCharacterLimit { Value = GroupCount * GroupSize + 1 + RecruitCount });
+            var sender = _game.Container.Resolve<ISimCommandSender>();
+            for (int i = 0; i < RecruitCount; i++)
+            {
+                sender.Hire(i == 3 ? "A recruit with a very long name" : $"Recruit {i + 1}", new ContentId("warrior"));
+            }
+
+            yield return Until(() => Hired().Length == before + RecruitCount);
+            yield return null;
+        }
+
+        private void SavePicture(string name)
+        {
             var image = new Texture2D(_width, _height, TextureFormat.RGB24, false);
             var active = RenderTexture.active;
             try
@@ -317,7 +373,7 @@ namespace Pit.Tests.PlayMode
                 RenderTexture.active = _screen;
                 image.ReadPixels(new Rect(0, 0, _width, _height), 0, 0);
                 image.Apply();
-                _game.Save(image, $"group-panel-{_width}x{_height}.png");
+                _game.Save(image, $"{name}-{_width}x{_height}.png");
             }
             finally
             {

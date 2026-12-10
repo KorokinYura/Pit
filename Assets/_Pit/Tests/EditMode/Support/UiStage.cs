@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Presentation;
 using Pit.UI;
 using Pit.UI.Windowing;
@@ -26,6 +27,7 @@ namespace Pit.Tests.Support
         private readonly Vector2 _windowSize = new Vector2(200f, 100f);
         private readonly List<Object> _created = new List<Object>();
         private readonly List<TestWindowFactory> _factories = new List<TestWindowFactory>();
+        private readonly WindowPrefab[] _shippedWindows = Array.Empty<WindowPrefab>();
         private readonly List<WindowPrefab> _prefabs = new List<WindowPrefab>();
 
         public UiStage()
@@ -42,6 +44,7 @@ namespace Pit.Tests.Support
                 // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
                 Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));
                 _created.Add(Config);
+                _shippedWindows = Config.WindowPrefabs;
                 Config.WindowPrefabs = Array.Empty<WindowPrefab>();
                 Config.ReferenceHeight = 540;
             }
@@ -81,10 +84,16 @@ namespace Pit.Tests.Support
             return factory;
         }
 
-        /// <summary>The stack over every window added so far.</summary>
-        public WindowStack CreateStack()
+        /// <summary>The config's windows are the shipped ones.</summary>
+        public void UseShippedWindows()
         {
-            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories);
+            Config.WindowPrefabs = _shippedWindows;
+        }
+
+        /// <summary>The stack over every window added so far and these.</summary>
+        public WindowStack CreateStack(params IWindowFactory[] more)
+        {
+            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories.Concat(more));
         }
 
         public void Dispose()

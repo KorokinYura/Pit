@@ -30,9 +30,7 @@ namespace Pit.Commands
                 members.Add(new CreateGroupRequestMember { Character = character });
             }
 
-            var groupName = new FixedString32Bytes();
-            groupName.CopyFromTruncated(name);
-            _writer.Write(new CreateGroupRequest { Mode = mode, Name = groupName }, members);
+            _writer.Write(new CreateGroupRequest { Mode = mode, Name = default(GroupNames).Cut(name) }, members);
         }
 
         public void DisbandGroup(Entity group)

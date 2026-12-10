@@ -3,6 +3,7 @@ using Pit.Presentation;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using UnityEngine;
 using UnityEngine.UI;
@@ -40,6 +41,8 @@ namespace Pit.UI
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);
             builder.Register<WindowStack>(Lifetime.Singleton);
+            builder.Register<RosterFocus>(Lifetime.Singleton);
+            builder.Register<GroupsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

@@ -33,7 +33,8 @@ namespace Pit.UI
         public void LateTick()
         {
             _scale.Sync(Screen.height);
-            if (_controls.Actions != null && _controls.Actions.Ui.CloseWindow.WasPerformedThisFrame())
+            // Esc leaves the text field being typed in; the window it is in stays.
+            if (_controls.Actions != null && _controls.Actions.Ui.CloseWindow.WasPerformedThisFrame() && !_controls.TryLeaveField())
             {
                 _windows.CloseNewest();
             }

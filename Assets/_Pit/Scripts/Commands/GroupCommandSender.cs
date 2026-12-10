@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Pit.Sim.Roster;
-using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.Commands
@@ -32,9 +31,7 @@ namespace Pit.Commands
 
         public void RenameGroup(Entity group, string name)
         {
-            var groupName = new FixedString32Bytes();
-            groupName.CopyFromTruncated(name);
-            _writer.Write(new RenameGroupRequest { Group = group, Name = groupName });
+            _writer.Write(new RenameGroupRequest { Group = group, Name = default(GroupNames).Cut(name) });
         }
     }
 }

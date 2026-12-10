@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -9,9 +10,12 @@ using Pit.Presentation.Units;
 using Pit.Sim.Roster;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Support
@@ -28,7 +32,8 @@ namespace Pit.Tests.Support
         private float _now;
         private int _hired;
 
-        public GroupPanelStage()
+        /// <param name="hasGroupsWindow">The shipped groups window can be opened.</param>
+        public GroupPanelStage(bool hasGroupsWindow = false)
         {
             Sim = new SimTestWorld(decisions: false, ticks: 1);
             try
@@ -46,7 +51,18 @@ namespace Pit.Tests.Support
                 Tooltip.Attach(Ui.Config);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Tooltip, BarHeight);
-                Controller = new GroupPanelController(View, Sim.World, Roster, Watched, Selection, Camera, Orders, Ui.CreateStack(), new Controls());
+                Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
+                if (hasGroupsWindow)
+                {
+                    Ui.UseShippedWindows();
+                    Windows = Ui.CreateStack(new GroupsWindowFactory(Sim.World, Roster, Focus, Orders, GroupOrders, Ui.Config, Tooltip));
+                }
+                else
+                {
+                    Windows = Ui.CreateStack();
+                }
+
+                Controller = new GroupPanelController(View, Roster, Watched, Focus, Orders, Windows, Controls);
             }
             catch
             {
@@ -76,7 +92,16 @@ namespace Pit.Tests.Support
 
         public GroupPanelController Controller { get; } = null!;
 
+        public RosterFocus Focus { get; } = null!;
+
+        public WindowStack Windows { get; } = null!;
+
+        /// <summary>No key reaches it until it is started.</summary>
+        public Controls Controls { get; } = new Controls();
+
         public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
+
+        public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
 
         /// <summary>The groups the panel shows, in order.</summary>
         public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
@@ -104,7 +129,7 @@ namespace Pit.Tests.Support
             return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, then the panel.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the open windows, then the panel.</summary>
         public void Refresh()
         {
             _now += 1f;
@@ -113,6 +138,7 @@ namespace Pit.Tests.Support
             Selection.Sync();
             Camera.Sync();
             Roster.Read();
+            Windows.Refresh();
             Controller.Refresh();
         }
 
@@ -126,8 +152,22 @@ namespace Pit.Tests.Support
             ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
         }
 
+        /// <summary>The pointer leaves it.</summary>
+        public void Leave(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+        }
+
         public void Dispose()
         {
+            if (Controls.Actions != null)
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                Controls.Dispose();
+            }
+
+            Windows?.Dispose();
             Ui?.Dispose();
             _bodies?.Dispose();
             _rig?.Dispose();

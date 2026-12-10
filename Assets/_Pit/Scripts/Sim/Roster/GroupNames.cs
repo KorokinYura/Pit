@@ -5,6 +5,14 @@ namespace Pit.Sim.Roster
     /// <summary>The rules of a group's name, for a new group, a rename and a loaded save.</summary>
     public struct GroupNames
     {
+        /// <summary>As much of a text as a group's name holds.</summary>
+        public readonly FixedString32Bytes Cut(string text)
+        {
+            var name = new FixedString32Bytes();
+            name.CopyFromTruncated(text);
+            return name;
+        }
+
         /// <summary>The name without the spaces around it; empty when nothing is left.</summary>
         public readonly FixedString32Bytes Trim(FixedString32Bytes name)
         {
