@@ -17,7 +17,7 @@
 ## The skill bar
 
 - Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
-- **Planned (Plan 05):** pages. [Yura, 2026-12-10]** The bar holds `SkillBarSlotCount` slots (config), shown in pages of `SlotsPerPage` (`UiConfig`) on the bottom bar (see interface, the bottom bar). A looped slot works on every page, also a hidden one; autobattle goes through the slots in slot order (page 1 first) and uses the first looped one worth using. **[builder]** Old saves stay valid: a loaded bar is resized to `SkillBarSlotCount` with the new slots empty.
+- **Planned (Plan 05):** pages. **[Yura, 2026-12-10]** The bar holds `SkillBarSlotCount` slots (config), shown in pages of `SlotsPerPage` (`UiConfig`) on the bottom bar (see interface, the bottom bar). A looped slot works on every page, also a hidden one; autobattle goes through the slots in slot order (page 1 first) and uses the first looped one worth using. **[builder]** Old saves stay valid: a loaded bar is resized to `SkillBarSlotCount` with the new slots empty.
 - Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**
 - **Planned (Plan 05):** a left click on a slot of the bottom bar, or the key `1` to `9` or `0` for the visible page's first to tenth slot, uses it once, for a character under manual control (see interface, the bottom bar). **[builder]** **[Yura, 2026-12-10]** for the keys.
 - A slot holding an item stays when the item runs out (its icon is dimmed) and is used again automatically as soon as the character's inventory has the item again. **[Yura]**
