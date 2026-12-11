@@ -447,6 +447,15 @@ namespace Pit.Tests.UI
             Assert.That(IconsOf(row), Is.Empty);
         }
 
+        /// <summary>The list's mask lets that room through.</summary>
+        [Test]
+        public void EffectsWidth_HoldsTheIconsAndTheNumberOfTheOthers()
+        {
+            var config = _stage.Ui.Config;
+
+            Assert.That(config.GroupEffectsWidth, Is.GreaterThan(config.MaxEffectIcons * config.EffectIconPitch));
+        }
+
         [Test]
         public void EffectsRow_OverflowShowsPlusN()
         {

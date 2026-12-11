@@ -431,11 +431,12 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
         }
 
-        /// <summary>Centered on the screen and just over the bar, also on the canvas of the smallest screen.</summary>
-        [Test]
-        public void CooldownMessage_Centered_JustOverTheBar_TakesNoPointer([Values(960f, 1366f)] float width)
+        /// <summary>On the canvases of 1920x1080, drawn at twice the size, and of the smallest screen.</summary>
+        [TestCase(960f, 540f)]
+        [TestCase(1366f, 768f)]
+        public void CooldownMessage_Centered_JustOverTheBar_TakesNoPointer(float width, float height)
         {
-            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(width, 540f);
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(width, height);
             _stage.Refresh();
             var view = _stage.View;
 

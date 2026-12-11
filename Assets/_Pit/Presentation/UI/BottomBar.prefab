@@ -2759,7 +2759,9 @@ MonoBehaviour:
   ManaBar: {fileID: 5120839195874777935}
   ExperienceFill: {fileID: 7780921132451459197}
   ExperienceText: {fileID: 2255419982735149595}
+  ExperiencePixels: {fileID: 3533837873160499594}
   LevelText: {fileID: 8015362960063033564}
+  LevelPixels: {fileID: 1048568658055050211}
   FirstSlot: {fileID: 7814344152429576276}
   PageUp: {fileID: 8915955860804739846}
   PageDown: {fileID: 2200612556614647813}

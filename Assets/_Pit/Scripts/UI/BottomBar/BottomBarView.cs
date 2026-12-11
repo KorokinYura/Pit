@@ -28,7 +28,9 @@ namespace Pit.UI.BottomBar
         [Tooltip("The experience gained on the level.")]
         public Image ExperienceFill = null!;
         public TMP_Text ExperienceText = null!;
+        public PixelText ExperiencePixels = null!;
         public TMP_Text LevelText = null!;
+        public PixelText LevelPixels = null!;
 
         [Header("Page")]
         [Tooltip("The first slot; the bar makes the rest of the page from it.")]
@@ -122,8 +124,8 @@ namespace Pit.UI.BottomBar
             ExperienceText.color = config.DigitColor;
             LevelText.color = config.DigitColor;
             // They lie on the bright gold.
-            ExperienceText.GetComponent<PixelText>().Ring(config.TextShadowColor);
-            LevelText.GetComponent<PixelText>().Ring(config.TextShadowColor);
+            ExperiencePixels.Ring(config.TextShadowColor);
+            LevelPixels.Ring(config.TextShadowColor);
             PageNumber.color = config.DigitColor;
             RejectionText.color = config.TextColor;
             CooldownText.color = config.TextColor;
