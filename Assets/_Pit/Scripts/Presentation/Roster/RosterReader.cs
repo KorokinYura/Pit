@@ -4,6 +4,7 @@ using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Core;
 using Pit.Sim.Locations;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -30,6 +31,7 @@ namespace Pit.Presentation.Roster
         private readonly EntityQuery _enemies;
         private readonly EntityQuery _config;
         private readonly EntityQuery _limit;
+        private readonly EntityQuery _leveling;
         // The newest tick's targets, so a character many enemies target is looked at once.
         private readonly HashSet<Entity> _targets = new HashSet<Entity>();
         // The tick each group in a location was last targeted at.
@@ -62,6 +64,7 @@ namespace Pit.Presentation.Roster
             });
             _config = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             _limit = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ActiveCharacterLimit>());
+            _leveling = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>());
         }
 
         public ObservableData<RosterSnapshot> Snapshot { get; } = new ObservableData<RosterSnapshot>(new RosterSnapshot());
@@ -69,7 +72,9 @@ namespace Pit.Presentation.Roster
         /// <summary>Call after <see cref="TickClock.Observe"/> of the same frame.</summary>
         public void Read()
         {
-            if (!_config.TryGetSingleton<SimConfig>(out var config) || !_limit.TryGetSingleton<ActiveCharacterLimit>(out var limit))
+            if (!_config.TryGetSingleton<SimConfig>(out var config)
+                || !_limit.TryGetSingleton<ActiveCharacterLimit>(out var limit)
+                || !_leveling.TryGetSingleton<LevelingRules>(out var leveling))
             {
                 return;
             }
@@ -81,8 +86,8 @@ namespace Pit.Presentation.Roster
 
             _next.Clear();
             _next.ActiveLimit = limit.Value;
-            ReadGroups(config);
-            ReadPool();
+            ReadGroups(config, leveling);
+            ReadPool(config, leveling);
             if (_next.IsSameAs(Snapshot.Value))
             {
                 return;
@@ -113,7 +118,7 @@ namespace Pit.Presentation.Roster
                 && !_entityManager.IsComponentEnabled<Dead>(character);
         }
 
-        private void ReadGroups(in SimConfig config)
+        private void ReadGroups(in SimConfig config, in LevelingRules leveling)
         {
             using var rows = InIdOrder(_groups);
             foreach (var row in rows)
@@ -131,10 +136,11 @@ namespace Pit.Presentation.Roster
                 int firstMember = _next.Members.Count;
                 bool canRejoin = false;
                 var members = _entityManager.GetBuffer<GroupMemberEntry>(group, true);
+                var leader = LeaderOf(members, isOut);
                 for (int i = 0; i < members.Length; i++)
                 {
                     var member = members[i].Character;
-                    _next.AddMember(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value));
+                    _next.AddMember(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value, member == leader, config, leveling));
                     canRejoin |= isOut && IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
                 }
 
@@ -152,19 +158,32 @@ namespace Pit.Presentation.Roster
             }
         }
 
-        private void ReadPool()
+        private void ReadPool(in SimConfig config, in LevelingRules leveling)
         {
             using var rows = InIdOrder(_characters);
             foreach (var row in rows)
             {
                 if (_entityManager.GetComponentData<GroupMember>(row.Entity).Group == Entity.Null)
                 {
-                    _next.AddToPool(ReadCharacter(row.Entity, row.Id));
+                    _next.AddToPool(ReadCharacter(row.Entity, row.Id, false, config, leveling));
                 }
             }
         }
 
-        private RosterCharacter ReadCharacter(Entity entity, ulong id)
+        /// <summary>As the simulation picks it in a location; in the hub nobody is a unit, and the first one leads.</summary>
+        private Entity LeaderOf(DynamicBuffer<GroupMemberEntry> members, bool isOut)
+        {
+            var choice = new LeaderChoice();
+            for (int i = 0; i < members.Length; i++)
+            {
+                var character = members[i].Character;
+                choice.Take(character, !isOut || IsLivingCharacter(character), isOut && _entityManager.IsComponentEnabled<Rejoining>(character));
+            }
+
+            return choice.Leader;
+        }
+
+        private RosterCharacter ReadCharacter(Entity entity, ulong id, bool isLeader, in SimConfig config, in LevelingRules leveling)
         {
             var character = _entityManager.GetComponentData<Character>(entity);
             int maxHealth = _entityManager.GetComponentData<FinalStats>(entity).Value.MaxHp;
@@ -175,15 +194,41 @@ namespace Pit.Presentation.Roster
                 health = _entityManager.GetComponentData<Health>(entity).Current;
             }
 
+            int firstEffect = _next.Effects.Count;
+            int effectCount = ReadEffects(entity, config.TicksPerSecond);
             return new RosterCharacter(
                 entity,
                 id,
                 _entityManager.GetComponentData<CharacterName>(entity).Value,
+                character.ClassId,
                 _assets.ClassName(character.ClassId),
                 character.Level,
+                character.Xp,
+                leveling.CalculateXpToNextLevel(character.Level),
                 health,
                 maxHealth,
-                isDead);
+                isDead,
+                isLeader,
+                firstEffect,
+                effectCount);
+        }
+
+        /// <summary>Adds the character's effects to the snapshot and counts them; only a unit in a location has any.</summary>
+        private int ReadEffects(Entity character, int ticksPerSecond)
+        {
+            if (!_entityManager.HasBuffer<ActiveEffect>(character))
+            {
+                return 0;
+            }
+
+            var effects = _entityManager.GetBuffer<ActiveEffect>(character, true);
+            foreach (var effect in effects)
+            {
+                int secondsLeft = (effect.RemainingTicks + ticksPerSecond - 1) / ticksPerSecond;
+                _next.AddEffect(new RosterEffect(effect.EffectId, _assets.IsDebuff(effect.EffectId), secondsLeft));
+            }
+
+            return effects.Length;
         }
 
         private bool IsFallen(Entity character)

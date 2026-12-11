@@ -1,5 +1,7 @@
 using System;
+using Pit.Presentation;
 using Pit.Presentation.Roster;
+using Pit.UI.Common;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -8,18 +10,23 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// One member on the group panel: a thin health bar with the name inside. It writes only what changed, decides nothing
-    /// and is reused for any member.
+    /// One member on the group panel: its class icon, its name, with a crown for the leader, and its health bar. It writes
+    /// only what changed, decides nothing and is reused for any member.
     /// </summary>
     public sealed class MemberEntryView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [Tooltip("No navigation, so no key presses it.")]
         public Button Control = null!;
+        public Image ClassIcon = null!;
+        public LeaderName Leader = null!;
+        [Tooltip("Under the health bar; empty until mana exists.")]
+        public RectTransform ManaPlace = null!;
         public Image HealthFill = null!;
         public TMP_Text Name = null!;
         [Tooltip("The dead mark.")]
         public Image Dead = null!;
 
+        private ContentAssetIndex _assets = null!;
         private RosterCharacter _drawn;
         private bool _isHovered;
 
@@ -34,8 +41,10 @@ namespace Pit.UI.GroupPanel
         public RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config)
+        public void Attach(UiConfig config, ContentAssetIndex assets)
         {
+            _assets = assets;
+            ClassIcon.enabled = false;
             Name.color = config.TextColor;
             HealthFill.fillAmount = 0f;
             Dead.enabled = false;
@@ -55,6 +64,14 @@ namespace Pit.UI.GroupPanel
                 Name.SetText(member.Name.ToString());
             }
 
+            if (member.ClassId != _drawn.ClassId)
+            {
+                var icon = _assets.ClassIcon(member.ClassId);
+                ClassIcon.sprite = icon;
+                ClassIcon.enabled = icon != null;
+            }
+
+            Leader.Show(member.IsLeader);
             if (member.HealthShare != _drawn.HealthShare)
             {
                 HealthFill.fillAmount = member.HealthShare;
@@ -91,15 +108,18 @@ namespace Pit.UI.GroupPanel
             SetHovered(false);
         }
 
-        /// <summary>Whether two members look the same to the player.</summary>
+        /// <summary>Whether two members have the same tooltip, in the same place: their effects push it away.</summary>
         private bool ShowsSame(in RosterCharacter a, in RosterCharacter b)
         {
             return a.Name == b.Name
                 && a.ClassName == b.ClassName
                 && a.Level == b.Level
+                && a.Xp == b.Xp
+                && a.XpToNext == b.XpToNext
                 && a.Health == b.Health
                 && a.MaxHealth == b.MaxHealth
-                && a.IsDead == b.IsDead;
+                && a.IsDead == b.IsDead
+                && a.EffectCount == b.EffectCount;
         }
 
         private void SetHovered(bool isHovered)

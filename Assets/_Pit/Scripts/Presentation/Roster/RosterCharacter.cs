@@ -1,4 +1,5 @@
 using System;
+using Pit.Sim.Content;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -11,25 +12,41 @@ namespace Pit.Presentation.Roster
         /// <summary>The character's PersistentId.</summary>
         public readonly ulong Id;
         public readonly FixedString64Bytes Name;
+        public readonly ContentId ClassId;
         /// <summary>The class's display name.</summary>
         public readonly string ClassName;
         public readonly int Level;
+        /// <summary>Gained on this level.</summary>
+        public readonly long Xp;
+        /// <summary>What this level takes.</summary>
+        public readonly long XpToNext;
         /// <summary>Full for a living character in the hub; 0 for a dead one.</summary>
         public readonly int Health;
         public readonly int MaxHealth;
         /// <summary>Fallen: it lies in its group's location, or, right after a load, waits in the hub with its group.</summary>
         public readonly bool IsDead;
+        /// <summary>It leads its group: as the simulation picks the leader in a location, the first member in the hub.</summary>
+        public readonly bool IsLeader;
+        public readonly int EffectCount;
+        /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>
+        public readonly int FirstEffect;
 
-        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, string className, int level, int health, int maxHealth, bool isDead)
+        public RosterCharacter(Entity character, ulong id, in FixedString64Bytes name, ContentId classId, string className, int level, long xp, long xpToNext, int health, int maxHealth, bool isDead, bool isLeader, int firstEffect, int effectCount)
         {
             Character = character;
             Id = id;
             Name = name;
+            ClassId = classId;
             ClassName = className;
             Level = level;
+            Xp = xp;
+            XpToNext = xpToNext;
             Health = health;
             MaxHealth = maxHealth;
             IsDead = isDead;
+            IsLeader = isLeader;
+            FirstEffect = firstEffect;
+            EffectCount = effectCount;
         }
 
         /// <summary>From 0 to 1; 0 for a dead one.</summary>
@@ -45,11 +62,17 @@ namespace Pit.Presentation.Roster
             return Character == other.Character
                 && Id == other.Id
                 && Name == other.Name
+                && ClassId == other.ClassId
                 && ClassName == other.ClassName
                 && Level == other.Level
+                && Xp == other.Xp
+                && XpToNext == other.XpToNext
                 && Health == other.Health
                 && MaxHealth == other.MaxHealth
-                && IsDead == other.IsDead;
+                && IsDead == other.IsDead
+                && IsLeader == other.IsLeader
+                && FirstEffect == other.FirstEffect
+                && EffectCount == other.EffectCount;
         }
 
         public override bool Equals(object? obj)
@@ -59,7 +82,7 @@ namespace Pit.Presentation.Roster
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(Character, Id, Level, Health, MaxHealth, IsDead);
+            return HashCode.Combine(Character, Id, Level, Xp, Health, IsDead, IsLeader, EffectCount);
         }
     }
 }

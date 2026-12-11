@@ -10,6 +10,8 @@ namespace Pit.ContentAssets
     {
         [Tooltip("What the interface calls it; read by presentation only.")]
         public string DisplayName = "";
+        [Tooltip("Beside a character's name; read by presentation only. Empty: nothing is drawn there.")]
+        public Sprite? Icon;
         [Tooltip("Self-sufficient solo; only a starter class can be picked for the first character.")]
         public bool IsStarter;
         [Tooltip("MaxHp, AttackSpeed, CastSpeed and MoveSpeed must be at least 1. Crit chances are permille (50 = 5%), crit powers percent of a normal hit (200 = double).")]

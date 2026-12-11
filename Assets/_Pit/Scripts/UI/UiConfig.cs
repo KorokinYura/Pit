@@ -80,10 +80,11 @@ namespace Pit.UI
         public float GroupPanelMargin;
         [Tooltip("The distance between two groups.")]
         public float GroupEntrySpacing;
-        [Tooltip("The most a group's place takes of the title line; a longer one ends with an ellipsis, and the name gets the rest.")]
-        public float GroupPlaceWidth;
-        [Tooltip("Between the name, the place and the combat icon.")]
-        public float GroupTitleGap;
+        [Tooltip("The most effect icons beside a member; the others are counted after them.")]
+        [Min(1)]
+        public int MaxEffectIcons;
+        [Tooltip("From one effect icon to the next.")]
+        public float EffectIconPitch;
         public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Tooltip")]

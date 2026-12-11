@@ -12,6 +12,7 @@ namespace Pit.Presentation.Roster
     {
         private readonly List<RosterGroup> _groups = new List<RosterGroup>();
         private readonly List<RosterCharacter> _members = new List<RosterCharacter>();
+        private readonly List<RosterEffect> _effects = new List<RosterEffect>();
         private readonly List<RosterCharacter> _pool = new List<RosterCharacter>();
 
         /// <summary>By PersistentId.</summary>
@@ -19,6 +20,9 @@ namespace Pit.Presentation.Roster
 
         /// <summary>Every group's members, group after group, each group's in its own order.</summary>
         public IReadOnlyList<RosterCharacter> Members => _members;
+
+        /// <summary>Every member's effects, member after member.</summary>
+        public IReadOnlyList<RosterEffect> Effects => _effects;
 
         /// <summary>The characters without a group, by PersistentId.</summary>
         public IReadOnlyList<RosterCharacter> Pool => _pool;
@@ -32,6 +36,11 @@ namespace Pit.Presentation.Roster
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
             return _members[group.FirstMember + index];
+        }
+
+        public RosterEffect EffectOf(in RosterCharacter member, int index)
+        {
+            return _effects[member.FirstEffect + index];
         }
 
         public bool TryFindGroup(Entity entity, out RosterGroup found)
@@ -93,6 +102,11 @@ namespace Pit.Presentation.Roster
             _members.Add(member);
         }
 
+        internal void AddEffect(in RosterEffect effect)
+        {
+            _effects.Add(effect);
+        }
+
         internal void AddToPool(in RosterCharacter character)
         {
             _pool.Add(character);
@@ -102,6 +116,7 @@ namespace Pit.Presentation.Roster
         {
             _groups.Clear();
             _members.Clear();
+            _effects.Clear();
             _pool.Clear();
             ActiveLimit = 0;
         }
@@ -111,6 +126,7 @@ namespace Pit.Presentation.Roster
             return ActiveLimit == other.ActiveLimit
                 && IsSame(_groups, other._groups)
                 && IsSame(_members, other._members)
+                && IsSame(_effects, other._effects)
                 && IsSame(_pool, other._pool);
         }
 

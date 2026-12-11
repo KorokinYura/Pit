@@ -35,8 +35,8 @@ namespace Pit.Tests.PlayMode
 {
     /// <summary>
     /// The frame time with a full group panel (Plan 05 Task 9), in a rendered play mode run: eight groups of four hired
-    /// warriors fight in the field next to Quick start's hero, so the panel scrolls and its health bars change all the
-    /// time: whatever the fight does, every one of them loses some health in one tick and gets it back in the next. The
+    /// warriors, each with three effects, fight in the field next to Quick start's hero, so the panel scrolls and its
+    /// health bars change all the time: whatever the fight does, every one of them loses some health in one tick and gets it back in the next. The
     /// limit of active characters is raised for it in the game's world only. Measured as BigFieldTests does, at the
     /// smallest screen the interface is made for and at 1920×1080, with the canvas of that size, drawn by the camera (an
     /// overlay would have the batchmode screen's size), and again, only printed, with the groups window open on a
@@ -60,12 +60,20 @@ namespace Pit.Tests.PlayMode
         private const double TickFrameP99CeilingMs = 24.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
+        // The poison's damage between two heals is less than this.
+        private const int PoisonHeal = 3;
+        // A battle cry cast on them leaves one of its own.
+        private const int CrowdedEffects = 12;
+        // Longer than the test.
+        private const int EffectTicks = 100000;
         private const float StepSeconds = 30f;
         private const float SettleTimeScale = 4f;
         // Some wait for their place among the others.
         private const float HomeDistance = 2f;
         // Over everything the camera draws.
         private const int PictureOrder = 1000;
+
+        private static readonly string[] EffectKeys = { "battle_cry_fx", "rage_fx", "poison" };
 
         private readonly GameScenes _game = new GameScenes();
         private readonly int _width;
@@ -151,10 +159,12 @@ namespace Pit.Tests.PlayMode
             var watched = container.Resolve<WatchedLocation>();
             yield return CreateGroups();
             yield return SendGroups(_game.FindLocation(watched.Index).DefinitionId);
+            PutEffectsOn();
 
             var panel = container.Resolve<GroupPanelView>();
             yield return null;
             Assert.That(panel.Groups.Count(entry => entry.gameObject.activeInHierarchy), Is.EqualTo(GroupCount + 1), "every group is on the panel");
+            Assert.That(panel.Groups.SelectMany(entry => entry.EffectRows).Count(row => row.gameObject.activeInHierarchy && row.HasIcons), Is.EqualTo(GroupCount * GroupSize), "every warrior's effects are beside it");
 
             ShowOnCamera(container);
             yield return null;
@@ -165,7 +175,7 @@ namespace Pit.Tests.PlayMode
             Assert.That(_changedTicks, Is.GreaterThan(frames.TickFrameCount * 9 / 10), "the panel redrew in the tick frames");
             var tickMs = frames.TickFrameMs();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
             yield return PrepareForPicture(panel);
             yield return HireRecruits();
@@ -270,6 +280,20 @@ namespace Pit.Tests.PlayMode
             yield return Until(() => groups.All(group => entityManager.GetComponentData<Group>(group).Location != Entity.Null));
         }
 
+        /// <summary>Every warrior has every shipped effect for the whole test, one of them more than the panel shows icons for.</summary>
+        private void PutEffectsOn()
+        {
+            foreach (var warrior in _warriors)
+            {
+                var effects = _game.World.EntityManager.GetBuffer<ActiveEffect>(warrior);
+                int count = warrior == _warriors[GroupSize] ? CrowdedEffects : EffectKeys.Length;
+                for (int i = 0; i < count; i++)
+                {
+                    effects.Add(new ActiveEffect { EffectId = new ContentId(EffectKeys[i % EffectKeys.Length]), RemainingTicks = EffectTicks });
+                }
+            }
+        }
+
         /// <summary>Something of everything the panel shows: a hurt member, a dead one, a group in combat.</summary>
         private IEnumerator PrepareForPicture(GroupPanelView panel)
         {
@@ -352,6 +376,11 @@ namespace Pit.Tests.PlayMode
             ExecuteEvents.Execute(hovered.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
             yield return null;
             SavePicture("group-panel");
+            ExecuteEvents.Execute(hovered.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            var icon = container.Resolve<GroupPanelView>().Groups[2].EffectRows[1].Icons[2];
+            ExecuteEvents.Execute(icon.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return null;
+            SavePicture("group-panel-effect");
         }
 
         /// <summary>The pool view, the create view with some chosen, the settings of a group with a hurt and a dead member, the locations for one in the hub, and the groups window closed again.</summary>
@@ -483,7 +512,7 @@ namespace Pit.Tests.PlayMode
                 else
                 {
                     var request = entityManager.CreateEntity();
-                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange });
+                    entityManager.AddComponentData(request, new HealRequest { Target = warrior, Amount = HealthChange + PoisonHeal });
                 }
             }
         }

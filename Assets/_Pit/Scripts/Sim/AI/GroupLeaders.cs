@@ -6,11 +6,9 @@ using Unity.Entities;
 namespace Pit.Sim.AI
 {
     /// <summary>
-    /// The leader of every group in one location for this tick: its first member, in the group's order, that is alive
-    /// there and not on its way back after a Rejoin (Rejoining), or, when every living member is on its way, the first
-    /// living one. The one place this rule lives: filled at the start of each location's decisions (a member that fell
-    /// earlier in the tick is no unit any more, so the next one leads from the same tick) and by RejoinArrivalSystem;
-    /// keeps no state between ticks. While the location decides it also
+    /// The leader of every group in one location for this tick, as <see cref="LeaderChoice"/> picks it: filled at the
+    /// start of each location's decisions (a member that fell earlier in the tick is no unit any more, so the next one
+    /// leads from the same tick) and by RejoinArrivalSystem; keeps no state between ticks. While the location decides it also
     /// holds what its groups' members share: the leader's target (leaders decide first) and the enemies the group's
     /// members picked so far (spread).
     /// </summary>
@@ -39,31 +37,18 @@ namespace Pit.Sim.AI
                     continue;
                 }
 
-                var leader = Entity.Null;
+                var choice = new LeaderChoice();
                 var members = entries[group];
                 for (int i = 0; i < members.Length; i++)
                 {
                     var character = members[i].Character;
-                    if (!living.IsAliveIn(character, locationIndex))
-                    {
-                        continue;
-                    }
-
-                    if (!rejoining.IsComponentEnabled(character))
-                    {
-                        leader = character;
-                        break;
-                    }
-
-                    if (leader == Entity.Null)
-                    {
-                        leader = character;
-                    }
+                    bool isAliveThere = living.IsAliveIn(character, locationIndex);
+                    choice.Take(character, isAliveThere, isAliveThere && rejoining.IsComponentEnabled(character));
                 }
 
-                if (leader != Entity.Null)
+                if (choice.Leader != Entity.Null)
                 {
-                    _turns[group] = new GroupTurn { Leader = leader };
+                    _turns[group] = new GroupTurn { Leader = choice.Leader };
                 }
             }
         }

@@ -285,6 +285,24 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void DragOverPageDown_GoesAPageBack()
+        {
+            _stage.SetSlot(_stage.Hero, 11, skillKey: "battle_cry");
+            _stage.Refresh();
+            _stage.Unlock();
+            TurnUp();
+            Assert.That(_stage.Controller.Page, Is.EqualTo(1), "precondition");
+
+            _stage.BeginDrag(_stage.View.Slots[1]);
+            _stage.Hover(_stage.View.PageDown);
+            _stage.Refresh();
+            Assert.That(_stage.Controller.Page, Is.EqualTo(0));
+            _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
+
+            AssertChanged((2, "battle_cry", false));
+        }
+
+        [Test]
         public void DropOnAnEmptySlot_MovesIt_OnItsOwn_Nothing()
         {
             _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");

@@ -61,6 +61,19 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(_a));
         }
 
+        /// <summary>One rule of living: whom the player couldn't select isn't selected for them.</summary>
+        [Test]
+        public void WatchGroup_MemberThatCannotBeSelected_Skipped()
+        {
+            _sim.EntityManager.RemoveComponent<LocationId>(_a);
+            _watched.Refresh();
+            Assert.That(_selection.TrySelect(_a), Is.False, "precondition: it isn't there");
+
+            Sync();
+
+            Assert.That(_selection.Selected, Is.EqualTo(_b));
+        }
+
         [Test]
         public void TrySelect_OwnGroupMember()
         {

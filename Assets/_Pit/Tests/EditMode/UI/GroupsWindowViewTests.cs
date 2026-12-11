@@ -300,6 +300,48 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Settings_CrownOnTheLeader()
+        {
+            var group = _stage.Panel.CreateGroup(3, "arena");
+            _stage.OpenSettings(group);
+            var rows = _stage.Shown(_stage.View.Settings.Members);
+            var crowns = rows.Select(row => row.GetComponent<LeaderName>()).ToArray();
+            Assert.That(crowns.Select(crown => crown != null), Has.All.True);
+            Assert.That(crowns.Select(crown => crown.Crown.enabled), Is.EqualTo(new[] { true, false, false }));
+            LayOut();
+            Assert.That(Bounds(crowns[0].Crown).Overlaps(Bounds(crowns[0].Name)), Is.False);
+            Assert.That(Holds(Bounds(rows[0]), Bounds(crowns[0].Crown)), Is.True);
+
+            _stage.Sim.RequestDamage(_stage.Panel.Member(group, 0), 100000);
+            _stage.Sim.Tick();
+            _stage.Panel.Refresh();
+            Assert.That(crowns.Select(crown => crown.Crown.enabled), Is.EqualTo(new[] { false, true, false }), "the first one is dead");
+        }
+
+        [Test]
+        public void ActiveLine_ThreeDigitsFit()
+        {
+            _stage.Open();
+            LayOut();
+            var view = _stage.View;
+            view.Active.SetText("Active: 888 / 888");
+
+            Assert.That(view.Active.preferredWidth, Is.LessThanOrEqualTo(view.Active.rectTransform.rect.width));
+            AssertTextsInside(view, view.Active);
+            AssertApart(new Component[] { view.Active, view.TilesScroll.horizontalScrollbar, view.AddTile, view.Body });
+        }
+
+        [Test]
+        public void FocusTip_SaysMembersStayNear()
+        {
+            _stage.OpenSettings(_stage.Panel.CreateGroup(1));
+
+            _stage.Panel.Hover(_stage.View.Settings.Modes.Focus);
+
+            Assert.That(_stage.Panel.Tooltip.Description.text, Does.Contain("near the leader"));
+        }
+
+        [Test]
         public void ModeButtons_SayWhatTheyDo()
         {
             var group = _stage.Panel.CreateGroup(1);

@@ -111,6 +111,14 @@ namespace Pit.UI.Groups
             _settings.Hide();
         }
 
+        /// <summary>Goes to a group's settings; to the pool when it is gone.</summary>
+        public void OpenGroup(Entity group)
+        {
+            _settings.Show(group);
+            _page = GroupsWindowPage.Settings;
+            _isChanged = true;
+        }
+
         private bool IsGroupPage => _page == GroupsWindowPage.Settings || _page == GroupsWindowPage.Locations;
 
         private void Draw()
@@ -124,13 +132,6 @@ namespace Pit.UI.Groups
             {
                 _settings.Draw();
             }
-        }
-
-        private void OpenGroup(Entity group)
-        {
-            _settings.Show(group);
-            _page = GroupsWindowPage.Settings;
-            _isChanged = true;
         }
 
         /// <summary>The settings or the locations, or the pool when the group is gone or left.</summary>

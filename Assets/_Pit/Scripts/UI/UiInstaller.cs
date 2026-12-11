@@ -75,7 +75,7 @@ namespace Pit.UI
             var bar = resolver.Resolve<BottomBarView>();
             var panel = Object.Instantiate(_config.GroupPanelPrefab, _canvas.transform, false);
             panel.transform.SetAsFirstSibling();
-            panel.Attach(_config, resolver.Resolve<Tooltip>(), ((RectTransform)bar.transform).rect.height);
+            panel.Attach(_config, resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>(), ((RectTransform)bar.transform).rect.height);
             return panel;
         }
     }

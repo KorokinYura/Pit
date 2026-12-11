@@ -3,6 +3,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
+using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using Unity.Entities;
 
@@ -18,6 +19,7 @@ namespace Pit.UI.GroupPanel
         private readonly WatchedLocation _watched;
         private readonly WindowStack _windows;
         private readonly Controls _controls;
+        private readonly HiddenEffects _hiddenEffects = new HiddenEffects();
 
         public GroupPanelController(GroupPanelView view, RosterReader roster, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls)
         {
@@ -30,6 +32,8 @@ namespace Pit.UI.GroupPanel
             view.GroupsAsked = OpenGroups;
             view.GroupClicked = focus.ShowGroup;
             view.MemberClicked = focus.ShowCharacter;
+            view.SettingsAsked = OpenSettings;
+            view.EffectsToggled = _hiddenEffects.Toggle;
         }
 
         private bool CanOpenGroups => _windows.CanOpen(WindowId.Groups);
@@ -43,7 +47,7 @@ namespace Pit.UI.GroupPanel
             }
 
             _view.ShowGroupsButton(CanOpenGroups);
-            _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null);
+            _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
         }
 
         private void OpenGroups()
@@ -51,6 +55,14 @@ namespace Pit.UI.GroupPanel
             if (CanOpenGroups)
             {
                 _windows.Open(WindowId.Groups);
+            }
+        }
+
+        private void OpenSettings(Entity group)
+        {
+            if (CanOpenGroups && _windows.Open(WindowId.Groups) is GroupsWindowController window)
+            {
+                window.OpenGroup(group);
             }
         }
     }

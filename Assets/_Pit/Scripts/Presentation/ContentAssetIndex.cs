@@ -9,7 +9,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
-    /// names, descriptions, icons and slot colors (a skill's role, an item's rarity) only: rules read the content blob. Built once from the game's one catalog;
+    /// names, descriptions, icons and colors (a skill's role, an item's rarity, a debuff's frame) only: rules read the content blob. Built once from the game's one catalog;
     /// each kind has its own lookup. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
     /// of their keys.
     /// </summary>
@@ -19,13 +19,15 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, EnemyAsset> _enemies = new Dictionary<ContentId, EnemyAsset>();
         private readonly Dictionary<ContentId, ItemAsset> _items = new Dictionary<ContentId, ItemAsset>();
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
+        private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
-        // What is shown for each nameless item, skill, location and class, once warned about; kept because reading an asset's name allocates.
+        // What is shown for each nameless item, skill, effect, location and class, once warned about; kept because reading an asset's name allocates.
         private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _effectFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _locationFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
 
@@ -57,6 +59,9 @@ namespace Pit.Presentation
                         break;
                     case SkillAsset skill:
                         Add(_skills, skill, "skill");
+                        break;
+                    case EffectAsset effect:
+                        Add(_effects, effect, "effect");
                         break;
                     case LocationAsset location:
                         Add(_locations, location, "location");
@@ -93,6 +98,15 @@ namespace Pit.Presentation
         /// <summary>The skill's icon; null (the caller draws the empty slot) for a skill without one or an unknown id.</summary>
         public Sprite? SkillIcon(ContentId id) => TryGetSkill(id, out var skill) ? Assigned(skill.Icon) : null;
 
+        /// <summary>The class's icon; null (the caller draws none) for a class without one or an unknown id.</summary>
+        public Sprite? ClassIcon(ContentId id) => TryGetClass(id, out var characterClass) ? Assigned(characterClass.Icon) : null;
+
+        /// <summary>The effect's icon; null (the caller draws its frame alone) for an effect without one or an unknown id.</summary>
+        public Sprite? EffectIcon(ContentId id) => _effects.TryGetValue(id, out var effect) ? Assigned(effect.Icon) : null;
+
+        /// <summary>Whether its icon gets a debuff's frame; false for an unknown id.</summary>
+        public bool IsDebuff(ContentId id) => _effects.TryGetValue(id, out var effect) && effect.IsDebuff;
+
         /// <summary>The item's display name; without one its key, for an unknown id the id, with one warning per item id.</summary>
         public string ItemName(ContentId id)
         {
@@ -121,11 +135,21 @@ namespace Pit.Presentation
             return NameOf(id, characterClass != null ? characterClass.DisplayName : null, characterClass, _classFallbackNames, "class");
         }
 
+        /// <summary>The effect's display name; without one its key, for an unknown id the id, with one warning per effect id.</summary>
+        public string EffectName(ContentId id)
+        {
+            _effects.TryGetValue(id, out var effect);
+            return NameOf(id, effect != null ? effect.DisplayName : null, effect, _effectFallbackNames, "effect");
+        }
+
         /// <summary>The item's one-line description; empty for an item without one or an unknown id.</summary>
         public string ItemDescription(ContentId id) => TryGetItem(id, out var item) ? item.Description : "";
 
         /// <summary>The skill's one-line description; empty for a skill without one or an unknown id.</summary>
         public string SkillDescription(ContentId id) => TryGetSkill(id, out var skill) ? skill.Description : "";
+
+        /// <summary>The effect's one-line description; empty for an effect without one or an unknown id.</summary>
+        public string EffectDescription(ContentId id) => _effects.TryGetValue(id, out var effect) ? effect.Description : "";
 
         /// <summary>A real null for a field left empty: the editor fills it with an object that only Unity's null check sees through.</summary>
         private Sprite? Assigned(Sprite? icon) => icon != null ? icon : null;

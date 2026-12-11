@@ -24,7 +24,7 @@ namespace Pit.UI.Groups
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             Name.color = config.TextColor;
-            FocusTip.Attach(tooltip, GroupTargetMode.Focus.ToString(), "All attack the leader's target.");
+            FocusTip.Attach(tooltip, GroupTargetMode.Focus.ToString(), "All attack the leader's target and stay near the leader.");
             DefendTip.Attach(tooltip, GroupTargetMode.Defend.ToString(), "Stay near the leader. Enemies that attack the group come first.");
             SpreadTip.Attach(tooltip, GroupTargetMode.Spread.ToString(), "Each attacks an enemy of their own.");
             Focus.onClick.AddListener(() => Clicked?.Invoke(GroupTargetMode.Focus));

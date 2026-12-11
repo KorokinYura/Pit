@@ -47,8 +47,8 @@ MonoBehaviour:
   GroupPanelWidth: 128
   GroupPanelMargin: 4
   GroupEntrySpacing: 3
-  GroupPlaceWidth: 50
-  GroupTitleGap: 4
+  MaxEffectIcons: 6
+  EffectIconPitch: 13
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
   TooltipTextWidth: 148
   TooltipGap: 2

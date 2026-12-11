@@ -7,7 +7,9 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
@@ -41,17 +43,17 @@ namespace Pit.Tests.Support
                 Ui = new UiStage();
                 Watched = new WatchedLocation(Sim.World);
                 Selection = new Selection(Sim.World, Watched);
-                var assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
-                Locations = new SendableLocations(Sim.World, assets);
+                Assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
-                Roster = new RosterReader(Sim.World, assets, Clock, new ShippedPresentation().LoadConfig());
+                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig());
                 _rig = new PresentationRig();
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, new IsoProjection(_rig.Scene), out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
                 Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
                 Tooltip.Attach(Ui.Config);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
-                View.Attach(Ui.Config, Tooltip, BarHeight);
+                View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 if (hasGroupsWindow)
@@ -79,6 +81,9 @@ namespace Pit.Tests.Support
 
         /// <summary>The bottom bar's height, as the panel is told.</summary>
         public float BarHeight => ((RectTransform)Ui.Config.BottomBarPrefab.transform).rect.height;
+
+        /// <summary>The shipped content.</summary>
+        public ContentAssetIndex Assets { get; } = null!;
 
         public WatchedLocation Watched { get; } = null!;
 
@@ -135,6 +140,12 @@ namespace Pit.Tests.Support
         public Entity Member(Entity group, int index)
         {
             return Sim.EntityManager.GetBuffer<GroupMemberEntry>(group, true)[index].Character;
+        }
+
+        /// <summary>A buff or a debuff on a character out in a location, after those it has, as if it was just put on it.</summary>
+        public void AddEffect(Entity character, string key, int ticks)
+        {
+            Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
         /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, then the panel.</summary>

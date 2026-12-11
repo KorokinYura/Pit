@@ -454,6 +454,47 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Panel.Selection.Selected, Is.EqualTo(_third));
         }
 
+        /// <summary>The watched group came back with its Recall.</summary>
+        [Test]
+        public void ClickPoolCharacter_StopsWatchingHubGroup()
+        {
+            var home = _stage.Panel.CreateGroup(1);
+            _stage.Sim.Observe(home);
+            _stage.Open();
+
+            _stage.Click(_stage.PoolRow(_second));
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Target), Is.EqualTo((SentCommandKind.ObserveGroup, Entity.Null)));
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Panel.Selection.Selected, Is.EqualTo(_second));
+        }
+
+        [Test]
+        public void GearButton_OpensGroupsWindowAtGroup()
+        {
+            var first = _stage.Panel.CreateGroup(1);
+            var second = _stage.Panel.CreateGroup(1);
+            _stage.Panel.Refresh();
+
+            _stage.Click(_stage.Panel.Shown[1].GearButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.True);
+            Assert.That(_stage.View.Settings.isActiveAndEnabled, Is.True);
+            Assert.That(_stage.Tile(second).Control.IsChosen, Is.True);
+
+            _stage.Click(_stage.Panel.Shown[0].GearButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Tile(first).Control.IsChosen, Is.True, "the open window goes to the other one");
+            Assert.That(_stage.Shown(_stage.View.Settings.Members).Single().Drawn.Character, Is.EqualTo(_stage.Panel.Member(first, 0)));
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty, "no group is watched for it");
+
+            _stage.Sim.EntityManager.DestroyEntity(second);
+            _stage.Click(_stage.Panel.Shown[1].GearButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.True, "gone since it was drawn: the Pool");
+        }
+
         [Test]
         public void ClickCharacterGoneSinceDrawn_SendsNothing()
         {

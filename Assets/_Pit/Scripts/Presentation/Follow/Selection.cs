@@ -1,8 +1,6 @@
 using Pit.Presentation.Map;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
-using Pit.Sim.Units;
 using Unity.Entities;
 
 namespace Pit.Presentation.Follow
@@ -63,7 +61,7 @@ namespace Pit.Presentation.Follow
             _pickedTick = Tick();
         }
 
-        /// <summary>The group's first member, in its order, that isn't dead, wherever the group is; Entity.Null when there is none.</summary>
+        /// <summary>The first member, in its order, of the watched group or of one in the hub that can be selected there; Entity.Null when there is none.</summary>
         public Entity FirstLivingOf(Entity group)
         {
             if (!_entityManager.HasBuffer<GroupMemberEntry>(group))
@@ -73,7 +71,7 @@ namespace Pit.Presentation.Follow
 
             foreach (var member in _entityManager.GetBuffer<GroupMemberEntry>(group, isReadOnly: true))
             {
-                if (IsLiving(member.Character))
+                if (IsCharacter(member.Character) && (_watched.IsLivingMember(member.Character) || IsInHub(member.Character)))
                 {
                     return member.Character;
                 }
@@ -124,8 +122,7 @@ namespace Pit.Presentation.Follow
 
         private bool IsSelectable(Entity character)
         {
-            return _entityManager.HasComponent<Character>(character)
-                && _entityManager.HasComponent<GroupMember>(character)
+            return IsCharacter(character)
                 && (_watched.IsLocation ? _watched.IsLivingMember(character) : IsInHub(character));
         }
 
@@ -142,13 +139,9 @@ namespace Pit.Presentation.Follow
                 || (_entityManager.HasComponent<Group>(group) && _entityManager.GetComponentData<Group>(group).Location == Entity.Null);
         }
 
-        /// <summary>Not fallen; a unit is dead before it falls.</summary>
-        private bool IsLiving(Entity character)
+        private bool IsCharacter(Entity entity)
         {
-            return _entityManager.HasComponent<Character>(character)
-                && !IsFallen(character)
-                && !(_entityManager.HasComponent<Dead>(character) && _entityManager.IsComponentEnabled<Dead>(character))
-                && !(_entityManager.HasComponent<Health>(character) && _entityManager.GetComponentData<Health>(character).Current <= 0);
+            return _entityManager.HasComponent<Character>(entity) && _entityManager.HasComponent<GroupMember>(entity);
         }
 
         private bool IsFallen(Entity character)

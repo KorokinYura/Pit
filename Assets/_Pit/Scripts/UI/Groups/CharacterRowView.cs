@@ -8,8 +8,8 @@ using UnityEngine.EventSystems;
 namespace Pit.UI.Groups
 {
     /// <summary>
-    /// One character in a list of the groups window: its name, class and level, and its health where the list
-    /// shows it. It is clicked and dragged; it writes only what changed, decides nothing and is reused for any character.
+    /// One character in a list of the groups window: its name, class and level, and its health and the leader's crown where
+    /// the list shows them. It is clicked and dragged; it writes only what changed, decides nothing and is reused for any character.
     /// </summary>
     public sealed class CharacterRowView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
@@ -22,8 +22,9 @@ namespace Pit.UI.Groups
         public FullNameTip Tip = null!;
 
         private RosterCharacter _drawn;
-        // Only a row that shows the health has one.
+        // Only a row of a group's members has these.
         private CharacterHealthView? _health;
+        private LeaderName? _leader;
         private bool _isDragged;
 
         public Action<CharacterRowView>? Clicked { get; set; }
@@ -42,6 +43,7 @@ namespace Pit.UI.Groups
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             _health = GetComponent<CharacterHealthView>();
+            _leader = GetComponent<LeaderName>();
             Tip.Attach(tooltip);
             Name.color = config.TextColor;
             Class.color = config.DisabledTextColor;
@@ -55,6 +57,12 @@ namespace Pit.UI.Groups
             if (character.Name != _drawn.Name)
             {
                 Name.SetText(character.Name.ToString());
+                Tip.Refresh();
+            }
+
+            if (_leader != null && character.IsLeader != _drawn.IsLeader)
+            {
+                _leader.Show(character.IsLeader);
                 Tip.Refresh();
             }
 

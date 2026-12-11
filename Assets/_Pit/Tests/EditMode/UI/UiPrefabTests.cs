@@ -120,8 +120,8 @@ namespace Pit.Tests.UI
                 return new[] { "GroupsWindow", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
             }
 
-            // The list, its gaps too, and the scrollbar's track.
-            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar" } : new string[0];
+            // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Icon" } : new string[0];
         }
 
         private UiConfig Config()

@@ -10,7 +10,9 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
@@ -34,6 +36,8 @@ namespace Pit.Tests.Presentation
     {
         private const int Ticks = 600;
         private const int KillTick = 100;
+        // Before the last one runs out.
+        private const int EffectTicks = 50;
 
         [Test]
         public void PresentationAndDebugReads_DoNotChangeSimulation()
@@ -83,11 +87,11 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, readsLocations: true), Is.EqualTo(RunWatchedField(withReads: false)));
         }
 
-        /// <summary>The panel draws every frame a group that fights and loses a member.</summary>
+        /// <summary>The panel draws every frame a group that fights and loses a member, with an effect on the other.</summary>
         [Test]
         public void GroupPanelFrame_LeavesStateHash()
         {
-            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPanel: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPanel: true, hasEffect: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, hasEffect: true)));
         }
 
         /// <summary>The groups window open too, its pool view and then its create view.</summary>
@@ -151,12 +155,13 @@ namespace Pit.Tests.Presentation
             var target = entityManager.GetComponentTypeHandle<EnemyTarget>(true);
             var ids = entityManager.GetComponentTypeHandle<PersistentId>(true);
             var location = entityManager.GetComponentTypeHandle<Location>(true);
+            var effects = entityManager.GetBufferTypeHandle<ActiveEffect>(true);
             var unit = entityManager.GetChunk(hero);
             var locationChunk = entityManager.GetChunk(entityManager.GetComponentData<Group>(group).Location);
             var groupChunk = entityManager.GetChunk(group);
             var versions = new List<uint>
             {
-                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref dead),
+                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref effects), unit.GetChangeVersion(ref dead),
                 groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics), groupChunk.GetChangeVersion(ref ids),
                 locationChunk.GetChangeVersion(ref location),
                 entityManager.GetChunk(enemy).GetChangeVersion(ref target),
@@ -166,13 +171,14 @@ namespace Pit.Tests.Presentation
             var member = entityManager.GetComponentTypeHandle<GroupMember>(true);
             var stats = entityManager.GetComponentTypeHandle<FinalStats>(true);
             var fallen = entityManager.GetComponentTypeHandle<Fallen>(true);
+            var rejoining = entityManager.GetComponentTypeHandle<Rejoining>(true);
             foreach (var character in new[] { hero, pooled })
             {
                 var chunk = entityManager.GetChunk(character);
                 versions.AddRange(new[]
                 {
                     chunk.GetChangeVersion(ref characters), chunk.GetChangeVersion(ref name), chunk.GetChangeVersion(ref member),
-                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref fallen), chunk.GetChangeVersion(ref ids),
+                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref fallen), chunk.GetChangeVersion(ref rejoining), chunk.GetChangeVersion(ref ids),
                 });
             }
 
@@ -198,7 +204,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
@@ -242,6 +248,11 @@ namespace Pit.Tests.Presentation
                     if (killsMember && tick == KillTick)
                     {
                         sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = member, Amount = 100000 });
+                    }
+
+                    if (hasEffect && tick % EffectTicks == 0)
+                    {
+                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000 });
                     }
 
                     sim.Tick();
@@ -291,6 +302,7 @@ namespace Pit.Tests.Presentation
                         Assert.That(entry.Group, Is.EqualTo(group), "the panel shows the group");
                         Assert.That(entry.Frame.sprite, Is.SameAs(entry.Watched), "as the watched one");
                         Assert.That(entry.Members[1].Dead.enabled, Is.True, "its dead member marked");
+                        Assert.That(entry.EffectRows[0].Icons.Any(icon => icon.gameObject.activeInHierarchy), Is.True, "its living one's effect shown");
                     }
 
                     if (readsWindow)

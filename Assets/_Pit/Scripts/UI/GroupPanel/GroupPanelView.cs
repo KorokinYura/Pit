@@ -27,8 +27,10 @@ namespace Pit.UI.GroupPanel
 
         private readonly List<GroupEntryView> _groups = new List<GroupEntryView>();
         private UiConfig _config = null!;
+        private ContentAssetIndex _assets = null!;
         private Tooltip _tooltip = null!;
         private uint _version;
+        private uint _hiddenVersion;
         private Entity _watched;
 
         /// <summary>Every entry made so far; those past the groups are hidden.</summary>
@@ -42,11 +44,17 @@ namespace Pit.UI.GroupPanel
 
         public Action<Entity>? MemberClicked { get; set; }
 
+        public Action<Entity>? SettingsAsked { get; set; }
+
+        /// <summary>The player hides or shows the effects of the group with this PersistentId.</summary>
+        public Action<ulong>? EffectsToggled { get; set; }
+
         /// <summary>Places it and wires everything; once, before the first draw.</summary>
         /// <param name="barHeight">The bottom bar's height, which it stays above.</param>
-        public void Attach(UiConfig config, Tooltip tooltip, float barHeight)
+        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, float barHeight)
         {
             _config = config;
+            _assets = assets;
             _tooltip = tooltip;
             float margin = config.GroupPanelMargin;
             var rect = (RectTransform)transform;
@@ -60,16 +68,20 @@ namespace Pit.UI.GroupPanel
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
         }
 
-        /// <summary>Draws the groups when they or the watched one (<see cref="Entity.Null"/>: none) changed since the last draw.</summary>
-        public void Draw(ObservableData<RosterSnapshot> data, Entity watched)
+        /// <summary>
+        /// Draws the groups when they, the watched one (<see cref="Entity.Null"/>: none) or the hidden effects changed since
+        /// the last draw.
+        /// </summary>
+        public void Draw(ObservableData<RosterSnapshot> data, Entity watched, HiddenEffects hidden)
         {
-            if (data.Version == _version && watched == _watched)
+            if (data.Version == _version && watched == _watched && hidden.Version == _hiddenVersion)
             {
                 return;
             }
 
             _version = data.Version;
             _watched = watched;
+            _hiddenVersion = hidden.Version;
             var roster = data.Value;
             for (int i = 0; i < roster.Groups.Count; i++)
             {
@@ -79,7 +91,7 @@ namespace Pit.UI.GroupPanel
                 }
 
                 var group = roster.Groups[i];
-                _groups[i].Show(roster, group, group.Group == watched);
+                _groups[i].Show(roster, group, group.Group == watched, !hidden.Has(group.Id));
             }
 
             for (int i = roster.Groups.Count; i < _groups.Count; i++)
@@ -96,18 +108,20 @@ namespace Pit.UI.GroupPanel
         private void MakeGroup()
         {
             var group = _groups.Count == 0 ? FirstGroup : Instantiate(_config.GroupPanelPrefab.FirstGroup, FirstGroup.transform.parent, false);
-            group.Attach(_config);
+            group.Attach(_config, _assets, _tooltip, (RectTransform)transform);
             group.Clicked = clicked => GroupClicked?.Invoke(clicked.Group);
             group.MemberClicked = member => MemberClicked?.Invoke(member.Drawn.Character);
+            group.GearClicked = clicked => SettingsAsked?.Invoke(clicked.Group);
+            group.EffectsClicked = clicked => EffectsToggled?.Invoke(clicked.GroupId);
             group.MemberHovered = OnMemberHovered;
             _groups.Add(group);
         }
 
-        private void OnMemberHovered(MemberEntryView member, bool isOver)
+        private void OnMemberHovered(MemberEntryView member, EffectsRowView effects, bool isOver)
         {
             if (isOver)
             {
-                _tooltip.ShowBeside(member.Rect, (RectTransform)transform, member.Name.text, Describe(member.Drawn));
+                _tooltip.ShowBeside(member.Rect, effects.HasIcons ? effects.Rect : (RectTransform)transform, member.Name.text, Describe(member.Drawn));
             }
             else
             {
@@ -118,7 +132,7 @@ namespace Pit.UI.GroupPanel
         private string Describe(in RosterCharacter member)
         {
             string health = member.IsDead ? "Dead" : $"Health: {member.Health} / {member.MaxHealth}";
-            return $"{member.DescribeClass()}\n{health}";
+            return $"{member.DescribeClass()}\nExperience: {member.Xp}/{member.XpToNext}\n{health}";
         }
     }
 }

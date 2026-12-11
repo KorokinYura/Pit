@@ -3040,8 +3040,18 @@
       "padding": 5,
       "gap": 3,
       "title": {
-        "h": 12,
-        "note": "the name left, the place right (colors.text.text since Task 10c), icon_combat 16x16 at the right end when in combat, the place just left of it"
+        "h": 30,
+        "name": {
+          "y": -2,
+          "h": 16,
+          "right": 27
+        },
+        "place": {
+          "y": 14,
+          "h": 16,
+          "right": 18
+        },
+        "note": "two lines: the name, with the two small buttons at its right; below it the place (colors.text.text) and, in combat, icon_combat 16x16 at the right end; both texts end with an ellipsis when too long"
       },
       "member": {
         "h": 28,
@@ -3100,7 +3110,7 @@
         ],
         "size": 12,
         "y": 0,
-        "note": "on the entry's title row, right end, gear rightmost, the effects toggle left of it, icon_combat left of them"
+        "note": "on the entry's title row, right end, gear rightmost, the effects toggle 1 left of it"
       }
     }
   },
@@ -3116,11 +3126,17 @@
       "sprite": "tile",
       "first": "Pool (text)",
       "last": "+ (icon_add)",
-      "note": "one row, scrolls sideways; a group tile: name, place, member count, icon_combat or icon_dead"
+      "scrollBar": {
+        "y": 46,
+        "h": 12,
+        "right": 96
+      },
+      "note": "the Pool and the + stand at the ends of the row; the groups' tiles scroll sideways between them, the scroll bar (scroll_track, scroll_thumb) under them when they don't fit, left of the Active line; a group tile: name, place (colors.text.disabled), member count, icon_combat or icon_dead"
     },
     "active": {
-      "y": 48,
-      "h": 12,
+      "y": 46,
+      "w": 92,
+      "h": 16,
       "note": "Active: N / limit, right aligned, colors.text.digits"
     },
     "body": {
@@ -3136,7 +3152,7 @@
       "note": "name, class, level; in the member list also bar_back_small + bar_health_small (60 px) and icon_dead"
     },
     "settings": {
-      "name": "text_field (h 14)",
+      "name": "text_field (h 16)",
       "modes": [
         "mode_focus",
         "mode_defend",

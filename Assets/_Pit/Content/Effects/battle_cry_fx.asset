@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
   m_Name: battle_cry_fx
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Battle cry
+  Description: Raises Attack.
+  Icon: {fileID: 21300000, guid: 004211a5d31174544a0b80059c363bff, type: 3}
   IsDebuff: 0
   DurationTicks: 100
   Modifiers:

@@ -8,6 +8,7 @@ using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -58,6 +59,30 @@ namespace Pit.Tests.Presentation
             Object.DestroyImmediate(_catalog);
             Object.DestroyImmediate(_config);
             _sim.Dispose();
+        }
+
+        /// <summary>The one group's leader; Entity.Null when nobody leads.</summary>
+        private Entity Leader()
+        {
+            return Snapshot.Members.Where(member => member.IsLeader).Select(member => member.Character).SingleOrDefault();
+        }
+
+        /// <summary>The time left of the character's first effect.</summary>
+        private void Count(Entity character, int ticks)
+        {
+            var effects = _sim.EntityManager.GetBuffer<ActiveEffect>(character);
+            var effect = effects[0];
+            effect.RemainingTicks = ticks;
+            effects[0] = effect;
+        }
+
+        private void Frames(Entity character)
+        {
+            for (int ticks = 100; ticks > 0; ticks--)
+            {
+                Count(character, ticks);
+                Read();
+            }
         }
 
         private RosterSnapshot Snapshot => _reader.Snapshot.Value;
@@ -304,6 +329,81 @@ namespace Pit.Tests.Presentation
             Read();
 
             Assert.That(Snapshot.Groups, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>As GroupLeaders picks it: alive there and not on its way back, else the first alive.</summary>
+        [Test]
+        public void Leader_InALocation_AsTheSimulationPicksIt()
+        {
+            var members = new[] { Hire("a"), Hire("b"), Hire("c") };
+            var group = _sim.CreateGroup(members);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[0]), "the first one in the hub");
+
+            _sim.SendGroup(group, "arena");
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[0]));
+            _sim.Reorder(group, members[1], members[0], members[2]);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[1]), "the new first one");
+
+            _sim.EntityManager.SetComponentEnabled<Rejoining>(members[1], true);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[0]), "the first one is on its way back");
+            _sim.EntityManager.SetComponentEnabled<Rejoining>(members[0], true);
+            _sim.EntityManager.SetComponentEnabled<Rejoining>(members[2], true);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[1]), "everyone is on the way");
+            foreach (var member in members)
+            {
+                _sim.EntityManager.SetComponentEnabled<Rejoining>(member, false);
+            }
+
+            _sim.RequestDamage(members[1], 100000);
+            Tick();
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[0]), "the first one is dead");
+            _sim.RequestDamage(members[0], 100000);
+            _sim.RequestDamage(members[2], 100000);
+            Tick();
+            Read();
+            Assert.That(Leader(), Is.EqualTo(Entity.Null), "nobody is alive");
+        }
+
+        [Test]
+        public void RosterReader_EffectsAndXp_NoAllocationSteadyState()
+        {
+            var hero = GroupInArena(out _);
+            Add<EffectAsset>("poison").IsDebuff = true;
+            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config);
+            var character = _sim.EntityManager.GetComponentData<Character>(hero);
+            character.Xp = 7;
+            _sim.EntityManager.SetComponentData(hero, character);
+            var effects = _sim.EntityManager.GetBuffer<ActiveEffect>(hero);
+            effects.Add(new ActiveEffect { EffectId = new ContentId("rage_fx"), RemainingTicks = 20 });
+            effects.Add(new ActiveEffect { EffectId = new ContentId("poison"), RemainingTicks = 21 });
+            Read();
+
+            var member = Snapshot.Members[0];
+            Assert.That(member.Xp, Is.EqualTo(7));
+            Assert.That(member.XpToNext, Is.EqualTo(_sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1)));
+            Assert.That(member.ClassId, Is.EqualTo(new ContentId("warrior")));
+            Assert.That(member.EffectCount, Is.EqualTo(2));
+            Assert.That(Snapshot.EffectOf(member, 0), Is.EqualTo(new RosterEffect(new ContentId("rage_fx"), false, 2)), "20 ticks, 10 a second");
+            Assert.That(Snapshot.EffectOf(member, 1), Is.EqualTo(new RosterEffect(new ContentId("poison"), true, 3)), "rounded up");
+
+            uint version = _reader.Snapshot.Version;
+            Count(hero, 19);
+            Read();
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version), "the same second");
+            Count(hero, 100);
+            Read();
+            Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+            // The spare snapshot's lists are warm too.
+            Frames(hero);
+            version = _reader.Snapshot.Version;
+            Assert.That(() => Frames(hero), Is.Not.AllocatingGCMemory());
+            Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version + 5), "the seconds kept changing");
         }
 
         [Test]
