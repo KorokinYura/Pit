@@ -31,7 +31,7 @@ namespace Pit.UI.Common
         /// <summary>The name's color: the rarity's.</summary>
         public Color ColorOf(in ShownItem item)
         {
-            return _assets.TryGetItem(item.Id, out var asset) ? _config.RarityColors[(int)asset.Rarity / 10] : _config.DigitColor;
+            return _assets.TryGetItem(item.Id, out var asset) ? _config.ColorOf(asset.Rarity) : _config.DigitColor;
         }
 
         /// <summary>Writes everything under the name, a line each, in place of what the text held.</summary>
@@ -87,7 +87,8 @@ namespace Pit.UI.Common
 
             if (percent != 0)
             {
-                BeginModifier(text, stat, percent).Append(percent).Append('%');
+                // On a stat written as a percent, "+10%" is ten more of it.
+                BeginModifier(text, stat, percent).Append(percent).Append(stat.Format == StatFormat.Whole ? "%" : "% of total");
             }
         }
 

@@ -132,8 +132,6 @@ namespace Pit.UI.BottomBar
             RejectionText.color = config.TextColor;
             CooldownText.color = config.TextColor;
             MakeSlots(config.SlotsPerPage);
-            PutOverWindows(Rejection);
-            PutOverWindows(CooldownLine);
             PageUp.onClick.AddListener(() => PageTurned?.Invoke(1));
             PageDown.onClick.AddListener(() => PageTurned?.Invoke(-1));
             PageUpHover.Entered = () => ArrowHovered?.Invoke(1);
@@ -144,6 +142,16 @@ namespace Pit.UI.BottomBar
             Lock.Padlock.Control.onClick.AddListener(() => LockToggled?.Invoke());
             Lock.Hovered = OnLockHovered;
             Switch.Toggled = () => AutoToggled?.Invoke();
+        }
+
+        /// <summary>
+        /// Puts the lines right over the windows' layer, so they aren't under the bar, which is under the windows; what shows
+        /// over the windows makes itself the canvas's last and is over the lines too.
+        /// </summary>
+        public void PutLinesOver(Transform windows)
+        {
+            PutOver(windows, Rejection);
+            PutOver(windows, CooldownLine);
         }
 
         /// <summary>Draws the snapshot's page when either changed since the last draw.</summary>
@@ -199,7 +207,7 @@ namespace Pit.UI.BottomBar
         public void ShowRejection(string reason)
         {
             RejectionText.SetText(reason);
-            ShowLine(Rejection);
+            Rejection.SetActive(true);
             PlaceLines();
         }
 
@@ -216,7 +224,7 @@ namespace Pit.UI.BottomBar
         public void ShowCooldown(string name, int seconds)
         {
             CooldownText.SetText($"{name}: {seconds} s");
-            ShowLine(CooldownLine);
+            CooldownLine.SetActive(true);
             PlaceLines();
         }
 
@@ -360,21 +368,14 @@ namespace Pit.UI.BottomBar
             return _looks.LookOf(slot.SkillId, slot.ItemId, count, slot.CooldownLeft, !slot.CanBeUsed);
         }
 
-        /// <summary>The lines over the bar are drawn over the windows too, so they are not under the bar, which is under them.</summary>
-        private void PutOverWindows(GameObject line)
+        private void PutOver(Transform windows, GameObject line)
         {
             var rect = (RectTransform)line.transform;
-            rect.SetParent(transform.parent, false);
+            rect.SetParent(windows.parent, false);
+            rect.SetSiblingIndex(windows.GetSiblingIndex() + 1);
             // The bar stands at the middle of the bottom edge.
             rect.anchorMin = Bar.anchorMin;
             rect.anchorMax = Bar.anchorMax;
-        }
-
-        private void ShowLine(GameObject line)
-        {
-            line.SetActive(true);
-            // A window layer made since may be over it.
-            line.transform.SetAsLastSibling();
         }
 
         /// <summary>Stacks the lines on show over the bar, the reason's first, and the tooltip over them.</summary>
@@ -478,7 +479,7 @@ namespace Pit.UI.BottomBar
             var slot = _drawn[place];
             if (slot.IsEmpty)
             {
-                _tooltip.Hide();
+                _tooltip.ShowNothing(_slots[place].Rect);
             }
             else if (slot.ItemId.IsNone)
             {

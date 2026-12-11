@@ -15,17 +15,17 @@ namespace Pit.Presentation.Roster
             _entityManager = world.EntityManager;
         }
 
-        /// <summary>Its unit's health; without a unit, in the hub, a character is whole, or has none when it is fallen.</summary>
-        public (int Current, int Max) Read(Entity character)
+        /// <summary>Its unit's health, and whether it is fallen; without a unit, in the hub, a character is whole, or has none when it is fallen.</summary>
+        public (int Current, int Max, bool IsFallen) Read(Entity character)
         {
+            bool isFallen = _entityManager.HasComponent<Fallen>(character) && _entityManager.IsComponentEnabled<Fallen>(character);
             int max = _entityManager.GetComponentData<FinalStats>(character).Value.MaxHp;
             if (_entityManager.HasComponent<Health>(character))
             {
-                return (_entityManager.GetComponentData<Health>(character).Current, max);
+                return (_entityManager.GetComponentData<Health>(character).Current, max, isFallen);
             }
 
-            bool isFallen = _entityManager.HasComponent<Fallen>(character) && _entityManager.IsComponentEnabled<Fallen>(character);
-            return (isFallen ? 0 : max, max);
+            return (isFallen ? 0 : max, max, isFallen);
         }
     }
 }

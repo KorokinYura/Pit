@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -121,5 +122,11 @@ namespace Pit.UI
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]
         public int GroupNameMaxLength;
+
+        /// <summary>An item's color by its rarity.</summary>
+        public Color ColorOf(ItemRarity rarity)
+        {
+            return RarityColors[(int)rarity / 10];
+        }
     }
 }

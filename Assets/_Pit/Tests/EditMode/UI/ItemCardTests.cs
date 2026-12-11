@@ -70,9 +70,48 @@ namespace Pit.Tests.UI
             tooltips.Show(other, other, _slot.Item);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
 
-            Card.TryClose();
             tooltips.Show(_slot.Rect, _slot.Rect, _slot.Item);
+            Card.TryClose();
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True, "back under the resting pointer");
             Assert.That(_stage.Parts.Tooltip.Hovered, Is.SameAs(_slot.Rect));
+
+            Card.Open(_slot);
+            _stage.Parts.Tooltip.Hide();
+            Card.TryClose();
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False, "the pointer left");
+
+            tooltips.Show(_slot.Rect, _slot.Rect, _slot.Item);
+            Card.Open(_slot);
+            _slot.Rect.gameObject.SetActive(false);
+            Card.Sync();
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False, "its slot is gone");
+        }
+
+        [Test]
+        public void Card_PadlockTakesItsRoomOnce()
+        {
+            Card.Open(_slot);
+            float locked = Card.Box.NameWidth.preferredWidth;
+            _slot.CanLock = false;
+            Card.Open(_slot);
+
+            Assert.That(locked - Card.Box.NameWidth.preferredWidth, Is.EqualTo(Card.LockRoom).Within(1f));
+        }
+
+        [TestCase(800f, 600f, 1f)]
+        [TestCase(1000f, 600f, 2f)]
+        public void Card_ClosesWhenTheScreenChanges(float width, float height, float scale)
+        {
+            Card.Open(_slot);
+            Card.Sync();
+            Assert.That(Card.IsOpen, Is.True, "precondition");
+
+            var canvas = (RectTransform)_stage.Ui.Canvas.transform;
+            canvas.sizeDelta = new Vector2(width, height);
+            canvas.localScale = Vector3.one * scale;
+            Card.Sync();
+
+            Assert.That(Card.IsOpen, Is.False);
         }
 
         [Test]

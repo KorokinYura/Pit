@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
@@ -90,6 +91,16 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Prefabs_ControlsHaveNoNavigation()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                var modes = prefab.GetComponentsInChildren<Selectable>(true).Select(control => control.navigation.mode);
+                Assert.That(modes, Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None), prefab.name);
+            }
+        }
+
+        [Test]
         public void GroupsWindow_IsShipped()
         {
             var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Groups).Prefab;
@@ -126,16 +137,17 @@ namespace Pit.Tests.UI
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
         }
 
-        /// <summary>The bar is under the windows; what it says is not.</summary>
+        /// <summary>The bar is under the windows; what it says is not, but it is under what lies over them.</summary>
         [Test]
         public void RejectionAndCooldownLines_OverWindows()
         {
             using var stage = new BottomBarStage();
-            var id = stage.Ui.Add(1010, WindowKind.Global);
-            using var windows = stage.Ui.CreateStack();
-            var window = (TestWindow)windows.Open(id);
-            var layer = window.View.transform.parent;
+            var layer = stage.Ui.Canvas.transform.Find("Windows");
+            var slot = stage.View.Slots[0];
+            stage.Parts.Card.Open(new TestCardSlot(slot) { Item = new ShownItem(new ContentId("iron_sword")) });
+            stage.Parts.Confirm.Ask(stage.View, "Title", "Question?", () => { });
 
+            stage.Tooltip.Show(slot.Rect, slot.Rect, "Name", "Description");
             stage.View.ShowRejection("A refusal.");
             stage.View.ShowCooldown("Battle Cry", 12);
 
@@ -143,6 +155,10 @@ namespace Pit.Tests.UI
             {
                 Assert.That(line.transform.parent, Is.SameAs(layer.parent), line.name);
                 Assert.That(line.transform.GetSiblingIndex(), Is.GreaterThan(layer.GetSiblingIndex()), line.name);
+                foreach (var over in new Component[] { stage.Parts.Card, stage.Parts.Confirm, stage.Parts.Tooltip })
+                {
+                    Assert.That(line.transform.GetSiblingIndex(), Is.LessThan(over.transform.GetSiblingIndex()), $"{line.name} under {over.name}");
+                }
             }
         }
 

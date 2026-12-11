@@ -80,7 +80,12 @@ namespace Pit.UI.Common
             if (rect.sizeDelta != size)
             {
                 rect.sizeDelta = size;
-                rect.pivot = sprite.pivot / size;
+            }
+
+            var pivot = sprite.pivot / size;
+            if (rect.pivot != pivot)
+            {
+                rect.pivot = pivot;
             }
         }
     }

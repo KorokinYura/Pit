@@ -72,12 +72,21 @@ namespace Pit.UI.Common
             return true;
         }
 
-        /// <summary>Every frame: closes with what asked.</summary>
+        /// <summary>Every frame: closes with what asked, and stays in the middle of a screen that changes.</summary>
         public void Sync()
         {
-            if (IsOpen && (_asker == null || !_asker.gameObject.activeInHierarchy))
+            if (!IsOpen)
+            {
+                return;
+            }
+
+            if (_asker == null || !_asker.gameObject.activeInHierarchy)
             {
                 Close();
+            }
+            else
+            {
+                Center();
             }
         }
 

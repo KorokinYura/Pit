@@ -92,6 +92,20 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Portrait_TemplateOfTheSheetsSize_PivotAtTheFeet()
+        {
+            var sprite = _rig.ShippedBodyOf(_sim, _hero).Idle.Frames[0];
+            _portrait = CreatePortrait();
+            _portrait.Template.rectTransform.sizeDelta = sprite.rect.size;
+            _look = new PortraitLook(_styler, _rig.Config, _ui.Config, _portrait);
+
+            Show();
+
+            var rect = Layer(UnitLayer.Body).rectTransform;
+            Assert.That(rect.pivot * rect.sizeDelta, Is.EqualTo(sprite.pivot));
+        }
+
+        [Test]
         public void Portrait_SiblingOrderFollowsLayerOrder()
         {
             var order = _rig.Config.LayerOrder.Select(layer => Layer(layer).transform.GetSiblingIndex());

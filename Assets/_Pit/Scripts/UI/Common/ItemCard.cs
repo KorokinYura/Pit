@@ -5,8 +5,8 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// The one item card: the details of the item in a clicked slot, beside it, with a padlock where the slot can be locked.
-    /// It closes on a press elsewhere (which still does what it does), on Esc, and when its slot holds something else or
-    /// is gone. The slot's tooltip doesn't show meanwhile.
+    /// It closes on a press elsewhere (which still does what it does), on Esc, when the screen changes, and when its slot
+    /// holds something else or is gone. The slot's tooltip doesn't show meanwhile.
     /// </summary>
     public sealed class ItemCard : MonoBehaviour
     {
@@ -20,8 +20,13 @@ namespace Pit.UI.Common
         private ItemText _text = null!;
         private ICardSlot? _slot;
         private ShownItem _item;
+        // The canvas it was placed on.
+        private Vector2 _canvasSize;
+        private float _canvasScale;
 
         public bool IsOpen => _slot != null;
+
+        private RectTransform Canvas => (RectTransform)transform.parent;
 
         /// <summary>Once, before it is shown.</summary>
         public void Attach(UiConfig config, Tooltip tooltip, ItemText text)
@@ -43,9 +48,10 @@ namespace Pit.UI.Common
 
             _slot = slot;
             _tooltip.Quiet = slot.Rect;
-            _tooltip.Hide();
             Lock.gameObject.SetActive(slot.CanLock);
             Box.LeaveRoom(slot.CanLock ? LockRoom : 0f);
+            _canvasSize = Canvas.rect.size;
+            _canvasScale = Canvas.localScale.x;
             Draw(slot.Item);
         }
 
@@ -80,7 +86,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (!IsCurrent(_slot))
+            if (!IsCurrent(_slot) || Canvas.rect.size != _canvasSize || Canvas.localScale.x != _canvasScale)
             {
                 TryClose();
             }

@@ -194,7 +194,7 @@ namespace Pit.Presentation.Roster
         private RosterCharacter ReadCharacter(Entity entity, ulong id, bool isLeader, in SimConfig config, in LevelingRules leveling)
         {
             var character = _entityManager.GetComponentData<Character>(entity);
-            var (health, maxHealth) = _health.Read(entity);
+            var (health, maxHealth, isFallen) = _health.Read(entity);
             int firstEffect = _next.Effects.Count;
             int effectCount = ReadEffects(entity, config.TicksPerSecond);
             return new RosterCharacter(
@@ -208,7 +208,7 @@ namespace Pit.Presentation.Roster
                 leveling.CalculateXpToNextLevel(character.Level),
                 health,
                 maxHealth,
-                IsFallen(entity),
+                isFallen,
                 isLeader,
                 firstEffect,
                 effectCount);

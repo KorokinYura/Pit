@@ -404,6 +404,34 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.IsDragIconShown, Is.False);
         }
 
+        /// <summary>At once after a drop, and not when a line over the bar comes or goes later.</summary>
+        [Test]
+        public void Tooltip_BackAfterADrop()
+        {
+            _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
+            _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry");
+            _stage.Refresh();
+            _stage.Unlock();
+            var (dragged, target) = (_stage.View.Slots[0], _stage.View.Slots[1]);
+            _stage.Hover(dragged);
+            string potion = _stage.Tooltip.Name.text;
+            _stage.BeginDrag(dragged);
+            ExecuteEvents.Execute(dragged.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            _stage.Hover(target);
+            _stage.View.ShowRejection("A refusal.");
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "precondition: something is dragged");
+
+            _stage.DropOn(dragged, target);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            _stage.SetSlot(_stage.Hero, 1);
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "the slot was emptied");
+            _stage.SetSlot(_stage.Hero, 1, itemKey: "rage_potion");
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, "and filled");
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(potion));
+        }
+
         [Test]
         public void Lock_LooksAsItIs_TooltipSaysWhatItDoes()
         {

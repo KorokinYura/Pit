@@ -87,7 +87,7 @@ namespace Pit.Tests.UI
             Panel.Refresh();
             Assert.That(Panel.Windows.IsOpen(WindowId.Groups), Is.False);
             var actions = Panel.Controls.Actions!.World;
-            foreach (var (key, action) in new[] { (Key.Space, actions.ToggleAuto), (Key.F, actions.Follow) })
+            foreach (var (key, action) in new[] { (Key.Space, actions.ToggleAuto), (Key.F, actions.Follow), (Key.Digit1, Panel.Controls.Actions.Ui.Slot1) })
             {
                 input.Release();
                 input.Press(key);
@@ -167,6 +167,14 @@ namespace Pit.Tests.UI
                 Assert.That(text.isTextOverflowing, Is.False, text.name);
             }
 
+            AssertCentered();
+            ((RectTransform)Panel.Ui.Canvas.transform).sizeDelta = new Vector2(683f, 384f);
+            Confirm.Sync();
+            AssertCentered();
+        }
+
+        private void AssertCentered()
+        {
             var middle = Confirm.Box.TransformPoint(Confirm.Box.rect.center) - Panel.Ui.Canvas.transform.position;
             Assert.That(middle.magnitude, Is.LessThanOrEqualTo(1f), "in the middle of the screen");
         }

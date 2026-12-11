@@ -7,6 +7,7 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Common;
 using Pit.UI.Windowing;
 using VContainer;
 using VContainer.Unity;
@@ -25,11 +26,11 @@ namespace Pit.Tests.UI
             Assert.That(loops.IndexOf(typeof(UiLoop)), Is.GreaterThan(loops.IndexOf(typeof(PresentationLoop))));
         }
 
-        /// <summary>It takes a press before the EventSystem hands it to the pressed control: VContainer ticks before the scripts' Update.</summary>
+        /// <summary>They take a press before the EventSystem hands it to the pressed control: VContainer ticks before the scripts' Update.</summary>
         [Test]
-        public void WindowFocus_RunsInUpdate()
+        public void PressReaders_RunInUpdate()
         {
-            Assert.That(LoopsOf<ITickable>(), Has.Member(typeof(WindowFocus)));
+            Assert.That(LoopsOf<ITickable>(), Has.Member(typeof(WindowFocus)).And.Member(typeof(ItemCardDismissal)));
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

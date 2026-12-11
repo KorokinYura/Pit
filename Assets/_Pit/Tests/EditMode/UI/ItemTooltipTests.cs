@@ -76,7 +76,20 @@ namespace Pit.Tests.UI
             tooltips.Refresh(_slot, default);
             Assert.That(Tooltip.gameObject.activeSelf, Is.False, "emptied");
             tooltips.Refresh(_slot, new ShownItem(_stage.Ring));
-            Assert.That(Tooltip.gameObject.activeSelf, Is.False, "hidden ones stay hidden");
+            Assert.That(Tooltip.gameObject.activeSelf, Is.True, "filled again under the resting pointer");
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
+
+            Tooltip.Hide();
+            tooltips.Refresh(_slot, new ShownItem(_stage.Sword));
+            Assert.That(Tooltip.gameObject.activeSelf, Is.False, "the pointer left");
+        }
+
+        /// <summary>A stat written as a percent: the percent of it reads unlike the points of it.</summary>
+        [Test]
+        public void PercentStat_FlatAndPercent_ReadApart()
+        {
+            Show(new ShownItem(_stage.SwiftRing));
+            AssertBody("Common", "Equipment: ring", "Attack speed +10%", "Attack speed +10% of total", "About the Swift ring.", "Price 120");
         }
 
         [Test]

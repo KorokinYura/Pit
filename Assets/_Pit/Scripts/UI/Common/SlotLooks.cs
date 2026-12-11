@@ -48,7 +48,7 @@ namespace Pit.UI.Common
         {
             if (_assets.TryGetItem(item, out var asset))
             {
-                return _config.RarityColors[(int)asset.Rarity / 10];
+                return _config.ColorOf(asset.Rarity);
             }
 
             var role = RoleOf(skill);

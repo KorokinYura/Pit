@@ -46,6 +46,9 @@ namespace Pit.UI.Windowing
             }
         }
 
+        /// <summary>The canvas's child all windows are in.</summary>
+        public Transform Layer => _layer;
+
         /// <summary>Opens a window, or focuses the open one.</summary>
         public IWindow Open(WindowId id, Entity character = default)
         {

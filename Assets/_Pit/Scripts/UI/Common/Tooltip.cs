@@ -22,10 +22,12 @@ namespace Pit.UI.Common
         private readonly Vector3[] _corners = new Vector3[4];
         private readonly StringBuilder _text = new StringBuilder();
         private UiConfig _config = null!;
-        private float _nameRoom;
+        // Whether there is something to show about what is hovered.
+        private bool _hasText;
         private bool _isSilent;
+        private RectTransform? _quiet;
 
-        /// <summary>What it shows something about; null while hidden.</summary>
+        /// <summary>What the pointer rests on, by the last who showed something about it; also while it shows nothing.</summary>
         public RectTransform? Hovered { get; private set; }
 
         /// <summary>While it is, nothing shows it: something is dragged.</summary>
@@ -35,15 +37,20 @@ namespace Pit.UI.Common
             set
             {
                 _isSilent = value;
-                if (value)
-                {
-                    Hide();
-                }
+                Appear();
             }
         }
 
         /// <summary>What it shows nothing about: its item's card is open; null for none.</summary>
-        public RectTransform? Quiet { get; set; }
+        public RectTransform? Quiet
+        {
+            get => _quiet;
+            set
+            {
+                _quiet = value;
+                Appear();
+            }
+        }
 
         public void Attach(UiConfig config)
         {
@@ -55,7 +62,6 @@ namespace Pit.UI.Common
         /// <summary>Keeps this much free right of the name.</summary>
         public void LeaveRoom(float width)
         {
-            _nameRoom = width;
             Name.margin = new Vector4(Name.margin.x, Name.margin.y, width, Name.margin.w);
         }
 
@@ -68,39 +74,50 @@ namespace Pit.UI.Common
         /// <summary>The same, with a colored name.</summary>
         public void Show(RectTransform hovered, RectTransform over, string name, Color nameColor, StringBuilder body)
         {
-            if (TryWrite(hovered, name, nameColor, body))
-            {
-                Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
-            }
+            Write(hovered, name, nameColor, body);
+            Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(over, TopLeft).y + _config.TooltipGap));
+            Appear();
         }
 
         /// <summary>Shows it whole on the canvas, down from the top of what is hovered, right of a rect it must not cover.</summary>
         public void ShowBeside(RectTransform hovered, RectTransform beside, string name, string description)
         {
-            if (TryWrite(hovered, name, _config.DigitColor, TextOf(description)))
-            {
-                PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
-            }
+            Write(hovered, name, _config.DigitColor, TextOf(description));
+            PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
+            Appear();
         }
 
         /// <summary>Shows it whole on the canvas, down from the top of what it is about, right of it or, without room there, left of it.</summary>
         public void ShowAside(RectTransform about, string name, Color nameColor, StringBuilder body)
         {
-            if (!TryWrite(about, name, nameColor, body))
-            {
-                return;
-            }
-
+            Write(about, name, nameColor, body);
             float width = ((RectTransform)transform).rect.width;
             float right = CornerOf(about, TopRight).x + _config.TooltipGap;
             bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
             PlaceBelowTop(about, isRight ? right : CornerOf(about, TopLeft).x - _config.TooltipGap - width);
+            Appear();
         }
 
+        /// <summary>The pointer rests on something with nothing to say for now.</summary>
+        public void ShowNothing(RectTransform hovered)
+        {
+            Hovered = hovered;
+            _hasText = false;
+            Appear();
+        }
+
+        /// <summary>The pointer left what was hovered.</summary>
         public void Hide()
         {
             Hovered = null;
-            gameObject.SetActive(false);
+            Appear();
+        }
+
+        /// <summary>Shown while it has something to say and may.</summary>
+        private void Appear()
+        {
+            bool isThere = Hovered != null && Hovered.gameObject.activeInHierarchy;
+            gameObject.SetActive(isThere && _hasText && !IsSilent && Hovered != Quiet);
         }
 
         private StringBuilder TextOf(string text)
@@ -108,31 +125,26 @@ namespace Pit.UI.Common
             return _text.Clear().Append(text);
         }
 
-        private bool TryWrite(RectTransform hovered, string name, Color nameColor, StringBuilder body)
+        /// <summary>Written while it may not show too, for when it may; the layout needs it on.</summary>
+        private void Write(RectTransform hovered, string name, Color nameColor, StringBuilder body)
         {
-            if (IsSilent || hovered == Quiet)
-            {
-                Hide();
-                return false;
-            }
-
             Hovered = hovered;
+            _hasText = true;
             gameObject.SetActive(true);
             transform.SetAsLastSibling();
             Name.color = nameColor;
             Name.SetText(name);
-            Fit(Name, NameWidth, name.Length, _nameRoom);
+            Fit(Name, NameWidth, name.Length);
             Description.SetText(body);
-            Fit(Description, DescriptionWidth, body.Length, 0f);
+            Fit(Description, DescriptionWidth, body.Length);
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
-            return true;
         }
 
-        /// <summary>As wide as its text, up to the width at which it wraps; hidden without one.</summary>
-        private void Fit(TMP_Text text, LayoutElement width, int length, float room)
+        /// <summary>As wide as its text with its margin, up to the width at which it wraps; hidden without one.</summary>
+        private void Fit(TMP_Text text, LayoutElement width, int length)
         {
             text.gameObject.SetActive(length > 0);
-            width.preferredWidth = Mathf.Min(_config.TooltipTextWidth, Mathf.Ceil(text.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x) + room);
+            width.preferredWidth = Mathf.Min(_config.TooltipTextWidth, Mathf.Ceil(text.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x));
         }
 
         private void PlaceBelowTop(RectTransform rect, float left)

@@ -26,7 +26,7 @@ namespace Pit.UI.Common
             _item = item;
             if (item.IsNone)
             {
-                _tooltip.Hide();
+                _tooltip.ShowNothing(hovered);
                 return;
             }
 
@@ -34,7 +34,7 @@ namespace Pit.UI.Common
             _tooltip.Show(hovered, over, _text.NameOf(item), _text.ColorOf(item), _body);
         }
 
-        /// <summary>What a slot holds may have changed: its tooltip, if it shows, follows.</summary>
+        /// <summary>What a slot holds may have changed: its tooltip, while the pointer rests on it, follows.</summary>
         public void Refresh(RectTransform slot, in ShownItem item)
         {
             if (_over != null && _tooltip.Hovered == slot && !item.Equals(_item))

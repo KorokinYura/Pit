@@ -233,6 +233,23 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
         }
 
+        /// <summary>As read in the frame it fell, before the selection lets it go.</summary>
+        [Test]
+        public void FallenHubCharacter_ShowsNoHealth()
+        {
+            using var stage = new BottomBarStage();
+            var entityManager = stage.Sim.EntityManager;
+            stage.Sim.Recall(entityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+            stage.Select();
+            Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            entityManager.SetComponentEnabled<Fallen>(stage.Hero, true);
+
+            stage.Reader.Read();
+
+            Assert.That(stage.Snapshot.Character, Is.EqualTo(stage.Hero), "precondition");
+            Assert.That((stage.Snapshot.Health, stage.Snapshot.MaxHealth), Is.EqualTo((0, entityManager.GetComponentData<FinalStats>(stage.Hero).Value.MaxHp)));
+        }
+
         /// <summary>Out in a location, and in the hub.</summary>
         [Test]
         public void Experience_OfTheSelected([Values] bool isInHub)

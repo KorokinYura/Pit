@@ -95,7 +95,7 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            (_next.Health, _next.MaxHealth) = _health.Read(character);
+            (_next.Health, _next.MaxHealth, _) = _health.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
                 _next.Level = listed.Level;

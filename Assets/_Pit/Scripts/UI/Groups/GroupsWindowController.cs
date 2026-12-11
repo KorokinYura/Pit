@@ -30,7 +30,6 @@ namespace Pit.UI.Groups
         private readonly UiDrag _drag;
         private readonly NewGroup _draft = new NewGroup();
         private readonly Dictionary<GroupTileView, IDropTarget> _tiles = new Dictionary<GroupTileView, IDropTarget>();
-        private readonly MembersTarget _members;
 
         private GroupsWindowPage _page;
         private bool _isClosed;
@@ -50,7 +49,6 @@ namespace Pit.UI.Groups
             _groupCommands = groupCommands;
             _reorders = reorders;
             _drag = drag;
-            _members = new MembersTarget(this);
             _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands, confirm)
             {
                 Changed = () => _isChanged = true,
@@ -62,13 +60,19 @@ namespace Pit.UI.Groups
             view.DragStarted = StartDrag;
             view.DragMoved = MoveDrag;
             view.DragEnded = drag.Release;
-            view.TileMade = AddTarget;
             view.DroppedOnTile = tile => drag.DropOn(_tiles[tile]);
-            view.DroppedOnMembers = DropOnMembers;
-            AddTarget(view.PoolTile);
+            view.DroppedOnMembers = index => drag.DropOn(new MembersTarget(this, index));
             view.Create.Modes.Clicked = ChooseMode;
             view.Create.CreateAsked = CreateGroup;
             Refresh();
+            // Last: a window that couldn't be made leaves no target behind.
+            AddTarget(view.PoolTile);
+            foreach (var tile in view.Tiles)
+            {
+                AddTarget(tile);
+            }
+
+            view.TileMade = AddTarget;
         }
 
         public WindowId Id => WindowId.Groups;
@@ -253,12 +257,6 @@ namespace Pit.UI.Groups
                 && _entityManager.GetComponentData<GroupMember>(payload.Character).Group != group;
         }
 
-        private void DropOnMembers(int index)
-        {
-            _members.Index = index;
-            _drag.DropOn(_members);
-        }
-
         /// <summary>The shown list whose order the character has a place in.</summary>
         private CharacterListView? ListOf(Entity character)
         {
@@ -333,18 +331,17 @@ namespace Pit.UI.Groups
             }
         }
 
-        /// <summary>The shown list with an order, as one of its characters dragged finds it. Where it would land is its light.</summary>
+        /// <summary>A place in the shown list with an order, as one of its characters let go there finds it. The drop line is its light.</summary>
         private sealed class MembersTarget : IDropTarget
         {
             private readonly GroupsWindowController _window;
+            private readonly int _index;
 
-            public MembersTarget(GroupsWindowController window)
+            public MembersTarget(GroupsWindowController window, int index)
             {
                 _window = window;
+                _index = index;
             }
-
-            /// <summary>Where in the list the drag was let go.</summary>
-            public int Index { get; set; }
 
             public bool Accepts(in DragPayload payload)
             {
@@ -359,7 +356,7 @@ namespace Pit.UI.Groups
             {
                 if (Accepts(payload))
                 {
-                    _window.Reorder(payload.Character, Index);
+                    _window.Reorder(payload.Character, _index);
                 }
             }
         }

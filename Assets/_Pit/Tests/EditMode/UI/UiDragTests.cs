@@ -209,6 +209,23 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Tooltip_BackUnderTheRestingPointer_AfterTheDrag()
+        {
+            var tooltip = _parts.Tooltip;
+            var hovered = (RectTransform)_origin.transform;
+            Begin();
+            tooltip.Show(hovered, hovered, "Name", "Description");
+            Drag.Release(null);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True, "over what the drag ended on");
+            Assert.That(tooltip.Name.text, Is.EqualTo("Name"));
+
+            Begin();
+            tooltip.Hide();
+            Drag.Release(null);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False, "the pointer left it");
+        }
+
+        [Test]
         public void OnlyAcceptingTargetsLit()
         {
             Begin();

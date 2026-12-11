@@ -13,7 +13,8 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// The interface's shared parts with a rare sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
-    /// ring (+10% attack, 5 permille of basic crit chance), a potion and a scroll.
+    /// ring (+10% attack, 5 permille of basic crit chance), another (+10 and
+    /// +10% attack speed), a potion and a scroll.
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
@@ -35,6 +36,9 @@ namespace Pit.Tests.Support
             ring.Equipment = EquipmentType.Ring;
             ring.Modifiers.Add(new StatModifierEntry { Stat = StatType.BasicCritChance, Flat = 5 });
             ring.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Percent = 10 });
+            var swift = Create(catalog, "swift_ring", "Swift ring", ItemKind.Equipment);
+            swift.Equipment = EquipmentType.Ring;
+            swift.Modifiers.Add(new StatModifierEntry { Stat = StatType.AttackSpeed, Flat = 10, Percent = 10 });
             Create(catalog, "potion", "Potion", ItemKind.Consumable);
             Create(catalog, "scroll", "Scroll", ItemKind.Scroll);
             Parts = new UiParts(Ui, new ContentAssetIndex(catalog), new Controls());
@@ -43,6 +47,8 @@ namespace Pit.Tests.Support
         public ContentId Sword { get; } = new ContentId("fine_sword");
 
         public ContentId Ring { get; } = new ContentId("plain_ring");
+
+        public ContentId SwiftRing { get; } = new ContentId("swift_ring");
 
         public ContentId Potion { get; } = new ContentId("potion");
 

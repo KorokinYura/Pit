@@ -66,6 +66,7 @@ namespace Pit.UI.BottomBar
             view.AutoToggled = () => _orders.ToggleAuto(Shown.Character);
             view.WindowAsked = id => _windows.Toggle(id, Shown.Character);
             view.ShowLock(IsLocked);
+            view.PutLinesOver(windows.Layer);
         }
 
         /// <summary>The visible page of the shown character, from 0; always one its skill bar has.</summary>
@@ -258,7 +259,7 @@ namespace Pit.UI.BottomBar
                 }
                 else
                 {
-                    Put(payload, index, target);
+                    Put(payload, index);
                 }
             }
         }
@@ -277,7 +278,7 @@ namespace Pit.UI.BottomBar
         }
 
         /// <summary>The item or skill goes into a slot; one that is on the bar already moves there with its loop.</summary>
-        private void Put(in DragPayload payload, int index, in BottomBarSlot target)
+        private void Put(in DragPayload payload, int index)
         {
             var put = new SkillBarSlot { SkillId = payload.SkillId, ItemId = payload.ItemId };
             for (int i = 0; i < Shown.Slots.Count; i++)
