@@ -41,7 +41,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Controller.IsLocked, Is.True);
 
             _stage.BeginDrag(_stage.View.Slots[1]);
-            _stage.Hover(_stage.View.PageDown);
+            _stage.Hover(_stage.View.PageUp);
             Assert.That(_stage.Controller.Page, Is.Zero, "no drag, so no page turn");
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
             _stage.BeginDrag(_stage.View.Slots[1]);
@@ -102,7 +102,7 @@ namespace Pit.Tests.UI
             _stage.BeginDrag(_stage.View.Slots[1]);
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
             _stage.BeginDrag(_stage.View.Slots[1]);
-            _stage.Hover(_stage.View.PageDown);
+            _stage.Hover(_stage.View.PageUp);
             _stage.Refresh();
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[4]);
 
@@ -241,27 +241,27 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void PageSwitch_ShowsNextPage()
+        public void PageUp_NextPage_PageDown_Previous()
         {
             TakeControl();
             _stage.SetSlot(_stage.Hero, 13, skillKey: "battle_cry");
             _stage.Refresh();
             Assert.That(_stage.View.Slots[3].Icon.enabled, Is.False, "precondition: page 1 has nothing there");
-            Assert.That(_stage.View.PageUp.interactable, Is.False, "no page before the first");
+            Assert.That(_stage.View.PageDown.interactable, Is.False, "no page before the first");
 
-            TurnDown();
+            TurnUp();
             Assert.That(_stage.View.PageNumber.text, Is.EqualTo("2"));
             Assert.That(_stage.View.Slots[3].Icon.enabled, Is.True);
             _stage.Click(_stage.View.Slots[3]);
             AssertUsed((13, "battle_cry", null));
 
-            TurnDown();
+            TurnUp();
             Assert.That(_stage.Controller.Page, Is.EqualTo(2));
-            Assert.That(_stage.View.PageDown.interactable, Is.False, "no page after the last");
-            TurnDown();
+            Assert.That(_stage.View.PageUp.interactable, Is.False, "no page after the last");
+            TurnUp();
             Assert.That(_stage.Controller.Page, Is.EqualTo(2));
 
-            _stage.Click(_stage.View.PageUp);
+            _stage.Click(_stage.View.PageDown);
             _stage.Refresh();
             Assert.That(_stage.Controller.Page, Is.EqualTo(1));
         }
@@ -272,11 +272,11 @@ namespace Pit.Tests.UI
             _stage.SetSlot(_stage.Hero, 1, skillKey: "battle_cry", isLooped: true);
             _stage.Refresh();
             _stage.Unlock();
-            _stage.Hover(_stage.View.PageDown);
+            _stage.Hover(_stage.View.PageUp);
             Assert.That(_stage.Controller.Page, Is.EqualTo(0), "hovering without a drag turns nothing");
 
             _stage.BeginDrag(_stage.View.Slots[1]);
-            _stage.Hover(_stage.View.PageDown);
+            _stage.Hover(_stage.View.PageUp);
             _stage.Refresh();
             Assert.That(_stage.Controller.Page, Is.EqualTo(1));
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[2]);
@@ -308,7 +308,7 @@ namespace Pit.Tests.UI
         public void Page_IsPerCharacter_NotShared()
         {
             _stage.Refresh();
-            TurnDown();
+            TurnUp();
             Assert.That(_stage.Controller.Page, Is.EqualTo(1), "precondition");
 
             _stage.Selection.TrySelect(_stage.Heroes[1]);
@@ -334,7 +334,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             _stage.Controller.UseSlot(0);
             _stage.Controller.UseSlot(9);
-            TurnDown();
+            TurnUp();
             _stage.Controller.UseSlot(0);
             _stage.Controller.UseSlot(9);
 
@@ -404,7 +404,7 @@ namespace Pit.Tests.UI
             // 30 slots by 8: the last page has 6, its other 2 places are inert.
             for (int i = 0; i < 4; i++)
             {
-                stage.Click(stage.View.PageDown);
+                stage.Click(stage.View.PageUp);
                 stage.Refresh();
             }
 
@@ -599,9 +599,9 @@ namespace Pit.Tests.UI
             _stage.Sim.SetControlMode(_stage.Hero, ControlMode.Manual);
         }
 
-        private void TurnDown()
+        private void TurnUp()
         {
-            _stage.Click(_stage.View.PageDown);
+            _stage.Click(_stage.View.PageUp);
             _stage.Refresh();
         }
 

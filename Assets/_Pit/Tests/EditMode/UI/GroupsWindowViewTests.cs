@@ -189,10 +189,8 @@ namespace Pit.Tests.UI
             Assert.That(Holds(Bounds(canvas), window), Is.True, "the window is on the screen");
             Assert.That(window.xMin, Is.EqualTo(Mathf.Round(window.xMin)), "on whole pixels");
             Assert.That(window.yMin, Is.EqualTo(Mathf.Round(window.yMin)));
-            AssertInside(window, view.TilesScroll.viewport, view.Active, view.Pool);
-            Assert.That(view.TilesScroll.content.rect.width, Is.GreaterThan(view.TilesScroll.viewport.rect.width), "the tiles scroll sideways");
-            view.TilesScroll.horizontalNormalizedPosition = 1f;
-            Assert.That(Holds(Bounds(view.TilesScroll.viewport), Bounds(view.AddTile)), Is.True, "the last tile can be reached");
+            AssertInside(window, view.PoolTile, view.TilesScroll.viewport, view.AddTile, view.TilesScroll.horizontalScrollbar, view.Active, view.Pool);
+            AssertApart(new Component[] { view.PoolTile, view.TilesScroll.viewport, view.AddTile, view.TilesScroll.horizontalScrollbar, view.Active, view.Body });
             AssertScrolls(view.Pool);
             AssertTextsInside(view.Pool.Rows[0], view.Pool.Rows[0].Name, view.Pool.Rows[0].Class);
 
@@ -265,6 +263,101 @@ namespace Pit.Tests.UI
 
             Wheel(scroll, 1.3f);
             Assert.That(scroll.content.anchoredPosition.x, Is.Zero);
+        }
+
+        [Test]
+        public void AddTile_PinnedRight_TilesScroll()
+        {
+            _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            LayOut();
+            var view = _stage.View;
+            var scroll = view.TilesScroll;
+            var add = Bounds(view.AddTile);
+            var pool = Bounds(view.PoolTile);
+            Assert.That(scroll.horizontalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.AutoHide), "shown only when they don't fit");
+            Assert.That(scroll.content.rect.width, Is.LessThan(scroll.viewport.rect.width), "one tile fits");
+
+            for (int i = 0; i < 12; i++)
+            {
+                _stage.Panel.CreateGroup(1);
+            }
+
+            _stage.Panel.Refresh();
+            LayOut();
+            var viewport = Bounds(scroll.viewport);
+            Assert.That(scroll.horizontalScrollbar.gameObject.activeInHierarchy, Is.True);
+            Assert.That(Holds(viewport, Bounds(_stage.Tiles[0])), Is.True, "the first tile shows");
+            scroll.horizontalScrollbar.value = 1f;
+            Assert.That(Holds(viewport, Bounds(_stage.Tiles.Last())), Is.True, "the scroll bar reaches the last tile");
+            Assert.That(Bounds(view.AddTile), Is.EqualTo(add), "pinned");
+            Assert.That(Bounds(view.PoolTile), Is.EqualTo(pool));
+            Assert.That(pool.xMax, Is.LessThan(viewport.xMin));
+            Assert.That(viewport.xMax, Is.LessThan(add.xMin));
+            Assert.That(add.xMax, Is.EqualTo(Bounds(view.Body).xMax), "at the right end");
+            scroll.horizontalScrollbar.value = 0f;
+            Assert.That(Holds(viewport, Bounds(_stage.Tiles[0])), Is.True, "and back");
+        }
+
+        [Test]
+        public void ModeButtons_SayWhatTheyDo()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            AssertTips(_stage.View.Settings.Modes);
+
+            _stage.Click(_stage.View.AddTile.Control);
+            _stage.Panel.Refresh();
+            AssertTips(_stage.View.Create.Modes);
+        }
+
+        /// <summary>The caret stays between the field's rims, and the whole text out of the 2 units in which the mask fades a text out.</summary>
+        [Test]
+        public void NameField_CaretInside_TextNotMasked()
+        {
+            const float Rim = 2f;
+            const float Fade = 2f;
+            // Round each glyph in the font's texture.
+            const float GlyphPadding = 1f;
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            foreach (var name in new[] { _stage.View.Create.Name, _stage.View.Settings.Name })
+            {
+                _stage.Click(name == _stage.View.Create.Name ? _stage.View.AddTile.Control : _stage.Tile(group).Control);
+                _stage.Panel.Refresh();
+                LayOut();
+                string where = name.transform.parent.name;
+                var text = name.Field.textComponent;
+                var inside = Shrink(Bounds(name.Frame), Rim);
+                var mask = name.Field.textViewport.GetComponent<RectMask2D>();
+                var shown = Bounds(name.Field.textViewport);
+                shown = Rect.MinMaxRect(shown.xMin + mask.padding.x, shown.yMin + mask.padding.y, shown.xMax - mask.padding.z, shown.yMax - mask.padding.w);
+                // Else TextMeshPro centers the caret on the text's pivot.
+                Assert.That(text.verticalAlignment, Is.Not.EqualTo(VerticalAlignmentOptions.Geometry), where);
+                Assert.That(name.Hint.alignment, Is.EqualTo(text.alignment), where);
+                foreach (string typed in new[] { "qwe", "Aljy", "" })
+                {
+                    name.Field.text = typed;
+                    text.ForceMeshUpdate(true);
+                    // The field adds an empty last one.
+                    Assert.That(text.textInfo.characterCount, Is.EqualTo(typed.Length + 1), where);
+                    for (int i = 0; i < text.textInfo.characterCount; i++)
+                    {
+                        var letter = text.textInfo.characterInfo[i];
+                        var whole = In(text, letter.origin, letter.descender, letter.origin + 1f, letter.ascender);
+                        var caret = Rect.MinMaxRect(whole.xMin, Mathf.Max(whole.yMin, shown.yMin), whole.xMax, Mathf.Min(whole.yMax, shown.yMax));
+                        Assert.That(caret.height, Is.GreaterThan(letter.pointSize), $"{where}: as tall as the letters");
+                        Assert.That(Holds(inside, caret), Is.True, $"{where}: the caret at {i} of {typed}: {caret} in {inside}");
+                        var off = caret.min - Bounds(name.Frame).min;
+                        Assert.That(off, Is.EqualTo(new Vector2(Mathf.Round(off.x), Mathf.Round(off.y))), $"{where}: on whole units");
+                        if (letter.isVisible)
+                        {
+                            var glyph = Shrink(In(text, letter.vertex_BL.position.x, letter.vertex_BL.position.y, letter.vertex_TR.position.x, letter.vertex_TR.position.y), GlyphPadding);
+                            Assert.That(Holds(Shrink(shown, Fade), glyph), Is.True, $"{where}: {letter.character} of {typed}: {glyph} in {shown}");
+                        }
+                    }
+                }
+            }
         }
 
         [Test]
@@ -563,7 +656,7 @@ namespace Pit.Tests.UI
             Assert.That(buttons.Select(button => Bounds(button).height), Has.All.EqualTo(buttonHeight).Within(0.01f));
             Assert.That(buttons.Select(button => button.Label.text), Is.EqualTo(layout["settings"]!["buttons"]!.Select(name => (string)name!)));
             Assert.That(Bounds(settings.Modes.Defend).xMin - Bounds(settings.Modes.Focus).xMin, Is.EqualTo((float)layout["settings"]!["modePitch"]!).Within(0.01f));
-            Assert.That(Bounds(settings.Name).height, Is.EqualTo(14f).Within(0.01f));
+            Assert.That(Bounds(settings.Name).height, Is.EqualTo(16f).Within(0.01f));
             var rows = _stage.Shown(settings.Members);
             Assert.That(Bounds(rows[0]).height, Is.EqualTo((float)layout["row"]!["h"]!).Within(0.01f));
             Assert.That(Bounds(rows[0]).yMin - Bounds(rows[1]).yMax, Is.EqualTo((float)layout["row"]!["gap"]!).Within(0.01f), "one under another");
@@ -607,10 +700,40 @@ namespace Pit.Tests.UI
 
         private void AssertOrder()
         {
-            var order = _stage.View.PoolTile.transform.parent.Cast<Transform>().Where(tile => tile.gameObject.activeSelf).ToArray();
-            Assert.That(order.First(), Is.SameAs(_stage.View.PoolTile.transform));
-            Assert.That(order.Last(), Is.SameAs(_stage.View.AddTile.transform));
-            Assert.That(order.Skip(1).SkipLast(1), Is.EqualTo(_stage.Tiles.Select(tile => tile.transform)));
+            var order = _stage.View.TilesScroll.content.Cast<Transform>().Where(tile => tile.gameObject.activeSelf);
+            Assert.That(order, Is.EqualTo(_stage.Tiles.Select(tile => tile.transform)));
+            LayOut();
+            foreach (var tile in _stage.Tiles)
+            {
+                Assert.That(Bounds(_stage.View.PoolTile).xMax, Is.LessThan(Bounds(tile).xMin));
+                Assert.That(Bounds(_stage.View.AddTile).xMin, Is.GreaterThan(Bounds(tile).xMax));
+            }
+        }
+
+        private void AssertTips(TargetModeView modes)
+        {
+            foreach (var (button, name) in new[] { (modes.Focus, "Focus"), (modes.Defend, "Defend"), (modes.Spread, "Spread") })
+            {
+                _stage.Panel.Hover(button);
+                Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.True, name);
+                Assert.That(_stage.Panel.Tooltip.Name.text, Is.EqualTo(name));
+                Assert.That(_stage.Panel.Tooltip.Description.text, Is.Not.Empty, name);
+                _stage.Panel.Leave(button);
+                Assert.That(_stage.Panel.Tooltip.gameObject.activeSelf, Is.False, name);
+            }
+        }
+
+        private Rect Shrink(Rect rect, float by)
+        {
+            return Rect.MinMaxRect(rect.xMin + by, rect.yMin + by, rect.xMax - by, rect.yMax - by);
+        }
+
+        /// <summary>A rect in a text's own space, as <see cref="Bounds"/> gives one.</summary>
+        private Rect In(TMP_Text text, float left, float bottom, float right, float top)
+        {
+            var min = text.transform.TransformPoint(new Vector3(left, bottom));
+            var max = text.transform.TransformPoint(new Vector3(right, top));
+            return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
         }
 
         private void AssertScrolls(CharacterListView list)

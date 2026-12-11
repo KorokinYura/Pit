@@ -47,7 +47,7 @@ namespace Pit.Tests.Support
         public void OpenSettings(Entity group)
         {
             Open();
-            DoubleClick(Tile(group));
+            Click(Tile(group));
             Panel.Refresh();
         }
 
@@ -81,20 +81,6 @@ namespace Pit.Tests.Support
         public void Click(Component target)
         {
             Panel.Click(target);
-        }
-
-        public void DoubleClick(Component target)
-        {
-            Click(target, 1);
-            Click(target, 2);
-        }
-
-        /// <param name="count">Which click in a row it is.</param>
-        public void Click(Component target, int count)
-        {
-            var pointer = Pointer(Vector2.zero);
-            pointer.clickCount = count;
-            ExecuteEvents.Execute(target.gameObject, pointer, ExecuteEvents.pointerClickHandler);
         }
 
         /// <summary>The pointer, pressed on a row, moves; returns whether letting go there is still a click.</summary>

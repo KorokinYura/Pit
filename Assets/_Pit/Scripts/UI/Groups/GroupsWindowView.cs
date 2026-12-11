@@ -17,13 +17,13 @@ namespace Pit.UI.Groups
     {
         private const string PoolName = "Pool";
 
-        [Tooltip("The tiles row, scrolled sideways.")]
+        [Tooltip("The groups' tiles, scrolled sideways.")]
         public PixelScroll TilesScroll = null!;
-        [Tooltip("The first tile.")]
+        [Tooltip("Left of the tiles row.")]
         public GroupTileView PoolTile = null!;
         [Tooltip("An inactive tile; the window makes the groups' tiles from it.")]
         public GroupTileView GroupTemplate = null!;
-        [Tooltip("The last tile.")]
+        [Tooltip("Right of the tiles row.")]
         public GroupTileView AddTile = null!;
         [Tooltip("How many characters are in groups.")]
         public TMP_Text Active = null!;
@@ -48,7 +48,7 @@ namespace Pit.UI.Groups
 
         public Action<GroupsWindowPage>? PageAsked { get; set; }
 
-        /// <summary>A group's tile was double-clicked.</summary>
+        /// <summary>A group's tile was clicked.</summary>
         public Action<Entity>? GroupOpened { get; set; }
 
         /// <summary>A character of the pool or a member of the shown group.</summary>
@@ -197,10 +197,8 @@ namespace Pit.UI.Groups
         private void MakeTile()
         {
             var tile = Instantiate(GroupTemplate, GroupTemplate.transform.parent, false);
-            // The last one stays last.
-            tile.transform.SetSiblingIndex(AddTile.transform.GetSiblingIndex());
             tile.Attach(_config, _tooltip);
-            tile.Opened = group => GroupOpened?.Invoke(group);
+            tile.Clicked = clicked => GroupOpened?.Invoke(clicked.Group);
             tile.Dropped = target => DroppedOnGroup?.Invoke(target.Group);
             _tiles.Add(tile);
         }

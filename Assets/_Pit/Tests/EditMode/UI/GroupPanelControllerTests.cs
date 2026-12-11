@@ -55,7 +55,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ClickHubGroup_HubViewAndPicksFirstNotFallenMember()
+        public void ClickHubGroup_HubViewAndPicksFirstLivingMember()
         {
             Fell(_stage.Member(_home, 0));
             _stage.Refresh();
@@ -169,6 +169,30 @@ namespace Pit.Tests.UI
             AssertObserved();
             _stage.Refresh();
             Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 0)));
+        }
+
+        /// <summary>Such as a watched group after its Recall.</summary>
+        [Test]
+        public void SelectInHub_StopsWatchingHubGroup()
+        {
+            _stage.Sim.Observe(_home);
+            _stage.Refresh();
+            Assert.That(_stage.Watched.Group, Is.EqualTo(_home), "precondition: watched, in the hub");
+
+            _stage.Click(Entry(2, 1));
+            AssertObserved(Entity.Null);
+            _stage.Refresh();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 1)), "before the watch ends");
+            Follow();
+            Assert.That(_stage.Watched.Group, Is.EqualTo(Entity.Null));
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 1)), "and after it");
+
+            _stage.Sim.Observe(_home);
+            _stage.Refresh();
+            _stage.Click(_stage.Shown[2]);
+            AssertObserved(Entity.Null);
+            Follow();
+            Assert.That(_stage.Selection.Selected, Is.EqualTo(_stage.Member(_home, 0)), "a click on the group");
         }
 
         [Test]

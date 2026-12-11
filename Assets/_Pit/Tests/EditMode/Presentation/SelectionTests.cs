@@ -34,14 +34,15 @@ namespace Pit.Tests.Presentation
             _sim.DisableDecisions();
             _watched = new WatchedLocation(_sim.World);
             _selection = new Selection(_sim.World, _watched);
-            _a = _sim.Hire("a", "warrior");
-            _b = _sim.Hire("b", "warrior");
+            // The group's order is the other way round than the ids'.
             _c = _sim.Hire("c", "warrior");
-            _group = _sim.CreateGroup(_c, _b, _a);
+            _b = _sim.Hire("b", "warrior");
+            _a = _sim.Hire("a", "warrior");
+            _group = _sim.CreateGroup(_a, _b, _c);
             _sim.SendGroup(_group, "field");
             _sim.Observe(_group);
-            Assert.That(IdOf(_a), Is.LessThan(IdOf(_b)), "precondition: a was hired before b");
-            Assert.That(IdOf(_b), Is.LessThan(IdOf(_c)), "precondition: b was hired before c");
+            Assert.That(IdOf(_a), Is.GreaterThan(IdOf(_b)), "precondition: a was hired after b");
+            Assert.That(IdOf(_b), Is.GreaterThan(IdOf(_c)), "precondition: b was hired after c");
         }
 
         [TearDown]
@@ -51,7 +52,7 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void WatchingAGroup_SelectsFirstLivingByPersistentId()
+        public void WatchGroup_SelectsFirstLivingInGroupOrder()
         {
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "nothing before the first frame");
 
@@ -435,40 +436,6 @@ namespace Pit.Tests.Presentation
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
         }
 
-        /// <summary>
-        /// The search that found nothing is cached until a character comes or goes. A member brought back by a bit flip
-        /// alone stays unseen while an enemy spawns and dies and another entity with unit components (LocationId, Health)
-        /// comes, and a new character resets the cache, so the next frame finds the member.
-        /// </summary>
-        [Test]
-        public void FruitlessSearch_EnemiesAndUnitEntitiesChange_NotRepeated_CharacterComes_Repeated()
-        {
-            Sync();
-            _sim.DisableSystem<CharacterDeathSystem>();
-            foreach (var member in new[] { _a, _b, _c })
-            {
-                _sim.RequestDamage(member, 100000);
-            }
-
-            _sim.Tick();
-            Sync();
-            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "precondition: the search found nothing");
-            _sim.EntityManager.SetComponentEnabled<Dead>(_a, false);
-            _sim.EntityManager.SetComponentData(_a, new Health { Current = 100000 });
-
-            var enemy = TickUntilEnemyInField();
-            _sim.EntityManager.DestroyEntity(enemy);
-            var other = _sim.EntityManager.CreateEntity();
-            _sim.EntityManager.AddSharedComponent(other, new LocationId { Index = 0 });
-            _sim.EntityManager.AddComponentData(other, new Health { Current = 5 });
-            Sync();
-            Assert.That(_selection.Selected, Is.EqualTo(Entity.Null), "enemies and other unit entities do not repeat the search");
-
-            _sim.Hire("d", "warrior");
-            Sync();
-            Assert.That(_selection.Selected, Is.EqualTo(_a), "a new character does");
-        }
-
         /// <summary>One frame of the loop's order: the watched location, then the selection.</summary>
         private void Sync()
         {
@@ -501,13 +468,13 @@ namespace Pit.Tests.Presentation
             return solo;
         }
 
-        /// <summary>A group of two new characters waiting in the hub, the first hired last in it.</summary>
+        /// <summary>A group of two new characters waiting in the hub, its first one hired last.</summary>
         private Entity HubGroup(out Entity first, out Entity second)
         {
             _sim.SetSingleton(new ActiveCharacterLimit { Value = 10 });
-            first = _sim.Hire("first", "warrior");
             second = _sim.Hire("second", "warrior");
-            var group = _sim.CreateGroup(second, first);
+            first = _sim.Hire("first", "warrior");
+            var group = _sim.CreateGroup(first, second);
             Assert.That(group, Is.Not.EqualTo(Entity.Null), "precondition: a group");
             return group;
         }

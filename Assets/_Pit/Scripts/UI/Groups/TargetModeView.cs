@@ -12,15 +12,21 @@ namespace Pit.UI.Groups
         public ChoiceButton Focus = null!;
         public ChoiceButton Defend = null!;
         public ChoiceButton Spread = null!;
+        public HoverTip FocusTip = null!;
+        public HoverTip DefendTip = null!;
+        public HoverTip SpreadTip = null!;
         public TMP_Text Name = null!;
 
         /// <summary>The player clicked a mode.</summary>
         public Action<GroupTargetMode>? Clicked { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config)
+        public void Attach(UiConfig config, Tooltip tooltip)
         {
             Name.color = config.TextColor;
+            FocusTip.Attach(tooltip, GroupTargetMode.Focus.ToString(), "All attack the leader's target.");
+            DefendTip.Attach(tooltip, GroupTargetMode.Defend.ToString(), "Stay near the leader. Enemies that attack the group come first.");
+            SpreadTip.Attach(tooltip, GroupTargetMode.Spread.ToString(), "Each attacks an enemy of their own.");
             Focus.onClick.AddListener(() => Clicked?.Invoke(GroupTargetMode.Focus));
             Defend.onClick.AddListener(() => Clicked?.Invoke(GroupTargetMode.Defend));
             Spread.onClick.AddListener(() => Clicked?.Invoke(GroupTargetMode.Spread));

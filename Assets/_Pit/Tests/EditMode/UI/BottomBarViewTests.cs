@@ -61,7 +61,7 @@ namespace Pit.Tests.UI
                     Assert.That(_stage.View.Slots[i].Icon.sprite, Is.Not.Null);
                 }
 
-                _stage.Click(_stage.View.PageDown);
+                _stage.Click(_stage.View.PageUp);
             }
         }
 

@@ -116,8 +116,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<GroupsWindowView>() != null)
             {
-                // The frame, the tiles row and the five lists with their scrollbars' tracks.
-                return new[] { "GroupsWindow", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
+                // The frame, the tiles row and the five lists, with the six's scrollbars' tracks.
+                return new[] { "GroupsWindow", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
             }
 
             // The list, its gaps too, and the scrollbar's track.

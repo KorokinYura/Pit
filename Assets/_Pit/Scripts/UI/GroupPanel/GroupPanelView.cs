@@ -17,6 +17,8 @@ namespace Pit.UI.GroupPanel
     {
         public Button HubButton = null!;
         public Button GroupsButton = null!;
+        public HoverTip HubTip = null!;
+        public HoverTip GroupsTip = null!;
         public PixelScroll Scroll = null!;
         [Tooltip("Stacks the groups.")]
         public VerticalLayoutGroup List = null!;
@@ -52,6 +54,8 @@ namespace Pit.UI.GroupPanel
             rect.offsetMax = new Vector2(margin + config.GroupPanelWidth, -margin);
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
+            HubTip.Attach(tooltip, "Hub", "Look at the hub.", rect);
+            GroupsTip.Attach(tooltip, "Groups", "Open the groups window (G).", rect);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
         }

@@ -18,6 +18,7 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Windowing;
+using TMPro;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -212,7 +213,7 @@ namespace Pit.Tests.PlayMode
             {
                 yield return frames.Next(true);
                 var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
-                DoubleClick(view, Groups()[0]);
+                ClickTile(view, Groups()[0]);
                 yield return frames.Next(true);
                 Assert.That(view.Settings.gameObject.activeInHierarchy, Is.True, "the settings are shown");
                 yield return MeasureFight(frames, 0);
@@ -373,13 +374,16 @@ namespace Pit.Tests.PlayMode
                     view.Create.Candidates.Rows[row].Control.onClick.Invoke();
                 }
 
-                yield return null;
-                yield return null;
+                yield return Type(view.Create.Name.Field, "qwe");
                 SavePicture("groups-window-create");
 
                 var groups = Groups();
                 yield return OpenSettings(view, groups[0]);
+                yield return Type(view.Settings.Name.Field, "qwe");
                 SavePicture("groups-window-settings");
+                // Typed back, so nothing is renamed.
+                view.Settings.Name.Field.text = view.Settings.Name.Hint.text;
+                EventSystem.current.SetSelectedGameObject(null);
 
                 yield return OpenSettings(view, groups.Single(group => _game.World.EntityManager.GetComponentData<Group>(group).Location == Entity.Null));
                 view.Settings.SendButton.onClick.Invoke();
@@ -393,20 +397,30 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        private IEnumerator OpenSettings(GroupsWindowView view, Entity group)
+        /// <summary>The field has the keyboard, with the caret after the text.</summary>
+        private IEnumerator Type(TMP_InputField field, string text)
         {
-            DoubleClick(view, group);
+            // Always shown.
+            field.caretBlinkRate = 0f;
+            EventSystem.current.SetSelectedGameObject(field.gameObject);
+            yield return null;
+            yield return null;
+            field.text = text;
+            field.MoveTextEnd(false);
             yield return null;
             yield return null;
         }
 
-        private void DoubleClick(GroupsWindowView view, Entity group)
+        private IEnumerator OpenSettings(GroupsWindowView view, Entity group)
         {
-            var tile = view.Tiles.Single(shown => shown.Group == group);
-            for (int click = 1; click <= 2; click++)
-            {
-                tile.OnPointerClick(new PointerEventData(EventSystem.current) { clickCount = click });
-            }
+            ClickTile(view, group);
+            yield return null;
+            yield return null;
+        }
+
+        private void ClickTile(GroupsWindowView view, Entity group)
+        {
+            view.Tiles.Single(tile => tile.Group == group).Control.onClick.Invoke();
         }
 
         /// <summary>A pool and a group in the hub for the groups window's pictures, with room for more in a group.</summary>

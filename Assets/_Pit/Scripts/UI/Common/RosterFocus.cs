@@ -29,7 +29,7 @@ namespace Pit.UI.Common
             _commands = commands;
         }
 
-        /// <summary>A group in a location is watched; one in the hub shows its first member that isn't fallen there.</summary>
+        /// <summary>A group in a location is watched; one in the hub shows its first living member.</summary>
         public void ShowGroup(Entity entity)
         {
             if (!_roster.Snapshot.Value.TryFindGroup(entity, out var group) || !_entityManager.Exists(entity))
@@ -39,7 +39,7 @@ namespace Pit.UI.Common
 
             if (group.IsInHub)
             {
-                ShowInHub(FirstNotFallen(group));
+                ShowInHub(_selection.FirstLivingOf(entity));
             }
             else if (!IsWatched(entity))
             {
@@ -93,7 +93,8 @@ namespace Pit.UI.Common
         /// <summary>The hub view, with a character selected there (Entity.Null: none).</summary>
         private void ShowInHub(Entity character)
         {
-            if (_watched.IsLocation)
+            // A watched group may be in the hub, back from a location.
+            if (_watched.Group != Entity.Null)
             {
                 _commands.ObserveGroup(Entity.Null);
             }
@@ -107,20 +108,6 @@ namespace Pit.UI.Common
             {
                 _selection.Pick(character);
             }
-        }
-
-        private Entity FirstNotFallen(in RosterGroup group)
-        {
-            for (int i = 0; i < group.MemberCount; i++)
-            {
-                var member = _roster.Snapshot.Value.MemberOf(group, i);
-                if (!member.IsDead)
-                {
-                    return member.Character;
-                }
-            }
-
-            return Entity.Null;
         }
 
         private bool IsInPool(Entity character)

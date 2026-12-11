@@ -25,7 +25,6 @@ using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using VContainer;
 using VContainer.Unity;
 
@@ -195,14 +194,6 @@ namespace Pit.Tests.Presentation
             };
         }
 
-        private void OpenSettings(GroupTileView tile)
-        {
-            for (int click = 1; click <= 2; click++)
-            {
-                tile.OnPointerClick(new PointerEventData(null) { clickCount = click });
-            }
-        }
-
         /// <summary>
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
@@ -264,7 +255,7 @@ namespace Pit.Tests.Presentation
                         }
                         else if (readsSettings && tick == 2)
                         {
-                            OpenSettings(stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0]);
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0].Control.onClick.Invoke();
                         }
                         else if (readsSettings && hasHubGroup && tick == 4)
                         {

@@ -33,7 +33,7 @@ namespace Pit.UI
         public Color DigitColor;
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
-        [Tooltip("Muted: a group's place, a disabled button's label, a text field's hint.")]
+        [Tooltip("Muted: a group's place in the groups window, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;

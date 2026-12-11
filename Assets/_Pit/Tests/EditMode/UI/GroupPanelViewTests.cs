@@ -111,6 +111,33 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Place_InTheTextColor()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+
+            Assert.That(_stage.Shown[0].Place.color, Is.EqualTo(_stage.Ui.Config.TextColor));
+        }
+
+        [Test]
+        public void IconButtons_SayWhatTheyDo()
+        {
+            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Hub"), (_stage.View.GroupsButton, "Groups") })
+            {
+                _stage.Hover(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, name);
+                Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(name));
+                Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty, name);
+                var panel = (RectTransform)_stage.View.transform;
+                var tooltip = (RectTransform)_stage.Tooltip.transform;
+                Assert.That(tooltip.TransformPoint(tooltip.rect.min).x, Is.GreaterThanOrEqualTo(panel.TransformPoint(panel.rect.max).x), "right of the panel");
+
+                _stage.Leave(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, name);
+            }
+        }
+
+        [Test]
         public void UnchangedSnapshot_WritesNothing()
         {
             var group = _stage.CreateGroup(2, "arena");

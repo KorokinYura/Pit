@@ -120,10 +120,10 @@ namespace Pit.UI.BottomBar
             CooldownLine.transform.SetParent(transform.parent, false);
             CooldownLine.transform.SetSiblingIndex(transform.GetSiblingIndex() + 1);
             DragIcon.transform.SetParent(tooltip.transform.parent, false);
-            PageUp.onClick.AddListener(() => PageTurned?.Invoke(-1));
-            PageDown.onClick.AddListener(() => PageTurned?.Invoke(1));
-            PageUpHover.Entered = () => ArrowHovered?.Invoke(-1);
-            PageDownHover.Entered = () => ArrowHovered?.Invoke(1);
+            PageUp.onClick.AddListener(() => PageTurned?.Invoke(1));
+            PageDown.onClick.AddListener(() => PageTurned?.Invoke(-1));
+            PageUpHover.Entered = () => ArrowHovered?.Invoke(1);
+            PageDownHover.Entered = () => ArrowHovered?.Invoke(-1);
             InventoryButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Inventory));
             StatsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Stats));
             SkillsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Skills));
@@ -310,8 +310,8 @@ namespace Pit.UI.BottomBar
 
             _page = page;
             _pageCount = pageCount;
-            PageUp.interactable = page > 0;
-            PageDown.interactable = page < pageCount - 1;
+            PageUp.interactable = page < pageCount - 1;
+            PageDown.interactable = page > 0;
         }
 
         private void DrawSlots(List<BottomBarSlot> slots, int page)

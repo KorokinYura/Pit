@@ -52,7 +52,7 @@ namespace Pit.UI.GroupPanel
         {
             _config = config;
             Name.color = config.TextColor;
-            Place.color = config.DisabledTextColor;
+            Place.color = config.TextColor;
             Combat.enabled = false;
             Frame.sprite = Plain;
             Control.onClick.AddListener(() => Clicked?.Invoke(this));

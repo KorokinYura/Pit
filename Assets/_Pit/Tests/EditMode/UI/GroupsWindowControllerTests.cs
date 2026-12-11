@@ -483,7 +483,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void DoubleClickTile_ShowsSettings_MembersInOrder()
+        public void SingleClickTile_OpensSettings()
         {
             var group = _stage.Panel.CreateGroup(3);
             var other = _stage.Panel.CreateGroup(1);
@@ -491,11 +491,7 @@ namespace Pit.Tests.UI
             _stage.Sim.Reorder(group, members[2], members[0], members[1]);
             _stage.Open();
 
-            _stage.Click(_stage.Tile(group), 1);
-            _stage.Panel.Refresh();
-            Assert.That(_stage.View.Pool.gameObject.activeSelf, Is.True, "one click");
-
-            _stage.Click(_stage.Tile(group), 2);
+            _stage.Click(_stage.Tile(group));
             _stage.Panel.Refresh();
             var settings = _stage.View.Settings;
             Assert.That(settings.gameObject.activeSelf, Is.True);
@@ -507,7 +503,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
             Assert.That(_stage.View.PoolTile.Control.IsChosen, Is.False);
 
-            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Click(_stage.Tile(other));
             _stage.Panel.Refresh();
             AssertOrder(_stage.Panel.Member(other, 0));
             Assert.That(settings.Name.Text, Is.EqualTo("Group 2"));
@@ -533,7 +529,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.View.Settings.Name.Text, Is.EqualTo("Wolves"), "precondition: drawn again");
             Assert.That(scroll.content.anchoredPosition.y, Is.EqualTo(30f), "the same group");
 
-            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Click(_stage.Tile(other));
             _stage.Panel.Refresh();
             Assert.That(scroll.content.anchoredPosition.y, Is.Zero);
         }
@@ -558,23 +554,50 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void DoubleClick_TileShowsAnotherGroupBetween_OpensNothing()
+        public void ClickTile_GroupGoneSinceDrawn_PoolShown()
         {
-            var first = _stage.Panel.CreateGroup(1);
+            var group = _stage.Panel.CreateGroup(1);
             _stage.Panel.CreateGroup(1);
-            _stage.Open();
-            var tile = _stage.Tile(first);
+            _stage.OpenCreate();
 
-            _stage.Click(tile, 1);
-            _stage.Sim.Disband(first);
-            _stage.Panel.Refresh();
-            _stage.Click(tile, 2);
+            _stage.Sim.Disband(group);
+            _stage.Click(_stage.Tile(group));
             _stage.Panel.Refresh();
 
             AssertPoolShown();
-            _stage.DoubleClick(_stage.View.PoolTile);
+        }
+
+        [Test]
+        public void ClickTile_LocationsShown_SettingsAgain()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            _stage.Click(_stage.View.Settings.SendButton);
             _stage.Panel.Refresh();
-            AssertPoolShown();
+            Assert.That(_stage.View.Locations.gameObject.activeSelf, Is.True, "precondition");
+
+            _stage.Click(_stage.Tile(group));
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.View.Locations.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>A character dragged from the group a tile opened, onto another group's tile: it moves, and that tile opens nothing.</summary>
+        [Test]
+        public void DragFromTile_StillMoves()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            var other = _stage.Panel.CreateGroup(1);
+            var member = _stage.Panel.Member(group, 1);
+            _stage.OpenSettings(group);
+
+            _stage.Drag(_stage.Row(_stage.View.Settings.Members, member), _stage.Tile(other));
+            _stage.Panel.Refresh();
+
+            Assert.That(_stage.Panel.GroupOrders.Moves, Is.EqualTo(new[] { (member, other) }));
+            Assert.That(_stage.Tile(group).Control.IsChosen, Is.True, "its settings stay");
+            Assert.That(_stage.Tile(other).Control.IsChosen, Is.False);
         }
 
         [Test]
@@ -809,7 +832,7 @@ namespace Pit.Tests.UI
 
             // The press on the tile takes the keyboard, then the click comes.
             EventSystem.current.SetSelectedGameObject(null);
-            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Click(_stage.Tile(other));
             _stage.Panel.Refresh();
 
             Assert.That(_stage.Panel.GroupOrders.Renames, Is.EqualTo(new[] { (group, "Scouts") }));
@@ -824,7 +847,7 @@ namespace Pit.Tests.UI
             _stage.OpenSettings(away);
             var view = _stage.View;
             Assert.That(view.Settings.SendButton.interactable, Is.False);
-            _stage.DoubleClick(_stage.Tile(group));
+            _stage.Click(_stage.Tile(group));
             _stage.Panel.Refresh();
             Assert.That(view.Settings.SendButton.interactable, Is.True);
 
@@ -970,7 +993,7 @@ namespace Pit.Tests.UI
 
             var other = _stage.Panel.CreateGroup(1);
             _stage.Panel.Refresh();
-            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Click(_stage.Tile(other));
             _stage.Panel.Refresh();
             _stage.Click(_stage.View.Settings.SendButton);
             _stage.Panel.Refresh();
@@ -1024,7 +1047,7 @@ namespace Pit.Tests.UI
             _stage.OpenSettings(group);
             DragMember(members[2], 0);
             DragMember(members[0], 3);
-            _stage.DoubleClick(_stage.Tile(other));
+            _stage.Click(_stage.Tile(other));
             _stage.Panel.Refresh();
             AssertOrder(Members(other));
 

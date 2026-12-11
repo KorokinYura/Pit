@@ -662,6 +662,7 @@ GameObject:
   - component: {fileID: 446201460705552456}
   - component: {fileID: 3782245554907138688}
   - component: {fileID: 1043257029520888338}
+  - component: {fileID: 2912768379813931101}
   m_Layer: 0
   m_Name: GroupsButton
   m_TagString: Untagged
@@ -770,6 +771,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2912768379813931101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4422754147332438131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &4526555181000174054
 GameObject:
   m_ObjectHideFlags: 0
@@ -822,6 +835,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.UI::Pit.UI.GroupPanel.GroupPanelView
   HubButton: {fileID: 91634885734107277}
   GroupsButton: {fileID: 446201460705552456}
+  HubTip: {fileID: 2519335702853437310}
+  GroupsTip: {fileID: 2912768379813931101}
   Scroll: {fileID: 3978651324470817387}
   List: {fileID: 3063390188101431413}
   FirstGroup: {fileID: 7825992643095705493}
@@ -1007,6 +1022,7 @@ GameObject:
   - component: {fileID: 91634885734107277}
   - component: {fileID: 4431335473362567014}
   - component: {fileID: 3413662931164447327}
+  - component: {fileID: 2519335702853437310}
   m_Layer: 0
   m_Name: HubButton
   m_TagString: Untagged
@@ -1115,6 +1131,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2519335702853437310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6334122365290865487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &6693081230805943005
 GameObject:
   m_ObjectHideFlags: 0

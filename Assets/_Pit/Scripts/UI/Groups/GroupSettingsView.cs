@@ -52,7 +52,7 @@ namespace Pit.UI.Groups
             MembersTitle.color = config.DisabledTextColor;
             ModesTitle.color = config.DisabledTextColor;
             Members.Attach(config, tooltip);
-            Modes.Attach(config);
+            Modes.Attach(config, tooltip);
             Wire(BackButton, config, () => BackAsked?.Invoke());
             Wire(SendButton, config, () => SendAsked?.Invoke());
             Wire(RecallButton, config, () => RecallAsked?.Invoke());

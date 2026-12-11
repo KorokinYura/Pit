@@ -27,7 +27,7 @@ namespace Pit.UI.Groups
             MembersTitle.color = config.DisabledTextColor;
             Members.Attach(config, tooltip);
             Name.Attach(config);
-            Modes.Attach(config);
+            Modes.Attach(config, tooltip);
             CreateButton.Attach(config);
             CreateButton.onClick.AddListener(() => CreateAsked?.Invoke());
         }

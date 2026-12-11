@@ -249,9 +249,9 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Two clicks of the mouse on a group's tile open its settings; Esc in the name field forgets the edit, leaving it renames.</summary>
+        /// <summary>A click of the mouse on a group's tile opens its settings, a press that became a drag doesn't; Esc in the name field forgets the edit, leaving it renames.</summary>
         [UnityTest]
-        public IEnumerator GroupSettings_OpenByDoubleClick_EscForgetsTheName()
+        public IEnumerator GroupSettings_OpenByClick_EscForgetsTheName()
         {
             yield return StartPaused();
             var container = _game.Container;
@@ -266,13 +266,11 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.None;
                 yield return Press(Key.G);
                 var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
-                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                var center = CenterOf(view.Tiles[0]);
+                yield return Drag(mouse, center + Vector2.left * EventSystem.current.pixelDragThreshold, center + Vector2.right * EventSystem.current.pixelDragThreshold);
                 yield return null;
-                Assert.That(view.Settings.isActiveAndEnabled, Is.False, "one click");
-                // Not a second click of the first one.
-                yield return new WaitForSecondsRealtime(1f);
-                yield return Click(mouse, CenterOf(view.Tiles[0]));
-                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                Assert.That(view.Settings.isActiveAndEnabled, Is.False, "a drag let go on the tile it began on");
+                yield return Click(mouse, center);
                 yield return null;
                 Assert.That(view.Settings.isActiveAndEnabled, Is.True);
 
@@ -417,6 +415,20 @@ namespace Pit.Tests.PlayMode
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
             yield return null;
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+        }
+
+        private IEnumerator Drag(Mouse mouse, Vector2 from, Vector2 to)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = from });
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = from }.WithButton(MouseButton.Left));
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = to }.WithButton(MouseButton.Left));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = to });
             yield return null;
         }
 
