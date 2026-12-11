@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c)",
+  "version": 9,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -2853,6 +2853,426 @@
       },
       "imageType": "Simple",
       "note": "12x12 frame round an active effect's 10x10 icon at (1, 1), drawn over the icon's edge: debuff"
+    },
+    {
+      "name": "portrait_back",
+      "file": "UI/portrait_back.png",
+      "size": [
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 4,
+        "right": 4,
+        "top": 4,
+        "bottom": 12
+      },
+      "imageType": "Sliced",
+      "note": "the inventory's backdrop behind the character, Sliced; a floor band along its bottom 12 px (the feet stand on it, inventory.portrait)"
+    },
+    {
+      "name": "slot_selected",
+      "file": "UI/slot_selected.png",
+      "size": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "overlay the slot's size, over its frame: the chosen scroll in the enhancement window (a pale gold outline, gold corner brackets)"
+    },
+    {
+      "name": "button_unload",
+      "file": "UI/button_unload.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+    },
+    {
+      "name": "button_unload_hover",
+      "file": "UI/button_unload_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+    },
+    {
+      "name": "button_unload_pressed",
+      "file": "UI/button_unload_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+    },
+    {
+      "name": "button_unload_disabled",
+      "file": "UI/button_unload_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+    },
+    {
+      "name": "icon_gold",
+      "file": "UI/icon_gold.png",
+      "size": [
+        8,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "8x8 gold coin, left of the gold amount under the bag"
+    },
+    {
+      "name": "slider_track",
+      "file": "UI/slider_track.png",
+      "size": [
+        16,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 3,
+        "right": 3,
+        "top": 2,
+        "bottom": 2
+      },
+      "imageType": "Sliced",
+      "note": "the slider's groove, Sliced along its width, 8 px tall; the fill inside with a 2 px inset (4 px tall)"
+    },
+    {
+      "name": "slider_fill",
+      "file": "UI/slider_fill.png",
+      "size": [
+        4,
+        4
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 1,
+        "right": 1,
+        "top": 0,
+        "bottom": 0
+      },
+      "imageType": "Sliced",
+      "note": "the slider's fill up to the thumb, Sliced along its width, 4 px tall"
+    },
+    {
+      "name": "slider_thumb",
+      "file": "UI/slider_thumb.png",
+      "size": [
+        7,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the slider's thumb, 7x12, centered on the groove, on whole art pixels; Slider sprite swap"
+    },
+    {
+      "name": "slider_thumb_hover",
+      "file": "UI/slider_thumb_hover.png",
+      "size": [
+        7,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the slider's thumb, 7x12, centered on the groove, on whole art pixels; Slider sprite swap"
+    },
+    {
+      "name": "slider_thumb_pressed",
+      "file": "UI/slider_thumb_pressed.png",
+      "size": [
+        7,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the slider's thumb, 7x12, centered on the groove, on whole art pixels; Slider sprite swap"
+    },
+    {
+      "name": "slider_thumb_disabled",
+      "file": "UI/slider_thumb_disabled.png",
+      "size": [
+        7,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "the slider's thumb, 7x12, centered on the groove, on whole art pixels; Slider sprite swap"
+    },
+    {
+      "name": "skill_row",
+      "file": "UI/skill_row.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 4,
+        "right": 4,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "a row of the skills window, Sliced; the skill's slot at (4, 4)"
+    },
+    {
+      "name": "skill_row_hover",
+      "file": "UI/skill_row_hover.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 4,
+        "right": 4,
+        "top": 4,
+        "bottom": 4
+      },
+      "imageType": "Sliced",
+      "note": "a row of the skills window, Sliced; the skill's slot at (4, 4)"
+    },
+    {
+      "name": "enhance_arrow",
+      "file": "UI/enhance_arrow.png",
+      "size": [
+        13,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "13x11: between a bonus now and after one more level"
+    },
+    {
+      "name": "result_success",
+      "file": "UI/result_success.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, left of the result line: a green check"
+    },
+    {
+      "name": "result_broken",
+      "file": "UI/result_broken.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, left of the result line: a red X: the item broke"
+    },
+    {
+      "name": "result_kept",
+      "file": "UI/result_kept.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, left of the result line: a grey bar: failed, the item stays (stable scroll)"
+    },
+    {
+      "name": "slot_item_place",
+      "file": "UI/slot_item_place.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty item place silhouette (a shield and a sword), on the icon rect (2, 2) of an empty slot, as slot_equip_<kind>"
+    },
+    {
+      "name": "slot_scroll_place",
+      "file": "UI/slot_scroll_place.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "empty scroll place silhouette (an open scroll), on the icon rect (2, 2) of an empty slot"
     }
   ],
   "slot": {
@@ -3225,6 +3645,8 @@
     "Cloak": "slot_equip_cloak"
   },
   "inventory": {
+    "w": 424,
+    "h": 266,
     "equipment": {
       "left": [
         "helmet",
@@ -3244,11 +3666,337 @@
         null,
         "off_hand",
         "ring"
-      ]
+      ],
+      "note": "kept from Task 2: the left column top to bottom, the right column, the bottom row left to right; null is the place under the character, left empty"
+    },
+    "doll": {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 198,
+      "sprite": "panel",
+      "slotInset": 4,
+      "pitch": 38,
+      "note": "the equipment slots in the doll panel: the left column at x 4, the right column at x 156, rows from y 4 every 38; the bottom row at y 156, columns from x 4 every 38"
+    },
+    "portraitBack": {
+      "x": 42,
+      "y": 4,
+      "w": 112,
+      "h": 150,
+      "sprite": "portrait_back",
+      "note": "in the doll panel, between the two columns, above the bottom row"
+    },
+    "portrait": {
+      "x": 57,
+      "y": 36,
+      "w": 82,
+      "h": 116,
+      "scale": 1,
+      "feet": {
+        "x": 98,
+        "y": 150
+      },
+      "note": "in the doll panel: the unit frame's top left (82x116, one sheet pixel per art pixel, pivot at the feet), so the feet stand on portrait_back's floor band; facing right, idle"
     },
     "bag": {
-      "columns": 5
+      "columns": 5,
+      "x": 200,
+      "y": 0,
+      "w": 210,
+      "h": 198,
+      "sprite": "panel",
+      "slotInset": 4,
+      "pitch": 38,
+      "visibleRows": 5,
+      "mostRows": 6,
+      "scrollBar": {
+        "x": 194,
+        "y": 4,
+        "w": 12,
+        "h": 190
+      },
+      "note": "slots from (4, 4) in the bag panel; InventorySlotCount 20 is 4 rows, pack mule's bonus makes 6: past visibleRows the bag scrolls by whole rows (scroll_track, scroll_thumb); the track's place is kept when nothing scrolls, so the layout doesn't jump"
+    },
+    "gold": {
+      "x": 200,
+      "y": 202,
+      "h": 32,
+      "icon": {
+        "x": 4,
+        "y": 12,
+        "sprite": "icon_gold"
+      },
+      "text": {
+        "x": 16,
+        "color": "digits"
+      },
+      "note": "under the bag: the coin and the player's gold, vertically centered on the row"
+    },
+    "unload": {
+      "x": 378,
+      "y": 202,
+      "size": 32,
+      "sprites": [
+        "button_unload",
+        "button_unload_hover",
+        "button_unload_pressed",
+        "button_unload_disabled"
+      ],
+      "note": "under the bag's right end; its tooltip 'Unload to the stash; locked slots stay'"
+    },
+    "itemCard": {
+      "sprite": "tooltip",
+      "padding": 6,
+      "maxWidth": 160,
+      "lock": {
+        "right": 6,
+        "y": 5,
+        "locked": [
+          "lock_closed",
+          "lock_closed_hover",
+          "lock_closed_pressed"
+        ],
+        "unlocked": [
+          "lock_open",
+          "lock_open_hover",
+          "lock_open_pressed"
+        ]
+      },
+      "note": "a left click's card beside its slot (right of it, or left when that is off screen), wholly on screen: the item tooltip's text, and for a bag slot the padlock at its top right (M1's bar lock button, its own raycast target); the name line leaves 14 px for it"
     }
+  },
+  "skills": {
+    "w": 340,
+    "h": 386,
+    "list": {
+      "x": 0,
+      "y": 0,
+      "w": 326,
+      "h": 354,
+      "sprite": "panel",
+      "inset": 4,
+      "visibleRows": 6,
+      "scrollBar": {
+        "x": 310,
+        "y": 4,
+        "w": 12,
+        "h": 346
+      },
+      "note": "rows from (4, 4), scrolling by whole rows past visibleRows; the track kept as in the bag"
+    },
+    "row": {
+      "w": 302,
+      "h": 56,
+      "gap": 2,
+      "sprites": [
+        "skill_row",
+        "skill_row_hover"
+      ],
+      "slot": {
+        "x": 4,
+        "y": 10,
+        "note": "the skill's slot (vertically centered): slot_back tinted by its role, the icon, slot"
+      },
+      "name": {
+        "x": 44,
+        "y": 4,
+        "h": 12,
+        "color": "title"
+      },
+      "description": {
+        "x": 44,
+        "y": 16,
+        "lines": 2,
+        "lineH": 12,
+        "right": 4,
+        "color": "text",
+        "note": "wrapped to two lines, the second ending with an ellipsis when it is longer"
+      },
+      "needs": {
+        "x": 44,
+        "y": 40,
+        "h": 12,
+        "right": 4,
+        "color": "disabled",
+        "note": "a learnable skill's level, gold and book ('Level 5  Rare spellbook 0/1'), 10 px apart; a part not met in colors.text.warning"
+      },
+      "state": {
+        "right": 4,
+        "y": 4,
+        "h": 12,
+        "note": "a known skill: 'Known' (a passive 'Passive') right aligned on the name's line, colors.text.disabled; the name ends before it"
+      },
+      "learn": {
+        "right": 4,
+        "y": 36,
+        "w": 44,
+        "h": 16,
+        "note": "a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, disabled until all is met; the needs end before it"
+      }
+    }
+  },
+  "stats": {
+    "w": 260,
+    "h": 300,
+    "level": {
+      "x": 0,
+      "y": 0,
+      "h": 12,
+      "note": "'Level N' left (colors.text.title), the class's name right"
+    },
+    "xp": {
+      "x": 0,
+      "y": 14,
+      "w": 246,
+      "h": 12,
+      "note": "bar_back with bar_xp inside (2 px inset), the value centered"
+    },
+    "health": {
+      "x": 0,
+      "y": 28,
+      "w": 246,
+      "h": 12,
+      "note": "bar_back with bar_health inside, the value centered"
+    },
+    "list": {
+      "x": 0,
+      "y": 44,
+      "w": 246,
+      "h": 164,
+      "sprite": "panel",
+      "inset": 6,
+      "lineH": 12,
+      "note": "one line per UiConfig.StatLines entry: the name left (colors.text.text), the value right (colors.text.digits); 13 stats fill it; the stat's description is its tooltip"
+    },
+    "sliders": {
+      "y": [
+        212,
+        242
+      ],
+      "label": {
+        "h": 12,
+        "note": "the name left, the value right (colors.text.digits): 'Heal at' 40%, 'Search distance' 6.0"
+      },
+      "slider": {
+        "dy": 14,
+        "h": 12,
+        "w": 246,
+        "track": {
+          "y": 2,
+          "h": 8,
+          "sprite": "slider_track"
+        },
+        "fill": {
+          "inset": 2,
+          "h": 4,
+          "sprite": "slider_fill"
+        },
+        "thumb": {
+          "w": 7,
+          "h": 12,
+          "sprites": [
+            "slider_thumb",
+            "slider_thumb_hover",
+            "slider_thumb_pressed",
+            "slider_thumb_disabled"
+          ]
+        }
+      },
+      "note": "the heal threshold, then the search distance; each a label row and, 14 below it, the slider"
+    }
+  },
+  "enhancement": {
+    "w": 260,
+    "h": 246,
+    "places": {
+      "y": 0,
+      "item": {
+        "x": 56,
+        "empty": "slot_item_place"
+      },
+      "scroll": {
+        "x": 154,
+        "empty": "slot_scroll_place"
+      },
+      "label": {
+        "dy": 38,
+        "h": 12,
+        "note": "'Item' and 'Scroll' centered under the places"
+      },
+      "note": "two slots (slot_back untinted while empty, the silhouette, slot); a '+' between them"
+    },
+    "info": {
+      "x": 0,
+      "y": 52,
+      "w": 246,
+      "h": 72,
+      "sprite": "panel",
+      "inset": 6,
+      "lineH": 12,
+      "note": "the item's name with +N in its rarity's color; 'Chance' and the percent; each bonus 'Attack +9', enhance_arrow, '+10' (the arrow 13x11 between the two values); the failure line ('If it fails, the item breaks.' in colors.text.warning while a normal scroll is chosen below 100%, or 'If it fails, the item stays.')"
+    },
+    "scrolls": {
+      "y": 128,
+      "label": {
+        "h": 12,
+        "text": "Scrolls"
+      },
+      "row": {
+        "dy": 14,
+        "pitch": 38,
+        "max": 6,
+        "selected": "slot_selected",
+        "note": "the bag's fitting scrolls, each its slot with the count; the chosen one with slot_selected over the frame"
+      }
+    },
+    "result": {
+      "y": 182,
+      "h": 14,
+      "icon": {
+        "x": 0,
+        "y": 1
+      },
+      "text": {
+        "x": 16
+      },
+      "sprites": [
+        "result_success",
+        "result_broken",
+        "result_kept"
+      ],
+      "note": "the last attempt: 'Enhanced to +4.' (colors.text.success), 'The item broke.' (colors.text.warning), 'Failed; the item stays.' (colors.text.text)"
+    },
+    "enhance": {
+      "y": 198,
+      "w": 64,
+      "h": 16,
+      "note": "the Enhance text button, centered"
+    }
+  },
+  "confirm": {
+    "w": 200,
+    "h": 80,
+    "sprite": "window",
+    "question": {
+      "y": 4,
+      "lineH": 12,
+      "lines": 2,
+      "note": "centered, wrapped; the title band names the action"
+    },
+    "buttons": {
+      "labels": [
+        "Yes",
+        "No"
+      ],
+      "w": 48,
+      "h": 16,
+      "gap": 8,
+      "bottom": 0,
+      "note": "centered at the bottom"
+    },
+    "shade": "colors.modalShade over the whole screen, under the dialog: the raycast blocker",
+    "note": "the shared modal dialog: centered, no close button, not movable"
   },
   "icons": {
     "items": {
@@ -3764,6 +4512,16 @@
         146,
         138,
         124
+      ],
+      "warning": [
+        234,
+        108,
+        76
+      ],
+      "success": [
+        150,
+        226,
+        110
       ]
     },
     "emptySlot": [
@@ -3782,6 +4540,12 @@
       0,
       0,
       130
+    ],
+    "modalShade": [
+      0,
+      0,
+      0,
+      96
     ],
     "loop": {
       "light": [
