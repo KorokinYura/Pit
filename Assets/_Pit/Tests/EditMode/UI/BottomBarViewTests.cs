@@ -5,6 +5,7 @@ using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.Content;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI;
@@ -126,6 +127,9 @@ namespace Pit.Tests.UI
             view.Name.text = "mark";
             view.HealthText.text = "mark";
             view.HealthFill.fillAmount = 0.123f;
+            view.LevelText.text = "mark";
+            view.ExperienceText.text = "mark";
+            view.ExperienceFill.fillAmount = 0.123f;
             view.PageNumber.text = "mark";
 
             _stage.Refresh();
@@ -139,6 +143,9 @@ namespace Pit.Tests.UI
             Assert.That(view.Name.text, Is.EqualTo("mark"));
             Assert.That(view.HealthText.text, Is.EqualTo("mark"));
             Assert.That(view.HealthFill.fillAmount, Is.EqualTo(0.123f));
+            Assert.That(view.LevelText.text, Is.EqualTo("mark"));
+            Assert.That(view.ExperienceText.text, Is.EqualTo("mark"));
+            Assert.That(view.ExperienceFill.fillAmount, Is.EqualTo(0.123f));
             Assert.That(view.PageNumber.text, Is.EqualTo("mark"));
         }
 
@@ -298,7 +305,7 @@ namespace Pit.Tests.UI
             var view = _stage.View;
             _stage.SetSlot(_stage.Hero, 0, itemKey: "rage_potion");
             _stage.Refresh();
-            var texts = new[] { view.Name, view.HealthText, view.PageNumber, view.RejectionText, view.CooldownText, view.Slots[0].Count, view.Slots[0].Hotkey, view.Slots[1].Hotkey, _stage.Tooltip.Name, _stage.Tooltip.Description };
+            var texts = new[] { view.Name, view.HealthText, view.LevelText, view.ExperienceText, view.PageNumber, view.RejectionText, view.CooldownText, view.Slots[0].Count, view.Slots[0].Hotkey, view.Slots[1].Hotkey, _stage.Tooltip.Name, _stage.Tooltip.Description };
             _stage.Hover(view.Slots[0]);
             foreach (string value in new[] { "1", "i", "11", "9 / 10", "98 / 105", "A refusal.", "Another refusal." })
             {
@@ -318,12 +325,13 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>They lie on bright pictures: an icon, the experience's gold.</summary>
         [Test]
-        public void SlotDigits_AreRingedInTheShadowColor()
+        public void SlotDigitsAndXp_AreRingedInTheShadowColor()
         {
             var slot = _stage.View.Slots[0];
             Canvas.ForceUpdateCanvases();
-            foreach (var text in new[] { slot.Hotkey, slot.Count })
+            foreach (var text in new[] { slot.Hotkey, slot.Count, _stage.View.LevelText, _stage.View.ExperienceText })
             {
                 text.enabled = true;
                 text.SetText("12");
@@ -423,11 +431,11 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
         }
 
-        /// <summary>The narrowest canvas, too: over the bar's top it can't overlap the bar, however narrow the screen.</summary>
+        /// <summary>Centered on the screen and just over the bar, also on the canvas of the smallest screen.</summary>
         [Test]
-        public void CooldownMessage_AtTheLeft_BesideTheGroupPanel_JustOverTheBar_TakesNoPointer()
+        public void CooldownMessage_Centered_JustOverTheBar_TakesNoPointer([Values(960f, 1366f)] float width)
         {
-            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(560f, 384f);
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(width, 540f);
             _stage.Refresh();
             var view = _stage.View;
 
@@ -435,26 +443,116 @@ namespace Pit.Tests.UI
 
             Assert.That(view.CooldownLine.activeSelf, Is.True);
             Assert.That(view.CooldownText.text, Is.EqualTo("Battle Cry: 12 s"));
-            var canvas = Bounds(_stage.Ui.Canvas);
             var line = Bounds(view.CooldownLine.transform);
-            var config = _stage.Ui.Config;
-            float panelRight = canvas.xMin + config.GroupPanelMargin + config.GroupPanelWidth;
-            float effectsRight = panelRight + config.GroupEffectsWidth;
-            Assert.That(config.GroupEffectsWidth, Is.GreaterThan(config.MaxEffectIcons * config.EffectIconPitch), "room for the icons and the number of the others");
-            Assert.That(line.xMin, Is.InRange(effectsRight + 1f, effectsRight + 10f), "right of the group panel and its members' effects");
+            Assert.That(line.center.x, Is.EqualTo(Bounds(_stage.Ui.Canvas).center.x).Within(0.51f), "centered at whole units");
             Assert.That(line.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "just over the bar");
             Assert.That(line.width, Is.GreaterThan(view.CooldownText.preferredWidth));
-            AssertApart(view.CooldownLine.transform, view);
             Assert.That(view.CooldownLine.GetComponentsInChildren<Graphic>(true), Has.All.Matches<Graphic>(graphic => !graphic.raycastTarget));
-            Assert.That(view.CooldownLine.transform.parent, Is.SameAs(_stage.Ui.Canvas.transform));
 
             view.HideCooldown();
             Assert.That(view.CooldownLine.activeSelf, Is.False);
         }
 
+        /// <summary>Whichever came first: the refusal is the one nearest the bar.</summary>
+        [Test]
+        public void CooldownMessage_OverTheRefusal_DownWhenItGoes([Values] bool isRejectionFirst)
+        {
+            _stage.Refresh();
+            var view = _stage.View;
+            view.ShowCooldown("Battle Cry", 12);
+            float alone = Bounds(view.CooldownLine.transform).yMin;
+            view.HideCooldown();
+
+            if (isRejectionFirst)
+            {
+                view.ShowRejection("A refusal.");
+                view.ShowCooldown("Battle Cry", 12);
+            }
+            else
+            {
+                view.ShowCooldown("Battle Cry", 12);
+                view.ShowRejection("A refusal.");
+            }
+
+            var refusal = Bounds(view.Rejection.transform);
+            Assert.That(refusal.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "the refusal just over the bar");
+            Assert.That(Bounds(view.CooldownLine.transform).yMin - refusal.yMax, Is.InRange(0f, 10f), "the cooldown just over it");
+
+            view.HideRejection();
+            Assert.That(Bounds(view.CooldownLine.transform).yMin, Is.EqualTo(alone).Within(0.01f));
+        }
+
+        /// <summary>A click on a slot that cools down leaves the pointer on it, so the message comes while the tooltip shows.</summary>
+        [Test]
+        public void Tooltip_LeavesTheCooldownMessageFree([Values] bool hasRejection)
+        {
+            _stage.SetSlot(_stage.Hero, 5, skillKey: "battle_cry");
+            _stage.Refresh();
+            var view = _stage.View;
+            _stage.Hover(view.Slots[5]);
+            if (hasRejection)
+            {
+                view.ShowRejection("A refusal.");
+            }
+
+            view.ShowCooldown("Battle Cry", 12);
+
+            AssertApart(_stage.Tooltip, view.CooldownLine.transform);
+            AssertApart(_stage.Tooltip, view);
+            view.HideCooldown();
+            view.HideRejection();
+            Assert.That(Bounds(_stage.Tooltip).yMin, Is.LessThan(Bounds(view).yMax + 10f), "back down to the bar");
+        }
+
+        [Test]
+        public void BottomBar_ShowsXpAndLevel()
+        {
+            _stage.SetXp(_stage.Hero, 45);
+            _stage.Refresh();
+            var view = _stage.View;
+            long needed = XpToNext(1);
+
+            Assert.That(view.LevelText.text, Is.EqualTo("Level 1"));
+            Assert.That(view.ExperienceText.text, Is.EqualTo($"45/{needed}"));
+            Assert.That(view.ExperienceFill.fillAmount, Is.EqualTo(45f / needed).Within(1e-4f));
+            Assert.That(view.ExperienceFill.sprite.name, Is.EqualTo("bar_xp"));
+            Assert.That(view.LevelText.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
+            Assert.That(view.ExperienceText.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
+            Assert.That(Bounds(view.LevelText).Overlaps(Bounds(view.ExperienceText)), Is.False);
+            view.ExperienceText.SetText("999999999/999999999");
+            Assert.That(view.ExperienceText.preferredWidth, Is.LessThanOrEqualTo(view.ExperienceText.rectTransform.rect.width));
+        }
+
+        [Test]
+        public void BottomBar_Xp_FollowsALevelUp()
+        {
+            _stage.Refresh();
+            _stage.SetXp(_stage.Hero, XpToNext(1) + 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+
+            Assert.That(_stage.View.LevelText.text, Is.EqualTo("Level 2"));
+            Assert.That(_stage.View.ExperienceText.text, Is.EqualTo($"7/{XpToNext(2)}"));
+            Assert.That(_stage.View.ExperienceFill.fillAmount, Is.EqualTo(7f / XpToNext(2)).Within(1e-4f));
+        }
+
+        [Test]
+        public void BottomBar_Xp_EmptyWithNobodySelected()
+        {
+            _stage.SetXp(_stage.Hero, 45);
+            _stage.Refresh();
+            _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
+            _stage.Refresh();
+
+            Assert.That(_stage.Snapshot.IsEmpty, Is.True, "precondition");
+            Assert.That(_stage.View.LevelText.text, Is.Empty);
+            Assert.That(_stage.View.ExperienceText.text, Is.Empty);
+            Assert.That(_stage.View.ExperienceFill.fillAmount, Is.Zero);
+        }
+
         /// <summary>The layout the art manifest's bar block says.</summary>
         [Test]
-        public void VitalsAndLock_LieWhereTheManifestSays()
+        public void VitalsXpSlotsAndLock_LieWhereTheManifestSays()
         {
             var bar = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["bar"]!;
             var vitals = bar["vitals"]!;
@@ -463,9 +561,20 @@ namespace Pit.Tests.UI
             AssertPlace(health, vitals["hp"]!["x"]!, vitals["y"]!, vitals["hp"]!["w"]!, vitals["h"]!);
             AssertPlace((RectTransform)_stage.View.ManaBar.transform, vitals["mana"]!["x"]!, vitals["y"]!, vitals["mana"]!["w"]!, vitals["h"]!);
             var place = bar["layoutLock"]!;
+            var experience = (RectTransform)_stage.View.ExperienceFill.transform.parent;
+            AssertPlace(experience, bar["xp"]!["x"]!, bar["xp"]!["y"]!, bar["xp"]!["w"]!, bar["xp"]!["h"]!);
+            var slots = (RectTransform)_stage.View.Slots[0].transform.parent;
+            Assert.That(slots.anchoredPosition, Is.EqualTo(new Vector2((float)bar["slots"]!["x"]!, -(float)bar["slots"]!["y"]!)));
+            Assert.That(((RectTransform)_stage.View.transform).rect.height, Is.EqualTo((float)bar["center"]!["h"]!));
             AssertPlace(_stage.View.Lock.Rect, place["x"]!, place["y"]!, place["w"]!, place["h"]!);
             float inset = (float)vitals["fillInset"]!;
+            Assert.That(_stage.View.ExperienceFill.rectTransform.rect.size, Is.EqualTo(experience.rect.size - new Vector2(2f * inset, 2f * inset)));
             Assert.That(_stage.View.HealthFill.rectTransform.rect.size, Is.EqualTo(health.rect.size - new Vector2(2f * inset, 2f * inset)));
+        }
+
+        private long XpToNext(int level)
+        {
+            return _stage.Sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(level);
         }
 
         /// <summary>A rect from its parent's top left, as the manifest gives it.</summary>

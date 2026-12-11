@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
@@ -232,6 +233,25 @@ namespace Pit.Tests.UI
             Assert.That(stage.Snapshot.Slots, Has.Count.EqualTo(BottomBarStage.SlotCount));
         }
 
+        /// <summary>Out in a location, and in the hub.</summary>
+        [Test]
+        public void Experience_OfTheSelected([Values] bool isInHub)
+        {
+            using var stage = new BottomBarStage();
+            stage.SetXp(stage.Hero, 45);
+            if (isInHub)
+            {
+                stage.Sim.Recall(stage.Sim.EntityManager.GetComponentData<GroupMember>(stage.Hero).Group);
+                stage.Select();
+                Assert.That(stage.Selection.TrySelect(stage.Hero), Is.True, "precondition");
+            }
+
+            Read(stage);
+
+            long needed = stage.Sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1);
+            Assert.That((stage.Snapshot.Level, stage.Snapshot.Xp, stage.Snapshot.XpToNext), Is.EqualTo((1, 45L, needed)));
+        }
+
         [Test]
         public void SameState_SameVersion_ChangedState_NewVersion()
         {
@@ -281,12 +301,14 @@ namespace Pit.Tests.UI
             Assert.That(stage.Reader.Snapshot.Version, Is.GreaterThan(version + 50), "the cooldown kept changing");
         }
 
-        /// <summary>100 frames, a tick each.</summary>
+        /// <summary>100 frames, a tick and some experience each.</summary>
         private void ReadFrames(BottomBarStage stage, Entity clock, uint tick)
         {
             for (uint i = 0; i < 100; i++)
             {
                 stage.Sim.EntityManager.SetComponentData(clock, new SimClock { Tick = tick + i });
+                stage.SetXp(stage.Hero, i);
+                stage.Roster.Read();
                 stage.Reader.Read();
             }
         }

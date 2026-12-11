@@ -458,6 +458,8 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             _stage.Unlock();
             _stage.BeginDrag(_stage.View.Slots[0]);
+            var group = _stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group;
+            _stage.Sim.EntityManager.GetBuffer<GroupMemberEntry>(group).RemoveAt(0);
             _stage.Sim.EntityManager.DestroyEntity(_stage.Hero);
 
             _stage.Click(_stage.View.Slots[0]);

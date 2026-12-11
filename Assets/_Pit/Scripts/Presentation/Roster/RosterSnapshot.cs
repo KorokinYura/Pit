@@ -79,6 +79,12 @@ namespace Pit.Presentation.Roster
             return false;
         }
 
+        /// <summary>A member of any group, or one of the pool.</summary>
+        public bool TryFindCharacter(Entity entity, out RosterCharacter found)
+        {
+            return TryFind(_members, entity, out found) || TryFind(_pool, entity, out found);
+        }
+
         public bool HasDead(in RosterGroup group)
         {
             for (int i = 0; i < group.MemberCount; i++)
@@ -128,6 +134,21 @@ namespace Pit.Presentation.Roster
                 && IsSame(_members, other._members)
                 && IsSame(_effects, other._effects)
                 && IsSame(_pool, other._pool);
+        }
+
+        private bool TryFind(List<RosterCharacter> characters, Entity entity, out RosterCharacter found)
+        {
+            for (int i = 0; i < characters.Count; i++)
+            {
+                if (characters[i].Character == entity)
+                {
+                    found = characters[i];
+                    return true;
+                }
+            }
+
+            found = default;
+            return false;
         }
 
         private bool IsSame<T>(List<T> list, List<T> other) where T : struct, IEquatable<T>

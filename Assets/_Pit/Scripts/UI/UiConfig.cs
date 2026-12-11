@@ -65,7 +65,7 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the group panel's effects to the latter.")]
+        [Tooltip("The distance from the bar to the line over it (that reason or the seconds left), and between the two.")]
         [FormerlySerializedAs("RejectionGap")]
         public float LineGap;
         [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]

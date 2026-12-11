@@ -207,6 +207,53 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(_stage.Shown[11]).yMin, Is.GreaterThanOrEqualTo(view.yMin - 0.5f), "the last one can be reached");
         }
 
+        /// <summary>The canvas of 1920x1080, the screen the interface is designed for.</summary>
+        [Test]
+        public void ThreeGroupsOfFour_FitAt1080_WithoutScrolling()
+        {
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.CreateGroup(4);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            LayOut();
+
+            var view = Bounds(_stage.View.Scroll.viewport);
+            foreach (var entry in _stage.Shown)
+            {
+                Assert.That(Holds(view, Bounds(entry)), Is.True, $"{Bounds(entry)} in {view}");
+            }
+
+            Assert.That(_stage.View.Scroll.content.rect.height, Is.LessThanOrEqualTo(_stage.View.Scroll.viewport.rect.height), "nothing to scroll");
+            Assert.That(Bounds(_stage.View).yMin - Bounds(_stage.Ui.Canvas).yMin, Is.GreaterThanOrEqualTo(_stage.BarHeight), "over the bar");
+        }
+
+        /// <summary>A line is lower than the font's own, so what is drawn counts: the tallest letters stay in their line's box.</summary>
+        [Test]
+        public void Texts_NotCutVertically()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            var member = _stage.MembersOf(entry)[0];
+            foreach (var text in new[] { entry.Name, entry.Place, member.Name })
+            {
+                text.SetText("Agj(|)");
+                text.ForceMeshUpdate();
+                Assert.That(text.textInfo.characterCount, Is.EqualTo(6), $"{text.name} is drawn whole");
+                var glyphs = text.textInfo.characterInfo.Take(6).Select(info => info.textElement.glyph.metrics).ToArray();
+                float top = glyphs.Max(glyph => glyph.horizontalBearingY);
+                float bottom = glyphs.Min(glyph => glyph.horizontalBearingY - glyph.height);
+                Assert.That(top - bottom, Is.InRange(7f, text.rectTransform.rect.height), text.name);
+            }
+
+            Assert.That(Bounds(member.Name).yMin, Is.GreaterThanOrEqualTo(Bounds(member.HealthFill.transform.parent).yMax), "over the health bar");
+        }
+
         /// <summary>As a drag of the scrollbar does: the list stops on a whole unit, so its texts stay on whole pixels.</summary>
         [Test]
         public void Scrolled_ListOnWholePixels()
@@ -696,9 +743,12 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(members[0]).height, Is.EqualTo((float)entryLayout["member"]!["h"]!).Within(0.01f));
             Assert.That(Bounds(members[0]).yMin - Bounds(members[1]).yMax, Is.EqualTo((float)entryLayout["member"]!["gap"]!).Within(0.01f));
             Assert.That(Bounds(members[0]).xMin - Bounds(entries[0]).xMin, Is.EqualTo((float)entryLayout["padding"]!).Within(0.01f));
+            Assert.That(Bounds(entries[0]).yMax - Bounds(entries[0].Name.transform.parent).yMax, Is.EqualTo((float)entryLayout["padding"]!).Within(0.01f));
+            Assert.That(Bounds(members[^1]).yMin - Bounds(entries[0]).yMin, Is.EqualTo((float)entryLayout["paddingBottom"]!).Within(0.01f));
+            Assert.That(Bounds(members[0].HealthFill.transform.parent).height, Is.EqualTo((float)entryLayout["member"]!["health"]!["h"]!).Within(0.01f));
             Assert.That(Bounds(entries[0].Name.transform.parent).height, Is.EqualTo((float)entryLayout["title"]!["h"]!).Within(0.01f));
-            AssertPlace(entries[0].GearButton, Bounds(entries[0].Name.transform.parent), xFromRight: 0f, y: 0f);
-            AssertPlace(entries[0].Effects, Bounds(entries[0].Name.transform.parent), xFromRight: (float)entryLayout["buttons"]!["size"]! + 1f, y: 0f);
+            AssertPlace(entries[0].GearButton, Bounds(entries[0].Name.transform.parent), xFromRight: 0f, y: (float)entryLayout["buttons"]!["y"]!);
+            AssertPlace(entries[0].Effects, Bounds(entries[0].Name.transform.parent), xFromRight: (float)entryLayout["buttons"]!["size"]! + 1f, y: (float)entryLayout["buttons"]!["y"]!);
             var member = entryLayout["member"]!;
             Assert.That(Place(members[0], members[0].ClassIcon), Is.EqualTo(PlaceOf(member["classIcon"]!)));
             Assert.That(Place(members[0], members[0].Leader.Crown), Is.EqualTo(PlaceOf(member["crown"]!)));

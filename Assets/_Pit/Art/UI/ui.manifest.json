@@ -2915,8 +2915,8 @@
   "bar": {
     "center": {
       "w": 406,
-      "h": 64,
-      "note": "bottom_bar Sliced; holds the vitals row and the slot row; drawn over both wings"
+      "h": 78,
+      "note": "bottom_bar Sliced; holds the vitals row, the experience row and the slot row; drawn over both wings"
     },
     "vitals": {
       "y": 7,
@@ -2932,19 +2932,26 @@
       "fillInset": 2,
       "note": "bar_back Sliced with bar_health / bar_mana inside (2 px inset, 8 px tall); value text centered"
     },
+    "xp": {
+      "x": 21,
+      "y": 21,
+      "w": 378,
+      "h": 12,
+      "note": "bar_back Sliced with bar_xp inside (2 px inset, 8 px tall); the level at the left inside, the value text centered"
+    },
     "pageSwitcher": {
       "x": 7,
-      "y": 21,
+      "y": 35,
       "w": 11,
       "up": {
-        "y": 21
+        "y": 35
       },
       "number": {
-        "y": 32,
+        "y": 46,
         "h": 14
       },
       "down": {
-        "y": 46
+        "y": 60
       }
     },
     "layoutLock": {
@@ -2966,7 +2973,7 @@
     },
     "slots": {
       "x": 21,
-      "y": 21,
+      "y": 35,
       "count": 10,
       "pitch": 38,
       "size": 36,
@@ -2976,7 +2983,7 @@
     "leftWing": {
       "w": 125,
       "h": 50,
-      "y": 14,
+      "y": 28,
       "overlap": 14,
       "buttons": [
         "inventory",
@@ -2992,7 +2999,7 @@
     "rightWing": {
       "w": 57,
       "h": 50,
-      "y": 14,
+      "y": 28,
       "overlap": 14,
       "buttons": [
         "auto"
@@ -3014,7 +3021,7 @@
       "wing buttons",
       "tuck shadows",
       "center",
-      "vitals, layout lock, page switcher, slots"
+      "vitals, experience, layout lock, page switcher, slots"
     ],
     "totalWidth": 560
   },
@@ -3038,27 +3045,28 @@
       "sprite": "group_entry",
       "watched": "group_entry_watched",
       "padding": 5,
+      "paddingBottom": 3,
       "gap": 3,
       "title": {
-        "h": 30,
+        "h": 26,
         "name": {
           "y": -2,
-          "h": 16,
+          "h": 12,
           "right": 27
         },
         "place": {
-          "y": 14,
-          "h": 16,
+          "y": 12,
+          "h": 12,
           "right": 18
         },
-        "note": "two lines: the name, with the two small buttons at its right; below it the place (colors.text.text) and, in combat, icon_combat 16x16 at the right end; both texts end with an ellipsis when too long"
+        "note": "two lines: the name, with the two small buttons at its right; below it the place (colors.text.text) and, in combat, icon_combat 16x16 at the right end, its bottom on the title's; both texts end with an ellipsis when too long"
       },
       "member": {
-        "h": 28,
+        "h": 24,
         "gap": 2,
         "classIcon": {
           "x": 0,
-          "y": 6,
+          "y": 4,
           "size": 16,
           "note": "Icons/Classes/<class>.png"
         },
@@ -3070,28 +3078,29 @@
         },
         "name": {
           "x": 18,
-          "y": 0,
-          "h": 10,
+          "y": -1,
+          "h": 12,
           "note": "colors.text.text; icon_dead 16x16 at the right end for a dead member"
         },
         "health": {
           "x": 18,
           "y": 12,
-          "h": 7,
+          "h": 5,
           "track": "bar_back_small",
-          "fill": "bar_health_small"
+          "fill": "bar_health_small",
+          "fillInset": 1
         },
         "mana": {
           "x": 18,
-          "y": 20,
-          "h": 7,
+          "y": 18,
+          "h": 5,
           "track": "bar_back_small",
           "fill": "bar_mana_small",
           "note": "the place is kept; drawn once mana exists"
         },
         "effects": {
           "x": "the panel's right edge + 2",
-          "y": 8,
+          "y": 6,
           "size": 12,
           "pitch": 13,
           "frames": [
@@ -3109,7 +3118,7 @@
           "button_small_effects_off"
         ],
         "size": 12,
-        "y": 0,
+        "y": -2,
         "note": "on the entry's title row, right end, gear rightmost, the effects toggle 1 left of it"
       }
     }
