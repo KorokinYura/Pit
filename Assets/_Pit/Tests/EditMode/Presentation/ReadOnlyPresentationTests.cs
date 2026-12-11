@@ -252,8 +252,9 @@ namespace Pit.Tests.Presentation
                 var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
                 var loop = loops.OfType<PresentationLoop>().Single();
                 var uiLoop = loops.OfType<UiLoop>().Single();
-                var reader = new DebugSnapshotReader(sim.World, new ContentKeys(sim.World), config);
-                var draft = new GroupDraft();
+                var keys = new ContentKeys(sim.World);
+                var reader = new DebugSnapshotReader(sim.World, keys, config);
+                var items = new ItemChoices(keys, rig.Assets);
                 var hero = sim.Hire("hero", "warrior");
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
@@ -341,7 +342,7 @@ namespace Pit.Tests.Presentation
 
                         reader.CollectRejections();
                         snapshot = reader.Read();
-                        draft.Sync(snapshot);
+                        Assert.That(items.Read().Labels, Is.Not.Empty, "the debug panel's item picker read");
                     }
                 }
 

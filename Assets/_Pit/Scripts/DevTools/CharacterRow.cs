@@ -7,7 +7,7 @@ namespace Pit.DevTools
     /// <summary>One character as the debug panel shows it.</summary>
     public sealed class CharacterRow : IEntityRow
     {
-        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, Entity group, string place, bool isDead, ControlMode mode, float searchRadius, Appearance appearance, string hairKey, string beardKey, string skinKey, IReadOnlyList<string> inventory)
+        public CharacterRow(Entity entity, string name, string classKey, int level, long xp, long xpToNext, int health, int maxHealth, string place, bool isDead, Appearance appearance, string hairKey, string beardKey, string skinKey, IReadOnlyList<string> inventory)
         {
             Entity = entity;
             Name = name;
@@ -17,11 +17,8 @@ namespace Pit.DevTools
             XpToNext = xpToNext;
             Health = health;
             MaxHealth = maxHealth;
-            Group = group;
             Place = place;
             IsDead = isDead;
-            Mode = mode;
-            SearchRadius = searchRadius;
             Appearance = appearance;
             HairKey = hairKey;
             BeardKey = beardKey;
@@ -48,21 +45,11 @@ namespace Pit.DevTools
         /// <summary>0 for a character that is not a unit (pool, hub, dead).</summary>
         public int MaxHealth { get; }
 
-        /// <summary>Entity.Null in the pool.</summary>
-        public Entity Group { get; }
-
-        public bool IsInPool => Group == Entity.Null;
-
         /// <summary>"pool", "hub" or the location's key; a dead character's is its group's location.</summary>
         public string Place { get; }
 
         /// <summary>Fallen: dead in its group's location, its body lying there, still in the group, until it rejoins.</summary>
         public bool IsDead { get; }
-
-        public ControlMode Mode { get; }
-
-        /// <summary>How far autobattle looks for enemies and loot (edge distance).</summary>
-        public float SearchRadius { get; }
 
         public Appearance Appearance { get; }
 

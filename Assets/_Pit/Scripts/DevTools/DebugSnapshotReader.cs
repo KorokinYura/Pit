@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -32,7 +31,6 @@ namespace Pit.DevTools
         private readonly EntityQuery _wallet;
         private readonly EntityQuery _limit;
         private readonly EntityQuery _leveling;
-        private readonly EntityQuery _decisions;
         private readonly EntityQuery _observed;
         private readonly EntityQuery _content;
         private readonly EntityQuery _characters;
@@ -52,15 +50,12 @@ namespace Pit.DevTools
             _wallet = Query(ComponentType.ReadOnly<PlayerWallet>());
             _limit = Query(ComponentType.ReadOnly<ActiveCharacterLimit>());
             _leveling = Query(ComponentType.ReadOnly<LevelingRules>());
-            _decisions = Query(ComponentType.ReadOnly<DecisionRules>());
             _observed = Query(ComponentType.ReadOnly<ObservedGroup>());
             _content = Query(ComponentType.ReadOnly<ContentDatabase>());
             _characters = Query(
                 ComponentType.ReadOnly<Character>(),
                 ComponentType.ReadOnly<CharacterName>(),
                 ComponentType.ReadOnly<GroupMember>(),
-                ComponentType.ReadOnly<Control>(),
-                ComponentType.ReadOnly<SearchRadius>(),
                 ComponentType.ReadOnly<Appearance>(),
                 ComponentType.ReadOnly<PersistentId>(),
                 ComponentType.ReadOnly<InventorySlot>());
@@ -111,10 +106,9 @@ namespace Pit.DevTools
             _wallet.TryGetSingleton<PlayerWallet>(out var wallet);
             _limit.TryGetSingleton<ActiveCharacterLimit>(out var limit);
             _observed.TryGetSingleton<ObservedGroup>(out var observed);
-            bool hasDecisions = _decisions.TryGetSingleton<DecisionRules>(out var decisions);
             var rejections = new List<string>(_rejections);
             rejections.Reverse();
-            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, hasDecisions, decisions.MinSearchRadius, decisions.MaxSearchRadius, ReadCharacters(), ReadGroups(observed.Group), ReadLocationKeys(), ReadClassKeys(), _keys.Appearance, rejections);
+            return new DebugSnapshot(clock.Tick, wallet.Gold, limit.Value, ReadCharacters(), ReadGroups(observed.Group), ReadClassKeys(), _keys.Appearance, rejections);
         }
 
         private List<CharacterRow> ReadCharacters()
@@ -148,11 +142,8 @@ namespace Pit.DevTools
                     hasLeveling ? leveling.CalculateXpToNextLevel(character.Level) : 0,
                     health,
                     maxHealth,
-                    group,
                     group == Entity.Null ? PoolPlace : PlaceOf(group),
                     isDead,
-                    _entityManager.GetComponentData<Control>(entity).Mode,
-                    _entityManager.GetComponentData<SearchRadius>(entity).Value,
                     look,
                     _keys.OfAppearance(look.Hair),
                     look.Beard.IsNone ? CharacterView.NoBeard : _keys.OfAppearance(look.Beard),
@@ -190,20 +181,15 @@ namespace Pit.DevTools
                 var entity = entities[i];
                 var members = _entityManager.GetBuffer<GroupMemberEntry>(entity, true);
                 var names = new List<string>(members.Length);
-                bool hasDead = false;
                 foreach (var member in members)
                 {
                     string name = _entityManager.HasComponent<CharacterName>(member.Character)
                         ? _entityManager.GetComponentData<CharacterName>(member.Character).Value.ToString()
                         : Unknown;
-                    bool isDead = IsDead(member.Character);
-                    hasDead |= isDead;
-                    names.Add(isDead ? name + DeadSuffix : name);
+                    names.Add(IsDead(member.Character) ? name + DeadSuffix : name);
                 }
 
-                bool isInLocation = _entityManager.GetComponentData<Group>(entity).Location != Entity.Null;
-                var mode = _entityManager.HasComponent<GroupTactics>(entity) ? _entityManager.GetComponentData<GroupTactics>(entity).Mode : GroupTargetMode.Defend;
-                rows.Add(new GroupRow(entity, _entityManager.GetComponentData<GroupName>(entity).Value.ToString(), names, PlaceOf(entity), isInLocation, hasDead, entity == watched, mode));
+                rows.Add(new GroupRow(entity, _entityManager.GetComponentData<GroupName>(entity).Value.ToString(), names, PlaceOf(entity), entity == watched));
             }
 
             return rows;
@@ -232,27 +218,6 @@ namespace Pit.DevTools
             return _entityManager.HasComponent<Location>(location)
                 ? _keys.OfLocation(_entityManager.GetComponentData<Location>(location).DefinitionId)
                 : Unknown;
-        }
-
-        private List<string> ReadLocationKeys()
-        {
-            var keys = new List<string>();
-            if (!_content.TryGetSingleton<ContentDatabase>(out var database))
-            {
-                return keys;
-            }
-
-            ref var blob = ref database.Blob.Value;
-            for (int i = 0; i < blob.LocationOrder.Length; i++)
-            {
-                ref var location = ref blob.Locations[blob.LocationOrder[i]];
-                if (!location.IsHub)
-                {
-                    keys.Add(location.Key.ToString());
-                }
-            }
-
-            return keys;
         }
 
         private List<string> ReadClassKeys()

@@ -30,6 +30,7 @@ namespace Pit.Tests.App
             Assert.That(container.Resolve<ICraftCommandSender>(), Is.TypeOf<CraftCommandSender>());
             Assert.That(container.Resolve<ICharacterCommandSender>(), Is.TypeOf<CharacterCommandSender>());
             Assert.That(container.Resolve<IQuestCommandSender>(), Is.TypeOf<QuestCommandSender>());
+            Assert.That(container.Resolve<IDevCommandSender>(), Is.TypeOf<DevCommandSender>());
             Assert.That(container.Resolve<SimRequestWriter>(), Is.SameAs(container.Resolve<SimRequestWriter>()));
         }
 
@@ -60,6 +61,22 @@ namespace Pit.Tests.App
             Assert.That((enhance.Container, enhance.Slot, enhance.ItemId, enhance.Instance, enhance.ScrollContainer, enhance.ScrollSlot, enhance.ScrollItemId), Is.EqualTo((equipment, 5, new ContentId("iron_sword"), instance, stash, 6, new ContentId("weapon_scroll"))));
             var dismantle = Request<DismantleItemRequest>(entityManager);
             Assert.That((dismantle.Slot, dismantle.ItemId), Is.EqualTo((7, new ContentId("iron_sword"))));
+        }
+
+        [Test]
+        public void DevSender_WritesRequests()
+        {
+            using var world = new World("Dev");
+            var entityManager = world.EntityManager;
+            var sender = new DevCommandSender(new SimRequestWriter(world));
+            var character = entityManager.CreateEntity();
+
+            sender.GiveItem(character, new ContentId("rat_tail"), 7);
+            sender.GiveGold(250);
+
+            var give = Request<GiveItemRequest>(entityManager);
+            Assert.That((give.Character, give.ItemId, give.Count), Is.EqualTo((character, new ContentId("rat_tail"), 7)));
+            Assert.That(Request<GiveGoldRequest>(entityManager).Amount, Is.EqualTo(250));
         }
 
         [Test]

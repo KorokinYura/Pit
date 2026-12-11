@@ -96,6 +96,20 @@ namespace Pit.Tests.Core
             Assert.That(last.DebugName.ToString(), Does.EndWith(nameof(SetAppearanceSystem)));
         }
 
+        /// <summary>
+        /// The debug panel's gives land before anything of the same tick reads or moves an inventory (a hand use of a
+        /// consumable, a move, an unload, a buy, a learn) and after the rejoin's slot; the gold comes right after the items.
+        /// </summary>
+        [Test]
+        public void GiveItem_BeforeItemCommands_GiveGoldAfterIt()
+        {
+            Assert.That(IsDeclaredAfter(typeof(GiveItemSystem), typeof(ObserveGroupSystem)), Is.True, "GiveItemSystem after ObserveGroupSystem");
+            Assert.That(IsDeclaredAfter(typeof(Pit.Sim.Economy.GiveGoldSystem), typeof(GiveItemSystem)), Is.True, "GiveGoldSystem after GiveItemSystem");
+            Assert.That(IsDeclaredAfter(typeof(ManualCommandSystem), typeof(Pit.Sim.Economy.GiveGoldSystem)), Is.True, "ManualCommandSystem after GiveGoldSystem");
+            Assert.That(IsDeclaredAfter(typeof(ItemCommandSystem), typeof(GiveItemSystem)), Is.True, "ItemCommandSystem after GiveItemSystem");
+            Assert.That(IsDeclaredAfter(typeof(LearnSkillSystem), typeof(Pit.Sim.Economy.GiveGoldSystem)), Is.True, "LearnSkillSystem after GiveGoldSystem");
+        }
+
         /// <summary>Reentering a location comes after the death outcomes and level-ups of the tick.</summary>
         [TestCase(typeof(ReenterLocationSystem), typeof(CharacterDeathSystem))]
         [TestCase(typeof(ReenterLocationSystem), typeof(LevelUpSystem))]

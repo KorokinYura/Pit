@@ -11,6 +11,8 @@ namespace Pit.DevTools
         public int RefreshPerSecond;
         [Tooltip("How many of the newest rejected commands the panel lists.")]
         public int RejectionCount;
+        [Tooltip("The most items one Add item gives (at least 1); a bigger count is clamped to it.")]
+        public int MaxGiveCount;
         [Tooltip("The panel's look: position, size, colors, spacing.")]
         public StyleSheet Style = null!;
     }
