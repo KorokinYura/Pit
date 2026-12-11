@@ -259,14 +259,14 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("hero1"));
             int max = member.Drawn.MaxHealth;
-            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max} / {max}"));
+            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}"));
             Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax));
 
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 7);
             _stage.Sim.Tick();
             _stage.Refresh();
             Assert.That(member.Drawn.Health, Is.LessThan(max));
-            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health} / {max}"));
+            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}"));
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 100000);
             _stage.Sim.Tick();
             _stage.Refresh();
@@ -308,6 +308,12 @@ namespace Pit.Tests.UI
             Assert.That(mana.size, Is.EqualTo(health.size));
             Assert.That(Holds(Bounds(member), mana), Is.True);
             Assert.That(member.ManaPlace.GetComponentsInChildren<Graphic>(true), Is.Empty, "nothing there until mana exists");
+
+            // The dead mark's picture is empty in its first and last rows.
+            float jaw = Bounds(member.Dead).yMin + 1f;
+            Assert.That(jaw, Is.GreaterThanOrEqualTo(health.yMax), "over the health bar");
+            float skull = Bounds(_stage.MembersOf(_stage.Shown[0])[0].Dead).yMax - 1f;
+            Assert.That(skull, Is.LessThanOrEqualTo(Bounds(_stage.Shown[0].Combat).yMin), "under the combat icon");
         }
 
         [Test]
@@ -368,6 +374,15 @@ namespace Pit.Tests.UI
             Assert.That(icons.Select(icon => icon.Icon.sprite != null), Has.All.True);
             Assert.That(icons.Select(icon => icon.Frame.sprite), Is.EqualTo(new[] { icons[0].Buff, icons[0].Debuff }));
             Assert.That(icons[0].Buff, Is.Not.SameAs(icons[0].Debuff));
+            foreach (var icon in icons)
+            {
+                var layers = new[] { icon.Back.transform, icon.Icon.transform, icon.Frame.transform };
+                Assert.That(layers.Select(layer => layer.parent), Has.All.SameAs(icon.transform));
+                Assert.That(layers.Select(layer => layer.GetSiblingIndex()), Is.EqualTo(new[] { 0, 1, 2 }), "the ground behind, the frame's ring over the picture");
+                Assert.That(icon.Back.color.a, Is.EqualTo(1f), "the map doesn't show through");
+                Assert.That(Holds(Bounds(icon.Back), Bounds(icon.Icon)), Is.True);
+            }
+
             Assert.That(row.More.gameObject.activeInHierarchy, Is.False);
 
             var member = Bounds(_stage.MembersOf(entry)[1]);
@@ -483,15 +498,15 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Shown[0].EffectRows, Is.Not.Empty);
             var top = IconsOf(_stage.Shown[0].EffectRows[0])[0];
             var bottom = IconsOf(_stage.Shown[11].EffectRows[0])[0];
-            Assert.That(IsHit(top.Frame), Is.True);
-            Assert.That(IsHit(bottom.Frame), Is.False, "below the list");
+            Assert.That(IsHit(top.Back), Is.True);
+            Assert.That(IsHit(bottom.Back), Is.False, "below the list");
             float before = Bounds(top.Frame).yMin;
             float member = Bounds(_stage.MembersOf(_stage.Shown[0])[0]).yMin;
 
             _stage.View.Scroll.verticalNormalizedPosition = 0f;
 
-            Assert.That(IsHit(top.Frame), Is.False, "scrolled away");
-            Assert.That(IsHit(bottom.Frame), Is.True);
+            Assert.That(IsHit(top.Back), Is.False, "scrolled away");
+            Assert.That(IsHit(bottom.Back), Is.True);
             Assert.That(Bounds(top.Frame).yMin - before, Is.EqualTo(Bounds(_stage.MembersOf(_stage.Shown[0])[0]).yMin - member).Within(0.01f), "as far as its member");
             float edge = Bounds(_stage.View).xMax;
             var outside = _stage.View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && Bounds(graphic).xMax > edge + 0.01f);

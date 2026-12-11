@@ -13,8 +13,8 @@ namespace Pit.UI.GroupPanel
     /// </summary>
     public sealed class EffectsRowView : MonoBehaviour
     {
-        [Tooltip("The first icon; the row makes the rest from it.")]
-        public EffectIconView FirstIcon = null!;
+        [Tooltip("An inactive icon; the row makes its icons from it.")]
+        public EffectIconView Template = null!;
         [Tooltip("How many more there are.")]
         public TMP_Text More = null!;
 
@@ -40,7 +40,6 @@ namespace Pit.UI.GroupPanel
             _config = config;
             _assets = assets;
             _tooltip = tooltip;
-            FirstIcon.gameObject.SetActive(false);
             More.color = config.DigitColor;
             More.gameObject.SetActive(false);
         }
@@ -102,7 +101,7 @@ namespace Pit.UI.GroupPanel
 
         private void MakeIcon()
         {
-            var icon = _icons.Count == 0 ? FirstIcon : Instantiate(FirstIcon, FirstIcon.transform.parent, false);
+            var icon = Instantiate(Template, Template.transform.parent, false);
             icon.Attach(_assets, _tooltip, Rect);
             var rect = (RectTransform)icon.transform;
             rect.anchoredPosition = new Vector2(_icons.Count * _config.EffectIconPitch, rect.anchoredPosition.y);

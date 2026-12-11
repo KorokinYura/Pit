@@ -121,7 +121,7 @@ namespace Pit.Tests.UI
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
-            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Icon" } : new string[0];
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
         }
 
         private UiConfig Config()

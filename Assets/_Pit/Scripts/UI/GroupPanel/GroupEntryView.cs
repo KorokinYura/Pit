@@ -27,8 +27,8 @@ namespace Pit.UI.GroupPanel
         public Button GearButton = null!;
         public HoverTip GearTip = null!;
         public EffectsSwitch Effects = null!;
-        [Tooltip("The first member's effects, in a stack beside the members; the entry makes the rest from it.")]
-        public EffectsRowView FirstEffects = null!;
+        [Tooltip("An inactive row of effects, in a stack beside the members; the entry makes a row for each member from it.")]
+        public EffectsRowView EffectsTemplate = null!;
         [Tooltip("Right of the place; its room stays empty out of combat.")]
         public Image Combat = null!;
         [Tooltip("The first member; the entry makes the rest from it.")]
@@ -151,8 +151,7 @@ namespace Pit.UI.GroupPanel
         {
             var member = _members.Count == 0 ? FirstMember : Instantiate(FirstMember, FirstMember.transform.parent, false);
             member.Attach(_config, _assets);
-            // From the prefab: the first one has made its icons.
-            var effects = _effectRows.Count == 0 ? FirstEffects : Instantiate(_config.GroupPanelPrefab.FirstGroup.FirstEffects, FirstEffects.transform.parent, false);
+            var effects = Instantiate(EffectsTemplate, EffectsTemplate.transform.parent, false);
             effects.Attach(_config, _assets, _tooltip);
             _effectRows.Add(effects);
             member.Clicked = clicked => MemberClicked?.Invoke(clicked);

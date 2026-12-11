@@ -9,20 +9,21 @@ namespace Pit.Sim.AI
     /// </summary>
     public struct LeaderChoice
     {
-        private bool _isSettled;
-
         /// <summary>Of the members taken so far; Entity.Null while none is alive there.</summary>
         public Entity Leader { get; private set; }
 
+        /// <summary>The members after this can't change it.</summary>
+        public bool IsSettled { get; private set; }
+
         public void Take(Entity character, bool isAliveThere, bool isRejoining)
         {
-            if (_isSettled || !isAliveThere || (isRejoining && Leader != Entity.Null))
+            if (IsSettled || !isAliveThere || (isRejoining && Leader != Entity.Null))
             {
                 return;
             }
 
             Leader = character;
-            _isSettled = !isRejoining;
+            IsSettled = !isRejoining;
         }
     }
 }

@@ -201,15 +201,15 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>Says at the screen's left, beside the group panel and just over the bar, how long a skill still cools down.</summary>
+        /// <summary>Says at the screen's left, beside the group panel and its effects and just over the bar, how long a skill still cools down.</summary>
         public void ShowCooldown(string name, int seconds)
         {
             CooldownText.SetText($"{name}: {seconds} s");
             CooldownLine.SetActive(true);
             var rect = (RectTransform)CooldownLine.transform;
             LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            float panelRight = _config.GroupPanelMargin + _config.GroupPanelWidth;
-            rect.anchoredPosition = new Vector2(panelRight + _config.LineGap, LineBottom(rect, Bar.rect.height));
+            float left = _config.GroupPanelMargin + _config.GroupPanelWidth + _config.GroupEffectsWidth;
+            rect.anchoredPosition = new Vector2(left + _config.LineGap, LineBottom(rect, Bar.rect.height));
         }
 
         public void HideCooldown()

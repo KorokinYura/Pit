@@ -60,9 +60,9 @@ namespace Pit.UI.GroupPanel
 
         private void OpenSettings(Entity group)
         {
-            if (CanOpenGroups && _windows.Open(WindowId.Groups) is GroupsWindowController window)
+            if (CanOpenGroups)
             {
-                window.OpenGroup(group);
+                ((GroupsWindowController)_windows.Open(WindowId.Groups)).OpenGroup(group);
             }
         }
     }

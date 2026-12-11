@@ -370,6 +370,21 @@ namespace Pit.Tests.Presentation
             Assert.That(Leader(), Is.EqualTo(Entity.Null), "nobody is alive");
         }
 
+        /// <summary>A loaded group brings its dead back to the hub.</summary>
+        [Test]
+        public void Leader_InTheHub_NotFallen()
+        {
+            var members = new[] { Hire("a"), Hire("b") };
+            _sim.CreateGroup(members);
+            _sim.EntityManager.SetComponentEnabled<Fallen>(members[0], true);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(members[1]));
+
+            _sim.EntityManager.SetComponentEnabled<Fallen>(members[1], true);
+            Read();
+            Assert.That(Leader(), Is.EqualTo(Entity.Null), "everyone is dead");
+        }
+
         [Test]
         public void RosterReader_EffectsAndXp_NoAllocationSteadyState()
         {

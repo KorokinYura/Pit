@@ -13,6 +13,9 @@ namespace Pit.UI.GroupPanel
     /// </summary>
     public sealed class EffectIconView : PointerTip, IPointerClickHandler
     {
+        [Tooltip("Opaque, under the icon; the pointer finds it.")]
+        public Image Back = null!;
+        [Tooltip("The ring over the icon.")]
         public Image Frame = null!;
         public Image Icon = null!;
         public Sprite Buff = null!;

@@ -39,7 +39,7 @@ namespace Pit.Sim.AI
 
                 var choice = new LeaderChoice();
                 var members = entries[group];
-                for (int i = 0; i < members.Length; i++)
+                for (int i = 0; i < members.Length && !choice.IsSettled; i++)
                 {
                     var character = members[i].Character;
                     bool isAliveThere = living.IsAliveIn(character, locationIndex);

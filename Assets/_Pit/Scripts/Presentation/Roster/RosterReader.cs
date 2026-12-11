@@ -170,14 +170,17 @@ namespace Pit.Presentation.Roster
             }
         }
 
-        /// <summary>As the simulation picks it in a location; in the hub nobody is a unit, and the first one leads.</summary>
+        /// <summary>
+        /// As the simulation picks it in a location: a group's units are all in its location, so that one needs no check
+        /// here. In the hub nobody is a unit, and the first one that isn't fallen leads (a loaded group brings its dead back).
+        /// </summary>
         private Entity LeaderOf(DynamicBuffer<GroupMemberEntry> members, bool isOut)
         {
             var choice = new LeaderChoice();
-            for (int i = 0; i < members.Length; i++)
+            for (int i = 0; i < members.Length && !choice.IsSettled; i++)
             {
                 var character = members[i].Character;
-                choice.Take(character, !isOut || IsLivingCharacter(character), isOut && _entityManager.IsComponentEnabled<Rejoining>(character));
+                choice.Take(character, isOut ? IsLivingCharacter(character) : !IsFallen(character), isOut && _entityManager.IsComponentEnabled<Rejoining>(character));
             }
 
             return choice.Leader;

@@ -60,6 +60,8 @@ namespace Pit.UI.GroupPanel
             var rect = (RectTransform)transform;
             rect.offsetMin = new Vector2(margin, barHeight + margin);
             rect.offsetMax = new Vector2(margin + config.GroupPanelWidth, -margin);
+            // The list's mask, which is inside the panel, lets the effects right of the panel through.
+            Scroll.viewport.GetComponent<RectMask2D>().padding = new Vector4(0f, 0f, -(config.GroupPanelWidth + config.GroupEffectsWidth), 0f);
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
             HubTip.Attach(tooltip, "Hub", "Look at the hub.", rect);
@@ -131,7 +133,7 @@ namespace Pit.UI.GroupPanel
 
         private string Describe(in RosterCharacter member)
         {
-            string health = member.IsDead ? "Dead" : $"Health: {member.Health} / {member.MaxHealth}";
+            string health = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}";
             return $"{member.DescribeClass()}\nExperience: {member.Xp}/{member.XpToNext}\n{health}";
         }
     }

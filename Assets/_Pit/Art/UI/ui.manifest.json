@@ -2832,7 +2832,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1): buff"
+      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1), drawn over the icon's edge: buff"
     },
     {
       "name": "effect_frame_debuff",
@@ -2852,7 +2852,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1): debuff"
+      "note": "12x12 frame round an active effect's 10x10 icon at (1, 1), drawn over the icon's edge: debuff"
     }
   ],
   "slot": {
@@ -3099,7 +3099,7 @@
             "effect_frame_debuff"
           ],
           "icon": "Icons/Effects/<key>.png at (1, 1)",
-          "note": "outside the panel, over the map; a row per member; hidden by the group's toggle"
+          "note": "outside the panel, over the map; a row per member; hidden by the group's toggle; each from the back: an opaque dark 10x10 at (1, 1), the icon, the frame's ring over both"
         }
       },
       "buttons": {

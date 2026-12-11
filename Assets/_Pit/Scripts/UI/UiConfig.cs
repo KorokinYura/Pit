@@ -65,7 +65,7 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the group panel to the latter.")]
+        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the group panel's effects to the latter.")]
         [FormerlySerializedAs("RejectionGap")]
         public float LineGap;
         [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]
@@ -85,6 +85,9 @@ namespace Pit.UI
         public int MaxEffectIcons;
         [Tooltip("From one effect icon to the next.")]
         public float EffectIconPitch;
+        /// <summary>The room right of the panel for a member's effects: the icons, and two more for the number of the others.</summary>
+        public float GroupEffectsWidth => (MaxEffectIcons + 2) * EffectIconPitch;
+
         public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Tooltip")]

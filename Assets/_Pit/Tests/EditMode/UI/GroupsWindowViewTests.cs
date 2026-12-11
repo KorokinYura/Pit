@@ -307,6 +307,7 @@ namespace Pit.Tests.UI
             var rows = _stage.Shown(_stage.View.Settings.Members);
             var crowns = rows.Select(row => row.GetComponent<LeaderName>()).ToArray();
             Assert.That(crowns.Select(crown => crown != null), Has.All.True);
+            Assert.That(_stage.View.Settings.MembersTitle.text, Is.EqualTo("Members"), "the crown says who leads");
             Assert.That(crowns.Select(crown => crown.Crown.enabled), Is.EqualTo(new[] { true, false, false }));
             LayOut();
             Assert.That(Bounds(crowns[0].Crown).Overlaps(Bounds(crowns[0].Name)), Is.False);

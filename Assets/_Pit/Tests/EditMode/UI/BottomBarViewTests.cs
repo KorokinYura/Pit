@@ -439,7 +439,9 @@ namespace Pit.Tests.UI
             var line = Bounds(view.CooldownLine.transform);
             var config = _stage.Ui.Config;
             float panelRight = canvas.xMin + config.GroupPanelMargin + config.GroupPanelWidth;
-            Assert.That(line.xMin, Is.InRange(panelRight + 1f, panelRight + 10f), "right of the group panel");
+            float effectsRight = panelRight + config.GroupEffectsWidth;
+            Assert.That(config.GroupEffectsWidth, Is.GreaterThan(config.MaxEffectIcons * config.EffectIconPitch), "room for the icons and the number of the others");
+            Assert.That(line.xMin, Is.InRange(effectsRight + 1f, effectsRight + 10f), "right of the group panel and its members' effects");
             Assert.That(line.yMin - Bounds(view).yMax, Is.InRange(0f, 10f), "just over the bar");
             Assert.That(line.width, Is.GreaterThan(view.CooldownText.preferredWidth));
             AssertApart(view.CooldownLine.transform, view);
