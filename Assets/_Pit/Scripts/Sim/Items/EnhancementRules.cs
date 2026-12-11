@@ -1,4 +1,3 @@
-using Pit.Sim.Stats;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -14,15 +13,6 @@ namespace Pit.Sim.Items
         public int CalculateSuccessChancePermille(int level)
         {
             return level >= 0 && level < SuccessChancePermille.Length ? SuccessChancePermille[level] : 0;
-        }
-
-        /// <summary>What one of an item's enhancement modifiers adds at a level: itself once per level.</summary>
-        public StatModifier CalculateEnhancedModifier(in StatModifier modifier, int level)
-        {
-            var enhanced = modifier;
-            enhanced.Flat *= level;
-            enhanced.Percent *= level;
-            return enhanced;
         }
     }
 }

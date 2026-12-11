@@ -3,7 +3,6 @@ using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
-using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Entities;
 
@@ -19,7 +18,6 @@ namespace Pit.UI.Enhancing
     {
         private readonly EnhancementView _view;
         private readonly EnhancementReader _reader;
-        private readonly TickClock _clock;
         private readonly ItemOrders _orders;
         private readonly EnhancementChoice _choice;
         private readonly ContentAssetIndex _assets;
@@ -33,9 +31,8 @@ namespace Pit.UI.Enhancing
         private DragPayload _nextItem;
         private DragPayload _nextScroll;
         private EnhancementLine _line;
-        // The attempt under way: the tick it was sent in, and the item's level then.
-        private bool _isHeld;
-        private uint _sentAt;
+        // The attempt under way, held by the character until a tick has run, and the item's level when it was sent.
+        private readonly TickHold<Entity> _attempt;
         private int _sentLevel;
         private bool _isClosed;
 
@@ -44,7 +41,7 @@ namespace Pit.UI.Enhancing
             _view = view;
             Character = character;
             _reader = reader;
-            _clock = clock;
+            _attempt = new TickHold<Entity>(clock);
             _orders = orders;
             _choice = choice;
             _assets = assets;
@@ -81,9 +78,8 @@ namespace Pit.UI.Enhancing
         private void Draw()
         {
             _reader.ReadItems();
-            if (_isHeld && _clock.Tick != _sentAt)
+            if (_attempt.HasLetGo())
             {
-                _isHeld = false;
                 EndAttempt();
             }
 
@@ -98,7 +94,7 @@ namespace Pit.UI.Enhancing
         /// <summary>Puts what waits for it into the places, takes what is gone out of them, and draws.</summary>
         private void Show()
         {
-            bool isPut = !_isHeld && (_nextItem.Kind != DragKind.None || _nextScroll.Kind != DragKind.None);
+            bool isPut = !_attempt.IsAny && (_nextItem.Kind != DragKind.None || _nextScroll.Kind != DragKind.None);
             if (isPut)
             {
                 _item = _nextItem.Kind != DragKind.None ? _nextItem : _item;
@@ -115,7 +111,7 @@ namespace Pit.UI.Enhancing
                 SayRefusal(_reader.Snapshot.Value.Refusal);
             }
 
-            _view.Draw(_reader.Snapshot, _line, _isHeld);
+            _view.Draw(_reader.Snapshot, _line, _attempt.IsAny);
         }
 
         /// <summary>Says why not; with nothing against it, no longer says why not before.</summary>
@@ -189,16 +185,15 @@ namespace Pit.UI.Enhancing
         private void Send(in DragPayload item, in DragPayload scroll)
         {
             var shown = _reader.Snapshot.Value;
-            if (_isClosed || _isHeld || !shown.CanEnhance || !item.IsSameItemAs(_item) || !scroll.IsSameItemAs(_scroll) || !_orders.TryEnhance(item, scroll))
+            if (_isClosed || _attempt.IsAny || !shown.CanEnhance || !item.IsSameItemAs(_item) || !scroll.IsSameItemAs(_scroll) || !_orders.TryEnhance(item, scroll))
             {
                 return;
             }
 
-            _isHeld = true;
-            _sentAt = _clock.Tick;
+            _attempt.Hold(Character);
             _sentLevel = shown.Item.Level;
             _line = default;
-            _view.Draw(_reader.Snapshot, _line, _isHeld);
+            _view.Draw(_reader.Snapshot, _line, true);
         }
 
         /// <summary>Tells how the attempt ended: from its event, or from the item when a later tick of the frame removed that.</summary>

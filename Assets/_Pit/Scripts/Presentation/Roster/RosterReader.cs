@@ -146,7 +146,7 @@ namespace Pit.Presentation.Roster
                 {
                     var member = members[i].Character;
                     _next.AddMember(ReadCharacter(member, _entityManager.GetComponentData<PersistentId>(member).Value, member == leader, config, leveling));
-                    canRejoin |= isOut && IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
+                    canRejoin |= isOut && _health.IsFallen(member) && _entityManager.GetComponentData<Fallen>(member).IsPastRejoinDelay(_clock.Tick, config.RejoinDelayTicks);
                 }
 
                 _next.AddGroup(new RosterGroup(
@@ -185,7 +185,7 @@ namespace Pit.Presentation.Roster
             for (int i = 0; i < members.Length && !choice.IsSettled; i++)
             {
                 var character = members[i].Character;
-                choice.Take(character, isOut ? IsLivingCharacter(character) : !IsFallen(character), isOut && _entityManager.IsComponentEnabled<Rejoining>(character));
+                choice.Take(character, isOut ? IsLivingCharacter(character) : !_health.IsFallen(character), isOut && _entityManager.IsComponentEnabled<Rejoining>(character));
             }
 
             return choice.Leader;
@@ -230,11 +230,6 @@ namespace Pit.Presentation.Roster
             }
 
             return effects.Length;
-        }
-
-        private bool IsFallen(Entity character)
-        {
-            return _entityManager.IsComponentEnabled<Fallen>(character);
         }
 
         private bool IsInCombat(Entity group, int ticksPerSecond)

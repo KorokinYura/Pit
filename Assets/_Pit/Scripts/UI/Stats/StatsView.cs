@@ -56,6 +56,7 @@ namespace Pit.UI.Stats
             SearchName.color = config.TextColor;
             TitleTip.Attach(tooltip);
             Heal.Step = config.HealThresholdStep;
+            Search.Step = config.SearchRadiusStep;
             Heal.Attach(config);
             Search.Attach(config);
             foreach (var line in config.StatLines)

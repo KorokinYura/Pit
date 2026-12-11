@@ -1,12 +1,10 @@
-using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
-using Pit.UI.Common;
 using Unity.Entities;
 
-namespace Pit.UI.Inventory
+namespace Pit.UI.Common
 {
     /// <summary>
     /// The items' orders from every window. A slot that gave or took an item in a move takes no further move until a tick
@@ -23,17 +21,15 @@ namespace Pit.UI.Inventory
         }
 
         private readonly EntityManager _entityManager;
-        private readonly TickClock _clock;
         private readonly IItemCommandSender _commands;
         // The slots an order went out for in the newest tick.
-        private readonly List<(Order Order, ItemContainerRef Container, int Slot)> _sent = new List<(Order Order, ItemContainerRef Container, int Slot)>();
-        private uint _sentAt;
+        private readonly TickHold<(Order Order, ItemContainerRef Container, int Slot)> _sent;
 
         public ItemOrders(World world, TickClock clock, IItemCommandSender commands)
         {
             _entityManager = world.EntityManager;
-            _clock = clock;
             _commands = commands;
+            _sent = new TickHold<(Order Order, ItemContainerRef Container, int Slot)>(clock);
         }
 
         /// <summary>Whether a slot still holds what the player saw in it (no item: it is still empty), however many.</summary>
@@ -93,18 +89,12 @@ namespace Pit.UI.Inventory
 
         private bool IsHeld(Order order, in ItemContainerRef container, int slot)
         {
-            if (_clock.Tick != _sentAt)
-            {
-                _sent.Clear();
-                _sentAt = _clock.Tick;
-            }
-
-            return _sent.Contains((order, container, slot));
+            return _sent.IsHeld((order, container, slot));
         }
 
         private void Hold(Order order, in ItemContainerRef container, int slot)
         {
-            _sent.Add((order, container, slot));
+            _sent.Hold((order, container, slot));
         }
 
         private bool TryFind(in ItemContainerRef container, int index, out ContentId id, out Entity instance)

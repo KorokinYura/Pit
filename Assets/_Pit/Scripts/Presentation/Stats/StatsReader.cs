@@ -17,13 +17,13 @@ namespace Pit.Presentation.Stats
         private readonly EntityQuery _rules;
         private readonly Entity _character;
 
-        public StatsReader(World world, RosterReader roster, Entity character)
+        /// <param name="rules">Of <see cref="DecisionRules"/>.</param>
+        public StatsReader(World world, RosterReader roster, EntityQuery rules, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
+            _rules = rules;
             _character = character;
-            // Owned by the world and disposed with it.
-            _rules = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
         }
 
         /// <summary>Its version changes only with what is in it.</summary>

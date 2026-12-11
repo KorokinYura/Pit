@@ -20,14 +20,14 @@ namespace Pit.UI.Skills
         private readonly EntityQuery _content;
         private readonly Entity _character;
 
-        public SkillsReader(World world, RosterReader roster, StashCounts stash, Entity character)
+        /// <param name="content">Of <see cref="ContentDatabase"/>.</param>
+        public SkillsReader(World world, RosterReader roster, StashCounts stash, EntityQuery content, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
             _stash = stash;
+            _content = content;
             _character = character;
-            // Owned by the world and disposed with it.
-            _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         /// <summary>Its version changes only with what is in it.</summary>

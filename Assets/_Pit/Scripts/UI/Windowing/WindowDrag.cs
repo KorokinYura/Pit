@@ -16,11 +16,11 @@ namespace Pit.UI.Windowing
         private RectTransform _closeButton = null!;
         private float _handleWidth;
         private Canvas _canvas = null!;
-        private Action<Vector2> _moved = null!;
+        private Action _moved = null!;
         private Vector2 _start;
 
-        /// <summary>The window to move, in a layer that fills the canvas, the width of the handle that stays on the screen, and what to tell its new place to.</summary>
-        public void Attach(WindowView window, Canvas canvas, float handleWidth, Action<Vector2> moved)
+        /// <summary>The window to move, in a layer that fills the canvas, the width of the handle that stays on the screen, and what to tell that it moved.</summary>
+        public void Attach(WindowView window, Canvas canvas, float handleWidth, Action moved)
         {
             _window = window.Rect;
             _closeButton = (RectTransform)window.CloseButton.transform;
@@ -47,7 +47,7 @@ namespace Pit.UI.Windowing
             // From where the drag started, not step by step: after an edge stopped it, the window meets the pointer again.
             _window.anchoredPosition = _start + (pointer.position - pointer.pressPosition) / _canvas.scaleFactor;
             KeepOnScreen();
-            _moved(_window.anchoredPosition);
+            _moved();
         }
 
         /// <summary>Moves the window so that it is wholly on the screen, if it fits, and onto whole units.</summary>

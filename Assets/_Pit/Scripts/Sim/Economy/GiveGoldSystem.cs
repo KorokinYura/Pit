@@ -12,7 +12,8 @@ namespace Pit.Sim.Economy
     /// <summary>
     /// A test tool, only in the editor and development builds: adds a positive amount to the wallet, the sum clamped to
     /// long.MaxValue; a non-positive amount is rejected. A sum doesn't depend on order, so the requests need none. It runs
-    /// right after the item gives, before anything of the tick spends gold.
+    /// right after the item gives, before the later spends of the tick (the manual, item, shop and skill commands); hiring
+    /// spends earlier.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(GiveItemSystem))]

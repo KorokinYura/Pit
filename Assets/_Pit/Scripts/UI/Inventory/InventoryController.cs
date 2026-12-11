@@ -5,7 +5,6 @@ using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
-using Pit.UI.Enhancing;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;

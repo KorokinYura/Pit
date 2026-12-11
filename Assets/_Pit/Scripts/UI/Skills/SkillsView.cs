@@ -62,7 +62,7 @@ namespace Pit.UI.Skills
 
         /// <summary>Draws what changed since the last draw.</summary>
         /// <param name="held">The skills that an order to learn just went out for.</param>
-        public void Draw(ObservableData<SkillsSnapshot> data, List<ContentId> held)
+        public void Draw(ObservableData<SkillsSnapshot> data, TickHold<ContentId> held)
         {
             var skills = data.Value;
             if (data.Version != _version)
@@ -74,7 +74,7 @@ namespace Pit.UI.Skills
 
             for (int i = 0; i < skills.Rows.Count; i++)
             {
-                _rows[i].Hold(held.Contains(skills.Rows[i].Skill));
+                _rows[i].Hold(held.IsHeld(skills.Rows[i].Skill));
             }
         }
 

@@ -1,4 +1,4 @@
-using Pit.UI.Inventory;
+using Pit.UI.Common;
 using UnityEngine;
 using UnityEngine.UI;
 

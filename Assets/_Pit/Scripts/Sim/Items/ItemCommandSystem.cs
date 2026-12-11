@@ -161,7 +161,7 @@ namespace Pit.Sim.Items
 
                 if (Containers.IsFallen(from.Owner, Fallen) || Containers.IsFallen(to.Owner, Fallen))
                 {
-                    reason = "A dead character takes no item orders.";
+                    reason = ItemRefusals.DeadCharacter;
                     return false;
                 }
 

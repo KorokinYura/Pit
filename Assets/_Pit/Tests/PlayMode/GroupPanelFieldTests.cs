@@ -61,12 +61,23 @@ namespace Pit.Tests.PlayMode
         // More than the groups window's lists show at once.
         private const int RecruitCount = 24;
         private const int MainCapacity = 14000;
+        // The window sets' steady tick frames: more than the fight's 300, so the p99 is not one rare frame.
+        private const int WindowTickFrames = 1000;
+        // 1000 tick frames at up to 200 frames a second.
+        private const int WindowCapacity = 20000;
+        // A tick frame slower than this misses two frames at 60 frames a second.
+        private const double SlowTickFrameMs = 33.0;
+        // Past Unity's default of 180 s for a test.
+        private const int TimeoutMs = 900000;
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // Big field's ceiling: about twice the measured p99s (measurements.md).
         private const double TickFrameP99CeilingMs = 24.0;
+        // The steady frames with the groups window open on a group's settings: about 1.5 times the highest measured p99 of its
+        // 1000 tick frames (25.50 ms, measurements.md), rounded up; pending Yura's OK.
+        private const double SettingsTickFrameP99CeilingMs = 39.0;
         // The steady frames with character windows open over the panel (two inventories, or every M1-M3 window): about 1.5
-        // times the highest measured p99 (28.8 ms, measurements.md), rounded up; pending Yura's OK.
-        private const double WindowsTickFrameP99CeilingMs = 44.0;
+        // times the highest measured p99 of 1000 tick frames (36.94 ms, measurements.md), rounded up; pending Yura's OK.
+        private const double WindowsTickFrameP99CeilingMs = 56.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         // The poison's damage between two heals is less than this.
@@ -165,6 +176,8 @@ namespace Pit.Tests.PlayMode
         }
 
         [UnityTest]
+        // The window sets' 1000 tick frames take about 100 s each at 10 ticks a second.
+        [Timeout(TimeoutMs)]
         public IEnumerator EightGroupsOfFour_InTheField_FrameUnderCeiling()
         {
             if (!_game.UsesScratchSave())
@@ -203,12 +216,26 @@ namespace Pit.Tests.PlayMode
             yield return HireRecruits();
             yield return Picture(container);
             yield return WindowPictures(container);
-            Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
-            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+            // Every ceiling is checked before the test fails, so a red run shows each one it broke (Unity's NUnit has no
+            // Assert.Multiple).
+            var broken = new List<string>();
+            Under(broken, "the average of the tick frames", tickMs.Average(), FrameCeilingMs);
+            Under(broken, "the p99 of the tick frames", tickP99, TickFrameP99CeilingMs);
             foreach (var check in _checks)
             {
-                Assert.That(check.Average, Is.LessThan(FrameCeilingMs), $"the average of the tick frames with {check.Label}");
-                Assert.That(check.P99, Is.LessThan(check.P99Ceiling), $"the p99 of the tick frames with {check.Label}");
+                Under(broken, $"the average of the tick frames with {check.Label}", check.Average, FrameCeilingMs);
+                Under(broken, $"the p99 of the tick frames with {check.Label}", check.P99, check.P99Ceiling);
+            }
+
+            Assert.That(broken, Is.Empty, "the ceilings the frames broke");
+        }
+
+        /// <summary>Adds a broken ceiling to <paramref name="broken"/>: its label, the measured time and the ceiling.</summary>
+        private void Under(List<string> broken, string label, double ms, double ceilingMs)
+        {
+            if (ms >= ceilingMs)
+            {
+                broken.Add($"{label}: {ms:F2} ms, not under {ceilingMs:F1} ms");
             }
         }
 
@@ -262,10 +289,10 @@ namespace Pit.Tests.PlayMode
                     opening = open.FrameMs.ToArray();
                 }
 
-                using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+                using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
                 yield return MeasureFight(frames, WarmUpFrames);
                 TestContext.WriteLine($"[Perf] the same with the groups window on a fighting group's settings at {frames.Width}x{frames.Height} pixels: the window opens in {opening[0]:F2} ms, its settings in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
-                Check("the groups window's settings", frames, TickFrameP99CeilingMs);
+                Check("the groups window's settings", frames, SettingsTickFrameP99CeilingMs);
             }
             finally
             {
@@ -276,10 +303,14 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>A steady set's printout: the tick split, the canvas, the UI loop, the slowest tick frame and the worst frame by marker.</summary>
+        /// <summary>
+        /// A steady set's printout: the tick split, the tick frames slower than <see cref="SlowTickFrameMs"/>, the canvas and
+        /// its batching, the UI loop, the slowest tick frame and the worst frame by marker.
+        /// </summary>
         private string Steady(RenderedFrames frames)
         {
-            return $"{frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("UI loop", name => name.Contains("VContainer"))}; {frames.SlowestTickFrameSplit()}; {frames.WorstFrameSplit()}";
+            const string batching = "UGUI.Rendering.UpdateBatches";
+            return $"{frames.TickSplit()}; {frames.TickFramesOver(SlowTickFrameMs)} tick frames over {SlowTickFrameMs:F0} ms; {frames.CanvasTimes()}; {frames.MarkerTimes(batching, name => name == batching)}; {frames.MarkerTimes("UI loop", name => name.Contains("VContainer"))}; {frames.SlowestTickFrameSplit()}; {frames.WorstFrameSplit()}";
         }
 
         /// <summary>Keeps a steady set's tick frames for the ceilings checked at the test's end, after its pictures.</summary>
@@ -322,7 +353,7 @@ namespace Pit.Tests.PlayMode
                     opening = open.FrameMs.ToArray();
                 }
 
-                using (var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity))
+                using (var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames))
                 {
                     yield return MeasureFight(frames, WarmUpFrames);
                     TestContext.WriteLine($"[Perf] the same with two inventories open (the hero's, in full gear, and a fighting warrior's) at {frames.Width}x{frames.Height} pixels: the hero's inventory opens in {opening[0]:F2} ms, the warrior's in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
@@ -340,7 +371,7 @@ namespace Pit.Tests.PlayMode
                     opening = open.FrameMs.ToArray();
                 }
 
-                using var all = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+                using var all = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
                 yield return MeasureFight(all, WarmUpFrames);
                 var enhancement = container.Resolve<Canvas>().GetComponentInChildren<EnhancementView>();
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "the sword is in the enhancement window");

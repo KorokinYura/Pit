@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Sim.Items;
@@ -42,13 +42,14 @@ namespace Pit.UI.Inventory
         public HoverTip UnloadTip = null!;
 
         private readonly List<ItemSlotView> _bag = new List<ItemSlotView>();
+        private readonly StringBuilder _gold = new StringBuilder();
         private UiConfig _config = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private ItemTooltip _itemTooltip = null!;
         private uint _version;
         private FixedString64Bytes _name;
-        private long _gold = -1;
+        private long _drawnGold = -1;
 
         /// <summary>Every slot made so far; those past the inventory's are hidden.</summary>
         public IReadOnlyList<ItemSlotView> Bag => _bag;
@@ -107,10 +108,10 @@ namespace Pit.UI.Inventory
 
         private void DrawGold(long gold)
         {
-            if (gold != _gold)
+            if (gold != _drawnGold)
             {
-                _gold = gold;
-                Gold.SetText(gold.ToString("N0", CultureInfo.InvariantCulture));
+                _drawnGold = gold;
+                Gold.SetText(default(NumberText).AppendGrouped(_gold.Clear(), gold));
             }
         }
 

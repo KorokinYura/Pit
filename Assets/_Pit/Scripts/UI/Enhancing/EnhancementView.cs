@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Text;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.UI.Common;
-using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
@@ -68,6 +67,7 @@ namespace Pit.UI.Enhancing
 
         private readonly List<BonusRowView> _bonuses = new List<BonusRowView>();
         private readonly List<ScrollChoiceView> _scrolls = new List<ScrollChoiceView>();
+        private readonly StringBuilder _number = new StringBuilder();
         private UiConfig _config = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
@@ -172,14 +172,16 @@ namespace Pit.UI.Enhancing
             if (shown.ChancePermille != _chance)
             {
                 _chance = shown.ChancePermille;
-                Chance.SetText((_chance / 10f).ToString("0.#", CultureInfo.InvariantCulture) + "%");
+                Chance.SetText(default(NumberText).AppendPermilleAsPercent(_number.Clear(), _chance));
             }
 
             if (shown.Item.Level != _level || shown.MaxLevel != _maxLevel)
             {
                 _level = shown.Item.Level;
                 _maxLevel = shown.MaxLevel;
-                Level.SetText($"Enhancement {_level}/{_maxLevel}");
+                var number = default(NumberText);
+                number.AppendWhole(_number.Clear().Append("Enhancement "), _level);
+                Level.SetText(number.AppendWhole(_number.Append('/'), _maxLevel));
             }
 
             // The words are constants: a reference is their value.

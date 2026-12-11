@@ -3,6 +3,7 @@ using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -23,6 +24,8 @@ namespace Pit.UI.Skills
         private readonly Tooltip _tooltip;
         private readonly SkillTooltip _skillTooltip;
         private readonly UiDrag _drag;
+        // One for every window, owned by the world and disposed with it.
+        private readonly EntityQuery _content;
 
         public SkillsWindowFactory(World world, RosterReader roster, StashCounts stash, TickClock clock, ICharacterCommandSender commands, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, UiDrag drag)
         {
@@ -37,6 +40,7 @@ namespace Pit.UI.Skills
             _tooltip = tooltip;
             _skillTooltip = skillTooltip;
             _drag = drag;
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         public WindowId Id => WindowId.Skills;
@@ -45,7 +49,7 @@ namespace Pit.UI.Skills
         {
             var content = view.GetComponent<SkillsView>();
             content.Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
-            return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, character), _clock, _commands, _assets, _drag);
+            return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, _content, character), _clock, _commands, _assets, _drag);
         }
     }
 }

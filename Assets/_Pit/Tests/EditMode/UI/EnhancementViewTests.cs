@@ -41,7 +41,7 @@ namespace Pit.Tests.UI
         [TearDown]
         public void TearDown()
         {
-            _stage.Dispose();
+            _stage?.Dispose();
             _copies.ForEach(Object.DestroyImmediate);
             _copies.Clear();
         }
@@ -88,6 +88,8 @@ namespace Pit.Tests.UI
             // The UI shows a copy of the iron sword the test may change; the simulation's sword is the test content's.
             var sword = CopySword(out var catalog);
             _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
             _stage = new InventoryStage(hasEnhancement: true, catalog: catalog);
             Sim.EntityManager.SetComponentData(_stage.Hero, new CharacterName { Value = LongName });
             AddSlots(ScrollCount);

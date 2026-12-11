@@ -235,7 +235,7 @@ namespace Pit.UI.Windowing
             var key = (window.Character, window.Id);
             var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
             // Its top left corner: a window that grows from its bottom keeps its title there.
-            drag.Attach(view, _canvas, _config.WindowHandleWidth, _ => _positions[key] = TopLeftOf(view.Rect));
+            drag.Attach(view, _canvas, _config.WindowHandleWidth, () => _positions[key] = TopLeftOf(view.Rect));
             if (_positions.TryGetValue(key, out var lastCorner))
             {
                 view.Rect.anchoredPosition += lastCorner - TopLeftOf(view.Rect);

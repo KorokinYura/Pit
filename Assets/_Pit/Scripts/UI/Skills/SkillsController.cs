@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Units;
@@ -18,13 +17,11 @@ namespace Pit.UI.Skills
     {
         private readonly SkillsView _view;
         private readonly SkillsReader _skills;
-        private readonly TickClock _clock;
         private readonly ICharacterCommandSender _commands;
         private readonly ContentAssetIndex _assets;
         private readonly UiDrag _drag;
         // The skills an order went out for in the newest tick.
-        private readonly List<ContentId> _sent = new List<ContentId>();
-        private uint _sentAt;
+        private readonly TickHold<ContentId> _sent;
         private bool _isClosed;
 
         public SkillsController(SkillsView view, Entity character, SkillsReader skills, TickClock clock, ICharacterCommandSender commands, ContentAssetIndex assets, UiDrag drag)
@@ -32,8 +29,8 @@ namespace Pit.UI.Skills
             _view = view;
             Character = character;
             _skills = skills;
-            _clock = clock;
             _commands = commands;
+            _sent = new TickHold<ContentId>(clock);
             _assets = assets;
             _drag = drag;
             view.LearnClicked = Learn;
@@ -72,19 +69,13 @@ namespace Pit.UI.Skills
 
         private void Draw()
         {
-            if (_clock.Tick != _sentAt)
-            {
-                _sent.Clear();
-            }
-
             _skills.Read();
             _view.Draw(_skills.Snapshot, _sent);
         }
 
         private void Learn(ContentId skill)
         {
-            _sent.Add(skill);
-            _sentAt = _clock.Tick;
+            _sent.Hold(skill);
             _commands.LearnSkill(Character, skill);
             _view.Draw(_skills.Snapshot, _sent);
         }

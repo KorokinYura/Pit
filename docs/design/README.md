@@ -98,5 +98,6 @@ Only the questions that are asked and not yet answered. Undecided things are not
 
 - Weapon skills: can every class learn every weapon type's skills, or does each class have its own list of weapon types? Decided when new classes are added. **[Yura, 2026-12-08]** (See skills.)
 - Do crafting, learning a skill and turning in a quest take ingredients, books and brought items from **locked** stash stacks, and do learning and enhancing take a book or a scroll from a **locked** slot, of the stash or of the character's own inventory? Today they all do; a lock guards only selling, dismantling and unloading. **[builder]**, waiting for Yura.
+- Does the groups window's `G` and button close it when it is in front (as every window key now does), or only bring it to the front (agreed 2026-12-10)? **[builder]**, waiting for Yura. (See interface and graphics, Two kinds of windows.)
 - Bows: the arrow's speed, whether it follows its target, what a miss means (the target died, left the location or moved away), and what is checked again when the arrow hits. (See combat.)
 - Monster tiers: does a tier raise an enemy's damage a little, or not at all? The grade steps of damage-type vulnerabilities and resistances. (See combat.)

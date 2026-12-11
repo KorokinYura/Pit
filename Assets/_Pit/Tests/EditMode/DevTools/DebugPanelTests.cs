@@ -42,41 +42,49 @@ namespace Pit.Tests.DevTools
         [SetUp]
         public void CreateWorld()
         {
-            _rig = new PresentationRig();
-            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
-            _config.RefreshPerSecond = 4;
-            _config.RejectionCount = 10;
-            _config.MaxGiveCount = MaxGiveCount;
-            _documentObject = new GameObject("DebugPanel");
-            _documentObject.SetActive(false);
-            _document = _documentObject.AddComponent<UIDocument>();
-            _document.panelSettings = _panelSettings;
-            _documentObject.SetActive(true);
-
-            _settings = new DisplaySettings();
-            _store = new RecordingSettingsStore();
-            Build(new SimTestWorld(), _rig.Catalog);
+            // NUnit skips the tear down of a failed set up, so a failure here cleans up itself.
+            try
+            {
+                Create();
+            }
+            catch
+            {
+                DisposeWorld();
+                throw;
+            }
         }
 
         [TearDown]
         public void DisposeWorld()
         {
-            _container.Dispose();
+            _container?.Dispose();
             if (_documentObject != null)
             {
                 Object.DestroyImmediate(_documentObject);
             }
 
-            Object.DestroyImmediate(_panelSettings);
-            Object.DestroyImmediate(_config);
+            if (_panelSettings != null)
+            {
+                Object.DestroyImmediate(_panelSettings);
+            }
+
+            if (_config != null)
+            {
+                Object.DestroyImmediate(_config);
+            }
+
             foreach (var created in _created)
             {
                 Object.DestroyImmediate(created);
             }
 
-            _rig.Dispose();
-            _sim.Dispose();
+            _created.Clear();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            // Nulled, so that it is safe to call twice.
+            _container = null!;
+            _rig = null!;
+            _sim = null!;
         }
 
         [Test]
@@ -394,14 +402,16 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void ItemPicker_ListsEveryItemByDisplayName_InContentOrder()
+        public void ItemPicker_ListsEveryItemByDisplayName_Alphabetically()
         {
             _sim.Hire("a", "warrior");
 
             StartPanel();
 
             var names = _container.Resolve<ContentAssetIndex>();
-            var expected = ContentItems().Select(id => names.ItemName(id)).ToArray();
+            var inContentOrder = ContentItems().Select(id => names.ItemName(id)).ToArray();
+            var expected = inContentOrder.OrderBy(name => name, System.StringComparer.OrdinalIgnoreCase).ToArray();
+            Assert.That(inContentOrder, Is.Not.EqualTo(expected), "precondition: the content's order is another");
             var choices = Picker(CharacterViews()[0], CharacterView.ItemName).choices;
             Assert.That(choices, Is.EqualTo(expected));
             Assert.That(choices, Does.Contain("Rat tail").And.Contain("Healing potion"), "display names");
@@ -575,9 +585,10 @@ namespace Pit.Tests.DevTools
             return items;
         }
 
+        /// <summary>Where the picker lists an item.</summary>
         private int ItemIndex(string itemKey)
         {
-            return System.Array.IndexOf(ContentItems(), new ContentId(itemKey));
+            return _container.Resolve<ItemChoices>().Read().Ids.ToList().IndexOf(new ContentId(itemKey));
         }
 
         private bool IsInNumberField(VisualElement element)
@@ -593,6 +604,26 @@ namespace Pit.Tests.DevTools
             return false;
         }
 
+        private void Create()
+        {
+            _rig = new PresentationRig();
+            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
+            _config.RefreshPerSecond = 4;
+            _config.RejectionCount = 10;
+            _config.MaxGiveCount = MaxGiveCount;
+            _documentObject = new GameObject("DebugPanel");
+            _documentObject.SetActive(false);
+            _document = _documentObject.AddComponent<UIDocument>();
+            _document.panelSettings = _panelSettings;
+            _documentObject.SetActive(true);
+
+            _settings = new DisplaySettings();
+            _store = new RecordingSettingsStore();
+            Build(new SimTestWorld(), _rig.Catalog);
+        }
+
+        /// <summary>Takes the world; one the container fails to be built for is the tear down's to dispose.</summary>
         private void Build(SimTestWorld sim, ContentCatalog catalog)
         {
             _sim = sim;
@@ -608,8 +639,11 @@ namespace Pit.Tests.DevTools
         /// <summary>Starts over with another content and catalog: a new world and container on the same document.</summary>
         private void Rebuild(SimTestWorld sim, ContentCatalog catalog)
         {
+            // Nulled once disposed, so a failing build leaves nothing for the tear down to dispose again.
             _container.Dispose();
+            _container = null!;
             _sim.Dispose();
+            _sim = null!;
             Build(sim, catalog);
         }
 

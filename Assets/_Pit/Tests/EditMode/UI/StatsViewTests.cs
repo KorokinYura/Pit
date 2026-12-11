@@ -65,6 +65,17 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Sliders_StepsFromConfig()
+        {
+            _stage.Ui.Config.HealThresholdStep = 10;
+            _stage.Ui.Config.SearchRadiusStep = 0.5f;
+
+            var view = Open();
+
+            Assert.That((view.Heal.Step, view.Search.Step), Is.EqualTo((10f, 0.5f)));
+        }
+
+        [Test]
         public void Slider_ReleasedDeselected_MoveKeysIgnored()
         {
             using var input = new EditModeInput();

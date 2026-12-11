@@ -91,6 +91,9 @@ namespace Pit.UI
         [Tooltip("The heal threshold's slider moves by this many percent.")]
         [Min(1)]
         public int HealThresholdStep = 1;
+        [Tooltip("The search distance's slider moves by this many world units.")]
+        [Min(0.01f)]
+        public float SearchRadiusStep = 0.1f;
 
         [Header("Group panel")]
         [Tooltip("The panel's width.")]

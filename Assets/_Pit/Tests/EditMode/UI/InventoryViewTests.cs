@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using TMPro;

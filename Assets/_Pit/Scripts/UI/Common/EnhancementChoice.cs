@@ -1,8 +1,7 @@
 using System.Collections.Generic;
-using Pit.UI.Common;
 using Unity.Entities;
 
-namespace Pit.UI.Enhancing
+namespace Pit.UI.Common
 {
     /// <summary>What a character's enhancement window should show next, set by whoever opens it and taken by the window.</summary>
     public sealed class EnhancementChoice

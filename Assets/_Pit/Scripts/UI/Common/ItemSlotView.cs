@@ -1,9 +1,8 @@
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
-using Pit.UI.Common;
 using UnityEngine;
 
-namespace Pit.UI.Inventory
+namespace Pit.UI.Common
 {
     /// <summary>
     /// A slot of an inventory or of the equipment, or one that only shows an item of theirs: it draws the item it was told

@@ -24,16 +24,17 @@ namespace Pit.UI.Enhancing
         private readonly EntityQuery _rules;
         private readonly EntityQuery _results;
 
-        public EnhancementReader(World world, ItemsReader items, TickClock clock, UiConfig config, ContentAssetIndex assets)
+        /// <param name="rules">Of <see cref="EnhancementRules"/>.</param>
+        /// <param name="results">Of <see cref="ItemEnhancedEvent"/>.</param>
+        public EnhancementReader(World world, ItemsReader items, EntityQuery rules, EntityQuery results, TickClock clock, UiConfig config, ContentAssetIndex assets)
         {
             _entityManager = world.EntityManager;
             _items = items;
             _clock = clock;
             _config = config;
             _assets = assets;
-            // Owned by the world and disposed with it.
-            _rules = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<EnhancementRules>());
-            _results = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ItemEnhancedEvent>());
+            _rules = rules;
+            _results = results;
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -118,7 +119,7 @@ namespace Pit.UI.Enhancing
         {
             if (isDead)
             {
-                return "A dead character takes no item orders.";
+                return ItemRefusals.DeadCharacter;
             }
 
             if (item == null)
@@ -128,15 +129,15 @@ namespace Pit.UI.Enhancing
 
             if (level >= item.MaxEnhancementLevel)
             {
-                return "The item is at its maximum level.";
+                return ItemRefusals.MaxLevel;
             }
 
             if (chance <= 0)
             {
-                return "The item can't be enhanced further.";
+                return ItemRefusals.NoChance;
             }
 
-            return scroll != null && !Fits(scroll, item) ? "This scroll can't enhance this item." : null;
+            return scroll != null && !Fits(scroll, item) ? ItemRefusals.WrongScroll : null;
         }
 
         private bool ReadBonuses(EnhancementSnapshot shown, ItemAsset? item, int level)

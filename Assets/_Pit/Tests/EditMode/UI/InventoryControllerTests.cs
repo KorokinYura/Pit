@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Enhancing;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;

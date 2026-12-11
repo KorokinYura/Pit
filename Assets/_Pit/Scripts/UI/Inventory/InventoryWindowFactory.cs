@@ -3,7 +3,6 @@ using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.UI.Common;
-using Pit.UI.Enhancing;
 using Pit.UI.Windowing;
 using Unity.Entities;
 

@@ -78,8 +78,8 @@ namespace Pit.Tests.Items
         [Test]
         public void EnhancedModifier_SameAsPermanentStats()
         {
-            var rules = default(EnhancementRules);
-            var enhanced = rules.CalculateEnhancedModifier(new StatModifier { Stat = StatType.Defense, Flat = 2, Percent = -3 }, 4);
+            var gain = default(EnhancementGain);
+            var enhanced = gain.CalculateEnhancedModifier(new StatModifier { Stat = StatType.Defense, Flat = 2, Percent = -3 }, 4);
             Assert.That((enhanced.Stat, enhanced.Flat, enhanced.Percent), Is.EqualTo((StatType.Defense, 8, -12)));
 
             using var sim = new SimTestWorld();
@@ -96,7 +96,7 @@ namespace Pit.Tests.Items
                 ref var modifiers = ref content.Items[content.FindItem(new ContentId("iron_sword"))].EnhancementModifiers;
                 Assert.That(modifiers.Length, Is.EqualTo(1), "precondition");
 
-                Assert.That(Stats(sim, hero).Attack, Is.EqualTo(plain + rules.CalculateEnhancedModifier(modifiers[0], level).Flat));
+                Assert.That(Stats(sim, hero).Attack, Is.EqualTo(plain + gain.CalculateEnhancedModifier(modifiers[0], level).Flat));
             }
         }
 

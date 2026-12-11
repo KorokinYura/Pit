@@ -12,7 +12,7 @@ namespace Pit.UI.Common
         public StatModifier SumOf(ItemAsset item, StatType stat, int level)
         {
             var sum = SumOf(item.Modifiers, stat);
-            var enhanced = default(EnhancementRules).CalculateEnhancedModifier(SumOf(item.EnhancementModifiers, stat), level);
+            var enhanced = default(EnhancementGain).CalculateEnhancedModifier(SumOf(item.EnhancementModifiers, stat), level);
             sum.Flat += enhanced.Flat;
             sum.Percent += enhanced.Percent;
             return sum;

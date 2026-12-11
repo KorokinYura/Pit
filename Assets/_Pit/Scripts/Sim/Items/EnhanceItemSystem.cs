@@ -77,7 +77,7 @@ namespace Pit.Sim.Items
 
                 if (containers.IsFallen(container.Owner, fallen) || containers.IsFallen(scrollContainer.Owner, fallen))
                 {
-                    rejections.Reject("A dead character takes no item orders.");
+                    rejections.Reject(ItemRefusals.DeadCharacter);
                     continue;
                 }
 
@@ -124,7 +124,7 @@ namespace Pit.Sim.Items
                 int level = enhancements.TryGetComponent(stack.Instance, out var enhancement) ? enhancement.Level : 0;
                 if (level >= item.MaxEnhancementLevel)
                 {
-                    rejections.Reject("The item is at its maximum level.");
+                    rejections.Reject(ItemRefusals.MaxLevel);
                     continue;
                 }
 
@@ -132,7 +132,7 @@ namespace Pit.Sim.Items
                 int chance = rules.CalculateSuccessChancePermille(level);
                 if (chance <= 0)
                 {
-                    rejections.Reject("The item can't be enhanced further.");
+                    rejections.Reject(ItemRefusals.NoChance);
                     continue;
                 }
 
@@ -141,7 +141,7 @@ namespace Pit.Sim.Items
                     || content.Value.Items[scrollIndex].Kind != ItemKind.Scroll
                     || !default(EquipmentFit).IsScrollFor(content.Value.Items[scrollIndex].Rank, content.Value.Items[scrollIndex].ScrollCategory, item.Rank, item.Equipment))
                 {
-                    rejections.Reject("This scroll can't enhance this item.");
+                    rejections.Reject(ItemRefusals.WrongScroll);
                     continue;
                 }
 
