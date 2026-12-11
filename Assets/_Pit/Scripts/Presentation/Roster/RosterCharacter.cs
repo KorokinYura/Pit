@@ -25,7 +25,7 @@ namespace Pit.Presentation.Roster
         public readonly int MaxHealth;
         /// <summary>Fallen: it lies in its group's location, or, right after a load, waits in the hub with its group.</summary>
         public readonly bool IsDead;
-        /// <summary>It leads its group: as the simulation picks the leader in a location, the first member in the hub.</summary>
+        /// <summary>It leads its group: as the simulation picks the leader in a location, the first member that is not fallen in the hub.</summary>
         public readonly bool IsLeader;
         public readonly int EffectCount;
         /// <summary>Index of its first effect in <see cref="RosterSnapshot.Effects"/>.</summary>
