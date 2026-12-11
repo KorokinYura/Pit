@@ -121,12 +121,17 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.False);
         }
 
-        /// <summary>A group's gear shows its settings and closes nothing; a member's right click comes with the inventory window.</summary>
+        /// <summary>A group's gear shows its settings and a member's right click its inventory, and they close nothing.</summary>
         [Test]
         public void RightClickMember_And_GearButton_DoNotToggle()
         {
-            _stage.Panel.CreateGroup(1);
+            var group = _stage.Panel.CreateGroup(1);
             _stage.Open();
+            var member = _stage.Panel.MembersOf(_stage.Panel.Shown[0])[0];
+            _stage.Panel.RightClick(member);
+            _stage.Panel.RightClick(member);
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Inventory, _stage.Panel.Member(group, 0)), Is.True);
+
             _stage.Click(_stage.Panel.Shown[0].GearButton);
             _stage.Click(_stage.Panel.Shown[0].GearButton);
             _stage.Panel.Refresh();

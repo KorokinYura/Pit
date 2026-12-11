@@ -110,6 +110,8 @@ MonoBehaviour:
   TooltipTextWidth: 148
   TooltipGap: 2
   WindowPrefabs:
+  - Id: 10
+    Prefab: {fileID: 1296860187097167699, guid: 5c4e0b4db49b66d449cf51763b7017c8, type: 3}
   - Id: 40
     Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
   WindowHandleWidth: 24

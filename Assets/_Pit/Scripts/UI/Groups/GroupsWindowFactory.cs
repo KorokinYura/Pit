@@ -45,7 +45,7 @@ namespace Pit.UI.Groups
             view.SetTitle(Title);
             var content = view.GetComponent<GroupsWindowView>();
             content.Attach(_config, _tooltip);
-            return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _commands, _groupCommands, _drag, _confirm);
+            return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _commands, _groupCommands, _drag, _confirm, windows);
         }
     }
 }

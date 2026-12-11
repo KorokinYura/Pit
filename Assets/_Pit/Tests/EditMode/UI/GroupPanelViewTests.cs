@@ -306,18 +306,18 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("hero1"));
             int max = member.Drawn.MaxHealth;
-            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}"));
+            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}\nRight click: inventory"));
             Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax));
 
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 7);
             _stage.Sim.Tick();
             _stage.Refresh();
             Assert.That(member.Drawn.Health, Is.LessThan(max));
-            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}"));
+            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}\nRight click: inventory"));
             _stage.Sim.RequestDamage(_stage.Member(group, 1), 100000);
             _stage.Sim.Tick();
             _stage.Refresh();
-            Assert.That(tooltip.Description.text, Does.EndWith("\nDead"));
+            Assert.That(tooltip.Description.text, Does.EndWith("\nDead\nRight click: inventory"));
 
             _stage.Sim.Recall(group);
             _stage.Sim.Disband(group);

@@ -87,6 +87,17 @@ namespace Pit.UI.Windowing
             return window;
         }
 
+        public bool TryOpen(WindowId id, Entity character = default)
+        {
+            if (!CanOpen(id))
+            {
+                return false;
+            }
+
+            Open(id, character);
+            return true;
+        }
+
         /// <summary>Closes the focused window, focuses another open one, opens a closed one.</summary>
         public void Toggle(WindowId id, Entity character = default)
         {
@@ -153,7 +164,7 @@ namespace Pit.UI.Windowing
         /// Every frame: closes the windows whose character is gone and refreshes the others, once each. A window opened
         /// meanwhile waits for the next frame; one closed meanwhile is not refreshed.
         /// </summary>
-        public void Refresh()
+        public void Refresh(float now)
         {
             KeepOnScreen();
             _refreshing.Clear();
@@ -176,7 +187,7 @@ namespace Pit.UI.Windowing
                     continue;
                 }
 
-                window.Refresh();
+                window.Refresh(now);
             }
         }
 

@@ -23,6 +23,7 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -99,6 +100,13 @@ namespace Pit.Tests.Presentation
         public void GroupsWindowFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsWindow: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The inventory of a hero that fights and picks up what falls.</summary>
+        [Test]
+        public void InventoryFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsInventory: true), Is.EqualTo(RunWatchedField(withReads: false)));
         }
 
         /// <summary>The settings of a group that fights and loses a member.</summary>
@@ -204,12 +212,12 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            if (readsWindow || readsSettings)
+            if (readsWindow || readsSettings || readsInventory)
             {
                 stage.UseShippedWindows();
             }
@@ -264,6 +272,10 @@ namespace Pit.Tests.Presentation
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Groups);
                         }
+                        else if (readsInventory && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Inventory, hero);
+                        }
                         else if (readsSettings && tick == 2)
                         {
                             stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0].Control.onClick.Invoke();
@@ -311,6 +323,13 @@ namespace Pit.Tests.Presentation
                         Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
                         Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
                         Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
+                    }
+
+                    if (readsInventory)
+                    {
+                        var inventory = stage.Canvas.GetComponentInChildren<InventoryView>();
+                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone), Is.True, "the window shows the loot");
+                        Assert.That(inventory.Portrait.Layers[0].enabled, Is.True, "and the hero");
                     }
 
                     if (readsSettings && hasHubGroup)

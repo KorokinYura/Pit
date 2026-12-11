@@ -32,6 +32,7 @@ namespace Pit.UI.GroupPanel
             view.GroupsAsked = ToggleGroups;
             view.GroupClicked = focus.ShowGroup;
             view.MemberClicked = focus.ShowCharacter;
+            view.MemberRightClicked = OpenInventory;
             view.SettingsAsked = OpenSettings;
             view.EffectsToggled = _hiddenEffects.Toggle;
         }
@@ -56,6 +57,11 @@ namespace Pit.UI.GroupPanel
             {
                 _windows.Toggle(WindowId.Groups);
             }
+        }
+
+        private void OpenInventory(Entity member)
+        {
+            _windows.TryOpen(WindowId.Inventory, member);
         }
 
         private void OpenSettings(Entity group)

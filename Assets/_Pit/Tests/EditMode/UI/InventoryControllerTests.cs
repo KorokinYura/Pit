@@ -1,0 +1,650 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Tests.Support;
+using Pit.UI.Groups;
+using Pit.UI.Inventory;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine.InputSystem;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>What the player does in the shipped inventory window, and what it sends for it.</summary>
+    public sealed class InventoryControllerTests
+    {
+        private const int MainHand = 0;
+        private const int Helmet = 2;
+        private const int SecondRing = 7;
+
+        private readonly ContentId _sword = new ContentId("iron_sword");
+        private InventoryStage _stage = null!;
+
+        private SimTestWorld Sim => _stage.Sim;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new InventoryStage(hasEnhancement: true);
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void DragInventoryToEmptySlot_SendsMoveWithSeenItem()
+        {
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            var window = _stage.Open();
+
+            _stage.BeginDrag(window.Bag[1]);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.True);
+            Assert.That(window.Bag[4].Slot.Lit.enabled, Is.True, "it would take it");
+            Assert.That(window.Bag[1].Slot.Lit.enabled, Is.False, "it is there already");
+            Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
+            Assert.That(window.Equipment[Helmet].Slot.Lit.enabled, Is.False, "it doesn't fit");
+            _stage.DropOn(window.Bag[1], window.Bag[4].Slot);
+
+            AssertMoved(_stage.Move(_stage.Bag, 1, "iron_sword", _stage.Bag, 4));
+            Assert.That(window.Bag[4].Slot.Lit.enabled, Is.False);
+
+            // An empty slot is no drag, and a drag let go elsewhere changes nothing.
+            _stage.Sent.Moves.Clear();
+            _stage.Tick();
+            _stage.Drag(window.Bag[0], window.Bag[1].Slot);
+            _stage.Drag(window.Bag[1], _stage.BarView.Lock);
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+        }
+
+        [Test]
+        public void DragOntoOwnBag_SendsAutoSlot()
+        {
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var window = _stage.Open();
+
+            _stage.Drag(window.Equipment[Helmet], window.BagArea);
+
+            AssertMoved(_stage.Move(_stage.Worn, Helmet, "iron_helmet", _stage.Bag, -1));
+        }
+
+        [Test]
+        public void DragToOtherCharactersWindow_SendsMoveBetweenInventories()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 0, "rage_potion", 5);
+            var own = _stage.Open();
+            var others = _stage.Open(other);
+
+            _stage.BeginDrag(own.Bag[0]);
+            _stage.Refresh();
+            Assert.That(others.Bag[3].Slot.Lit.enabled, Is.True);
+            _stage.DropOn(own.Bag[0], others.Bag[3].Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 0, "rage_potion", Sim.InventoryOf(other), 3));
+
+            _stage.Tick();
+            _stage.Sent.Moves.Clear();
+            _stage.Drag(own.Bag[0], others.BagArea);
+            AssertMoved(_stage.Move(_stage.Bag, 0, "rage_potion", Sim.InventoryOf(other), -1));
+        }
+
+        /// <summary>Not lit, but sent: the refusal says why.</summary>
+        [Test]
+        public void DragOtherCharactersGearOverWornSlot_NotLit_StillSent()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var own = _stage.Open();
+            var others = _stage.Open(other);
+
+            _stage.BeginDrag(own.Bag[0]);
+            Assert.That(others.Equipment[MainHand].Slot.Lit.enabled, Is.False);
+            Assert.That(own.Equipment[MainHand].Slot.Lit.enabled, Is.True);
+            Assert.That(others.Bag[0].Slot.Lit.enabled, Is.True, "its bag would take it");
+            _stage.DropOn(own.Bag[0], others.Equipment[MainHand].Slot);
+
+            AssertMoved(_stage.Move(_stage.Bag, 0, "iron_sword", Sim.EquipmentOf(other), MainHand));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Only the character's own items can be equipped." }));
+        }
+
+        [Test]
+        public void DragToCharacterInLocation_NotLit_StillSent()
+        {
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            var giver = _stage.Panel.Member(group, 0);
+            var taker = _stage.Panel.Member(group, 1);
+            Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+            var hubs = _stage.Open();
+
+            _stage.BeginDrag(givers.Bag[0]);
+            Assert.That(takers.Bag[0].Slot.Lit.enabled, Is.False);
+            Assert.That(givers.Bag[1].Slot.Lit.enabled, Is.True, "inside one character it moves anywhere");
+            Assert.That(hubs.Bag[0].Slot.Lit.enabled, Is.True, "the hub takes it");
+            _stage.DropOn(givers.Bag[0], takers.Bag[0].Slot);
+
+            AssertMoved(_stage.Move(Sim.InventoryOf(giver), 0, "iron_sword", Sim.InventoryOf(taker), 0));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Items can be given only to a character in the hub." }));
+        }
+
+        [Test]
+        public void DragFromOrToDead_NotLit_StillSent()
+        {
+            var dead = Sim.CreateDeadMember();
+            Sim.Put(Sim.InventoryOf(dead), 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var deads = _stage.Open(dead);
+            var own = _stage.Open();
+
+            _stage.BeginDrag(deads.Bag[0]);
+            Assert.That(deads.Bag[1].Slot.Lit.enabled, Is.False, "its own bag");
+            Assert.That(deads.Equipment[MainHand].Slot.Lit.enabled, Is.False);
+            Assert.That(own.Bag[1].Slot.Lit.enabled, Is.False, "from a dead one");
+            _stage.DropOn(deads.Bag[0], own.Bag[1].Slot);
+            AssertMoved(_stage.Move(Sim.InventoryOf(dead), 0, "iron_sword", _stage.Bag, 1));
+
+            _stage.Tick();
+            _stage.BeginDrag(own.Bag[0]);
+            Assert.That(deads.Bag[1].Slot.Lit.enabled, Is.False, "to a dead one");
+            Assert.That(own.Bag[1].Slot.Lit.enabled, Is.True);
+        }
+
+        [Test]
+        public void DragConsumableToBar_SetsItsSlot()
+        {
+            Sim.Put(_stage.Bag, 3, "rage_potion", 2);
+            var window = _stage.Open();
+            Select(_stage.Hero);
+            _stage.Click(_stage.BarView.Lock.Padlock.Control);
+
+            _stage.Drag(window.Bag[3], _stage.BarView.Slots[4]);
+
+            Assert.That(_stage.BarOrders.Sent, Is.EqualTo(new[] { new SentSlot(_stage.Hero, 4, default, new ContentId("rage_potion"), false) }));
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+        }
+
+        [Test]
+        public void DragToEquipmentSlot_SendsEquipIntoIt()
+        {
+            Sim.Put(_stage.Bag, 0, "copper_ring", 1);
+            var window = _stage.Open();
+
+            _stage.Drag(window.Bag[0], window.Equipment[SecondRing].Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 0, "copper_ring", _stage.Worn, SecondRing));
+
+            _stage.Tick();
+            _stage.Drag(window.Bag[0], window.Equipment[Helmet].Slot);
+            Assert.That(_stage.Sent.Moves, Has.Count.EqualTo(1), "no helmet");
+        }
+
+        /// <summary>A scroll dropped on an item enhances nothing.</summary>
+        [Test]
+        public void DropScrollOnItem_MovesAsItem_MergesOrSwaps()
+        {
+            Sim.Put(_stage.Bag, 0, "weapon_scroll", 2);
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 2, "weapon_scroll", 3);
+            var window = _stage.Open();
+
+            _stage.Drag(window.Bag[0], window.Bag[1].Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 0, "weapon_scroll", _stage.Bag, 1));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(window.Bag[0].Item.Id, Is.EqualTo(_sword), "swapped");
+            Assert.That(window.Bag[1].Slot.Count.text, Is.EqualTo("2"));
+
+            _stage.Sent.Moves.Clear();
+            _stage.Drag(window.Bag[1], window.Bag[2].Slot);
+            _stage.Handle(_stage.Sent.Moves.Single());
+            Assert.That(window.Bag[1].Item.IsNone, Is.True, "merged");
+            Assert.That(window.Bag[2].Slot.Count.text, Is.EqualTo("5"));
+        }
+
+        [Test]
+        public void RightClickBagGear_SendsEquipAuto()
+        {
+            Sim.Put(_stage.Bag, 2, "iron_sword", 1);
+            var window = _stage.Open();
+
+            _stage.RightClick(window.Bag[2]);
+
+            AssertMoved(_stage.Move(_stage.Bag, 2, "iron_sword", _stage.Worn, -1));
+        }
+
+        [Test]
+        public void RightClickEquipped_SendsUnequipAuto()
+        {
+            Sim.Equip(_stage.Hero, "iron_sword", MainHand);
+            var window = _stage.Open();
+
+            _stage.RightClick(window.Equipment[MainHand]);
+            _stage.RightClick(window.Equipment[Helmet]);
+
+            AssertMoved(_stage.Move(_stage.Worn, MainHand, "iron_sword", _stage.Bag, -1));
+        }
+
+        [Test]
+        public void RightClickResource_SendsNothing()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_ore", 9);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 2);
+            var window = _stage.Open();
+
+            _stage.RightClick(window.Bag[0]);
+            _stage.RightClick(window.Bag[1]);
+            _stage.RightClick(window.Bag[2]);
+
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, _stage.Hero), Is.False);
+        }
+
+        [Test]
+        public void DeadCharacter_RightClickEquip_SentAndRefused()
+        {
+            var dead = Sim.CreateDeadMember();
+            Sim.Put(Sim.InventoryOf(dead), 0, "iron_sword", 1);
+            var window = _stage.Open(dead);
+
+            _stage.RightClick(window.Bag[0]);
+
+            AssertMoved(_stage.Move(Sim.InventoryOf(dead), 0, "iron_sword", Sim.EquipmentOf(dead), -1));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "A dead character takes no item orders." }));
+            Assert.That(window.Bag[0].Item.Id, Is.EqualTo(_sword));
+        }
+
+        [Test]
+        public void LeftClick_ShowsCard_DragDoesNot()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var window = _stage.Open();
+
+            _stage.Click(window.Bag[1]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False, "nothing there");
+            _stage.Drag(window.Bag[0], window.Bag[1].Slot);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+
+            Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True);
+            Assert.That(_stage.Parts.Card.Box.Name.text, Is.EqualTo("Iron sword"));
+            _stage.BeginDrag(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False, "dragged away");
+        }
+
+        /// <summary>The press keeps the card and its slot's tooltip as they are; the click closes the card.</summary>
+        [Test]
+        public void ClickAgain_ClosesCardCalmly()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var window = _stage.Open();
+            _stage.Hover(window.Bag[0]);
+            Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
+
+            _stage.Press(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True);
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False, "no flash while held");
+            _stage.Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+
+            Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True);
+        }
+
+        [Test]
+        public void CardPadlock_TogglesLock_NoneOnEquipment()
+        {
+            Sim.Put(_stage.Bag, 3, "iron_sword", 1);
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var window = _stage.Open();
+            var card = _stage.Parts.Card;
+
+            Click(window.Bag[3]);
+            Assert.That(card.Lock.gameObject.activeSelf, Is.True);
+            card.Lock.Control.onClick.Invoke();
+            card.Lock.Control.onClick.Invoke();
+            Assert.That(_stage.Sent.Locks, Is.EqualTo(new[] { (_stage.Bag, 3, _sword, true) }));
+            Sim.SetItemLock(_stage.Bag, 3, true);
+            _stage.Refresh();
+            Assert.That(card.IsOpen, Is.True);
+            card.Lock.Control.onClick.Invoke();
+            Assert.That(_stage.Sent.Locks.Last(), Is.EqualTo((_stage.Bag, 3, _sword, false)));
+
+            Click(window.Equipment[Helmet]);
+            Assert.That(card.IsOpen, Is.True);
+            Assert.That(card.Lock.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void RightClickTwiceInOneTick_SendsOnce()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var window = _stage.Open();
+
+            _stage.RightClick(window.Bag[0]);
+            _stage.Refresh();
+            _stage.RightClick(window.Bag[0]);
+            Assert.That(_stage.Sent.Moves, Has.Count.EqualTo(1), "held until a tick has run");
+
+            _stage.Tick();
+            _stage.RightClick(window.Bag[0]);
+            Assert.That(_stage.Sent.Moves, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public void CardOpen_RightClickOtherItem_EquipsAndClosesCard()
+        {
+            Sim.Put(_stage.Bag, 0, "rage_potion", 1);
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            var window = _stage.Open();
+            Click(window.Bag[0]);
+
+            _stage.Press(window.Bag[1]);
+            _stage.RightClick(window.Bag[1]);
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+            AssertMoved(_stage.Move(_stage.Bag, 1, "iron_sword", _stage.Worn, -1));
+        }
+
+        [Test]
+        public void CardOpen_RightClickItsItem_EquipsAndClosesCard()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            var window = _stage.Open();
+            Click(window.Bag[0]);
+
+            _stage.Press(window.Bag[0]);
+            _stage.RightClick(window.Bag[0]);
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+            AssertMoved(_stage.Move(_stage.Bag, 0, "iron_sword", _stage.Worn, -1));
+        }
+
+        /// <summary>A slot that an item was sent to takes part in no other move until a tick has run.</summary>
+        [Test]
+        public void MoveToNamedSlot_HoldsThatSlotToo()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 1);
+            var window = _stage.Open();
+            _stage.Drag(window.Bag[0], window.Bag[1].Slot);
+
+            _stage.Drag(window.Bag[1], window.Bag[4].Slot);
+            Assert.That(_stage.Sent.Moves, Has.Count.EqualTo(1));
+
+            _stage.Tick();
+            _stage.Drag(window.Bag[1], window.Bag[4].Slot);
+            Assert.That(_stage.Sent.Moves, Has.Count.EqualTo(2));
+        }
+
+        /// <summary>The card isn't modal.</summary>
+        [Test]
+        public void Card_SlotHoverTooltipHidden_WindowKeysStillWork()
+        {
+            using var input = new EditModeInput();
+            StartKeys();
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 1);
+            var window = _stage.Open();
+            Select(_stage.Hero);
+            _stage.Hover(window.Bag[0]);
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Parts.Tooltip.Description.text, Does.Contain("Right click: equip"));
+
+            Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
+            _stage.Hover(window.Bag[1]);
+            Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True, "another's shows");
+
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.False);
+        }
+
+        [Test]
+        public void RightClickScroll_AsksOpenerForEnhancement()
+        {
+            Sim.Put(_stage.Bag, 5, "weapon_scroll", 4);
+            var window = _stage.Open();
+
+            _stage.RightClick(window.Bag[5]);
+
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, _stage.Hero), Is.True);
+            var scroll = _stage.Panel.Choice.ScrollOf(_stage.Hero);
+            Assert.That((scroll.Container, scroll.Slot, scroll.ItemId), Is.EqualTo((_stage.Bag, 5, new ContentId("weapon_scroll"))));
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+        }
+
+        /// <summary>Until the game has that window.</summary>
+        [Test]
+        public void RightClickScroll_NoEnhancementWindow_DoesNothing()
+        {
+            using var stage = new InventoryStage();
+            stage.Sim.Put(stage.Bag, 0, "weapon_scroll", 1);
+            var window = stage.Open();
+
+            Assert.That(() => stage.RightClick(window.Bag[0]), Throws.Nothing);
+            Assert.That(stage.Sent.Moves, Is.Empty);
+        }
+
+        [Test]
+        public void Unload_SendsUnload()
+        {
+            var window = _stage.Open();
+
+            _stage.Click(window.UnloadButton);
+            _stage.Click(window.UnloadButton);
+            Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { _stage.Hero }), "held until a tick has run");
+
+            _stage.Tick();
+            _stage.Click(window.UnloadButton);
+            Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { _stage.Hero, _stage.Hero }));
+        }
+
+        [Test]
+        public void DropAfterSlotChanged_SendsNothing()
+        {
+            var seen = _stage.CreateInstance(2);
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1, instance: seen);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 1);
+            var window = _stage.Open();
+
+            // In the frame it was let go.
+            _stage.BeginDrag(window.Bag[0]);
+            Clear(0);
+            _stage.DropOn(window.Bag[0], window.Bag[4].Slot);
+            Assert.That(_stage.Sent.Moves, Is.Empty, "moved");
+
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1, instance: seen);
+            _stage.Refresh();
+            _stage.BeginDrag(window.Bag[0]);
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1, instance: _stage.CreateInstance(2));
+            _stage.DropOn(window.Bag[0], window.Bag[4].Slot);
+            Assert.That(_stage.Sent.Moves, Is.Empty, "another instance");
+
+            _stage.Refresh();
+            _stage.BeginDrag(window.Bag[0]);
+            Sim.Put(_stage.Bag, 1, "iron_ore", 1);
+            _stage.DropOn(window.Bag[0], window.Bag[1].Slot);
+            Assert.That(_stage.Sent.Moves, Is.Empty, "the target holds another item");
+
+            _stage.Refresh();
+            _stage.BeginDrag(window.Bag[0]);
+            Clear(0);
+            _stage.Refresh();
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False, "called off under way");
+
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(Sim.InventoryOf(other), 0, "iron_sword", 1);
+            var others = _stage.Open(other);
+            _stage.BeginDrag(others.Bag[0]);
+            Sim.EntityManager.DestroyEntity(other);
+            Assert.That(() => _stage.DropOn(others.Bag[0], window.Bag[4].Slot), Throws.Nothing);
+            Assert.That(_stage.Sent.Moves, Is.Empty, "gone");
+        }
+
+        [Test]
+        public void DropAfterStackGrew_StillMoves()
+        {
+            Sim.Put(_stage.Bag, 0, "rage_potion", 3);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 1);
+            var window = _stage.Open();
+
+            _stage.BeginDrag(window.Bag[0]);
+            Sim.Put(_stage.Bag, 0, "rage_potion", 4);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 2);
+            _stage.Refresh();
+            _stage.DropOn(window.Bag[0], window.Bag[1].Slot);
+
+            AssertMoved(_stage.Move(_stage.Bag, 0, "rage_potion", _stage.Bag, 1));
+        }
+
+        [Test]
+        public void RefusedMove_ReasonShownOverInventory()
+        {
+            var dead = Sim.CreateDeadMember();
+            Sim.Put(Sim.InventoryOf(dead), 0, "iron_sword", 1);
+            var window = _stage.Open(dead);
+
+            _stage.RightClick(window.Bag[0]);
+            _stage.Handle(_stage.Sent.Moves[0]);
+
+            var line = _stage.BarView.Rejection;
+            Assert.That(line.activeSelf, Is.True);
+            Assert.That(line.transform.GetSiblingIndex(), Is.GreaterThan(_stage.Panel.Windows.Layer.GetSiblingIndex()));
+            Assert.That(window.transform.IsChildOf(_stage.Panel.Windows.Layer), Is.True);
+        }
+
+        [Test]
+        public void DeadCharacter_WindowOpens_UnloadSent()
+        {
+            var dead = Sim.CreateDeadMember();
+
+            var window = _stage.Open(dead);
+            Assert.That(window.Portrait.DeadMark.enabled, Is.True);
+            _stage.Click(window.UnloadButton);
+
+            Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { dead }));
+        }
+
+        [Test]
+        public void OpenFromBar_Key_PanelRightClick_GroupsRowRightClick()
+        {
+            using var input = new EditModeInput();
+            StartKeys();
+            var group = Sim.CreateGroup(Sim.Hire("Mira", "warrior"));
+            var mate = _stage.Panel.Member(group, 0);
+            Select(_stage.Hero);
+            Assert.That(_stage.BarView.InventoryButton.interactable, Is.True);
+
+            // The bar's button and the key open it, bring it to the front and close it.
+            _stage.Click(_stage.BarView.InventoryButton);
+            Assert.That(IsOpen(_stage.Hero), Is.True);
+            _stage.Click(_stage.BarView.InventoryButton);
+            Assert.That(IsOpen(_stage.Hero), Is.False);
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.True);
+
+            // A right click only opens it or brings it to the front.
+            var entry = _stage.Panel.MembersOf(_stage.Panel.Shown[0])[0];
+            _stage.RightClick(entry);
+            _stage.RightClick(entry);
+            Assert.That(IsOpen(mate), Is.True);
+            Assert.That(Front(), Is.EqualTo("Inventory: Mira"));
+            PressKey(input, Key.I);
+            Assert.That(Front(), Is.EqualTo("Inventory: Bran"), "the selected one's comes to the front");
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.False);
+
+            PressKey(input, Key.G);
+            var groups = _stage.Panel.Ui.Canvas.GetComponentInChildren<GroupsWindowView>();
+            var row = groups.Pool.Rows.Single(shown => shown.Drawn.Character == _stage.Hero);
+            _stage.RightClick(row);
+            _stage.RightClick(row);
+            Assert.That(Front(), Is.EqualTo("Inventory: Bran"));
+        }
+
+        [Test]
+        public void Keys_NothingSelected_OrTyping_DoNothing()
+        {
+            using var input = new EditModeInput();
+            StartKeys();
+            _stage.Refresh();
+            PressKey(input, Key.I);
+            Assert.That(_stage.Panel.Ui.Canvas.GetComponentInChildren<InventoryView>() == null, Is.True, "nobody is selected");
+            Assert.That(_stage.BarView.InventoryButton.interactable, Is.False);
+
+            Select(_stage.Hero);
+            PressKey(input, Key.G);
+            var groups = _stage.Panel.Ui.Canvas.GetComponentInChildren<GroupsWindowView>();
+            _stage.Click(groups.AddTile.Control);
+            _stage.Refresh();
+            input.Focus(groups.Create.Name.Field);
+            PressKey(input, Key.I);
+            Assert.That(IsOpen(_stage.Hero), Is.False, "it is typed");
+        }
+
+        [Test]
+        public void CharacterGone_WindowCloses()
+        {
+            var lone = Sim.Hire("Mira", "warrior");
+            _stage.Open(lone);
+
+            Sim.EntityManager.DestroyEntity(lone);
+            _stage.Refresh();
+
+            Assert.That(IsOpen(lone), Is.False);
+        }
+
+        /// <summary>A press and a click of the left button.</summary>
+        private void Click(ItemSlotView slot)
+        {
+            _stage.Press(slot);
+            _stage.Click(slot);
+        }
+
+        private void Clear(int slot)
+        {
+            Sim.CreateItemContainers().Set(_stage.Bag, slot, default);
+        }
+
+        private void StartKeys()
+        {
+            _stage.Panel.Controls.Start();
+        }
+
+        private void PressKey(EditModeInput input, Key key)
+        {
+            input.Press(key);
+            _stage.Loop.LateTick();
+            input.Release();
+            _stage.Refresh();
+        }
+
+        private void Select(Entity character)
+        {
+            _stage.Refresh();
+            Assert.That(_stage.Panel.Selection.TrySelect(character), Is.True);
+            _stage.Refresh();
+        }
+
+        private bool IsOpen(Entity character)
+        {
+            return _stage.Panel.Windows.IsOpen(WindowId.Inventory, character);
+        }
+
+        /// <summary>The title of the window in front.</summary>
+        private string Front()
+        {
+            return _stage.Panel.Windows.Layer.GetComponentsInChildren<WindowView>().Last().Title.text;
+        }
+
+        private void AssertMoved(params SentItemMove[] moves)
+        {
+            Assert.That(_stage.Sent.Moves, Is.EqualTo(moves));
+        }
+    }
+}

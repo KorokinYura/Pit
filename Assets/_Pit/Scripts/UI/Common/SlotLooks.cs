@@ -56,9 +56,9 @@ namespace Pit.UI.Common
         }
 
         /// <summary>A slot with a skill, or with an item.</summary>
-        public SlotLook LookOf(ContentId skill, ContentId item, int count = SlotLook.NoCount, float cooldownLeft = 0f, bool isDimmed = false, bool isLocked = false)
+        public SlotLook LookOf(ContentId skill, ContentId item, int count = SlotLook.NoCount, float cooldownLeft = 0f, bool isDimmed = false, bool isLocked = false, int level = 0)
         {
-            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked);
+            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked, level: level);
         }
 
         /// <param name="silhouette">What goes into the slot; null for anything.</param>

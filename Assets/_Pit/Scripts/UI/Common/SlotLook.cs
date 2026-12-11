@@ -18,8 +18,10 @@ namespace Pit.UI.Common
         public readonly bool IsLocked;
         /// <summary>In place of the icon of an empty slot: what goes into it.</summary>
         public readonly Sprite? Silhouette;
+        /// <summary>The item's enhancement level, drawn as +N in place of the count; 0 for none.</summary>
+        public readonly int Level;
 
-        public SlotLook(Sprite? icon, Color back, int count, float cooldownLeft, bool isDimmed, bool isLocked = false, Sprite? silhouette = null)
+        public SlotLook(Sprite? icon, Color back, int count, float cooldownLeft, bool isDimmed, bool isLocked = false, Sprite? silhouette = null, int level = 0)
         {
             Icon = icon;
             Back = back;
@@ -28,6 +30,7 @@ namespace Pit.UI.Common
             IsDimmed = isDimmed;
             IsLocked = isLocked;
             Silhouette = silhouette;
+            Level = level;
         }
     }
 }

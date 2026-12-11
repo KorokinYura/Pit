@@ -15,7 +15,7 @@
 - **The cloak [Yura, 2026-12-08].** The twelfth slot, drawn on the character: it hangs behind the back (see interface, Character graphics). It has no hood: a **hood** is headgear and goes in the helmet slot, so it replaces a cap or helmet. **[builder]** The cloak is main-slot equipment like the other drawn slots (ranks, enhancement with armor scrolls); only a cloak fits its slot. Its slot is appended after the necklace, so old saves stay valid: a save from before it loads with the cloak slot empty. The general store sells a starting-rank cloth cloak and a cloth hood (see the shipped items above).
 - More slots come later (for example a belt), each with its own upgrade method. Slots are only ever added at the end, so old saves stay valid; the slot table is fixed in code on purpose. **[builder]**
 - **Hands:** a one-handed weapon fits either hand (two of them = dual wield); a shield fits only the off hand; a two-handed weapon goes to the main hand and needs the off hand empty. **[Yura]**
-- Gear is equipped by right click or drag & drop. **[Yura]**
+- Gear is equipped by right click or drag & drop, and taken off the same ways. **[Yura]**
 
 ## Ranks **[Yura]**
 
@@ -40,7 +40,7 @@
 - A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
 - A move that can't be completed is refused and nothing changes. Stackable items move as many as fit, and the rest stays in its slot; a move between containers where nothing fits is refused with nothing changed, and inside one container a drop onto a full stack of the same item changes nothing. **[Yura, 2026-12-06]**
 - **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.
-- **Locks:** an inventory slot can be locked (the lock icon). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
+- **Locks:** an inventory slot can be locked (the padlock on the item's card; a locked slot shows a lock). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
 
 ## Enhancement **[Yura]**
 

@@ -16,7 +16,7 @@ namespace Pit.Tests.Support
     {
         public GroupsWindowStage()
         {
-            Panel = new GroupPanelStage(hasGroupsWindow: true);
+            Panel = new GroupPanelStage(hasWindows: true);
         }
 
         public GroupPanelStage Panel { get; }
@@ -110,8 +110,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar's.</summary>
         public UiLoop CreateLoop(BottomBarStage bar)
         {
-            var parts = Panel.Parts;
-            return new UiLoop(new UiScale(Panel.Ui.Config, Panel.Ui.Scaler), Panel.Controls, Panel.Reorders, Panel.Windows, Panel.Controller, bar.Controller, parts.Drag, parts.Confirm, parts.Card);
+            return Panel.CreateLoop(bar.Controller);
         }
 
         public void Drag(CharacterRowView row, Component target)

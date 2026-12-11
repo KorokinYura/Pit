@@ -234,11 +234,11 @@ namespace Pit.Tests.UI
         {
             var closed = Open(_inventory, _hero);
             var open = Open(_skills, _hero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
             Assert.That(closed.Refreshes, Is.EqualTo(1), "precondition: an open window reads");
 
             _stack.Close(closed);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(closed.Refreshes, Is.EqualTo(1));
             Assert.That(closed.Closes, Is.EqualTo(1));
@@ -276,7 +276,7 @@ namespace Pit.Tests.UI
             var kept = Open(_inventory, _other);
 
             _stage.World.EntityManager.DestroyEntity(_hero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
             Assert.That(gone.Closes, Is.EqualTo(1));
@@ -334,8 +334,8 @@ namespace Pit.Tests.UI
             var after = Open(_inventory, _other);
             closing.Refreshed = () => _stack.Close(closing);
 
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(closing.Refreshes, Is.EqualTo(1));
             Assert.That(before.Refreshes, Is.EqualTo(2));
@@ -360,8 +360,8 @@ namespace Pit.Tests.UI
                 refreshesWhenClosed = windows.Sum(window => window.Refreshes);
             };
 
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(windows.Sum(window => window.Refreshes), Is.EqualTo(refreshesWhenClosed));
             Assert.That(windows.Select(window => window.Refreshes), Has.All.LessThanOrEqualTo(1));
@@ -381,7 +381,7 @@ namespace Pit.Tests.UI
                 _stack.Open(_skills, _hero);
             };
 
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(windows.Select(window => window.Refreshes), Has.All.EqualTo(1));
         }
@@ -393,9 +393,9 @@ namespace Pit.Tests.UI
             TestWindow? opened = null;
             window.Refreshed = () => opened ??= Open(_skills, _hero);
 
-            _stack.Refresh();
+            _stack.Refresh(0f);
             Assert.That(opened!.Refreshes, Is.Zero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(opened.Refreshes, Is.EqualTo(1));
             Assert.That(window.Refreshes, Is.EqualTo(2));
@@ -407,9 +407,9 @@ namespace Pit.Tests.UI
             Open(_inventory, _hero);
             Open(_skills, _hero);
             Open(_global);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
-            Assert.That(() => _stack.Refresh(), Is.Not.AllocatingGCMemory());
+            Assert.That(() => _stack.Refresh(0f), Is.Not.AllocatingGCMemory());
         }
 
         [Test]

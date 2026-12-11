@@ -13,7 +13,7 @@ namespace Pit.UI.GroupPanel
     /// One member on the group panel: its class icon, its name, with a crown for the leader, and its health bar. It writes
     /// only what changed, decides nothing and is reused for any member.
     /// </summary>
-    public sealed class MemberEntryView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class MemberEntryView : MonoBehaviour, IPointerClickHandler, IPointerEnterHandler, IPointerExitHandler
     {
         [Tooltip("No navigation, so no key presses it.")]
         public Button Control = null!;
@@ -31,6 +31,8 @@ namespace Pit.UI.GroupPanel
         private bool _isHovered;
 
         public Action<MemberEntryView>? Clicked { get; set; }
+
+        public Action<MemberEntryView>? RightClicked { get; set; }
 
         /// <summary>The pointer came over it or what it or its tooltip says changed under the pointer (true), or the pointer left it (false).</summary>
         public Action<MemberEntryView, bool>? Hovered { get; set; }
@@ -96,6 +98,15 @@ namespace Pit.UI.GroupPanel
             gameObject.SetActive(false);
             // A hidden object may not hear that the pointer left it.
             SetHovered(false);
+        }
+
+        public void OnPointerClick(PointerEventData pointer)
+        {
+            // The button hears of the left one.
+            if (pointer.button == PointerEventData.InputButton.Right)
+            {
+                RightClicked?.Invoke(this);
+            }
         }
 
         public void OnPointerEnter(PointerEventData pointer)

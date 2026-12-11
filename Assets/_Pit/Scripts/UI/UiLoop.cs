@@ -10,7 +10,7 @@ using VContainer.Unity;
 namespace Pit.UI
 {
     /// <summary>
-    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the groups' waiting
+    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
     /// reorders, the open windows (so one closed this frame reads nothing), the group panel, the bottom bar, then what
     /// goes with what it came from: the item card, the confirmation and the drag.
     /// </summary>
@@ -25,8 +25,9 @@ namespace Pit.UI
         private readonly UiDrag _drag;
         private readonly ConfirmDialog _confirm;
         private readonly ItemCard _card;
+        private readonly CharacterWindowKeys _windowKeys;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys)
         {
             _scale = scale;
             _controls = controls;
@@ -37,6 +38,7 @@ namespace Pit.UI
             _drag = drag;
             _confirm = confirm;
             _card = card;
+            _windowKeys = windowKeys;
         }
 
         public void LateTick()
@@ -47,11 +49,13 @@ namespace Pit.UI
                 CloseOne();
             }
 
+            _windowKeys.Read();
             _reorders.Sync();
-            _windows.Refresh();
+            // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.
+            float now = Time.unscaledTime;
+            _windows.Refresh(now);
             _panel.Refresh();
-            // Unscaled: the running lights and the rejection line go on while the game is paused.
-            _bar.Refresh(Time.unscaledTime);
+            _bar.Refresh(now);
             _card.Sync();
             _confirm.Sync();
             _drag.Sync();

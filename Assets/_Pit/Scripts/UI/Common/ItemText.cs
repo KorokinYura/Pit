@@ -28,6 +28,16 @@ namespace Pit.UI.Common
             return item.Level > 0 ? $"{name} +{item.Level}" : name;
         }
 
+        public string NameOf(EquipmentSlotKind kind)
+        {
+            return kind switch
+            {
+                EquipmentSlotKind.MainHand => "Main hand",
+                EquipmentSlotKind.OffHand => "Off hand",
+                _ => kind.ToString(),
+            };
+        }
+
         /// <summary>The name's color: the rarity's.</summary>
         public Color ColorOf(in ShownItem item)
         {

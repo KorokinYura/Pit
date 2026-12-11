@@ -8,6 +8,7 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -16,6 +17,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -451,7 +453,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -683,6 +685,50 @@ namespace Pit.Tests.PlayMode
                     layoutLock.onClick.Invoke();
                 }
 
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card and I closes the window.</summary>
+        [UnityTest]
+        public IEnumerator InventoryWindow_OpensFromTheBar_ShowsTheHerosGear()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var hero = container.Resolve<Selection>().Selected;
+            var windows = container.Resolve<WindowStack>();
+            var card = container.Resolve<ItemCard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                HideDebugPanel();
+                yield return Click(mouse, CenterOf(container.Resolve<BottomBarView>().InventoryButton));
+                yield return null;
+                Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<InventoryView>();
+                var worn = _game.World.EntityManager.GetBuffer<EquipmentSlot>(hero, true);
+                var gear = Enumerable.Range(0, worn.Length).Select(slot => worn[slot].ItemId).ToArray();
+                Assert.That(gear, Has.Some.Matches<ContentId>(item => !item.IsNone), "precondition: the hero wears something");
+                Assert.That(view.Equipment.Select(slot => slot.Item.Id), Is.EqualTo(gear));
+                Assert.That(view.Bag, Is.Not.Empty);
+                Assert.That(view.Portrait.Layers[0].sprite != null, Is.True, "the hero is drawn");
+
+                var first = view.Equipment.First(slot => !slot.Item.IsNone);
+                yield return Click(mouse, CenterOf(first));
+                yield return null;
+                Assert.That(card.IsOpen, Is.True);
+                Assert.That(card.Lock.gameObject.activeSelf, Is.False, "worn gear has no lock");
+                yield return Click(mouse, CenterOf(first));
+                yield return null;
+                Assert.That(card.IsOpen, Is.False);
+
+                yield return Press(Key.I);
+                Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.False);
+            }
+            finally
+            {
+                card.TryClose();
+                windows.CloseFocused();
                 InputSystem.RemoveDevice(mouse);
             }
         }
@@ -970,7 +1016,7 @@ namespace Pit.Tests.PlayMode
 
             public Entity Character { get; }
 
-            public void Refresh()
+            public void Refresh(float now)
             {
             }
 

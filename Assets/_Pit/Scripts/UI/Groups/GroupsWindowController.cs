@@ -28,6 +28,7 @@ namespace Pit.UI.Groups
         private readonly GroupSettingsController _settings;
         private readonly GroupReorders _reorders;
         private readonly UiDrag _drag;
+        private readonly IWindowOpener _windows;
         private readonly NewGroup _draft = new NewGroup();
         private readonly Dictionary<GroupTileView, IDropTarget> _tiles = new Dictionary<GroupTileView, IDropTarget>();
 
@@ -39,7 +40,7 @@ namespace Pit.UI.Groups
         private uint _reordersVersion;
         private bool _isChanged;
 
-        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm)
+        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm, IWindowOpener windows)
         {
             _view = view;
             _entityManager = world.EntityManager;
@@ -49,6 +50,7 @@ namespace Pit.UI.Groups
             _groupCommands = groupCommands;
             _reorders = reorders;
             _drag = drag;
+            _windows = windows;
             _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands, confirm)
             {
                 Changed = () => _isChanged = true,
@@ -56,6 +58,7 @@ namespace Pit.UI.Groups
             view.PageAsked = ShowPage;
             view.GroupOpened = OpenGroup;
             view.CharacterClicked = row => _focus.ShowCharacter(row.Drawn.Character);
+            view.CharacterRightClicked = OpenInventory;
             view.CandidateClicked = ToggleCandidate;
             view.DragStarted = StartDrag;
             view.DragMoved = MoveDrag;
@@ -64,7 +67,7 @@ namespace Pit.UI.Groups
             view.DroppedOnMembers = index => drag.DropOn(new MembersTarget(this, index));
             view.Create.Modes.Clicked = ChooseMode;
             view.Create.CreateAsked = CreateGroup;
-            Refresh();
+            Sync();
             // Last: a window that couldn't be made leaves no target behind.
             AddTarget(view.PoolTile);
             foreach (var tile in view.Tiles)
@@ -83,7 +86,12 @@ namespace Pit.UI.Groups
 
         private RosterSnapshot Roster => _roster.Snapshot.Value;
 
-        public void Refresh()
+        public void Refresh(float now)
+        {
+            Sync();
+        }
+
+        private void Sync()
         {
             uint version = _roster.Snapshot.Version;
             if (version == _version && _reorders.Version == _reordersVersion && !_isChanged)
@@ -224,6 +232,11 @@ namespace Pit.UI.Groups
 
             _commands.CreateGroup(characters, _draft.Mode, _view.Create.Name.Text);
             ShowPage(GroupsWindowPage.Pool);
+        }
+
+        private void OpenInventory(CharacterRowView row)
+        {
+            _windows.TryOpen(WindowId.Inventory, row.Drawn.Character);
         }
 
         private void StartDrag(CharacterRowView row)

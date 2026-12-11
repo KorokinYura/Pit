@@ -25,12 +25,15 @@ namespace Pit.UI.Groups
         private readonly List<CharacterRowView> _rows = new List<CharacterRowView>();
         private UiConfig _config = null!;
         private Tooltip _tooltip = null!;
+        private RectTransform _beside = null!;
         private int _shown;
 
         /// <summary>Every row made so far; those past the characters are hidden.</summary>
         public IReadOnlyList<CharacterRowView> Rows => _rows;
 
         public Action<CharacterRowView>? RowClicked { get; set; }
+
+        public Action<CharacterRowView>? RowRightClicked { get; set; }
 
         public Action<CharacterRowView>? RowDragStarted { get; set; }
 
@@ -46,10 +49,12 @@ namespace Pit.UI.Groups
         private float RowPitch => Grid.cellSize.y + Grid.spacing.y;
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        /// <param name="beside">The rect its rows' tooltips stand right of.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
             _config = config;
             _tooltip = tooltip;
+            _beside = beside;
             Template.gameObject.SetActive(false);
             HideDropLine();
         }
@@ -120,8 +125,9 @@ namespace Pit.UI.Groups
         private void MakeRow()
         {
             var row = Instantiate(Template, Content, false);
-            row.Attach(_config, _tooltip);
+            row.Attach(_config, _tooltip, _beside);
             row.Clicked = clicked => RowClicked?.Invoke(clicked);
+            row.RightClicked = clicked => RowRightClicked?.Invoke(clicked);
             row.DragStarted = dragged => RowDragStarted?.Invoke(dragged);
             row.DragMoved = pointer => RowDragMoved?.Invoke(pointer);
             row.DragEnded = over => RowDragEnded?.Invoke(over);

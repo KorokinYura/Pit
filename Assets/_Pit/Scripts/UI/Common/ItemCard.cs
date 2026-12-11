@@ -5,8 +5,9 @@ namespace Pit.UI.Common
 {
     /// <summary>
     /// The one item card: the details of the item in a clicked slot, beside it, with a padlock where the slot can be locked.
-    /// It closes on a press elsewhere (which still does what it does), on Esc, when the screen changes, and when its slot
-    /// holds something else or is gone. The slot's tooltip doesn't show meanwhile.
+    /// It closes on a click on its slot, on a press elsewhere (which still does what it does), on Esc, when the screen
+    /// changes, and when its slot moves (a bag scrolled under it), holds something else or is gone. The slot's tooltip
+    /// doesn't show meanwhile.
     /// </summary>
     public sealed class ItemCard : MonoBehaviour
     {
@@ -20,9 +21,10 @@ namespace Pit.UI.Common
         private ItemText _text = null!;
         private ICardSlot? _slot;
         private ShownItem _item;
-        // The canvas it was placed on.
+        // The canvas it was placed on, and the slot's place there.
         private Vector2 _canvasSize;
         private float _canvasScale;
+        private Vector2 _slotPlace;
 
         public bool IsOpen => _slot != null;
 
@@ -52,6 +54,7 @@ namespace Pit.UI.Common
             Box.LeaveRoom(slot.CanLock ? LockRoom : 0f);
             _canvasSize = Canvas.rect.size;
             _canvasScale = Canvas.localScale.x;
+            _slotPlace = PlaceOf(slot);
             Draw(slot.Item);
         }
 
@@ -69,10 +72,23 @@ namespace Pit.UI.Common
             return true;
         }
 
-        /// <summary>The pointer pressed an object, or none.</summary>
+        /// <summary>What a click on a slot does: shows its item, or closes the card that shows it.</summary>
+        public void Toggle(ICardSlot slot)
+        {
+            if (_slot == slot)
+            {
+                TryClose();
+            }
+            else
+            {
+                Open(slot);
+            }
+        }
+
+        /// <summary>The pointer pressed an object, or none. A press on its own slot leaves it to the slot's click.</summary>
         public void OnPressed(GameObject? pressed)
         {
-            if (pressed == null || !pressed.transform.IsChildOf(transform))
+            if (pressed == null || !IsOn(pressed.transform))
             {
                 TryClose();
             }
@@ -86,7 +102,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (!IsCurrent(_slot) || Canvas.rect.size != _canvasSize || Canvas.localScale.x != _canvasScale)
+            if (!IsCurrent(_slot) || PlaceOf(_slot) != _slotPlace || Canvas.rect.size != _canvasSize || Canvas.localScale.x != _canvasScale)
             {
                 TryClose();
             }
@@ -120,6 +136,18 @@ namespace Pit.UI.Common
             {
                 TryClose();
             }
+        }
+
+        /// <summary>Where a slot is on the canvas.</summary>
+        private Vector2 PlaceOf(ICardSlot slot)
+        {
+            return Canvas.InverseTransformPoint(slot.Rect.position);
+        }
+
+        /// <summary>Whether something is the card's, or its slot's.</summary>
+        private bool IsOn(Transform part)
+        {
+            return part.IsChildOf(transform) || (_slot != null && _slot.Rect != null && part.IsChildOf(_slot.Rect));
         }
 
         private bool IsCurrent(ICardSlot slot)

@@ -123,8 +123,14 @@ namespace Pit.Tests.UI
             Assert.That(Card.IsOpen, Is.True, "a press on the card");
 
             Card.OnPressed(_slot.Rect.gameObject);
+            Assert.That(Card.IsOpen, Is.True, "a press on its slot: the click toggles it");
+            Card.Toggle(_slot);
             Assert.That(Card.IsOpen, Is.False);
             Assert.That(Card.gameObject.activeSelf, Is.False);
+            Card.Toggle(_slot);
+            Assert.That(Card.IsOpen, Is.True);
+            Card.OnPressed(Card.transform.parent.gameObject);
+            Assert.That(Card.IsOpen, Is.False, "a press elsewhere");
             Card.Open(_slot);
             Card.OnPressed(null);
             Assert.That(Card.IsOpen, Is.False, "a press on the world");

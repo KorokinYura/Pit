@@ -104,11 +104,11 @@ namespace Pit.Tests.UI
         {
             var view = Open(_hero);
             Drag(view, new Vector2(10000f, 0f));
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(BandOnCanvas(view).xMin, Is.EqualTo(_stage.ScreenSize.x / 4f - Handle).Within(Tolerance));
         }
@@ -122,15 +122,15 @@ namespace Pit.Tests.UI
         {
             var view = Open(_hero);
             Drag(view, new Vector2(700f, 0f));
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
             var position = Position(view);
 
             ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;
-            _stack.Refresh();
+            _stack.Refresh(0f);
             ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize;
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(Position(view), Is.EqualTo(position));
         }
@@ -204,7 +204,7 @@ namespace Pit.Tests.UI
         {
             var view = OpenGlobal();
             Drag(view, new Vector2(10000f, -10000f));
-            _stack.Refresh();
+            _stack.Refresh(0f);
             if (!isOpen)
             {
                 _stack.CloseFocused();
@@ -216,8 +216,8 @@ namespace Pit.Tests.UI
                 view = OpenGlobal();
             }
 
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             var band = BandOnCanvas(view);
             Assert.That(band.xMin, Is.EqualTo(_stage.ScreenSize.x / 4f - Handle).Within(Tolerance));

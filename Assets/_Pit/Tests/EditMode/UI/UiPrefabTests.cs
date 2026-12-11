@@ -9,6 +9,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
@@ -108,6 +109,14 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<GroupsWindowView>(), Is.Not.Null);
         }
 
+        [Test]
+        public void InventoryWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Inventory).Prefab;
+
+            Assert.That(prefab.GetComponent<InventoryView>(), Is.Not.Null);
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()
@@ -183,6 +192,12 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the tiles row and the five lists, with the six's scrollbars' tracks.
                 return new[] { "GroupsWindow", "TitleBand", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<InventoryView>() != null)
+            {
+                // The frame and its title, the portrait's panel, the bag, its gaps too, and its scrollbar's track.
+                return new[] { "InventoryWindow", "TitleBand", "Doll", "Bag", "Scrollbar" };
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.

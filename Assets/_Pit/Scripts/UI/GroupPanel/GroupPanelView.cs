@@ -44,6 +44,8 @@ namespace Pit.UI.GroupPanel
 
         public Action<Entity>? MemberClicked { get; set; }
 
+        public Action<Entity>? MemberRightClicked { get; set; }
+
         public Action<Entity>? SettingsAsked { get; set; }
 
         /// <summary>The player hides or shows the effects of the group with this PersistentId.</summary>
@@ -113,6 +115,7 @@ namespace Pit.UI.GroupPanel
             group.Attach(_config, _assets, _tooltip, (RectTransform)transform);
             group.Clicked = clicked => GroupClicked?.Invoke(clicked.Group);
             group.MemberClicked = member => MemberClicked?.Invoke(member.Drawn.Character);
+            group.MemberRightClicked = member => MemberRightClicked?.Invoke(member.Drawn.Character);
             group.GearClicked = clicked => SettingsAsked?.Invoke(clicked.Group);
             group.EffectsClicked = clicked => EffectsToggled?.Invoke(clicked.GroupId);
             group.MemberHovered = OnMemberHovered;
@@ -134,7 +137,7 @@ namespace Pit.UI.GroupPanel
         private string Describe(in RosterCharacter member)
         {
             string health = member.IsDead ? "Dead" : $"Health: {member.Health}/{member.MaxHealth}";
-            return $"{member.DescribeClass()}\nExperience: {member.Xp}/{member.XpToNext}\n{health}";
+            return $"{member.DescribeClass()}\nExperience: {member.Xp}/{member.XpToNext}\n{health}\nRight click: inventory";
         }
     }
 }

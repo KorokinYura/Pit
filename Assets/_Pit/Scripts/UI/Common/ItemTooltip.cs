@@ -1,4 +1,5 @@
 using System.Text;
+using Pit.Sim.Content;
 using UnityEngine;
 
 namespace Pit.UI.Common
@@ -10,6 +11,7 @@ namespace Pit.UI.Common
         private readonly ItemText _text;
         private readonly StringBuilder _body = new StringBuilder();
         private RectTransform? _over;
+        private EquipmentSlotKind _kind;
         private ShownItem _item;
 
         public ItemTooltip(Tooltip tooltip, ItemText text)
@@ -20,13 +22,21 @@ namespace Pit.UI.Common
 
         /// <param name="hovered">The slot.</param>
         /// <param name="over">The rect the tooltip stands over.</param>
-        public void Show(RectTransform hovered, RectTransform over, in ShownItem item)
+        /// <param name="kind">What goes into the slot, which it says while the slot is empty; None for anything.</param>
+        public void Show(RectTransform hovered, RectTransform over, in ShownItem item, EquipmentSlotKind kind = EquipmentSlotKind.None)
         {
             _over = over;
+            _kind = kind;
             _item = item;
-            if (item.IsNone)
+            if (item.IsNone && kind == EquipmentSlotKind.None)
             {
                 _tooltip.ShowNothing(hovered);
+                return;
+            }
+
+            if (item.IsNone)
+            {
+                _tooltip.Show(hovered, over, _text.NameOf(kind), "");
                 return;
             }
 
@@ -39,7 +49,7 @@ namespace Pit.UI.Common
         {
             if (_over != null && _tooltip.Hovered == slot && !item.Equals(_item))
             {
-                Show(slot, _over, item);
+                Show(slot, _over, item, _kind);
             }
         }
     }

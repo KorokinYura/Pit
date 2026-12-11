@@ -51,6 +51,9 @@ namespace Pit.UI.Groups
         /// <summary>A character of the pool or a member of the shown group.</summary>
         public Action<CharacterRowView>? CharacterClicked { get; set; }
 
+        /// <summary>A character of any list.</summary>
+        public Action<CharacterRowView>? CharacterRightClicked { get; set; }
+
         /// <summary>One of the pool to choose from, or one chosen already.</summary>
         public Action<CharacterRowView>? CandidateClicked { get; set; }
 
@@ -83,9 +86,11 @@ namespace Pit.UI.Groups
             PoolTile.Dropped = tile => DroppedOnTile?.Invoke(tile);
             AddTile.Attach(config, tooltip);
             AddTile.Clicked = _ => PageAsked?.Invoke(GroupsWindowPage.Create);
-            Pool.Attach(config, tooltip);
-            Create.Attach(config, tooltip);
-            Settings.Attach(config, tooltip);
+            // A row's tooltip would cover the rows by it.
+            var window = (RectTransform)transform;
+            Pool.Attach(config, tooltip, window);
+            Create.Attach(config, tooltip, window);
+            Settings.Attach(config, tooltip, window);
             Locations.Attach(config);
             Wire(Pool, row => CharacterClicked?.Invoke(row));
             Wire(Create.Candidates, row => CandidateClicked?.Invoke(row));
@@ -194,6 +199,7 @@ namespace Pit.UI.Groups
         private void Wire(CharacterListView list, Action<CharacterRowView> clicked)
         {
             list.RowClicked = clicked;
+            list.RowRightClicked = row => CharacterRightClicked?.Invoke(row);
             list.RowDragStarted = row => DragStarted?.Invoke(row);
             list.RowDragMoved = pointer => DragMoved?.Invoke(pointer);
             list.RowDragEnded = over => DragEnded?.Invoke(over);

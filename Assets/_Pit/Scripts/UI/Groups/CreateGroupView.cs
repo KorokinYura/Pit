@@ -21,11 +21,12 @@ namespace Pit.UI.Groups
         public Action? CreateAsked { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        /// <param name="beside">The rect its rows' tooltips stand right of.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
-            Candidates.Attach(config, tooltip);
+            Candidates.Attach(config, tooltip, beside);
             MembersTitle.color = config.DisabledTextColor;
-            Members.Attach(config, tooltip);
+            Members.Attach(config, tooltip, beside);
             Name.Attach(config);
             Modes.Attach(config, tooltip);
             CreateButton.Attach(config);

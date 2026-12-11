@@ -10,9 +10,13 @@ using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
+using Pit.UI;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -33,14 +37,15 @@ namespace Pit.Tests.Support
         private float _now;
         private int _hired;
 
-        /// <param name="hasGroupsWindow">The shipped groups window can be opened.</param>
-        public GroupPanelStage(bool hasGroupsWindow = false)
+        /// <param name="hasWindows">The shipped windows can be opened.</param>
+        /// <param name="hasEnhancement">So can some enhancement window.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false)
         {
             Sim = new SimTestWorld(decisions: false, ticks: 1);
             try
             {
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
-                Ui = new UiStage();
+                Ui = new UiStage(Sim.World);
                 Watched = new WatchedLocation(Sim.World);
                 Selection = new Selection(Sim.World, Watched);
                 Assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
@@ -55,10 +60,15 @@ namespace Pit.Tests.Support
                 View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
-                if (hasGroupsWindow)
+                if (hasWindows)
                 {
+                    if (hasEnhancement)
+                    {
+                        Ui.Add((int)WindowId.Enhancement, WindowKind.Character);
+                    }
+
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui));
+                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui), CreateInventoryFactory());
                 }
                 else
                 {
@@ -117,6 +127,10 @@ namespace Pit.Tests.Support
 
         public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
 
+        public RecordingItemSender Items { get; } = new RecordingItemSender();
+
+        public EnhancementChoice Choice { get; } = new EnhancementChoice();
+
         /// <summary>The groups the panel shows, in order.</summary>
         public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
 
@@ -159,9 +173,15 @@ namespace Pit.Tests.Support
             Camera.Sync();
             Roster.Read();
             Reorders.Sync();
-            Windows.Refresh();
+            Windows.Refresh(_now);
             Controller.Refresh();
             Parts.Sync();
+        }
+
+        /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
+        public UiLoop CreateLoop(BottomBarController bar)
+        {
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows));
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
@@ -170,9 +190,21 @@ namespace Pit.Tests.Support
             return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
         }
 
+        private InventoryWindowFactory CreateInventoryFactory()
+        {
+            var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
+            return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, new ItemOrders(Sim.World, Clock, Items), Choice);
+        }
+
         public void Click(Component target)
         {
             ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+        }
+
+        public void RightClick(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null) { button = PointerEventData.InputButton.Right }, ExecuteEvents.pointerClickHandler);
         }
 
         public void Hover(Component target)

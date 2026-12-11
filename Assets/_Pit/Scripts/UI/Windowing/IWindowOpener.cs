@@ -8,6 +8,9 @@ namespace Pit.UI.Windowing
         /// <summary>Opens a window, or focuses the open one: in front, and the first that Esc closes.</summary>
         IWindow Open(WindowId id, Entity character = default);
 
+        /// <summary>The same; does nothing, and is false, while the game doesn't have this window.</summary>
+        bool TryOpen(WindowId id, Entity character = default);
+
         /// <summary>What a window's key or button does: closes the focused one, focuses another open one, opens a closed one.</summary>
         void Toggle(WindowId id, Entity character = default);
 

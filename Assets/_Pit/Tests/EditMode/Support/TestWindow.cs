@@ -33,7 +33,7 @@ namespace Pit.Tests.Support
 
         public int Closes { get; private set; }
 
-        public void Refresh()
+        public void Refresh(float now)
         {
             Refreshes++;
             Refreshed?.Invoke();

@@ -11,14 +11,14 @@ namespace Pit.UI.Groups
     /// One character in a list of the groups window: its name, class and level, and its health and the leader's crown where
     /// the list shows them. It is clicked and dragged; it writes only what changed, decides nothing and is reused for any character.
     /// </summary>
-    public sealed class CharacterRowView : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
+    public sealed class CharacterRowView : MonoBehaviour, IPointerClickHandler, IBeginDragHandler, IDragHandler, IEndDragHandler
     {
         [Tooltip("The whole row; no navigation, so no key presses it.")]
         public ChoiceButton Control = null!;
         public TMP_Text Name = null!;
         [Tooltip("The class and the level.")]
         public TMP_Text Class = null!;
-        [Tooltip("Shows the name in full when it is cut.")]
+        [Tooltip("Shows the name, which may be cut, in full.")]
         public FullNameTip Tip = null!;
 
         private RosterCharacter _drawn;
@@ -28,6 +28,8 @@ namespace Pit.UI.Groups
         private bool _isDragged;
 
         public Action<CharacterRowView>? Clicked { get; set; }
+
+        public Action<CharacterRowView>? RightClicked { get; set; }
 
         public Action<CharacterRowView>? DragStarted { get; set; }
 
@@ -40,11 +42,13 @@ namespace Pit.UI.Groups
         public ref readonly RosterCharacter Drawn => ref _drawn;
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        /// <param name="beside">The rect its tooltip stands right of.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
             _health = GetComponent<CharacterHealthView>();
             _leader = GetComponent<LeaderName>();
-            Tip.Attach(tooltip);
+            Tip.Attach(tooltip, beside);
+            Tip.Hint = "Right click: inventory";
             Name.color = config.TextColor;
             Class.color = config.DisabledTextColor;
             Control.onClick.AddListener(() => Clicked?.Invoke(this));
@@ -85,6 +89,15 @@ namespace Pit.UI.Groups
             Tip.Leave();
             // A hidden object hears no more of its drag.
             _isDragged = false;
+        }
+
+        public void OnPointerClick(PointerEventData pointer)
+        {
+            // The button hears of the left one.
+            if (pointer.button == PointerEventData.InputButton.Right)
+            {
+                RightClicked?.Invoke(this);
+            }
         }
 
         public void OnBeginDrag(PointerEventData pointer)

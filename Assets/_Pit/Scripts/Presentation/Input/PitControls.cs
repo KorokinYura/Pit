@@ -270,6 +270,36 @@ namespace Pit.Presentation.Input
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""OpenInventory"",
+                    ""type"": ""Button"",
+                    ""id"": ""8a34d27b-f24e-4b8f-a775-fe148e0ed43c"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""OpenSkills"",
+                    ""type"": ""Button"",
+                    ""id"": ""c7cee8ee-52c4-4a08-b79f-4d1252d030f7"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
+                    ""name"": ""OpenStats"",
+                    ""type"": ""Button"",
+                    ""id"": ""117fc31c-926f-4d3f-a98d-229dc51bd6e5"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""Slot1"",
                     ""type"": ""Button"",
                     ""id"": ""8abd9451-3280-45bb-a657-d6f0e276de22"",
@@ -450,6 +480,39 @@ namespace Pit.Presentation.Input
                 },
                 {
                     ""name"": """",
+                    ""id"": ""ff2c782f-0ffe-48da-bcbf-bd81e1c990e8"",
+                    ""path"": ""<Keyboard>/i"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenInventory"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e3b6ce96-8045-4fe5-8d64-dbb211bbbde1"",
+                    ""path"": ""<Keyboard>/k"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenSkills"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""299d78c1-f2b6-45dd-a785-12a638cd22d1"",
+                    ""path"": ""<Keyboard>/c"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenStats"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""7174e51e-57d2-49b9-9bcc-75f541e050f1"",
                     ""path"": ""<Keyboard>/1"",
                     ""interactions"": """",
@@ -576,6 +639,9 @@ namespace Pit.Presentation.Input
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
             m_Ui_Press = m_Ui.FindAction("Press", throwIfNotFound: true);
             m_Ui_OpenGroups = m_Ui.FindAction("OpenGroups", throwIfNotFound: true);
+            m_Ui_OpenInventory = m_Ui.FindAction("OpenInventory", throwIfNotFound: true);
+            m_Ui_OpenSkills = m_Ui.FindAction("OpenSkills", throwIfNotFound: true);
+            m_Ui_OpenStats = m_Ui.FindAction("OpenStats", throwIfNotFound: true);
             m_Ui_Slot1 = m_Ui.FindAction("Slot1", throwIfNotFound: true);
             m_Ui_Slot2 = m_Ui.FindAction("Slot2", throwIfNotFound: true);
             m_Ui_Slot3 = m_Ui.FindAction("Slot3", throwIfNotFound: true);
@@ -821,6 +887,9 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_Ui_CloseWindow;
         private readonly InputAction m_Ui_Press;
         private readonly InputAction m_Ui_OpenGroups;
+        private readonly InputAction m_Ui_OpenInventory;
+        private readonly InputAction m_Ui_OpenSkills;
+        private readonly InputAction m_Ui_OpenStats;
         private readonly InputAction m_Ui_Slot1;
         private readonly InputAction m_Ui_Slot2;
         private readonly InputAction m_Ui_Slot3;
@@ -854,6 +923,18 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "Ui/OpenGroups".
             /// </summary>
             public InputAction @OpenGroups => m_Wrapper.m_Ui_OpenGroups;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/OpenInventory".
+            /// </summary>
+            public InputAction @OpenInventory => m_Wrapper.m_Ui_OpenInventory;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/OpenSkills".
+            /// </summary>
+            public InputAction @OpenSkills => m_Wrapper.m_Ui_OpenSkills;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/OpenStats".
+            /// </summary>
+            public InputAction @OpenStats => m_Wrapper.m_Ui_OpenStats;
             /// <summary>
             /// Provides access to the underlying input action "Ui/Slot1".
             /// </summary>
@@ -929,6 +1010,15 @@ namespace Pit.Presentation.Input
                 @OpenGroups.started += instance.OnOpenGroups;
                 @OpenGroups.performed += instance.OnOpenGroups;
                 @OpenGroups.canceled += instance.OnOpenGroups;
+                @OpenInventory.started += instance.OnOpenInventory;
+                @OpenInventory.performed += instance.OnOpenInventory;
+                @OpenInventory.canceled += instance.OnOpenInventory;
+                @OpenSkills.started += instance.OnOpenSkills;
+                @OpenSkills.performed += instance.OnOpenSkills;
+                @OpenSkills.canceled += instance.OnOpenSkills;
+                @OpenStats.started += instance.OnOpenStats;
+                @OpenStats.performed += instance.OnOpenStats;
+                @OpenStats.canceled += instance.OnOpenStats;
                 @Slot1.started += instance.OnSlot1;
                 @Slot1.performed += instance.OnSlot1;
                 @Slot1.canceled += instance.OnSlot1;
@@ -979,6 +1069,15 @@ namespace Pit.Presentation.Input
                 @OpenGroups.started -= instance.OnOpenGroups;
                 @OpenGroups.performed -= instance.OnOpenGroups;
                 @OpenGroups.canceled -= instance.OnOpenGroups;
+                @OpenInventory.started -= instance.OnOpenInventory;
+                @OpenInventory.performed -= instance.OnOpenInventory;
+                @OpenInventory.canceled -= instance.OnOpenInventory;
+                @OpenSkills.started -= instance.OnOpenSkills;
+                @OpenSkills.performed -= instance.OnOpenSkills;
+                @OpenSkills.canceled -= instance.OnOpenSkills;
+                @OpenStats.started -= instance.OnOpenStats;
+                @OpenStats.performed -= instance.OnOpenStats;
+                @OpenStats.canceled -= instance.OnOpenStats;
                 @Slot1.started -= instance.OnSlot1;
                 @Slot1.performed -= instance.OnSlot1;
                 @Slot1.canceled -= instance.OnSlot1;
@@ -1120,6 +1219,27 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnOpenGroups(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenInventory" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenInventory(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenSkills" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenSkills(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenStats" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenStats(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "Slot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

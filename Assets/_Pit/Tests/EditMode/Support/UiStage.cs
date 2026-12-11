@@ -32,10 +32,13 @@ namespace Pit.Tests.Support
         private readonly List<TestWindowFactory> _factories = new List<TestWindowFactory>();
         private readonly WindowPrefab[] _shippedWindows = Array.Empty<WindowPrefab>();
         private readonly List<WindowPrefab> _prefabs = new List<WindowPrefab>();
+        private readonly bool _ownsWorld;
 
-        public UiStage()
+        /// <param name="world">The windows' world, which outlives the stage; none: one of its own.</param>
+        public UiStage(World? world = null)
         {
-            World = new World("UI");
+            _ownsWorld = world == null;
+            World = world ?? new World("UI");
             try
             {
                 Canvas = CreateObject("UiCanvas").AddComponent<Canvas>();
@@ -87,10 +90,10 @@ namespace Pit.Tests.Support
             return factory;
         }
 
-        /// <summary>The config's windows are the shipped ones.</summary>
+        /// <summary>The config's windows are the shipped ones and those added so far.</summary>
         public void UseShippedWindows()
         {
-            Config.WindowPrefabs = _shippedWindows;
+            Config.WindowPrefabs = _shippedWindows.Concat(_prefabs).ToArray();
         }
 
         /// <summary>The stack over every window added so far and these.</summary>
@@ -118,7 +121,10 @@ namespace Pit.Tests.Support
                 }
             }
 
-            World.Dispose();
+            if (_ownsWorld)
+            {
+                World.Dispose();
+            }
         }
 
         private WindowView CreatePrefab()
