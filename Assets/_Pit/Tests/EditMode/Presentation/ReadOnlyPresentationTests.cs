@@ -24,6 +24,8 @@ using Pit.UI.BottomBar;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -107,6 +109,13 @@ namespace Pit.Tests.Presentation
         public void InventoryFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, readsInventory: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The skills and the stats of a hero that fights, with the books and the gold that fall.</summary>
+        [Test]
+        public void SkillsAndStatsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsSkillsAndStats: true), Is.EqualTo(RunWatchedField(withReads: false)));
         }
 
         /// <summary>The settings of a group that fights and loses a member.</summary>
@@ -212,12 +221,12 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            if (readsWindow || readsSettings || readsInventory)
+            if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats)
             {
                 stage.UseShippedWindows();
             }
@@ -276,6 +285,11 @@ namespace Pit.Tests.Presentation
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Inventory, hero);
                         }
+                        else if (readsSkillsAndStats && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Skills, hero);
+                            container.Resolve<WindowStack>().Open(WindowId.Stats, hero);
+                        }
                         else if (readsSettings && tick == 2)
                         {
                             stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0].Control.onClick.Invoke();
@@ -330,6 +344,16 @@ namespace Pit.Tests.Presentation
                         var inventory = stage.Canvas.GetComponentInChildren<InventoryView>();
                         Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone), Is.True, "the window shows the loot");
                         Assert.That(inventory.Portrait.Layers[0].enabled, Is.True, "and the hero");
+                    }
+
+                    if (readsSkillsAndStats)
+                    {
+                        var skills = stage.Canvas.GetComponentInChildren<SkillsView>();
+                        Assert.That(skills.Rows, Is.Not.Empty, "the skills are listed");
+                        var stats = stage.Canvas.GetComponentInChildren<StatsView>();
+                        Assert.That(container.Resolve<RosterReader>().Snapshot.Value.TryFindCharacter(hero, out var listed), Is.True);
+                        Assert.That(stats.Level.text, Is.EqualTo($"Level {listed.Level}"), "the stats follow the fight");
+                        Assert.That(stats.Xp.text, Is.EqualTo($"{listed.Xp}/{listed.XpToNext}"));
                     }
 
                     if (readsSettings && hasHubGroup)

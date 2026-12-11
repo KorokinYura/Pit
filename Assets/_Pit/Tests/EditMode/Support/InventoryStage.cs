@@ -52,7 +52,7 @@ namespace Pit.Tests.Support
 
         public RecordingItemSender Sent => Panel.Items;
 
-        public RecordingCharacterSender BarOrders { get; } = new RecordingCharacterSender();
+        public RecordingCharacterSender BarOrders => Panel.CharacterOrders;
 
         public Rejections Rejections { get; } = null!;
 
@@ -155,16 +155,26 @@ namespace Pit.Tests.Support
 
         public void BeginDrag(ItemSlotView slot)
         {
-            ExecuteEvents.Execute(slot.Slot.gameObject, Pointer(), ExecuteEvents.beginDragHandler);
+            BeginDrag(slot.Slot);
+        }
+
+        public void BeginDrag(SlotView slot)
+        {
+            ExecuteEvents.Execute(slot.gameObject, Pointer(), ExecuteEvents.beginDragHandler);
         }
 
         /// <summary>Lets a slot's drag go over something, as the input module does: the drop, then the drag's end.</summary>
         public void DropOn(ItemSlotView dragged, Component target)
         {
+            DropOn(dragged.Slot, target);
+        }
+
+        public void DropOn(SlotView dragged, Component target)
+        {
             ExecuteEvents.Execute(target.gameObject, Pointer(), ExecuteEvents.dropHandler);
             var pointer = Pointer();
             pointer.pointerCurrentRaycast = new RaycastResult { gameObject = target.gameObject };
-            ExecuteEvents.Execute(dragged.Slot.gameObject, pointer, ExecuteEvents.endDragHandler);
+            ExecuteEvents.Execute(dragged.gameObject, pointer, ExecuteEvents.endDragHandler);
         }
 
         public void Drag(ItemSlotView slot, Component target)

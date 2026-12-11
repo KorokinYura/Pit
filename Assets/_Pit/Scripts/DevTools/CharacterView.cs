@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using Pit.Presentation.Input;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -70,7 +71,7 @@ namespace Pit.DevTools
 
         /// <summary>
         /// The autobattle search distance; <see cref="DebugPanel"/> hands each change to <see cref="SearchRadiusEdits"/>
-        /// (until Plan 05's character window).
+        /// (until Plan 05 Task 14b: the stats window has it).
         /// </summary>
         public Slider SearchRadius { get; }
 

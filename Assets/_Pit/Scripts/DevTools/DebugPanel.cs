@@ -20,7 +20,7 @@ namespace Pit.DevTools
     /// only the rows whose set of entities changed. It never writes the world: every button makes exactly one sender call
     /// (Quick start starts <see cref="QuickStart"/>, Select only selects and follows, a target mode button sends that
     /// mode), a search distance slider hands its
-    /// value to <see cref="SearchRadiusEdits"/>, which sends it, a look picker sends the character's look with the picked
+    /// value to <see cref="SearchRadiusEdits"/>, which the presentation loop sends, a look picker sends the character's look with the picked
     /// part changed (the female body without a beard), at most once per simulation tick, and the pickers keep it shown
     /// until the world shows it, and each display toggle sets one
     /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window).
@@ -81,7 +81,6 @@ namespace Pit.DevTools
             _quickStart.Advance();
             if (_reader.TryReadTick(out uint tick))
             {
-                _radiusEdits.Send(tick);
                 foreach (var view in _characters)
                 {
                     SendPickedLook(view, tick);

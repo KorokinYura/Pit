@@ -88,6 +88,12 @@ namespace Pit.Presentation.Roster
             return TryFind(_members, entity, out found) || TryFind(_pool, entity, out found);
         }
 
+        /// <summary>Not out in a location with its group.</summary>
+        public bool IsInHub(Entity character)
+        {
+            return !TryFindMember(character, out var group, out _) || group.IsInHub;
+        }
+
         public bool HasDead(in RosterGroup group)
         {
             for (int i = 0; i < group.MemberCount; i++)

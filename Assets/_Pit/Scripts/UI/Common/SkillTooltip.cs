@@ -17,9 +17,11 @@ namespace Pit.UI.Common
         }
 
         /// <param name="over">The rect the tooltip stands over.</param>
-        public void Show(RectTransform hovered, RectTransform over, ContentId skill)
+        /// <param name="more">Said under its description.</param>
+        public void Show(RectTransform hovered, RectTransform over, ContentId skill, string more = "")
         {
-            _tooltip.Show(hovered, over, _assets.SkillName(skill), _assets.SkillDescription(skill));
+            string description = _assets.SkillDescription(skill);
+            _tooltip.Show(hovered, over, _assets.SkillName(skill), more.Length > 0 && description.Length > 0 ? $"{description}\n{more}" : description + more);
         }
     }
 }

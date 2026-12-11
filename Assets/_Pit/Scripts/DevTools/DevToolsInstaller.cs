@@ -26,7 +26,6 @@ namespace Pit.DevTools
             builder.Register<ContentKeys>(Lifetime.Singleton);
             builder.Register<DebugSnapshotReader>(Lifetime.Singleton);
             builder.Register<GroupDraft>(Lifetime.Singleton);
-            builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             builder.Register<Recruiter>(Lifetime.Singleton);
             builder.Register<QuickStart>(Lifetime.Singleton);
             builder.Register<PanelPointer>(Lifetime.Singleton);

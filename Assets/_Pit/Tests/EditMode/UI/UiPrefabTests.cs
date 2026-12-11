@@ -10,6 +10,8 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
@@ -117,6 +119,22 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<InventoryView>(), Is.Not.Null);
         }
 
+        [Test]
+        public void SkillsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Skills).Prefab;
+
+            Assert.That(prefab.GetComponent<SkillsView>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void StatsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Stats).Prefab;
+
+            Assert.That(prefab.GetComponent<StatsView>(), Is.Not.Null);
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()
@@ -198,6 +216,18 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the portrait's panel, the bag, its gaps too, and its scrollbar's track.
                 return new[] { "InventoryWindow", "TitleBand", "Doll", "Bag", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<SkillsView>() != null)
+            {
+                // The frame and its title, the list, its gaps too, and its scrollbar's track.
+                return new[] { "SkillsWindow", "TitleBand", "List", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<StatsView>() != null)
+            {
+                // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.

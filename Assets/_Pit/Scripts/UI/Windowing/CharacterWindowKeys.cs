@@ -24,7 +24,10 @@ namespace Pit.UI.Windowing
         {
             if (_controls.Actions != null)
             {
-                Read(_controls.Actions.Ui.OpenInventory, WindowId.Inventory);
+                var keys = _controls.Actions.Ui;
+                Read(keys.OpenInventory, WindowId.Inventory);
+                Read(keys.OpenSkills, WindowId.Skills);
+                Read(keys.OpenStats, WindowId.Stats);
             }
         }
 

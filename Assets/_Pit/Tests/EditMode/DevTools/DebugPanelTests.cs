@@ -5,6 +5,7 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
 using Pit.Presentation.Settings;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
@@ -216,8 +217,9 @@ namespace Pit.Tests.DevTools
             Assert.That(slider.value, Is.EqualTo(rules.DefaultSearchRadius), "shows the character's distance");
 
             slider.value = 12f;
-            Assert.That(RadiusRequests(), Is.EqualTo(0), "sent on the panel's next frame");
             panel.Tick();
+            Assert.That(RadiusRequests(), Is.EqualTo(0), "the presentation loop sends it");
+            _container.Resolve<SearchRadiusEdits>().Send(_sim.CurrentTick);
 
             Assert.That(RadiusRequests(), Is.EqualTo(1), "one request, nothing written directly");
             Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(rules.DefaultSearchRadius));
@@ -375,57 +377,6 @@ namespace Pit.Tests.DevTools
             Assert.That(AppearanceRequests().Single().Value, Is.EqualTo(expected));
             _sim.Tick();
             Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
-        }
-
-        /// <summary>The simulation keeps the larger of two requests in one tick; the panel sends only the last value.</summary>
-        [Test]
-        public void SearchRadiusSlider_TwoChangesBeforeASend_LastWins()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var panel = StartPanel();
-            var slider = CharacterViews()[0].Q<Slider>(CharacterView.SearchRadiusName);
-
-            slider.value = 12f;
-            slider.value = 5f;
-            panel.Tick();
-            _sim.Tick();
-
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(5f));
-        }
-
-        [Test]
-        public void SearchRadiusSlider_ChangeAfterASendInTheSameTick_WaitsForTheNextTick()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var panel = StartPanel();
-            var slider = CharacterViews()[0].Q<Slider>(CharacterView.SearchRadiusName);
-            slider.value = 12f;
-            panel.Tick();
-
-            slider.value = 5f;
-            panel.Tick();
-            Assert.That(RadiusRequests(), Is.EqualTo(1), "one request per tick");
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(12f));
-
-            panel.Tick();
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(5f));
-        }
-
-        [Test]
-        public void SearchRadiusEdits_EditingUntilTheWorldHasApplied()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var edits = _container.Resolve<SearchRadiusEdits>();
-            Assert.That(edits.IsEditing(a, 10), Is.False, "nothing wanted");
-
-            edits.Want(a, 7f);
-            Assert.That(edits.IsEditing(a, 10), Is.True, "unsent");
-            edits.Send(10);
-            Assert.That(edits.IsEditing(a, 10), Is.True, "sent, the world of tick 10 has not applied it");
-            Assert.That(edits.IsEditing(a, 11), Is.False, "applied in tick 11");
-            Assert.That(edits.IsEditing(a, 10), Is.False, "the finished edit is dropped");
         }
 
         [Test]

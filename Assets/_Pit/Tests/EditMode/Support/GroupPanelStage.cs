@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
@@ -17,6 +18,8 @@ using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -59,6 +62,8 @@ namespace Pit.Tests.Support
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
+                HealEdits = new HealThresholdEdits(CharacterOrders);
+                SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 if (hasWindows)
                 {
@@ -68,7 +73,7 @@ namespace Pit.Tests.Support
                     }
 
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui), CreateInventoryFactory());
+                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory());
                 }
                 else
                 {
@@ -129,6 +134,12 @@ namespace Pit.Tests.Support
 
         public RecordingItemSender Items { get; } = new RecordingItemSender();
 
+        public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
+
+        public HealThresholdEdits HealEdits { get; } = null!;
+
+        public SearchRadiusEdits SearchEdits { get; } = null!;
+
         public EnhancementChoice Choice { get; } = new EnhancementChoice();
 
         /// <summary>The groups the panel shows, in order.</summary>
@@ -169,6 +180,8 @@ namespace Pit.Tests.Support
             _now += 1f;
             Watched.Refresh();
             Clock.Observe(_now);
+            HealEdits.Send(Clock.Tick);
+            SearchEdits.Send(Clock.Tick);
             Selection.Sync();
             Camera.Sync();
             Roster.Read();
@@ -195,6 +208,25 @@ namespace Pit.Tests.Support
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
             return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, new ItemOrders(Sim.World, Clock, Items), Choice);
+        }
+
+        private SkillsWindowFactory CreateSkillsFactory()
+        {
+            return new SkillsWindowFactory(Sim.World, Roster, new StashCounts(Sim.World), Clock, CharacterOrders, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.SkillTooltip, Parts.Drag);
+        }
+
+        private StatsWindowFactory CreateStatsFactory()
+        {
+            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, SearchEdits, Ui.Config, Tooltip);
+        }
+
+        /// <summary>A character's window, opened or brought to the front, and the frame that fills it: its view.</summary>
+        public T Open<T>(WindowId id, Entity character) where T : Component
+        {
+            Refresh();
+            Windows.Open(id, character);
+            Refresh();
+            return Windows.Layer.GetChild(Windows.Layer.childCount - 1).GetComponent<T>();
         }
 
         public void Click(Component target)

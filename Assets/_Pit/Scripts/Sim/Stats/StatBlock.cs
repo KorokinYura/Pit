@@ -4,7 +4,7 @@ namespace Pit.Sim.Stats
 {
     /// <summary>One value per <see cref="StatType"/>. Used for base stats, growth and final stats.</summary>
     [Serializable]
-    public struct StatBlock
+    public struct StatBlock : IEquatable<StatBlock>
     {
         public int MaxHp;
         public int Attack;
@@ -63,6 +63,33 @@ namespace Pit.Sim.Stats
                 case StatType.CastSpeed: CastSpeed = value; break;
                 default: throw new ArgumentOutOfRangeException(nameof(stat));
             }
+        }
+
+        public bool Equals(StatBlock other)
+        {
+            return MaxHp == other.MaxHp
+                && Attack == other.Attack
+                && Defense == other.Defense
+                && DebuffResist == other.DebuffResist
+                && AttackSpeed == other.AttackSpeed
+                && MoveSpeed == other.MoveSpeed
+                && BasicCritChance == other.BasicCritChance
+                && BasicCritPower == other.BasicCritPower
+                && PhysicalCritChance == other.PhysicalCritChance
+                && PhysicalCritPower == other.PhysicalCritPower
+                && MagicCritChance == other.MagicCritChance
+                && MagicCritPower == other.MagicCritPower
+                && CastSpeed == other.CastSpeed;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is StatBlock other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(MaxHp, Attack, Defense, DebuffResist, AttackSpeed, MoveSpeed, CastSpeed);
         }
     }
 }

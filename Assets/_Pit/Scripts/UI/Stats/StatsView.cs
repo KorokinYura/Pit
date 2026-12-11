@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using System.Text;
+using Pit.Presentation;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Stats;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Pit.UI.Stats
+{
+    /// <summary>
+    /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the two
+    /// sliders. It tells <see cref="StatsController"/> what the player did; it decides nothing.
+    /// </summary>
+    public sealed class StatsView : MonoBehaviour
+    {
+        private const string Kind = "Stats";
+
+        public WindowView Frame = null!;
+        [Tooltip("On the title band: the title in full when it is cut.")]
+        public FullNameTip TitleTip = null!;
+        public TMP_Text Level = null!;
+        public TMP_Text Class = null!;
+        public Image XpFill = null!;
+        public TMP_Text Xp = null!;
+        public Image HealthFill = null!;
+        public TMP_Text Health = null!;
+        [Tooltip("An inactive row; one is made from it per stat.")]
+        public StatRowView Template = null!;
+        public TMP_Text HealName = null!;
+        public PixelSlider Heal = null!;
+        public TMP_Text SearchName = null!;
+        public PixelSlider Search = null!;
+
+        private readonly List<StatRowView> _rows = new List<StatRowView>();
+        private readonly StringBuilder _text = new StringBuilder();
+        private UiConfig _config = null!;
+        private RosterCharacter _drawn;
+        private uint _version;
+
+        /// <summary>One per stat line of the config, in its order.</summary>
+        public IReadOnlyList<StatRowView> Rows => _rows;
+
+        /// <summary>Once, before the first draw.</summary>
+        public void Attach(UiConfig config, Tooltip tooltip)
+        {
+            _config = config;
+            Level.color = config.TitleColor;
+            Class.color = config.TextColor;
+            Xp.color = config.DigitColor;
+            Health.color = config.DigitColor;
+            HealName.color = config.TextColor;
+            SearchName.color = config.TextColor;
+            TitleTip.Attach(tooltip);
+            Heal.Step = config.HealThresholdStep;
+            Heal.Attach(config);
+            Search.Attach(config);
+            foreach (var line in config.StatLines)
+            {
+                var row = Instantiate(Template, Template.transform.parent, false);
+                row.Attach(config, tooltip, line);
+                row.gameObject.SetActive(true);
+                _rows.Add(row);
+            }
+
+            Template.gameObject.SetActive(false);
+        }
+
+        /// <summary>Draws what changed since the last draw; not the sliders.</summary>
+        public void Draw(ObservableData<StatsSnapshot> data)
+        {
+            if (data.Version == _version)
+            {
+                return;
+            }
+
+            bool isFirst = _version == 0;
+            _version = data.Version;
+            var stats = data.Value;
+            DrawCharacter(stats.Character, isFirst);
+            for (int i = 0; i < _rows.Count; i++)
+            {
+                _rows[i].Show(stats.Stats.Get(_config.StatLines[i].Stat), _text);
+            }
+        }
+
+        private void DrawCharacter(in RosterCharacter character, bool isFirst)
+        {
+            if (isFirst || character.Name != _drawn.Name)
+            {
+                Frame.SetTitle($"{Kind}: {character.Name}");
+                TitleTip.Refresh();
+            }
+
+            if (isFirst || character.Level != _drawn.Level)
+            {
+                Level.SetText("Level {0}", character.Level);
+            }
+
+            if (character.ClassName != _drawn.ClassName)
+            {
+                Class.SetText(character.ClassName);
+            }
+
+            if (isFirst || character.Xp != _drawn.Xp || character.XpToNext != _drawn.XpToNext)
+            {
+                DrawBar(XpFill, Xp, character.Xp, character.XpToNext);
+            }
+
+            if (isFirst || character.Health != _drawn.Health || character.MaxHealth != _drawn.MaxHealth)
+            {
+                DrawBar(HealthFill, Health, character.Health, character.MaxHealth);
+            }
+
+            _drawn = character;
+        }
+
+        private void DrawBar(Image fill, TMP_Text text, long value, long max)
+        {
+            fill.fillAmount = max > 0 ? (float)value / max : 0f;
+            text.SetText(_text.Clear().Append(value).Append('/').Append(max));
+        }
+    }
+}

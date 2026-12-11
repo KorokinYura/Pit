@@ -8,7 +8,7 @@
 
 ## Learning
 
-- A character knows its class's starting skills from the hire. Other skills of the class are learned later (**Planned (Plan 05, Task 13):** from the character's skills window): some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset. Skills are learned anywhere, also in a location; a book comes from the character's own inventory anywhere and from the stash only while the character is in the hub; a dead character learns nothing (see characters, Death). **[Yura, 2026-12-09]** **[builder]** The gold is the player's, so it is paid anywhere; with a book in both, the character's own is taken first; a book in a locked slot is taken too.
+- A character knows its class's starting skills from the hire. Other skills of the class are learned later (from the character's skills window): some are free (only a level requirement), some cost gold, some take a **skill book**. **[Yura]** The list per class: `Learnable` on the class asset. Skills are learned anywhere, also in a location; a book comes from the character's own inventory anywhere and from the stash only while the character is in the hub; a dead character learns nothing (see characters, Death). **[Yura, 2026-12-09]** **[builder]** The gold is the player's, so it is paid anywhere; with a book in both, the character's own is taken first; a book in a locked slot is taken too.
 - Books are generic, not tied to one skill: one book (for example a Rare Spellbook) teaches any of several skills of one or more classes, and each learnable skill names the book it takes. **[Yura]**
 - Books have a rarity, are bought in the shop for a lot of gold or dropped by bosses. **[Yura]**
 - A new hire starts on autobattle with the class's starting skills (other than the basic attack) on its skill bar, already looped, in the class's order, as many as the bar has slots (`SkillBarSlotCount`, config). **[builder]**
@@ -16,6 +16,7 @@
 
 ## The skill bar
 
+- A known active skill is dragged onto the bar from the character's skills window (see interface, Character windows); a passive one can't be. **[builder]**
 - Skills are placed on the bar; right click on a slot **loops** it, so the character uses it on autobattle. **[Yura]**
 - **Pages. [Yura, 2026-12-10]** The bar holds `SkillBarSlotCount` slots (config), shown in pages of `SlotsPerPage` (`UiConfig`) on the bottom bar (see interface, the bottom bar). A looped slot works on every page, also a hidden one; autobattle goes through the slots in slot order (page 1 first) and uses the first looped one worth using. **[builder]** Old saves stay valid: a loaded bar is resized to `SkillBarSlotCount` with the new slots empty.
 - Consumables (potions, buff scrolls) go on the bar too and can be looped. **[builder]**

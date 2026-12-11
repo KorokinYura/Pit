@@ -52,8 +52,7 @@ namespace Pit.Presentation.Items
             }
 
             Appearance? appearance = _entityManager.HasComponent<Appearance>(_character) ? _entityManager.GetComponentData<Appearance>(_character) : null;
-            bool isInHub = !roster.TryFindMember(_character, out var group, out _) || group.IsInHub;
-            return items.SetOwner(character, isInHub, appearance);
+            return items.SetOwner(character, roster.IsInHub(_character), appearance);
         }
 
         private bool ReadBag(ItemsSnapshot items)

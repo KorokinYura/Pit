@@ -1,0 +1,193 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Pit.UI.Stats;
+using Pit.UI.Windowing;
+using Unity.Entities;
+
+namespace Pit.Tests.UI
+{
+    public sealed class StatsControllerTests
+    {
+        private GroupPanelStage _stage = null!;
+        private Entity _hero;
+
+        private SimTestWorld Sim => _stage.Sim;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new GroupPanelStage(hasWindows: true);
+            _hero = Sim.Hire("Bran", "warrior");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void ShowsLevelXpHealthAndTableStats_Formatted()
+        {
+            Sim.SetLevel(_hero, 3);
+            Sim.Tick();
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            stats.BasicCritChance = 55;
+            stats.BasicCritPower = 200;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            var view = Open(_hero);
+
+            Assert.That(view.Frame.Title.text, Is.EqualTo("Stats: Bran"));
+            Assert.That(_stage.Roster.Snapshot.Value.TryFindCharacter(_hero, out var listed), Is.True);
+            Assert.That(view.Level.text, Is.EqualTo("Level 3"));
+            Assert.That(view.Class.text, Is.EqualTo("Warrior"));
+            Assert.That(view.Xp.text, Is.EqualTo($"0/{listed.XpToNext}"));
+            Assert.That(view.Health.text, Is.EqualTo("120/120"));
+            Assert.That(view.HealthFill.fillAmount, Is.EqualTo(1f));
+            Assert.That(view.XpFill.fillAmount, Is.Zero);
+
+            var lines = _stage.Ui.Config.StatLines;
+            Assert.That(view.Rows.Select(row => row.Name.text), Is.EqualTo(lines.Select(line => line.Name)), "in the table's order");
+            Assert.That(ValueOf(view, StatType.MaxHp), Is.EqualTo("120"));
+            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("16"));
+            Assert.That(ValueOf(view, StatType.AttackSpeed), Is.EqualTo("100%"));
+            Assert.That(ValueOf(view, StatType.BasicCritChance), Is.EqualTo("5.5%"));
+            Assert.That(ValueOf(view, StatType.BasicCritPower), Is.EqualTo("200%"));
+            _stage.Hover(view.Rows[0]);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(lines[0].Description));
+
+            stats.Attack = 33;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            _stage.Refresh();
+            Assert.That(ValueOf(view, StatType.Attack), Is.EqualTo("33"));
+        }
+
+        [Test]
+        public void HealSlider_SendsNewestOncePerTick_HoldsThumb()
+        {
+            var view = Open(_hero);
+            var sent = _stage.CharacterOrders.HealThresholds;
+            Assert.That((view.Heal.minValue, view.Heal.maxValue, view.Heal.value), Is.EqualTo((0f, 100f, 50f)));
+            Assert.That(view.Heal.Readout.text, Is.EqualTo("50%"));
+            Assert.That(sent, Is.Empty, "shown, not asked for");
+
+            view.Heal.value = 62f;
+            Assert.That(view.Heal.value, Is.EqualTo(60f), "in steps");
+            view.Heal.value = 71f;
+            Assert.That(view.Heal.Readout.text, Is.EqualTo("70%"));
+            _stage.Refresh();
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, 70) }), "the newest");
+            Assert.That(view.Heal.value, Is.EqualTo(70f), "held: the world shows 50 yet");
+
+            view.Heal.value = 80f;
+            _stage.Refresh();
+            Assert.That(sent, Has.Count.EqualTo(1), "once a tick");
+            Assert.That(view.Heal.value, Is.EqualTo(80f));
+            Sim.SetHealThreshold(_hero, 70);
+            _stage.Refresh();
+            Assert.That(sent, Is.EqualTo(new[] { (_hero, 70), (_hero, 80) }));
+            Assert.That(view.Heal.value, Is.EqualTo(80f), "held");
+            Sim.SetHealThreshold(_hero, 80);
+            _stage.Refresh();
+            Assert.That(view.Heal.value, Is.EqualTo(80f));
+
+            // Then it follows the world, also to a value between two steps.
+            Sim.SetHealThreshold(_hero, 33);
+            _stage.Refresh();
+            Assert.That(view.Heal.value, Is.EqualTo(33f));
+            Assert.That(view.Heal.Readout.text, Is.EqualTo("33%"));
+            Assert.That(sent, Has.Count.EqualTo(2));
+            Assert.That(_stage.CharacterOrders.SearchRadii, Is.Empty);
+        }
+
+        /// <summary>The tick after the order didn't take it.</summary>
+        [Test]
+        public void SliderValueNotTaken_ThumbGoesBack()
+        {
+            var view = Open(_hero);
+            view.Heal.value = 80f;
+            _stage.Refresh();
+
+            Sim.Tick();
+            _stage.Refresh();
+
+            Assert.That(view.Heal.value, Is.EqualTo(50f));
+        }
+
+        [Test]
+        public void SearchSlider_RangeFromConfig()
+        {
+            var rules = Sim.GetSingleton<DecisionRules>();
+            rules.MinSearchRadius = 4f;
+            rules.MaxSearchRadius = 12f;
+            Sim.SetSingleton(rules);
+            Sim.EntityManager.SetComponentData(_hero, new SearchRadius { Value = 6f });
+
+            var view = Open(_hero);
+            Assert.That((view.Search.minValue, view.Search.maxValue, view.Search.value), Is.EqualTo((4f, 12f, 6f)));
+            Assert.That(view.Search.Readout.text, Is.EqualTo("6.0"));
+            Assert.That(_stage.CharacterOrders.SearchRadii, Is.Empty);
+
+            view.Search.value = 7.26f;
+            Assert.That(view.Search.Readout.text, Is.EqualTo("7.3"));
+            _stage.Refresh();
+            var (character, radius) = _stage.CharacterOrders.SearchRadii.Single();
+            Assert.That(character, Is.EqualTo(_hero));
+            Assert.That(radius, Is.EqualTo(7.3f).Within(0.0001f), "what it says");
+            view.Search.value = 99f;
+            Assert.That(view.Search.Readout.text, Is.EqualTo("12.0"));
+        }
+
+        [Test]
+        public void CharacterDiedWhileOpen_SlidersStillWork()
+        {
+            Sim.SendGroup(Sim.CreateGroup(_hero, Sim.Hire("Mira", "warrior")), "arena");
+            var view = Open(_hero);
+
+            Sim.RequestDamage(_hero, 100000);
+            Sim.Tick();
+            _stage.Refresh();
+            Assert.That(_stage.Windows.IsOpen(WindowId.Stats, _hero), Is.True);
+            Assert.That(view.Health.text, Does.StartWith("0/"));
+            Assert.That(view.HealthFill.fillAmount, Is.Zero);
+
+            view.Heal.value = 20f;
+            view.Search.value = 30f;
+            _stage.Refresh();
+            Assert.That(view.Heal.interactable && view.Search.interactable, Is.True);
+            Assert.That(_stage.CharacterOrders.HealThresholds, Is.EqualTo(new[] { (_hero, 20) }));
+            Assert.That(_stage.CharacterOrders.SearchRadii, Is.EqualTo(new[] { (_hero, 30f) }));
+            // And the simulation takes it.
+            Sim.SetHealThreshold(_hero, 20);
+            Sim.SetSearchRadius(_hero, 30f);
+            Assert.That(Sim.EntityManager.GetComponentData<HealThreshold>(_hero).Percent, Is.EqualTo(20));
+            Assert.That(Sim.EntityManager.GetComponentData<SearchRadius>(_hero).Value, Is.EqualTo(30f));
+        }
+
+        [Test]
+        public void CharacterGone_WindowCloses()
+        {
+            Open(_hero);
+
+            Sim.EntityManager.DestroyEntity(_hero);
+            _stage.Refresh();
+
+            Assert.That(_stage.Windows.IsOpen(WindowId.Stats, _hero), Is.False);
+        }
+
+        private StatsView Open(Entity character)
+        {
+            return _stage.Open<StatsView>(WindowId.Stats, character);
+        }
+
+        private string ValueOf(StatsView view, StatType stat)
+        {
+            int index = _stage.Ui.Config.StatLines.ToList().FindIndex(line => line.Stat == stat);
+            return view.Rows[index].Value.text;
+        }
+    }
+}

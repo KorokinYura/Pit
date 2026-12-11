@@ -20,6 +20,7 @@ MonoBehaviour:
   DigitColor: {r: 0.9254902, g: 0.89411765, b: 0.8235294, a: 1}
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
+  WarningColor: {r: 0.91764706, g: 0.42352942, b: 0.29803923, a: 1}
   TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
   SelectionColor: {r: 0.5019608, g: 0.39215687, b: 0.20392157, a: 0.74509805}
   PressedLabelDrop: 1
@@ -101,6 +102,7 @@ MonoBehaviour:
     Name: Magic crit power
     Description: The damage of a critical magic skill, against a normal one.
     Format: 20
+  HealThresholdStep: 5
   GroupPanelWidth: 128
   GroupPanelMargin: 4
   GroupEntrySpacing: 3
@@ -112,6 +114,10 @@ MonoBehaviour:
   WindowPrefabs:
   - Id: 10
     Prefab: {fileID: 1296860187097167699, guid: 5c4e0b4db49b66d449cf51763b7017c8, type: 3}
+  - Id: 20
+    Prefab: {fileID: 7416061068242762082, guid: 687267b13a4c51a4bbba956ecb0a05f5, type: 3}
+  - Id: 30
+    Prefab: {fileID: 7238477896155959745, guid: 2817f19eb153c6842a1b22fcdfd42a7f, type: 3}
   - Id: 40
     Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
   WindowHandleWidth: 24

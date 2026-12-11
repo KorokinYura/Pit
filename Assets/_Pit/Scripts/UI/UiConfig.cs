@@ -36,6 +36,8 @@ namespace Pit.UI
         public Color HotkeyColor;
         [Tooltip("Muted: a group's place in the groups window, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
+        [Tooltip("What a character doesn't have: an unmet need.")]
+        public Color WarningColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
 
@@ -84,6 +86,9 @@ namespace Pit.UI
         [Header("Stats")]
         [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
         public StatLine[] StatLines = new StatLine[0];
+        [Tooltip("The heal threshold's slider moves by this many percent.")]
+        [Min(1)]
+        public int HealThresholdStep = 1;
 
         [Header("Group panel")]
         [Tooltip("The panel's width.")]

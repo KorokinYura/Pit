@@ -7,6 +7,8 @@ using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using UnityEngine;
 using UnityEngine.UI;
@@ -62,6 +64,8 @@ namespace Pit.UI
             builder.Register<ItemOrders>(Lifetime.Singleton);
             builder.Register<EnhancementChoice>(Lifetime.Singleton);
             builder.Register<InventoryWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<SkillsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<StatsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

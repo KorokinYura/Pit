@@ -24,11 +24,13 @@ namespace Pit.Presentation
         private readonly PropFade _fade;
         private readonly HitNumbers _numbers;
         private readonly LootViews _loot;
+        private readonly HealThresholdEdits _healEdits;
+        private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly RosterReader _roster;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, Selection selection, RosterReader roster, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, CameraRig camera)
         {
             _watched = watched;
             _map = map;
@@ -38,6 +40,8 @@ namespace Pit.Presentation
             _fade = fade;
             _numbers = numbers;
             _loot = loot;
+            _healEdits = healEdits;
+            _radiusEdits = radiusEdits;
             _selection = selection;
             _roster = roster;
             _camera = camera;
@@ -56,6 +60,9 @@ namespace Pit.Presentation
             _fade.Sync(Time.unscaledDeltaTime);
             _numbers.Sync(now);
             _loot.Sync();
+            // What the sliders asked for this frame.
+            _healEdits.Send(_clock.Tick);
+            _radiusEdits.Send(_clock.Tick);
             _selection.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();

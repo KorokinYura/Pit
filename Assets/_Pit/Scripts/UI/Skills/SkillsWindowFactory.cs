@@ -1,0 +1,51 @@
+using Pit.Commands;
+using Pit.Presentation;
+using Pit.Presentation.Items;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using Unity.Entities;
+
+namespace Pit.UI.Skills
+{
+    /// <summary>Makes the skills windows.</summary>
+    public sealed class SkillsWindowFactory : IWindowFactory
+    {
+        private readonly World _world;
+        private readonly RosterReader _roster;
+        private readonly StashCounts _stash;
+        private readonly TickClock _clock;
+        private readonly ICharacterCommandSender _commands;
+        private readonly UiConfig _config;
+        private readonly ContentAssetIndex _assets;
+        private readonly SlotLooks _looks;
+        private readonly Tooltip _tooltip;
+        private readonly SkillTooltip _skillTooltip;
+        private readonly UiDrag _drag;
+
+        public SkillsWindowFactory(World world, RosterReader roster, StashCounts stash, TickClock clock, ICharacterCommandSender commands, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, UiDrag drag)
+        {
+            _world = world;
+            _roster = roster;
+            _stash = stash;
+            _clock = clock;
+            _commands = commands;
+            _config = config;
+            _assets = assets;
+            _looks = looks;
+            _tooltip = tooltip;
+            _skillTooltip = skillTooltip;
+            _drag = drag;
+        }
+
+        public WindowId Id => WindowId.Skills;
+
+        public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+        {
+            var content = view.GetComponent<SkillsView>();
+            content.Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
+            return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, character), _clock, _commands, _assets, _drag);
+        }
+    }
+}

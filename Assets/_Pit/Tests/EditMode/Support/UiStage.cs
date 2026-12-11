@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Pit.Presentation;
+using Pit.Tests.UI;
 using Pit.UI;
 using Pit.UI.Windowing;
 using TMPro;
@@ -46,6 +47,9 @@ namespace Pit.Tests.Support
                 Canvas.scaleFactor = Scale;
                 Scaler = Canvas.gameObject.AddComponent<CanvasScaler>();
                 Scaler.dynamicPixelsPerUnit = Scale;
+                // As in Main.unity, or every frame is drawn too thick.
+                Scaler.referencePixelsPerUnit = UiArtImportTests.PixelsPerUnit;
+                Canvas.referencePixelsPerUnit = UiArtImportTests.PixelsPerUnit;
                 ((RectTransform)Canvas.transform).sizeDelta = ScreenSize;
                 // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
                 Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));

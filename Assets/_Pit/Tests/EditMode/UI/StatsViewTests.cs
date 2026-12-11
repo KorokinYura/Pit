@@ -1,0 +1,193 @@
+using System.Linq;
+using NUnit.Framework;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Pit.UI.Common;
+using Pit.UI.Stats;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.EventSystems;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>The shipped stats window.</summary>
+    public sealed class StatsViewTests
+    {
+        private const string LongName = "A hero with a name far too long for any title it is in";
+
+        private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
+        private GroupPanelStage _stage = null!;
+        private UiLayout _layout = null!;
+        private Entity _hero;
+
+        private SimTestWorld Sim => _stage.Sim;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _stage = new GroupPanelStage(hasWindows: true);
+            _layout = new UiLayout(_stage.Ui.Canvas);
+            _hero = Sim.Hire("Bran", "warrior");
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void Slider_ThumbOnWholeArtPixels()
+        {
+            var view = Open();
+            _layout.LayOut();
+            float before = float.NegativeInfinity;
+
+            for (int percent = 0; percent <= 100; percent += 5)
+            {
+                view.Heal.value = percent;
+                AssertThumb(view.Heal, $"{percent}%");
+                float place = _layout.BoundsOf(view.Heal.handleRect).x;
+                Assert.That(place, Is.GreaterThan(before), "it goes on");
+                before = place;
+            }
+
+            // Not by the player's doing: to a value between two steps and in another range.
+            view.Search.Show(6.7f, 3f, 20f);
+            AssertThumb(view.Search, "6.7 of 3 to 20");
+            view.Search.Show(6.7f, 3f, 33f);
+            AssertThumb(view.Search, "6.7 of 3 to 33");
+        }
+
+        [Test]
+        public void Slider_ReleasedDeselected_MoveKeysIgnored()
+        {
+            using var input = new EditModeInput();
+            var slider = Open().Heal;
+            var events = EventSystem.current;
+
+            events.SetSelectedGameObject(slider.gameObject);
+            ExecuteEvents.Execute(slider.gameObject, new AxisEventData(events) { moveDir = MoveDirection.Right, moveVector = Vector2.right }, ExecuteEvents.moveHandler);
+            Assert.That(slider.value, Is.EqualTo(50f));
+            Assert.That(events.currentSelectedGameObject, Is.EqualTo(slider.gameObject), "precondition");
+
+            ExecuteEvents.Execute(slider.gameObject, new PointerEventData(events), ExecuteEvents.pointerUpHandler);
+
+            Assert.That(events.currentSelectedGameObject == null, Is.True);
+            _stage.Refresh();
+            Assert.That(_stage.CharacterOrders.HealThresholds, Is.Empty);
+        }
+
+        [Test]
+        public void UnchangedSnapshot_WritesNothing()
+        {
+            var view = Open();
+            view.Frame.SetTitle("?");
+            view.Level.SetText("?");
+            view.Xp.SetText("?");
+            view.Rows[0].Value.SetText("?");
+            view.Heal.Readout.SetText("?");
+
+            _stage.Refresh();
+            // One stat's change writes that stat.
+            var stats = Sim.EntityManager.GetComponentData<FinalStats>(_hero).Value;
+            stats.Attack = 99;
+            Sim.EntityManager.SetComponentData(_hero, new FinalStats { Value = stats });
+            _stage.Refresh();
+
+            Assert.That(view.Rows[1].Value.text, Is.EqualTo("99"));
+            Assert.That(view.Frame.Title.text, Is.EqualTo("?"));
+            Assert.That(view.Level.text, Is.EqualTo("?"));
+            Assert.That(view.Xp.text, Is.EqualTo("?"));
+            Assert.That(view.Rows[0].Value.text, Is.EqualTo("?"));
+            Assert.That(view.Heal.Readout.text, Is.EqualTo("?"));
+        }
+
+        [Test]
+        public void FitsAtSmallestCanvas()
+        {
+            Sim.EntityManager.SetComponentData(_hero, new CharacterName { Value = LongName });
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = _smallestCanvas;
+            var view = Open();
+            view.Search.Show(1000f, 3f, 1000f);
+            _layout.LayOut();
+
+            Assert.That(_layout.IsInside(_stage.Ui.Canvas, view), Is.True, "on the screen");
+            Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
+            var parts = view.Rows.Cast<Component>().Concat(new Component[] { view.Level, view.Xp, view.Health, view.Heal, view.Search, view.HealName, view.SearchName }).ToArray();
+            Assert.That(view.Rows, Has.Count.EqualTo(13), "precondition");
+            foreach (var part in parts)
+            {
+                Assert.That(_layout.IsInside(view, part), Is.True, part.name);
+            }
+
+            foreach (var slider in new[] { view.Heal, view.Search })
+            {
+                Assert.That(view.Rows.Any(row => _layout.BoundsOf(row).Overlaps(_layout.BoundsOf(slider))), Is.False);
+            }
+
+            Assert.That(_layout.BoundsOf(view.Heal).Overlaps(_layout.BoundsOf(view.Search)), Is.False);
+            foreach (var row in view.Rows)
+            {
+                // Its tooltip is of its own line, and of all of it.
+                var taken = _layout.BoundsOf(row.Value);
+                var padding = row.Value.raycastPadding;
+                taken.min += new Vector2(padding.x, padding.y);
+                taken.max -= new Vector2(padding.z, padding.w);
+                Assert.That(taken, Is.EqualTo(_layout.BoundsOf(row)), row.Name.text);
+                Assert.That(view.Rows.Count(other => _layout.BoundsOf(other).Overlaps(_layout.BoundsOf(row))), Is.EqualTo(1), "no two overlap");
+                Assert.That(row.Name.preferredWidth + row.Value.preferredWidth, Is.LessThan(row.Value.rectTransform.rect.width), row.Name.text);
+            }
+
+            Assert.That(view.SearchName.preferredWidth + view.Search.Readout.preferredWidth, Is.LessThan(view.Search.Readout.rectTransform.rect.width));
+        }
+
+        [Test]
+        public void StatsWindow_NoAllocationSteadyState()
+        {
+            var view = Open();
+            var window = _stage.Windows.Open(WindowId.Stats, _hero);
+            RefreshFrames(window, 10);
+            Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
+
+            // A slider the player moved, held until a tick.
+            view.Heal.value = 80f;
+            RefreshFrames(window, 1);
+            Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
+            Assert.That(view.Heal.value, Is.EqualTo(80f), "precondition");
+
+            Sim.SetHealThreshold(_hero, 20);
+            _stage.Refresh();
+            Sim.Tick();
+            _stage.Refresh();
+            Assert.That(view.Heal.value, Is.EqualTo(20f), "the frames read");
+        }
+
+        private void RefreshFrames(IWindow window, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                _stage.HealEdits.Send(_stage.Clock.Tick);
+                window.Refresh(i);
+            }
+        }
+
+        private StatsView Open()
+        {
+            return _stage.Open<StatsView>(WindowId.Stats, _hero);
+        }
+
+        private void AssertThumb(PixelSlider slider, string at)
+        {
+            var thumb = _layout.BoundsIn(slider, slider.handleRect);
+            Assert.That(thumb.x, Is.EqualTo(Mathf.Round(thumb.x)).Within(0.001f), at);
+            Assert.That(_layout.IsInside(slider, slider.handleRect), Is.True, at);
+            Assert.That(thumb.size, Is.EqualTo(new Vector2(7f, 12f)), at);
+        }
+    }
+}

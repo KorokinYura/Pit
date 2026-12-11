@@ -2,6 +2,7 @@ using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -63,6 +64,7 @@ namespace Pit.Presentation
             builder.Register<Selection>(Lifetime.Singleton);
             builder.Register<CharacterHealth>(Lifetime.Singleton);
             builder.Register<RosterReader>(Lifetime.Singleton);
+            builder.Register<StashCounts>(Lifetime.Singleton);
             builder.Register<SendableLocations>(Lifetime.Singleton);
             builder.Register<CameraRig>(Lifetime.Singleton);
             builder.Register<EventSystemPointer>(Lifetime.Singleton);
@@ -71,6 +73,8 @@ namespace Pit.Presentation
             builder.Register<WorldPointer>(Lifetime.Singleton);
             builder.Register<CharacterOrders>(Lifetime.Singleton);
             builder.Register<PlayerOrders>(Lifetime.Singleton);
+            builder.Register<HealThresholdEdits>(Lifetime.Singleton);
+            builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             // The input actions, shared with the UI.
             builder.RegisterEntryPoint<Controls>().AsSelf();
             builder.RegisterEntryPoint<PresentationLoop>();
