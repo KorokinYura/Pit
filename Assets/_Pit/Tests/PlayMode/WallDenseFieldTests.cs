@@ -76,8 +76,11 @@ namespace Pit.Tests.PlayMode
         private const double HumanoidTickFrameP99CeilingMs = 35.0;
 
         private readonly GameScenes _game = new GameScenes();
-        // Frames for the zoom and the pan to settle before the screen's cells are read.
-        private const int SettleFrames = 30;
+        // The camera is damped (it still trails the hero when the test starts, and a pan keeps that distance): it has stopped
+        // once it moves less than this (world units) in a window (seconds). Not per frame: a short frame barely moves it.
+        private const float SettledMove = 0.02f;
+        private const float SettleWindow = 0.25f;
+        private const float SettleSeconds = 10f;
         // Cells this close to the screen's edge (a share of its size) are left out of the spawn and walk cells, so a body
         // the crowd pushes a cell or two past its target is still on screen.
         private const float ScreenMargin = 0.1f;
@@ -201,19 +204,13 @@ namespace Pit.Tests.PlayMode
             _camera.aspect = (float)_width / _height;
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             _rig.Zoom((config.MaxZoom - _rig.CurrentZoom) / config.ZoomStep);
-            for (int frame = 0; frame < SettleFrames; frame++)
-            {
-                yield return frames.Next(false);
-            }
+            yield return SettleCamera(frames);
 
             var reachable = WalkableCells(grid, characterCell);
             var offsets = ScreenOffsets(scene, projection);
             var middle = MostProps(map, reachable, grid.Size, offsets);
             PanTo(scene, config, projection, middle);
-            for (int frame = 0; frame < SettleFrames; frame++)
-            {
-                yield return frames.Next(false);
-            }
+            yield return SettleCamera(frames);
 
             // PanTo repeats CameraRig.Pan's formula: the drag must have put the camera target over the chosen cell.
             Assert.That(CellUnderTarget(scene, projection), Is.EqualTo(middle), "the camera target is over the chosen cell");
@@ -262,6 +259,8 @@ namespace Pit.Tests.PlayMode
             Assert.That(WarmUpFrames % OrderFrames, Is.Zero, "the measured frames start on an order frame");
             int worstAfterOrder = frameMs.IndexOf(worst) % OrderFrames;
             TestContext.WriteLine($"[Perf] rendered field ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, zoomed out to {_rig.CurrentZoom} (MaxZoom) over {middle}: {screen.Count} cells on screen ({cells.Count} walkable ones away from its edges are the spawn and walk cells), with {walls} wall and {decor} decor tiles; {onScreen} living units on screen at the end (the camera moved {Vector3.Distance(cameraStart, scene.Camera.transform.position):F2} world units since the spawn; {living} in the field, {units.Visible.Count} views; {Describe(crowd, characters.Count, fullyDrawn)}), {frameMs.Count} frames, including the harness ordering the units it spawned a new walk on screen every {OrderFrames} frames: {frames.TickSplit()}; the worst frame came {worstAfterOrder} frames after a walk order; of it the camera render {renderMs.Average():F2} ms (average), worst {renderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {Overheads(crowd, frames)}{frames.WorstFrameSplit()}");
+            float margin = ScreenMargin * 2f * scene.Camera.orthographicSize * Mathf.Min(1f, scene.Camera.aspect);
+            Assert.That(Vector3.Distance(cameraStart, scene.Camera.transform.position), Is.LessThan(margin), "the camera drifted less than the screen's margin since the spawn");
             Assert.That(onScreen, Is.GreaterThanOrEqualTo(UnitCount), "the units stayed on screen");
             if (crowd == Crowd.Humanoids)
             {
@@ -272,6 +271,28 @@ namespace Pit.Tests.PlayMode
             _game.AssertBarShown();
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(tickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>Lets frames pass until the camera stops, before the screen's cells are read.</summary>
+        private IEnumerator SettleCamera(RenderedFrames frames)
+        {
+            var camera = _camera!.transform;
+            float deadline = Time.realtimeSinceStartup + SettleSeconds;
+            float moved;
+            do
+            {
+                var start = camera.position;
+                float windowEnd = Time.realtimeSinceStartup + SettleWindow;
+                while (Time.realtimeSinceStartup < windowEnd)
+                {
+                    yield return frames.Next(false);
+                }
+
+                moved = Vector3.Distance(start, camera.position);
+            }
+            while (moved >= SettledMove && Time.realtimeSinceStartup < deadline);
+
+            Assert.That(moved, Is.LessThan(SettledMove), $"the camera stopped within {SettleSeconds} s");
         }
 
         /// <summary>
