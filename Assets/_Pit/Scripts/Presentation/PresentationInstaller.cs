@@ -4,6 +4,7 @@ using Pit.Presentation.Hits;
 using Pit.Presentation.Input;
 using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using VContainer;
@@ -60,6 +61,8 @@ namespace Pit.Presentation
             builder.Register<LootViewFactory>(Lifetime.Singleton);
             builder.Register<LootViews>(Lifetime.Singleton);
             builder.Register<Selection>(Lifetime.Singleton);
+            builder.Register<RosterReader>(Lifetime.Singleton);
+            builder.Register<SendableLocations>(Lifetime.Singleton);
             builder.Register<CameraRig>(Lifetime.Singleton);
             builder.Register<EventSystemPointer>(Lifetime.Singleton);
             // What the world's input asks before taking the pointer; a later UI adds its own check to it.

@@ -139,6 +139,7 @@ namespace Pit.Tests.DevTools
 
             var row = _reader.Read().Groups[0];
 
+            Assert.That(row.Name, Is.EqualTo("Group 1"));
             Assert.That(row.IsInLocation, Is.False);
             Assert.That(row.HasDead, Is.False);
         }

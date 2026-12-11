@@ -7,9 +7,9 @@ using Unity.Mathematics;
 namespace Pit.Presentation.Input
 {
     /// <summary>
-    /// The player's orders to one character, as requests. Only a character under manual control takes orders: one on
-    /// autobattle gets none (autobattle owns it) until <see cref="ToggleAuto"/> switches it to manual control. The mode is
-    /// read as of the newest tick.
+    /// The player's orders to one character, as requests. Only a living character of the watched group, out in a
+    /// location under manual control, takes orders: one on autobattle gets none (autobattle owns it) until
+    /// <see cref="ToggleAuto"/>, which works anywhere, switches it. The world is read as of the newest tick.
     /// </summary>
     public sealed class CharacterOrders
     {
@@ -50,10 +50,10 @@ namespace Pit.Presentation.Input
             }
         }
 
-        /// <summary>Whether the character takes the player's orders: it is under manual control.</summary>
+        /// <summary>Whether the character takes the player's orders: under manual control, a living unit of the watched group.</summary>
         public bool TakesOrders(Entity character)
         {
-            return TryGetMode(character, out var mode) && mode == ControlMode.Manual;
+            return TryGetMode(character, out var mode) && mode == ControlMode.Manual && _watched.IsLivingMember(character);
         }
 
         /// <summary>Switches between autobattle and manual control.</summary>

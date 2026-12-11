@@ -2,9 +2,9 @@ namespace Pit.UI.Windowing
 {
     public enum WindowKind
     {
-        /// <summary>Belongs to one character; movable, several open at once.</summary>
+        /// <summary>Belongs to one character; several open at once.</summary>
         Character = 0,
-        /// <summary>Fixed on the screen; one open at a time.</summary>
+        /// <summary>Belongs to no character; one open at a time.</summary>
         Global = 10,
     }
 }

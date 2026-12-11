@@ -34,7 +34,7 @@ namespace Pit.Presentation.Input
                 _orders.Click(point);
             }
 
-            if (actions.ToggleAuto.WasPerformedThisFrame())
+            if (_controls.IsPressed(actions.ToggleAuto))
             {
                 _orders.ToggleAuto();
             }
@@ -54,7 +54,7 @@ namespace Pit.Presentation.Input
                 _orders.Pan(point - _lastPoint);
             }
 
-            if (actions.Follow.WasPerformedThisFrame())
+            if (_controls.IsPressed(actions.Follow))
             {
                 _orders.Follow();
             }

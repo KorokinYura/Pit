@@ -61,6 +61,9 @@ namespace Pit.Sim.Roster
         public uint Tick;
         /// <summary>Its <see cref="FallenBody"/>; Entity.Null while it has none (right after a load, until its group goes back in).</summary>
         public Entity Body;
+
+        /// <summary>Whether it has been fallen for at least <paramref name="delayTicks"/> (SimConfig.RejoinDelayTicks), so Rejoin takes it.</summary>
+        public readonly bool IsPastRejoinDelay(uint tick, int delayTicks) => tick - Tick >= (uint)delayTicks;
     }
 
     /// <summary>

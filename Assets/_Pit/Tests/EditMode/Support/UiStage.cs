@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Presentation;
 using Pit.UI;
 using Pit.UI.Windowing;
@@ -7,6 +8,7 @@ using TMPro;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -22,10 +24,13 @@ namespace Pit.Tests.Support
         public const string ConfigPath = "Assets/_Pit/Presentation/UiConfig.asset";
         public const float Scale = 2f;
         public const float TitleBandHeight = 12f;
+        /// <summary>At the title's right end.</summary>
+        public const float CloseWidth = 14f;
 
         private readonly Vector2 _windowSize = new Vector2(200f, 100f);
         private readonly List<Object> _created = new List<Object>();
         private readonly List<TestWindowFactory> _factories = new List<TestWindowFactory>();
+        private readonly WindowPrefab[] _shippedWindows = Array.Empty<WindowPrefab>();
         private readonly List<WindowPrefab> _prefabs = new List<WindowPrefab>();
 
         public UiStage()
@@ -42,6 +47,7 @@ namespace Pit.Tests.Support
                 // The shipped look, bar and tooltip with no window: a copy, so a test changes it freely.
                 Config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(ConfigPath));
                 _created.Add(Config);
+                _shippedWindows = Config.WindowPrefabs;
                 Config.WindowPrefabs = Array.Empty<WindowPrefab>();
                 Config.ReferenceHeight = 540;
             }
@@ -81,10 +87,25 @@ namespace Pit.Tests.Support
             return factory;
         }
 
-        /// <summary>The stack over every window added so far.</summary>
-        public WindowStack CreateStack()
+        /// <summary>The config's windows are the shipped ones.</summary>
+        public void UseShippedWindows()
         {
-            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories);
+            Config.WindowPrefabs = _shippedWindows;
+        }
+
+        /// <summary>The stack over every window added so far and these.</summary>
+        public WindowStack CreateStack(params IWindowFactory[] more)
+        {
+            return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories.Concat(more));
+        }
+
+        /// <summary>Drags a window by its title over this many screen pixels.</summary>
+        public void DragTitle(WindowView window, Vector2 screenDelta, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        {
+            var pointer = new PointerEventData(null) { button = button, pressPosition = new Vector2(5f, 5f), position = new Vector2(5f, 5f) };
+            ExecuteEvents.Execute(window.TitleBand.gameObject, pointer, ExecuteEvents.beginDragHandler);
+            pointer.position += screenDelta;
+            ExecuteEvents.Execute(window.TitleBand.gameObject, pointer, ExecuteEvents.dragHandler);
         }
 
         public void Dispose()
@@ -112,7 +133,12 @@ namespace Pit.Tests.Support
             view.TitleBand.sizeDelta = new Vector2(0f, TitleBandHeight);
             view.Content = CreateChild("Content", root.transform);
             view.Title = CreateChild("Title", view.TitleBand).gameObject.AddComponent<TextMeshProUGUI>();
-            view.CloseButton = CreateChild("Close", view.TitleBand).gameObject.AddComponent<Button>();
+            view.CloseButton = CreateChild("Close", root.transform).gameObject.AddComponent<Button>();
+            var close = (RectTransform)view.CloseButton.transform;
+            close.anchorMin = Vector2.one;
+            close.anchorMax = Vector2.one;
+            close.pivot = Vector2.one;
+            close.sizeDelta = new Vector2(CloseWidth, TitleBandHeight);
             return view;
         }
 

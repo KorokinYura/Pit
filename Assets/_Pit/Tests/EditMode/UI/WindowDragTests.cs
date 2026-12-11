@@ -14,8 +14,11 @@ namespace Pit.Tests.UI
         private UiStage _stage = null!;
         private WindowId _inventory;
         private WindowId _global;
+        private WindowId _otherGlobal;
         private WindowStack _stack = null!;
         private Entity _hero;
+
+        private float Handle => _stage.Config.WindowHandleWidth;
 
         [SetUp]
         public void SetUp()
@@ -23,6 +26,7 @@ namespace Pit.Tests.UI
             _stage = new UiStage();
             _inventory = _stage.Add(1010, WindowKind.Character);
             _global = _stage.Add(1020, WindowKind.Global);
+            _otherGlobal = _stage.Add(1030, WindowKind.Global);
             _stack = _stage.CreateStack();
             _hero = _stage.World.EntityManager.CreateEntity();
         }
@@ -53,21 +57,29 @@ namespace Pit.Tests.UI
             Assert.That(Position(view), Is.EqualTo(Vector2.zero));
         }
 
+        /// <summary>Only a handle stays: the title's whole height, and beside the close button a part of its width.</summary>
+        [TestCase(1f, 0f)]
+        [TestCase(-1f, 0f)]
+        [TestCase(0f, 1f)]
+        [TestCase(0f, -1f)]
         [TestCase(1f, 1f)]
         [TestCase(-1f, 1f)]
         [TestCase(1f, -1f)]
         [TestCase(-1f, -1f)]
-        public void Drag_TitleBandStaysOnScreen(float x, float y)
+        public void Window_MayLeaveEachEdge_HandleStays(float x, float y)
         {
             var view = Open(_hero);
+            var start = BandOnCanvas(view);
+            Assert.That(start.height, Is.EqualTo(UiStage.TitleBandHeight).Within(Tolerance), "precondition");
 
             Drag(view, new Vector2(x, y) * 10000f);
 
             var band = BandOnCanvas(view);
             var screen = ((RectTransform)_stage.Canvas.transform).rect;
-            Assert.That(band.height, Is.EqualTo(UiStage.TitleBandHeight).Within(Tolerance), "precondition");
-            Assert.That(x > 0f ? band.xMax - screen.xMax : band.xMin - screen.xMin, Is.Zero.Within(Tolerance), "pushed to the side, not past it");
-            Assert.That(y > 0f ? band.yMax - screen.yMax : band.yMin - screen.yMin, Is.Zero.Within(Tolerance), "only the band: the rest may hang below");
+            float left = x > 0f ? screen.xMax - Handle : x < 0f ? screen.xMin + Handle + UiStage.CloseWidth - band.width : start.xMin;
+            float bottom = y > 0f ? screen.yMax - band.height : y < 0f ? screen.yMin : start.yMin;
+            Assert.That(band.xMin, Is.EqualTo(left).Within(Tolerance));
+            Assert.That(band.yMin, Is.EqualTo(bottom).Within(Tolerance));
         }
 
         /// <summary>A drag past the edge and back leaves the window under the pointer, as before the edge.</summary>
@@ -88,7 +100,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void ScreenShrinks_TitleBandComesBack()
+        public void ScreenShrinks_HandleComesBack()
         {
             var view = Open(_hero);
             Drag(view, new Vector2(10000f, 0f));
@@ -98,7 +110,7 @@ namespace Pit.Tests.UI
             _stack.Refresh();
             _stack.Refresh();
 
-            Assert.That(BandOnCanvas(view).xMax, Is.EqualTo(_stage.ScreenSize.x / 4f).Within(Tolerance));
+            Assert.That(BandOnCanvas(view).xMin, Is.EqualTo(_stage.ScreenSize.x / 4f - Handle).Within(Tolerance));
         }
 
         /// <summary>
@@ -149,18 +161,92 @@ namespace Pit.Tests.UI
             var view = Open(_hero);
             Drag(view, new Vector2(60f, -40f));
             var position = Position(view);
-            _stack.CloseNewest();
+            _stack.CloseFocused();
 
             Assert.That(Position(Open(_hero)), Is.EqualTo(position));
             Assert.That(Position(Open(_stage.World.EntityManager.CreateEntity())), Is.EqualTo(Vector2.zero), "another character's window has its own place");
         }
 
-        [Test]
-        public void GlobalWindow_HasNoDrag()
+        [TestCase(1f, 0f)]
+        [TestCase(-1f, -1f)]
+        public void Reopen_OffTheScreen_KeepsPosition(float x, float y)
         {
-            var window = (TestWindow)_stack.Open(_global);
+            var view = Open(_hero);
+            Drag(view, new Vector2(x, y) * 10000f);
+            var position = Position(view);
+            var band = BandOnCanvas(view);
+            var screen = ((RectTransform)_stage.Canvas.transform).rect;
+            Assert.That(x > 0f ? band.xMax > screen.xMax : band.xMin < screen.xMin, Is.True, "precondition: off the screen");
+            _stack.CloseFocused();
 
-            Assert.That(window.View.GetComponentsInChildren<WindowDrag>(true), Is.Empty);
+            Assert.That(Position(Open(_hero)), Is.EqualTo(position));
+        }
+
+        [Test]
+        public void GlobalWindow_Moved_ReopensWhereItWas()
+        {
+            var view = OpenGlobal();
+            Assert.That(Position(view), Is.EqualTo(Vector2.zero), "in the middle the first time");
+            Drag(view, new Vector2(60f, -40f));
+            var position = Position(view);
+            Assert.That(position, Is.EqualTo(new Vector2(60f, -40f) / UiStage.Scale));
+
+            _stack.Open(_otherGlobal);
+            Assert.That(_stack.IsOpen(_global), Is.False, "still one at a time");
+
+            Assert.That(Position(OpenGlobal()), Is.EqualTo(position));
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void MovedGlobalWindow_KeptOnScreen_WhenCanvasShrinks(bool isOpen)
+        {
+            var view = OpenGlobal();
+            Drag(view, new Vector2(10000f, -10000f));
+            _stack.Refresh();
+            if (!isOpen)
+            {
+                _stack.CloseFocused();
+            }
+
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize / 2f;
+            if (!isOpen)
+            {
+                view = OpenGlobal();
+            }
+
+            _stack.Refresh();
+            _stack.Refresh();
+
+            var band = BandOnCanvas(view);
+            Assert.That(band.xMin, Is.EqualTo(_stage.ScreenSize.x / 4f - Handle).Within(Tolerance));
+            Assert.That(band.yMin, Is.EqualTo(-_stage.ScreenSize.y / 4f).Within(Tolerance));
+        }
+
+        /// <summary>An odd number of pixels at scale 2 puts the canvas's edges and middle between whole units.</summary>
+        [TestCase(0f, 0f)]
+        [TestCase(0.5f, 0.5f)]
+        [TestCase(1f, 1f)]
+        public void MovedWindow_StaysOnWholeUnits(float wider, float higher)
+        {
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = _stage.ScreenSize + new Vector2(wider, higher);
+            var view = Open(_hero);
+            AssertOnWholeUnits(view);
+
+            Drag(view, new Vector2(33f, -21f));
+            AssertOnWholeUnits(view);
+
+            Drag(view, new Vector2(10000f, 10000f));
+            AssertOnWholeUnits(view);
+            var band = BandOnCanvas(view);
+            var screen = ((RectTransform)_stage.Canvas.transform).rect;
+            Assert.That(band.xMin, Is.LessThanOrEqualTo(screen.xMax - Handle + Tolerance));
+            Assert.That(band.yMax, Is.LessThanOrEqualTo(screen.yMax + Tolerance));
+        }
+
+        private WindowView OpenGlobal()
+        {
+            return ((TestWindow)_stack.Open(_global)).View;
         }
 
         private WindowView Open(Entity character)
@@ -175,11 +261,16 @@ namespace Pit.Tests.UI
 
         private void Drag(WindowView view, Vector2 screenDelta, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
         {
-            var drag = view.TitleBand.GetComponent<WindowDrag>();
-            var pointer = new PointerEventData(null) { button = button, pressPosition = new Vector2(5f, 5f), position = new Vector2(5f, 5f) };
-            drag.OnBeginDrag(pointer);
-            pointer.position += screenDelta;
-            drag.OnDrag(pointer);
+            _stage.DragTitle(view, screenDelta, button);
+        }
+
+        /// <summary>From the canvas's bottom left corner.</summary>
+        private void AssertOnWholeUnits(WindowView view)
+        {
+            var canvas = (RectTransform)_stage.Canvas.transform;
+            var corner = (Vector2)view.Rect.localPosition + view.Rect.rect.min - canvas.rect.min;
+            Assert.That(corner.x, Is.EqualTo(Mathf.Round(corner.x)).Within(Tolerance));
+            Assert.That(corner.y, Is.EqualTo(Mathf.Round(corner.y)).Within(Tolerance));
         }
 
         private Rect BandOnCanvas(WindowView view)

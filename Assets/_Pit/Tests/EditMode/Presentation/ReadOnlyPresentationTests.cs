@@ -5,17 +5,27 @@ using Pit.App;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Effects;
 using Pit.Sim.Items;
+using Pit.Sim.Locations;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -26,6 +36,8 @@ namespace Pit.Tests.Presentation
     {
         private const int Ticks = 600;
         private const int KillTick = 100;
+        // Before the last one runs out.
+        private const int EffectTicks = 50;
 
         [Test]
         public void PresentationAndDebugReads_DoNotChangeSimulation()
@@ -68,6 +80,111 @@ namespace Pit.Tests.Presentation
             Assert.That(BarVersions(entityManager, stage.Hero), Is.Not.EqualTo(before), "a write would have shown");
         }
 
+        /// <summary>The loop reads the roster every frame, here of a fighting group, and a window the sendable locations.</summary>
+        [Test]
+        public void RosterRead_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsLocations: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The panel draws every frame a group that fights and loses a member, with an effect on the other.</summary>
+        [Test]
+        public void GroupPanelFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsPanel: true, hasEffect: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true, hasEffect: true)));
+        }
+
+        /// <summary>The groups window open too, its pool view and then its create view.</summary>
+        [Test]
+        public void GroupsWindowFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsWindow: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The settings of a group that fights and loses a member.</summary>
+        [Test]
+        public void SettingsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsSettings: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
+        /// <summary>The locations that a group in the hub can be sent to.</summary>
+        [Test]
+        public void LocationsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsSettings: true, hasHubGroup: true), Is.EqualTo(RunWatchedField(withReads: false, hasHubGroup: true)));
+        }
+
+        [Test]
+        public void RosterRead_BumpsNoChangeVersion()
+        {
+            using var sim = new SimTestWorld(decisions: false);
+            using var rig = new PresentationRig();
+            var entityManager = sim.EntityManager;
+            var hero = sim.Hire("hero", "warrior");
+            var pooled = sim.Hire("pooled", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "arena");
+            var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            entityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
+            var clock = new TickClock(sim.World);
+            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config);
+            // A tick moves the global change version on, so a write after it would show.
+            sim.Tick();
+            var before = RosterVersions(entityManager, hero, pooled, group, rat);
+
+            clock.Observe(0f);
+            reader.Read();
+            reader.Read();
+
+            Assert.That(reader.Snapshot.Value.Groups[0].InCombat, Is.True, "the reader read the enemy's target");
+            Assert.That(RosterVersions(entityManager, hero, pooled, group, rat), Is.EqualTo(before));
+            entityManager.GetBuffer<GroupMemberEntry>(group);
+            Assert.That(RosterVersions(entityManager, hero, pooled, group, rat), Is.Not.EqualTo(before), "a write would have shown");
+        }
+
+        /// <summary>The change versions of what the roster reads of the characters, the group, its location and the enemies.</summary>
+        private List<uint> RosterVersions(EntityManager entityManager, Entity hero, Entity pooled, Entity group, Entity enemy)
+        {
+            var health = entityManager.GetComponentTypeHandle<Health>(true);
+            var dead = entityManager.GetComponentTypeHandle<Dead>(true);
+            var groups = entityManager.GetComponentTypeHandle<Group>(true);
+            var members = entityManager.GetBufferTypeHandle<GroupMemberEntry>(true);
+            var groupName = entityManager.GetComponentTypeHandle<GroupName>(true);
+            var tactics = entityManager.GetComponentTypeHandle<GroupTactics>(true);
+            var target = entityManager.GetComponentTypeHandle<EnemyTarget>(true);
+            var ids = entityManager.GetComponentTypeHandle<PersistentId>(true);
+            var location = entityManager.GetComponentTypeHandle<Location>(true);
+            var effects = entityManager.GetBufferTypeHandle<ActiveEffect>(true);
+            var unit = entityManager.GetChunk(hero);
+            var locationChunk = entityManager.GetChunk(entityManager.GetComponentData<Group>(group).Location);
+            var groupChunk = entityManager.GetChunk(group);
+            var versions = new List<uint>
+            {
+                unit.GetChangeVersion(ref health), unit.GetChangeVersion(ref effects), unit.GetChangeVersion(ref dead),
+                groupChunk.GetChangeVersion(ref groups), groupChunk.GetChangeVersion(ref members), groupChunk.GetChangeVersion(ref groupName), groupChunk.GetChangeVersion(ref tactics), groupChunk.GetChangeVersion(ref ids),
+                locationChunk.GetChangeVersion(ref location),
+                entityManager.GetChunk(enemy).GetChangeVersion(ref target),
+            };
+            var characters = entityManager.GetComponentTypeHandle<Character>(true);
+            var name = entityManager.GetComponentTypeHandle<CharacterName>(true);
+            var member = entityManager.GetComponentTypeHandle<GroupMember>(true);
+            var stats = entityManager.GetComponentTypeHandle<FinalStats>(true);
+            var fallen = entityManager.GetComponentTypeHandle<Fallen>(true);
+            var rejoining = entityManager.GetComponentTypeHandle<Rejoining>(true);
+            foreach (var character in new[] { hero, pooled })
+            {
+                var chunk = entityManager.GetChunk(character);
+                versions.AddRange(new[]
+                {
+                    chunk.GetChangeVersion(ref characters), chunk.GetChangeVersion(ref name), chunk.GetChangeVersion(ref member),
+                    chunk.GetChangeVersion(ref stats), chunk.GetChangeVersion(ref fallen), chunk.GetChangeVersion(ref rejoining), chunk.GetChangeVersion(ref ids),
+                });
+            }
+
+            return versions;
+        }
+
         private uint[] BarVersions(EntityManager entityManager, Entity hero)
         {
             var chunk = entityManager.GetChunk(hero);
@@ -87,11 +204,16 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
+            if (readsWindow || readsSettings)
+            {
+                stage.UseShippedWindows();
+            }
+
             var config = ScriptableObject.CreateInstance<DevToolsConfig>();
             config.RefreshPerSecond = 4;
             config.RejectionCount = 10;
@@ -109,6 +231,11 @@ namespace Pit.Tests.Presentation
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
                 sim.SendGroup(group, "field");
+                if (hasHubGroup)
+                {
+                    sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                }
+
                 sim.Observe(group);
                 if (isManual)
                 {
@@ -123,11 +250,38 @@ namespace Pit.Tests.Presentation
                         sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DamageRequest { Target = member, Amount = 100000 });
                     }
 
+                    if (hasEffect && tick % EffectTicks == 0)
+                    {
+                        sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new ApplyEffectRequest { Target = hero, EffectId = new ContentId("battle_cry_fx"), ChancePermille = 1000 });
+                    }
+
                     sim.Tick();
                     if (withReads)
                     {
                         loop.LateTick();
                         uiLoop.LateTick();
+                        if ((readsWindow || readsSettings) && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Groups);
+                        }
+                        else if (readsSettings && tick == 2)
+                        {
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0].Control.onClick.Invoke();
+                        }
+                        else if (readsSettings && hasHubGroup && tick == 4)
+                        {
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().Settings.SendButton.onClick.Invoke();
+                        }
+                        else if (readsWindow && tick == 2 * KillTick)
+                        {
+                            stage.Canvas.GetComponentInChildren<GroupsWindowView>().AddTile.Control.onClick.Invoke();
+                        }
+
+                        if (readsLocations)
+                        {
+                            Assert.That(container.Resolve<SendableLocations>().All, Is.Not.Empty);
+                        }
+
                         reader.CollectRejections();
                         snapshot = reader.Read();
                         draft.Sync(snapshot);
@@ -139,6 +293,40 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<UnitViews>().Visible.Count, Is.GreaterThan(0), "the views drew something");
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero was selected");
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
+                    Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
+                    if (readsPanel)
+                    {
+                        var panel = container.Resolve<GroupPanelView>();
+                        Assert.That(panel.Groups, Is.Not.Empty, "the panel drew");
+                        var entry = panel.Groups[0];
+                        Assert.That(entry.Group, Is.EqualTo(group), "the panel shows the group");
+                        Assert.That(entry.Frame.sprite, Is.SameAs(entry.Watched), "as the watched one");
+                        Assert.That(entry.Members[1].Dead.enabled, Is.True, "its dead member marked");
+                        Assert.That(entry.EffectRows[0].Icons.Any(icon => icon.gameObject.activeInHierarchy), Is.True, "its living one's effect shown");
+                    }
+
+                    if (readsWindow)
+                    {
+                        var window = stage.Canvas.GetComponentInChildren<GroupsWindowView>();
+                        Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
+                        Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
+                        Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
+                    }
+
+                    if (readsSettings && hasHubGroup)
+                    {
+                        var locations = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Locations;
+                        Assert.That(locations.isActiveAndEnabled, Is.True, "the locations are open");
+                        Assert.That(locations.Buttons, Is.Not.Empty, "and listed");
+                    }
+                    else if (readsSettings)
+                    {
+                        var settings = stage.Canvas.GetComponentInChildren<GroupsWindowView>().Settings;
+                        Assert.That(settings.isActiveAndEnabled, Is.True, "the settings are open");
+                        Assert.That(settings.Members.Rows[0].Drawn.Character, Is.EqualTo(hero), "and list the hero");
+                        Assert.That(settings.Members.Rows[1].Drawn.IsDead, Is.True, "and its dead member");
+                    }
+
                     var heroRow = snapshot!.Characters[0];
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)

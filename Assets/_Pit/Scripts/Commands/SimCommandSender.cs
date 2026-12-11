@@ -22,7 +22,7 @@ namespace Pit.Commands
             _writer.Write(new HireCharacterRequest { Name = name, ClassId = classId });
         }
 
-        public void CreateGroup(IReadOnlyList<Entity> characters)
+        public void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name)
         {
             var members = new List<CreateGroupRequestMember>(characters.Count);
             foreach (var character in characters)
@@ -30,7 +30,7 @@ namespace Pit.Commands
                 members.Add(new CreateGroupRequestMember { Character = character });
             }
 
-            _writer.Write(new CreateGroupRequest(), members);
+            _writer.Write(new CreateGroupRequest { Mode = mode, Name = default(GroupNames).Cut(name) }, members);
         }
 
         public void DisbandGroup(Entity group)

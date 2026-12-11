@@ -1,0 +1,172 @@
+using System;
+using System.Collections.Generic;
+using Unity.Entities;
+
+namespace Pit.Presentation.Roster
+{
+    /// <summary>
+    /// The player's groups and the characters without one. <see cref="RosterReader"/> fills a spare one and swaps it in,
+    /// then reuses the old one: don't keep a reference past the frame.
+    /// </summary>
+    public sealed class RosterSnapshot
+    {
+        private readonly List<RosterGroup> _groups = new List<RosterGroup>();
+        private readonly List<RosterCharacter> _members = new List<RosterCharacter>();
+        private readonly List<RosterEffect> _effects = new List<RosterEffect>();
+        private readonly List<RosterCharacter> _pool = new List<RosterCharacter>();
+
+        /// <summary>By PersistentId.</summary>
+        public IReadOnlyList<RosterGroup> Groups => _groups;
+
+        /// <summary>Every group's members, group after group, each group's in its own order.</summary>
+        public IReadOnlyList<RosterCharacter> Members => _members;
+
+        /// <summary>Every member's effects, member after member.</summary>
+        public IReadOnlyList<RosterEffect> Effects => _effects;
+
+        /// <summary>The characters without a group, by PersistentId.</summary>
+        public IReadOnlyList<RosterCharacter> Pool => _pool;
+
+        /// <summary>How many characters are in groups.</summary>
+        public int ActiveCount => _members.Count;
+
+        /// <summary>How many characters may be in groups.</summary>
+        public int ActiveLimit { get; internal set; }
+
+        public RosterCharacter MemberOf(in RosterGroup group, int index)
+        {
+            return _members[group.FirstMember + index];
+        }
+
+        public RosterEffect EffectOf(in RosterCharacter member, int index)
+        {
+            return _effects[member.FirstEffect + index];
+        }
+
+        public bool TryFindGroup(Entity entity, out RosterGroup found)
+        {
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                if (_groups[i].Group == entity)
+                {
+                    found = _groups[i];
+                    return true;
+                }
+            }
+
+            found = default;
+            return false;
+        }
+
+        /// <summary>A member of any group, with its group.</summary>
+        public bool TryFindMember(Entity character, out RosterGroup group, out RosterCharacter member)
+        {
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                group = _groups[i];
+                for (int k = 0; k < group.MemberCount; k++)
+                {
+                    member = MemberOf(group, k);
+                    if (member.Character == character)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            group = default;
+            member = default;
+            return false;
+        }
+
+        /// <summary>A member of any group, or one of the pool.</summary>
+        public bool TryFindCharacter(Entity entity, out RosterCharacter found)
+        {
+            return TryFind(_members, entity, out found) || TryFind(_pool, entity, out found);
+        }
+
+        public bool HasDead(in RosterGroup group)
+        {
+            for (int i = 0; i < group.MemberCount; i++)
+            {
+                if (MemberOf(group, i).IsDead)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        internal void AddGroup(in RosterGroup group)
+        {
+            _groups.Add(group);
+        }
+
+        internal void AddMember(in RosterCharacter member)
+        {
+            _members.Add(member);
+        }
+
+        internal void AddEffect(in RosterEffect effect)
+        {
+            _effects.Add(effect);
+        }
+
+        internal void AddToPool(in RosterCharacter character)
+        {
+            _pool.Add(character);
+        }
+
+        internal void Clear()
+        {
+            _groups.Clear();
+            _members.Clear();
+            _effects.Clear();
+            _pool.Clear();
+            ActiveLimit = 0;
+        }
+
+        public bool IsSameAs(RosterSnapshot other)
+        {
+            return ActiveLimit == other.ActiveLimit
+                && IsSame(_groups, other._groups)
+                && IsSame(_members, other._members)
+                && IsSame(_effects, other._effects)
+                && IsSame(_pool, other._pool);
+        }
+
+        private bool TryFind(List<RosterCharacter> characters, Entity entity, out RosterCharacter found)
+        {
+            for (int i = 0; i < characters.Count; i++)
+            {
+                if (characters[i].Character == entity)
+                {
+                    found = characters[i];
+                    return true;
+                }
+            }
+
+            found = default;
+            return false;
+        }
+
+        private bool IsSame<T>(List<T> list, List<T> other) where T : struct, IEquatable<T>
+        {
+            if (list.Count != other.Count)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (!list[i].Equals(other[i]))
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+}

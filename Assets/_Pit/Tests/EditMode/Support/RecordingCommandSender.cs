@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -13,39 +14,43 @@ namespace Pit.Tests.Support
     {
         public List<SentCommand> Sent { get; } = new List<SentCommand>();
 
+        /// <summary>The new groups of <see cref="Sent"/>.</summary>
+        public List<(Entity[] Characters, GroupTargetMode Mode, string Name)> Created { get; } = new List<(Entity[] Characters, GroupTargetMode Mode, string Name)>();
+
         public void Hire(FixedString64Bytes name, ContentId classId)
         {
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 
-        public void CreateGroup(IReadOnlyList<Entity> characters)
+        public void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name)
         {
+            Created.Add((characters.ToArray(), mode, name));
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 
         public void DisbandGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.DisbandGroup, target: group));
         }
 
         public void SendGroup(Entity group, ContentId locationId)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.SendGroup, target: group, locationId: locationId));
         }
 
         public void RecallGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.RecallGroup, target: group));
         }
 
         public void RejoinGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.RejoinGroup, target: group));
         }
 
         public void ObserveGroup(Entity group)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.ObserveGroup, target: group));
         }
 
         public void OrderMove(Entity character, float2 position)
@@ -70,7 +75,7 @@ namespace Pit.Tests.Support
 
         public void SetGroupTargetMode(Entity group, GroupTargetMode mode)
         {
-            Sent.Add(new SentCommand(SentCommandKind.Other));
+            Sent.Add(new SentCommand(SentCommandKind.GroupMode, target: group, groupMode: mode));
         }
     }
 }

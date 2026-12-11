@@ -23,6 +23,15 @@ namespace Pit.UI.BottomBar
 
         public int MaxHealth { get; set; }
 
+        /// <summary>0 when no character is selected.</summary>
+        public int Level { get; set; }
+
+        /// <summary>Gained on this level.</summary>
+        public long Xp { get; set; }
+
+        /// <summary>What this level takes.</summary>
+        public long XpToNext { get; set; }
+
         public ControlMode Mode { get; set; }
 
         /// <summary>As many as the character's skill bar has.</summary>
@@ -39,6 +48,9 @@ namespace Pit.UI.BottomBar
             Name = default;
             Health = 0;
             MaxHealth = 0;
+            Level = 0;
+            Xp = 0;
+            XpToNext = 0;
             Mode = default;
             Slots.Clear();
         }
@@ -50,6 +62,9 @@ namespace Pit.UI.BottomBar
                 || Name != other.Name
                 || Health != other.Health
                 || MaxHealth != other.MaxHealth
+                || Level != other.Level
+                || Xp != other.Xp
+                || XpToNext != other.XpToNext
                 || Mode != other.Mode
                 || Slots.Count != other.Slots.Count)
             {

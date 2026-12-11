@@ -35,6 +35,27 @@ namespace Pit.Tests.Core
         }
 
         /// <summary>
+        /// Moves and reorders see the tick's new groups, and a disband or send sees the moves and reorders.
+        /// </summary>
+        [Test]
+        public void SystemOrder_CreateMoveReorderDisbandSend()
+        {
+            var chain = new[] { typeof(CreateGroupSystem), typeof(MoveMemberSystem), typeof(ReorderGroupSystem), typeof(DisbandGroupSystem), typeof(SendGroupSystem) };
+            for (int i = 1; i < chain.Length; i++)
+            {
+                Assert.That(IsDeclaredAfter(chain[i], chain[i - 1]), Is.True, $"{chain[i].Name} is not declared to run after {chain[i - 1].Name}");
+            }
+        }
+
+        /// <summary>The rename sits between the group tactics and the skill learning, in the one chain.</summary>
+        [TestCase(typeof(RenameGroupSystem), typeof(SetGroupTacticsSystem))]
+        [TestCase(typeof(LearnSkillSystem), typeof(RenameGroupSystem))]
+        public void CommandGroup_RenameHasAFixedSlot(Type later, Type earlier)
+        {
+            Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>
         /// A look changes no rule, so it is set last among the commands, after the hire that rolled the first one (and
         /// after turning in quests, the chain's previous end).
         /// </summary>

@@ -159,7 +159,7 @@ namespace Pit.DevTools
                 return;
             }
 
-            _commands.CreateGroup(new[] { _character });
+            _commands.CreateGroup(new[] { _character }, GroupTargetMode.Defend, string.Empty);
             _step = Step.Send;
         }
 

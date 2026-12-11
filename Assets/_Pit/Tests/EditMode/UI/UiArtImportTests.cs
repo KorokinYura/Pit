@@ -133,6 +133,8 @@ namespace Pit.Tests.UI
             var entries = manifest["sprites"]!.ToList();
             entries.AddRange(manifest["icons"]!["items"]!.Children<JProperty>().Select(icon => icon.Value));
             entries.AddRange(manifest["icons"]!["skills"]!.Children<JProperty>().Select(icon => icon.Value));
+            entries.AddRange(manifest["icons"]!["effects"]!.Children<JProperty>().Select(icon => icon.Value));
+            entries.AddRange(manifest["icons"]!["classes"]!.Children<JProperty>().Select(icon => icon.Value));
             return entries;
         }
 

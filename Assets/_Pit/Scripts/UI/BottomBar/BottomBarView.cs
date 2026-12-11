@@ -25,6 +25,12 @@ namespace Pit.UI.BottomBar
         public TMP_Text HealthText = null!;
         [Tooltip("Hidden until the game has mana.")]
         public GameObject ManaBar = null!;
+        [Tooltip("The experience gained on the level.")]
+        public Image ExperienceFill = null!;
+        public TMP_Text ExperienceText = null!;
+        public PixelText ExperiencePixels = null!;
+        public TMP_Text LevelText = null!;
+        public PixelText LevelPixels = null!;
 
         [Header("Page")]
         [Tooltip("The first slot; the bar makes the rest of the page from it.")]
@@ -47,7 +53,7 @@ namespace Pit.UI.BottomBar
         [Header("Over the bar")]
         public GameObject Rejection = null!;
         public TMP_Text RejectionText = null!;
-        [Tooltip("The seconds left of a skill that isn't ready; the bar moves it onto the canvas, to the screen's left edge.")]
+        [Tooltip("The seconds left of a skill that isn't ready; over the reason while both show.")]
         public GameObject CooldownLine = null!;
         public TMP_Text CooldownText = null!;
         [Tooltip("The icon under the pointer while a slot is dragged; the bar moves it onto the canvas, over the windows.")]
@@ -69,6 +75,9 @@ namespace Pit.UI.BottomBar
         private FixedString64Bytes _name;
         private int _health = -1;
         private int _maxHealth = -1;
+        private int _level = -1;
+        private long _xp = -1;
+        private long _xpToNext = -1;
         private int _frame;
         private int _hovered = -1;
         private bool _isLockHovered;
@@ -112,18 +121,20 @@ namespace Pit.UI.BottomBar
             _tooltip = tooltip;
             Name.color = config.TextColor;
             HealthText.color = config.DigitColor;
+            ExperienceText.color = config.DigitColor;
+            LevelText.color = config.DigitColor;
+            // They lie on the bright gold.
+            ExperiencePixels.Ring(config.TextShadowColor);
+            LevelPixels.Ring(config.TextShadowColor);
             PageNumber.color = config.DigitColor;
             RejectionText.color = config.TextColor;
             CooldownText.color = config.TextColor;
             MakeSlots(config.SlotsPerPage);
-            // Over the bar, under the windows.
-            CooldownLine.transform.SetParent(transform.parent, false);
-            CooldownLine.transform.SetSiblingIndex(transform.GetSiblingIndex() + 1);
             DragIcon.transform.SetParent(tooltip.transform.parent, false);
-            PageUp.onClick.AddListener(() => PageTurned?.Invoke(-1));
-            PageDown.onClick.AddListener(() => PageTurned?.Invoke(1));
-            PageUpHover.Entered = () => ArrowHovered?.Invoke(-1);
-            PageDownHover.Entered = () => ArrowHovered?.Invoke(1);
+            PageUp.onClick.AddListener(() => PageTurned?.Invoke(1));
+            PageDown.onClick.AddListener(() => PageTurned?.Invoke(-1));
+            PageUpHover.Entered = () => ArrowHovered?.Invoke(1);
+            PageDownHover.Entered = () => ArrowHovered?.Invoke(-1);
             InventoryButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Inventory));
             StatsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Stats));
             SkillsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Skills));
@@ -144,6 +155,7 @@ namespace Pit.UI.BottomBar
             var snapshot = data.Value;
             DrawName(snapshot.Name);
             DrawHealth(snapshot);
+            DrawExperience(snapshot);
             DrawPage(page, pageCount);
             DrawSlots(snapshot.Slots, page);
             Switch.Show(!snapshot.IsEmpty, snapshot.IsAuto, AutoFrames[_frame]);
@@ -185,11 +197,7 @@ namespace Pit.UI.BottomBar
         {
             RejectionText.SetText(reason);
             Rejection.SetActive(true);
-            var rect = (RectTransform)Rejection.transform;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            // Half an odd width is not whole.
-            rect.anchoredPosition = new Vector2(-Mathf.Floor(rect.rect.width / 2f), LineBottom(rect, 0f));
-            PlaceTooltip();
+            PlaceLines();
         }
 
         public void HideRejection()
@@ -197,23 +205,22 @@ namespace Pit.UI.BottomBar
             if (Rejection.activeSelf)
             {
                 Rejection.SetActive(false);
-                PlaceTooltip();
+                PlaceLines();
             }
         }
 
-        /// <summary>Says at the screen's left edge, just over the bar, how long a skill still cools down.</summary>
+        /// <summary>Says over the bar how long a skill still cools down.</summary>
         public void ShowCooldown(string name, int seconds)
         {
             CooldownText.SetText($"{name}: {seconds} s");
             CooldownLine.SetActive(true);
-            var rect = (RectTransform)CooldownLine.transform;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
-            rect.anchoredPosition = new Vector2(_config.LineGap, LineBottom(rect, Bar.rect.height));
+            PlaceLines();
         }
 
         public void HideCooldown()
         {
             CooldownLine.SetActive(false);
+            PlaceLines();
         }
 
         /// <summary>Opens or closes the layout's lock: closed, no slot can be dragged.</summary>
@@ -300,6 +307,22 @@ namespace Pit.UI.BottomBar
             }
         }
 
+        private void DrawExperience(BottomBarSnapshot snapshot)
+        {
+            if (snapshot.Level == _level && snapshot.Xp == _xp && snapshot.XpToNext == _xpToNext)
+            {
+                return;
+            }
+
+            _level = snapshot.Level;
+            _xp = snapshot.Xp;
+            _xpToNext = snapshot.XpToNext;
+            ExperienceFill.fillAmount = _xpToNext > 0 ? (float)_xp / _xpToNext : 0f;
+            bool isShown = _level > 0;
+            LevelText.SetText(isShown ? $"Level {_level}" : "");
+            ExperienceText.SetText(isShown ? $"{_xp}/{_xpToNext}" : "");
+        }
+
         private void DrawPage(int page, int pageCount)
         {
             if (page != _page)
@@ -309,8 +332,8 @@ namespace Pit.UI.BottomBar
 
             _page = page;
             _pageCount = pageCount;
-            PageUp.interactable = page > 0;
-            PageDown.interactable = page < pageCount - 1;
+            PageUp.interactable = page < pageCount - 1;
+            PageDown.interactable = page > 0;
         }
 
         private void DrawSlots(List<BottomBarSlot> slots, int page)
@@ -363,14 +386,29 @@ namespace Pit.UI.BottomBar
             return slot.Role == SkillRole.None ? _config.EmptySlotColor : _config.SkillRoleColors.Of(slot.Role);
         }
 
-        /// <summary>
-        /// Where a line the gap over a height starts. Its top lies on a whole unit, so the text in it does: a text's height
-        /// is not whole.
-        /// </summary>
-        private float LineBottom(RectTransform line, float height)
+        /// <summary>Stacks the lines on show over the bar, the reason's first, and the tooltip over them.</summary>
+        private void PlaceLines()
         {
-            float lineHeight = line.rect.height;
-            return Mathf.Ceil(height + _config.LineGap + lineHeight) - lineHeight;
+            float top = 0f;
+            foreach (var line in new[] { Rejection, CooldownLine })
+            {
+                if (line.activeSelf)
+                {
+                    top = PlaceLine((RectTransform)line.transform, top);
+                }
+            }
+
+            PlaceTooltip();
+        }
+
+        /// <summary>Centers a line the gap over a height above the bar; returns its top.</summary>
+        private float PlaceLine(RectTransform line, float height)
+        {
+            LayoutRebuilder.ForceRebuildLayoutImmediate(line);
+            // Its left and top lie on whole units, so the text in it does: half an odd width and a text's height are not whole.
+            float top = Mathf.Ceil(height + _config.LineGap + line.rect.height);
+            line.anchoredPosition = new Vector2(-Mathf.Floor(line.rect.width / 2f), top - line.rect.height);
+            return top;
         }
 
         private void OnClicked(int place, PointerEventData.InputButton button)
@@ -413,8 +451,8 @@ namespace Pit.UI.BottomBar
         }
 
         /// <summary>
-        /// What the tooltip on show lies over or says changed: the reason's line came or went, and it moves over it or back
-        /// down; or the lock was toggled.
+        /// What the tooltip on show lies over or says changed: a line over the bar came or went, and it moves up or down; or
+        /// the lock was toggled.
         /// </summary>
         private void PlaceTooltip()
         {
@@ -440,9 +478,14 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>What a tooltip stands over: the reason's line while it shows, else the bar.</summary>
+        /// <summary>What a tooltip stands over: the upper line on show, else the bar.</summary>
         private RectTransform TooltipBase()
         {
+            if (CooldownLine.activeSelf)
+            {
+                return (RectTransform)CooldownLine.transform;
+            }
+
             return Rejection.activeSelf ? (RectTransform)Rejection.transform : Bar;
         }
 

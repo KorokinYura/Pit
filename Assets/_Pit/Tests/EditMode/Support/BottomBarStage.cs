@@ -4,6 +4,7 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
@@ -52,7 +53,8 @@ namespace Pit.Tests.Support
                 Selection = new Selection(Sim.World, _watched);
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
-                Reader = new BottomBarReader(Sim.World, Selection, Assets);
+                Roster = new RosterReader(Sim.World, Assets, _clock, new ShippedPresentation().LoadConfig());
+                Reader = new BottomBarReader(Sim.World, Selection, Assets, Roster);
                 Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
                 Tooltip.Attach(Ui.Config);
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
@@ -80,6 +82,8 @@ namespace Pit.Tests.Support
 
         public Rejections Rejections { get; } = null!;
 
+        public RosterReader Roster { get; } = null!;
+
         public BottomBarReader Reader { get; } = null!;
 
         public BottomBarView View { get; } = null!;
@@ -105,11 +109,12 @@ namespace Pit.Tests.Support
             Controller.Refresh(now);
         }
 
-        /// <summary>The selection of this frame, without the bar.</summary>
+        /// <summary>The selection and the roster of this frame, without the bar.</summary>
         public void Select()
         {
             _watched.Refresh();
             Selection.Sync();
+            Roster.Read();
         }
 
         /// <summary>Puts a skill or an item into a slot, past the rules.</summary>
@@ -121,6 +126,14 @@ namespace Pit.Tests.Support
                 ItemId = itemKey != null ? new ContentId(itemKey) : default,
                 IsLooped = isLooped,
             };
+        }
+
+        /// <summary>A hero's experience on its level, as if just gained.</summary>
+        public void SetXp(Entity hero, long xp)
+        {
+            var character = Sim.EntityManager.GetComponentData<Character>(hero);
+            character.Xp = xp;
+            Sim.EntityManager.SetComponentData(hero, character);
         }
 
         public void Click(Component target, PointerEventData.InputButton button = PointerEventData.InputButton.Left)

@@ -76,6 +76,7 @@ MonoBehaviour:
   CritNumberScale: 1.5
   NumberRise: 0.6
   NumberSeconds: 0.9
+  InCombatSeconds: 3
   DefaultZoom: 6
   MinZoom: 3
   MaxZoom: 12

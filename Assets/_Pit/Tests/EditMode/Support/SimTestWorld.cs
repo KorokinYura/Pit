@@ -626,6 +626,37 @@ namespace Pit.Tests.Support
             return Entity.Null;
         }
 
+        /// <summary>Requests a character's move into a group (Entity.Null: to the pool) and runs one tick.</summary>
+        public void MoveMember(Entity character, Entity toGroup)
+        {
+            Request(new MoveMemberRequest { Character = character, ToGroup = toGroup });
+        }
+
+        /// <summary>Requests a new order of a group's members and runs one tick.</summary>
+        public void Reorder(Entity group, params Entity[] members)
+        {
+            QueueReorder(group, members);
+            Tick();
+        }
+
+        /// <summary>A reorder request for the next tick, without ticking.</summary>
+        public void QueueReorder(Entity group, params Entity[] members)
+        {
+            var request = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(request, new ReorderGroupRequest { Group = group });
+            var listed = EntityManager.AddBuffer<ReorderGroupRequestMember>(request);
+            foreach (var member in members)
+            {
+                listed.Add(new ReorderGroupRequestMember { Character = member });
+            }
+        }
+
+        /// <summary>Requests a group's name and runs one tick.</summary>
+        public void Rename(Entity group, string name)
+        {
+            Request(new RenameGroupRequest { Group = group, Name = name });
+        }
+
         public void SendGroup(Entity group, string locationKey)
         {
             Request(new SendGroupRequest { Group = group, LocationId = new ContentId(locationKey) });

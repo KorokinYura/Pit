@@ -18,8 +18,11 @@ namespace Pit.Tests.Support
         public readonly int Slot;
         public readonly ContentId SkillId;
         public readonly ContentId ItemId;
+        /// <summary>Where a group is sent.</summary>
+        public readonly ContentId LocationId;
+        public readonly GroupTargetMode GroupMode;
 
-        public SentCommand(SentCommandKind kind, Entity character = default, float2 position = default, Entity target = default, ControlMode mode = default, int slot = default, ContentId skillId = default, ContentId itemId = default)
+        public SentCommand(SentCommandKind kind, Entity character = default, float2 position = default, Entity target = default, ControlMode mode = default, int slot = default, ContentId skillId = default, ContentId itemId = default, ContentId locationId = default, GroupTargetMode groupMode = default)
         {
             Kind = kind;
             Character = character;
@@ -29,11 +32,13 @@ namespace Pit.Tests.Support
             Slot = slot;
             SkillId = skillId;
             ItemId = itemId;
+            LocationId = locationId;
+            GroupMode = groupMode;
         }
 
         public override string ToString()
         {
-            return $"{Kind} {Character} pos {Position} target {Target} mode {Mode} slot {Slot} skill {SkillId} item {ItemId}";
+            return $"{Kind} {Character} pos {Position} target {Target} mode {Mode} slot {Slot} skill {SkillId} item {ItemId} location {LocationId} group mode {GroupMode}";
         }
     }
 }

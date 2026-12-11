@@ -5,6 +5,9 @@ using NUnit.Framework;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.GroupPanel;
+using Pit.UI.Groups;
+using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -49,7 +52,7 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>Only a control's own graphic and the bar's panels, which keep clicks off the world, take the pointer.</summary>
+        /// <summary>Only a control's own graphic and the panels, which keep clicks off the world, take the pointer.</summary>
         [Test]
         public void Prefabs_DecorationTakesNoPointer()
         {
@@ -59,8 +62,7 @@ namespace Pit.Tests.UI
                 Assert.That(targets, Is.Unique);
                 Assert.That(targets, Has.All.Matches<Graphic>(graphic => graphic != null && graphic.raycastTarget), prefab.name);
                 var others = prefab.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && !targets.Contains(graphic)).Select(graphic => graphic.name);
-                var panels = prefab.GetComponent<BottomBarView>() != null ? new[] { "LeftPanel", "RightPanel", "CenterPanel" } : new string[0];
-                Assert.That(others, Is.EquivalentTo(panels), prefab.name);
+                Assert.That(others, Is.EquivalentTo(PanelsOf(prefab)), prefab.name);
             }
         }
 
@@ -87,6 +89,32 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void GroupsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Groups).Prefab;
+
+            Assert.That(prefab.GetComponent<GroupsWindowView>(), Is.Not.Null);
+        }
+
+        /// <summary>The title moves the window, and the close button doesn't.</summary>
+        [Test]
+        public void Windows_AreMovedByTheirTitle()
+        {
+            var windows = Config().WindowPrefabs;
+            Assert.That(windows, Is.Not.Empty);
+            foreach (var window in windows)
+            {
+                var view = window.Prefab;
+                var graphic = view.TitleBand.GetComponent<Graphic>();
+                Assert.That(graphic != null && graphic.raycastTarget, Is.True, $"{view.name}: the pointer finds the title");
+                Assert.That(view.CloseButton.transform.IsChildOf(view.TitleBand), Is.False, view.name);
+                var close = (RectTransform)view.CloseButton.transform;
+                float handle = view.Rect.InverseTransformPoint(close.TransformPoint(close.rect.min)).x - view.Rect.InverseTransformPoint(view.TitleBand.TransformPoint(view.TitleBand.rect.min)).x;
+                Assert.That(handle, Is.GreaterThan(Config().WindowHandleWidth), $"{view.name}: left of its close button there is a handle to keep on the screen");
+            }
+        }
+
+        [Test]
         public void SlotsMadeAtRunTime_TakeNoKeyboardFocus()
         {
             using var stage = new BottomBarStage();
@@ -95,6 +123,23 @@ namespace Pit.Tests.UI
 
             Assert.That(controls.Length, Is.GreaterThan(stage.Ui.Config.SlotsPerPage));
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+        }
+
+        private string[] PanelsOf(GameObject prefab)
+        {
+            if (prefab.GetComponent<BottomBarView>() != null)
+            {
+                return new[] { "LeftPanel", "RightPanel", "CenterPanel" };
+            }
+
+            if (prefab.GetComponent<GroupsWindowView>() != null)
+            {
+                // The frame and its title, the tiles row and the five lists, with the six's scrollbars' tracks.
+                return new[] { "GroupsWindow", "TitleBand", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
+            }
+
+            // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
         }
 
         private UiConfig Config()
@@ -107,6 +152,7 @@ namespace Pit.Tests.UI
             var config = Config();
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
+            yield return config.GroupPanelPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

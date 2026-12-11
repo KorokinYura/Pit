@@ -311,6 +311,12 @@ namespace Pit.Tests.Presentation
             Assert.That(config.NumberSeconds, Is.GreaterThan(0f));
         }
 
+        [Test]
+        public void Config_InCombatSeconds_Set()
+        {
+            Assert.That(new ShippedPresentation().LoadConfig().InCombatSeconds, Is.GreaterThan(0f));
+        }
+
         /// <summary>
         /// The main camera is driven by Cinemachine: a brain on it that applies lens mode overrides (orthographic by
         /// default), an orthographic follow camera on the camera target at the shipped default zoom, which lies in a sane

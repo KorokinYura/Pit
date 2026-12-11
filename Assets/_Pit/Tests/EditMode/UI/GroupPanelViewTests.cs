@@ -1,0 +1,836 @@
+using System.IO;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using Pit.Sim.AI;
+using Pit.Sim.Content;
+using Pit.Sim.Progression;
+using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
+using Pit.Tests.Support;
+using Pit.UI.GroupPanel;
+using TMPro;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TestTools.Constraints;
+using UnityEngine.UI;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI
+{
+    public sealed class GroupPanelViewTests
+    {
+        private GroupPanelStage _stage = null!;
+
+        [SetUp]
+        public void CreateStage()
+        {
+            _stage = new GroupPanelStage();
+        }
+
+        [TearDown]
+        public void DisposeStage()
+        {
+            _stage.Dispose();
+        }
+
+        [Test]
+        public void Entries_FollowSnapshot_ReusedNotRebuilt()
+        {
+            _stage.Refresh();
+            Assert.That(_stage.Shown, Is.Empty);
+
+            var first = _stage.CreateGroup(2);
+            var second = _stage.CreateGroup(3);
+            _stage.Refresh();
+            var entries = _stage.Shown;
+            Assert.That(entries.Select(entry => entry.Group), Is.EqualTo(new[] { first, second }));
+            Assert.That(_stage.MembersOf(entries[1]).Select(entry => entry.Drawn.Character), Is.EqualTo(Enumerable.Range(0, 3).Select(i => _stage.Member(second, i))));
+            Assert.That(_stage.MembersOf(entries[0]).Select(entry => entry.Name.text), Is.EqualTo(new[] { "hero0", "hero1" }));
+
+            _stage.Sim.Disband(first);
+            _stage.Refresh();
+            Assert.That(_stage.Shown, Is.EqualTo(new[] { entries[0] }), "the first entry shows the other group");
+            Assert.That(entries[0].Group, Is.EqualTo(second));
+            Assert.That(_stage.MembersOf(entries[0]).Select(entry => entry.Name.text), Is.EqualTo(new[] { "hero2", "hero3", "hero4" }));
+
+            _stage.Sim.MoveMember(_stage.Member(second, 0), Entity.Null);
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            Assert.That(_stage.Shown, Is.EqualTo(entries), "both again, none made anew");
+            Assert.That(_stage.View.Groups, Has.Count.EqualTo(2));
+            Assert.That(_stage.MembersOf(entries[0]).Select(entry => entry.Name.text), Is.EqualTo(new[] { "hero3", "hero4" }));
+            Assert.That(_stage.MembersOf(entries[1]), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void DeadMark_CombatIcon_WatchedFrame_Shown()
+        {
+            var away = _stage.CreateGroup(2, "arena");
+            _stage.CreateGroup(1);
+            _stage.Sim.Rename(away, "Scouts");
+            _stage.Refresh();
+            var entry = _stage.Shown[0];
+            var home = _stage.Shown[1];
+            Assert.That(entry.Name.text, Is.EqualTo("Scouts"));
+            Assert.That(home.Place.text, Is.EqualTo("Hub"));
+            Assert.That(entry.Place.text, Is.Not.Empty.And.Not.EqualTo("Hub"));
+            AssertLook(entry, isWatched: false, inCombat: false);
+
+            var rat = _stage.Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            _stage.Sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = _stage.Member(away, 0) });
+            _stage.Sim.RequestDamage(_stage.Member(away, 1), 100000);
+            _stage.Sim.Observe(away);
+            _stage.Refresh();
+            AssertLook(entry, isWatched: true, inCombat: true);
+            AssertLook(home, isWatched: false, inCombat: false);
+            var members = _stage.MembersOf(entry);
+            Assert.That(members.Select(member => member.Dead.enabled), Is.EqualTo(new[] { false, true }));
+            Assert.That(members.Select(member => member.HealthFill.fillAmount), Is.EqualTo(new[] { 1f, 0f }));
+
+            _stage.Sim.Recall(away);
+            _stage.Refresh();
+            AssertLook(entry, isWatched: false, inCombat: false);
+            Assert.That(entry.Place.text, Is.EqualTo("Hub"));
+            Assert.That(members[1].Dead.enabled, Is.False);
+        }
+
+        [Test]
+        public void HealthBar_ShowsTheShare()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.Sim.RequestDamage(_stage.Member(group, 0), 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+
+            var member = _stage.MembersOf(_stage.Shown[0])[0];
+            Assert.That(member.Drawn.Health, Is.LessThan(member.Drawn.MaxHealth));
+            Assert.That(member.HealthFill.fillAmount, Is.EqualTo((float)member.Drawn.Health / member.Drawn.MaxHealth));
+        }
+
+        [Test]
+        public void Place_InTheTextColor()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+
+            Assert.That(_stage.Shown[0].Place.color, Is.EqualTo(_stage.Ui.Config.TextColor));
+        }
+
+        [Test]
+        public void IconButtons_SayWhatTheyDo()
+        {
+            foreach (var (button, name) in new[] { (_stage.View.HubButton, "Hub"), (_stage.View.GroupsButton, "Groups") })
+            {
+                _stage.Hover(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, name);
+                Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(name));
+                Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty, name);
+                var panel = (RectTransform)_stage.View.transform;
+                var tooltip = (RectTransform)_stage.Tooltip.transform;
+                Assert.That(tooltip.TransformPoint(tooltip.rect.min).x, Is.GreaterThanOrEqualTo(panel.TransformPoint(panel.rect.max).x), "right of the panel");
+
+                _stage.Leave(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, name);
+            }
+        }
+
+        [Test]
+        public void UnchangedSnapshot_WritesNothing()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            _stage.Refresh();
+            var entry = _stage.Shown[0];
+            var members = _stage.MembersOf(entry);
+            // Marks any write would undo.
+            entry.Name.text = "mark";
+            entry.Place.text = "mark";
+            entry.Frame.sprite = entry.Watched;
+            foreach (var member in members)
+            {
+                member.Name.text = "mark";
+                member.HealthFill.fillAmount = 0.123f;
+                member.Dead.enabled = true;
+            }
+
+            _stage.Refresh();
+            Assert.That(members[0].HealthFill.fillAmount, Is.EqualTo(0.123f), "the same snapshot");
+
+            _stage.Sim.RequestDamage(_stage.Member(group, 0), 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(members[0].HealthFill.fillAmount, Is.Not.EqualTo(0.123f), "what changed is drawn");
+            Assert.That(members[1].HealthFill.fillAmount, Is.EqualTo(0.123f), "the rest is not written");
+            Assert.That(members.Select(member => member.Name.text), Has.All.EqualTo("mark"));
+            Assert.That(members.Select(member => member.Dead.enabled), Has.All.True);
+            Assert.That(entry.Name.text, Is.EqualTo("mark"));
+            Assert.That(entry.Place.text, Is.EqualTo("mark"));
+            Assert.That(entry.Frame.sprite, Is.SameAs(entry.Watched));
+        }
+
+        [Test]
+        public void ManyGroups_Scrolls_FitsAt768()
+        {
+            var canvas = (RectTransform)_stage.Ui.Canvas.transform;
+            canvas.sizeDelta = new Vector2(1366f, 768f);
+            for (int i = 0; i < 12; i++)
+            {
+                _stage.CreateGroup(4);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            var scroll = _stage.View.Scroll;
+            var panel = Bounds(_stage.View);
+            var screen = Bounds(canvas);
+            Assert.That(panel.xMin - screen.xMin, Is.EqualTo(4f).Within(0.01f));
+            Assert.That(panel.width, Is.EqualTo(128f).Within(0.01f));
+            Assert.That(screen.yMax - panel.yMax, Is.EqualTo(4f).Within(0.01f));
+            Assert.That(panel.yMin - screen.yMin, Is.EqualTo(_stage.BarHeight + 4f).Within(0.01f));
+
+            Assert.That(scroll.content.rect.height, Is.GreaterThan(scroll.viewport.rect.height), "they don't fit, so they scroll");
+            Assert.That(scroll.verticalScrollbar.gameObject.activeInHierarchy, Is.True);
+            var view = Bounds(scroll.viewport);
+            Assert.That(view.xMin >= panel.xMin && view.xMax <= panel.xMax && view.yMin >= panel.yMin - 0.01f, Is.True, "the list is inside the panel");
+            foreach (var entry in _stage.Shown)
+            {
+                Assert.That(Bounds(entry).xMin, Is.GreaterThanOrEqualTo(view.xMin - 0.01f));
+                Assert.That(Bounds(entry).xMax, Is.LessThanOrEqualTo(view.xMax + 0.01f));
+            }
+
+            scroll.verticalNormalizedPosition = 0f;
+            Assert.That(Bounds(_stage.Shown[11]).yMin, Is.GreaterThanOrEqualTo(view.yMin - 0.5f), "the last one can be reached");
+        }
+
+        /// <summary>The canvas of 1920x1080, the screen the interface is designed for.</summary>
+        [Test]
+        public void ThreeGroupsOfFour_FitAt1080_WithoutScrolling()
+        {
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.CreateGroup(4);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            LayOut();
+
+            var view = Bounds(_stage.View.Scroll.viewport);
+            foreach (var entry in _stage.Shown)
+            {
+                Assert.That(Holds(view, Bounds(entry)), Is.True, $"{Bounds(entry)} in {view}");
+            }
+
+            Assert.That(_stage.View.Scroll.content.rect.height, Is.LessThanOrEqualTo(_stage.View.Scroll.viewport.rect.height), "nothing to scroll");
+            Assert.That(Bounds(_stage.View).yMin - Bounds(_stage.Ui.Canvas).yMin, Is.GreaterThanOrEqualTo(_stage.BarHeight), "over the bar");
+        }
+
+        /// <summary>A line is lower than the font's own, so what is drawn counts: the tallest letters stay in their line's box.</summary>
+        [Test]
+        public void Texts_NotCutVertically()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            var member = _stage.MembersOf(entry)[0];
+            foreach (var text in new[] { entry.Name, entry.Place, member.Name })
+            {
+                text.SetText("Agj(|)");
+                text.ForceMeshUpdate();
+                Assert.That(text.textInfo.characterCount, Is.EqualTo(6), $"{text.name} is drawn whole");
+                var glyphs = text.textInfo.characterInfo.Take(6).Select(info => info.textElement.glyph.metrics).ToArray();
+                float top = glyphs.Max(glyph => glyph.horizontalBearingY);
+                float bottom = glyphs.Min(glyph => glyph.horizontalBearingY - glyph.height);
+                Assert.That(top - bottom, Is.InRange(7f, text.rectTransform.rect.height), text.name);
+            }
+
+            Assert.That(Bounds(member.Name).yMin, Is.GreaterThanOrEqualTo(Bounds(member.HealthFill.transform.parent).yMax), "over the health bar");
+        }
+
+        /// <summary>As a drag of the scrollbar does: the list stops on a whole unit, so its texts stay on whole pixels.</summary>
+        [Test]
+        public void Scrolled_ListOnWholePixels()
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                _stage.CreateGroup(4);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            foreach (float place in new[] { 0.37f, 0.371f, 0.9f })
+            {
+                _stage.View.Scroll.verticalNormalizedPosition = place;
+
+                float y = _stage.View.Scroll.content.anchoredPosition.y;
+                Assert.That(y, Is.GreaterThan(10f), "precondition: scrolled");
+                Assert.That(y, Is.EqualTo(Mathf.Round(y)), $"at {place}");
+            }
+        }
+
+        [Test]
+        public void GroupPanel_NoAllocationSteadyState()
+        {
+            var away = _stage.CreateGroup(4, "arena");
+            _stage.CreateGroup(4);
+            _stage.Sim.Observe(away);
+            for (int i = 0; i < 4; i++)
+            {
+                _stage.AddEffect(_stage.Member(away, i), "poison", 4000);
+                _stage.AddEffect(_stage.Member(away, i), "rage_fx", 4000);
+            }
+
+            var hurt = _stage.Member(away, 1);
+            RefreshFrames(hurt, 60);
+
+            Assert.That(() => RefreshFrames(hurt, 40), Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void Hover_TooltipBesideThePanel_FollowsTheMember_GoneWithIt()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            _stage.Refresh();
+            LayOut();
+            var member = _stage.MembersOf(_stage.Shown[0])[1];
+            var tooltip = _stage.Tooltip;
+
+            _stage.Hover(member);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("hero1"));
+            int max = member.Drawn.MaxHealth;
+            Assert.That(tooltip.Description.text, Is.EqualTo($"{member.Drawn.ClassName}, level 1\nExperience: 0/{member.Drawn.XpToNext}\nHealth: {max}/{max}"));
+            Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax));
+
+            _stage.Sim.RequestDamage(_stage.Member(group, 1), 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(member.Drawn.Health, Is.LessThan(max));
+            Assert.That(tooltip.Description.text, Does.EndWith($"Health: {member.Drawn.Health}/{max}"));
+            _stage.Sim.RequestDamage(_stage.Member(group, 1), 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(tooltip.Description.text, Does.EndWith("\nDead"));
+
+            _stage.Sim.Recall(group);
+            _stage.Sim.Disband(group);
+            _stage.Refresh();
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            var other = _stage.MembersOf(_stage.Shown[0])[0];
+            _stage.Hover(other);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            ExecuteEvents.Execute(other.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void MemberEntry_ClassIconNameHealth_ManaPlaceKept()
+        {
+            _stage.CreateGroup(2);
+            _stage.Refresh();
+            LayOut();
+            var member = _stage.MembersOf(_stage.Shown[0])[1];
+            var icon = Bounds(member.ClassIcon);
+            var name = Bounds(member.Name);
+            var health = Bounds(member.HealthFill.transform.parent);
+            var mana = Bounds(member.ManaPlace);
+
+            Assert.That(member.ClassIcon.enabled, Is.True);
+            Assert.That(member.ClassIcon.sprite, Is.Not.Null);
+            Assert.That(member.ClassIcon.sprite, Is.SameAs(_stage.Assets.ClassIcon(member.Drawn.ClassId)));
+            Assert.That(icon.xMax, Is.LessThan(name.xMin), "the icon on the left");
+            Assert.That(icon.xMax, Is.LessThan(health.xMin));
+            Assert.That(name.center.y, Is.GreaterThan(health.yMax), "the name over the bar");
+            Assert.That(mana.yMax, Is.LessThan(health.yMin), "the mana's place under it");
+            Assert.That(mana.size, Is.EqualTo(health.size));
+            Assert.That(Holds(Bounds(member), mana), Is.True);
+            Assert.That(member.ManaPlace.GetComponentsInChildren<Graphic>(true), Is.Empty, "nothing there until mana exists");
+
+            // The dead mark's picture is empty in its first and last rows.
+            float jaw = Bounds(member.Dead).yMin + 1f;
+            Assert.That(jaw, Is.GreaterThanOrEqualTo(health.yMax), "over the health bar");
+            float skull = Bounds(_stage.MembersOf(_stage.Shown[0])[0].Dead).yMax - 1f;
+            Assert.That(skull, Is.LessThanOrEqualTo(Bounds(_stage.Shown[0].Combat).yMin), "under the combat icon");
+        }
+
+        [Test]
+        public void MemberTooltip_ShowsXp()
+        {
+            var group = _stage.CreateGroup(1);
+            var hero = _stage.Member(group, 0);
+            var character = _stage.Sim.EntityManager.GetComponentData<Character>(hero);
+            character.Xp = 61;
+            _stage.Sim.EntityManager.SetComponentData(hero, character);
+            _stage.Refresh();
+
+            _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
+
+            long needed = _stage.Sim.GetSingleton<LevelingRules>().CalculateXpToNextLevel(1);
+            Assert.That(_stage.Tooltip.Description.text, Does.StartWith("Warrior, level 1\n").And.Contain($"Experience: 61/{needed}\nHealth: "));
+            character.Xp = 62;
+            _stage.Sim.EntityManager.SetComponentData(hero, character);
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Does.Contain($"62/{needed}"), "it follows");
+        }
+
+        [Test]
+        public void Crown_OnLeader_FollowsGroupLeaders()
+        {
+            var group = _stage.CreateGroup(3, "arena");
+            _stage.Refresh();
+            var members = _stage.MembersOf(_stage.Shown[0]);
+            Assert.That(members.Select(member => member.Leader.Crown.enabled), Is.EqualTo(new[] { true, false, false }));
+            float crowned = members[0].Name.rectTransform.offsetMin.x;
+            float plain = members[1].Name.rectTransform.offsetMin.x;
+            Assert.That(crowned, Is.EqualTo(plain + members[0].Leader.Shift));
+
+            _stage.Sim.RequestDamage(_stage.Member(group, 0), 100000);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+
+            Assert.That(members.Select(member => member.Leader.Crown.enabled), Is.EqualTo(new[] { false, true, false }), "the first one is dead");
+            Assert.That(members[0].Name.rectTransform.offsetMin.x, Is.EqualTo(plain));
+            Assert.That(members[1].Name.rectTransform.offsetMin.x, Is.EqualTo(crowned));
+        }
+
+        [Test]
+        public void EffectsRow_ShowsActiveEffects_BuffDebuffFrames()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            _stage.AddEffect(_stage.Member(group, 1), "battle_cry_fx", 90);
+            _stage.AddEffect(_stage.Member(group, 1), "poison", 40);
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            Assert.That(entry.EffectRows, Has.Count.EqualTo(2));
+            Assert.That(IconsOf(entry.EffectRows[0]), Is.Empty);
+
+            var row = entry.EffectRows[1];
+            var icons = IconsOf(row);
+            Assert.That(icons.Select(icon => icon.Icon.sprite), Is.EqualTo(new[] { _stage.Assets.EffectIcon(new ContentId("battle_cry_fx")), _stage.Assets.EffectIcon(new ContentId("poison")) }));
+            Assert.That(icons.Select(icon => icon.Icon.sprite != null), Has.All.True);
+            Assert.That(icons.Select(icon => icon.Frame.sprite), Is.EqualTo(new[] { icons[0].Buff, icons[0].Debuff }));
+            Assert.That(icons[0].Buff, Is.Not.SameAs(icons[0].Debuff));
+            foreach (var icon in icons)
+            {
+                var layers = new[] { icon.Back.transform, icon.Icon.transform, icon.Frame.transform };
+                Assert.That(layers.Select(layer => layer.parent), Has.All.SameAs(icon.transform));
+                Assert.That(layers.Select(layer => layer.GetSiblingIndex()), Is.EqualTo(new[] { 0, 1, 2 }), "the ground behind, the frame's ring over the picture");
+                Assert.That(icon.Back.color.a, Is.EqualTo(1f), "the map doesn't show through");
+                Assert.That(Holds(Bounds(icon.Back), Bounds(icon.Icon)), Is.True);
+            }
+
+            Assert.That(row.More.gameObject.activeInHierarchy, Is.False);
+
+            var member = Bounds(_stage.MembersOf(entry)[1]);
+            var layout = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["entry"]!["member"]!["effects"]!;
+            Assert.That(Bounds(icons[0].Frame).xMin - Bounds(_stage.View).xMax, Is.EqualTo(2f).Within(0.01f), "right of the panel");
+            Assert.That(Bounds(icons[1].Frame).xMin - Bounds(icons[0].Frame).xMin, Is.EqualTo((float)layout["pitch"]!).Within(0.01f));
+            Assert.That(Bounds(icons[0].Frame).size, Is.EqualTo(new Vector2((float)layout["size"]!, (float)layout["size"]!)));
+            Assert.That(member.yMax - Bounds(icons[0].Frame).yMax, Is.EqualTo((float)layout["y"]!).Within(0.01f), "beside its member");
+
+            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(_stage.Member(group, 1)).RemoveAt(0);
+            _stage.Refresh();
+            Assert.That(IconsOf(row).Select(icon => icon.Frame.sprite), Is.EqualTo(new[] { icons[0].Debuff }));
+            _stage.Sim.Recall(group);
+            _stage.Refresh();
+            Assert.That(IconsOf(row), Is.Empty);
+        }
+
+        /// <summary>The list's mask lets that room through.</summary>
+        [Test]
+        public void EffectsWidth_HoldsTheIconsAndTheNumberOfTheOthers()
+        {
+            var config = _stage.Ui.Config;
+
+            Assert.That(config.GroupEffectsWidth, Is.GreaterThan(config.MaxEffectIcons * config.EffectIconPitch));
+        }
+
+        [Test]
+        public void EffectsRow_OverflowShowsPlusN()
+        {
+            _stage.Ui.Config.MaxEffectIcons = 2;
+            var group = _stage.CreateGroup(1, "arena");
+            var hero = _stage.Member(group, 0);
+            foreach (string key in new[] { "battle_cry_fx", "poison", "rage_fx", "battle_cry_fx" })
+            {
+                _stage.AddEffect(hero, key, 90);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            var row = _stage.Shown[0].EffectRows[0];
+            var icons = IconsOf(row);
+            Assert.That(icons, Has.Length.EqualTo(2));
+            Assert.That(row.More.gameObject.activeInHierarchy, Is.True);
+            Assert.That(row.More.text, Is.EqualTo("+2"));
+            Assert.That(Bounds(row.More).xMin, Is.GreaterThanOrEqualTo(Bounds(icons[1].Frame).xMax));
+
+            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).RemoveRange(0, 2);
+            _stage.Refresh();
+            Assert.That(IconsOf(row), Has.Length.EqualTo(2));
+            Assert.That(row.More.gameObject.activeInHierarchy, Is.False);
+        }
+
+        /// <summary>One switch per group, kept while the game runs.</summary>
+        [Test]
+        public void EffectsToggle_HidesAndShows_PerGroup()
+        {
+            var first = _stage.CreateGroup(1, "arena");
+            var second = _stage.CreateGroup(1, "arena");
+            foreach (var group in new[] { first, second })
+            {
+                _stage.AddEffect(_stage.Member(group, 0), "poison", 4000);
+            }
+
+            _stage.Refresh();
+            var entry = _stage.Shown[0];
+            var other = _stage.Shown[1];
+            Assert.That(entry.EffectRows, Has.Count.EqualTo(1));
+            Assert.That(IconsOf(entry.EffectRows[0]), Has.Length.EqualTo(1), "shown at first");
+            Assert.That(entry.Effects.Control.image.sprite, Is.SameAs(entry.Effects.On));
+
+            _stage.Click(entry.Effects);
+            _stage.Refresh();
+            Assert.That(IconsOf(entry.EffectRows[0]), Is.Empty);
+            Assert.That(entry.Effects.Control.image.sprite, Is.SameAs(entry.Effects.Off));
+            Assert.That(IconsOf(other.EffectRows[0]), Has.Length.EqualTo(1), "the other group's stay");
+            Assert.That(_stage.Orders.Sent, Is.Empty, "the group isn't watched for it");
+
+            // The first entry shows the other group now.
+            _stage.Sim.Recall(first);
+            _stage.Sim.Disband(first);
+            _stage.Refresh();
+            Assert.That(IconsOf(entry.EffectRows[0]), Has.Length.EqualTo(1));
+            Assert.That(entry.Effects.Control.image.sprite, Is.SameAs(entry.Effects.On));
+
+            _stage.Click(entry.Effects);
+            _stage.Refresh();
+            _stage.Click(entry.Effects);
+            _stage.Refresh();
+            Assert.That(IconsOf(entry.EffectRows[0]), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void SmallButtons_SayWhatTheyDo()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            var entry = _stage.Shown[0];
+
+            _stage.Hover(entry.GearButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Settings"));
+            _stage.Leave(entry.GearButton);
+            _stage.Hover(entry.Effects);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Effects"));
+            string hides = _stage.Tooltip.Description.text;
+            _stage.Click(entry.Effects);
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Is.Not.EqualTo(hides), "it says what the next click does");
+        }
+
+        /// <summary>The list masks and scrolls them with its members, and nothing but an icon takes the pointer out there.</summary>
+        [Test]
+        public void EffectIcons_ScrollWithTheList_HitOnlyWhereTheyShow()
+        {
+            for (int i = 0; i < 12; i++)
+            {
+                var group = _stage.CreateGroup(4, "arena");
+                _stage.AddEffect(_stage.Member(group, 0), "poison", 4000);
+            }
+
+            _stage.Refresh();
+            LayOut();
+            Assert.That(_stage.Shown[0].EffectRows, Is.Not.Empty);
+            var top = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+            var bottom = IconsOf(_stage.Shown[11].EffectRows[0])[0];
+            Assert.That(IsHit(top.Back), Is.True);
+            Assert.That(IsHit(bottom.Back), Is.False, "below the list");
+            float before = Bounds(top.Frame).yMin;
+            float member = Bounds(_stage.MembersOf(_stage.Shown[0])[0]).yMin;
+
+            _stage.View.Scroll.verticalNormalizedPosition = 0f;
+
+            Assert.That(IsHit(top.Back), Is.False, "scrolled away");
+            Assert.That(IsHit(bottom.Back), Is.True);
+            Assert.That(Bounds(top.Frame).yMin - before, Is.EqualTo(Bounds(_stage.MembersOf(_stage.Shown[0])[0]).yMin - member).Within(0.01f), "as far as its member");
+            float edge = Bounds(_stage.View).xMax;
+            var outside = _stage.View.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget && Bounds(graphic).xMax > edge + 0.01f);
+            Assert.That(outside.Select(graphic => graphic.GetComponentInParent<EffectIconView>(true) != null), Has.All.True, "only icons take the pointer right of the panel");
+        }
+
+        [Test]
+        public void EffectIcon_TooltipNameAndTimeLeft()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            var hero = _stage.Member(group, 0);
+            _stage.AddEffect(hero, "poison", 41);
+            _stage.Refresh();
+            LayOut();
+            Assert.That(_stage.Shown[0].EffectRows, Is.Not.Empty);
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+
+            _stage.Hover(icon);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Poison"));
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("5 s left"));
+            Assert.That(Bounds(_stage.Tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(icon.Frame).xMax));
+
+            var effects = _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero);
+            effects[0] = new ActiveEffect { EffectId = effects[0].EffectId, RemainingTicks = 10 };
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Does.EndWith("1 s left"), "it counts down");
+            _stage.Click(icon);
+            Assert.That(_stage.Orders.Sent, Is.Empty);
+
+            _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).Clear();
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "gone with the effect");
+        }
+
+        /// <summary>A member's tooltip leaves its effects to be seen.</summary>
+        [Test]
+        public void MemberTooltip_RightOfItsEffects()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 4000);
+            _stage.AddEffect(_stage.Member(group, 0), "rage_fx", 4000);
+            _stage.Refresh();
+            LayOut();
+
+            _stage.Hover(_stage.MembersOf(_stage.Shown[0])[0]);
+
+            Assert.That(_stage.Shown[0].EffectRows, Is.Not.Empty);
+            Assert.That(Bounds(_stage.Tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(IconsOf(_stage.Shown[0].EffectRows[0])[1].Frame).xMax));
+        }
+
+        [TestCase(1366f, 768f)]
+        [TestCase(960f, 540f)]
+        public void TitleRow_NameAndPlaceNeverOverlap(float width, float height)
+        {
+            // 1920x1080 is drawn at twice the size.
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(width, height);
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.Sim.Rename(group, new string('W', FixedString32Bytes.UTF8MaxLengthInBytes));
+            for (int i = 0; i < 12; i++)
+            {
+                // The list scrolls, so an entry is at its narrowest.
+                _stage.CreateGroup(4);
+            }
+
+            var rat = _stage.Sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
+            _stage.Sim.EntityManager.SetComponentData(rat, new EnemyTarget { Value = _stage.Member(group, 0) });
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            var entry = _stage.Shown[0];
+            entry.Place.SetText("A faraway place with a name much too long for it");
+            LayOut();
+            Assert.That(entry.Combat.enabled, Is.True, "precondition: at its fullest");
+            Assert.That(_stage.View.Scroll.verticalScrollbar.gameObject.activeInHierarchy, Is.True, "precondition: at its narrowest");
+
+            var parts = new Component[] { entry.Name, entry.Place, entry.Combat, entry.GearButton, entry.Effects };
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Assert.That(Holds(Bounds(entry), Bounds(parts[i])), Is.True, $"{parts[i].name} inside the entry");
+                for (int k = 0; k < i; k++)
+                {
+                    Assert.That(Bounds(parts[i]).Overlaps(Bounds(parts[k])), Is.False, $"{parts[i].name} and {parts[k].name}");
+                }
+
+                Assert.That(Bounds(parts[i]).yMin, Is.GreaterThanOrEqualTo(Bounds(_stage.MembersOf(entry)[0]).yMax - 0.01f), $"{parts[i].name} over the members");
+            }
+
+            foreach (var text in new[] { entry.Name, entry.Place })
+            {
+                text.ForceMeshUpdate();
+                Assert.That(text.textInfo.characterInfo.Take(text.textInfo.characterCount).Select(info => info.character), Does.Contain('\u2026'), text.name);
+                Assert.That(text.textBounds.max.x, Is.LessThanOrEqualTo(text.rectTransform.rect.xMax + 0.5f), "drawn inside its box");
+            }
+        }
+
+        [Test]
+        public void CutGroupName_ShownInFullByTheTooltip()
+        {
+            var group = _stage.CreateGroup(1);
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            _stage.Hover(entry.Name);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "it fits");
+            _stage.Leave(entry.Name);
+
+            string name = new string('W', 24);
+            _stage.Sim.Rename(group, name);
+            _stage.Refresh();
+            LayOut();
+            _stage.Hover(entry.Name);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(name));
+            Assert.That(entry.Name.raycastTarget, Is.True, "the pointer finds it");
+        }
+
+        [Test]
+        public void LongTexts_StayInTheirBoxes()
+        {
+            var group = _stage.CreateGroup(2, "arena");
+            _stage.Sim.Rename(group, "The long and winding name");
+            _stage.Sim.EntityManager.SetComponentData(_stage.Member(group, 0), new CharacterName { Value = "A hero with a name far too long" });
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            var name = _stage.MembersOf(entry)[0].Name;
+            Assert.That(Bounds(name).xMax, Is.LessThan(Bounds(entry).xMax));
+            foreach (var text in new[] { entry.Name, entry.Place, name })
+            {
+                Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis), text.name);
+                Assert.That(text.textWrappingMode, Is.EqualTo(TextWrappingModes.NoWrap), text.name);
+            }
+
+            name.ForceMeshUpdate();
+            Assert.That(name.textInfo.characterInfo.Take(name.textInfo.characterCount).Select(info => info.character), Does.Contain('…'));
+        }
+
+        /// <summary>At scale 1 a canvas unit is a pixel: a glyph off it would draw unevenly.</summary>
+        [Test]
+        public void Texts_LieOnWholePixels()
+        {
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            LayOut();
+            var entry = _stage.Shown[0];
+            foreach (string value in new[] { "Hub", "i", "Group 11", "Cellar" })
+            {
+                foreach (var text in new[] { entry.Name, entry.Place, _stage.MembersOf(entry)[0].Name })
+                {
+                    text.SetText(value);
+                    text.ForceMeshUpdate();
+                    var vertices = text.mesh.vertices;
+                    for (int i = 0; i < vertices.Length; i += 4)
+                    {
+                        if (vertices[i] == vertices[i + 2])
+                        {
+                            continue;
+                        }
+
+                        var point = _stage.View.transform.InverseTransformPoint(text.transform.TransformPoint(vertices[i]));
+                        Assert.That(point.x, Is.EqualTo(Mathf.Round(point.x)).Within(0.05f), $"{text.name} '{value}' x");
+                        Assert.That(point.y, Is.EqualTo(Mathf.Round(point.y)).Within(0.05f), $"{text.name} '{value}' y");
+                    }
+                }
+            }
+        }
+
+        /// <summary>The sizes the art manifest's group panel block says.</summary>
+        [Test]
+        public void Layout_AsTheManifestSays()
+        {
+            var layout = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!;
+            var entryLayout = layout["entry"]!;
+            var config = _stage.Ui.Config;
+            _stage.CreateGroup(2);
+            _stage.CreateGroup(1);
+            _stage.Refresh();
+            LayOut();
+
+            Assert.That(config.GroupPanelWidth, Is.EqualTo((float)layout["w"]!));
+            Assert.That(config.GroupPanelMargin, Is.EqualTo((float)layout["x"]!));
+            Assert.That(config.GroupEntrySpacing, Is.EqualTo((float)entryLayout["gap"]!));
+            var entries = _stage.Shown;
+            Assert.That(Bounds(entries[0]).yMin - Bounds(entries[1]).yMax, Is.EqualTo(config.GroupEntrySpacing).Within(0.01f));
+            var members = _stage.MembersOf(entries[0]);
+            Assert.That(Bounds(members[0]).height, Is.EqualTo((float)entryLayout["member"]!["h"]!).Within(0.01f));
+            Assert.That(Bounds(members[0]).yMin - Bounds(members[1]).yMax, Is.EqualTo((float)entryLayout["member"]!["gap"]!).Within(0.01f));
+            Assert.That(Bounds(members[0]).xMin - Bounds(entries[0]).xMin, Is.EqualTo((float)entryLayout["padding"]!).Within(0.01f));
+            Assert.That(Bounds(entries[0]).yMax - Bounds(entries[0].Name.transform.parent).yMax, Is.EqualTo((float)entryLayout["padding"]!).Within(0.01f));
+            Assert.That(Bounds(members[^1]).yMin - Bounds(entries[0]).yMin, Is.EqualTo((float)entryLayout["paddingBottom"]!).Within(0.01f));
+            Assert.That(Bounds(members[0].HealthFill.transform.parent).height, Is.EqualTo((float)entryLayout["member"]!["health"]!["h"]!).Within(0.01f));
+            Assert.That(Bounds(entries[0].Name.transform.parent).height, Is.EqualTo((float)entryLayout["title"]!["h"]!).Within(0.01f));
+            AssertPlace(entries[0].GearButton, Bounds(entries[0].Name.transform.parent), xFromRight: 0f, y: (float)entryLayout["buttons"]!["y"]!);
+            AssertPlace(entries[0].Effects, Bounds(entries[0].Name.transform.parent), xFromRight: (float)entryLayout["buttons"]!["size"]! + 1f, y: (float)entryLayout["buttons"]!["y"]!);
+            var member = entryLayout["member"]!;
+            Assert.That(Place(members[0], members[0].ClassIcon), Is.EqualTo(PlaceOf(member["classIcon"]!)));
+            Assert.That(Place(members[0], members[0].Leader.Crown), Is.EqualTo(PlaceOf(member["crown"]!)));
+            Assert.That(Place(members[0], members[0].HealthFill.transform.parent), Is.EqualTo(PlaceOf(member["health"]!)));
+            Assert.That(Place(members[0], members[0].ManaPlace), Is.EqualTo(PlaceOf(member["mana"]!)));
+            Assert.That(Bounds(members[1].Name).xMin - Bounds(members[1]).xMin, Is.EqualTo((float)member["name"]!["x"]!).Within(0.01f));
+            Assert.That(Bounds(members[0].Name).xMin - Bounds(members[1].Name).xMin, Is.EqualTo(13f).Within(0.01f), "the crown's room");
+        }
+
+        /// <summary>A part's top left corner, from its owner's.</summary>
+        private Vector2 Place(Component owner, Component part)
+        {
+            var from = Bounds(owner);
+            var to = Bounds(part);
+            return new Vector2(Mathf.Round(to.xMin - from.xMin), Mathf.Round(from.yMax - to.yMax));
+        }
+
+        private Vector2 PlaceOf(JToken layout)
+        {
+            return new Vector2((float)layout["x"]!, (float)layout["y"]!);
+        }
+
+        private void AssertPlace(Component part, Rect box, float xFromRight, float y)
+        {
+            Assert.That(box.xMax - Bounds(part).xMax, Is.EqualTo(xFromRight).Within(0.01f), part.name);
+            Assert.That(box.yMax - Bounds(part).yMax, Is.EqualTo(y).Within(0.01f), part.name);
+        }
+
+        private EffectIconView[] IconsOf(EffectsRowView row)
+        {
+            return row.Icons.Where(icon => icon.gameObject.activeInHierarchy).ToArray();
+        }
+
+        private bool Holds(Rect box, Rect part)
+        {
+            const float Slack = 0.01f;
+            return part.xMin >= box.xMin - Slack && part.xMax <= box.xMax + Slack && part.yMin >= box.yMin - Slack && part.yMax <= box.yMax + Slack;
+        }
+
+        /// <summary>Whether a pointer at its middle hits it: the list's mask refuses what it cuts away.</summary>
+        private bool IsHit(Graphic graphic)
+        {
+            var screen = RectTransformUtility.WorldToScreenPoint(null, graphic.rectTransform.TransformPoint(graphic.rectTransform.rect.center));
+            return graphic.raycastTarget && graphic.Raycast(screen, null);
+        }
+
+        private void AssertLook(GroupEntryView entry, bool isWatched, bool inCombat)
+        {
+            Assert.That(entry.Frame.sprite, Is.SameAs(isWatched ? entry.Watched : entry.Plain));
+            Assert.That(entry.Combat.enabled, Is.EqualTo(inCombat));
+        }
+
+        /// <summary>Frames in which one member's health changes.</summary>
+        private void RefreshFrames(Entity member, int frames)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                _stage.Sim.EntityManager.SetComponentData(member, new Health { Current = 1 + i % 10 });
+                _stage.Refresh();
+            }
+        }
+
+        private void LayOut()
+        {
+            Canvas.ForceUpdateCanvases();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_stage.View.Scroll.content);
+        }
+
+        private Rect Bounds(Component component)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)component.transform).GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+    }
+}

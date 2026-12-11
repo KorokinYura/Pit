@@ -502,6 +502,69 @@ namespace Pit.Tests.Save
             Assert.That(sim.EntityManager.GetComponentData<GroupTactics>(GroupOf(sim, "a")).Mode, Is.EqualTo(GroupTargetMode.Defend));
         }
 
+        [Test]
+        public void ReorderedAndMovedMembers_RoundTripInOrder()
+        {
+            var save = SaveOf(world =>
+            {
+                var (a, b, c) = (world.Hire("a", "warrior"), world.Hire("b", "warrior"), world.Hire("c", "warrior"));
+                var first = world.CreateGroup(a, b);
+                var second = world.CreateGroup(c);
+                world.MoveMember(a, second);
+                world.Reorder(second, a, c);
+                world.MoveMember(b, second);
+            });
+            Assert.That(save.Groups.Count, Is.EqualTo(1), "precondition: the first group emptied");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var members = sim.EntityManager.GetBuffer<GroupMemberEntry>(GroupOf(sim, "a")).AsNativeArray().ToArray().Select(member => member.Character);
+            Assert.That(members, Is.EqualTo(new[] { sim.FindCharacter("a"), sim.FindCharacter("c"), sim.FindCharacter("b") }));
+        }
+
+        [Test]
+        public void GroupName_RoundTrip()
+        {
+            var save = SaveOf(world => world.Rename(world.CreateGroup(world.Hire("a", "warrior")), "Wolves"));
+            Assert.That(save.Groups.Single().Name, Is.EqualTo("Wolves"));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            Assert.That(NameOf(sim, "a"), Is.EqualTo("Wolves"));
+        }
+
+        /// <summary>Names are given in the save's group order; a name another group of the save has is not given again.</summary>
+        [Test]
+        public void OldSave_NoGroupNames_LoadsDefaultsInOrder()
+        {
+            var save = SaveOf(world =>
+            {
+                foreach (string name in new[] { "a", "b", "c" })
+                {
+                    world.CreateGroup(world.Hire(name, "warrior"));
+                }
+            });
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            var groups = olderJson[nameof(SaveGame.Groups)]!.Children<JObject>().ToArray();
+            Assert.That(groups.All(group => group.Remove(nameof(GroupRecord.Name))), Is.True);
+
+            using (var sim = LoadedWorld(olderJson.ToString(), out var report))
+            {
+                Assert.That(report.Warnings, Is.Empty);
+                Assert.That((NameOf(sim, "a"), NameOf(sim, "b"), NameOf(sim, "c")), Is.EqualTo(("Group 1", "Group 2", "Group 3")));
+            }
+
+            groups[1][nameof(GroupRecord.Name)] = " ";
+            groups[2][nameof(GroupRecord.Name)] = "Group 1";
+            using (var sim = LoadedWorld(olderJson.ToString(), out var report))
+            {
+                Assert.That(report.Warnings, Is.Empty);
+                Assert.That((NameOf(sim, "a"), NameOf(sim, "b"), NameOf(sim, "c")), Is.EqualTo(("Group 2", "Group 3", "Group 1")));
+            }
+        }
+
         /// <summary>A save from before the skill bar grew: its slots keep their places and the new ones are empty.</summary>
         [Test]
         public void OldSave_ShorterBar_LoadsPaddedToSlotCount()
@@ -1095,6 +1158,11 @@ namespace Pit.Tests.Save
         private Entity GroupOf(SimTestWorld sim, string characterName)
         {
             return sim.EntityManager.GetComponentData<GroupMember>(sim.FindCharacter(characterName)).Group;
+        }
+
+        private string NameOf(SimTestWorld sim, string characterName)
+        {
+            return sim.EntityManager.GetComponentData<GroupName>(GroupOf(sim, characterName)).Value.ToString();
         }
 
         /// <summary>"a" and "b" in a watched group in the arena; "a" died 3 ticks before the save.</summary>

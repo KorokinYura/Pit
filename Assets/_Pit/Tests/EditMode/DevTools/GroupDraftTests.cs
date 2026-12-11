@@ -66,7 +66,7 @@ namespace Pit.Tests.DevTools
         public void Sync_DropsCharactersThatLeftThePool()
         {
             _draft.Toggle(_a);
-            _commands.CreateGroup(new[] { _a });
+            _commands.CreateGroup(new[] { _a }, GroupTargetMode.Defend, string.Empty);
             _sim.Tick();
 
             _draft.Sync(_reader.Read());
@@ -81,7 +81,7 @@ namespace Pit.Tests.DevTools
             _draft.Toggle(_b);
             _draft.Toggle(_a);
 
-            _commands.CreateGroup(_draft.Take());
+            _commands.CreateGroup(_draft.Take(), GroupTargetMode.Defend, string.Empty);
             _sim.Tick();
 
             var group = _sim.EntityManager.GetComponentData<GroupMember>(_a).Group;

@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3177d6cecb202842ae08a03c209b652, type: 3}
   m_Name: rage_fx
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.EffectAsset
+  DisplayName: Rage
+  Description: Raises Attack.
+  Icon: {fileID: 21300000, guid: 3088de3f028e921469de428119a79c52, type: 3}
   IsDebuff: 0
   DurationTicks: 200
   Modifiers:

@@ -185,6 +185,7 @@ namespace Pit.Save
                 var record = new GroupRecord
                 {
                     Id = entities.GetComponentData<PersistentId>(group).Value,
+                    Name = entities.GetComponentData<GroupName>(group).Value.ToString(),
                     LocationId = LocationIdOf(entities, group, pendingSends),
                     TargetMode = entities.HasComponent<GroupTactics>(group) ? entities.GetComponentData<GroupTactics>(group).Mode : GroupTargetMode.Defend,
                 };

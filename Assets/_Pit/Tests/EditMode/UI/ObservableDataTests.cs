@@ -1,5 +1,5 @@
 using NUnit.Framework;
-using Pit.UI.Common;
+using Pit.Presentation;
 
 namespace Pit.Tests.UI
 {

@@ -1,6 +1,8 @@
 using Pit.Sim.Content;
 using Pit.Sim.Locations;
 using Pit.Sim.Roster;
+using Pit.Sim.Stats;
+using Pit.Sim.Units;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -65,6 +67,23 @@ namespace Pit.Presentation.Map
 
             Read(hasContent, content);
             Changed = IsLocation != wasLocation || (IsLocation && (Index != previousIndex || _contentVersion != previousContentVersion));
+        }
+
+        /// <summary>
+        /// Whether a character is a living unit of the watched group, out in the watched location, as of the newest tick:
+        /// the player can select it and, under manual control, order it.
+        /// </summary>
+        public bool IsLivingMember(Entity character)
+        {
+            var entityManager = _world.EntityManager;
+            return IsLocation
+                && entityManager.HasComponent<GroupMember>(character)
+                && entityManager.GetComponentData<GroupMember>(character).Group == Group
+                && entityManager.HasComponent<LocationId>(character)
+                && entityManager.HasComponent<Dead>(character)
+                && !entityManager.IsComponentEnabled<Dead>(character)
+                && entityManager.HasComponent<Health>(character)
+                && entityManager.GetComponentData<Health>(character).Current > 0;
         }
 
         /// <summary>Reads the observed group's location; the properties still hold the last reading when it starts.</summary>

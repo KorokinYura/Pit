@@ -1,0 +1,47 @@
+using Pit.Commands;
+using Pit.Presentation.Roster;
+using Pit.UI.Common;
+using Pit.UI.Windowing;
+using Unity.Entities;
+
+namespace Pit.UI.Groups
+{
+    /// <summary>Makes the groups window.</summary>
+    public sealed class GroupsWindowFactory : IWindowFactory
+    {
+        private const string Title = "Groups";
+
+        private readonly World _world;
+        private readonly RosterReader _roster;
+        private readonly RosterFocus _focus;
+        private readonly GroupReorders _reorders;
+        private readonly SendableLocations _locations;
+        private readonly ISimCommandSender _commands;
+        private readonly IGroupCommandSender _groupCommands;
+        private readonly UiConfig _config;
+        private readonly Tooltip _tooltip;
+
+        public GroupsWindowFactory(World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiConfig config, Tooltip tooltip)
+        {
+            _world = world;
+            _roster = roster;
+            _focus = focus;
+            _reorders = reorders;
+            _locations = locations;
+            _commands = commands;
+            _groupCommands = groupCommands;
+            _config = config;
+            _tooltip = tooltip;
+        }
+
+        public WindowId Id => WindowId.Groups;
+
+        public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+        {
+            view.SetTitle(Title);
+            var content = view.GetComponent<GroupsWindowView>();
+            content.Attach(_config, _tooltip);
+            return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _commands, _groupCommands);
+        }
+    }
+}

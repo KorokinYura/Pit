@@ -86,6 +86,7 @@ namespace Pit.Tests.Support
             Config.LootSize = 0.4f;
             Config.GroundLayer = "Ground";
             Config.LootOrder = 1;
+            Config.InCombatSeconds = 2f;
             Config.DefaultZoom = 6f;
             Config.MinZoom = 3f;
             Config.MaxZoom = 12f;

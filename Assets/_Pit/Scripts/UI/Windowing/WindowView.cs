@@ -14,7 +14,7 @@ namespace Pit.UI.Windowing
     {
         [Tooltip("The text on the title band.")]
         public TMP_Text Title = null!;
-        [Tooltip("The title band: a character window is dragged by it, so it needs a raycast target (an Image).")]
+        [Tooltip("The title band: the window is dragged by it, so it needs a raycast target (an Image).")]
         public RectTransform TitleBand = null!;
         [Tooltip("The close button; no navigation, so no key presses it.")]
         public Button CloseButton = null!;

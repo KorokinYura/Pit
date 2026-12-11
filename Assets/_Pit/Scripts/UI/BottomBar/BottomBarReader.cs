@@ -1,5 +1,6 @@
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Roster;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -7,7 +8,6 @@ using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
-using Pit.UI.Common;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -22,6 +22,7 @@ namespace Pit.UI.BottomBar
         private readonly EntityManager _entityManager;
         private readonly Selection _selection;
         private readonly ContentAssetIndex _assets;
+        private readonly RosterReader _roster;
         private readonly EntityQuery _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _rules;
@@ -29,11 +30,12 @@ namespace Pit.UI.BottomBar
         // Filled every frame; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
-        public BottomBarReader(World world, Selection selection, ContentAssetIndex assets)
+        public BottomBarReader(World world, Selection selection, ContentAssetIndex assets, RosterReader roster)
         {
             _entityManager = world.EntityManager;
             _selection = selection;
             _assets = assets;
+            _roster = roster;
             // Owned by the world and disposed with it.
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -43,6 +45,7 @@ namespace Pit.UI.BottomBar
 
         public ObservableData<BottomBarSnapshot> Snapshot { get; } = new ObservableData<BottomBarSnapshot>(new BottomBarSnapshot());
 
+        /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
         public void Read()
         {
             _next.Clear();
@@ -76,7 +79,6 @@ namespace Pit.UI.BottomBar
             return _entityManager.Exists(character)
                 && _entityManager.HasComponent<PersistentId>(character)
                 && _entityManager.HasComponent<CharacterName>(character)
-                && _entityManager.HasComponent<Health>(character)
                 && _entityManager.HasComponent<FinalStats>(character)
                 && _entityManager.HasComponent<Control>(character)
                 && _entityManager.HasBuffer<SkillBarSlot>(character)
@@ -90,8 +92,16 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            _next.Health = _entityManager.GetComponentData<Health>(character).Current;
+            // No unit in the hub: a character there is at full health.
+            _next.Health = _entityManager.HasComponent<Health>(character) ? _entityManager.GetComponentData<Health>(character).Current : stats.MaxHp;
             _next.MaxHealth = stats.MaxHp;
+            if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
+            {
+                _next.Level = listed.Level;
+                _next.Xp = listed.Xp;
+                _next.XpToNext = listed.XpToNext;
+            }
+
             _next.Mode = _entityManager.GetComponentData<Control>(character).Mode;
 
             var bar = _entityManager.GetBuffer<SkillBarSlot>(character, true);

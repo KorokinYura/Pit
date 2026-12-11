@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,6 +7,7 @@ using Pit.Presentation;
 using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI;
+using Pit.UI.Windowing;
 using VContainer;
 using VContainer.Unity;
 
@@ -17,6 +19,22 @@ namespace Pit.Tests.UI
         [Test]
         public void UiLoop_RunsAfterPresentationLoop()
         {
+            var loops = LoopsOf<ILateTickable>();
+
+            Assert.That(loops, Has.Member(typeof(PresentationLoop)).And.Member(typeof(UiLoop)));
+            Assert.That(loops.IndexOf(typeof(UiLoop)), Is.GreaterThan(loops.IndexOf(typeof(PresentationLoop))));
+        }
+
+        /// <summary>It takes a press before the EventSystem hands it to the pressed control: VContainer ticks before the scripts' Update.</summary>
+        [Test]
+        public void WindowFocus_RunsInUpdate()
+        {
+            Assert.That(LoopsOf<ITickable>(), Has.Member(typeof(WindowFocus)));
+        }
+
+        /// <summary>The types of the game's entry points of one kind, in order.</summary>
+        private List<Type> LoopsOf<T>() where T : class
+        {
             using var sim = new SimTestWorld();
             using var rig = new PresentationRig();
             using var stage = new UiStage();
@@ -24,11 +42,7 @@ namespace Pit.Tests.UI
             // What PitLifetimeScope installs.
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
             using var container = builder.Build();
-
-            var loops = container.Resolve<IReadOnlyList<ILateTickable>>().Select(loop => loop.GetType()).ToList();
-
-            Assert.That(loops, Has.Member(typeof(PresentationLoop)).And.Member(typeof(UiLoop)));
-            Assert.That(loops.IndexOf(typeof(UiLoop)), Is.GreaterThan(loops.IndexOf(typeof(PresentationLoop))));
+            return container.Resolve<IReadOnlyList<T>>().Select(loop => loop.GetType()).ToList();
         }
     }
 }

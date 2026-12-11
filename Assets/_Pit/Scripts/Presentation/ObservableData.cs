@@ -1,4 +1,4 @@
-namespace Pit.UI.Common
+namespace Pit.Presentation
 {
     /// <summary>
     /// A value a reader writes and a view draws, with no events: the view keeps the version it drew last (0 before the

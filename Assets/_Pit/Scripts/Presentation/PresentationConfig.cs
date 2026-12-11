@@ -92,6 +92,11 @@ namespace Pit.Presentation
         [Tooltip("How long a number stays (seconds of scaled time); it fades out over that time.")]
         public float NumberSeconds;
 
+        [Header("Groups")]
+        [Tooltip("How long a group still shows as in combat after the last tick a living enemy targeted one of its living members (seconds of simulation time), so the icon doesn't flicker between swings.")]
+        [Min(0f)]
+        public float InCombatSeconds;
+
         [Header("Camera")]
         [Tooltip("Orthographic size of the follow camera (half the screen height, in world units) at the start.")]
         public float DefaultZoom;

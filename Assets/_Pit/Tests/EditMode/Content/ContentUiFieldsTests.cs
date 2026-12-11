@@ -13,7 +13,7 @@ using Hash128 = Unity.Entities.Hash128;
 
 namespace Pit.Tests.Content
 {
-    /// <summary>The interface's content fields: every item and character skill has its icon, display name and description, and the simulation never sees them.</summary>
+    /// <summary>The interface's content fields: every item, character skill and effect has its icon, display name and description, every location and class its display name, every class its icon, and the simulation never sees them.</summary>
     public sealed class ContentUiFieldsTests
     {
         private const string AtlasPath = "Assets/_Pit/Art/UI/UiAtlas.spriteatlasv2";
@@ -57,6 +57,40 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void EveryShippedLocationAndClass_HasDisplayName()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var locations = assets.OfType<LocationAsset>().Select(location => (location.name, location.DisplayName)).ToList();
+            var classes = assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.DisplayName)).ToList();
+
+            Assert.That(locations, Is.EquivalentTo(new[] { ("hub", "Hub"), ("field", "Field"), ("cellar", "Cellar") }));
+            Assert.That(classes, Is.EquivalentTo(new[] { ("warrior", "Warrior") }));
+        }
+
+        [Test]
+        public void EveryShippedEffectAndClass_HasItsIcon()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var effects = assets.OfType<EffectAsset>().ToList();
+            Assert.That(effects, Is.Not.Empty);
+            foreach (var effect in effects)
+            {
+                AssertShown(effect.name, effect.Icon, effect.DisplayName, effect.Description);
+            }
+
+            var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
+            var icons = effects.Select(effect => (effect.name, effect.Icon, 10f))
+                .Concat(assets.OfType<ClassAsset>().Select(characterClass => (characterClass.name, characterClass.Icon, 16f)));
+            foreach (var (asset, icon, size) in icons)
+            {
+                Assert.That(icon != null, Is.True, asset);
+                Assert.That(icon!.name, Is.EqualTo(asset), "its own icon");
+                Assert.That(icon.rect.size, Is.EqualTo(new Vector2(size, size)), asset);
+                Assert.That(atlas.CanBindTo(icon), Is.True, asset);
+            }
+        }
+
+        [Test]
         public void Icons_Are32ArtPixels_InUiAtlas()
         {
             var atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(AtlasPath);
@@ -88,6 +122,24 @@ namespace Pit.Tests.Content
                 skill.DisplayName = "";
                 skill.Description = "";
                 skill.Icon = null;
+            }
+
+            foreach (var location in bare.OfType<LocationAsset>())
+            {
+                location.DisplayName = "";
+            }
+
+            foreach (var characterClass in bare.OfType<ClassAsset>())
+            {
+                characterClass.DisplayName = "";
+                characterClass.Icon = null;
+            }
+
+            foreach (var effect in bare.OfType<EffectAsset>())
+            {
+                effect.DisplayName = "";
+                effect.Description = "";
+                effect.Icon = null;
             }
 
             var changed = Copies(shipped);

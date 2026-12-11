@@ -1,5 +1,6 @@
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.GroupPanel;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -26,14 +27,23 @@ namespace Pit.UI
 
         [Header("Text colors")]
         public Color TextColor;
+        [Tooltip("A window's title.")]
+        public Color TitleColor;
         [Tooltip("Bright: stack counts, the page number, health and mana values.")]
         public Color DigitColor;
         [Tooltip("Muted: a slot's hotkey digit.")]
         public Color HotkeyColor;
-        [Tooltip("Not used yet: for the first text of a disabled control (Plan 05 M2).")]
+        [Tooltip("Muted: a group's place in the groups window, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
+
+        [Tooltip("Behind the selected part of a text field's text; translucent.")]
+        public Color SelectionColor;
+
+        [Header("Buttons")]
+        [Tooltip("How far a text button's label goes down with the pressed button.")]
+        public float PressedLabelDrop;
 
         [Header("Slots")]
         [Tooltip("An item slot's background by rarity, indexed by the rarity value divided by 10 (common first).")]
@@ -55,13 +65,30 @@ namespace Pit.UI
         public int SlotsPerPage;
         [Tooltip("How long the reason of a refused action shows, in seconds.")]
         public float RejectionSeconds;
-        [Tooltip("The distance from the bar to its two lines (that reason and the seconds left), and from the screen's left edge to the latter.")]
+        [Tooltip("The distance from the bar to the line over it (that reason or the seconds left), and between the two.")]
         [FormerlySerializedAs("RejectionGap")]
         public float LineGap;
         [Tooltip("How long the seconds left of a skill that isn't ready show after a click on its slot, in seconds.")]
         public float CooldownMessageSeconds;
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
+
+        [Header("Group panel")]
+        [Tooltip("The panel's width.")]
+        public float GroupPanelWidth;
+        [Tooltip("The distance to the screen's edges and the bottom bar.")]
+        public float GroupPanelMargin;
+        [Tooltip("The distance between two groups.")]
+        public float GroupEntrySpacing;
+        [Tooltip("The most effect icons beside a member; the others are counted after them.")]
+        [Min(1)]
+        public int MaxEffectIcons;
+        [Tooltip("From one effect icon to the next.")]
+        public float EffectIconPitch;
+        /// <summary>The room right of the panel for a member's effects: the icons, and two more for the number of the others.</summary>
+        public float GroupEffectsWidth => (MaxEffectIcons + 2) * EffectIconPitch;
+
+        public GroupPanelView GroupPanelPrefab = null!;
 
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]
@@ -72,5 +99,13 @@ namespace Pit.UI
         [Header("Windows")]
         [Tooltip("One prefab per window id.")]
         public WindowPrefab[] WindowPrefabs = new WindowPrefab[0];
+        [Tooltip("A window may be pushed off the screen until only this width of its title, the close button aside, is left to take it back by.")]
+        [Min(1)]
+        public int WindowHandleWidth;
+
+        [Header("Groups window")]
+        [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
+        [Min(1)]
+        public int GroupNameMaxLength;
     }
 }

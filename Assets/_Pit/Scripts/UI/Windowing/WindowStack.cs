@@ -8,8 +8,9 @@ using Object = UnityEngine.Object;
 namespace Pit.UI.Windowing
 {
     /// <summary>
-    /// The open windows, the last opened last, and the only place that opens or closes one. A global window closes the
-    /// open global one; a character window opens once per character and stays where it was put for the session.
+    /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
+    /// closes one. A global window closes the open global one; a character window opens once per character. Every window
+    /// is moved by its title and stays where it was put for the session.
     /// </summary>
     public sealed class WindowStack : IWindowOpener, IDisposable
     {
@@ -17,6 +18,8 @@ namespace Pit.UI.Windowing
         private readonly UiConfig _config;
         private readonly Canvas _canvas;
         private readonly RectTransform _canvasRect;
+        // All windows are in it, so one brought to the front stays under the tooltip and what is dragged.
+        private readonly RectTransform _layer;
         private readonly ViewDestroyer _destroyer;
         private readonly Dictionary<WindowId, IWindowFactory> _factories = new Dictionary<WindowId, IWindowFactory>();
         private readonly Dictionary<(Entity Character, WindowId Id), Vector2> _positions = new Dictionary<(Entity Character, WindowId Id), Vector2>();
@@ -33,6 +36,7 @@ namespace Pit.UI.Windowing
             _config = config;
             _canvas = canvas;
             _canvasRect = (RectTransform)canvas.transform;
+            _layer = CreateLayer();
             _destroyer = destroyer;
             foreach (var factory in factories)
             {
@@ -40,17 +44,13 @@ namespace Pit.UI.Windowing
             }
         }
 
-        /// <summary>Opens a window, or brings the open one to the front (and makes it the newest).</summary>
+        /// <summary>Opens a window, or focuses the open one.</summary>
         public IWindow Open(WindowId id, Entity character = default)
         {
             int index = IndexOf(id, character);
             if (index >= 0)
             {
-                var opened = _open[index];
-                _open.RemoveAt(index);
-                _open.Add(opened);
-                opened.View.BringToFront();
-                return opened.Window;
+                return FocusAt(index);
             }
 
             if (!_factories.TryGetValue(id, out var factory))
@@ -58,7 +58,8 @@ namespace Pit.UI.Windowing
                 throw new InvalidOperationException($"No window factory for {id}; register one in UiInstaller.");
             }
 
-            var view = Object.Instantiate(PrefabOf(id), _canvasRect, false);
+            var view = Object.Instantiate(PrefabOf(id), _layer, false);
+            view.Title.color = _config.TitleColor;
             IWindow window;
             try
             {
@@ -75,10 +76,23 @@ namespace Pit.UI.Windowing
                 CloseGlobal();
             }
 
-            var drag = window.Kind == WindowKind.Character ? MakeMovable(view, id, character) : null;
+            var drag = MakeMovable(view, id, character);
             view.SetClose(() => Close(window));
             _open.Add(new OpenWindow(window, view, drag));
             return window;
+        }
+
+        /// <summary>Brings an open window to the front, as a press on it does; a view of no open window changes nothing.</summary>
+        public void Focus(WindowView view)
+        {
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].View == view)
+                {
+                    FocusAt(i);
+                    return;
+                }
+            }
         }
 
         /// <summary>Closes a window; one that isn't open is left alone.</summary>
@@ -91,8 +105,8 @@ namespace Pit.UI.Windowing
             }
         }
 
-        /// <summary>Closes the window opened last, if any is open.</summary>
-        public void CloseNewest()
+        /// <summary>Closes the focused window, if any is open; the one focused before it is focused next.</summary>
+        public void CloseFocused()
         {
             if (_open.Count > 0)
             {
@@ -149,12 +163,37 @@ namespace Pit.UI.Windowing
             {
                 CloseAt(_open.Count - 1);
             }
+
+            if (_layer != null)
+            {
+                _destroyer.Destroy(_layer.gameObject);
+            }
+        }
+
+        private RectTransform CreateLayer()
+        {
+            var layer = (RectTransform)new GameObject("Windows", typeof(RectTransform)).transform;
+            layer.gameObject.layer = _canvas.gameObject.layer;
+            layer.SetParent(_canvasRect, false);
+            layer.anchorMin = Vector2.zero;
+            layer.anchorMax = Vector2.one;
+            layer.sizeDelta = Vector2.zero;
+            return layer;
+        }
+
+        private IWindow FocusAt(int index)
+        {
+            var focused = _open[index];
+            _open.RemoveAt(index);
+            _open.Add(focused);
+            focused.View.BringToFront();
+            return focused.Window;
         }
 
         private WindowDrag MakeMovable(WindowView view, WindowId id, Entity character)
         {
             var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
-            drag.Attach(view.Rect, _canvas, position => _positions[(character, id)] = position);
+            drag.Attach(view, _canvas, _config.WindowHandleWidth, position => _positions[(character, id)] = position);
             if (_positions.TryGetValue((character, id), out var lastPosition))
             {
                 view.Rect.anchoredPosition = lastPosition;
@@ -165,7 +204,7 @@ namespace Pit.UI.Windowing
         }
 
         /// <summary>
-        /// When the canvas changed size (the screen or the scale did), brings the movable windows back onto it, once the
+        /// When the canvas changed size (the screen or the scale did), brings the windows back onto it, once the
         /// size has held for a frame: the scaler applies a new scale only when the canvas renders, so a resize across a
         /// scale step passes through a canvas of the wrong size that would pull the windows in for good.
         /// </summary>
@@ -182,10 +221,7 @@ namespace Pit.UI.Windowing
             _fittedCanvasSize = size;
             foreach (var open in _open)
             {
-                if (open.Drag != null)
-                {
-                    open.Drag.KeepOnScreen();
-                }
+                open.Drag.KeepOnScreen();
             }
         }
 
@@ -254,7 +290,7 @@ namespace Pit.UI.Windowing
 
         private readonly struct OpenWindow
         {
-            public OpenWindow(IWindow window, WindowView view, WindowDrag? drag)
+            public OpenWindow(IWindow window, WindowView view, WindowDrag drag)
             {
                 Window = window;
                 View = view;
@@ -265,8 +301,7 @@ namespace Pit.UI.Windowing
 
             public WindowView View { get; }
 
-            /// <summary>Set on a movable window.</summary>
-            public WindowDrag? Drag { get; }
+            public WindowDrag Drag { get; }
         }
     }
 }

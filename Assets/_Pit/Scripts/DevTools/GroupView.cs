@@ -68,7 +68,7 @@ namespace Pit.DevTools
 
         public void Show(GroupRow row)
         {
-            _title.text = $"{string.Join(", ", row.MemberNames)} · {row.Place}{(row.IsWatched ? " · watched" : string.Empty)}";
+            _title.text = $"{row.Name}: {string.Join(", ", row.MemberNames)} · {row.Place}{(row.IsWatched ? " · watched" : string.Empty)}";
             Root.EnableInClassList(WatchedClass, row.IsWatched);
             Rejoin.SetEnabled(row.IsInLocation && row.HasDead);
             foreach (var (mode, button) in Modes)

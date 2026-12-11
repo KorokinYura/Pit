@@ -14,7 +14,7 @@ namespace Pit.Sim.Roster
     /// request for another group in the same tick still wins, as the hub view is applied first.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
-    [UpdateAfter(typeof(CreateGroupSystem))]
+    [UpdateAfter(typeof(ReorderGroupSystem))]
     public partial struct DisbandGroupSystem : ISystem
     {
         private EntityQuery _requests;

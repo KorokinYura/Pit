@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace Pit.UI.Common
+{
+    /// <summary>While the pointer is over it, says in the tooltip what it is and does.</summary>
+    public sealed class HoverTip : PointerTip
+    {
+        private string _name = "";
+        private string _description = "";
+
+        /// <summary>Once, before it is shown.</summary>
+        /// <param name="beside">The rect the tooltip stands right of; null for over this one.</param>
+        public void Attach(Tooltip tooltip, string name, string description, RectTransform? beside = null)
+        {
+            Wire(tooltip, beside);
+            Say(name, description);
+        }
+
+        public void Say(string name, string description)
+        {
+            _name = name;
+            _description = description;
+            Refresh();
+        }
+
+        protected override bool TryDescribe(out string name, out string description)
+        {
+            name = _name;
+            description = _description;
+            return true;
+        }
+    }
+}

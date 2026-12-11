@@ -275,6 +275,62 @@ namespace Pit.Tests.Presentation
             LogAssert.NoUnexpectedReceived();
         }
 
+        [Test]
+        public void LocationAndClassNames_FallBackToKey_WarnOnce()
+        {
+            var field = Create<LocationAsset>("field");
+            field.DisplayName = "Green field";
+            var warrior = Create<ClassAsset>("warrior");
+            warrior.DisplayName = "Warrior";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { field, warrior, Create<LocationAsset>("twin"), Create<ClassAsset>("twin") });
+            var index = new ContentAssetIndex(catalog);
+            var twin = new ContentId("twin");
+            var unknown = new ContentId("no_such_asset");
+
+            Assert.That(index.LocationName(new ContentId("field")), Is.EqualTo("Green field"));
+            Assert.That(index.ClassName(new ContentId("warrior")), Is.EqualTo("Warrior"));
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("location 'twin'"));
+            LogAssert.Expect(LogType.Warning, new Regex("class 'twin'"));
+            LogAssert.Expect(LogType.Warning, new Regex(unknown.Value.ToString()));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.LocationName(twin), Is.EqualTo("twin"));
+                Assert.That(index.ClassName(twin), Is.EqualTo("twin"));
+                Assert.That(index.LocationName(unknown), Is.EqualTo(unknown.ToString()), "no asset, so no key to show");
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        [Test]
+        public void Effects_NameIconAndKind_FallBackWhenMissing()
+        {
+            var poison = Create<EffectAsset>("poison");
+            poison.DisplayName = "Poison";
+            poison.Description = "Hurts.";
+            poison.IsDebuff = true;
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { poison, Create<EffectAsset>("nameless"), Create<ClassAsset>("warrior") });
+            var index = new ContentAssetIndex(catalog);
+            var id = new ContentId("poison");
+            var unknown = new ContentId("no_such_effect");
+
+            Assert.That(index.EffectName(id), Is.EqualTo("Poison"));
+            Assert.That(index.EffectDescription(id), Is.EqualTo("Hurts."));
+            Assert.That(index.IsDebuff(id), Is.True);
+            Assert.That(index.EffectIcon(id), Is.Null, "none given");
+            Assert.That(index.ClassIcon(new ContentId("warrior")), Is.Null);
+            LogAssert.Expect(LogType.Warning, new Regex("effect 'nameless'"));
+            Assert.That(index.EffectName(new ContentId("nameless")), Is.EqualTo("nameless"));
+            Assert.That(index.IsDebuff(unknown), Is.False);
+            Assert.That(index.EffectDescription(unknown), Is.Empty);
+            Assert.That(index.EffectIcon(unknown), Is.Null);
+            Assert.That(index.ClassIcon(unknown), Is.Null);
+        }
+
         /// <summary>The bottom bar reads names every frame.</summary>
         [TestCase("Sharp twin")]
         [TestCase("")]

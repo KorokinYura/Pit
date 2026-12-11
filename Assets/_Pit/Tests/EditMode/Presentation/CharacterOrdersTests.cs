@@ -5,6 +5,7 @@ using Pit.Presentation.Map;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -139,6 +140,70 @@ namespace Pit.Tests.Presentation
             _sim.Tick();
 
             Assert.That(ModeOf(_hero), Is.EqualTo(ControlMode.Auto));
+        }
+
+        [Test]
+        public void TakesOrders_HubCharacterOnManual_False()
+        {
+            var pooled = ManualInHub();
+            Assert.That(_orders.TakesOrders(pooled), Is.False, "the arena watched");
+
+            WatchHub();
+
+            Assert.That(_orders.TakesOrders(pooled), Is.False, "the hub view");
+        }
+
+        [Test]
+        public void TakesOrders_UnwatchedGroupOrDead_False()
+        {
+            _sim.SetControlMode(_hero, ControlMode.Manual);
+            Assert.That(_orders.TakesOrders(_hero), Is.True, "precondition");
+
+            WatchHub();
+            Assert.That(_orders.TakesOrders(_hero), Is.False, "its group is not watched");
+
+            _sim.Observe(_sim.EntityManager.GetComponentData<GroupMember>(_hero).Group);
+            _watched.Refresh();
+            Assert.That(_orders.TakesOrders(_hero), Is.True, "precondition: watched again");
+            _sim.EntityManager.SetComponentEnabled<Dead>(_hero, true);
+            Assert.That(_orders.TakesOrders(_hero), Is.False, "dead");
+        }
+
+        [Test]
+        public void UseSlot_HubCharacter_SendsNothing()
+        {
+            var pooled = ManualInHub();
+            WatchHub();
+
+            _orders.UseSlot(pooled, 0, BattleCry());
+
+            Assert.That(_sim.CountEntitiesWith<UseSkillBarSlotRequest>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ToggleAuto_HubCharacter_Sends()
+        {
+            var pooled = ManualInHub();
+            WatchHub();
+
+            _orders.ToggleAuto(pooled);
+            _sim.Tick();
+
+            Assert.That(ModeOf(pooled), Is.EqualTo(ControlMode.Auto));
+        }
+
+        private Entity ManualInHub()
+        {
+            var pooled = _sim.Hire("pooled", "warrior");
+            _sim.SetControlMode(pooled, ControlMode.Manual);
+            Assert.That(ModeOf(pooled), Is.EqualTo(ControlMode.Manual), "precondition");
+            return pooled;
+        }
+
+        private void WatchHub()
+        {
+            _sim.Observe(Entity.Null);
+            _watched.Refresh();
         }
 
         private SkillBarSlot BattleCry()

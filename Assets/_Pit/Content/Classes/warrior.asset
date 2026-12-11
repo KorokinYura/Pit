@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: de68149687796c94ca5ca64405685419, type: 3}
   m_Name: warrior
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.ClassAsset
+  DisplayName: Warrior
+  Icon: {fileID: 21300000, guid: a4f19e36b31c38341b5a9d3988011c32, type: 3}
   IsStarter: 1
   BaseStats:
     MaxHp: 100
