@@ -9,7 +9,8 @@ namespace Pit.UI.Windowing
 {
     /// <summary>
     /// The open windows, the last opened last, and the only place that opens or closes one. A global window closes the
-    /// open global one; a character window opens once per character and stays where it was put for the session.
+    /// open global one; a character window opens once per character. Every window is moved by its title and stays where it
+    /// was put for the session.
     /// </summary>
     public sealed class WindowStack : IWindowOpener, IDisposable
     {
@@ -76,7 +77,7 @@ namespace Pit.UI.Windowing
                 CloseGlobal();
             }
 
-            var drag = window.Kind == WindowKind.Character ? MakeMovable(view, id, character) : null;
+            var drag = MakeMovable(view, id, character);
             view.SetClose(() => Close(window));
             _open.Add(new OpenWindow(window, view, drag));
             return window;
@@ -166,7 +167,7 @@ namespace Pit.UI.Windowing
         }
 
         /// <summary>
-        /// When the canvas changed size (the screen or the scale did), brings the movable windows back onto it, once the
+        /// When the canvas changed size (the screen or the scale did), brings the windows back onto it, once the
         /// size has held for a frame: the scaler applies a new scale only when the canvas renders, so a resize across a
         /// scale step passes through a canvas of the wrong size that would pull the windows in for good.
         /// </summary>
@@ -183,10 +184,7 @@ namespace Pit.UI.Windowing
             _fittedCanvasSize = size;
             foreach (var open in _open)
             {
-                if (open.Drag != null)
-                {
-                    open.Drag.KeepOnScreen();
-                }
+                open.Drag.KeepOnScreen();
             }
         }
 
@@ -255,7 +253,7 @@ namespace Pit.UI.Windowing
 
         private readonly struct OpenWindow
         {
-            public OpenWindow(IWindow window, WindowView view, WindowDrag? drag)
+            public OpenWindow(IWindow window, WindowView view, WindowDrag drag)
             {
                 Window = window;
                 View = view;
@@ -266,8 +264,7 @@ namespace Pit.UI.Windowing
 
             public WindowView View { get; }
 
-            /// <summary>Set on a movable window.</summary>
-            public WindowDrag? Drag { get; }
+            public WindowDrag Drag { get; }
         }
     }
 }

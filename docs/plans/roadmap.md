@@ -62,7 +62,7 @@ Yura (2026-12-07): built before Plan 05, so the UI is built once for the new rul
 
 ## Plan 05 — UI and hub
 
-Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan's header and `docs/design/`): a pixel-art interface and icons like Stoneshard's, built on **uGUI** (the debug panel moves to it too); movable character windows and fixed global windows; a bottom bar with the selected character's skills and items; the hub a village with buildings where villagers and the player's characters walk; no trainer (skills learned anywhere); enhancement from the inventory in its own window, also in a location. The items below are the roadmap's list; the plan places each in a task.
+Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan's header and `docs/design/`): a pixel-art interface and icons like Stoneshard's, built on **uGUI** (the debug panel moves to it too); movable character windows and global windows (these movable too since 2026-12-11); a bottom bar with the selected character's skills and items; the hub a village with buildings where villagers and the player's characters walk; no trainer (skills learned anywhere); enhancement from the inventory in its own window, also in a location. The items below are the roadmap's list; the plan places each in a task.
 
 - Group panel (HP bars, "in combat" icon, click to watch), moved here from Plan 04 so it is built once on the window architecture (Yura, 2026-12-07). Done (Plan 05 M2).
 - Window architecture (from Cradle) with VContainer, on uGUI (Yura, 2026-12-09); the hub as an isometric village with clickable buildings (Yura, 2026-12-09).

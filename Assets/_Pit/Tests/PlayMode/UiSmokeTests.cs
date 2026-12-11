@@ -6,6 +6,8 @@ using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Sim.Content;
+using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.UI;
@@ -14,6 +16,7 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Windowing;
+using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -314,6 +317,113 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>
+        /// The real mouse drags the groups window by its title, not by its body: the drag ends the typing of a name, as any
+        /// click outside the field does. A pool character is then dragged onto a tile of the moved window.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator GroupsWindow_MovedByItsTitle_TakesDropsThere()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var windows = container.Resolve<WindowStack>();
+            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            // Owned by the world and disposed with it.
+            var renames = entityManager.CreateEntityQuery(ComponentType.ReadOnly<RenameGroupRequest>());
+            var moves = entityManager.CreateEntityQuery(ComponentType.ReadOnly<MoveMemberRequest>());
+            var wallets = entityManager.CreateEntityQuery(ComponentType.ReadWrite<PlayerWallet>());
+            var wallet = wallets.GetSingleton<PlayerWallet>();
+            var characters = entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<GroupMember>());
+            var recruit = Entity.Null;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                debugPanel.style.display = DisplayStyle.None;
+                wallets.SetSingleton(new PlayerWallet { Gold = long.MaxValue / 2 });
+                var known = AllOf(characters);
+                container.Resolve<ISimCommandSender>().Hire("Recruit", new ContentId("warrior"));
+                Time.timeScale = 1f;
+                float deadline = Time.realtimeSinceStartup + ControlSeconds;
+                while (characters.CalculateEntityCount() == known.Length && Time.realtimeSinceStartup < deadline)
+                {
+                    yield return null;
+                }
+
+                Time.timeScale = 0f;
+                recruit = AllOf(characters).Except(known).Single();
+                yield return null;
+                yield return Press(Key.G);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                var frame = view.GetComponent<WindowView>();
+                yield return Click(mouse, CenterOf(view.Tiles[0]));
+                yield return null;
+                var field = view.Settings.Name.Field;
+                yield return Click(mouse, CenterOf(field));
+                field.text = "Scouts";
+
+                // The whole window stays on the batchmode screen.
+                var offset = new Vector2(64f, -48f);
+                var start = frame.Rect.position;
+                var title = CenterOf(frame.TitleBand);
+                yield return Drag(mouse, title, title + offset);
+                Assert.That(Vector2.Distance(frame.Rect.position, (Vector2)start + offset), Is.LessThan(1f), "moved with the mouse");
+                Assert.That(field.isFocused, Is.False, "the typing ended");
+                Assert.That(renames.CalculateEntityCount(), Is.EqualTo(1), "and renamed, as by any click outside the field");
+
+                yield return Click(mouse, CenterOf(view.PoolTile));
+                yield return null;
+                var place = frame.Rect.position;
+                foreach (var part in new Component[] { view.Pool, view.PoolTile, frame.CloseButton })
+                {
+                    yield return Drag(mouse, CenterOf(part), CenterOf(part) + Vector2.left * 40f);
+                    Assert.That(frame.Rect.position, Is.EqualTo(place), part.name);
+                }
+
+                var row = view.Pool.Rows.Single(candidate => candidate.isActiveAndEnabled && candidate.Drawn.Character == recruit);
+                var tile = view.Tiles[0];
+                var from = CenterOf(row);
+                var to = CenterOf(tile);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = from });
+                yield return null;
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = from }.WithButton(MouseButton.Left));
+                yield return null;
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = to }.WithButton(MouseButton.Left));
+                yield return null;
+                yield return null;
+                Assert.That(view.DragLabel.gameObject.activeInHierarchy, Is.True);
+                Assert.That(Vector2.Distance(view.DragLabel.position, to), Is.LessThan(1f), "the name is at the pointer");
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = to });
+                yield return null;
+                yield return null;
+
+                Assert.That(moves.CalculateEntityCount(), Is.EqualTo(1));
+                var move = moves.GetSingleton<MoveMemberRequest>();
+                Assert.That(move.Character, Is.EqualTo(recruit));
+                Assert.That(move.ToGroup, Is.EqualTo(tile.Group));
+                Assert.That(frame.Rect.position, Is.EqualTo(place), "a character's drag moves no window");
+            }
+            finally
+            {
+                debugPanel.style.display = DisplayStyle.Flex;
+                while (windows.IsOpen(WindowId.Groups))
+                {
+                    windows.CloseNewest();
+                }
+
+                InputSystem.RemoveDevice(mouse);
+                entityManager.DestroyEntity(renames);
+                entityManager.DestroyEntity(moves);
+                if (entityManager.Exists(recruit))
+                {
+                    entityManager.DestroyEntity(recruit);
+                }
+
+                wallets.SetSingleton(wallet);
+            }
+        }
+
         /// <summary>Esc, through the input action, closes the window opened last. The UI loop runs over a stack of test windows.</summary>
         [UnityTest]
         public IEnumerator Esc_ClosesTheNewestWindow()
@@ -369,6 +479,12 @@ namespace Pit.Tests.PlayMode
             Assert.That(hits, Has.Count.GreaterThanOrEqualTo(2), "the panel and the cover are both there");
             Assert.That(hits[0].module, Is.InstanceOf<PanelRaycaster>(), "the panel is on top");
             Assert.That(hits.Exists(hit => hit.gameObject == cover), Is.True);
+        }
+
+        private Entity[] AllOf(EntityQuery query)
+        {
+            using var entities = query.ToEntityArray(Allocator.Temp);
+            return entities.ToArray();
         }
 
         private IEnumerator StartPaused()

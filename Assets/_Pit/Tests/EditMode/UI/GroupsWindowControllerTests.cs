@@ -59,6 +59,38 @@ namespace Pit.Tests.UI
             Assert.That(windows.IsOpen(WindowId.Groups), Is.True);
         }
 
+        /// <summary>Closed by its X, by Esc (the newest window) or by another global window.</summary>
+        [Test]
+        public void MovedWindow_ReopensWhereItWas()
+        {
+            using var ui = new UiStage();
+            ui.UseShippedWindows();
+            var shipped = ui.Config.WindowPrefabs;
+            var other = ui.Add(1010, WindowKind.Global);
+            ui.Config.WindowPrefabs = shipped.Concat(ui.Config.WindowPrefabs).ToArray();
+            var panel = _stage.Panel;
+            panel.Refresh();
+            using var windows = ui.CreateStack(new GroupsWindowFactory(panel.Sim.World, panel.Roster, panel.Focus, panel.Reorders, panel.Locations, panel.Orders, panel.GroupOrders, ui.Config, panel.Tooltip));
+            var view = OpenIn(ui, windows);
+            Assert.That(view.Rect.anchoredPosition, Is.EqualTo(Vector2.zero), "in the middle the first time");
+            ui.DragTitle(view, new Vector2(120f, 80f));
+            var place = new Vector2(120f, 80f) / UiStage.Scale;
+            Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place));
+
+            view.CloseButton.onClick.Invoke();
+            view = OpenIn(ui, windows);
+            Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after its X");
+
+            windows.CloseNewest();
+            view = OpenIn(ui, windows);
+            Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after Esc");
+
+            windows.Open(other);
+            Assert.That(windows.IsOpen(WindowId.Groups), Is.False);
+            view = OpenIn(ui, windows);
+            Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after another global window");
+        }
+
         [Test]
         public void GroupsButton_OpensTheWindow()
         {
@@ -1249,6 +1281,12 @@ namespace Pit.Tests.UI
         {
             _stage.BeginDrag(MemberRow(character));
             DropAtPlace(_stage.View.Settings.Members, character, place);
+        }
+
+        private WindowView OpenIn(UiStage ui, WindowStack windows)
+        {
+            windows.Open(WindowId.Groups);
+            return ui.Canvas.GetComponentInChildren<GroupsWindowView>().GetComponent<WindowView>();
         }
 
         private void AssertOrder(params Entity[] members)

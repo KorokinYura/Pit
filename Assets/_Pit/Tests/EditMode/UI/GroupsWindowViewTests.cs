@@ -547,6 +547,95 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False, "gone under the pointer");
         }
 
+        [Test]
+        public void GroupsWindow_MovedByItsTitle()
+        {
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["window"]!["titleBand"]!;
+            _stage.Sim.Rename(_stage.Panel.CreateGroup(1), "The long and winding name");
+            _stage.Open();
+            LayOut();
+            var frame = _stage.View.GetComponent<WindowView>();
+            var window = Bounds(frame);
+            var band = Bounds(frame.TitleBand);
+            Assert.That(window.yMax - band.yMax, Is.EqualTo((float)manifest["y"]!).Within(0.01f));
+            Assert.That(band.height, Is.EqualTo((float)manifest["h"]!).Within(0.01f));
+            Assert.That(Holds(window, band), Is.True);
+            Assert.That(band.Overlaps(Bounds(frame.Content)), Is.False, "nothing but the title");
+            Assert.That(frame.TitleBand.GetComponent<Graphic>(), Is.Not.Null, "the pointer finds it");
+            Assert.That(frame.TitleBand.GetComponent<Graphic>().raycastTarget, Is.True);
+            Assert.That(frame.CloseButton.transform.IsChildOf(frame.TitleBand), Is.False, "a drag of the button is none of the title");
+            Assert.That(frame.CloseButton.transform.GetSiblingIndex(), Is.GreaterThan(frame.TitleBand.GetSiblingIndex()), "the button is over it");
+            var view = _stage.View;
+            var parts = new Component[] { frame, view.PoolTile, view.Pool, view.AddTile };
+            var before = parts.Select(Bounds).ToArray();
+
+            _stage.Panel.Ui.DragTitle(frame, new Vector2(40f, -60f));
+
+            var moved = new Vector2(40f, -60f) / UiStage.Scale;
+            for (int i = 0; i < parts.Length; i++)
+            {
+                Assert.That(Vector2.Distance(Bounds(parts[i]).min, before[i].min + moved), Is.Zero.Within(0.01f), parts[i].name);
+            }
+
+            var tile = _stage.Tiles[0];
+            _stage.Panel.Hover(tile);
+            var tooltip = Bounds(_stage.Panel.Tooltip);
+            Assert.That(tooltip.xMin, Is.EqualTo(Bounds(tile).xMin).Within(1f), "its tooltip is over it there");
+            Assert.That(tooltip.yMin, Is.EqualTo(Bounds(tile).yMax + _stage.Panel.Ui.Config.TooltipGap).Within(1f));
+        }
+
+        /// <summary>Whatever takes the pointer in the window, only a drag of the title moves it.</summary>
+        [Test]
+        public void BodyDrag_DoesNotMoveTheWindow()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            _stage.HirePool("one");
+            _stage.Open();
+            var view = _stage.View;
+            Assert.That(view.Pool.isActiveAndEnabled, Is.True);
+            AssertBodyDragMovesNothing();
+
+            _stage.Click(view.AddTile.Control);
+            _stage.Panel.Refresh();
+            _stage.Click(view.Create.Candidates.Rows[0]);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Shown(view.Create.Members), Is.Not.Empty, "the create view with a chosen one");
+            AssertBodyDragMovesNothing();
+
+            _stage.Click(_stage.Tile(group));
+            _stage.Panel.Refresh();
+            Assert.That(view.Settings.isActiveAndEnabled, Is.True);
+            AssertBodyDragMovesNothing();
+
+            _stage.Click(view.Settings.SendButton);
+            _stage.Panel.Refresh();
+            Assert.That(view.Locations.isActiveAndEnabled, Is.True);
+            AssertBodyDragMovesNothing();
+        }
+
+        /// <summary>Drags each shown thing that takes the pointer, except the title.</summary>
+        private void AssertBodyDragMovesNothing()
+        {
+            var frame = _stage.View.GetComponent<WindowView>();
+            var position = frame.Rect.anchoredPosition;
+            foreach (var graphic in frame.GetComponentsInChildren<Graphic>().Where(graphic => graphic.raycastTarget && graphic.transform != frame.TitleBand))
+            {
+                var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+                var dragged = ExecuteEvents.GetEventHandler<IDragHandler>(graphic.gameObject);
+                Assert.That(dragged != frame.TitleBand.gameObject, Is.True, graphic.name);
+                if (dragged == null)
+                {
+                    continue;
+                }
+
+                ExecuteEvents.Execute(dragged, pointer, ExecuteEvents.beginDragHandler);
+                pointer.position = new Vector2(40f, -60f);
+                ExecuteEvents.Execute(dragged, pointer, ExecuteEvents.dragHandler);
+                ExecuteEvents.Execute(dragged, pointer, ExecuteEvents.endDragHandler);
+                Assert.That(frame.Rect.anchoredPosition, Is.EqualTo(position), graphic.name);
+            }
+        }
+
         /// <summary>The sizes the art manifest's groups window block says.</summary>
         [Test]
         public void Layout_AsTheManifestSays()

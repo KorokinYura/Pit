@@ -8,6 +8,7 @@ using TMPro;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -94,6 +95,15 @@ namespace Pit.Tests.Support
         public WindowStack CreateStack(params IWindowFactory[] more)
         {
             return new WindowStack(World, Config, Canvas, new ViewDestroyer(), _factories.Concat(more));
+        }
+
+        /// <summary>Drags a window by its title over this many screen pixels.</summary>
+        public void DragTitle(WindowView window, Vector2 screenDelta, PointerEventData.InputButton button = PointerEventData.InputButton.Left)
+        {
+            var pointer = new PointerEventData(null) { button = button, pressPosition = new Vector2(5f, 5f), position = new Vector2(5f, 5f) };
+            ExecuteEvents.Execute(window.TitleBand.gameObject, pointer, ExecuteEvents.beginDragHandler);
+            pointer.position += screenDelta;
+            ExecuteEvents.Execute(window.TitleBand.gameObject, pointer, ExecuteEvents.dragHandler);
         }
 
         public void Dispose()

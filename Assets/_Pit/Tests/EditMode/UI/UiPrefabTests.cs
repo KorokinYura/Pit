@@ -96,6 +96,21 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<GroupsWindowView>(), Is.Not.Null);
         }
 
+        /// <summary>The title moves the window, and the close button doesn't.</summary>
+        [Test]
+        public void Windows_AreMovedByTheirTitle()
+        {
+            var windows = Config().WindowPrefabs;
+            Assert.That(windows, Is.Not.Empty);
+            foreach (var window in windows)
+            {
+                var view = window.Prefab;
+                var graphic = view.TitleBand.GetComponent<Graphic>();
+                Assert.That(graphic != null && graphic.raycastTarget, Is.True, $"{view.name}: the pointer finds the title");
+                Assert.That(view.CloseButton.transform.IsChildOf(view.TitleBand), Is.False, view.name);
+            }
+        }
+
         [Test]
         public void SlotsMadeAtRunTime_TakeNoKeyboardFocus()
         {
@@ -116,8 +131,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<GroupsWindowView>() != null)
             {
-                // The frame, the tiles row and the five lists, with the six's scrollbars' tracks.
-                return new[] { "GroupsWindow", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
+                // The frame and its title, the tiles row and the five lists, with the six's scrollbars' tracks.
+                return new[] { "GroupsWindow", "TitleBand", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
