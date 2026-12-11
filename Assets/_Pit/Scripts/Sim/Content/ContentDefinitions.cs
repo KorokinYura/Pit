@@ -54,19 +54,19 @@ namespace Pit.Sim.Content
         public string BasicAttackSkill = string.Empty;
         /// <summary>Known from the hire; never passive.</summary>
         public List<string> Skills = new List<string>();
-        /// <summary>Learned later in the hub; none of them is also in <see cref="Skills"/>.</summary>
+        /// <summary>Learned later; none of them is also in <see cref="Skills"/>.</summary>
         public List<LearnableSkillDefinition> Learnable = new List<LearnableSkillDefinition>();
         /// <summary>Main-slot equipment a new character of the class starts wearing; at most one item per slot.</summary>
         public List<string> StartingGear = new List<string>();
     }
 
-    /// <summary>A skill a class learns in the hub: free when it costs no gold and needs no book.</summary>
+    /// <summary>A skill a class learns: free when it costs no gold and needs no book.</summary>
     public sealed class LearnableSkillDefinition
     {
         public string Skill = string.Empty;
         public int Level = 1;
         public int GoldCost;
-        /// <summary>A SkillBook item taken from the stash; null for none.</summary>
+        /// <summary>A SkillBook item taken from the character's inventory, or from the stash in the hub; null for none.</summary>
         public string? Book;
     }
 

@@ -255,8 +255,8 @@ namespace Pit.Tests.Save
             Assert.That(RejectionReasons(sim), Is.EquivalentTo(new[]
             {
                 "Items can only be bought into an inventory in the hub.",
-                "Items can only be enhanced in the hub.",
-                "Skills can only be learned in the hub.",
+                "A dead character takes no item orders.",
+                "A dead character can't learn skills.",
             }));
             Assert.That(sim.Gold, Is.EqualTo(1000));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(dead).AsNativeArray().ToArray(), Is.EqualTo(inventory));

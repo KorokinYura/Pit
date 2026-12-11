@@ -75,7 +75,7 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 - Moving a character between groups: the design promises it (characters and progression), but there was no command for it (Yura, 2026-12-06). Done (Plan 05 M2).
-- UX question for right-click equip (Plan 03 review): a one-handed weapon equipped while a two-handed one is held goes into the empty off hand and unequips the two-handed one, leaving the main hand empty; the player probably expects it in the main hand.
+- UX question for right-click equip (Plan 03 review): a one-handed weapon equipped while a two-handed one is held goes into the empty off hand and unequips the two-handed one, leaving the main hand empty; the player probably expects it in the main hand. Done (Plan 05 M3): it goes into the main hand.
 
 ### Tech debt from the Plan 03 review
 

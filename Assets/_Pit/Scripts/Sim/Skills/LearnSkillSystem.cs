@@ -12,9 +12,10 @@ using Unity.Entities;
 namespace Pit.Sim.Skills
 {
     /// <summary>
-    /// Teaches skills in the hub. Rejects a non-character, a character outside the hub or dead, a skill its class can't learn, a
-    /// known skill, a level below the requirement, gold below the cost, or a book missing from the stash. Otherwise pays
-    /// the gold, takes one book from the stash and appends the skill to KnownSkill; a passive skill also adds its empty
+    /// Teaches skills, in the hub and in a location. Rejects a non-character, a dead character, a skill its class can't
+    /// learn, a known skill, a level below the requirement, gold below the cost, or a missing book. Otherwise pays the
+    /// gold, takes one book (the character's own first, else the stash's while the character is in the hub; a locked
+    /// stack too) and appends the skill to KnownSkill; a passive skill also adds its empty
     /// inventory slots and flags the permanent stats for its modifiers. A learned active skill is not put on the bar.
     /// Requests are applied by character PersistentId, then skill id.
     /// </summary>
@@ -67,9 +68,9 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                if (!containers.TakesHubActions(inventory, fallen))
+                if (containers.IsFallen(character, fallen))
                 {
-                    rejections.Reject("Skills can only be learned in the hub.");
+                    rejections.Reject("A dead character can't learn skills.");
                     continue;
                 }
 
@@ -102,17 +103,25 @@ namespace Pit.Sim.Skills
                     continue;
                 }
 
-                var stashItems = containers.GetInventory(stash, content);
-                if (!learnable.BookItemId.IsNone && stashItems.CountOf(learnable.BookItemId) < 1)
+                var bookSource = containers.GetInventory(inventory, content);
+                if (!learnable.BookItemId.IsNone && bookSource.CountOf(learnable.BookItemId) < 1)
                 {
-                    rejections.Reject("The skill book is missing from the stash.");
-                    continue;
+                    if (containers.IsReachable(stash, character))
+                    {
+                        bookSource = containers.GetInventory(stash, content);
+                    }
+
+                    if (bookSource.CountOf(learnable.BookItemId) < 1)
+                    {
+                        rejections.Reject("The skill book is missing.");
+                        continue;
+                    }
                 }
 
                 wallet.Gold -= learnable.GoldCost;
                 if (!learnable.BookItemId.IsNone)
                 {
-                    stashItems.TryRemove(learnable.BookItemId, 1);
+                    bookSource.TryRemove(learnable.BookItemId, 1);
                 }
 
                 known.Add(new KnownSkill { SkillId = request.SkillId });

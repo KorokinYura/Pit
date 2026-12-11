@@ -185,12 +185,11 @@ namespace Pit.Tests.Integration
             sim.Learn(hero, "pack_mule");
             sim.Buy("general_store", "iron_sword", 1, inventory);
             sim.Buy("general_store", "iron_helmet", 1, inventory);
-            var stash = sim.InventoryOf(sim.Stash);
-            sim.Buy("general_store", "armor_scroll", 1, stash);
+            sim.Buy("general_store", "armor_scroll", 1, inventory);
             int helmetSlot = EquipmentIndex(EquipmentSlotKind.Helmet);
             sim.MoveItem(inventory, SlotIndex(sim, hero, "iron_sword"), sim.EquipmentOf(hero), EquipmentIndex(EquipmentSlotKind.MainHand));
             sim.MoveItem(inventory, SlotIndex(sim, hero, "iron_helmet"), sim.EquipmentOf(hero), helmetSlot);
-            sim.Enhance(sim.EquipmentOf(hero), helmetSlot, stash, SlotIndex(sim, sim.Stash, "armor_scroll"));
+            sim.Enhance(sim.EquipmentOf(hero), helmetSlot, inventory, SlotIndex(sim, hero, "armor_scroll"));
 
             sim.Give(sim.Stash, "long_sword_blade", 1);
             sim.Give(sim.Stash, "iron_ore", 3);

@@ -236,6 +236,24 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Defense, Is.EqualTo(6));
         }
 
+        /// <summary>An automatic slot (a right click) for a one-handed weapon is the main hand while a two-handed one is held.</summary>
+        [Test]
+        public void EquipAuto_OneHandedWhileTwoHanded_GoesToMainHand()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "great_axe", 0);
+            sim.Put(sim.InventoryOf(hero), 7, "rusty_sword", 1);
+
+            sim.MoveItem(sim.InventoryOf(hero), 7, sim.EquipmentOf(hero), -1);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 1).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(hero), 7, "great_axe", 1);
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
+        }
+
         [Test]
         public void TwoHanded_OffHandBusy_FullInventory_Rejected()
         {
