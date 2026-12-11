@@ -2912,7 +2912,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; always enabled in M3 (unloading works from anywhere); _disabled kept for a later rule"
     },
     {
       "name": "button_unload_hover",
@@ -2932,7 +2932,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; always enabled in M3 (unloading works from anywhere); _disabled kept for a later rule"
     },
     {
       "name": "button_unload_pressed",
@@ -2952,7 +2952,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; always enabled in M3 (unloading works from anywhere); _disabled kept for a later rule"
     },
     {
       "name": "button_unload_disabled",
@@ -2972,7 +2972,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; disabled while the stash can't be reached"
+      "note": "the inventory's unload button, 32x32, a chest with an arrow into it baked in; Button sprite swap; always enabled in M3 (unloading works from anywhere); _disabled kept for a later rule"
     },
     {
       "name": "icon_gold",
@@ -3032,7 +3032,7 @@
         "bottom": 0
       },
       "imageType": "Sliced",
-      "note": "the slider's fill up to the thumb, Sliced along its width, 4 px tall"
+      "note": "the slider's fill up to the thumb, Sliced along its width only: always 4 px tall"
     },
     {
       "name": "slider_thumb",
@@ -3132,7 +3132,7 @@
         "bottom": 4
       },
       "imageType": "Sliced",
-      "note": "a row of the skills window, Sliced; the skill's slot at (4, 4)"
+      "note": "a row of the skills window, Sliced; its parts as skills.row"
     },
     {
       "name": "skill_row_hover",
@@ -3152,7 +3152,7 @@
         "bottom": 4
       },
       "imageType": "Sliced",
-      "note": "a row of the skills window, Sliced; the skill's slot at (4, 4)"
+      "note": "a row of the skills window, Sliced; its parts as skills.row"
     },
     {
       "name": "enhance_arrow",
@@ -3647,6 +3647,7 @@
   "inventory": {
     "w": 424,
     "h": 266,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "equipment": {
       "left": [
         "helmet",
@@ -3693,11 +3694,7 @@
       "w": 82,
       "h": 116,
       "scale": 1,
-      "feet": {
-        "x": 98,
-        "y": 150
-      },
-      "note": "in the doll panel: the unit frame's top left (82x116, one sheet pixel per art pixel, pivot at the feet), so the feet stand on portrait_back's floor band; facing right, idle"
+      "note": "in the doll panel: the unit frame's top left (82x116, one sheet pixel per art pixel, pivot at the feet: the frame's bottom edge, y 152), so the feet stand on portrait_back's floor band; facing right, idle"
     },
     "bag": {
       "columns": 5,
@@ -3709,14 +3706,13 @@
       "slotInset": 4,
       "pitch": 38,
       "visibleRows": 5,
-      "mostRows": 6,
       "scrollBar": {
         "x": 194,
         "y": 4,
         "w": 12,
         "h": 190
       },
-      "note": "slots from (4, 4) in the bag panel; InventorySlotCount 20 is 4 rows, pack mule's bonus makes 6: past visibleRows the bag scrolls by whole rows (scroll_track, scroll_thumb); the track's place is kept when nothing scrolls, so the layout doesn't jump"
+      "note": "slots from (4, 4) in the bag panel, as many as the character's inventory has (the config's slot count plus its passives' bonus), in rows of columns; past visibleRows the bag scrolls by whole rows (scroll_track, scroll_thumb); the track's place is kept when nothing scrolls, so the layout doesn't jump; an enhanced item's slot shows +N at its top left (colors.text.digits) where a count would be (enhanceable items don't stack)"
     },
     "gold": {
       "x": 200,
@@ -3743,7 +3739,7 @@
         "button_unload_pressed",
         "button_unload_disabled"
       ],
-      "note": "under the bag's right end; its tooltip 'Unload to the stash; locked slots stay'"
+      "note": "under the bag's right end; always enabled (unloading works from anywhere, a dead character's too); its tooltip 'Unload to the stash; locked slots stay'"
     },
     "itemCard": {
       "sprite": "tooltip",
@@ -3767,26 +3763,27 @@
     }
   },
   "skills": {
-    "w": 340,
+    "w": 380,
     "h": 386,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "list": {
       "x": 0,
       "y": 0,
-      "w": 326,
+      "w": 366,
       "h": 354,
       "sprite": "panel",
       "inset": 4,
       "visibleRows": 6,
       "scrollBar": {
-        "x": 310,
+        "x": 350,
         "y": 4,
         "w": 12,
         "h": 346
       },
-      "note": "rows from (4, 4), scrolling by whole rows past visibleRows; the track kept as in the bag"
+      "note": "rows from (4, 4), scrolling by whole rows past visibleRows; the track kept as in the bag; the class's skills but its basic attack (decision 11)"
     },
     "row": {
-      "w": 302,
+      "w": 342,
       "h": 56,
       "gap": 2,
       "sprites": [
@@ -3817,9 +3814,9 @@
         "x": 44,
         "y": 40,
         "h": 12,
-        "right": 4,
+        "gap": 8,
         "color": "disabled",
-        "note": "a learnable skill's level, gold and book ('Level 5  Rare spellbook 0/1'), 10 px apart; a part not met in colors.text.warning"
+        "note": "a learnable skill's needs, in this order, gap px apart: 'Level N'; the gold as icon_gold (at y +2) and the amount; the book as its name and the character's count of it ('Rare spellbook 0'), in the hub with the stash's after it ('Rare spellbook 0, stash 2'); a part not met in colors.text.warning; it ends 4 px before the Learn button, and when too long the book's name is cut with an ellipsis (the row's tooltip lists every need in full)"
       },
       "state": {
         "right": 4,
@@ -3832,13 +3829,14 @@
         "y": 36,
         "w": 44,
         "h": 16,
-        "note": "a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, disabled until all is met; the needs end before it"
+        "note": "a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, disabled until all is met"
       }
     }
   },
   "stats": {
     "w": 260,
     "h": 300,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "level": {
       "x": 0,
       "y": 0,
@@ -3850,7 +3848,7 @@
       "y": 14,
       "w": 246,
       "h": 12,
-      "note": "bar_back with bar_xp inside (2 px inset), the value centered"
+      "note": "bar_back with bar_xp inside (2 px inset), the value centered ('45/600')"
     },
     "health": {
       "x": 0,
@@ -3890,7 +3888,8 @@
         "fill": {
           "inset": 2,
           "h": 4,
-          "sprite": "slider_fill"
+          "sprite": "slider_fill",
+          "note": "always 4 px tall: Sliced only along its width"
         },
         "thumb": {
           "w": 7,
@@ -3908,7 +3907,8 @@
   },
   "enhancement": {
     "w": 260,
-    "h": 246,
+    "h": 282,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "places": {
       "y": 0,
       "item": {
@@ -3930,14 +3930,15 @@
       "x": 0,
       "y": 52,
       "w": 246,
-      "h": 72,
+      "h": 108,
       "sprite": "panel",
       "inset": 6,
       "lineH": 12,
-      "note": "the item's name with +N in its rarity's color; 'Chance' and the percent; each bonus 'Attack +9', enhance_arrow, '+10' (the arrow 13x11 between the two values); the failure line ('If it fails, the item breaks.' in colors.text.warning while a normal scroll is chosen below 100%, or 'If it fails, the item stays.')"
+      "bonusLines": 3,
+      "note": "lines from the top: the item's name with +N in its rarity's color; 'Chance' and the percent right aligned; one line per enhancement modifier, 'Attack +9', enhance_arrow, '+10' right aligned (up to bonusLines; an item with more grows the panel and the window by lineH each); 'Enhancement N/max'; the failure line ('If it fails, the item breaks; its crystals go to the stash.' in colors.text.warning while a normal scroll is chosen below 100%, else 'If it fails, the item stays.'), wrapped to two lines. Empty item place: 'Put an item here.' (colors.text.disabled)"
     },
     "scrolls": {
-      "y": 128,
+      "y": 164,
       "label": {
         "h": 12,
         "text": "Scrolls"
@@ -3947,11 +3948,11 @@
         "pitch": 38,
         "max": 6,
         "selected": "slot_selected",
-        "note": "the bag's fitting scrolls, each its slot with the count; the chosen one with slot_selected over the frame"
+        "note": "one slot per bag slot holding a fitting scroll (normal or stable), with its count; the chosen one with slot_selected over the frame; past max the row scrolls sideways (a horizontal scroll bar under it, rare: a bag rarely holds over 6 such stacks)"
       }
     },
     "result": {
-      "y": 182,
+      "y": 218,
       "h": 14,
       "icon": {
         "x": 0,
@@ -3965,10 +3966,10 @@
         "result_broken",
         "result_kept"
       ],
-      "note": "the last attempt: 'Enhanced to +4.' (colors.text.success), 'The item broke.' (colors.text.warning), 'Failed; the item stays.' (colors.text.text)"
+      "note": "the last attempt: 'Enhanced to +4.' (colors.text.success), 'The item broke.' (colors.text.warning), 'Failed; the item stays.' (colors.text.text); also the window's refusal line (why a drop or the item can't be taken), colors.text.warning without an icon, until the next result or refusal"
     },
     "enhance": {
-      "y": 198,
+      "y": 234,
       "w": 64,
       "h": 16,
       "note": "the Enhance text button, centered"
@@ -3977,6 +3978,7 @@
   "confirm": {
     "w": 200,
     "h": 80,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "sprite": "window",
     "question": {
       "y": 4,
