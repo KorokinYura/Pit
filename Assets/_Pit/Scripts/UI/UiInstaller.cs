@@ -41,6 +41,7 @@ namespace Pit.UI
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);
             builder.Register<WindowStack>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<WindowFocus>();
             builder.Register<RosterFocus>(Lifetime.Singleton);
             builder.Register<GroupReorders>(Lifetime.Singleton);
             builder.Register<GroupsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();

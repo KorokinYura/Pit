@@ -108,6 +108,9 @@ namespace Pit.Tests.UI
                 var graphic = view.TitleBand.GetComponent<Graphic>();
                 Assert.That(graphic != null && graphic.raycastTarget, Is.True, $"{view.name}: the pointer finds the title");
                 Assert.That(view.CloseButton.transform.IsChildOf(view.TitleBand), Is.False, view.name);
+                var close = (RectTransform)view.CloseButton.transform;
+                float handle = view.Rect.InverseTransformPoint(close.TransformPoint(close.rect.min)).x - view.Rect.InverseTransformPoint(view.TitleBand.TransformPoint(view.TitleBand.rect.min)).x;
+                Assert.That(handle, Is.GreaterThan(Config().WindowHandleWidth), $"{view.name}: left of its close button there is a handle to keep on the screen");
             }
         }
 

@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Tests.Support;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using UnityEngine;
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
@@ -79,26 +80,98 @@ namespace Pit.Tests.UI
             Assert.That(again, Is.SameAs(first));
             Assert.That(Views().Length, Is.EqualTo(2));
             Assert.That(Views().Last(), Is.SameAs(first.View), "drawn last, so in front");
-            _stack.CloseNewest();
+            _stack.CloseFocused();
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False, "the one just opened again closes first");
             Assert.That(_stack.IsOpen(_inventory, _other), Is.True);
         }
 
         [Test]
-        public void CloseNewest_ClosesLastOpened_ThenNext()
+        public void Focus_BringsWindowToFront_OverEarlierOnes()
+        {
+            var first = Open(_inventory, _hero);
+            var second = Open(_skills, _hero);
+            var third = Open(_global);
+
+            _stack.Focus(first.View);
+            Assert.That(Views(), Is.EqualTo(new[] { second.View, third.View, first.View }));
+
+            _stack.Focus(second.View);
+            Assert.That(Views(), Is.EqualTo(new[] { third.View, first.View, second.View }));
+        }
+
+        [Test]
+        public void Esc_ClosesInFocusOrder()
+        {
+            var first = Open(_inventory, _hero);
+            Open(_skills, _hero);
+            Open(_global);
+            _stack.Focus(first.View);
+
+            _stack.CloseFocused();
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False, "the focused one");
+            _stack.CloseFocused();
+            Assert.That(_stack.IsOpen(_global), Is.False, "then the one focused before: the last opened");
+            Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
+        }
+
+        [Test]
+        public void Focus_OfNoOpenWindow_KeepsOrder()
+        {
+            var first = Open(_inventory, _hero);
+            var second = Open(_skills, _hero);
+            var stranger = Object.Instantiate(first.View);
+            try
+            {
+                _stack.Focus(stranger);
+
+                Assert.That(Views(), Is.EqualTo(new[] { first.View, second.View }));
+            }
+            finally
+            {
+                Object.DestroyImmediate(stranger.gameObject);
+            }
+        }
+
+        /// <summary>The tooltip and the dragged icon put themselves last on the canvas; the bar and the group panel first.</summary>
+        [Test]
+        public void Windows_StayOverTheBar_UnderTheTooltip()
+        {
+            var bar = AddToCanvas("Bar");
+            bar.SetAsFirstSibling();
+            var tooltip = AddToCanvas("Tooltip");
+
+            var first = Open(_inventory, _hero);
+            Open(_skills, _hero);
+            _stack.Focus(first.View);
+            Open(_skills, _hero);
+
+            foreach (var view in Views())
+            {
+                var onCanvas = view.transform;
+                while (onCanvas.parent != _stage.Canvas.transform)
+                {
+                    onCanvas = onCanvas.parent;
+                }
+
+                Assert.That(onCanvas.GetSiblingIndex(), Is.GreaterThan(bar.GetSiblingIndex()).And.LessThan(tooltip.GetSiblingIndex()));
+            }
+        }
+
+        [Test]
+        public void CloseFocused_ClosesLastOpened_ThenNext()
         {
             Open(_inventory, _hero);
             Open(_global);
 
-            _stack.CloseNewest();
+            _stack.CloseFocused();
             Assert.That(_stack.IsOpen(_global), Is.False);
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
 
-            _stack.CloseNewest();
+            _stack.CloseFocused();
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
             Assert.That(Views(), Is.Empty);
 
-            Assert.That(() => _stack.CloseNewest(), Throws.Nothing, "with none open it does nothing");
+            Assert.That(() => _stack.CloseFocused(), Throws.Nothing, "with none open it does nothing");
         }
 
         /// <summary>Review Focus 3: a closed window's Refresh is never called again.</summary>
@@ -323,6 +396,13 @@ namespace Pit.Tests.UI
 
             Assert.That(presses, Is.EqualTo(1));
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
+        }
+
+        private Transform AddToCanvas(string name)
+        {
+            var added = new GameObject(name, typeof(RectTransform)).transform;
+            added.SetParent(_stage.Canvas.transform, false);
+            return added;
         }
 
         private TestWindow Open(WindowId id, Entity character = default)

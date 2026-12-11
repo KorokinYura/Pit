@@ -99,6 +99,9 @@ namespace Pit.UI
         [Header("Windows")]
         [Tooltip("One prefab per window id.")]
         public WindowPrefab[] WindowPrefabs = new WindowPrefab[0];
+        [Tooltip("A window may be pushed off the screen until only this width of its title, the close button aside, is left to take it back by.")]
+        [Min(1)]
+        public int WindowHandleWidth;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]

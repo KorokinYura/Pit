@@ -24,6 +24,8 @@ namespace Pit.Tests.Support
         public const string ConfigPath = "Assets/_Pit/Presentation/UiConfig.asset";
         public const float Scale = 2f;
         public const float TitleBandHeight = 12f;
+        /// <summary>At the title's right end.</summary>
+        public const float CloseWidth = 14f;
 
         private readonly Vector2 _windowSize = new Vector2(200f, 100f);
         private readonly List<Object> _created = new List<Object>();
@@ -131,7 +133,12 @@ namespace Pit.Tests.Support
             view.TitleBand.sizeDelta = new Vector2(0f, TitleBandHeight);
             view.Content = CreateChild("Content", root.transform);
             view.Title = CreateChild("Title", view.TitleBand).gameObject.AddComponent<TextMeshProUGUI>();
-            view.CloseButton = CreateChild("Close", view.TitleBand).gameObject.AddComponent<Button>();
+            view.CloseButton = CreateChild("Close", root.transform).gameObject.AddComponent<Button>();
+            var close = (RectTransform)view.CloseButton.transform;
+            close.anchorMin = Vector2.one;
+            close.anchorMax = Vector2.one;
+            close.pivot = Vector2.one;
+            close.sizeDelta = new Vector2(CloseWidth, TitleBandHeight);
             return view;
         }
 

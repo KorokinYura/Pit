@@ -250,6 +250,16 @@ namespace Pit.Presentation.Input
                     ""priority"": 0
                 },
                 {
+                    ""name"": ""Press"",
+                    ""type"": ""Button"",
+                    ""id"": ""39a6002b-91f6-4e5f-9e33-0f48062466ab"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
+                {
                     ""name"": ""OpenGroups"",
                     ""type"": ""Button"",
                     ""id"": ""d54db097-5736-43a0-a397-ac68241cfdbd"",
@@ -361,6 +371,61 @@ namespace Pit.Presentation.Input
                 }
             ],
             ""bindings"": [
+                {
+                    ""name"": """",
+                    ""id"": ""501f7e5a-b299-4cf8-b2d4-641165ef60b9"",
+                    ""path"": ""<Mouse>/leftButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Press"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""5e76a492-b422-40fd-acb9-bcda2df9f55d"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Press"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""7105758d-19fb-42b3-bf01-f361390733bc"",
+                    ""path"": ""<Mouse>/middleButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Press"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""4bbf77d2-3c7a-45a7-99a1-548e1ef7b402"",
+                    ""path"": ""<Mouse>/forwardButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Press"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""22cc7e50-149e-4918-913e-0e416052df44"",
+                    ""path"": ""<Mouse>/backButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Press"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
                 {
                     ""name"": """",
                     ""id"": ""e8a4d6f1-90b2-4d37-a6c5-3f1b8e2d7049"",
@@ -509,6 +574,7 @@ namespace Pit.Presentation.Input
             // Ui
             m_Ui = asset.FindActionMap("Ui", throwIfNotFound: true);
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
+            m_Ui_Press = m_Ui.FindAction("Press", throwIfNotFound: true);
             m_Ui_OpenGroups = m_Ui.FindAction("OpenGroups", throwIfNotFound: true);
             m_Ui_Slot1 = m_Ui.FindAction("Slot1", throwIfNotFound: true);
             m_Ui_Slot2 = m_Ui.FindAction("Slot2", throwIfNotFound: true);
@@ -753,6 +819,7 @@ namespace Pit.Presentation.Input
         private readonly InputActionMap m_Ui;
         private List<IUiActions> m_UiActionsCallbackInterfaces = new List<IUiActions>();
         private readonly InputAction m_Ui_CloseWindow;
+        private readonly InputAction m_Ui_Press;
         private readonly InputAction m_Ui_OpenGroups;
         private readonly InputAction m_Ui_Slot1;
         private readonly InputAction m_Ui_Slot2;
@@ -779,6 +846,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "Ui/CloseWindow".
             /// </summary>
             public InputAction @CloseWindow => m_Wrapper.m_Ui_CloseWindow;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/Press".
+            /// </summary>
+            public InputAction @Press => m_Wrapper.m_Ui_Press;
             /// <summary>
             /// Provides access to the underlying input action "Ui/OpenGroups".
             /// </summary>
@@ -852,6 +923,9 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started += instance.OnCloseWindow;
                 @CloseWindow.performed += instance.OnCloseWindow;
                 @CloseWindow.canceled += instance.OnCloseWindow;
+                @Press.started += instance.OnPress;
+                @Press.performed += instance.OnPress;
+                @Press.canceled += instance.OnPress;
                 @OpenGroups.started += instance.OnOpenGroups;
                 @OpenGroups.performed += instance.OnOpenGroups;
                 @OpenGroups.canceled += instance.OnOpenGroups;
@@ -899,6 +973,9 @@ namespace Pit.Presentation.Input
                 @CloseWindow.started -= instance.OnCloseWindow;
                 @CloseWindow.performed -= instance.OnCloseWindow;
                 @CloseWindow.canceled -= instance.OnCloseWindow;
+                @Press.started -= instance.OnPress;
+                @Press.performed -= instance.OnPress;
+                @Press.canceled -= instance.OnPress;
                 @OpenGroups.started -= instance.OnOpenGroups;
                 @OpenGroups.performed -= instance.OnOpenGroups;
                 @OpenGroups.canceled -= instance.OnOpenGroups;
@@ -1029,6 +1106,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnCloseWindow(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Press" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnPress(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "OpenGroups" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

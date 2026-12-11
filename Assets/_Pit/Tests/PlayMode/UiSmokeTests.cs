@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.App;
 using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -26,6 +27,7 @@ using UnityEngine.TestTools;
 using UnityEngine.UI;
 using UnityEngine.UIElements;
 using VContainer;
+using VContainer.Unity;
 using Button = UnityEngine.UI.Button;
 using Image = UnityEngine.UI.Image;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
@@ -46,6 +48,10 @@ namespace Pit.Tests.PlayMode
         private readonly GameScenes _game = new GameScenes();
         private readonly List<Object> _created = new List<Object>();
         private Keyboard? _keyboard;
+        // Two open windows, the second over the first.
+        private WindowView _below = null!;
+        private WindowView _top = null!;
+        private VisualElement? _hidden;
         private float _timeScale;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
@@ -76,6 +82,11 @@ namespace Pit.Tests.PlayMode
             }
 
             _created.Clear();
+            if (_hidden != null)
+            {
+                _hidden.style.display = DisplayStyle.Flex;
+                _hidden = null;
+            }
         }
 
         /// <summary>A digit key uses the hero's slot, paused so the request stays to be counted; on autobattle, or while the slot cools down, it sends nothing.</summary>
@@ -240,7 +251,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseNewest();
+                    windows.CloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -309,7 +320,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseNewest();
+                    windows.CloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -409,7 +420,7 @@ namespace Pit.Tests.PlayMode
                 debugPanel.style.display = DisplayStyle.Flex;
                 while (windows.IsOpen(WindowId.Groups))
                 {
-                    windows.CloseNewest();
+                    windows.CloseFocused();
                 }
 
                 InputSystem.RemoveDevice(mouse);
@@ -424,7 +435,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Esc, through the input action, closes the window opened last. The UI loop runs over a stack of test windows.</summary>
+        /// <summary>Esc, through the input action, closes the focused window: here the one opened last. The UI loop runs over a stack of test windows.</summary>
         [UnityTest]
         public IEnumerator Esc_ClosesTheNewestWindow()
         {
@@ -458,6 +469,130 @@ namespace Pit.Tests.PlayMode
             Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True, "only the newest");
         }
 
+        /// <summary>A press of any mouse button anywhere on a window brings it over the other; Esc closes the one pressed last, then the other.</summary>
+        [UnityTest]
+        public IEnumerator Press_BringsWindowToFront_OverEarlierOnes()
+        {
+            yield return StartPaused();
+            yield return OpenTwoWindows();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                Assert.That(WindowAt(Shared), Is.SameAs(_top), "precondition: the one opened last is over the other");
+
+                yield return Press(mouse, CenterOf(_below.Content), MouseButton.Left);
+                Assert.That(WindowAt(Shared), Is.SameAs(_below), "its button, as soon as it is pressed");
+
+                yield return Press(mouse, OnTop, MouseButton.Right);
+                Assert.That(WindowAt(Shared), Is.SameAs(_top), "its empty body, the right button");
+
+                yield return Press(mouse, CenterOf(_below.Content), MouseButton.Middle);
+                Assert.That(WindowAt(Shared), Is.SameAs(_below), "the middle button");
+
+                yield return Drag(mouse, OnTop, OnTop + Vector2.right * 5f);
+                Assert.That(WindowAt(Shared), Is.SameAs(_top), "a drag");
+
+                // The left one is down all the while.
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = OnTop }.WithButton(MouseButton.Left));
+                yield return null;
+                var point = CenterOf(_below.Content);
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left));
+                yield return null;
+                yield return null;
+                Assert.That(WindowAt(Shared), Is.SameAs(_top), "moved over a window, not pressed");
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(MouseButton.Left).WithButton(MouseButton.Right));
+                yield return null;
+                yield return null;
+                Assert.That(WindowAt(Shared), Is.SameAs(_below), "a second button");
+                // Let go over the other window, which is no press.
+                InputSystem.QueueStateEvent(mouse, new MouseState { position = OnTop });
+                yield return null;
+                yield return null;
+                Assert.That(WindowAt(Shared), Is.SameAs(_below), "a release");
+
+                yield return Press(Key.Escape);
+                Assert.That(_below == null, Is.True, "Esc closes the focused one");
+                Assert.That(_top == null, Is.False);
+                yield return Press(Key.Escape);
+                Assert.That(_top == null, Is.True);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        /// <summary>The first press on a window that is behind is the control's too.</summary>
+        [UnityTest]
+        public IEnumerator PressOnItsButton_StillClicks()
+        {
+            yield return StartPaused();
+            yield return OpenTwoWindows();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                int clicks = 0;
+                _below.Content.GetComponent<Button>().onClick.AddListener(() => clicks++);
+                var probe = _below.Content.gameObject.AddComponent<PressProbe>();
+                probe.Window = _below.transform;
+
+                yield return Click(mouse, CenterOf(_below.Content));
+
+                Assert.That(clicks, Is.EqualTo(1));
+                Assert.That(probe.Front, Is.SameAs(_below.transform), "already in front when its control hears of the press");
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PressOnBarOrWorld_KeepsOrder()
+        {
+            yield return StartPaused();
+            yield return OpenTwoWindows();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            var cover = new GameObject("Cover", typeof(RectTransform), typeof(Image));
+            _created.Add(cover);
+            try
+            {
+                var container = _game.Container;
+                var bar = CenterOf(container.Resolve<BottomBarView>().Lock);
+                var panel = CenterOf(container.Resolve<GroupPanelView>().GroupsButton);
+                var world = new Vector2(Screen.width - 4f, Screen.height - 4f);
+                Assert.That(HitAt(bar), Is.Not.Null, "precondition: the bar");
+                Assert.That(HitAt(panel), Is.Not.Null, "precondition: the group panel");
+                Assert.That(HitAt(world), Is.Null, "precondition: the world");
+                foreach (var point in new[] { bar, panel, world })
+                {
+                    // Nothing there has a use for this button.
+                    yield return Press(mouse, point, MouseButton.Right);
+                    yield return Press(mouse, point, MouseButton.Middle);
+                    Assert.That(WindowAt(Shared), Is.SameAs(_top));
+                }
+
+                // Something over the window that takes the pointer.
+                var rect = (RectTransform)cover.transform;
+                rect.SetParent(container.Resolve<Canvas>().transform, false);
+                rect.position = CenterOf(_below.Content);
+                rect.sizeDelta = new Vector2(10f, 10f);
+                yield return null;
+                yield return null;
+                Assert.That(HitAt(rect.position), Is.SameAs(cover), "precondition: it is over the window");
+                yield return Press(mouse, rect.position, MouseButton.Left);
+                Assert.That(WindowAt(Shared), Is.SameAs(_top));
+
+                yield return Press(Key.Escape);
+                Assert.That(_top == null, Is.True, "Esc closes the one opened last");
+                Assert.That(_below == null, Is.False);
+            }
+            finally
+            {
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
         /// <summary>Where the debug panel and the canvas overlap, the panel takes the click.</summary>
         [UnityTest]
         public IEnumerator DebugPanel_IsOverTheCanvas()
@@ -479,6 +614,75 @@ namespace Pit.Tests.PlayMode
             Assert.That(hits, Has.Count.GreaterThanOrEqualTo(2), "the panel and the cover are both there");
             Assert.That(hits[0].module, Is.InstanceOf<PanelRaycaster>(), "the panel is on top");
             Assert.That(hits.Exists(hit => hit.gameObject == cover), Is.True);
+        }
+
+        /// <summary>
+        /// Two overlapping windows with a button, in a scope of their own under the game's, so the game's player loop runs
+        /// them as it runs its windows. The button of the one below isn't covered.
+        /// </summary>
+        private IEnumerator OpenTwoWindows()
+        {
+            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            debugPanel.style.display = DisplayStyle.None;
+            _hidden = debugPanel;
+            var config = ScriptableObject.CreateInstance<UiConfig>();
+            _created.Add(config);
+            config.WindowPrefabs = new[] { new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateSolidPrefab() }, new WindowPrefab { Id = WindowId.Skills, Prefab = CreateSolidPrefab() } };
+            var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
+            var canvas = _game.Container.Resolve<Canvas>();
+            var scope = Object.FindAnyObjectByType<PitLifetimeScope>().CreateChild(builder =>
+            {
+                builder.Register(_ => new WindowStack(_game.World, config, canvas, new ViewDestroyer(), factories), Lifetime.Singleton);
+                builder.RegisterEntryPoint<WindowFocus>();
+                builder.RegisterEntryPoint<UiLoop>();
+            });
+            _created.Add(scope.gameObject);
+            var windows = scope.Container.Resolve<WindowStack>();
+            var hero = _game.Container.Resolve<Selection>().Selected;
+            _below = OpenAt(windows, WindowId.Inventory, hero, new Vector2(-60f, 30f));
+            _top = OpenAt(windows, WindowId.Skills, hero, new Vector2(0f, 10f));
+            yield return null;
+            yield return null;
+            Assert.That(WindowAt(CenterOf(_below.Content)), Is.SameAs(_below), "precondition: the button of the one below can be pressed");
+        }
+
+        private WindowView OpenAt(WindowStack windows, WindowId id, Entity character, Vector2 position)
+        {
+            var view = ((PlainWindow)windows.Open(id, character)).View;
+            view.Rect.anchoredPosition = position;
+            return view;
+        }
+
+        /// <summary>A point of both windows.</summary>
+        private Vector2 Shared => ((Vector2)_below.Rect.position + (Vector2)_top.Rect.position) / 2f;
+
+        /// <summary>A point of the top window only, without a control.</summary>
+        private Vector2 OnTop => _top.Rect.TransformPoint(new Vector2(70f, -40f));
+
+        private WindowView? WindowAt(Vector2 point)
+        {
+            var hit = HitAt(point);
+            return hit != null ? hit.GetComponentInParent<WindowView>() : null;
+        }
+
+        /// <summary>What the pointer would press there.</summary>
+        private GameObject? HitAt(Vector2 point)
+        {
+            var hits = new List<RaycastResult>();
+            EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = point }, hits);
+            return hits.Count > 0 ? hits[0].gameObject : null;
+        }
+
+        /// <summary>Presses a mouse button and lets it go; the frame after is drawn.</summary>
+        private IEnumerator Press(Mouse mouse, Vector2 point, MouseButton button)
+        {
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point }.WithButton(button));
+            yield return null;
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
+            yield return null;
         }
 
         private Entity[] AllOf(EntityQuery query)
@@ -576,11 +780,36 @@ namespace Pit.Tests.PlayMode
             return view;
         }
 
+        /// <summary>A window that takes the pointer, with a button at its left as its content.</summary>
+        private WindowView CreateSolidPrefab()
+        {
+            var view = CreateWindowPrefab();
+            view.gameObject.AddComponent<Image>();
+            view.Rect.sizeDelta = new Vector2(160f, 100f);
+            view.Content.anchoredPosition = new Vector2(-60f, 0f);
+            view.Content.sizeDelta = new Vector2(30f, 20f);
+            view.Content.gameObject.AddComponent<Button>().targetGraphic = view.Content.gameObject.AddComponent<Image>();
+            return view;
+        }
+
         private RectTransform CreateChild(Transform parent)
         {
             var child = new GameObject("Part", typeof(RectTransform));
             child.transform.SetParent(parent, false);
             return (RectTransform)child.transform;
+        }
+
+        /// <summary>On a control: which window is in front when the control hears of a press.</summary>
+        private sealed class PressProbe : MonoBehaviour, IPointerDownHandler
+        {
+            public Transform Window { get; set; } = null!;
+
+            public Transform? Front { get; private set; }
+
+            public void OnPointerDown(PointerEventData pointer)
+            {
+                Front = Window.parent.GetChild(Window.parent.childCount - 1);
+            }
         }
 
         private sealed class PlainWindowFactory : IWindowFactory
@@ -594,19 +823,22 @@ namespace Pit.Tests.PlayMode
 
             public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
             {
-                return new PlainWindow(Id, character);
+                return new PlainWindow(Id, character, view);
             }
         }
 
         private sealed class PlainWindow : IWindow
         {
-            public PlainWindow(WindowId id, Entity character)
+            public PlainWindow(WindowId id, Entity character, WindowView view)
             {
+                View = view;
                 Id = id;
                 Character = character;
             }
 
             public WindowId Id { get; }
+
+            public WindowView View { get; }
 
             public WindowKind Kind => WindowKind.Character;
 

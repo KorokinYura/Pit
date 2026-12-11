@@ -59,7 +59,7 @@ namespace Pit.Tests.UI
             Assert.That(windows.IsOpen(WindowId.Groups), Is.True);
         }
 
-        /// <summary>Closed by its X, by Esc (the newest window) or by another global window.</summary>
+        /// <summary>Closed by its X, by Esc or by another global window.</summary>
         [Test]
         public void MovedWindow_ReopensWhereItWas()
         {
@@ -81,7 +81,7 @@ namespace Pit.Tests.UI
             view = OpenIn(ui, windows);
             Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after its X");
 
-            windows.CloseNewest();
+            windows.CloseFocused();
             view = OpenIn(ui, windows);
             Assert.That(view.Rect.anchoredPosition, Is.EqualTo(place), "after Esc");
 
@@ -1218,7 +1218,7 @@ namespace Pit.Tests.UI
             _stage.OpenSettings(group);
             DragMember(members[2], 0);
             DragMember(members[0], 3);
-            panel.Windows.CloseNewest();
+            panel.Windows.CloseFocused();
 
             _stage.Sim.Reorder(group, sent);
             panel.Clock.Observe(1000f);
@@ -1236,7 +1236,7 @@ namespace Pit.Tests.UI
             var sent = new[] { members[2], members[0], members[1] };
             _stage.OpenSettings(group);
             DragMember(members[2], 0);
-            _stage.Panel.Windows.CloseNewest();
+            _stage.Panel.Windows.CloseFocused();
             _stage.OpenSettings(group);
 
             AssertOrder(sent);

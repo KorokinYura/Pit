@@ -55,4 +55,5 @@ MonoBehaviour:
   WindowPrefabs:
   - Id: 40
     Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
+  WindowHandleWidth: 24
   GroupNameMaxLength: 24
