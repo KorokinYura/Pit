@@ -2672,7 +2672,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
+      "note": "12x12: the same toggle while the effects are hidden (the eye muted grey with a red slash)"
     },
     {
       "name": "button_small_gear_hover",
@@ -2732,7 +2732,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
+      "note": "12x12: the same toggle while the effects are hidden (the eye muted grey with a red slash)"
     },
     {
       "name": "button_small_gear_pressed",
@@ -2792,7 +2792,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
+      "note": "12x12: the same toggle while the effects are hidden (the eye muted grey with a red slash)"
     },
     {
       "name": "bar_mana_small",
