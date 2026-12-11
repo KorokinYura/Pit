@@ -2652,7 +2652,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: a group entry's toggle: effects shown"
+      "note": "12x12: a group entry's toggle: effects shown (an open eye)"
     },
     {
       "name": "button_small_effects_off",
@@ -2672,7 +2672,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
     },
     {
       "name": "button_small_gear_hover",
@@ -2712,7 +2712,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: a group entry's toggle: effects shown"
+      "note": "12x12: a group entry's toggle: effects shown (an open eye)"
     },
     {
       "name": "button_small_effects_off_hover",
@@ -2732,7 +2732,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
     },
     {
       "name": "button_small_gear_pressed",
@@ -2772,7 +2772,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: a group entry's toggle: effects shown"
+      "note": "12x12: a group entry's toggle: effects shown (an open eye)"
     },
     {
       "name": "button_small_effects_off_pressed",
@@ -2792,7 +2792,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12: the same toggle while the effects are hidden (a dim star)"
+      "note": "12x12: the same toggle while the effects are hidden (a shut eye)"
     },
     {
       "name": "bar_mana_small",
