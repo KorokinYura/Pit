@@ -1,0 +1,70 @@
+using Pit.Presentation;
+using Pit.Sim.Content;
+using UnityEngine;
+
+namespace Pit.UI.Common
+{
+    /// <summary>How a slot with a skill or an item looks, wherever it is drawn.</summary>
+    public sealed class SlotLooks
+    {
+        private readonly ContentAssetIndex _assets;
+        private readonly UiConfig _config;
+
+        public SlotLooks(ContentAssetIndex assets, UiConfig config)
+        {
+            _assets = assets;
+            _config = config;
+        }
+
+        /// <summary>What a skill is for; None for an unknown one.</summary>
+        public SkillRole RoleOf(ContentId skill)
+        {
+            if (!_assets.TryGetSkill(skill, out var asset))
+            {
+                return SkillRole.None;
+            }
+
+            if (asset.IsPassive)
+            {
+                return SkillRole.Passive;
+            }
+
+            return asset.Target switch
+            {
+                SkillTarget.Enemy => SkillRole.Attack,
+                SkillTarget.Ally => SkillRole.Support,
+                _ => SkillRole.Buff,
+            };
+        }
+
+        /// <summary>The icon of a skill or of an item.</summary>
+        public Sprite? IconOf(ContentId skill, ContentId item)
+        {
+            return item.IsNone ? _assets.SkillIcon(skill) : _assets.ItemIcon(item);
+        }
+
+        /// <summary>The background of a skill (by its role) or of an item (by its rarity).</summary>
+        public Color BackOf(ContentId skill, ContentId item)
+        {
+            if (_assets.TryGetItem(item, out var asset))
+            {
+                return _config.RarityColors[(int)asset.Rarity / 10];
+            }
+
+            var role = RoleOf(skill);
+            return role == SkillRole.None ? _config.EmptySlotColor : _config.SkillRoleColors.Of(role);
+        }
+
+        /// <summary>A slot with a skill, or with an item.</summary>
+        public SlotLook LookOf(ContentId skill, ContentId item, int count = SlotLook.NoCount, float cooldownLeft = 0f, bool isDimmed = false, bool isLocked = false)
+        {
+            return new SlotLook(IconOf(skill, item), BackOf(skill, item), count, cooldownLeft, isDimmed, isLocked);
+        }
+
+        /// <param name="silhouette">What goes into the slot; null for anything.</param>
+        public SlotLook Empty(Sprite? silhouette = null)
+        {
+            return new SlotLook(null, _config.EmptySlotColor, SlotLook.NoCount, 0f, false, false, silhouette);
+        }
+    }
+}

@@ -164,6 +164,7 @@ namespace Pit.Tests.UI
             _stack.CloseFocused();
 
             Assert.That(Position(Open(_hero)), Is.EqualTo(position));
+            _stack.CloseFocused();
             Assert.That(Position(Open(_stage.World.EntityManager.CreateEntity())), Is.EqualTo(Vector2.zero), "another character's window has its own place");
         }
 

@@ -4,6 +4,7 @@ using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.UI.Common;
 using Unity.Entities;
 
 namespace Pit.UI.Groups
@@ -21,9 +22,10 @@ namespace Pit.UI.Groups
         private readonly ISimCommandSender _commands;
         private readonly IGroupCommandSender _groupCommands;
         private readonly GroupReorders _reorders;
+        private readonly ConfirmDialog _confirm;
         private bool _isChoosingLocation;
 
-        public GroupSettingsController(GroupsWindowView view, World world, RosterReader roster, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands)
+        public GroupSettingsController(GroupsWindowView view, World world, RosterReader roster, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, ConfirmDialog confirm)
         {
             _view = view;
             _entityManager = world.EntityManager;
@@ -32,6 +34,7 @@ namespace Pit.UI.Groups
             _commands = commands;
             _groupCommands = groupCommands;
             _reorders = reorders;
+            _confirm = confirm;
             var settings = view.Settings;
             settings.BackAsked = Leave;
             settings.Name.Edited = Rename;
@@ -39,7 +42,7 @@ namespace Pit.UI.Groups
             settings.SendAsked = () => ChooseLocation(true);
             settings.RecallAsked = Recall;
             settings.RejoinAsked = Rejoin;
-            settings.DisbandAsked = Disband;
+            settings.DisbandAsked = AskToDisband;
             view.Locations.BackAsked = () => ChooseLocation(false);
             view.Locations.Chosen = Send;
         }
@@ -183,13 +186,23 @@ namespace Pit.UI.Groups
             }
         }
 
-        private void Disband()
+        private void AskToDisband()
         {
-            if (IsThere())
+            if (Roster.TryFindGroup(Group, out var group))
             {
-                _commands.DisbandGroup(Group);
+                _confirm.Ask(_view.Settings, "Disband", $"Disband {group.Name}?", () => Disband(group.Group));
+            }
+        }
+
+        /// <summary>Only the group that was asked about, and only while it is still in the hub.</summary>
+        private void Disband(Entity group)
+        {
+            if (group != Group || !IsThere() || _entityManager.GetComponentData<Group>(group).Location != Entity.Null)
+            {
+                return;
             }
 
+            _commands.DisbandGroup(group);
             Leave();
         }
     }

@@ -23,6 +23,10 @@ namespace Pit.UI.Common
         public Image Dim = null!;
         [Tooltip("The light running round a looped slot.")]
         public Image Light = null!;
+        [Tooltip("The padlock of a locked slot.")]
+        public Image Lock = null!;
+        [Tooltip("Over the frame of a slot that would take what is dragged.")]
+        public Image Lit = null!;
         public TMP_Text Count = null!;
         public TMP_Text Hotkey = null!;
         public PixelText CountPixels = null!;
@@ -68,15 +72,17 @@ namespace Pit.UI.Common
         public void Show(in SlotLook look)
         {
             Back.color = look.Back;
-            SetShown(Icon, look.Icon != null);
-            if (look.Icon != null)
+            var icon = look.Icon != null ? look.Icon : look.Silhouette;
+            SetShown(Icon, icon != null);
+            if (icon != null)
             {
-                Icon.sprite = look.Icon;
+                Icon.sprite = icon;
             }
 
             SetShown(Cooldown, look.CooldownLeft > 0f);
             Cooldown.fillAmount = look.CooldownLeft;
             SetShown(Dim, look.IsDimmed);
+            SetShown(Lock, look.IsLocked);
             SetShown(Count, look.Count != SlotLook.NoCount);
             if (look.Count != _count)
             {
@@ -93,6 +99,12 @@ namespace Pit.UI.Common
             {
                 Light.sprite = frame;
             }
+        }
+
+        /// <summary>Whether it would take what is dragged.</summary>
+        public void ShowLit(bool isLit)
+        {
+            SetShown(Lit, isLit);
         }
 
         public void OnPointerClick(PointerEventData pointer)

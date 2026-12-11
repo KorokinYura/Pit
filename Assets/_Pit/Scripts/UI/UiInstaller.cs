@@ -1,5 +1,6 @@
 using System;
 using Pit.Presentation;
+using Pit.Presentation.Input;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -41,7 +42,17 @@ namespace Pit.UI
             builder.RegisterInstance(scaler);
             builder.Register<UiScale>(Lifetime.Singleton);
             builder.Register<WindowStack>(Lifetime.Singleton);
+            builder.Register<PointerPress>(Lifetime.Singleton);
             builder.RegisterEntryPoint<WindowFocus>();
+            builder.RegisterEntryPoint<ItemCardDismissal>();
+            builder.Register<SlotLooks>(Lifetime.Singleton);
+            builder.Register<ItemText>(Lifetime.Singleton);
+            builder.Register<ItemTooltip>(Lifetime.Singleton);
+            builder.Register<SkillTooltip>(Lifetime.Singleton);
+            builder.Register(CreateDragIcon, Lifetime.Singleton);
+            builder.Register<UiDrag>(Lifetime.Singleton);
+            builder.Register(CreateItemCard, Lifetime.Singleton);
+            builder.Register(CreateConfirmDialog, Lifetime.Singleton);
             builder.Register<RosterFocus>(Lifetime.Singleton);
             builder.Register<GroupReorders>(Lifetime.Singleton);
             builder.Register<GroupsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
@@ -61,12 +72,33 @@ namespace Pit.UI
             return tooltip;
         }
 
+        private DragIcon CreateDragIcon(IObjectResolver resolver)
+        {
+            var icon = Object.Instantiate(_config.DragIconPrefab, _canvas.transform, false);
+            icon.Attach(_config);
+            return icon;
+        }
+
+        private ItemCard CreateItemCard(IObjectResolver resolver)
+        {
+            var card = Object.Instantiate(_config.ItemCardPrefab, _canvas.transform, false);
+            card.Attach(_config, resolver.Resolve<Tooltip>(), resolver.Resolve<ItemText>());
+            return card;
+        }
+
+        private ConfirmDialog CreateConfirmDialog(IObjectResolver resolver)
+        {
+            var dialog = Object.Instantiate(_config.ConfirmDialogPrefab, _canvas.transform, false);
+            dialog.Attach(_config, resolver.Resolve<Controls>(), resolver.Resolve<Tooltip>());
+            return dialog;
+        }
+
         private BottomBarView CreateBottomBar(IObjectResolver resolver)
         {
             var bar = Object.Instantiate(_config.BottomBarPrefab, _canvas.transform, false);
             // Under every window.
             bar.transform.SetAsFirstSibling();
-            bar.Attach(_config, resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>());
+            bar.Attach(_config, resolver.Resolve<SlotLooks>(), resolver.Resolve<Tooltip>(), resolver.Resolve<ItemTooltip>(), resolver.Resolve<SkillTooltip>(), resolver.Resolve<UiDrag>());
             return bar;
         }
 

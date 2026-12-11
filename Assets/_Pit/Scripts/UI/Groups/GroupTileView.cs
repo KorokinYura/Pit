@@ -39,7 +39,7 @@ namespace Pit.UI.Groups
 
         public Action<GroupTileView>? Clicked { get; set; }
 
-        /// <summary>A drag was let go over it.</summary>
+        /// <summary>Something dragged was let go over it.</summary>
         public Action<GroupTileView>? Dropped { get; set; }
 
         /// <summary>Once, before the first draw.</summary>

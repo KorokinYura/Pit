@@ -403,8 +403,8 @@ namespace Pit.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = to }.WithButton(MouseButton.Left));
                 yield return null;
                 yield return null;
-                Assert.That(view.DragLabel.gameObject.activeInHierarchy, Is.True);
-                Assert.That(Vector2.Distance(view.DragLabel.position, to), Is.LessThan(1f), "the name is at the pointer");
+                Assert.That(_game.Container.Resolve<DragIcon>().Label.activeInHierarchy, Is.True);
+                Assert.That(Vector2.Distance(_game.Container.Resolve<DragIcon>().transform.position, to), Is.LessThan(1f), "the name is at the pointer");
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = to });
                 yield return null;
                 yield return null;
@@ -451,7 +451,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;

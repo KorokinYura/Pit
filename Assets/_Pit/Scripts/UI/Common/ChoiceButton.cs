@@ -12,6 +12,8 @@ namespace Pit.UI.Common
         // The hovered and pressed looks while it isn't chosen.
         private SpriteState _plainStates;
 
+        private bool _isLit;
+
         public bool IsChosen { get; private set; }
 
         public void Choose(bool isChosen)
@@ -27,8 +29,23 @@ namespace Pit.UI.Common
                 _plainStates = spriteState;
             }
 
-            image.sprite = isChosen ? Chosen : Plain;
             spriteState = isChosen ? default : _plainStates;
+            Draw();
+        }
+
+        /// <summary>Whether it would take what is dragged: then, unless it is the chosen one, it looks as if hovered.</summary>
+        public void Light(bool isLit)
+        {
+            if (isLit != _isLit)
+            {
+                _isLit = isLit;
+                Draw();
+            }
+        }
+
+        private void Draw()
+        {
+            image.sprite = IsChosen ? Chosen : _isLit ? spriteState.highlightedSprite : Plain;
         }
     }
 }

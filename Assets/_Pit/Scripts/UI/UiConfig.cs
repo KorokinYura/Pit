@@ -73,6 +73,17 @@ namespace Pit.UI
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
 
+        [Header("Dragging and popups")]
+        public DragIcon DragIconPrefab = null!;
+        public ItemCard ItemCardPrefab = null!;
+        public ConfirmDialog ConfirmDialogPrefab = null!;
+        [Tooltip("Over the whole screen, under the confirmation dialog; translucent.")]
+        public Color ModalShadeColor;
+
+        [Header("Stats")]
+        [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
+        public StatLine[] StatLines = new StatLine[0];
+
         [Header("Group panel")]
         [Tooltip("The panel's width.")]
         public float GroupPanelWidth;
@@ -102,6 +113,9 @@ namespace Pit.UI
         [Tooltip("A window may be pushed off the screen until only this width of its title, the close button aside, is left to take it back by.")]
         [Min(1)]
         public int WindowHandleWidth;
+        [Tooltip("How far right of and below the newest character window another one opens.")]
+        [Min(0)]
+        public int WindowCascade;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]

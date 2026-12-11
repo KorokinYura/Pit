@@ -74,6 +74,32 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True, "both scrolls used");
         }
 
+        /// <summary>The one rule of what upgrades add: the tooltip's and the character's stats agree.</summary>
+        [Test]
+        public void EnhancedModifier_SameAsPermanentStats()
+        {
+            var rules = default(EnhancementRules);
+            var enhanced = rules.CalculateEnhancedModifier(new StatModifier { Stat = StatType.Defense, Flat = 2, Percent = -3 }, 4);
+            Assert.That((enhanced.Stat, enhanced.Flat, enhanced.Percent), Is.EqualTo((StatType.Defense, 8, -12)));
+
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Tick();
+            int plain = Stats(sim, hero).Attack;
+            sim.Give(hero, "weapon_scroll", 3);
+            for (int level = 1; level <= 3; level++)
+            {
+                sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+                Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(level), "precondition");
+                ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+                ref var modifiers = ref content.Items[content.FindItem(new ContentId("iron_sword"))].EnhancementModifiers;
+                Assert.That(modifiers.Length, Is.EqualTo(1), "precondition");
+
+                Assert.That(Stats(sim, hero).Attack, Is.EqualTo(plain + rules.CalculateEnhancedModifier(modifiers[0], level).Flat));
+            }
+        }
+
         [Test]
         public void Enhance_SafeLevels_NeverFail()
         {

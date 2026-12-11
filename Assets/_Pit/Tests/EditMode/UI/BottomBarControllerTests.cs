@@ -1,10 +1,12 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine.EventSystems;
@@ -70,7 +72,7 @@ namespace Pit.Tests.UI
             _stage.Sim.Recall(_stage.Sim.EntityManager.GetComponentData<GroupMember>(_stage.Hero).Group);
             _stage.Refresh();
             Assert.That(_stage.Snapshot.IsEmpty, Is.True, "precondition: nothing selected");
-            _stage.Click(_stage.View.Lock.Control);
+            _stage.Click(_stage.View.Lock.Padlock.Control);
             Assert.That(_stage.Controller.IsLocked, Is.True);
         }
 
@@ -81,10 +83,10 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             _stage.Unlock();
             _stage.BeginDrag(_stage.View.Slots[1]);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.True, "precondition: dragged");
+            Assert.That(_stage.Parts.IsDragIconShown, Is.True, "precondition: dragged");
 
-            _stage.Click(_stage.View.Lock.Control);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+            _stage.Click(_stage.View.Lock.Padlock.Control);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[5]);
 
             Assert.That(_stage.Bar.Sent, Is.Empty);
@@ -310,10 +312,10 @@ namespace Pit.Tests.UI
             _stage.Unlock();
 
             _stage.BeginDrag(_stage.View.Slots[1]);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.True, "the icon follows the pointer");
+            Assert.That(_stage.Parts.IsDragIconShown, Is.True, "the icon follows the pointer");
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[1]);
             Assert.That(_stage.Bar.Sent, Is.Empty);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
 
             _stage.BeginDrag(_stage.View.Slots[1]);
             _stage.DropOn(_stage.View.Slots[1], _stage.View.Slots[6]);
@@ -465,7 +467,7 @@ namespace Pit.Tests.UI
             _stage.Click(_stage.View.Slots[0]);
             _stage.Click(_stage.View.Switch);
             _stage.DropOn(_stage.View.Slots[0], _stage.View.Slots[3]);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False, "the drag is over");
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False, "the drag is over");
             _stage.BeginDrag(_stage.View.Slots[0]);
             _stage.EndDrag(_stage.View.Slots[0], null);
             _stage.Click(_stage.View.Slots[0], PointerEventData.InputButton.Right);
@@ -550,6 +552,113 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void ItemPayloadOnBarSlot_ConsumableSetsSlot_EquipmentRefused()
+        {
+            _stage.Refresh();
+            _stage.Unlock();
+
+            DragItem("iron_sword", _stage.Hero);
+            Assert.That(_stage.View.Slots[3].Lit.enabled, Is.False);
+            Drop(3);
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+
+            DragItem("rage_potion", _stage.Hero);
+            Assert.That(_stage.View.Slots.Select(slot => slot.Lit.enabled), Has.All.True);
+            Drop(3);
+            Assert.That(_stage.View.Slots.Select(slot => slot.Lit.enabled), Has.All.False);
+            Assert.That(_stage.Bar.Sent.Select(sent => (sent.Character, sent.Slot, sent.ItemId, sent.IsLooped)), Is.EqualTo(new[] { (_stage.Hero, 3, new ContentId("rage_potion"), false) }));
+        }
+
+        /// <summary>An active skill goes into a filled slot too, in place of what was there.</summary>
+        [Test]
+        public void SkillPayloadOnBarSlot_ActiveSetsSlot_PassiveRefused()
+        {
+            _stage.SetSlot(_stage.Hero, 2, skillKey: "whirlwind");
+            _stage.Refresh();
+            _stage.Unlock();
+            string passive = new ShippedContent().LoadCatalog().Assets.OfType<SkillAsset>().First(skill => skill.IsPassive).name;
+
+            DragSkill(passive, _stage.Hero);
+            Drop(2);
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+
+            DragSkill("battle_cry", _stage.Hero);
+            Drop(2);
+            AssertChanged((2, "battle_cry", false));
+        }
+
+        [Test]
+        public void ItemOrSkillPayloadFromOtherCharacter_OnBar_SendsNothing()
+        {
+            _stage.Refresh();
+            _stage.Unlock();
+
+            DragItem("rage_potion", _stage.Heroes[1]);
+            Assert.That(_stage.View.Slots[0].Lit.enabled, Is.False);
+            Drop(0);
+            DragSkill("battle_cry", _stage.Heroes[1]);
+            Drop(0);
+
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void PayloadOnLockedBar_NotLit_SendsNothing_ShowsLockedLine()
+        {
+            _stage.Refresh(now: 10f);
+            DragItem("iron_sword", _stage.Hero);
+            Drop(0);
+            Assert.That(_stage.View.Rejection.activeSelf, Is.False, "an open lock would not help");
+
+            DragItem("rage_potion", _stage.Hero);
+            Assert.That(_stage.View.Slots[0].Lit.enabled, Is.False);
+            Drop(0);
+
+            Assert.That(_stage.Bar.Sent, Is.Empty);
+            Assert.That(_stage.View.Rejection.activeSelf, Is.True);
+            Assert.That(_stage.View.RejectionText.text, Is.EqualTo("The skill bar is locked."));
+            _stage.Refresh(now: 10f + _stage.Ui.Config.RejectionSeconds + 0.1f);
+            Assert.That(_stage.View.Rejection.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void SameItemElsewhereOnBar_MovesKeepingLoop()
+        {
+            _stage.SetSlot(_stage.Hero, 12, itemKey: "rage_potion", isLooped: true);
+            _stage.Refresh();
+            _stage.Unlock();
+
+            DragItem("rage_potion", _stage.Hero);
+            Drop(1);
+            Assert.That(_stage.Bar.Sent.Select(sent => (sent.Slot, sent.ItemId, sent.IsLooped)), Is.EqualTo(new[] { (1, new ContentId("rage_potion"), true) }));
+
+            TurnUp();
+            DragItem("rage_potion", _stage.Hero);
+            Drop(2);
+            Assert.That(_stage.Bar.Sent, Has.Count.EqualTo(1), "it is in that slot already");
+        }
+
+        [Test]
+        public void ItemDragOverPageArrow_TurnsPage()
+        {
+            _stage.Refresh();
+            DragItem("rage_potion", _stage.Hero);
+            _stage.Hover(_stage.View.PageUp);
+            Assert.That(_stage.Controller.Page, Is.Zero, "locked");
+            _stage.Parts.Drag.TryCancel();
+            _stage.Unlock();
+
+            DragItem("iron_sword", _stage.Hero);
+            _stage.Hover(_stage.View.PageUp);
+            Assert.That(_stage.Controller.Page, Is.Zero, "nothing the bar takes");
+            DragItem("rage_potion", _stage.Hero);
+            _stage.Hover(_stage.View.PageUp);
+            Assert.That(_stage.Controller.Page, Is.EqualTo(1));
+            Drop(0);
+            Assert.That(_stage.Bar.Sent[0].Slot, Is.EqualTo(10));
+        }
+
+        [Test]
         public void SelectionChangesDuringDrag_DragIsOff()
         {
             _stage.SetSlot(_stage.Hero, 2, skillKey: "battle_cry");
@@ -558,7 +667,7 @@ namespace Pit.Tests.UI
             _stage.BeginDrag(_stage.View.Slots[2]);
             _stage.Selection.TrySelect(_stage.Heroes[1]);
             _stage.Refresh();
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
 
             _stage.DropOn(_stage.View.Slots[2], _stage.View.Slots[5]);
 
@@ -590,6 +699,26 @@ namespace Pit.Tests.UI
                 (SentCommandKind.ControlMode, _stage.Hero, ControlMode.Manual),
                 (SentCommandKind.ControlMode, _stage.Hero, ControlMode.Auto),
             }));
+        }
+
+        /// <summary>Drags an item out of a character's bag, as its window will.</summary>
+        private void DragItem(string item, Entity character)
+        {
+            _stage.Parts.Drag.Start(new TestDragSource(), _stage.View.gameObject, new DragPayload(character, _stage.Sim.InventoryOf(character), 0, new ContentId(item), Entity.Null), item);
+        }
+
+        /// <summary>Drags a skill of a character, as its window will.</summary>
+        private void DragSkill(string skill, Entity character)
+        {
+            _stage.Parts.Drag.Start(new TestDragSource(), _stage.View.gameObject, new DragPayload(character, new ContentId(skill)), skill);
+        }
+
+        /// <summary>Lets the drag go over a slot.</summary>
+        private void Drop(int place)
+        {
+            var slot = _stage.View.Slots[place].gameObject;
+            ExecuteEvents.Execute(slot, new PointerEventData(null), ExecuteEvents.dropHandler);
+            _stage.Parts.Drag.Release(slot);
         }
 
         /// <summary>100 frames, a tick each, within the time a reason shows.</summary>

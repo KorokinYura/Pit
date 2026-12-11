@@ -67,10 +67,7 @@ namespace Pit.Sim.Items
                     int level = Enhancements.TryGetComponent(equipment[slot].Instance, out var enhancement) ? enhancement.Level : 0;
                     for (int m = 0; level > 0 && m < item.EnhancementModifiers.Length; m++)
                     {
-                        var modifier = item.EnhancementModifiers[m];
-                        modifier.Flat *= level;
-                        modifier.Percent *= level;
-                        modifiers.Add(modifier);
+                        modifiers.Add(default(EnhancementRules).CalculateEnhancedModifier(item.EnhancementModifiers[m], level));
                     }
                 }
 

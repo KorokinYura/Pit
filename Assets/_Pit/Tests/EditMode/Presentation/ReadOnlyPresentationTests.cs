@@ -128,7 +128,7 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
             entityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
             var clock = new TickClock(sim.World);
-            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config);
+            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config, new CharacterHealth(sim.World));
             // A tick moves the global change version on, so a write after it would show.
             sim.Tick();
             var before = RosterVersions(entityManager, hero, pooled, group, rat);

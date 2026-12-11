@@ -36,7 +36,7 @@ namespace Pit.UI.Groups
 
         public Action<PointerEventData>? RowDragMoved { get; set; }
 
-        public Action? RowDragEnded { get; set; }
+        public Action<GameObject?>? RowDragEnded { get; set; }
 
         /// <summary>A drag was let go on the list: the index it would be inserted at.</summary>
         public Action<int>? Dropped { get; set; }
@@ -124,7 +124,7 @@ namespace Pit.UI.Groups
             row.Clicked = clicked => RowClicked?.Invoke(clicked);
             row.DragStarted = dragged => RowDragStarted?.Invoke(dragged);
             row.DragMoved = pointer => RowDragMoved?.Invoke(pointer);
-            row.DragEnded = () => RowDragEnded?.Invoke();
+            row.DragEnded = over => RowDragEnded?.Invoke(over);
             _rows.Add(row);
         }
     }

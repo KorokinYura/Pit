@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using Pit.Presentation.Roster;
+using Pit.UI;
+using Pit.UI.Common;
 using Pit.UI.Groups;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -27,11 +29,15 @@ namespace Pit.Tests.Support
         /// <summary>The groups' tiles, in order.</summary>
         public GroupTileView[] Tiles => View.Tiles.Where(tile => tile.gameObject.activeSelf).ToArray();
 
-        /// <summary>A frame, the window opened, and the frame that fills it.</summary>
+        /// <summary>A frame, the window opened if it isn't, and the frame that fills it.</summary>
         public void Open()
         {
             Panel.Refresh();
-            Panel.Click(Panel.View.GroupsButton);
+            if (!Panel.Windows.IsOpen(WindowId.Groups))
+            {
+                Panel.Click(Panel.View.GroupsButton);
+            }
+
             Panel.Refresh();
         }
 
@@ -96,7 +102,16 @@ namespace Pit.Tests.Support
         public void DropOn(CharacterRowView row, Component target, Vector2 point = default)
         {
             ExecuteEvents.Execute(target.gameObject, Pointer(point), ExecuteEvents.dropHandler);
-            ExecuteEvents.Execute(row.gameObject, Pointer(point), ExecuteEvents.endDragHandler);
+            var pointer = Pointer(point);
+            pointer.pointerCurrentRaycast = new RaycastResult { gameObject = target.gameObject };
+            ExecuteEvents.Execute(row.gameObject, pointer, ExecuteEvents.endDragHandler);
+        }
+
+        /// <summary>The UI's frames, over this stage's windows and a bar's.</summary>
+        public UiLoop CreateLoop(BottomBarStage bar)
+        {
+            var parts = Panel.Parts;
+            return new UiLoop(new UiScale(Panel.Ui.Config, Panel.Ui.Scaler), Panel.Controls, Panel.Reorders, Panel.Windows, Panel.Controller, bar.Controller, parts.Drag, parts.Confirm, parts.Card);
         }
 
         public void Drag(CharacterRowView row, Component target)

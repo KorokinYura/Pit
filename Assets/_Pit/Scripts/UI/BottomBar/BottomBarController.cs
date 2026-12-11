@@ -2,10 +2,13 @@ using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
+using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Pit.UI.BottomBar
@@ -13,19 +16,24 @@ namespace Pit.UI.BottomBar
     /// <summary>
     /// The bottom bar: every frame it reads the selected character and redraws what changed, and it turns the player's
     /// clicks, keys and drags into commands for the character the bar shows. It keeps each character's visible page, for
-    /// the session only. A "place" is a slot's place on the visible page.
+    /// the session only. A "place" is a slot's place on the visible page. Its slots are dragged, and take each other and
+    /// what the shown character's windows drag: a consumable or a skill.
     /// </summary>
-    public sealed class BottomBarController
+    public sealed class BottomBarController : IDragSource
     {
+        private const string LockedLine = "The skill bar is locked.";
+
         private readonly BottomBarView _view;
         private readonly BottomBarReader _reader;
         private readonly CharacterOrders _orders;
         private readonly ICharacterCommandSender _commands;
         private readonly ContentAssetIndex _assets;
+        private readonly SlotLooks _looks;
         private readonly WindowStack _windows;
         private readonly Rejections _rejections;
         private readonly Controls _controls;
         private readonly UiConfig _config;
+        private readonly UiDrag _drag;
         // By PersistentId; a character not in it is on the first page.
         private readonly Dictionary<ulong, int> _pages = new Dictionary<ulong, int>();
         private InputAction[]? _slotKeys;
@@ -34,32 +42,29 @@ namespace Pit.UI.BottomBar
         private float _cooldownEnd;
         // Whose cooldown message shows.
         private Entity _cooling;
-        // The dragged slot: whose, which, and what the player saw in it. No one's: nothing is dragged.
-        private Entity _draggedFrom;
-        private int _draggedIndex;
-        private BottomBarSlot _dragged;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, WindowStack windows, Rejections rejections, Controls controls, UiConfig config)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, UiConfig config, UiDrag drag)
         {
             _view = view;
             _reader = reader;
             _orders = orders;
             _commands = commands;
             _assets = assets;
+            _looks = looks;
             _windows = windows;
             _rejections = rejections;
             _controls = controls;
             _config = config;
+            _drag = drag;
             view.SlotUsed = UseSlot;
             view.SlotLooped = ToggleLoop;
             view.DragStarted = StartDrag;
-            view.Dropped = Drop;
-            view.DragEnded = EndDrag;
+            MakeTargets();
             view.PageTurned = TurnPage;
             view.ArrowHovered = OnArrowHovered;
             view.LockToggled = ToggleLock;
             view.AutoToggled = () => _orders.ToggleAuto(Shown.Character);
-            view.WindowAsked = id => _windows.Open(id, Shown.Character);
+            view.WindowAsked = id => _windows.Toggle(id, Shown.Character);
             view.ShowLock(IsLocked);
         }
 
@@ -84,7 +89,8 @@ namespace Pit.UI.BottomBar
 
         private int SlotsPerPage => _view.Slots.Count;
 
-        private bool IsDragging => _draggedFrom != Entity.Null;
+        /// <summary>A slot's drag goes on while the layout may be changed and the bar shows the same character.</summary>
+        public bool IsStillValid => !IsLocked && _drag.Payload.Character == Shown.Character;
 
         /// <summary>Every frame, after the presentation.</summary>
         public void Refresh(float unscaledTime)
@@ -93,11 +99,6 @@ namespace Pit.UI.BottomBar
             // Before the new reading: a key, like a click, acts on what the player saw.
             ReadKeys();
             _reader.Read();
-            if (IsDragging && _draggedFrom != Shown.Character)
-            {
-                StopDrag();
-            }
-
             _view.Draw(_reader.Snapshot, Page, PageCount);
             _view.ShowWindowButtons(CanOpen(WindowId.Inventory), CanOpen(WindowId.Stats), CanOpen(WindowId.Skills));
             _view.Animate(unscaledTime);
@@ -124,6 +125,20 @@ namespace Pit.UI.BottomBar
             else if (_orders.TakesOrders(Shown.Character))
             {
                 ShowCooldown(slot);
+            }
+        }
+
+        public bool IsOver(GameObject hovered)
+        {
+            return hovered.transform.IsChildOf(_view.transform);
+        }
+
+        /// <summary>A slot let go off the bar is cleared, if it still holds what was dragged.</summary>
+        public void Ended(in DragPayload payload, DragEnd end)
+        {
+            if (end == DragEnd.Elsewhere && payload.Slot < Shown.Slots.Count && Holds(payload.Slot, payload.BarSlot))
+            {
+                _commands.SetSkillBarSlot(payload.Character, payload.Slot, default, default, false);
             }
         }
 
@@ -169,10 +184,10 @@ namespace Pit.UI.BottomBar
             }
         }
 
-        /// <summary>A slot dragged over a page arrow turns the page, so it can be dropped there.</summary>
+        /// <summary>Something the bar takes, dragged over a page arrow, turns the page, so it can be dropped there.</summary>
         private void OnArrowHovered(int step)
         {
-            if (IsDragging)
+            if (Takes(_drag.Payload))
             {
                 TurnPage(step);
             }
@@ -185,61 +200,127 @@ namespace Pit.UI.BottomBar
                 return;
             }
 
-            _draggedFrom = Shown.Character;
-            _draggedIndex = index;
-            _dragged = slot;
-            _view.ShowDrag(slot);
+            _drag.Start(this, _view.Slots[place].gameObject, new DragPayload(Shown.Character, index, slot.Content), _looks.IconOf(slot.SkillId, slot.ItemId));
         }
 
-        /// <summary>The dragged slot moves to an empty one and swaps with a filled one.</summary>
-        private void Drop(int place)
+        /// <summary>A target per place; they live as long as the bar.</summary>
+        private void MakeTargets()
         {
-            if (IsDragging && TryGetSlot(place, out int index, out var target) && index != _draggedIndex)
+            var targets = new List<SlotTarget>();
+            for (int i = 0; i < _view.Slots.Count; i++)
             {
-                if (target.IsEmpty)
+                targets.Add(new SlotTarget(this, i));
+                _drag.Add(targets[i]);
+            }
+
+            _view.Dropped = place => _drag.DropOn(targets[place]);
+        }
+
+        private bool Accepts(int place, in DragPayload payload)
+        {
+            return Takes(payload) && TryGetSlot(place, out int index, out _) && !(payload.Kind == DragKind.BarSlot && payload.Slot == index);
+        }
+
+        /// <summary>Whether some slot of the bar takes it now.</summary>
+        private bool Takes(in DragPayload payload)
+        {
+            return !IsLocked && Suits(payload);
+        }
+
+        /// <summary>A slot of the shown character's skill bar, or a consumable or a skill of it that can be put there.</summary>
+        private bool Suits(in DragPayload payload)
+        {
+            if (payload.Character != Shown.Character)
+            {
+                return false;
+            }
+
+            return payload.Kind switch
+            {
+                DragKind.BarSlot => true,
+                DragKind.Item => _assets.TryGetItem(payload.ItemId, out var item) && item.Kind == ItemKind.Consumable,
+                DragKind.Skill => _assets.TryGetSkill(payload.SkillId, out var skill) && !skill.IsPassive,
+                _ => false,
+            };
+        }
+
+        private void Drop(int place, in DragPayload payload)
+        {
+            if (IsLocked && Suits(payload))
+            {
+                SayLine(LockedLine);
+            }
+            else if (Accepts(place, payload) && TryGetSlot(place, out int index, out var target))
+            {
+                if (payload.Kind == DragKind.BarSlot)
                 {
-                    _commands.SetSkillBarSlot(_draggedFrom, index, _dragged.SkillId, _dragged.ItemId, _dragged.IsLooped);
+                    Move(payload, index, target);
                 }
                 else
                 {
-                    _commands.SwapSkillBarSlots(_draggedFrom, _draggedIndex, _dragged.Content, index, target.Content);
+                    Put(payload, index, target);
+                }
+            }
+        }
+
+        /// <summary>The dragged slot moves to an empty one and swaps with a filled one.</summary>
+        private void Move(in DragPayload payload, int index, in BottomBarSlot target)
+        {
+            if (target.IsEmpty)
+            {
+                _commands.SetSkillBarSlot(payload.Character, index, payload.BarSlot.SkillId, payload.BarSlot.ItemId, payload.BarSlot.IsLooped);
+            }
+            else
+            {
+                _commands.SwapSkillBarSlots(payload.Character, payload.Slot, payload.BarSlot, index, target.Content);
+            }
+        }
+
+        /// <summary>The item or skill goes into a slot; one that is on the bar already moves there with its loop.</summary>
+        private void Put(in DragPayload payload, int index, in BottomBarSlot target)
+        {
+            var put = new SkillBarSlot { SkillId = payload.SkillId, ItemId = payload.ItemId };
+            for (int i = 0; i < Shown.Slots.Count; i++)
+            {
+                if (Holds(i, put))
+                {
+                    if (i == index)
+                    {
+                        return;
+                    }
+
+                    put.IsLooped = Shown.Slots[i].IsLooped;
                 }
             }
 
-            StopDrag();
+            _commands.SetSkillBarSlot(payload.Character, index, put.SkillId, put.ItemId, put.IsLooped);
         }
 
-        /// <summary>A slot let go off the bar is cleared, if it still holds what was dragged.</summary>
-        private void EndDrag(bool isOverBar)
+        private bool Holds(int index, in SkillBarSlot slot)
         {
-            if (IsDragging && !isOverBar && _draggedIndex < Shown.Slots.Count && Shown.Slots[_draggedIndex].HoldsSameAs(_dragged))
-            {
-                _commands.SetSkillBarSlot(_draggedFrom, _draggedIndex, default, default, false);
-            }
-
-            StopDrag();
+            return Shown.Slots[index].SkillId == slot.SkillId && Shown.Slots[index].ItemId == slot.ItemId;
         }
 
         /// <summary>A drag under way is off once the lock closes.</summary>
         private void ToggleLock()
         {
             IsLocked = !IsLocked;
-            StopDrag();
+            _drag.Sync();
             _view.ShowLock(IsLocked);
         }
 
-        private void StopDrag()
+        /// <summary>A line over the bar, as a refusal's.</summary>
+        private void SayLine(string reason)
         {
-            _draggedFrom = Entity.Null;
-            _view.HideDrag();
+            _rejectionEnd = _now + _config.RejectionSeconds;
+            _view.ShowRejection(reason);
         }
 
         private void ShowRejection()
         {
             if (_rejections.IsNew)
             {
-                _rejectionEnd = _now + _config.RejectionSeconds;
-                _view.ShowRejection(_rejections.Reasons[_rejections.Reasons.Count - 1]);
+                SayLine(_rejections.Reasons[_rejections.Reasons.Count - 1]);
             }
             else if (_now >= _rejectionEnd)
             {
@@ -281,6 +362,34 @@ namespace Pit.UI.BottomBar
             bool isSlot = place < SlotsPerPage && index < Shown.Slots.Count;
             slot = isSlot ? Shown.Slots[index] : default;
             return isSlot;
+        }
+
+        /// <summary>The slot at a place, as something dragged finds it.</summary>
+        private sealed class SlotTarget : IDropTarget
+        {
+            private readonly BottomBarController _bar;
+            private readonly int _place;
+
+            public SlotTarget(BottomBarController bar, int place)
+            {
+                _bar = bar;
+                _place = place;
+            }
+
+            public bool Accepts(in DragPayload payload)
+            {
+                return _bar.Accepts(_place, payload);
+            }
+
+            public void Light(bool isLit)
+            {
+                _bar._view.Slots[_place].ShowLit(isLit);
+            }
+
+            public void Drop(in DragPayload payload)
+            {
+                _bar.Drop(_place, payload);
+            }
         }
     }
 }

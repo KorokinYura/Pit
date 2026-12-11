@@ -5,6 +5,7 @@ using NUnit.Framework;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Windowing;
@@ -125,11 +126,41 @@ namespace Pit.Tests.UI
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
         }
 
+        /// <summary>The bar is under the windows; what it says is not.</summary>
+        [Test]
+        public void RejectionAndCooldownLines_OverWindows()
+        {
+            using var stage = new BottomBarStage();
+            var id = stage.Ui.Add(1010, WindowKind.Global);
+            using var windows = stage.Ui.CreateStack();
+            var window = (TestWindow)windows.Open(id);
+            var layer = window.View.transform.parent;
+
+            stage.View.ShowRejection("A refusal.");
+            stage.View.ShowCooldown("Battle Cry", 12);
+
+            foreach (var line in new[] { stage.View.Rejection, stage.View.CooldownLine })
+            {
+                Assert.That(line.transform.parent, Is.SameAs(layer.parent), line.name);
+                Assert.That(line.transform.GetSiblingIndex(), Is.GreaterThan(layer.GetSiblingIndex()), line.name);
+            }
+        }
+
         private string[] PanelsOf(GameObject prefab)
         {
             if (prefab.GetComponent<BottomBarView>() != null)
             {
                 return new[] { "LeftPanel", "RightPanel", "CenterPanel" };
+            }
+
+            if (prefab.GetComponent<ItemCard>() != null)
+            {
+                return new[] { prefab.name };
+            }
+
+            if (prefab.GetComponent<ConfirmDialog>() != null)
+            {
+                return new[] { "Shade", "Box" };
             }
 
             if (prefab.GetComponent<GroupsWindowView>() != null)
@@ -153,6 +184,9 @@ namespace Pit.Tests.UI
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
             yield return config.GroupPanelPrefab.gameObject;
+            yield return config.DragIconPrefab.gameObject;
+            yield return config.ItemCardPrefab.gameObject;
+            yield return config.ConfirmDialogPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

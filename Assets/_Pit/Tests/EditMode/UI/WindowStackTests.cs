@@ -70,6 +70,60 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Toggle_FrontCloses_BehindFocuses_ClosedOpens()
+        {
+            _stack.Toggle(_inventory, _hero);
+            _stack.Toggle(_inventory, _other);
+            Assert.That(_stack.IsOpen(_inventory, _hero) && _stack.IsOpen(_inventory, _other), Is.True, "closed ones open");
+            var hers = Open(_inventory, _hero);
+            var theirs = Open(_inventory, _other);
+
+            _stack.Toggle(_inventory, _hero);
+            Assert.That(_stack.IsFocused(hers), Is.True, "one behind comes to the front");
+            Assert.That(_stack.IsFocused(theirs), Is.False);
+            Assert.That(hers.Closes + theirs.Closes, Is.Zero);
+
+            _stack.Toggle(_inventory, _hero);
+            Assert.That(hers.Closes, Is.EqualTo(1), "the front one closes");
+            Assert.That(_stack.IsFocused(hers), Is.False);
+            Assert.That(_stack.IsFocused(theirs), Is.True);
+
+            _stack.Toggle(_global);
+            _stack.Toggle(_global);
+            Assert.That(_stack.IsOpen(_global), Is.False);
+        }
+
+        [Test]
+        public void SecondCharacterWindow_OpensCascaded_OnScreen()
+        {
+            var step = new Vector2(_stage.Config.WindowCascade, -_stage.Config.WindowCascade);
+            Open(_global).View.Rect.anchoredPosition = new Vector2(50f, 50f);
+            var first = Open(_inventory, _hero).View.Rect;
+            Assert.That(first.anchoredPosition, Is.EqualTo(Vector2.zero), "a global window doesn't count");
+            var second = Open(_skills, _hero).View.Rect;
+            Assert.That(second.anchoredPosition, Is.EqualTo(step));
+
+            // Focused, the first one still isn't the newest.
+            Open(_inventory, _hero);
+            second.anchoredPosition = new Vector2(395f, -245f);
+            var third = Open(_inventory, _other).View.Rect;
+            var corner = (_stage.ScreenSize - third.rect.size) / 2f;
+            Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(corner.x, -corner.y)), "wholly on the screen");
+        }
+
+        [Test]
+        public void PlacedWindow_OpensWherePut_OverCascade()
+        {
+            var first = Open(_inventory, _hero);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            var place = first.View.Rect.anchoredPosition;
+            _stack.Close(first);
+            Open(_skills, _hero);
+
+            Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(place));
+        }
+
+        [Test]
         public void OpenSameCharacterWindow_BringsToFront_NoSecondInstance()
         {
             var first = Open(_inventory, _hero);

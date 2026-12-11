@@ -10,7 +10,8 @@ namespace Pit.UI.Windowing
     /// <summary>
     /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
     /// closes one. A global window closes the open global one; a character window opens once per character. Every window
-    /// is moved by its title and stays where it was put for the session.
+    /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
+    /// of and below the newest open window of a character.
     /// </summary>
     public sealed class WindowStack : IWindowOpener, IDisposable
     {
@@ -29,6 +30,7 @@ namespace Pit.UI.Windowing
         // The canvas size last frame, and the one the windows were last brought back onto.
         private Vector2 _lastCanvasSize;
         private Vector2 _fittedCanvasSize;
+        private int _opened;
 
         public WindowStack(World world, UiConfig config, Canvas canvas, ViewDestroyer destroyer, IEnumerable<IWindowFactory> factories)
         {
@@ -76,10 +78,29 @@ namespace Pit.UI.Windowing
                 CloseGlobal();
             }
 
-            var drag = MakeMovable(view, id, character);
+            var drag = MakeMovable(view, window);
             view.SetClose(() => Close(window));
-            _open.Add(new OpenWindow(window, view, drag));
+            _open.Add(new OpenWindow(window, view, drag, _opened++));
             return window;
+        }
+
+        /// <summary>Closes the focused window, focuses another open one, opens a closed one.</summary>
+        public void Toggle(WindowId id, Entity character = default)
+        {
+            int index = IndexOf(id, character);
+            if (index >= 0 && index == _open.Count - 1)
+            {
+                CloseAt(index);
+            }
+            else
+            {
+                Open(id, character);
+            }
+        }
+
+        public bool IsFocused(IWindow window)
+        {
+            return _open.Count > 0 && _open[_open.Count - 1].Window == window;
         }
 
         /// <summary>Brings an open window to the front, as a press on it does; a view of no open window changes nothing.</summary>
@@ -190,17 +211,53 @@ namespace Pit.UI.Windowing
             return focused.Window;
         }
 
-        private WindowDrag MakeMovable(WindowView view, WindowId id, Entity character)
+        private WindowDrag MakeMovable(WindowView view, IWindow window)
         {
+            var key = (window.Character, window.Id);
             var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
-            drag.Attach(view, _canvas, _config.WindowHandleWidth, position => _positions[(character, id)] = position);
-            if (_positions.TryGetValue((character, id), out var lastPosition))
+            drag.Attach(view, _canvas, _config.WindowHandleWidth, position => _positions[key] = position);
+            if (_positions.TryGetValue(key, out var lastPosition))
             {
                 view.Rect.anchoredPosition = lastPosition;
+                drag.KeepOnScreen();
+            }
+            else
+            {
+                if (window.Kind == WindowKind.Character)
+                {
+                    Cascade(view.Rect);
+                }
+
+                drag.KeepWhole();
             }
 
-            drag.KeepOnScreen();
             return drag;
+        }
+
+        /// <summary>Puts a new window a step right of and below the top left corner of the character window opened last, if any is open.</summary>
+        private void Cascade(RectTransform window)
+        {
+            int newest = -1;
+            for (int i = 0; i < _open.Count; i++)
+            {
+                if (_open[i].Window.Kind == WindowKind.Character && (newest < 0 || _open[i].Order > _open[newest].Order))
+                {
+                    newest = i;
+                }
+            }
+
+            if (newest >= 0)
+            {
+                var step = new Vector2(_config.WindowCascade, -_config.WindowCascade);
+                window.anchoredPosition += TopLeftOf(_open[newest].View.Rect) + step - TopLeftOf(window);
+            }
+        }
+
+        /// <summary>A window's top left corner, in the windows' layer.</summary>
+        private Vector2 TopLeftOf(RectTransform window)
+        {
+            var rect = window.rect;
+            return (Vector2)window.localPosition + new Vector2(rect.xMin, rect.yMax);
         }
 
         /// <summary>
@@ -290,11 +347,12 @@ namespace Pit.UI.Windowing
 
         private readonly struct OpenWindow
         {
-            public OpenWindow(IWindow window, WindowView view, WindowDrag drag)
+            public OpenWindow(IWindow window, WindowView view, WindowDrag drag, int order)
             {
                 Window = window;
                 View = view;
                 Drag = drag;
+                Order = order;
             }
 
             public IWindow Window { get; }
@@ -302,6 +360,9 @@ namespace Pit.UI.Windowing
             public WindowView View { get; }
 
             public WindowDrag Drag { get; }
+
+            /// <summary>When it was opened: more than any opened before it.</summary>
+            public int Order { get; }
         }
     }
 }

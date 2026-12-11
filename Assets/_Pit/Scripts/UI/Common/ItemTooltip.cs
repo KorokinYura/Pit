@@ -1,0 +1,46 @@
+using System.Text;
+using UnityEngine;
+
+namespace Pit.UI.Common
+{
+    /// <summary>The tooltip of a slot with an item, wherever it is.</summary>
+    public sealed class ItemTooltip
+    {
+        private readonly Tooltip _tooltip;
+        private readonly ItemText _text;
+        private readonly StringBuilder _body = new StringBuilder();
+        private RectTransform? _over;
+        private ShownItem _item;
+
+        public ItemTooltip(Tooltip tooltip, ItemText text)
+        {
+            _tooltip = tooltip;
+            _text = text;
+        }
+
+        /// <param name="hovered">The slot.</param>
+        /// <param name="over">The rect the tooltip stands over.</param>
+        public void Show(RectTransform hovered, RectTransform over, in ShownItem item)
+        {
+            _over = over;
+            _item = item;
+            if (item.IsNone)
+            {
+                _tooltip.Hide();
+                return;
+            }
+
+            _text.WriteBody(_body, item);
+            _tooltip.Show(hovered, over, _text.NameOf(item), _text.ColorOf(item), _body);
+        }
+
+        /// <summary>What a slot holds may have changed: its tooltip, if it shows, follows.</summary>
+        public void Refresh(RectTransform slot, in ShownItem item)
+        {
+            if (_over != null && _tooltip.Hovered == slot && !item.Equals(_item))
+            {
+                Show(slot, _over, item);
+            }
+        }
+    }
+}

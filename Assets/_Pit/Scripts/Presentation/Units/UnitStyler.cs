@@ -1,3 +1,4 @@
+using System;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -30,25 +31,34 @@ namespace Pit.Presentation.Units
 
         /// <summary>
         /// A character: its body, skin tone, gear, hair and beard (<paramref name="appearance"/> null for a character
-        /// without one). Content without an appearance asset ignores the appearance: the one place that rule is decided,
-        /// so the looks and the layers see only "an appearance or none". Without an equipment buffer
-        /// (<paramref name="equipment"/> not created, <c>default</c>) it draws no layer.
+        /// without one). Without an equipment buffer (<paramref name="equipment"/> not created, <c>default</c>) it draws no
+        /// layer.
         /// </summary>
         public void StyleCharacter(UnitView view, ContentId classId, Appearance? appearance, DynamicBuffer<EquipmentSlot> equipment)
         {
             // Noted as read, so a body is restyled only when its character's look really changes.
             view.Appearance = appearance;
-            var drawn = _assets.Appearance != null ? appearance : null;
-            var look = _looks.ForCharacter(classId, drawn);
-            _factory.Apply(view, look, _looks.TintOf(look, drawn));
+            var look = ChooseCharacter(classId, appearance, equipment.IsCreated ? equipment.AsNativeArray().AsReadOnlySpan() : default);
+            _factory.Apply(view, look.Body, look.Tint);
             if (equipment.IsCreated)
             {
-                _layers.Apply(view, equipment, drawn);
+                _layers.Apply(view, look.Gear);
             }
             else
             {
                 _layers.Clear(view);
             }
+        }
+
+        /// <summary>
+        /// How a character is drawn, wherever it is. Content without an appearance asset ignores the appearance: the one
+        /// place that rule is decided, so the looks and the layers see only "an appearance or none".
+        /// </summary>
+        public CharacterLook ChooseCharacter(ContentId classId, Appearance? appearance, ReadOnlySpan<EquipmentSlot> equipment)
+        {
+            var drawn = _assets.Appearance != null ? appearance : null;
+            var body = _looks.ForCharacter(classId, drawn);
+            return new CharacterLook(body, _looks.TintOf(body, drawn), _layers.Choose(body, equipment, drawn));
         }
 
         /// <summary>An enemy: its look and tint, no layers (a pooled view may have shown a character's).</summary>

@@ -29,7 +29,7 @@ namespace Pit.UI.GroupPanel
             _windows = windows;
             _controls = controls;
             view.HubAsked = () => commands.ObserveGroup(Entity.Null);
-            view.GroupsAsked = OpenGroups;
+            view.GroupsAsked = ToggleGroups;
             view.GroupClicked = focus.ShowGroup;
             view.MemberClicked = focus.ShowCharacter;
             view.SettingsAsked = OpenSettings;
@@ -43,18 +43,18 @@ namespace Pit.UI.GroupPanel
         {
             if (_controls.Actions != null && _controls.IsPressed(_controls.Actions.Ui.OpenGroups))
             {
-                OpenGroups();
+                ToggleGroups();
             }
 
             _view.ShowGroupsButton(CanOpenGroups);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
         }
 
-        private void OpenGroups()
+        private void ToggleGroups()
         {
             if (CanOpenGroups)
             {
-                _windows.Open(WindowId.Groups);
+                _windows.Toggle(WindowId.Groups);
             }
         }
 

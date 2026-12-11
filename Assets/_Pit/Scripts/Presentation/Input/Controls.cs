@@ -29,16 +29,19 @@ namespace Pit.Presentation.Input
             Actions.Ui.Enable();
         }
 
+        /// <summary>A modal popup has the keyboard.</summary>
+        public bool IsModal { get; set; }
+
         /// <summary>The frame's start, before the event system and every reader.</summary>
         public void Tick()
         {
             _wasTyping = IsFieldFocused();
         }
 
-        /// <summary>Whether a key of the game went down this frame; never while the player types.</summary>
+        /// <summary>Whether a key of the game went down this frame; never while the player types or a modal popup is open.</summary>
         public bool IsPressed(InputAction key)
         {
-            return key.WasPerformedThisFrame() && !IsTyping;
+            return key.WasPerformedThisFrame() && !IsTyping && !IsModal;
         }
 
         /// <summary>Takes the keyboard from the text field, as Esc does; false when none had it this frame.</summary>

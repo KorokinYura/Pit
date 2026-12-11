@@ -374,7 +374,7 @@ namespace Pit.Tests.UI
 
             _stage.BeginDrag(_stage.View.Slots[0]);
 
-            var icon = _stage.View.DragIcon.transform;
+            var icon = _stage.Parts.DragIcon.transform;
             Assert.That(icon.parent, Is.SameAs(_stage.Ui.Canvas.transform));
             Assert.That(icon.GetSiblingIndex(), Is.EqualTo(icon.parent.childCount - 1));
         }
@@ -401,7 +401,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
 
             Assert.That(_stage.BeginDrag(_stage.View.Slots[0]), Is.True);
-            Assert.That(_stage.View.DragIcon.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
         }
 
         [Test]
@@ -409,10 +409,11 @@ namespace Pit.Tests.UI
         {
             _stage.Refresh();
             var layoutLock = _stage.View.Lock;
+            var padlock = layoutLock.Padlock;
             var tooltip = _stage.Tooltip;
-            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Closed));
-            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.ClosedHover));
-            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.ClosedPressed));
+            Assert.That(padlock.Control.image.sprite, Is.SameAs(padlock.Closed));
+            Assert.That(padlock.Control.spriteState.highlightedSprite, Is.SameAs(padlock.ClosedHover));
+            Assert.That(padlock.Control.spriteState.pressedSprite, Is.SameAs(padlock.ClosedPressed));
 
             _stage.Hover(layoutLock);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
@@ -421,9 +422,9 @@ namespace Pit.Tests.UI
 
             _stage.Unlock();
             Assert.That(tooltip.Name.text, Is.EqualTo("Skill bar unlocked"), "the tooltip on show follows");
-            Assert.That(layoutLock.Control.image.sprite, Is.SameAs(layoutLock.Open));
-            Assert.That(layoutLock.Control.spriteState.highlightedSprite, Is.SameAs(layoutLock.OpenHover));
-            Assert.That(layoutLock.Control.spriteState.pressedSprite, Is.SameAs(layoutLock.OpenPressed));
+            Assert.That(padlock.Control.image.sprite, Is.SameAs(padlock.Open));
+            Assert.That(padlock.Control.spriteState.highlightedSprite, Is.SameAs(padlock.OpenHover));
+            Assert.That(padlock.Control.spriteState.pressedSprite, Is.SameAs(padlock.OpenPressed));
 
             _stage.View.ShowRejection("The reason of a refusal, long enough to lie over the lock as well as over the slots");
             AssertApart(tooltip, _stage.View.Rejection.transform);

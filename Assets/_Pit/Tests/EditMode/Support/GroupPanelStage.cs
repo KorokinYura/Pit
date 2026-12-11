@@ -46,12 +46,11 @@ namespace Pit.Tests.Support
                 Assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
-                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig());
+                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
                 _rig = new PresentationRig();
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, new IsoProjection(_rig.Scene), out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
-                Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
-                Tooltip.Attach(Ui.Config);
+                Parts = new UiParts(Ui, Assets, Controls);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
@@ -59,7 +58,7 @@ namespace Pit.Tests.Support
                 if (hasGroupsWindow)
                 {
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, Ui.Config, Tooltip));
+                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui));
                 }
                 else
                 {
@@ -99,7 +98,9 @@ namespace Pit.Tests.Support
 
         public GroupReorders Reorders { get; } = null!;
 
-        public Tooltip Tooltip { get; } = null!;
+        public UiParts Parts { get; } = null!;
+
+        public Tooltip Tooltip => Parts.Tooltip;
 
         public GroupPanelView View { get; } = null!;
 
@@ -148,7 +149,7 @@ namespace Pit.Tests.Support
             Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, then the panel.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, the panel, then what goes with what it came from.</summary>
         public void Refresh()
         {
             _now += 1f;
@@ -160,6 +161,13 @@ namespace Pit.Tests.Support
             Reorders.Sync();
             Windows.Refresh();
             Controller.Refresh();
+            Parts.Sync();
+        }
+
+        /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
+        public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
+        {
+            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
         }
 
         public void Click(Component target)

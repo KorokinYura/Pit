@@ -50,13 +50,22 @@ namespace Pit.UI.Windowing
             _moved(_window.anchoredPosition);
         }
 
+        /// <summary>Moves the window so that it is wholly on the screen, if it fits, and onto whole units.</summary>
+        public void KeepWhole()
+        {
+            var screen = Screen();
+            _window.GetWorldCorners(_corners);
+            Vector2 min = _canvas.transform.InverseTransformPoint(_corners[0]);
+            Vector2 max = _canvas.transform.InverseTransformPoint(_corners[2]);
+            _window.anchoredPosition += new Vector2(ShiftInto(min.x, max.x, screen.xMin, screen.xMax), ShiftInto(min.y, max.y, screen.yMin, screen.yMax));
+            KeepOnScreen();
+        }
+
         /// <summary>Moves the window so that its handle is on the screen, and onto whole units.</summary>
         public void KeepOnScreen()
         {
             var canvas = (RectTransform)_canvas.transform;
-            var screen = canvas.rect;
-            // A canvas may end between two units.
-            var end = screen.min + new Vector2(Mathf.Floor(screen.width), Mathf.Floor(screen.height));
+            var screen = Screen();
             ((RectTransform)transform).GetWorldCorners(_corners);
             Vector2 min = canvas.InverseTransformPoint(_corners[0]);
             Vector2 max = canvas.InverseTransformPoint(_corners[2]);
@@ -64,9 +73,16 @@ namespace Pit.UI.Windowing
             _closeButton.GetWorldCorners(_corners);
             float right = Mathf.Min(max.x, canvas.InverseTransformPoint(_corners[0]).x);
             // Swapped ends, so that only this much of it has to be inside.
-            var shift = new Vector2(ShiftInto(right - _handleWidth, min.x + _handleWidth, screen.xMin, end.x), ShiftInto(min.y, max.y, screen.yMin, end.y));
+            var shift = new Vector2(ShiftInto(right - _handleWidth, min.x + _handleWidth, screen.xMin, screen.xMax), ShiftInto(min.y, max.y, screen.yMin, screen.yMax));
             _window.anchoredPosition += shift;
             SnapToUnits(screen.min);
+        }
+
+        /// <summary>The canvas's whole units; a canvas may end between two.</summary>
+        private Rect Screen()
+        {
+            var canvas = ((RectTransform)_canvas.transform).rect;
+            return new Rect(canvas.min, new Vector2(Mathf.Floor(canvas.width), Mathf.Floor(canvas.height)));
         }
 
         /// <summary>Puts the window's bottom left corner a whole number of units from the canvas's.</summary>

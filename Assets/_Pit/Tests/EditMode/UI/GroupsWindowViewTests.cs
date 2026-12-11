@@ -228,7 +228,7 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(row.Name).xMax, Is.LessThan(Bounds(row.Class).xMin));
             Assert.That(Bounds(tile.Count).Overlaps(Bounds(tile.Combat)), Is.False);
             Assert.That(Bounds(tile.Combat).Overlaps(Bounds(tile.Dead)), Is.False);
-            foreach (var text in new[] { tile.Name, tile.Place, row.Name, row.Class, _stage.View.DragName })
+            foreach (var text in new[] { tile.Name, tile.Place, row.Name, row.Class, _stage.Panel.Parts.DragIcon.Name })
             {
                 Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis), text.name);
                 Assert.That(text.textWrappingMode, Is.EqualTo(TextWrappingModes.NoWrap), text.name);

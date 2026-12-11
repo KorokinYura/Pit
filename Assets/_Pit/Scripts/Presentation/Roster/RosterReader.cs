@@ -32,6 +32,8 @@ namespace Pit.Presentation.Roster
         private readonly EntityQuery _config;
         private readonly EntityQuery _limit;
         private readonly EntityQuery _leveling;
+        private readonly EntityQuery _wallet;
+        private readonly CharacterHealth _health;
         // The newest tick's targets, so a character many enemies target is looked at once.
         private readonly HashSet<Entity> _targets = new HashSet<Entity>();
         // The tick each group in a location was last targeted at.
@@ -39,12 +41,13 @@ namespace Pit.Presentation.Roster
         // Filled every frame; changes places with the shown one when it differs.
         private RosterSnapshot _next = new RosterSnapshot();
 
-        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look)
+        public RosterReader(World world, ContentAssetIndex assets, TickClock clock, PresentationConfig look, CharacterHealth health)
         {
             _entityManager = world.EntityManager;
             _assets = assets;
             _clock = clock;
             _look = look;
+            _health = health;
             // Owned by the world and disposed with it.
             _groups = _entityManager.CreateEntityQuery(
                 ComponentType.ReadOnly<Group>(),
@@ -65,6 +68,7 @@ namespace Pit.Presentation.Roster
             _config = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
             _limit = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ActiveCharacterLimit>());
             _leveling = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>());
+            _wallet = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<PlayerWallet>());
         }
 
         public ObservableData<RosterSnapshot> Snapshot { get; } = new ObservableData<RosterSnapshot>(new RosterSnapshot());
@@ -86,6 +90,7 @@ namespace Pit.Presentation.Roster
 
             _next.Clear();
             _next.ActiveLimit = limit.Value;
+            _next.Gold = _wallet.TryGetSingleton<PlayerWallet>(out var wallet) ? wallet.Gold : 0;
             ReadGroups(config, leveling);
             ReadPool(config, leveling);
             if (_next.IsSameAs(Snapshot.Value))
@@ -189,14 +194,7 @@ namespace Pit.Presentation.Roster
         private RosterCharacter ReadCharacter(Entity entity, ulong id, bool isLeader, in SimConfig config, in LevelingRules leveling)
         {
             var character = _entityManager.GetComponentData<Character>(entity);
-            int maxHealth = _entityManager.GetComponentData<FinalStats>(entity).Value.MaxHp;
-            bool isDead = IsFallen(entity);
-            int health = isDead ? 0 : maxHealth;
-            if (_entityManager.HasComponent<Health>(entity))
-            {
-                health = _entityManager.GetComponentData<Health>(entity).Current;
-            }
-
+            var (health, maxHealth) = _health.Read(entity);
             int firstEffect = _next.Effects.Count;
             int effectCount = ReadEffects(entity, config.TicksPerSecond);
             return new RosterCharacter(
@@ -210,7 +208,7 @@ namespace Pit.Presentation.Roster
                 leveling.CalculateXpToNextLevel(character.Level),
                 health,
                 maxHealth,
-                isDead,
+                IsFallen(entity),
                 isLeader,
                 firstEffect,
                 effectCount);

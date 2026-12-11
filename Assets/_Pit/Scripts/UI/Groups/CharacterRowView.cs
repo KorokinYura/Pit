@@ -33,8 +33,8 @@ namespace Pit.UI.Groups
 
         public Action<PointerEventData>? DragMoved { get; set; }
 
-        /// <summary>After what it was let go over heard of the drop.</summary>
-        public Action? DragEnded { get; set; }
+        /// <summary>Let go over an object, or over none; after what is there heard of the drop.</summary>
+        public Action<GameObject?>? DragEnded { get; set; }
 
         /// <summary>The character as drawn.</summary>
         public ref readonly RosterCharacter Drawn => ref _drawn;
@@ -84,7 +84,7 @@ namespace Pit.UI.Groups
             gameObject.SetActive(false);
             Tip.Leave();
             // A hidden object hears no more of its drag.
-            EndDrag();
+            _isDragged = false;
         }
 
         public void OnBeginDrag(PointerEventData pointer)
@@ -112,15 +112,10 @@ namespace Pit.UI.Groups
 
         public void OnEndDrag(PointerEventData pointer)
         {
-            EndDrag();
-        }
-
-        private void EndDrag()
-        {
             if (_isDragged)
             {
                 _isDragged = false;
-                DragEnded?.Invoke();
+                DragEnded?.Invoke(pointer.pointerCurrentRaycast.gameObject);
             }
         }
     }

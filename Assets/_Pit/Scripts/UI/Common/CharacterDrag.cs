@@ -3,7 +3,7 @@ using Pit.Sim.Core;
 using Pit.Sim.Roster;
 using Unity.Entities;
 
-namespace Pit.UI.Groups
+namespace Pit.UI.Common
 {
     /// <summary>What a drag of a character carries: the character the dragged row showed. The default value is no drag.</summary>
     public readonly struct CharacterDrag
