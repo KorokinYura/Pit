@@ -21,6 +21,8 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -30,6 +32,7 @@ using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using VContainer;
 using VContainer.Unity;
 
@@ -116,6 +119,13 @@ namespace Pit.Tests.Presentation
         public void SkillsAndStatsFrame_LeavesStateHash()
         {
             Assert.That(RunWatchedField(withReads: true, readsSkillsAndStats: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The enhancement window of a hero that fights, with a sword in it and a scroll chosen, beside its inventory.</summary>
+        [Test]
+        public void EnhancementFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsEnhancement: true), Is.EqualTo(RunWatchedField(withReads: false, readsEnhancement: true)));
         }
 
         /// <summary>The settings of a group that fights and loses a member.</summary>
@@ -221,12 +231,12 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats)
+            if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
             {
                 stage.UseShippedWindows();
             }
@@ -251,6 +261,13 @@ namespace Pit.Tests.Presentation
                 if (hasHubGroup)
                 {
                     sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                }
+
+                var bag = sim.InventoryOf(hero);
+                if (readsEnhancement)
+                {
+                    sim.Put(bag, 0, "iron_sword", 1);
+                    sim.Put(bag, 1, "weapon_scroll", 1);
                 }
 
                 sim.Observe(group);
@@ -289,6 +306,20 @@ namespace Pit.Tests.Presentation
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Skills, hero);
                             container.Resolve<WindowStack>().Open(WindowId.Stats, hero);
+                        }
+                        else if (readsEnhancement && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Inventory, hero);
+                            container.Resolve<EnhancementChoice>().SetScroll(new DragPayload(hero, bag, 1, new ContentId("weapon_scroll"), Entity.Null));
+                            container.Resolve<WindowStack>().Open(WindowId.Enhancement, hero);
+                        }
+                        else if (readsEnhancement && tick == 1)
+                        {
+                            var from = stage.Canvas.GetComponentInChildren<InventoryView>().Bag[0].Slot.gameObject;
+                            var to = stage.Canvas.GetComponentInChildren<EnhancementView>().ItemSlot.Slot.gameObject;
+                            ExecuteEvents.Execute(from, new PointerEventData(null), ExecuteEvents.beginDragHandler);
+                            ExecuteEvents.Execute(to, new PointerEventData(null), ExecuteEvents.dropHandler);
+                            ExecuteEvents.Execute(from, new PointerEventData(null) { pointerCurrentRaycast = new RaycastResult { gameObject = to } }, ExecuteEvents.endDragHandler);
                         }
                         else if (readsSettings && tick == 2)
                         {
@@ -337,6 +368,14 @@ namespace Pit.Tests.Presentation
                         Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
                         Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
                         Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
+                    }
+
+                    if (readsEnhancement)
+                    {
+                        var enhancement = stage.Canvas.GetComponentInChildren<EnhancementView>();
+                        Assert.That(enhancement.ItemName.text, Is.EqualTo("Iron sword"), "the window shows the sword");
+                        Assert.That(enhancement.ScrollSlot.Item.Id, Is.EqualTo(new ContentId("weapon_scroll")), "and the scroll");
+                        Assert.That(enhancement.EnhanceButton.interactable, Is.True, "to enhance it with");
                     }
 
                     if (readsInventory)

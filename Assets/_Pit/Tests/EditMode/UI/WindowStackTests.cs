@@ -41,6 +41,18 @@ namespace Pit.Tests.UI
             _stage.Dispose();
         }
 
+        /// <summary>The windows are batched apart from the bar and the group panel, which change every tick; they still take the pointer.</summary>
+        [Test]
+        public void WindowsLayer_IsNestedCanvas()
+        {
+            Open(_inventory, _hero);
+
+            var layer = Views()[0].transform.parent;
+            Assert.That(layer.GetComponent<Canvas>(), Is.Not.Null);
+            Assert.That(layer.GetComponent<Canvas>().overrideSorting, Is.False, "drawn in its place among the canvas's children");
+            Assert.That(layer.GetComponent<UnityEngine.UI.GraphicRaycaster>(), Is.Not.Null);
+        }
+
         [Test]
         public void OpenGlobal_ClosesOtherGlobal()
         {
@@ -121,6 +133,22 @@ namespace Pit.Tests.UI
             Open(_skills, _hero);
 
             Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(place));
+        }
+
+        /// <summary>A window that grows from its bottom (the enhancement window with many bonuses), put while grown, reopens with its title where it was put.</summary>
+        [Test]
+        public void GrownWindow_Put_ReopensWithTitleWherePut()
+        {
+            var first = Open(_inventory, _hero);
+            Grow(first.View.Rect);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            var top = TopOf(first.View.Rect);
+            _stack.Close(first);
+
+            var again = Open(_inventory, _hero);
+            Grow(again.View.Rect);
+
+            Assert.That(TopOf(again.View.Rect), Is.EqualTo(top));
         }
 
         [Test]
@@ -462,6 +490,19 @@ namespace Pit.Tests.UI
         private TestWindow Open(WindowId id, Entity character = default)
         {
             return (TestWindow)_stack.Open(id, character);
+        }
+
+        /// <summary>Taller by its bottom, as a window that grows keeps its title in place.</summary>
+        private void Grow(RectTransform window)
+        {
+            window.sizeDelta += new Vector2(0f, 40f);
+            window.anchoredPosition -= new Vector2(0f, 40f * (1f - window.pivot.y));
+        }
+
+        private Vector2 TopOf(RectTransform window)
+        {
+            var rect = window.rect;
+            return (Vector2)window.localPosition + new Vector2(rect.xMin, rect.yMax);
         }
 
         /// <summary>The open windows' views in drawing order.</summary>

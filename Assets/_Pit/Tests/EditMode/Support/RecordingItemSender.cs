@@ -17,6 +17,8 @@ namespace Pit.Tests.Support
 
         public List<Entity> Unloads { get; } = new List<Entity>();
 
+        public List<SentEnhancement> Enhancements { get; } = new List<SentEnhancement>();
+
         public void MoveItem(ItemContainerRef from, int fromSlot, ContentId itemId, ItemContainerRef to, int toSlot, int count)
         {
             Assert.That(count, Is.Zero, "the whole stack");
@@ -35,7 +37,7 @@ namespace Pit.Tests.Support
 
         public void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId)
         {
-            throw new NotSupportedException();
+            Enhancements.Add(new SentEnhancement(container, slot, itemId, instance, scrollContainer, scrollSlot, scrollItemId));
         }
 
         public void DismantleItem(int stashSlot, ContentId itemId)

@@ -11,7 +11,7 @@ namespace Pit.UI.Inventory
     /// <summary>
     /// The items' orders from every window. A slot that gave or took an item in a move takes no further move until a tick
     /// has handled that one, so a double click sends one; a slot's lock and a character's unloading wait in the same way,
-    /// each only for itself.
+    /// each only for itself. An attempt to enhance waits in its own window.
     /// </summary>
     public sealed class ItemOrders
     {
@@ -77,6 +77,18 @@ namespace Pit.UI.Inventory
                 Hold(Order.Unload, bag, 0);
                 _commands.Unload(character);
             }
+        }
+
+        /// <summary>One attempt to enhance an item with a scroll; false, and nothing sent, when either changed since it was seen.</summary>
+        public bool TryEnhance(in DragPayload item, in DragPayload scroll)
+        {
+            if (!IsStill(item) || !IsStill(scroll))
+            {
+                return false;
+            }
+
+            _commands.EnhanceItem(item.Container, item.Slot, item.ItemId, item.Instance, scroll.Container, scroll.Slot, scroll.ItemId);
+            return true;
         }
 
         private bool IsHeld(Order order, in ItemContainerRef container, int slot)

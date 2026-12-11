@@ -248,11 +248,22 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         public string WorstFrameSplit()
         {
+            return FrameSplit("worst frame", FrameMs.IndexOf(FrameMs.Max()));
+        }
+
+        /// <summary>The same for the slowest measured frame the simulation ticked in.</summary>
+        public string SlowestTickFrameSplit()
+        {
+            int slowest = Enumerable.Range(0, FrameMs.Count).Where(i => IsTickFrame[i]).OrderByDescending(i => FrameMs[i]).First();
+            return FrameSplit($"slowest tick frame ({FrameMs[slowest]:F2} ms)", slowest);
+        }
+
+        private string FrameSplit(string label, int frame)
+        {
             const int shown = 12;
-            int worst = FrameMs.IndexOf(FrameMs.Max());
-            var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(worst, i), Average: Enumerable.Range(0, _recorded).Average(frame => (double)MarkerMs(frame, i))))
+            var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(frame, i), Average: Enumerable.Range(0, _recorded).Average(measured => (double)MarkerMs(measured, i))))
                 .OrderByDescending(marker => marker.Ms).Take(shown);
-            return $"worst frame {worst} of {FrameMs.Count}: " + string.Join(", ", split.Select(marker => $"{marker.Name} {marker.Ms:F2} (avg {marker.Average:F2})"));
+            return $"{label} {frame} of {FrameMs.Count}: " + string.Join(", ", split.Select(marker => $"{marker.Name} {marker.Ms:F2} (avg {marker.Average:F2})"));
         }
 
         public void Dispose()

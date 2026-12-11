@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Pit.UI.Enhancing;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Windowing;
@@ -413,12 +414,12 @@ namespace Pit.Tests.UI
             _stage.RightClick(window.Bag[5]);
 
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, _stage.Hero), Is.True);
-            var scroll = _stage.Panel.Choice.ScrollOf(_stage.Hero);
-            Assert.That((scroll.Container, scroll.Slot, scroll.ItemId), Is.EqualTo((_stage.Bag, 5, new ContentId("weapon_scroll"))));
+            var enhancement = _stage.Panel.Ui.Canvas.GetComponentInChildren<EnhancementView>();
+            Assert.That(enhancement.ScrollSlot.Item.Id, Is.EqualTo(new ContentId("weapon_scroll")), "with the scroll");
             Assert.That(_stage.Sent.Moves, Is.Empty);
         }
 
-        /// <summary>Until the game has that window.</summary>
+        /// <summary>A game without that window.</summary>
         [Test]
         public void RightClickScroll_NoEnhancementWindow_DoesNothing()
         {

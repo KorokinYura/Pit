@@ -7,6 +7,7 @@ using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -135,6 +136,14 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<StatsView>(), Is.Not.Null);
         }
 
+        [Test]
+        public void EnhancementWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Enhancement).Prefab;
+
+            Assert.That(prefab.GetComponent<EnhancementView>(), Is.Not.Null);
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()
@@ -222,6 +231,12 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the list, its gaps too, and its scrollbar's track.
                 return new[] { "SkillsWindow", "TitleBand", "List", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<EnhancementView>() != null)
+            {
+                // The frame and its title, the scrolls' row, its gaps too, and its scrollbar's track.
+                return new[] { "EnhancementWindow", "TitleBand", "Scrolls", "Scrollbar" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

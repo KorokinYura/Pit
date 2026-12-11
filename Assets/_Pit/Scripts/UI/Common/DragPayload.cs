@@ -58,5 +58,11 @@ namespace Pit.UI.Common
             Character = dragged.Character;
             Dragged = dragged;
         }
+
+        /// <summary>Whether it carries the same item of the same slot.</summary>
+        public bool IsSameItemAs(in DragPayload other)
+        {
+            return Slot == other.Slot && Container.Equals(other.Container) && ItemId == other.ItemId && Instance == other.Instance;
+        }
     }
 }

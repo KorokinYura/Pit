@@ -1,10 +1,8 @@
-using System.Collections.Generic;
 using System.Text;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
-using Pit.Sim.Stats;
 using UnityEngine;
 
 namespace Pit.UI.Common
@@ -42,6 +40,25 @@ namespace Pit.UI.Common
         public Color ColorOf(in ShownItem item)
         {
             return _assets.TryGetItem(item.Id, out var asset) ? _config.ColorOf(asset.Rarity) : _config.DigitColor;
+        }
+
+        /// <summary>Writes how much an item gives of a stat, with its sign.</summary>
+        /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
+        public void AppendAmount(StringBuilder text, in StatLine stat, int amount, bool isPercent)
+        {
+            if (amount >= 0)
+            {
+                text.Append('+');
+            }
+
+            if (!isPercent)
+            {
+                stat.Append(text, amount);
+                return;
+            }
+
+            // On a stat written as a percent, "+10%" is ten more of it.
+            text.Append(amount).Append(stat.Format == StatFormat.Whole ? "%" : "% of total");
         }
 
         /// <summary>Writes everything under the name, a line each, in place of what the text held.</summary>
@@ -86,41 +103,16 @@ namespace Pit.UI.Common
 
         private void AddModifiers(StringBuilder text, in StatLine stat, ItemAsset asset, int level)
         {
-            var sum = SumOf(asset.Modifiers, stat.Stat);
-            var enhanced = default(EnhancementRules).CalculateEnhancedModifier(SumOf(asset.EnhancementModifiers, stat.Stat), level);
-            int flat = sum.Flat + enhanced.Flat;
-            int percent = sum.Percent + enhanced.Percent;
-            if (flat != 0)
+            var sum = default(ItemModifiers).SumOf(asset, stat.Stat, level);
+            if (sum.Flat != 0)
             {
-                stat.Append(BeginModifier(text, stat, flat), flat);
+                AppendAmount(AddLine(text, stat.Name).Append(' '), stat, sum.Flat, isPercent: false);
             }
 
-            if (percent != 0)
+            if (sum.Percent != 0)
             {
-                // On a stat written as a percent, "+10%" is ten more of it.
-                BeginModifier(text, stat, percent).Append(percent).Append(stat.Format == StatFormat.Whole ? "%" : "% of total");
+                AppendAmount(AddLine(text, stat.Name).Append(' '), stat, sum.Percent, isPercent: true);
             }
-        }
-
-        private StringBuilder BeginModifier(StringBuilder text, in StatLine stat, int value)
-        {
-            AddLine(text, stat.Name).Append(' ');
-            return value > 0 ? text.Append('+') : text;
-        }
-
-        private StatModifier SumOf(List<StatModifierEntry> modifiers, StatType stat)
-        {
-            var sum = new StatModifier { Stat = stat };
-            foreach (var modifier in modifiers)
-            {
-                if (modifier.Stat == stat)
-                {
-                    sum.Flat += modifier.Flat;
-                    sum.Percent += modifier.Percent;
-                }
-            }
-
-            return sum;
         }
 
         private void AddHints(StringBuilder text, ItemAsset asset, ItemPlace place)

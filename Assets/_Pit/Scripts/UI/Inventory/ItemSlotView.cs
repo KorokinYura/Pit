@@ -6,8 +6,8 @@ using UnityEngine;
 namespace Pit.UI.Inventory
 {
     /// <summary>
-    /// A slot of an inventory or of the equipment: it draws the item it was told of, and shows its tooltip while the
-    /// pointer rests on it. It writes only what changed and decides nothing.
+    /// A slot of an inventory or of the equipment, or one that only shows an item of theirs: it draws the item it was told
+    /// of, and shows its tooltip while the pointer rests on it. It writes only what changed and decides nothing.
     /// </summary>
     public sealed class ItemSlotView : MonoBehaviour
     {
@@ -45,6 +45,16 @@ namespace Pit.UI.Inventory
             _place = ItemPlace.Equipment;
             _kind = kind;
             _silhouette = silhouette;
+        }
+
+        /// <summary>Once, before the first draw: a slot that only shows an item of elsewhere.</summary>
+        /// <param name="silhouette">What it shows while it is empty; null for nothing.</param>
+        public void AttachShown(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, Sprite? silhouette)
+        {
+            Attach(config, looks, tooltip, itemTooltip);
+            _place = ItemPlace.Elsewhere;
+            _silhouette = silhouette;
+            Slot.IsDraggable = false;
         }
 
         public void Show(in SlotItem item)

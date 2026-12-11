@@ -66,6 +66,7 @@ namespace Pit.UI
             builder.Register<InventoryWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<SkillsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<StatsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<EnhancementWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

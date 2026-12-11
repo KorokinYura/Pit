@@ -36,8 +36,10 @@ namespace Pit.UI
         public Color HotkeyColor;
         [Tooltip("Muted: a group's place in the groups window, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
-        [Tooltip("What a character doesn't have: an unmet need.")]
+        [Tooltip("What a character doesn't have (an unmet need), a loss or a refusal.")]
         public Color WarningColor;
+        [Tooltip("An enhancement that succeeded.")]
+        public Color SuccessColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
 

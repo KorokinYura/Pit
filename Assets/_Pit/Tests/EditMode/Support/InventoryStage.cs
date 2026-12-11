@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
@@ -23,9 +24,10 @@ namespace Pit.Tests.Support
         private float _now;
 
         /// <param name="hasEnhancement">Some enhancement window can be opened.</param>
-        public InventoryStage(bool hasEnhancement = false)
+        /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
+        public InventoryStage(bool hasEnhancement = false, ContentCatalog? catalog = null)
         {
-            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement);
+            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement, catalog: catalog);
             try
             {
                 Hero = Sim.Hire("Bran", "warrior");

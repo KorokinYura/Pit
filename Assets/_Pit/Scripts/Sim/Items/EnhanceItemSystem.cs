@@ -139,8 +139,7 @@ namespace Pit.Sim.Items
                 int scrollIndex = scroll.IsEmpty ? -1 : content.Value.FindItem(scroll.ItemId);
                 if (scrollIndex < 0
                     || content.Value.Items[scrollIndex].Kind != ItemKind.Scroll
-                    || content.Value.Items[scrollIndex].Rank != item.Rank
-                    || content.Value.Items[scrollIndex].ScrollCategory != default(EquipmentFit).ScrollCategoryOf(item.Equipment))
+                    || !default(EquipmentFit).IsScrollFor(content.Value.Items[scrollIndex].Rank, content.Value.Items[scrollIndex].ScrollCategory, item.Rank, item.Equipment))
                 {
                     rejections.Reject("This scroll can't enhance this item.");
                     continue;

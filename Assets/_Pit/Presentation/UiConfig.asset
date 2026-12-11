@@ -21,6 +21,7 @@ MonoBehaviour:
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
   WarningColor: {r: 0.91764706, g: 0.42352942, b: 0.29803923, a: 1}
+  SuccessColor: {r: 0.5882353, g: 0.8862745, b: 0.43137255, a: 1}
   TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
   SelectionColor: {r: 0.5019608, g: 0.39215687, b: 0.20392157, a: 0.74509805}
   PressedLabelDrop: 1
@@ -120,6 +121,8 @@ MonoBehaviour:
     Prefab: {fileID: 7238477896155959745, guid: 2817f19eb153c6842a1b22fcdfd42a7f, type: 3}
   - Id: 40
     Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
+  - Id: 50
+    Prefab: {fileID: 479015916573807238, guid: 0d2cf3ff1caec724f88e0c7213f67734, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   GroupNameMaxLength: 24

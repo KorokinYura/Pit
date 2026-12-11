@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Pit.Presentation;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Pit.UI.Windowing
@@ -11,7 +12,7 @@ namespace Pit.UI.Windowing
     /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
     /// closes one. A global window closes the open global one; a character window opens once per character. Every window
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
-    /// of and below the newest open window of a character.
+    /// of and below the newest open window of a character; the enhancement window beside its character's inventory.
     /// </summary>
     public sealed class WindowStack : IWindowOpener, IDisposable
     {
@@ -205,9 +206,13 @@ namespace Pit.UI.Windowing
             }
         }
 
+        /// <summary>
+        /// A nested canvas: the windows are batched apart from the bar and the group panel, which change every tick. It keeps
+        /// its place among the canvas's children (no sorting of its own) and has its own raycaster, so its windows take the pointer.
+        /// </summary>
         private RectTransform CreateLayer()
         {
-            var layer = (RectTransform)new GameObject("Windows", typeof(RectTransform)).transform;
+            var layer = (RectTransform)new GameObject("Windows", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster)).transform;
             layer.gameObject.layer = _canvas.gameObject.layer;
             layer.SetParent(_canvasRect, false);
             layer.anchorMin = Vector2.zero;
@@ -229,15 +234,21 @@ namespace Pit.UI.Windowing
         {
             var key = (window.Character, window.Id);
             var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
-            drag.Attach(view, _canvas, _config.WindowHandleWidth, position => _positions[key] = position);
-            if (_positions.TryGetValue(key, out var lastPosition))
+            // Its top left corner: a window that grows from its bottom keeps its title there.
+            drag.Attach(view, _canvas, _config.WindowHandleWidth, _ => _positions[key] = TopLeftOf(view.Rect));
+            if (_positions.TryGetValue(key, out var lastCorner))
             {
-                view.Rect.anchoredPosition = lastPosition;
+                view.Rect.anchoredPosition += lastCorner - TopLeftOf(view.Rect);
                 drag.KeepOnScreen();
             }
             else
             {
-                if (window.Kind == WindowKind.Character)
+                int inventory = window.Id == WindowId.Enhancement ? IndexOf(WindowId.Inventory, window.Character) : -1;
+                if (inventory >= 0)
+                {
+                    PutBeside(view.Rect, _open[inventory].View.Rect);
+                }
+                else if (window.Kind == WindowKind.Character)
                 {
                     Cascade(view.Rect);
                 }
@@ -265,6 +276,17 @@ namespace Pit.UI.Windowing
                 var step = new Vector2(_config.WindowCascade, -_config.WindowCascade);
                 window.anchoredPosition += TopLeftOf(_open[newest].View.Rect) + step - TopLeftOf(window);
             }
+        }
+
+        /// <summary>Puts a new window right of another, their tops in line; left of it when only there is room for all of it.</summary>
+        private void PutBeside(RectTransform window, RectTransform other)
+        {
+            var corner = TopLeftOf(other);
+            float right = corner.x + other.rect.width;
+            float left = corner.x - window.rect.width;
+            var screen = _layer.rect;
+            bool isLeft = right + window.rect.width > screen.xMax && left >= screen.xMin;
+            window.anchoredPosition += new Vector2(isLeft ? left : right, corner.y) - TopLeftOf(window);
         }
 
         /// <summary>A window's top left corner, in the windows' layer.</summary>

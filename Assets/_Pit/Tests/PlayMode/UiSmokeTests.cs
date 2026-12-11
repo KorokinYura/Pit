@@ -631,7 +631,7 @@ namespace Pit.Tests.PlayMode
                 var add = CenterOf(view.AddTile);
                 dialog.Ask(view, "Title", "Question?", () => Assert.Fail("not asked"));
                 yield return null;
-                Assert.That(HitAt(add), Is.SameAs(dialog.Shade.gameObject), "precondition: outside the dialog");
+                Assert.That(HitAt(add), Is.SameAs(dialog.Shade.gameObject), "the shade is over a window, whose layer is a canvas of its own");
                 yield return Click(mouse, add);
                 yield return null;
                 Assert.That(dialog.IsOpen, Is.False);

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -41,8 +42,9 @@ namespace Pit.Tests.Support
         private int _hired;
 
         /// <param name="hasWindows">The shipped windows can be opened.</param>
-        /// <param name="hasEnhancement">So can some enhancement window.</param>
-        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false)
+        /// <param name="hasEnhancement">So can the enhancement window.</param>
+        /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null)
         {
             Sim = new SimTestWorld(decisions: false, ticks: 1);
             try
@@ -51,7 +53,7 @@ namespace Pit.Tests.Support
                 Ui = new UiStage(Sim.World);
                 Watched = new WatchedLocation(Sim.World);
                 Selection = new Selection(Sim.World, Watched);
-                Assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                Assets = new ContentAssetIndex(catalog != null ? catalog : new ShippedContent().LoadCatalog());
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
                 Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
@@ -65,15 +67,12 @@ namespace Pit.Tests.Support
                 HealEdits = new HealThresholdEdits(CharacterOrders);
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
+                ItemOrders = new ItemOrders(Sim.World, Clock, Items);
                 if (hasWindows)
                 {
-                    if (hasEnhancement)
-                    {
-                        Ui.Add((int)WindowId.Enhancement, WindowKind.Character);
-                    }
-
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory());
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateEnhancementFactory() };
+                    Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
                 {
@@ -142,6 +141,9 @@ namespace Pit.Tests.Support
 
         public EnhancementChoice Choice { get; } = new EnhancementChoice();
 
+        /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
+        public ItemOrders ItemOrders { get; private set; } = null!;
+
         /// <summary>The groups the panel shows, in order.</summary>
         public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
 
@@ -207,7 +209,12 @@ namespace Pit.Tests.Support
         {
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
-            return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, new ItemOrders(Sim.World, Clock, Items), Choice);
+            return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice);
+        }
+
+        private EnhancementWindowFactory CreateEnhancementFactory()
+        {
+            return new EnhancementWindowFactory(Sim.World, Roster, Clock, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Drag, Parts.Confirm, ItemOrders, Choice);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()
