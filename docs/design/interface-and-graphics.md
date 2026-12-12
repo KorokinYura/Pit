@@ -30,7 +30,7 @@
 
 ## The interface **[Yura, 2026-12-09]**
 
-The windows and panels that are not built yet are in the next section; the debug panel stands in for them.
+The windows and panels that are not built yet are in the Planned section below; the debug panel stands in for them.
 
 ### Look
 
