@@ -5,6 +5,7 @@ using System.Reflection;
 using NUnit.Framework;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Core;
 using Pit.Sim.Effects;
 using Pit.Sim.Items;
 using Pit.Sim.Progression;
@@ -32,6 +33,13 @@ namespace Pit.Tests.Core
         public void CommandGroup_RejoinHasAFixedSlot(Type later, Type earlier)
         {
             Assert.That(IsDeclaredAfter(later, earlier), Is.True, $"{later.Name} is not declared to run after {earlier.Name}");
+        }
+
+        /// <summary>The clock, random and id counter exist before the clock's first advance and every reader of the tick.</summary>
+        [Test]
+        public void CommandGroup_StateBootstrapBeforeClock()
+        {
+            Assert.That(IsDeclaredAfter(typeof(SimClockSystem), typeof(SimStateBootstrapSystem)), Is.True);
         }
 
         /// <summary>

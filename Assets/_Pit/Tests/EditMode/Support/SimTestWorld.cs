@@ -42,6 +42,7 @@ namespace Pit.Tests.Support
         private readonly BlobAssetReference<ContentBlob> _content;
         private readonly SystemHandle _lookupSource;
         private readonly Action _updateFixedStep;
+        private readonly SimConfig _config;
         private double _elapsedTime;
 
         public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0)
@@ -63,13 +64,11 @@ namespace Pit.Tests.Support
 
                 settings ??= new TestConfig();
                 var config = settings.CreateSimConfig();
-                // The world's seed, as the bake gives SimRandom and the config the same one.
+                // The world's seed: SimStateBootstrapSystem starts SimRandom from the config's.
                 config.RandomSeed = seed;
                 _deltaTime = 1f / config.TicksPerSecond;
 
-                CreateSingleton(new SimClock());
-                CreateSingleton(new PersistentIdAllocator { NextValue = 1 });
-                CreateSingleton(new SimRandom { Value = new Unity.Mathematics.Random(seed) });
+                _config = config;
                 CreateSingleton(config);
                 CreateSingleton(settings.CreateStatRules());
                 CreateSingleton(settings.CreateLevelingRules());
@@ -86,6 +85,10 @@ namespace Pit.Tests.Support
 
                 _content = new ContentBlobBuilder().Build(content ?? new TestContent().Create());
                 CreateSingleton(new ContentDatabase { Blob = _content });
+
+                // The clock, random and id counter as the first tick's bootstrap creates them, so set-ups before the
+                // first tick find them.
+                World.GetExistingSystem<SimStateBootstrapSystem>().Update(World.Unmanaged);
 
                 if (!decisions)
                 {
@@ -910,6 +913,17 @@ namespace Pit.Tests.Support
             using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Group>());
             using var groups = query.ToEntityArray(Allocator.Temp);
             return groups.ToArray();
+        }
+
+        /// <summary>
+        /// Destroys the SimConfig entity and creates it again from the same config, as a re-stream of the Simulation
+        /// subscene replaces its baked entity.
+        /// </summary>
+        public void RestreamConfig()
+        {
+            using var query = EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+            EntityManager.DestroyEntity(query.GetSingletonEntity());
+            CreateSingleton(_config);
         }
 
         private void CreateSingleton<T>(T value) where T : unmanaged, IComponentData

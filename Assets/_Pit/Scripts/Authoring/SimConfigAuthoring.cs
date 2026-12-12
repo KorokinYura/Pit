@@ -307,11 +307,6 @@ namespace Pit.Authoring
             return rules;
         }
 
-        public SimRandom CreateRandom()
-        {
-            return new SimRandom { Value = new Unity.Mathematics.Random(Seed) };
-        }
-
         /// <summary>The simulation's seed as the config and SimRandom take it: 0 is not a valid seed and is read as 1.</summary>
         private uint Seed => math.max(1u, RandomSeed);
 
@@ -346,9 +341,6 @@ namespace Pit.Authoring
                 AddComponent(entity, authoring.CreateEconomyRules());
                 AddComponent(entity, authoring.CreateEnhancementRules());
                 AddComponent(entity, authoring.CreatePhysicsStep());
-                AddComponent(entity, authoring.CreateRandom());
-                AddComponent(entity, new SimClock());
-                AddComponent(entity, new PersistentIdAllocator { NextValue = 1 });
             }
         }
     }
