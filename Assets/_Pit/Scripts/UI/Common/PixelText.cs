@@ -49,7 +49,9 @@ namespace Pit.UI.Common
         private void OnMeshMade(TMP_TextInfo info)
         {
             ref var mesh = ref info.meshInfo[0];
-            int count = mesh.vertexCount;
+            // A text cut by the ellipsis counts one quad more than TextMeshPro sized the buffer for, which can end right
+            // there once the ring has sized it. TextMeshPro wrote nothing past the buffer.
+            int count = Mathf.Min(mesh.vertexCount, mesh.vertices.Length);
             if (count == 0)
             {
                 return;
