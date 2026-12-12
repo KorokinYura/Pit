@@ -40,7 +40,7 @@
 - A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
 - A move that can't be completed is refused and nothing changes. Stackable items move as many as fit, and the rest stays in its slot; a move between containers where nothing fits is refused with nothing changed, and inside one container a drop onto a full stack of the same item changes nothing. **[Yura, 2026-12-06]**
 - **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.
-- **Locks:** an inventory slot can be locked (the padlock on the item's card; a locked slot shows a lock). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
+- **Locks:** an inventory slot can be locked (the padlock on the item's card; a locked slot shows a lock). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. A lock guards only selling, dismantling and unloading: crafting, learning a skill, turning in a quest and enhancing take ingredients, books, brought items and scrolls from locked stacks and slots, of the stash or of a character's own inventory. **[Yura, 2026-12-12]** The lock moves with its stack inside inventories and is dropped when the item is equipped.
 
 ## Enhancement **[Yura]**
 
@@ -53,7 +53,7 @@
 ## Dismantling and crystals **[Yura]**
 
 - Crystals are a required, but not the only, crafting ingredient. One crystal is worth `CrystalValue` gold (config).
-- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash. It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
+- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]**. It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
 - **[builder]** Enhancement levels add no crystals; otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals.
 
 ## Crafting **[Yura]**
