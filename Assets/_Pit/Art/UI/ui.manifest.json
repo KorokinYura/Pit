@@ -152,7 +152,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "overlay the slot's size: a steel padlock in the bottom-left corner (x 3..13, y 21..32) on a locked item; over the frame"
+      "note": "overlay the slot's size: a steel padlock in the top-right corner (x 22..32, y 3..14) on a locked item; over the frame"
     },
     {
       "name": "slot_disabled",
