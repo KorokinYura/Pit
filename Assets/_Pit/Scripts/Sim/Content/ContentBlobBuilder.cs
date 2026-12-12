@@ -306,6 +306,12 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}' needs DamagePercent, Range and CooldownTicks ≥ 0, and only an Enemy skill deals damage.");
                 }
 
+                // A Group skill reaches the members within its Range, so without one it would reach only its user.
+                if (definition.Target == SkillTarget.Group && !(definition.Range > 0f))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': a Group skill needs Range > 0, the radius it reaches.");
+                }
+
                 bool passiveImpact = definition.IsPassive && definition.ImpactTicks != 0;
                 if (definition.ImpactTicks < 0 || definition.ImpactTicks > MaxImpactTicks || passiveImpact)
                 {

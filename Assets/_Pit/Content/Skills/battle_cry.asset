@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: battle_cry
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
   DisplayName: Battle cry
-  Description: Raises the attack of the whole group for a while.
+  Description: Raises the attack of the nearby members of the group for a while.
   Icon: {fileID: 21300000, guid: c5777490ad9f7fe4a9a4ac4378ca0b2d, type: 3}
   Target: 30
-  Range: 0
+  Range: 6
   CooldownTicks: 150
   DamagePercent: 0
   Kind: 0

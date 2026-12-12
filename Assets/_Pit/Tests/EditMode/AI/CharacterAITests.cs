@@ -95,6 +95,34 @@ namespace Pit.Tests.AI
             Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
         }
 
+        /// <summary>Only a member within the group buff's Range (battle_cry: 6, edge to edge) makes it wanted.</summary>
+        [Test]
+        public void Autobattle_GroupBuff_EffectMissingOnlyOnFarMember_NotUsed()
+        {
+            using var sim = new SimTestWorld();
+            // Centers 8 apart: edges 7, past the range.
+            var (caster, member) = BuffedCasterAndMember(sim, centers: 8f);
+
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.False);
+            var cry = new ContentId("battle_cry");
+            var cooldowns = sim.EntityManager.GetBuffer<SkillCooldown>(caster).AsNativeArray().ToArray();
+            Assert.That(cooldowns.Any(cooldown => cooldown.SkillId == cry && cooldown.ReadyTick > sim.CurrentTick), Is.False, "not used");
+        }
+
+        [Test]
+        public void Autobattle_GroupBuff_EffectMissingOnNearMember_Used()
+        {
+            using var sim = new SimTestWorld();
+            // Centers 7 apart: edges exactly 6, the range.
+            var (_, member) = BuffedCasterAndMember(sim, centers: 7f);
+
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
+        }
+
         [Test]
         public void Manual_Observed_MoveCommandReachesPoint()
         {
@@ -581,6 +609,29 @@ namespace Pit.Tests.AI
             using var enemies = query.ToEntityArray(Allocator.Temp);
             var id = new ContentId("rat");
             return enemies.ToArray().Single(enemy => sim.EntityManager.GetComponentData<EnemyUnit>(enemy).DefinitionId == id);
+        }
+
+        /// <summary>
+        /// A caster with battle_cry looped and its effect on, and a member without the effect or the skill on its bar, sent to
+        /// the arena as one group with decisions held; bodies of radius 0.5 on one row, their centers this far apart.
+        /// </summary>
+        private (Entity Caster, Entity Member) BuffedCasterAndMember(SimTestWorld sim, float centers)
+        {
+            var caster = sim.Hire("caster", "warrior");
+            var member = sim.Hire("member", "warrior");
+            var memberBar = sim.EntityManager.GetBuffer<SkillBarSlot>(member);
+            memberBar[0] = default;
+            sim.DisableSystem<CharacterDecisionSystem>();
+            sim.SendGroup(sim.CreateGroup(caster, member), "arena");
+            sim.EntityManager.GetBuffer<ActiveEffect>(caster).Add(new ActiveEffect { EffectId = new ContentId("battle_cry_fx"), Source = caster, RemainingTicks = 100 });
+            foreach (var (unit, x) in new[] { (caster, 1f), (member, 1f + centers) })
+            {
+                sim.EntityManager.SetComponentData(unit, new BodyRadius { Value = 0.5f });
+                sim.Teleport(unit, new float2(x, 5f));
+            }
+
+            sim.EnableSystem<CharacterDecisionSystem>();
+            return (caster, member);
         }
 
         private bool HasEffect(SimTestWorld sim, Entity unit, string effectKey)

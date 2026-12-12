@@ -651,9 +651,9 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// A Group skill is worth using when it is worth using on the character itself or on any other living member of
-        /// its group in the location (a unit there, not dead): one lacks the effect, or it heals and one is below its heal
-        /// threshold.
+        /// A Group skill is worth using when it is worth using on the character itself or on any other member of its group
+        /// that it would reach (alive in the location, its edge within the skill's Range of the character's, as SkillHits
+        /// collects them): one lacks the effect, or it heals and one is below its heal threshold.
         /// </summary>
         private bool IsWantedByGroup(Entity character, ref SkillBlob skill, ref DecisionContext context)
         {
@@ -668,11 +668,14 @@ namespace Pit.Sim.AI
                 return false;
             }
 
+            var living = new LivingUnits(context.Teams, context.Dead, context.Entities);
+            var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member != character && context.Transforms.HasComponent(member) && !context.Dead.IsComponentEnabled(member) && IsWanted(member, ref skill, ref context))
+                if (member != character && living.IsAliveIn(member, context.LocationIndex) && body.EdgeDistanceTo(context.Body(member)) <= skill.Range
+                    && IsWanted(member, ref skill, ref context))
                 {
                     return true;
                 }

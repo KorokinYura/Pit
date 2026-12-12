@@ -1,6 +1,9 @@
 using NUnit.Framework;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
+using Pit.Sim.Locations;
+using Pit.Sim.Progression;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
@@ -85,6 +88,114 @@ namespace Pit.Tests.Combat
             Assert.That(HasEffect(sim, a, "battle_cry_fx"), Is.True);
             Assert.That(HasEffect(sim, b, "battle_cry_fx"), Is.True);
             Assert.That(HasEffect(sim, c, "battle_cry_fx"), Is.False);
+        }
+
+        // Group skills reach their Range (battle_cry: 6), edge to edge. Bodies of radius 0.5 stand on one row at whole
+        // offsets, so every distance is exact.
+        private const float Radius = 0.5f;
+        private const float Row = 5f;
+        // The test content's locations: field 0, cellar 1, arena 2, hub 3.
+        private const int FieldIndex = 0;
+
+        [Test]
+        public void GroupSkill_ReachesMembersWithinRange_NotFarther()
+        {
+            using var sim = NewSim();
+            var (user, near, far) = Trio(sim);
+            Place(sim, user, 1f);
+            Place(sim, near, 3f);
+            // Centers 8 apart: edges 7, past the range of 6.
+            Place(sim, far, 9f);
+
+            sim.OrderSkill(user, "battle_cry", Entity.Null);
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, user, "battle_cry_fx"), Is.True);
+            Assert.That(HasEffect(sim, near, "battle_cry_fx"), Is.True);
+            Assert.That(HasEffect(sim, far, "battle_cry_fx"), Is.False);
+        }
+
+        [Test]
+        public void GroupSkill_MemberExactlyAtRange_Reached()
+        {
+            using var sim = NewSim();
+            var user = sim.Hire("a", "warrior");
+            var member = sim.Hire("b", "warrior");
+            sim.SendGroup(sim.CreateGroup(user, member), Arena);
+            // Centers 7 apart: edges exactly 6.
+            Place(sim, user, 2f);
+            Place(sim, member, 9f);
+
+            sim.OrderSkill(user, "battle_cry", Entity.Null);
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.True);
+        }
+
+        [Test]
+        public void GroupSkill_UserAlwaysReached_AloneOrWithoutGroup()
+        {
+            using var sim = NewSim();
+            var alone = Solo(sim);
+            Place(sim, alone, 2f);
+            // An enemy has no group: its group skill reaches only itself, not the character beside it.
+            var rat = sim.SpawnEnemy("rat", Arena, new float2(4f, Row));
+            sim.EntityManager.SetComponentData(rat, new BodyRadius { Value = Radius });
+
+            sim.OrderSkill(alone, "battle_cry", Entity.Null);
+            sim.Tick();
+            Assert.That(HasEffect(sim, alone, "battle_cry_fx"), Is.True, "alone in its group");
+            Assert.That(HasEffect(sim, rat, "battle_cry_fx"), Is.False, "not of its group");
+
+            sim.EntityManager.GetBuffer<ActiveEffect>(alone).Clear();
+            sim.OrderSkill(rat, "battle_cry", Entity.Null);
+            sim.Tick();
+            Assert.That(HasEffect(sim, rat, "battle_cry_fx"), Is.True, "without a group");
+            Assert.That(HasEffect(sim, alone, "battle_cry_fx"), Is.False);
+        }
+
+        [Test]
+        public void GroupSkill_DeadOrOtherLocationMember_NotReached()
+        {
+            using var sim = NewSim();
+            sim.DisableSystem<CharacterDeathSystem>();
+            var (user, dead, elsewhere) = Trio(sim);
+            Place(sim, user, 2f);
+            Place(sim, dead, 3f);
+            Place(sim, elsewhere, 4f);
+            sim.EntityManager.SetComponentEnabled<Dead>(dead, true);
+            // Never so in play (a group is never split between locations): only the location sets it apart here.
+            sim.EntityManager.SetSharedComponent(elsewhere, new LocationId { Index = FieldIndex });
+
+            sim.OrderSkill(user, "battle_cry", Entity.Null);
+            sim.Tick();
+
+            Assert.That(HasEffect(sim, user, "battle_cry_fx"), Is.True);
+            Assert.That(HasEffect(sim, dead, "battle_cry_fx"), Is.False);
+            Assert.That(HasEffect(sim, elsewhere, "battle_cry_fx"), Is.False);
+        }
+
+        [Test]
+        public void GroupSkill_RangeAtImpact_MemberWalkedAwayDuringSwing_NotReached()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "slow_cry", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 150, ImpactTicks = 3, Effect = "battle_cry_fx" });
+            using var sim = NewSim(content);
+            var user = sim.Hire("a", "warrior");
+            var member = sim.Hire("b", "warrior");
+            sim.SendGroup(sim.CreateGroup(user, member), Arena);
+            Place(sim, user, 1f);
+            Place(sim, member, 3f);
+
+            sim.OrderSkill(user, "slow_cry", Entity.Null);
+            sim.Tick();
+            Assert.That(sim.EntityManager.IsComponentEnabled<Swing>(user), Is.True, "precondition: it swings");
+            Assert.That(HasEffect(sim, user, "battle_cry_fx"), Is.False, "precondition: before the impact");
+            Place(sim, member, 9f);
+            sim.Tick(5);
+
+            Assert.That(HasEffect(sim, user, "battle_cry_fx"), Is.True);
+            Assert.That(HasEffect(sim, member, "battle_cry_fx"), Is.False);
         }
 
         [Test]
@@ -256,6 +367,23 @@ namespace Pit.Tests.Combat
             var hero = sim.Hire("hero", "warrior");
             sim.SendGroup(sim.CreateGroup(hero), Arena);
             return hero;
+        }
+
+        /// <summary>Three warriors sent to the arena as one group, the first the skill's user.</summary>
+        private (Entity User, Entity Second, Entity Third) Trio(SimTestWorld sim)
+        {
+            var user = sim.Hire("a", "warrior");
+            var second = sim.Hire("b", "warrior");
+            var third = sim.Hire("c", "warrior");
+            sim.SendGroup(sim.CreateGroup(user, second, third), Arena);
+            return (user, second, third);
+        }
+
+        /// <summary>A body of radius 0.5 on the test row at a local x.</summary>
+        private void Place(SimTestWorld sim, Entity unit, float x)
+        {
+            sim.EntityManager.SetComponentData(unit, new BodyRadius { Value = Radius });
+            sim.Teleport(unit, new float2(x, Row));
         }
 
         private SkillUseResult Result(SimTestWorld sim, Entity unit)

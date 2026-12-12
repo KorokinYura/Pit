@@ -16,11 +16,12 @@ namespace Pit.Sim.Combat
 {
     /// <summary>
     /// The skill rules that starting a swing and landing it share: which units a skill reaches (self, an enemy or ally
-    /// alive in the user's location and in range, or the user's group in its location), which attack is the user's basic
-    /// attack, and the damage, heal and effect requests of one target. A system creates it in OnCreate and updates it at
-    /// the start of every OnUpdate.
-    /// Rules callers rely on: Group skills ignore Range and reach only the user for a unit without a group; an Ally skill
-    /// may target the user itself.
+    /// alive in the user's location and in range, or the user's group in its location and in range), which attack is the
+    /// user's basic attack, and the damage, heal and effect requests of one target. A system creates it in OnCreate and
+    /// updates it at the start of every OnUpdate.
+    /// Rules callers rely on: a Group skill always reaches its user, and of the user's group only the members alive in its
+    /// location whose bodies' edges are within the skill's Range of the user's (only the user for a unit without a group);
+    /// an Ally skill may target the user itself.
     /// </summary>
     public struct SkillHits
     {
@@ -90,7 +91,7 @@ namespace Pit.Sim.Combat
                     return SkillUseResult.Used;
 
                 case SkillTarget.Group:
-                    CollectGroup(user, ref targets);
+                    CollectGroup(user, ref skill, ref targets);
                     return SkillUseResult.Used;
 
                 case SkillTarget.Enemy:
@@ -172,8 +173,11 @@ namespace Pit.Sim.Combat
             return SkillUseResult.Used;
         }
 
-        /// <summary>The user and every living member of its group in the same location; an enemy has no group.</summary>
-        private void CollectGroup(Entity user, ref NativeList<Entity> targets)
+        /// <summary>
+        /// The user and every member of its group alive in its location whose edge is within the skill's Range of the user's;
+        /// an enemy has no group.
+        /// </summary>
+        private void CollectGroup(Entity user, ref SkillBlob skill, ref NativeList<Entity> targets)
         {
             if (!_groupMembers.HasComponent(user) || !_groupEntries.HasBuffer(_groupMembers[user].Group))
             {
@@ -183,11 +187,12 @@ namespace Pit.Sim.Combat
 
             var living = Living;
             int locationIndex = LocationOf(user);
+            var body = Body(user);
             var members = _groupEntries[_groupMembers[user].Group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member == user || living.IsAliveIn(member, locationIndex))
+                if (member == user || (living.IsAliveIn(member, locationIndex) && body.EdgeDistanceTo(Body(member)) <= skill.Range))
                 {
                     targets.Add(member);
                 }
