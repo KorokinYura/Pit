@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
@@ -15,8 +16,9 @@ namespace Pit.UI.Inventory
     /// <summary>
     /// A character's inventory window: its items are dragged between slots, bags and the equipment, a left click shows an
     /// item's card, a right click puts gear on or takes it off and opens the enhancement window for a scroll. An action on
-    /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit;
-    /// a drop on another is sent too, so that the refusal says why.
+    /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit
+    /// (out in a location another character's bag only while HandOverReach allows it now); a drop on another is sent too,
+    /// so that the refusal says why.
     /// </summary>
     public sealed class InventoryController : IWindow, IDragSource
     {
@@ -25,6 +27,8 @@ namespace Pit.UI.Inventory
 
         private readonly InventoryView _view;
         private readonly RosterReader _roster;
+        private readonly HandOverReach _handOvers;
+        private readonly TickClock _clock;
         private readonly ItemsReader _items;
         private readonly PortraitLook _portrait;
         private readonly ItemOrders _orders;
@@ -43,13 +47,21 @@ namespace Pit.UI.Inventory
         private Entity _giver;
         private uint _giverVersion;
         private bool _isGiverDead;
+        // Whether another's item reaches this character out in a location, as of a giver, its container's kind and a tick.
+        private bool _hasHandOver;
+        private Entity _handOverGiver;
+        private ContainerKind _handOverFrom;
+        private uint _handOverTick;
+        private HandOver _handOver;
         private bool _isClosed;
 
-        public InventoryController(InventoryView view, Entity character, RosterReader roster, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, IWindowOpener windows)
+        public InventoryController(InventoryView view, Entity character, RosterReader roster, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, IWindowOpener windows)
         {
             _view = view;
             Character = character;
             _roster = roster;
+            _handOvers = handOvers;
+            _clock = clock;
             _items = items;
             _portrait = portrait;
             _orders = orders;
@@ -181,7 +193,33 @@ namespace Pit.UI.Inventory
         private bool MayTake(in DragPayload payload)
         {
             var items = _items.Snapshot.Value;
-            return !items.IsDead && (payload.Character == Character || (items.IsInHub && !IsDead(payload.Character)));
+            if (items.IsDead)
+            {
+                return false;
+            }
+
+            if (payload.Character == Character)
+            {
+                return true;
+            }
+
+            return items.IsInHub ? !IsDead(payload.Character) : HandOverOf(payload.Container) == HandOver.Allowed;
+        }
+
+        /// <summary>Whether another's item reaches this character out in a location: asked once per giver, container kind and tick.</summary>
+        private HandOver HandOverOf(in ItemContainerRef from)
+        {
+            uint tick = _clock.Tick;
+            if (!_hasHandOver || from.Owner != _handOverGiver || from.Kind != _handOverFrom || tick != _handOverTick)
+            {
+                _hasHandOver = true;
+                _handOverGiver = from.Owner;
+                _handOverFrom = from.Kind;
+                _handOverTick = tick;
+                _handOver = _handOvers.Check(from.Owner, from.Kind, Character);
+            }
+
+            return _handOver;
         }
 
         private bool IsDead(Entity giver)

@@ -48,6 +48,9 @@ namespace Pit.Authoring
         [Min(0)]
         [Tooltip("How many ticks a character stays fallen before Rejoin can bring it back into its group's location.")]
         public int RejoinDelayTicks = 0;
+        [Min(0.001f)]
+        [Tooltip("How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item. Above 0.")]
+        public float HandOverDistance = 2f;
 
         [Header("Loot")]
         [Min(1)]
@@ -154,8 +157,14 @@ namespace Pit.Authoring
             }
         }
 
+        /// <summary>Throws ArgumentException unless HandOverDistance &gt; 0.</summary>
         public SimConfig CreateSimConfig()
         {
+            if (!(HandOverDistance > 0f))
+            {
+                throw new ArgumentException($"SimConfigAuthoring needs HandOverDistance ({HandOverDistance}) > 0.");
+            }
+
             return new SimConfig
             {
                 TicksPerSecond = TicksPerSecond,
@@ -171,6 +180,7 @@ namespace Pit.Authoring
                 DefaultHealThresholdPercent = DefaultHealThresholdPercent,
                 MaxActiveQuests = MaxActiveQuests,
                 RejoinDelayTicks = RejoinDelayTicks,
+                HandOverDistance = HandOverDistance,
             };
         }
 

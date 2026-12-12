@@ -27,5 +27,10 @@ namespace Pit.Sim.Core
         public int MaxActiveQuests;
         /// <summary>How many ticks a character stays fallen before Rejoin can bring it back into its group's location.</summary>
         public int RejoinDelayTicks;
+        /// <summary>
+        /// How far apart (edge to edge) two living characters in one location may stand for one to hand the other an item
+        /// (HandOverRule).
+        /// </summary>
+        public float HandOverDistance;
     }
 }

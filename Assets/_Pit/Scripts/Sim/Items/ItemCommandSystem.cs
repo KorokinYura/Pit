@@ -2,17 +2,22 @@ using System;
 using Pit.Sim.AI;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Moves items between inventories, equipment and the stash. An item may enter another owner's container only while
-    /// that container is in the hub (the stash always is). Moving into an inventory slot fills it or merges the same
+    /// Moves items between inventories, equipment and the stash. An item may enter another owner's container while that
+    /// container is in the hub (the stash always is); out in a location it may enter only another character's inventory,
+    /// from a living character's inventory or equipment near it there (HandOverRule, read in the tick the move is applied),
+    /// never from the stash. Moving into an inventory slot fills it or merges the same
     /// stackable item; onto another item it swaps inside one container, while from another container (also from
     /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. Only a character's own inventory or equipment
     /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
@@ -33,6 +38,7 @@ namespace Pit.Sim.Items
             _requests = SystemAPI.QueryBuilder().WithAll<MoveItemRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<SimConfig>();
         }
 
         [BurstCompile]
@@ -51,6 +57,10 @@ namespace Pit.Sim.Items
                     SystemAPI.GetComponentLookup<GroupMember>(true),
                     SystemAPI.GetComponentLookup<Group>(true)),
                 Fallen = SystemAPI.GetComponentLookup<Fallen>(true),
+                Living = new LivingUnits(SystemAPI.GetComponentLookup<Team>(true), SystemAPI.GetComponentLookup<Dead>(true), state.EntityManager),
+                Transforms = SystemAPI.GetComponentLookup<LocalTransform>(true),
+                Radii = SystemAPI.GetComponentLookup<BodyRadius>(true),
+                HandOverRule = new HandOverRule(SystemAPI.GetSingleton<SimConfig>()),
                 Inventories = inventories,
                 Equipment = equipment,
                 StatsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>(),
@@ -143,6 +153,10 @@ namespace Pit.Sim.Items
         {
             public ItemContainers Containers;
             public ComponentLookup<Fallen> Fallen;
+            public LivingUnits Living;
+            public ComponentLookup<LocalTransform> Transforms;
+            public ComponentLookup<BodyRadius> Radii;
+            public HandOverRule HandOverRule;
             public BufferLookup<InventorySlot> Inventories;
             public BufferLookup<EquipmentSlot> Equipment;
             public ComponentLookup<PermanentStatsChanged> StatsChanged;
@@ -191,10 +205,8 @@ namespace Pit.Sim.Items
                     return false;
                 }
 
-                bool isOtherOwner = from.Owner != to.Owner;
-                if (isOtherOwner && !Containers.IsInHub(to))
+                if (from.Owner != to.Owner && !Containers.IsInHub(to) && !MayHandOver(from, to, out reason))
                 {
-                    reason = "Items can be given only to a character in the hub.";
                     return false;
                 }
 
@@ -227,6 +239,39 @@ namespace Pit.Sim.Items
                 fromBackup.Dispose();
                 toBackup.Dispose();
                 return isMoved;
+            }
+
+            /// <summary>Out in a location: never from the stash, else as HandOverRule says for the bodies as they stand now.</summary>
+            private bool MayHandOver(in ItemContainerRef from, in ItemContainerRef to, out FixedString128Bytes reason)
+            {
+                reason = ItemRefusals.NotHere;
+                if (Containers.IsUnlimited(from))
+                {
+                    return false;
+                }
+
+                // A giver that is no unit (a character in the hub) is not alive there.
+                bool isTogether = Living.IsAliveInLocationOf(from.Owner, to.Owner) && Living.IsAliveInLocationOf(to.Owner, from.Owner);
+                var giver = isTogether ? Body(from.Owner) : default;
+                var taker = isTogether ? Body(to.Owner) : default;
+                var handOver = HandOverRule.Check(from.Kind, to.Kind, isTogether, giver, taker);
+                if (handOver == HandOver.Allowed)
+                {
+                    reason = default;
+                    return true;
+                }
+
+                if (handOver == HandOver.TooFar)
+                {
+                    reason = ItemRefusals.TooFar;
+                }
+
+                return false;
+            }
+
+            private UnitBody Body(Entity unit)
+            {
+                return new UnitBody(Transforms[unit].Position.xy, Radii[unit].Value);
             }
 
             private bool TryApply(in MoveItemRequest request, in ItemStack stack, int count, out FixedString128Bytes reason)

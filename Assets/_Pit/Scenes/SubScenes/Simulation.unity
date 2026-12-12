@@ -171,12 +171,14 @@ MonoBehaviour:
   DefaultHealThresholdPercent: 50
   MaxActiveQuests: 5
   RejoinDelayTicks: 0
+  HandOverDistance: 2
   GroundItemDespawnTicks: 600
   LootSafeRadius: 5
   PickupRadius: 0.3
   LootScatter: 0.3
   MinSpeedPercent: 10
   MinDamage: 1
+  DamageSpreadPercent: 10
   HalfChanceResist: 100
   XpBase: 50
   BaseMoveSpeed: 2.5
@@ -189,6 +191,12 @@ MonoBehaviour:
   MaxSearchNodes: 8000
   StuckDistance: 0.05
   ReturnHomeDistance: 0.2
+  DefaultSearchRadius: 8
+  MinSearchRadius: 3
+  MaxSearchRadius: 20
+  RegroupDistance: 4
+  RegroupStopDistance: 2
+  UnreachableRetryTicks: 100
   StartingGold: 0
   HireCost: 1000
   FreeHires: 1

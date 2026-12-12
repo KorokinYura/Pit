@@ -128,6 +128,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, readsEnhancement: true), Is.EqualTo(RunWatchedField(withReads: false, readsEnhancement: true)));
         }
 
+        /// <summary>Whether a member that fights and dies could hand the hero an item, asked every frame (HandOverReach).</summary>
+        [Test]
+        public void HandOverReach_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, killsMember: true, readsHandOver: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
+        }
+
         /// <summary>The settings of a group that fights and loses a member.</summary>
         [Test]
         public void SettingsFrame_LeavesStateHash()
@@ -231,7 +238,7 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
@@ -278,6 +285,7 @@ namespace Pit.Tests.Presentation
                 }
 
                 DebugSnapshot? snapshot = null;
+                var handOvers = new List<HandOver>();
                 for (int tick = 0; tick < Ticks; tick++)
                 {
                     if (killsMember && tick == KillTick)
@@ -338,6 +346,11 @@ namespace Pit.Tests.Presentation
                         if (readsLocations)
                         {
                             Assert.That(container.Resolve<SendableLocations>().All, Is.Not.Empty);
+                        }
+
+                        if (readsHandOver)
+                        {
+                            handOvers.Add(container.Resolve<HandOverReach>().Check(member, ContainerKind.Inventory, hero));
                         }
 
                         reader.CollectRejections();
@@ -408,6 +421,12 @@ namespace Pit.Tests.Presentation
                         Assert.That(settings.isActiveAndEnabled, Is.True, "the settings are open");
                         Assert.That(settings.Members.Rows[0].Drawn.Character, Is.EqualTo(hero), "and list the hero");
                         Assert.That(settings.Members.Rows[1].Drawn.IsDead, Is.True, "and its dead member");
+                    }
+
+                    if (readsHandOver)
+                    {
+                        Assert.That(handOvers, Has.Count.EqualTo(Ticks), "the reach was asked every frame");
+                        Assert.That(handOvers[handOvers.Count - 1], Is.EqualTo(HandOver.NotHere), "and saw the member die");
                     }
 
                     var heroRow = snapshot!.Characters[0];
