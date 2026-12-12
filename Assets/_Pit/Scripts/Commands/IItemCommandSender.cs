@@ -22,8 +22,11 @@ namespace Pit.Commands
         void Unload(Entity character);
 
         /// <summary>
-        /// One enhancement attempt: the scroll in the scroll slot is used on the item. <paramref name="instance"/> is the
-        /// instance of the item the player saw (Entity.Null for a fresh one), since a failed normal scroll destroys it.
+        /// One enhancement attempt: the scroll in the scroll slot is used on the item. The two are in one place: both the
+        /// character's own (inventory or equipment), anywhere, or both the stash's. The latter names no character, so the
+        /// simulation always accepts it: offering it only in the hub is the stash window's job. <paramref name="instance"/>
+        /// is the instance of the item the player saw (Entity.Null for a fresh one), since a failed normal scroll
+        /// destroys it.
         /// </summary>
         void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId);
 

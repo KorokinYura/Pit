@@ -10,6 +10,13 @@ namespace Pit.UI.Common
     /// </summary>
     public sealed class PixelScroll : ScrollRect
     {
+        /// <summary>The content moves by whole multiples of this, in canvas units. The base class's editor doesn't show it: set in Inspector's Debug mode or by a script.</summary>
+        [Min(1f)]
+        public float Step = 1f;
+
+        // The wheel's turn that was too little for a step.
+        private Vector2 _rest;
+
         public override void OnScroll(PointerEventData pointer)
         {
             var turn = pointer.scrollDelta;
@@ -19,19 +26,41 @@ namespace Pit.UI.Common
                 pointer.scrollDelta = new Vector2(turn.y, 0f);
             }
 
+            if (Vector2.Dot(pointer.scrollDelta, _rest) < 0f)
+            {
+                // Turned back.
+                _rest = Vector2.zero;
+            }
+
+            pointer.scrollDelta += _rest;
+            var asked = pointer.scrollDelta;
+            var before = content.anchoredPosition;
             base.OnScroll(pointer);
+            // One that moved it, or that can't be a step, leaves nothing for the next.
+            _rest = content.anchoredPosition == before && IsLessThanStep(asked) ? asked : Vector2.zero;
             pointer.scrollDelta = turn;
         }
 
         protected override void SetContentAnchoredPosition(Vector2 position)
         {
-            base.SetContentAnchoredPosition(Vector2Int.RoundToInt(position));
+            base.SetContentAnchoredPosition((Vector2)Vector2Int.RoundToInt(position / Step) * Step);
         }
 
         protected override void SetNormalizedPosition(float value, int axis)
         {
             base.SetNormalizedPosition(value, axis);
             SetContentAnchoredPosition(content.anchoredPosition);
+            // The thumb stays with the content it moved.
+            var scrollbar = axis == 0 ? horizontalScrollbar : verticalScrollbar;
+            if (scrollbar != null)
+            {
+                scrollbar.SetValueWithoutNotify(normalizedPosition[axis]);
+            }
+        }
+
+        private bool IsLessThanStep(Vector2 turn)
+        {
+            return turn.sqrMagnitude * scrollSensitivity * scrollSensitivity < Step * Step;
         }
     }
 }

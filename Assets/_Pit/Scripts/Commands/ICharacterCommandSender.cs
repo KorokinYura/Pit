@@ -19,7 +19,7 @@ namespace Pit.Commands
         /// <summary>How far from its body (edge distance) the character's autobattle looks for enemies and loot; clamped to the config's range.</summary>
         void SetSearchRadius(Entity character, float radius);
 
-        /// <summary>In the hub only; pays the skill's gold and takes its book from the stash when the class entry asks for them.</summary>
+        /// <summary>Anywhere; pays the skill's gold and takes its book when the class entry asks for them: from the character's inventory first, from the stash only in the hub.</summary>
         void LearnSkill(Entity character, ContentId skillId);
 
         /// <summary>Anywhere; the whole look at once, of the content's options (no beard on a female body).</summary>

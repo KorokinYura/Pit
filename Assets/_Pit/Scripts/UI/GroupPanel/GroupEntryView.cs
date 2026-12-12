@@ -60,6 +60,8 @@ namespace Pit.UI.GroupPanel
 
         public Action<MemberEntryView>? MemberClicked { get; set; }
 
+        public Action<MemberEntryView>? MemberRightClicked { get; set; }
+
         /// <summary>See <see cref="MemberEntryView.Hovered"/>; with the member's effects.</summary>
         public Action<MemberEntryView, EffectsRowView, bool>? MemberHovered { get; set; }
 
@@ -155,6 +157,7 @@ namespace Pit.UI.GroupPanel
             effects.Attach(_config, _assets, _tooltip);
             _effectRows.Add(effects);
             member.Clicked = clicked => MemberClicked?.Invoke(clicked);
+            member.RightClicked = clicked => MemberRightClicked?.Invoke(clicked);
             member.Hovered = (hovered, isOver) => MemberHovered?.Invoke(hovered, effects, isOver);
             _members.Add(member);
         }

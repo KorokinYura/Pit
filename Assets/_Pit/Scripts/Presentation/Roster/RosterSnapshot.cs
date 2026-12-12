@@ -33,6 +33,9 @@ namespace Pit.Presentation.Roster
         /// <summary>How many characters may be in groups.</summary>
         public int ActiveLimit { get; internal set; }
 
+        /// <summary>The player's gold.</summary>
+        public long Gold { get; internal set; }
+
         public RosterCharacter MemberOf(in RosterGroup group, int index)
         {
             return _members[group.FirstMember + index];
@@ -85,6 +88,12 @@ namespace Pit.Presentation.Roster
             return TryFind(_members, entity, out found) || TryFind(_pool, entity, out found);
         }
 
+        /// <summary>Not out in a location with its group.</summary>
+        public bool IsInHub(Entity character)
+        {
+            return !TryFindMember(character, out var group, out _) || group.IsInHub;
+        }
+
         public bool HasDead(in RosterGroup group)
         {
             for (int i = 0; i < group.MemberCount; i++)
@@ -125,11 +134,13 @@ namespace Pit.Presentation.Roster
             _effects.Clear();
             _pool.Clear();
             ActiveLimit = 0;
+            Gold = 0;
         }
 
         public bool IsSameAs(RosterSnapshot other)
         {
             return ActiveLimit == other.ActiveLimit
+                && Gold == other.Gold
                 && IsSame(_groups, other._groups)
                 && IsSame(_members, other._members)
                 && IsSame(_effects, other._effects)

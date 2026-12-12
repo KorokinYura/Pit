@@ -127,6 +127,26 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Choose_IsWhatIsApplied_CountsNoApply()
+        {
+            _sim.Equip(_hero, "great_axe", _layout.SlotOf(EquipmentSlotKind.MainHand));
+            _sim.Equip(_hero, "cloth_cloak", _layout.SlotOf(EquipmentSlotKind.Cloak));
+            DrawAtAlpha(1f);
+            var view = ViewFor(_hero);
+            int applied = _layers.AppliedCount;
+
+            var chosen = _layers.Choose(view.Look!, _sim.EntityManager.GetBuffer<EquipmentSlot>(_hero, true).AsNativeArray().AsReadOnlySpan(), view.Appearance);
+
+            Assert.That(chosen[(int)UnitLayer.CloakOver].Clips, Is.Not.Null, "precondition: something is chosen");
+            foreach (var layer in _rig.Config.LayerOrder)
+            {
+                Assert.That(view.LayerClips[(int)layer], Is.SameAs(chosen[(int)layer].Clips), layer.ToString());
+            }
+
+            Assert.That(_layers.AppliedCount, Is.EqualTo(applied));
+        }
+
+        [Test]
         public void EmptySlot_LayerHidden()
         {
             _sim.Equip(_hero, "leather_cap", _layout.SlotOf(EquipmentSlotKind.Helmet));

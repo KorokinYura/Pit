@@ -106,7 +106,7 @@ namespace Pit.Tests.Skills
             sim.SetLevel(hero, 5);
 
             sim.Learn(hero, "whirlwind");
-            Assert.That(RejectionReason(sim), Is.EqualTo("The skill book is missing from the stash."));
+            Assert.That(RejectionReason(sim), Is.EqualTo("The skill book is missing."));
 
             sim.Give(sim.Stash, "rare_spellbook", 1);
             sim.Learn(hero, "whirlwind");
@@ -231,34 +231,106 @@ namespace Pit.Tests.Skills
         }
 
         [Test]
-        public void Learn_InLocation_Rejected()
+        public void Learn_InLocation_Applied()
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior");
+            var hero = sim.HireInArena();
             sim.Gold = 500;
-            sim.SendGroup(sim.CreateGroup(hero), "arena");
 
             sim.Learn(hero, "pack_mule");
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Skills can only be learned in the hub."));
-            Assert.That(sim.Gold, Is.EqualTo(500));
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Known(sim, hero), Does.Contain(new ContentId("pack_mule")));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(hero).Length, Is.EqualTo(30));
+            Assert.That(sim.Gold, Is.EqualTo(0));
         }
 
-        /// <summary>A dead member is in its group's location, not in the hub: it learns nothing.</summary>
+        [Test]
+        public void Learn_InLocation_BookOnlyInStash_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.SetLevel(hero, 5);
+            sim.Give(sim.Stash, "rare_spellbook", 1);
+
+            sim.Learn(hero, "whirlwind");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The skill book is missing."));
+            Assert.That(Known(sim, hero), Has.No.Member(new ContentId("whirlwind")));
+            Assert.That(Books(sim, sim.Stash), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Learn_BookInBoth_OwnTaken()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.SetLevel(hero, 5);
+            sim.Give(sim.Stash, "rare_spellbook", 1);
+            sim.Give(hero, "rare_spellbook", 1);
+
+            sim.Learn(hero, "whirlwind");
+
+            Assert.That(Known(sim, hero), Does.Contain(new ContentId("whirlwind")));
+            Assert.That(Books(sim, hero), Is.EqualTo(0));
+            Assert.That(Books(sim, sim.Stash), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Learn_BookInLockedInventorySlot_Taken()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.SetLevel(hero, 5);
+            sim.Put(sim.InventoryOf(hero), 3, "rare_spellbook", 2, isLocked: true);
+
+            sim.Learn(hero, "whirlwind");
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Known(sim, hero), Does.Contain(new ContentId("whirlwind")));
+            var slot = sim.EntityManager.GetBuffer<InventorySlot>(hero)[3];
+            Assert.That(slot.Count, Is.EqualTo(1));
+            Assert.That(slot.IsLocked, Is.True);
+        }
+
+        /// <summary>A double click on Learn: the second request pays nothing.</summary>
+        [Test]
+        public void Learn_TwiceSameTick_SecondRefusedAlreadyKnown()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.SetLevel(hero, 5);
+            sim.Give(hero, "rare_spellbook", 2);
+            var request = new LearnSkillRequest { Character = hero, SkillId = new ContentId("whirlwind") };
+            sim.Queue(request);
+            sim.Queue(request);
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The skill is already known."));
+            Assert.That(Known(sim, hero).Count(skill => skill == new ContentId("whirlwind")), Is.EqualTo(1));
+            Assert.That(Books(sim, hero), Is.EqualTo(1));
+        }
+
+        /// <summary>In a location the living learn and the dead don't, with everything the skill takes at hand.</summary>
         [Test]
         public void Learn_DeadMember_Refused()
         {
             using var sim = new SimTestWorld();
             var dead = sim.CreateDeadMember();
-            sim.Gold = 500;
+            var living = sim.FindCharacter("b");
+            sim.Gold = 1000;
             int slots = sim.EntityManager.GetBuffer<InventorySlot>(dead).Length;
 
             sim.Learn(dead, "pack_mule");
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Skills can only be learned in the hub."));
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character can't learn skills."));
             Assert.That(Known(sim, dead), Has.No.Member(new ContentId("pack_mule")));
-            Assert.That(sim.Gold, Is.EqualTo(500));
+            Assert.That(sim.Gold, Is.EqualTo(1000));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(dead).Length, Is.EqualTo(slots));
+
+            sim.Learn(living, "pack_mule");
+            Assert.That(Known(sim, living), Does.Contain(new ContentId("pack_mule")), "the living fellow");
         }
 
         [Test]
@@ -434,6 +506,11 @@ namespace Pit.Tests.Skills
         private ContentId[] Known(SimTestWorld sim, Entity character)
         {
             return sim.EntityManager.GetBuffer<KnownSkill>(character).AsNativeArray().Select(known => known.SkillId).ToArray();
+        }
+
+        private int Books(SimTestWorld sim, Entity owner)
+        {
+            return sim.EntityManager.GetBuffer<InventorySlot>(owner).AsNativeArray().Where(slot => slot.ItemId == new ContentId("rare_spellbook")).Sum(slot => slot.Count);
         }
 
         private void SetHealth(SimTestWorld sim, Entity unit, int health)

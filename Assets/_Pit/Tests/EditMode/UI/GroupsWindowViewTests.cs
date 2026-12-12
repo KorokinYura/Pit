@@ -228,7 +228,7 @@ namespace Pit.Tests.UI
             Assert.That(Bounds(row.Name).xMax, Is.LessThan(Bounds(row.Class).xMin));
             Assert.That(Bounds(tile.Count).Overlaps(Bounds(tile.Combat)), Is.False);
             Assert.That(Bounds(tile.Combat).Overlaps(Bounds(tile.Dead)), Is.False);
-            foreach (var text in new[] { tile.Name, tile.Place, row.Name, row.Class, _stage.View.DragName })
+            foreach (var text in new[] { tile.Name, tile.Place, row.Name, row.Class, _stage.Panel.Parts.DragIcon.Name })
             {
                 Assert.That(text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis), text.name);
                 Assert.That(text.textWrappingMode, Is.EqualTo(TextWrappingModes.NoWrap), text.name);
@@ -519,7 +519,8 @@ namespace Pit.Tests.UI
             var tooltip = _stage.Panel.Tooltip;
 
             _stage.Panel.Hover(_stage.PoolRow(brief));
-            Assert.That(tooltip.gameObject.activeSelf, Is.False, "it fits");
+            Assert.That((tooltip.Name.text, tooltip.Description.text), Is.EqualTo(("brief", "Right click: inventory")));
+            Assert.That(Bounds(tooltip).xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.View).xMax), "beside the window, off the other rows");
             _stage.Panel.Leave(_stage.PoolRow(brief));
 
             _stage.Panel.Hover(_stage.Tiles[0]);
@@ -544,7 +545,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(row);
             _stage.Sim.EntityManager.DestroyEntity(lone);
             _stage.Panel.Refresh();
-            Assert.That(tooltip.gameObject.activeSelf, Is.False, "gone under the pointer");
+            Assert.That(tooltip.Name.text, Is.EqualTo("brief"), "gone, and the next one came under the pointer");
         }
 
         [Test]

@@ -161,7 +161,7 @@ namespace Pit.Sim.Items
 
                 if (Containers.IsFallen(from.Owner, Fallen) || Containers.IsFallen(to.Owner, Fallen))
                 {
-                    reason = "A dead character takes no item orders.";
+                    reason = ItemRefusals.DeadCharacter;
                     return false;
                 }
 
@@ -420,9 +420,20 @@ namespace Pit.Sim.Items
                 return true;
             }
 
-            /// <summary>The first empty slot the item fits, else the first slot it fits, else -1.</summary>
+            /// <summary>
+            /// The main hand for a one-handed weapon while that hand holds a two-handed one; else the first empty slot the
+            /// item fits, else the first slot it fits, else -1.
+            /// </summary>
             private int FindEquipmentSlot(in ItemContainerRef container, in ItemStack stack)
             {
+                int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
+                if (mainHand >= 0
+                    && TypeOf(stack.ItemId) == EquipmentType.OneHandedWeapon
+                    && TypeOf(Containers.Get(container, mainHand).ItemId) == EquipmentType.TwoHandedWeapon)
+                {
+                    return mainHand;
+                }
+
                 int fitting = -1;
                 int count = Containers.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)

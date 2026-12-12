@@ -53,13 +53,12 @@ namespace Pit.Tests.Support
                 Selection = new Selection(Sim.World, _watched);
                 Rejections = new Rejections(Sim.World, _clock);
                 var orders = new CharacterOrders(Sim.World, Orders, _watched);
-                Roster = new RosterReader(Sim.World, Assets, _clock, new ShippedPresentation().LoadConfig());
-                Reader = new BottomBarReader(Sim.World, Selection, Assets, Roster);
-                Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
-                Tooltip.Attach(Ui.Config);
+                Roster = new RosterReader(Sim.World, Assets, _clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
+                Parts = new UiParts(Ui, Assets, Controls);
+                Reader = new BottomBarReader(Sim.World, Selection, Parts.Looks, Roster, new CharacterHealth(Sim.World));
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
-                View.Attach(Ui.Config, Assets, Tooltip);
-                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Ui.CreateStack(), Rejections, new Controls(), Ui.Config);
+                View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
+                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Ui.Config, Parts.Drag);
             }
             catch
             {
@@ -88,7 +87,12 @@ namespace Pit.Tests.Support
 
         public BottomBarView View { get; } = null!;
 
-        public Tooltip Tooltip { get; } = null!;
+        public UiParts Parts { get; } = null!;
+
+        public Tooltip Tooltip => Parts.Tooltip;
+
+        /// <summary>No key reaches it.</summary>
+        public Controls Controls { get; } = new Controls();
 
         public BottomBarController Controller { get; } = null!;
 
@@ -107,6 +111,7 @@ namespace Pit.Tests.Support
             _clock.Observe(now);
             Rejections.Sync();
             Controller.Refresh(now);
+            Parts.Sync();
         }
 
         /// <summary>The selection and the roster of this frame, without the bar.</summary>
@@ -144,7 +149,7 @@ namespace Pit.Tests.Support
         /// <summary>Opens the layout's lock, which is closed at the start.</summary>
         public void Unlock()
         {
-            Click(View.Lock.Control);
+            Click(View.Lock.Padlock.Control);
         }
 
         public void Hover(Component target)

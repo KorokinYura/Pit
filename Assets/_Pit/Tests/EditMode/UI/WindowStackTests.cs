@@ -41,6 +41,18 @@ namespace Pit.Tests.UI
             _stage.Dispose();
         }
 
+        /// <summary>The windows are batched apart from the bar and the group panel, which change every tick; they still take the pointer.</summary>
+        [Test]
+        public void WindowsLayer_IsNestedCanvas()
+        {
+            Open(_inventory, _hero);
+
+            var layer = Views()[0].transform.parent;
+            Assert.That(layer.GetComponent<Canvas>(), Is.Not.Null);
+            Assert.That(layer.GetComponent<Canvas>().overrideSorting, Is.False, "drawn in its place among the canvas's children");
+            Assert.That(layer.GetComponent<UnityEngine.UI.GraphicRaycaster>(), Is.Not.Null);
+        }
+
         [Test]
         public void OpenGlobal_ClosesOtherGlobal()
         {
@@ -67,6 +79,76 @@ namespace Pit.Tests.UI
             Assert.That(_stack.IsOpen(_inventory, _other), Is.True);
             Assert.That(_stack.IsOpen(_skills, _hero), Is.True);
             Assert.That(_stack.IsOpen(_skills, _other), Is.False);
+        }
+
+        [Test]
+        public void Toggle_FrontCloses_BehindFocuses_ClosedOpens()
+        {
+            _stack.Toggle(_inventory, _hero);
+            _stack.Toggle(_inventory, _other);
+            Assert.That(_stack.IsOpen(_inventory, _hero) && _stack.IsOpen(_inventory, _other), Is.True, "closed ones open");
+            var hers = Open(_inventory, _hero);
+            var theirs = Open(_inventory, _other);
+
+            _stack.Toggle(_inventory, _hero);
+            Assert.That(_stack.IsFocused(hers), Is.True, "one behind comes to the front");
+            Assert.That(_stack.IsFocused(theirs), Is.False);
+            Assert.That(hers.Closes + theirs.Closes, Is.Zero);
+
+            _stack.Toggle(_inventory, _hero);
+            Assert.That(hers.Closes, Is.EqualTo(1), "the front one closes");
+            Assert.That(_stack.IsFocused(hers), Is.False);
+            Assert.That(_stack.IsFocused(theirs), Is.True);
+
+            _stack.Toggle(_global);
+            _stack.Toggle(_global);
+            Assert.That(_stack.IsOpen(_global), Is.False);
+        }
+
+        [Test]
+        public void SecondCharacterWindow_OpensCascaded_OnScreen()
+        {
+            var step = new Vector2(_stage.Config.WindowCascade, -_stage.Config.WindowCascade);
+            Open(_global).View.Rect.anchoredPosition = new Vector2(50f, 50f);
+            var first = Open(_inventory, _hero).View.Rect;
+            Assert.That(first.anchoredPosition, Is.EqualTo(Vector2.zero), "a global window doesn't count");
+            var second = Open(_skills, _hero).View.Rect;
+            Assert.That(second.anchoredPosition, Is.EqualTo(step));
+
+            // Focused, the first one still isn't the newest.
+            Open(_inventory, _hero);
+            second.anchoredPosition = new Vector2(395f, -245f);
+            var third = Open(_inventory, _other).View.Rect;
+            var corner = (_stage.ScreenSize - third.rect.size) / 2f;
+            Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(corner.x, -corner.y)), "wholly on the screen");
+        }
+
+        [Test]
+        public void PlacedWindow_OpensWherePut_OverCascade()
+        {
+            var first = Open(_inventory, _hero);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            var place = first.View.Rect.anchoredPosition;
+            _stack.Close(first);
+            Open(_skills, _hero);
+
+            Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(place));
+        }
+
+        /// <summary>A window that grows from its bottom (the enhancement window with many bonuses), put while grown, reopens with its title where it was put.</summary>
+        [Test]
+        public void GrownWindow_Put_ReopensWithTitleWherePut()
+        {
+            var first = Open(_inventory, _hero);
+            Grow(first.View.Rect);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            var top = TopOf(first.View.Rect);
+            _stack.Close(first);
+
+            var again = Open(_inventory, _hero);
+            Grow(again.View.Rect);
+
+            Assert.That(TopOf(again.View.Rect), Is.EqualTo(top));
         }
 
         [Test]
@@ -180,11 +262,11 @@ namespace Pit.Tests.UI
         {
             var closed = Open(_inventory, _hero);
             var open = Open(_skills, _hero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
             Assert.That(closed.Refreshes, Is.EqualTo(1), "precondition: an open window reads");
 
             _stack.Close(closed);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(closed.Refreshes, Is.EqualTo(1));
             Assert.That(closed.Closes, Is.EqualTo(1));
@@ -222,7 +304,7 @@ namespace Pit.Tests.UI
             var kept = Open(_inventory, _other);
 
             _stage.World.EntityManager.DestroyEntity(_hero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
             Assert.That(gone.Closes, Is.EqualTo(1));
@@ -280,8 +362,8 @@ namespace Pit.Tests.UI
             var after = Open(_inventory, _other);
             closing.Refreshed = () => _stack.Close(closing);
 
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(closing.Refreshes, Is.EqualTo(1));
             Assert.That(before.Refreshes, Is.EqualTo(2));
@@ -306,8 +388,8 @@ namespace Pit.Tests.UI
                 refreshesWhenClosed = windows.Sum(window => window.Refreshes);
             };
 
-            _stack.Refresh();
-            _stack.Refresh();
+            _stack.Refresh(0f);
+            _stack.Refresh(0f);
 
             Assert.That(windows.Sum(window => window.Refreshes), Is.EqualTo(refreshesWhenClosed));
             Assert.That(windows.Select(window => window.Refreshes), Has.All.LessThanOrEqualTo(1));
@@ -327,7 +409,7 @@ namespace Pit.Tests.UI
                 _stack.Open(_skills, _hero);
             };
 
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(windows.Select(window => window.Refreshes), Has.All.EqualTo(1));
         }
@@ -339,9 +421,9 @@ namespace Pit.Tests.UI
             TestWindow? opened = null;
             window.Refreshed = () => opened ??= Open(_skills, _hero);
 
-            _stack.Refresh();
+            _stack.Refresh(0f);
             Assert.That(opened!.Refreshes, Is.Zero);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
             Assert.That(opened.Refreshes, Is.EqualTo(1));
             Assert.That(window.Refreshes, Is.EqualTo(2));
@@ -353,9 +435,9 @@ namespace Pit.Tests.UI
             Open(_inventory, _hero);
             Open(_skills, _hero);
             Open(_global);
-            _stack.Refresh();
+            _stack.Refresh(0f);
 
-            Assert.That(() => _stack.Refresh(), Is.Not.AllocatingGCMemory());
+            Assert.That(() => _stack.Refresh(0f), Is.Not.AllocatingGCMemory());
         }
 
         [Test]
@@ -408,6 +490,19 @@ namespace Pit.Tests.UI
         private TestWindow Open(WindowId id, Entity character = default)
         {
             return (TestWindow)_stack.Open(id, character);
+        }
+
+        /// <summary>Taller by its bottom, as a window that grows keeps its title in place.</summary>
+        private void Grow(RectTransform window)
+        {
+            window.sizeDelta += new Vector2(0f, 40f);
+            window.anchoredPosition -= new Vector2(0f, 40f * (1f - window.pivot.y));
+        }
+
+        private Vector2 TopOf(RectTransform window)
+        {
+            var rect = window.rect;
+            return (Vector2)window.localPosition + new Vector2(rect.xMin, rect.yMax);
         }
 
         /// <summary>The open windows' views in drawing order.</summary>

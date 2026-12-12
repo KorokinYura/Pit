@@ -2,20 +2,20 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
-using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
 using Pit.Presentation.Settings;
-using Pit.Sim.AI;
-using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
-using Pit.Sim.Progression;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
 using Pit.Sim.Roster;
-using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer;
@@ -25,6 +25,9 @@ namespace Pit.Tests.DevTools
 {
     public sealed class DebugPanelTests
     {
+        private const int MaxGiveCount = 50;
+        private const string ShippedConfigPath = "Assets/_Pit/Presentation/DevToolsConfig.asset";
+
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private GameObject _documentObject = null!;
@@ -34,46 +37,63 @@ namespace Pit.Tests.DevTools
         private IObjectResolver _container = null!;
         private DisplaySettings _settings = null!;
         private RecordingSettingsStore _store = null!;
+        private readonly List<Object> _created = new List<Object>();
 
         [SetUp]
         public void CreateWorld()
         {
-            _sim = new SimTestWorld();
-            _sim.DisableDecisions();
-            _rig = new PresentationRig();
-            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
-            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
-            _config.RefreshPerSecond = 4;
-            _config.RejectionCount = 10;
-            _documentObject = new GameObject("DebugPanel");
-            _documentObject.SetActive(false);
-            _document = _documentObject.AddComponent<UIDocument>();
-            _document.panelSettings = _panelSettings;
-            _documentObject.SetActive(true);
-
-            _settings = new DisplaySettings();
-            _store = new RecordingSettingsStore();
-            var builder = new ContainerBuilder();
-            new SimInstaller(_sim.World).Install(builder);
-            new PresentationInstaller(_rig.Scene, _rig.Config, _rig.Catalog, _settings).Install(builder);
-            builder.RegisterInstance<ISettingsStore>(_store);
-            new DevToolsInstaller(_document, _config).Install(builder);
-            _container = builder.Build();
+            // NUnit skips the tear down of a failed set up, so a failure here cleans up itself.
+            try
+            {
+                Create();
+            }
+            catch
+            {
+                DisposeWorld();
+                throw;
+            }
         }
 
         [TearDown]
         public void DisposeWorld()
         {
-            _container.Dispose();
+            _container?.Dispose();
             if (_documentObject != null)
             {
                 Object.DestroyImmediate(_documentObject);
             }
 
-            Object.DestroyImmediate(_panelSettings);
-            Object.DestroyImmediate(_config);
-            _rig.Dispose();
-            _sim.Dispose();
+            if (_panelSettings != null)
+            {
+                Object.DestroyImmediate(_panelSettings);
+            }
+
+            if (_config != null)
+            {
+                Object.DestroyImmediate(_config);
+            }
+
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
+            _rig?.Dispose();
+            _sim?.Dispose();
+            // Nulled, so that it is safe to call twice.
+            _container = null!;
+            _rig = null!;
+            _sim = null!;
+        }
+
+        [Test]
+        public void ShippedConfig_MaxGiveCountAtLeastOne()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<DevToolsConfig>(ShippedConfigPath);
+
+            Assert.That(config, Is.Not.Null);
+            Assert.That(config.MaxGiveCount, Is.GreaterThanOrEqualTo(1));
         }
 
         [Test]
@@ -83,7 +103,6 @@ namespace Pit.Tests.DevTools
 
             Assert.That(tickables, Has.Some.TypeOf<DebugPanel>());
         }
-
 
         [Test]
         public void Tick_BuildsThePanelOnce()
@@ -110,22 +129,6 @@ namespace Pit.Tests.DevTools
             Assert.That(root.Query<VisualElement>(className: GroupView.Class).ToList().Count, Is.EqualTo(1));
         }
 
-        /// <summary>
-        /// In a frame without DecisionRules (a rebaked config subscene streams in again) the search range can't be read, so
-        /// no character row is built with an empty slider range; the rows wait for a frame that has it.
-        /// </summary>
-        [Test]
-        public void Tick_WithoutDecisionRules_DoesNotBuildCharacterRows()
-        {
-            _sim.Hire("a", "warrior");
-            using var rules = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<DecisionRules>());
-            _sim.EntityManager.RemoveComponent<DecisionRules>(rules.GetSingletonEntity());
-
-            StartPanel();
-
-            Assert.That(CharacterViews(), Is.Empty);
-        }
-
         [Test]
         public void QuickStartButton_DoubleClick_HiresOnce()
         {
@@ -147,82 +150,6 @@ namespace Pit.Tests.DevTools
 
             Assert.That(quickStart.IsRunning, Is.False);
             Assert.That(_sim.CountEntitiesWith<Character>(), Is.EqualTo(1));
-        }
-
-        [Test]
-        public void Select_LivingWatchedCharacter_SelectsAndFollowsAfterPan()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var b = _sim.Hire("b", "warrior");
-            WatchInField(a, b);
-            var camera = _container.Resolve<CameraRig>();
-            camera.Pan(new Vector2(40f, 0f));
-            Assert.That(camera.IsFollowing, Is.False, "precondition: panned away");
-            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(a), "precondition: the first member is selected");
-
-            StartPanel();
-            Click(SelectButtonOf(1));
-
-            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(b));
-            Assert.That(camera.IsFollowing, Is.True);
-        }
-
-        [Test]
-        public void Select_DeadOrNotWatchedCharacter_Disabled()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var b = _sim.Hire("b", "warrior");
-            var stranger = _sim.Hire("stranger", "warrior");
-            var otherGroup = _sim.CreateGroup(stranger);
-            _sim.SendGroup(otherGroup, "field");
-            WatchInField(a, b);
-            _sim.DisableSystem<CharacterDeathSystem>();
-            var damage = _sim.EntityManager.CreateEntity();
-            _sim.EntityManager.AddComponentData(damage, new DamageRequest { Target = b, Amount = 100000 });
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Health>(b).Current, Is.EqualTo(0), "precondition: b is dead in the watched group");
-
-            StartPanel();
-
-            Assert.That(SelectButtonOf(0).enabledSelf, Is.False, "a: already selected");
-            Assert.That(SelectButtonOf(1).enabledSelf, Is.False, "b: dead");
-            Assert.That(SelectButtonOf(2).enabledSelf, Is.False, "stranger: not in the watched group");
-            Click(SelectButtonOf(2));
-            Assert.That(_container.Resolve<Selection>().Selected, Is.EqualTo(a));
-        }
-
-        [Test]
-        public void ModeButton_SendsTheOtherMode()
-        {
-            var a = _sim.Hire("a", "warrior");
-            StartPanel();
-            var mode = CharacterViews()[0].Q<Button>(CharacterView.ModeName);
-
-            Click(mode);
-            _sim.Tick();
-
-            Assert.That(_sim.EntityManager.GetComponentData<Control>(a).Mode, Is.EqualTo(ControlMode.Manual));
-        }
-
-        [Test]
-        public void SearchRadiusSlider_ShowsTheRangeAndSendsTheValue()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var rules = _sim.GetSingleton<DecisionRules>();
-            var panel = StartPanel();
-            var slider = CharacterViews()[0].Q<Slider>(CharacterView.SearchRadiusName);
-            Assert.That(slider.lowValue, Is.EqualTo(rules.MinSearchRadius));
-            Assert.That(slider.highValue, Is.EqualTo(rules.MaxSearchRadius));
-            Assert.That(slider.value, Is.EqualTo(rules.DefaultSearchRadius), "shows the character's distance");
-
-            slider.value = 12f;
-            Assert.That(RadiusRequests(), Is.EqualTo(0), "sent on the panel's next frame");
-            panel.Tick();
-
-            Assert.That(RadiusRequests(), Is.EqualTo(1), "one request, nothing written directly");
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(rules.DefaultSearchRadius));
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(12f));
         }
 
         [Test]
@@ -323,29 +250,6 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void Unload_DeadCharacter_Enabled()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var b = _sim.Hire("b", "warrior");
-            WatchInField(a, b);
-            _sim.Put(_sim.InventoryOf(b), 0, "rat_tail", 5);
-            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = b, Amount = 100000 });
-            _sim.Tick();
-
-            StartPanel();
-
-            var unload = CharacterViews()[1].Q<Button>(CharacterView.UnloadName);
-            Assert.That(CharacterViews()[0].Q<Button>(CharacterView.UnloadName).enabledSelf, Is.True, "a: alive");
-            Assert.That(unload.enabledSelf, Is.True, "b: dead, unloading is allowed from anywhere");
-            Click(unload);
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(b), Is.True, "still dead");
-            var containers = _sim.CreateItemContainers();
-            Assert.That(containers.Get(_sim.InventoryOf(_sim.Stash), 0).ItemId, Is.EqualTo(new ContentId("rat_tail")), "moved to the stash");
-            Assert.That(containers.Get(_sim.InventoryOf(b), 0).IsEmpty, Is.True);
-        }
-
-        [Test]
         public void AppearancePicker_BeardNone_SendsNoBeard()
         {
             var a = _sim.Hire("a", "warrior");
@@ -377,137 +281,12 @@ namespace Pit.Tests.DevTools
             Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
         }
 
-        /// <summary>The simulation keeps the larger of two requests in one tick; the panel sends only the last value.</summary>
-        [Test]
-        public void SearchRadiusSlider_TwoChangesBeforeASend_LastWins()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var panel = StartPanel();
-            var slider = CharacterViews()[0].Q<Slider>(CharacterView.SearchRadiusName);
-
-            slider.value = 12f;
-            slider.value = 5f;
-            panel.Tick();
-            _sim.Tick();
-
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(5f));
-        }
-
-        [Test]
-        public void SearchRadiusSlider_ChangeAfterASendInTheSameTick_WaitsForTheNextTick()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var panel = StartPanel();
-            var slider = CharacterViews()[0].Q<Slider>(CharacterView.SearchRadiusName);
-            slider.value = 12f;
-            panel.Tick();
-
-            slider.value = 5f;
-            panel.Tick();
-            Assert.That(RadiusRequests(), Is.EqualTo(1), "one request per tick");
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(12f));
-
-            panel.Tick();
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<SearchRadius>(a).Value, Is.EqualTo(5f));
-        }
-
-        [Test]
-        public void SearchRadiusEdits_EditingUntilTheWorldHasApplied()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var edits = _container.Resolve<SearchRadiusEdits>();
-            Assert.That(edits.IsEditing(a, 10), Is.False, "nothing wanted");
-
-            edits.Want(a, 7f);
-            Assert.That(edits.IsEditing(a, 10), Is.True, "unsent");
-            edits.Send(10);
-            Assert.That(edits.IsEditing(a, 10), Is.True, "sent, the world of tick 10 has not applied it");
-            Assert.That(edits.IsEditing(a, 11), Is.False, "applied in tick 11");
-            Assert.That(edits.IsEditing(a, 10), Is.False, "the finished edit is dropped");
-        }
-
-        [Test]
-        public void RejoinButton_GroupWithDeadInALocation_SendsOneRejoin()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var b = _sim.Hire("b", "warrior");
-            WatchInField(a, b);
-            var group = _sim.EntityManager.GetComponentData<GroupMember>(a).Group;
-            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
-            _sim.Tick();
-
-            StartPanel();
-            Assert.That(CharacterViews()[0].text, Is.EqualTo("a · warrior · Lv 1 · field · dead"));
-            Assert.That(CharacterViews()[0].Query<Label>().ToList().ConvertAll(label => label.text), Does.Contain("HP: dead"));
-            var rejoin = RejoinButtonOf(0);
-            Assert.That(rejoin.enabledSelf, Is.True);
-            Click(rejoin);
-
-            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RejoinGroupRequest>());
-            using var requests = query.ToComponentDataArray<RejoinGroupRequest>(Unity.Collections.Allocator.Temp);
-            Assert.That(requests.Length, Is.EqualTo(1));
-            Assert.That(requests[0].Group, Is.EqualTo(group));
-        }
-
-        /// <summary>A wiped group lies in its location until Recall (Yura, 2026-12-08), so Rejoin stays available for it.</summary>
-        [Test]
-        public void RejoinButton_WipedGroupInALocation_Enabled()
-        {
-            var a = _sim.Hire("a", "warrior");
-            WatchInField(a);
-            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new DamageRequest { Target = a, Amount = 100000 });
-            _sim.Tick();
-
-            StartPanel();
-
-            Assert.That(CharacterViews()[0].text, Is.EqualTo("a · warrior · Lv 1 · field · dead"));
-            Assert.That(RejoinButtonOf(0).enabledSelf, Is.True);
-        }
-
-        [Test]
-        public void TargetModeSwitch_ShowsTheModeAndSendsOneRequest()
-        {
-            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
-
-            StartPanel();
-            var view = _document.rootVisualElement.Query<VisualElement>(className: GroupView.Class).ToList()[0];
-            var defend = view.Q<Button>(GroupView.DefendName);
-            var focus = view.Q<Button>(GroupView.FocusName);
-            Assert.That(view.Q<Button>(GroupView.SpreadName), Is.Not.Null);
-            Assert.That(defend.enabledSelf, Is.False, "the current mode");
-            Assert.That(focus.enabledSelf, Is.True);
-            Click(focus);
-
-            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SetGroupTacticsRequest>());
-            using var requests = query.ToComponentDataArray<SetGroupTacticsRequest>(Unity.Collections.Allocator.Temp);
-            Assert.That(requests.Length, Is.EqualTo(1));
-            Assert.That(requests[0].Group, Is.EqualTo(group));
-            Assert.That(requests[0].Mode, Is.EqualTo(GroupTargetMode.Focus));
-            Assert.That(_sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Defend), "the panel writes nothing");
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<GroupTactics>(group).Mode, Is.EqualTo(GroupTargetMode.Focus));
-        }
-
-        [Test]
-        public void RejoinButton_GroupInHubOrWithoutDead_Disabled()
-        {
-            _sim.CreateGroup(_sim.Hire("a", "warrior"));
-            WatchInField(_sim.Hire("b", "warrior"));
-
-            StartPanel();
-
-            Assert.That(RejoinButtonOf(0).enabledSelf, Is.False, "in the hub");
-            Assert.That(RejoinButtonOf(1).enabledSelf, Is.False, "nobody dead");
-        }
-
         /// <summary>
         /// The EventSystem's Submit (Enter) reaches the focused element, and the game uses that key for following:
-        /// nothing in the panel may take keyboard focus.
+        /// nothing in the panel but its number fields (gold and each row's count) may take keyboard focus.
         /// </summary>
         [Test]
-        public void Build_NoElementTakesKeyboardFocus()
+        public void Build_OnlyTheNumberFieldsTakeKeyboardFocus()
         {
             _sim.CreateGroup(_sim.Hire("a", "warrior"));
             _sim.Hire("b", "warrior");
@@ -517,12 +296,180 @@ namespace Pit.Tests.DevTools
             var focusable = new List<string>();
             _document.rootVisualElement.Query<VisualElement>().ForEach(element =>
             {
-                if (element.focusable)
+                if (element.focusable && !IsInNumberField(element))
                 {
                     focusable.Add($"{element.GetType().Name} '{element.name}'");
                 }
             });
             Assert.That(focusable, Is.Empty);
+            Assert.That(_document.rootVisualElement.Q<TextField>(PanelLayout.GoldName).focusable, Is.True, "gold is typed");
+            Assert.That(CharacterViews()[0].Q<IntegerField>(CharacterView.CountName).focusable, Is.True, "a count is typed");
+        }
+
+        /// <summary>While the player types into a number field, the keys are the field's: the game's keys (the bar's digits) don't fire.</summary>
+        [Test]
+        public void NumberField_Focused_TakesTheKeyboard()
+        {
+            StartPanel();
+            var controls = _container.Resolve<Controls>();
+            var gold = _document.rootVisualElement.Q<TextField>(PanelLayout.GoldName);
+            Assert.That(controls.IsTyping, Is.False, "precondition");
+
+            gold.Focus();
+            controls.Tick();
+
+            Assert.That(controls.IsTyping, Is.True);
+            Assert.That(controls.TryLeaveField(), Is.True, "Esc leaves the field");
+            controls.Tick();
+            Assert.That(controls.IsTyping, Is.False);
+        }
+
+        [Test]
+        public void Panel_HasNoGroupButtons_NoCharacterModeSelectUnload_NoSearchSlider_NoDraft_NoWatchHub()
+        {
+            var a = _sim.Hire("a", "warrior");
+            _sim.Hire("b", "warrior");
+            _sim.SendGroup(_sim.CreateGroup(a), "field");
+
+            StartPanel();
+            foreach (var row in CharacterViews())
+            {
+                row.value = true;
+            }
+
+            var root = _document.rootVisualElement;
+            var buttons = root.Query<Button>().ToList().Select(button => button.text).ToList();
+            Assert.That(buttons.Distinct(), Is.EquivalentTo(new[] { "Quick start", "Hire", "Add gold", "Add item" }), "no Send, Recall, Rejoin, Disband, Watch, target mode, control mode, Select, Unload, Create group or Watch hub");
+            Assert.That(buttons.Count(text => text == "Add item"), Is.EqualTo(2), "one per character");
+            Assert.That(root.Query<Slider>().ToList().Where(slider => slider.GetType() == typeof(Slider)), Is.Empty, "no search distance slider (the scroll view's own scrollers aside)");
+            var toggles = root.Query<Toggle>().ToList().Where(toggle => !toggle.ClassListContains(Foldout.toggleUssClassName));
+            Assert.That(toggles.Select(toggle => toggle.name), Is.EquivalentTo(new[] { PanelLayout.DamageNumbersName, PanelLayout.HealNumbersName }), "no ticked-characters draft (the foldouts' own headers aside)");
+            Assert.That(root.Query<VisualElement>(className: GroupView.Class).ToList()[0].Query<DropdownField>().ToList(), Is.Empty, "no location picker on a group");
+        }
+
+        [Test]
+        public void Panel_KeepsQuickStartHireLookPickersNumberSwitches()
+        {
+            _sim.Put(_sim.InventoryOf(_sim.Hire("a", "warrior")), 0, "rat_tail", 3);
+
+            StartPanel();
+
+            var root = _document.rootVisualElement;
+            Assert.That(root.Q<Button>(PanelLayout.QuickStartName), Is.Not.Null);
+            Assert.That(root.Query<Button>().ToList().Any(button => button.text == "Hire"), Is.True);
+            Assert.That(root.Q<DropdownField>(PanelLayout.ClassesName).choices, Is.EqualTo(new[] { "warrior", "cleric" }));
+            var view = CharacterViews()[0];
+            foreach (string picker in new[] { CharacterView.BodyName, CharacterView.HairName, CharacterView.BeardName, CharacterView.SkinName })
+            {
+                Assert.That(Picker(view, picker), Is.Not.Null, picker);
+            }
+
+            Assert.That(root.Q<Toggle>(PanelLayout.DamageNumbersName), Is.Not.Null);
+            Assert.That(root.Q<Toggle>(PanelLayout.HealNumbersName), Is.Not.Null);
+            Assert.That(view.Query<Label>().ToList().Any(label => label.text.Contains("rat_tail ×3")), Is.True, "the inventory text stays");
+            Assert.That(view.Query<Label>().ToList().Any(label => label.text.StartsWith("XP ")), Is.True, "the progress text stays");
+        }
+
+        [Test]
+        public void AddItem_SendsGiveItem_PickedItemAndCount_Clamped()
+        {
+            var a = _sim.Hire("a", "warrior");
+            StartPanel();
+            var view = CharacterViews()[0];
+            var picker = Picker(view, CharacterView.ItemName);
+            var count = view.Q<IntegerField>(CharacterView.CountName);
+            var add = view.Q<Button>(CharacterView.AddItemName);
+            Assert.That(count.value, Is.EqualTo(1), "1 by default");
+
+            picker.index = ItemIndex("heal_potion");
+            count.value = 5;
+            Click(add);
+            Assert.That(GiveItemRequests(), Is.EqualTo(new[] { (a, new ContentId("heal_potion"), 5) }), "one request, nothing written directly");
+            Assert.That(_sim.CreateItemContainers().Get(_sim.InventoryOf(a), 0).IsEmpty, Is.True);
+            _sim.Tick();
+            Assert.That(_sim.CreateItemContainers().Get(_sim.InventoryOf(a), 0).Count, Is.EqualTo(5), "the world gives it");
+
+            count.value = 0;
+            Click(add);
+            Assert.That(GiveItemRequests(), Is.EqualTo(new[] { (a, new ContentId("heal_potion"), 1) }), "below 1: 1");
+            Assert.That(count.value, Is.EqualTo(1), "the field shows the clamped count");
+            _sim.Tick();
+
+            count.value = MaxGiveCount + 1000;
+            Click(add);
+            Assert.That(GiveItemRequests(), Is.EqualTo(new[] { (a, new ContentId("heal_potion"), MaxGiveCount) }), "above the most: the most");
+            Assert.That(count.value, Is.EqualTo(MaxGiveCount));
+        }
+
+        [Test]
+        public void ItemPicker_ListsEveryItemByDisplayName_Alphabetically()
+        {
+            _sim.Hire("a", "warrior");
+
+            StartPanel();
+
+            var names = _container.Resolve<ContentAssetIndex>();
+            var inContentOrder = ContentItems().Select(id => names.ItemName(id)).ToArray();
+            var expected = inContentOrder.OrderBy(name => name, System.StringComparer.OrdinalIgnoreCase).ToArray();
+            Assert.That(inContentOrder, Is.Not.EqualTo(expected), "precondition: the content's order is another");
+            var choices = Picker(CharacterViews()[0], CharacterView.ItemName).choices;
+            Assert.That(choices, Is.EqualTo(expected));
+            Assert.That(choices, Does.Contain("Rat tail").And.Contain("Healing potion"), "display names");
+            Assert.That(choices, Does.Not.Contain("rat_tail"), "not keys");
+        }
+
+        [Test]
+        public void AddGold_SendsGiveGold_NonNumberOrBelowOne_SendsNothing()
+        {
+            _sim.Tick();
+            long gold = _sim.Gold;
+            StartPanel();
+            var field = _document.rootVisualElement.Q<TextField>(PanelLayout.GoldName);
+            var add = _document.rootVisualElement.Q<Button>(PanelLayout.AddGoldName);
+
+            foreach (string typed in new[] { "", "abc", "12x", "0", "-5", "99999999999" })
+            {
+                field.value = typed;
+                Click(add);
+                Assert.That(GiveGoldRequests(), Is.Empty, $"'{typed}' sends nothing");
+            }
+
+            field.value = "250";
+            Click(add);
+            Assert.That(GiveGoldRequests(), Is.EqualTo(new[] { 250 }));
+            _sim.Tick();
+            Assert.That(_sim.Gold, Is.EqualTo(gold + 250));
+        }
+
+        /// <summary>Two items share a display name: both show their keys, and the pick maps by its index, not by the text.</summary>
+        [Test]
+        public void ItemPicker_SameDisplayName_ShowsKeys_MapsByIndex()
+        {
+            var content = new TestContent().Create();
+            content.Items.Add(new ItemDefinition { Key = "twin_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
+            var twin = ScriptableObject.CreateInstance<ItemAsset>();
+            twin.name = "twin_tail";
+            twin.DisplayName = "Rat tail";
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets = new List<ScriptableObject>(_rig.Catalog.Assets) { twin };
+            _created.Add(twin);
+            _created.Add(catalog);
+            Rebuild(new SimTestWorld(content), catalog);
+            var a = _sim.Hire("a", "warrior");
+
+            StartPanel();
+
+            var view = CharacterViews()[0];
+            var picker = Picker(view, CharacterView.ItemName);
+            Assert.That(picker.choices[ItemIndex("rat_tail")], Is.EqualTo("Rat tail (rat_tail)"));
+            Assert.That(picker.choices[ItemIndex("twin_tail")], Is.EqualTo("Rat tail (twin_tail)"));
+            Assert.That(picker.choices.Count(choice => choice.StartsWith("Rage potion")), Is.EqualTo(1));
+            Assert.That(picker.choices[ItemIndex("rage_potion")], Is.EqualTo("Rage potion"), "a unique name shows no key");
+
+            picker.index = ItemIndex("twin_tail");
+            Click(view.Q<Button>(CharacterView.AddItemName));
+
+            Assert.That(GiveItemRequests(), Is.EqualTo(new[] { (a, new ContentId("twin_tail"), 1) }));
         }
 
         [Test]
@@ -610,15 +557,99 @@ namespace Pit.Tests.DevTools
             return characterView.Q<DropdownField>(name);
         }
 
+        /// <summary>The give requests waiting for the next tick.</summary>
+        private (Entity Character, ContentId ItemId, int Count)[] GiveItemRequests()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<GiveItemRequest>());
+            using var requests = query.ToComponentDataArray<GiveItemRequest>(Allocator.Temp);
+            return requests.ToArray().Select(request => (request.Character, request.ItemId, request.Count)).ToArray();
+        }
+
+        private int[] GiveGoldRequests()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<GiveGoldRequest>());
+            using var requests = query.ToComponentDataArray<GiveGoldRequest>(Allocator.Temp);
+            return requests.ToArray().Select(request => request.Amount).ToArray();
+        }
+
+        /// <summary>The content's items in content order (the blob's: by id).</summary>
+        private ContentId[] ContentItems()
+        {
+            ref var blob = ref _sim.GetSingleton<ContentDatabase>().Blob.Value;
+            var items = new ContentId[blob.Items.Length];
+            for (int i = 0; i < items.Length; i++)
+            {
+                items[i] = blob.Items[i].Id;
+            }
+
+            return items;
+        }
+
+        /// <summary>Where the picker lists an item.</summary>
+        private int ItemIndex(string itemKey)
+        {
+            return _container.Resolve<ItemChoices>().Read().Ids.ToList().IndexOf(new ContentId(itemKey));
+        }
+
+        private bool IsInNumberField(VisualElement element)
+        {
+            for (var current = element; current != null; current = current.parent)
+            {
+                if (current is TextField || current is IntegerField)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void Create()
+        {
+            _rig = new PresentationRig();
+            _panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+            _config = ScriptableObject.CreateInstance<DevToolsConfig>();
+            _config.RefreshPerSecond = 4;
+            _config.RejectionCount = 10;
+            _config.MaxGiveCount = MaxGiveCount;
+            _documentObject = new GameObject("DebugPanel");
+            _documentObject.SetActive(false);
+            _document = _documentObject.AddComponent<UIDocument>();
+            _document.panelSettings = _panelSettings;
+            _documentObject.SetActive(true);
+
+            _settings = new DisplaySettings();
+            _store = new RecordingSettingsStore();
+            Build(new SimTestWorld(), _rig.Catalog);
+        }
+
+        /// <summary>Takes the world; one the container fails to be built for is the tear down's to dispose.</summary>
+        private void Build(SimTestWorld sim, ContentCatalog catalog)
+        {
+            _sim = sim;
+            _sim.DisableDecisions();
+            var builder = new ContainerBuilder();
+            new SimInstaller(_sim.World).Install(builder);
+            new PresentationInstaller(_rig.Scene, _rig.Config, catalog, _settings).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(_store);
+            new DevToolsInstaller(_document, _config).Install(builder);
+            _container = builder.Build();
+        }
+
+        /// <summary>Starts over with another content and catalog: a new world and container on the same document.</summary>
+        private void Rebuild(SimTestWorld sim, ContentCatalog catalog)
+        {
+            // Nulled once disposed, so a failing build leaves nothing for the tear down to dispose again.
+            _container.Dispose();
+            _container = null!;
+            _sim.Dispose();
+            _sim = null!;
+            Build(sim, catalog);
+        }
+
         private int RejectionCount()
         {
             using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            return query.CalculateEntityCount();
-        }
-
-        private int RadiusRequests()
-        {
-            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SetSearchRadiusRequest>());
             return query.CalculateEntityCount();
         }
 
@@ -631,30 +662,9 @@ namespace Pit.Tests.DevTools
             return panel;
         }
 
-        /// <summary>Groups the characters, sends them to the field, watches them and runs one presentation frame.</summary>
-        private void WatchInField(params Entity[] characters)
-        {
-            var group = _sim.CreateGroup(characters);
-            _sim.SendGroup(group, "field");
-            _sim.Observe(group);
-            _container.Resolve<IReadOnlyList<ILateTickable>>()[0].LateTick();
-        }
-
         private List<Foldout> CharacterViews()
         {
             return _document.rootVisualElement.Query<Foldout>(className: CharacterView.Class).ToList();
-        }
-
-        /// <summary>The Select button of the character at this index in PersistentId order.</summary>
-        private Button SelectButtonOf(int index)
-        {
-            return CharacterViews()[index].Q<Button>(CharacterView.SelectName);
-        }
-
-        /// <summary>The Rejoin button of the group at this index in PersistentId order.</summary>
-        private Button RejoinButtonOf(int index)
-        {
-            return _document.rootVisualElement.Query<VisualElement>(className: GroupView.Class).ToList()[index].Q<Button>(GroupView.RejoinName);
         }
 
         /// <summary>A click without real input: the submit event a button answers like a click.</summary>

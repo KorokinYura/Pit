@@ -68,8 +68,6 @@ namespace Pit.Tests.DevTools
             Assert.That(row.Place, Is.EqualTo("pool"));
             Assert.That(row.Health, Is.EqualTo(0));
             Assert.That(row.MaxHealth, Is.EqualTo(0));
-            Assert.That(row.Group, Is.EqualTo(Entity.Null));
-            Assert.That(row.Mode, Is.EqualTo(ControlMode.Auto));
             Assert.That(row.Inventory, Is.Empty);
         }
 
@@ -85,7 +83,6 @@ namespace Pit.Tests.DevTools
             var row = _reader.Read().Characters[0];
 
             Assert.That(row.Place, Is.EqualTo("field"));
-            Assert.That(row.Group, Is.EqualTo(group));
             Assert.That(row.MaxHealth, Is.EqualTo(_sim.EntityManager.GetComponentData<FinalStats>(a).Value.MaxHp));
             Assert.That(row.MaxHealth, Is.GreaterThan(0));
             Assert.That(row.Health, Is.EqualTo(row.MaxHealth));
@@ -121,39 +118,23 @@ namespace Pit.Tests.DevTools
             Assert.That(dead.Entity, Is.EqualTo(a));
             Assert.That(dead.IsDead, Is.True);
             Assert.That(dead.Place, Is.EqualTo("field"));
-            Assert.That(dead.Group, Is.EqualTo(group));
             Assert.That(dead.MaxHealth, Is.EqualTo(0));
             Assert.That(snapshot.Characters[1].IsDead, Is.False);
             Assert.That(snapshot.Characters[1].Place, Is.EqualTo("field"));
             var row = snapshot.Groups[0];
             Assert.That(row.MemberNames, Is.EqualTo(new[] { "a (dead)", "b" }));
-            Assert.That(row.HasDead, Is.True);
-            Assert.That(row.IsInLocation, Is.True);
             Assert.That(row.Place, Is.EqualTo("field"));
         }
 
         [Test]
-        public void Read_GroupInHub_NotInALocationNoDead()
+        public void Read_GroupInHub_NameAndPlace()
         {
             _sim.CreateGroup(_sim.Hire("a", "warrior"));
 
             var row = _reader.Read().Groups[0];
 
             Assert.That(row.Name, Is.EqualTo("Group 1"));
-            Assert.That(row.IsInLocation, Is.False);
-            Assert.That(row.HasDead, Is.False);
-        }
-
-        [Test]
-        public void Read_GroupWithoutTactics_ListedAsDefend()
-        {
-            var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
-            _sim.EntityManager.RemoveComponent<GroupTactics>(group);
-
-            var groups = _reader.Read().Groups;
-
-            Assert.That(groups.Count, Is.EqualTo(1));
-            Assert.That(groups[0].TargetMode, Is.EqualTo(GroupTargetMode.Defend));
+            Assert.That(row.Place, Is.EqualTo("hub"));
         }
 
         [Test]
@@ -244,12 +225,6 @@ namespace Pit.Tests.DevTools
         }
 
         [Test]
-        public void Read_LocationKeysWithoutHub()
-        {
-            Assert.That(_reader.Read().LocationKeys, Is.EqualTo(new[] { "field", "cellar", "arena" }));
-        }
-
-        [Test]
         public void ContentKeys_UnknownId_QuestionMark()
         {
             var keys = new ContentKeys(_sim.World);
@@ -303,7 +278,7 @@ namespace Pit.Tests.DevTools
             Assert.DoesNotThrow(() => snapshot = reader.Read());
 
             Assert.That(snapshot!.ClassKeys, Is.Empty);
-            Assert.That(snapshot.LocationKeys, Is.Empty);
+            Assert.That(keys.Items, Is.Empty, "the item picker lists nothing");
             Assert.That(snapshot.Characters[0].ClassKey, Is.EqualTo("?"), "no keys outlive their content");
         }
 
@@ -322,6 +297,7 @@ namespace Pit.Tests.DevTools
             _sim.EntityManager.AddComponentData(content, new ContentDatabase { Blob = blob });
 
             Assert.That(keys.OfItem(new ContentId("new_item")), Is.EqualTo("new_item"));
+            Assert.That(keys.Items, Does.Contain(new ContentId("new_item")), "the item picker's list is read again");
             // The test blob is disposed before the world; nothing may read it after this test.
             _sim.EntityManager.DestroyEntity(content);
         }

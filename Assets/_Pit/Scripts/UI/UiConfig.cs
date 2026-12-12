@@ -1,3 +1,4 @@
+using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -35,6 +36,10 @@ namespace Pit.UI
         public Color HotkeyColor;
         [Tooltip("Muted: a group's place in the groups window, a disabled button's label, a text field's hint.")]
         public Color DisabledTextColor;
+        [Tooltip("What a character doesn't have (an unmet need), a loss or a refusal.")]
+        public Color WarningColor;
+        [Tooltip("An enhancement that succeeded.")]
+        public Color SuccessColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
 
@@ -73,6 +78,23 @@ namespace Pit.UI
         public BottomBarView BottomBarPrefab = null!;
         public Tooltip TooltipPrefab = null!;
 
+        [Header("Dragging and popups")]
+        public DragIcon DragIconPrefab = null!;
+        public ItemCard ItemCardPrefab = null!;
+        public ConfirmDialog ConfirmDialogPrefab = null!;
+        [Tooltip("Over the whole screen, under the confirmation dialog; translucent.")]
+        public Color ModalShadeColor;
+
+        [Header("Stats")]
+        [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
+        public StatLine[] StatLines = new StatLine[0];
+        [Tooltip("The heal threshold's slider moves by this many percent.")]
+        [Min(1)]
+        public int HealThresholdStep = 1;
+        [Tooltip("The search distance's slider moves by this many world units.")]
+        [Min(0.01f)]
+        public float SearchRadiusStep = 0.1f;
+
         [Header("Group panel")]
         [Tooltip("The panel's width.")]
         public float GroupPanelWidth;
@@ -102,10 +124,19 @@ namespace Pit.UI
         [Tooltip("A window may be pushed off the screen until only this width of its title, the close button aside, is left to take it back by.")]
         [Min(1)]
         public int WindowHandleWidth;
+        [Tooltip("How far right of and below the newest character window another one opens.")]
+        [Min(0)]
+        public int WindowCascade;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]
         public int GroupNameMaxLength;
+
+        /// <summary>An item's color by its rarity.</summary>
+        public Color ColorOf(ItemRarity rarity)
+        {
+            return RarityColors[(int)rarity / 10];
+        }
     }
 }

@@ -677,6 +677,14 @@ namespace Pit.Tests.Support
             Request(new DisbandGroupRequest { Group = group });
         }
 
+        /// <summary>Hires a warrior "a" and sends it to the arena, alone in its group.</summary>
+        public Entity HireInArena()
+        {
+            var hero = Hire("a", "warrior");
+            SendGroup(CreateGroup(hero), "arena");
+            return hero;
+        }
+
         /// <summary>
         /// Hires warriors "a" and "b", sends them to the arena as one group and kills "a" there; returns "a", dead in the
         /// arena (fallen, its body lying there) while "b" lives on.

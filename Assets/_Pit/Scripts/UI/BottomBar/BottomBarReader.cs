@@ -8,6 +8,7 @@ using Pit.Sim.Items;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Pit.Sim.Units;
+using Pit.UI.Common;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -21,8 +22,9 @@ namespace Pit.UI.BottomBar
     {
         private readonly EntityManager _entityManager;
         private readonly Selection _selection;
-        private readonly ContentAssetIndex _assets;
+        private readonly SlotLooks _looks;
         private readonly RosterReader _roster;
+        private readonly CharacterHealth _health;
         private readonly EntityQuery _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _rules;
@@ -30,12 +32,13 @@ namespace Pit.UI.BottomBar
         // Filled every frame; changes places with the shown one when it differs.
         private BottomBarSnapshot _next = new BottomBarSnapshot();
 
-        public BottomBarReader(World world, Selection selection, ContentAssetIndex assets, RosterReader roster)
+        public BottomBarReader(World world, Selection selection, SlotLooks looks, RosterReader roster, CharacterHealth health)
         {
             _entityManager = world.EntityManager;
             _selection = selection;
-            _assets = assets;
+            _looks = looks;
             _roster = roster;
+            _health = health;
             // Owned by the world and disposed with it.
             _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -92,9 +95,7 @@ namespace Pit.UI.BottomBar
             _next.Character = character;
             _next.Id = _entityManager.GetComponentData<PersistentId>(character).Value;
             _next.Name = _entityManager.GetComponentData<CharacterName>(character).Value;
-            // No unit in the hub: a character there is at full health.
-            _next.Health = _entityManager.HasComponent<Health>(character) ? _entityManager.GetComponentData<Health>(character).Current : stats.MaxHp;
-            _next.MaxHealth = stats.MaxHp;
+            (_next.Health, _next.MaxHealth, _) = _health.Read(character);
             if (_roster.Snapshot.Value.TryFindCharacter(character, out var listed))
             {
                 _next.Level = listed.Level;
@@ -114,7 +115,7 @@ namespace Pit.UI.BottomBar
                 int count = isItem ? inventory.CountOf(slot.ItemId) : 0;
                 var usedSkill = content.Value.UsedSkill(slot.SkillId, slot.ItemId);
                 float cooldownLeft = CooldownLeft(usedSkill, cooldowns, tick, content, rules, stats);
-                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, CanBeUsed(slot, count)));
+                _next.Slots.Add(new BottomBarSlot(slot.SkillId, slot.ItemId, slot.IsLooped, _looks.RoleOf(slot.SkillId), cooldownLeft, SecondsLeft(usedSkill, cooldowns, tick, ticksPerSecond), count, CanBeUsed(slot, count)));
             }
         }
 
@@ -145,26 +146,6 @@ namespace Pit.UI.BottomBar
             // Never the basic attack: it can't be put on the bar.
             int length = rules.CalculateCooldownTicks(content.Value.Skills[skill].CooldownTicks, false, stats.AttackSpeed);
             return length > 0 ? math.saturate((float)(readyTick - tick) / length) : 0f;
-        }
-
-        private SkillRole RoleOf(ContentId skillId)
-        {
-            if (!_assets.TryGetSkill(skillId, out var skill))
-            {
-                return SkillRole.None;
-            }
-
-            if (skill.IsPassive)
-            {
-                return SkillRole.Passive;
-            }
-
-            return skill.Target switch
-            {
-                SkillTarget.Enemy => SkillRole.Attack,
-                SkillTarget.Ally => SkillRole.Support,
-                _ => SkillRole.Buff,
-            };
         }
     }
 }

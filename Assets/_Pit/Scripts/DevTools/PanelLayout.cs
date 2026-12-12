@@ -4,8 +4,8 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// The debug panel's fixed parts, built once into the document's root: a collapsible panel with the status line,
-    /// Quick start, hiring, the character list, group creation, the group list, the hub view, the display
-    /// toggles and the rejected commands.
+    /// Quick start, the gold test tool, hiring, the character list, the group list, the display toggles and the
+    /// rejected commands.
     /// Elements only; <see cref="DebugPanel"/> wires the buttons and fills the texts. The look comes from the USS classes.
     /// </summary>
     public sealed class PanelLayout
@@ -13,9 +13,14 @@ namespace Pit.DevTools
         public const string PanelClass = "pit-debug";
         public const string RowClass = "pit-debug-row";
         public const string HeadingClass = "pit-debug-heading";
+        /// <summary>A typed number field (gold, a give's count).</summary>
+        public const string NumberClass = "pit-debug-number";
         public const string QuickStartName = "quick-start";
         public const string DamageNumbersName = "damage-numbers";
         public const string HealNumbersName = "heal-numbers";
+        public const string ClassesName = "classes";
+        public const string GoldName = "gold";
+        public const string AddGoldName = "add-gold";
 
         public PanelLayout(VisualElement root)
         {
@@ -27,15 +32,15 @@ namespace Pit.DevTools
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             foldout.Add(scroll);
 
+            Gold.AddToClassList(NumberClass);
             scroll.Add(Status);
             scroll.Add(CreateRow(QuickStart));
+            scroll.Add(CreateRow(Gold, AddGold));
             scroll.Add(CreateRow(Classes, Hire));
             scroll.Add(CreateHeading("Characters"));
             scroll.Add(CharacterList);
-            scroll.Add(CreateRow(CreateGroup));
             scroll.Add(CreateHeading("Groups"));
             scroll.Add(GroupList);
-            scroll.Add(CreateRow(WatchHub));
             scroll.Add(CreateHeading("Display"));
             scroll.Add(CreateRow(DamageNumbers, HealNumbers));
             scroll.Add(CreateHeading("Rejected commands"));
@@ -46,17 +51,18 @@ namespace Pit.DevTools
 
         public Button QuickStart { get; } = new Button { text = "Quick start", name = QuickStartName };
 
-        public DropdownField Classes { get; } = new DropdownField();
+        /// <summary>The gold to add: typed, a whole number.</summary>
+        public TextField Gold { get; } = new TextField("Gold") { name = GoldName };
+
+        public Button AddGold { get; } = new Button { text = "Add gold", name = AddGoldName };
+
+        public DropdownField Classes { get; } = new DropdownField { name = ClassesName };
 
         public Button Hire { get; } = new Button { text = "Hire" };
 
         public VisualElement CharacterList { get; } = new VisualElement();
 
-        public Button CreateGroup { get; } = new Button { text = "Create group from ticked" };
-
         public VisualElement GroupList { get; } = new VisualElement();
-
-        public Button WatchHub { get; } = new Button { text = "Watch hub" };
 
         public Label Rejections { get; } = new Label();
 

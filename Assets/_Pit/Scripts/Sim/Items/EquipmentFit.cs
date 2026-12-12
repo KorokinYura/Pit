@@ -29,6 +29,12 @@ namespace Pit.Sim.Items
             }
         }
 
+        /// <summary>Whether a scroll of a rank and category enhances an item of a rank and type: the same rank, and the type's category.</summary>
+        public bool IsScrollFor(int scrollRank, ScrollCategory scrollCategory, int itemRank, EquipmentType itemType)
+        {
+            return scrollCategory != ScrollCategory.None && scrollRank == itemRank && scrollCategory == ScrollCategoryOf(itemType);
+        }
+
         /// <summary>The scroll category that enhances the type: weapons, or shields, armor pieces and cloaks; None for jewelry.</summary>
         public ScrollCategory ScrollCategoryOf(EquipmentType type)
         {

@@ -1,0 +1,236 @@
+using System.Globalization;
+using Pit.Presentation;
+using Pit.UI.Common;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Pit.UI.Skills
+{
+    /// <summary>
+    /// One skill of the list: what it is, and either that the character knows it or what learning it takes, with the
+    /// button. Its tooltip tells it in full; over the button of one that can't be learned, what is missing. It writes
+    /// only what changed and decides nothing.
+    /// </summary>
+    public sealed class SkillRowView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    {
+        public SlotView Slot = null!;
+        public TMP_Text Name = null!;
+        public TMP_Text Description = null!;
+        [Tooltip("What a known skill says, at the right of the name's line.")]
+        public TMP_Text State = null!;
+        [Tooltip("Over what learning it takes.")]
+        public GameObject Needs = null!;
+        public TMP_Text Level = null!;
+        public Image GoldIcon = null!;
+        public TMP_Text Gold = null!;
+        [Tooltip("The book's name, cut when there is no room for it.")]
+        public TMP_Text Book = null!;
+        [Tooltip("How many of it there are, right after its name.")]
+        public TMP_Text BookCount = null!;
+        public TextButton Learn = null!;
+        public HoverArea LearnArea = null!;
+        [Tooltip("Between two needs, in art pixels.")]
+        public float NeedGap;
+        [Tooltip("Between the gold's icon and its amount, between the name and the state, and between the needs and the button.")]
+        public float SmallGap;
+
+        private UiConfig _config = null!;
+        private ContentAssetIndex _assets = null!;
+        private SlotLooks _looks = null!;
+        private Tooltip _tooltip = null!;
+        private SkillTooltip _skillTooltip = null!;
+        private SkillRow _drawn;
+        private bool _isDead;
+        private bool _isDrawn;
+        // What the tooltips say of it.
+        private string _needs = "";
+        private string _missing = "";
+        private bool _isHovered;
+        private bool _isLearnHovered;
+
+        /// <summary>As drawn.</summary>
+        public ref readonly SkillRow Drawn => ref _drawn;
+
+        private RectTransform Rect => (RectTransform)transform;
+
+        /// <summary>Once, before the first draw.</summary>
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
+        {
+            _config = config;
+            _assets = assets;
+            _looks = looks;
+            _tooltip = tooltip;
+            _skillTooltip = skillTooltip;
+            Slot.Attach(config);
+            Learn.Attach(config);
+            Name.color = config.TitleColor;
+            Description.color = config.TextColor;
+            State.color = config.DisabledTextColor;
+            LearnArea.Entered = () => HoverLearn(true);
+            LearnArea.Left = () => HoverLearn(false);
+        }
+
+        public void Show(in SkillRow row, bool isDead)
+        {
+            if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)
+            {
+                return;
+            }
+
+            _isDrawn = true;
+            _drawn = row;
+            _isDead = isDead;
+            Slot.Show(_looks.LookOf(row.Skill, default));
+            Slot.IsDraggable = row.IsUsable;
+            Name.SetText(_assets.SkillName(row.Skill));
+            Description.SetText(_assets.SkillDescription(row.Skill));
+            DrawState();
+            DrawNeeds();
+            DrawTooltip();
+        }
+
+        /// <summary>Whether an order to learn it is on its way.</summary>
+        public void Hold(bool isHeld)
+        {
+            Learn.interactable = !isHeld && _drawn.HasEverything && !_isDead;
+        }
+
+        public void OnPointerEnter(PointerEventData pointer)
+        {
+            _isHovered = true;
+            DrawTooltip();
+        }
+
+        public void OnPointerExit(PointerEventData pointer)
+        {
+            _isHovered = false;
+            DrawTooltip();
+        }
+
+        private void HoverLearn(bool isOver)
+        {
+            _isLearnHovered = isOver;
+            DrawTooltip();
+        }
+
+        private void DrawState()
+        {
+            State.gameObject.SetActive(_drawn.IsKnown);
+            float end = Rect.rect.width - SmallGap;
+            if (_drawn.IsKnown)
+            {
+                State.SetText(_drawn.IsPassive ? "Passive" : "Known");
+                end -= WidthOf(State) + SmallGap;
+            }
+
+            SetWidth(Name, end - Name.rectTransform.anchoredPosition.x);
+        }
+
+        private void DrawNeeds()
+        {
+            bool isLearnable = _drawn.IsLearnable;
+            float learnLeft = ((RectTransform)Learn.transform).anchoredPosition.x;
+            // The button is beside the description's last line.
+            SetWidth(Description, (isLearnable ? learnLeft : Rect.rect.width) - SmallGap - Description.rectTransform.anchoredPosition.x);
+            Needs.SetActive(isLearnable);
+            Learn.gameObject.SetActive(isLearnable);
+            _needs = "";
+            _missing = "";
+            if (!isLearnable)
+            {
+                return;
+            }
+
+            bool hasGold = _drawn.Gold > 0;
+            bool hasBook = !_drawn.Book.IsNone;
+            string gold = _drawn.Gold.ToString("N0", CultureInfo.InvariantCulture);
+            string book = hasBook ? _assets.ItemName(_drawn.Book) : "";
+            string count = _drawn.StashCount == SkillRow.NoStash ? $"{_drawn.BookCount}" : $"{_drawn.BookCount}, stash {_drawn.StashCount}";
+            GoldIcon.gameObject.SetActive(hasGold);
+            Gold.gameObject.SetActive(hasGold);
+            Book.gameObject.SetActive(hasBook);
+            BookCount.gameObject.SetActive(hasBook);
+
+            float left = Put(Level, Level.rectTransform.anchoredPosition.x, $"Level {_drawn.Level}", _drawn.HasLevel);
+            if (hasGold)
+            {
+                Place(GoldIcon.rectTransform, left);
+                left = Put(Gold, left + GoldIcon.rectTransform.rect.width + SmallGap, gold, _drawn.HasGold);
+            }
+
+            if (hasBook)
+            {
+                Put(BookCount, left, $" {count}", _drawn.HasBook);
+                Put(Book, left, book, _drawn.HasBook);
+                float end = learnLeft - SmallGap - WidthOf(BookCount);
+                SetWidth(Book, Mathf.Min(WidthOf(Book), end - left));
+                Place(BookCount.rectTransform, left + Book.rectTransform.rect.width);
+            }
+
+            _needs = $"Level {_drawn.Level}" + (hasGold ? $"\n{gold} gold" : "") + (hasBook ? $"\n{book} (has {count})" : "");
+            _missing = _isDead ? "A dead character can't learn skills" : Missing(gold, book);
+        }
+
+        private string Missing(string gold, string book)
+        {
+            string missing = _drawn.HasLevel ? "" : $", level {_drawn.Level}";
+            missing += _drawn.HasGold ? "" : $", {gold} gold";
+            missing += _drawn.HasBook ? "" : $", {book}";
+            return missing.Length > 0 ? $"Missing: {missing.Substring(2)}" : "";
+        }
+
+        /// <summary>Writes a need as wide as it is; returns where the next one goes.</summary>
+        private float Put(TMP_Text text, float left, string need, bool isMet)
+        {
+            text.color = isMet ? _config.DisabledTextColor : _config.WarningColor;
+            text.SetText(need);
+            Place(text.rectTransform, left);
+            float width = WidthOf(text);
+            SetWidth(text, width);
+            return left + width + NeedGap;
+        }
+
+        private void Place(RectTransform rect, float left)
+        {
+            rect.anchoredPosition = new Vector2(left, rect.anchoredPosition.y);
+        }
+
+        private void SetWidth(TMP_Text text, float width)
+        {
+            text.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, Mathf.Max(0f, width));
+        }
+
+        /// <summary>In whole units, so what comes after it is on whole pixels.</summary>
+        private float WidthOf(TMP_Text text)
+        {
+            return Mathf.Ceil(text.GetPreferredValues(float.PositiveInfinity, float.PositiveInfinity).x);
+        }
+
+        private void DrawTooltip()
+        {
+            if (_isLearnHovered && _missing.Length > 0)
+            {
+                _tooltip.Show((RectTransform)Learn.transform, Rect, _missing, "");
+            }
+            else if (_isHovered)
+            {
+                _skillTooltip.Show(Rect, Rect, _drawn.Skill, _needs);
+            }
+            // The tooltip may be gone before this, with the scene.
+            else if (_tooltip != null && (_tooltip.Hovered == Rect || _tooltip.Hovered == (RectTransform)Learn.transform))
+            {
+                _tooltip.Hide();
+            }
+        }
+
+        // A hidden one doesn't hear that the pointer left.
+        private void OnDisable()
+        {
+            _isHovered = false;
+            _isLearnHovered = false;
+            DrawTooltip();
+        }
+    }
+}

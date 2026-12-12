@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Pit.Sim.Roster;
 using Unity.Entities;
 
 namespace Pit.DevTools
@@ -7,15 +6,12 @@ namespace Pit.DevTools
     /// <summary>One group as the debug panel shows it.</summary>
     public sealed class GroupRow : IEntityRow
     {
-        public GroupRow(Entity entity, string name, IReadOnlyList<string> memberNames, string place, bool isInLocation, bool hasDead, bool isWatched, GroupTargetMode targetMode)
+        public GroupRow(Entity entity, string name, IReadOnlyList<string> memberNames, string place, bool isWatched)
         {
-            TargetMode = targetMode;
             Entity = entity;
             Name = name;
             MemberNames = memberNames;
             Place = place;
-            IsInLocation = isInLocation;
-            HasDead = hasDead;
             IsWatched = isWatched;
         }
 
@@ -29,13 +25,6 @@ namespace Pit.DevTools
         /// <summary>"hub" or the location's key.</summary>
         public string Place { get; }
 
-        public bool IsInLocation { get; }
-
-        /// <summary>At least one member is dead (fallen).</summary>
-        public bool HasDead { get; }
-
         public bool IsWatched { get; }
-
-        public GroupTargetMode TargetMode { get; }
     }
 }

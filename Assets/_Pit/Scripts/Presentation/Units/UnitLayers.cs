@@ -4,7 +4,6 @@ using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
-using Unity.Entities;
 using UnityEngine;
 
 namespace Pit.Presentation.Units
@@ -26,7 +25,7 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
         private readonly Dictionary<(ContentId Item, UnitLayer Layer, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, BodyLook), WornGear>();
-        // What Apply shows on each layer, filled per call.
+        // The last choice, by UnitLayer value.
         private readonly WornGear[] _shown;
 
         public UnitLayers(ContentAssetIndex assets, PresentationConfig config)
@@ -45,16 +44,14 @@ namespace Pit.Presentation.Units
         public int SortingWrites { get; private set; }
 
         /// <summary>
-        /// Shows each main slot's item on its layer, and the appearance's hairstyle (unless the helmet layer shows an item)
-        /// and beard; hides the layers of empty slots, of no beard and of what can't be drawn. <paramref name="appearance"/>
-        /// is null for a character drawn without one (<see cref="UnitStyler"/> decides). Call after the view's body look
-        /// is applied.
+        /// What each layer shows over a body, by <see cref="UnitLayer"/> value: each main slot's item on its layer, and the
+        /// appearance's hairstyle (unless the helmet layer shows an item) and beard; nothing on the layers of empty slots,
+        /// of no beard and of what can't be drawn. <paramref name="appearance"/> is null for a character drawn without one
+        /// (<see cref="UnitStyler"/> decides). Valid until the next choice.
         /// </summary>
-        public void Apply(UnitView view, DynamicBuffer<EquipmentSlot> equipment, Appearance? appearance)
+        public ReadOnlySpan<WornGear> Choose(BodyLook body, ReadOnlySpan<EquipmentSlot> equipment, Appearance? appearance)
         {
-            AppliedCount++;
             Array.Fill(_shown, _hidden);
-            var body = view.Look!;
             for (int i = 0; i < equipment.Length; i++)
             {
                 var slot = equipment[i];
@@ -80,11 +77,18 @@ namespace Pit.Presentation.Units
                 _shown[(int)UnitLayer.Beard] = Resolve(look.Beard, UnitLayer.Beard, body);
             }
 
-            for (int layer = 0; layer < _shown.Length; layer++)
+            return _shown;
+        }
+
+        /// <summary>Shows a choice on a view. Call after the view's body look is applied.</summary>
+        public void Apply(UnitView view, ReadOnlySpan<WornGear> gear)
+        {
+            AppliedCount++;
+            for (int layer = 0; layer < gear.Length; layer++)
             {
                 if (layer != (int)UnitLayer.Body)
                 {
-                    Show(view, layer, _shown[layer]);
+                    Show(view, layer, gear[layer]);
                 }
             }
         }
@@ -299,19 +303,6 @@ namespace Pit.Presentation.Units
             if (!isValid)
             {
                 Debug.LogError($"PresentationConfig.{nameof(PresentationConfig.LayerOrder)} must name every unit layer exactly once ({string.Join(", ", Enum.GetNames(typeof(UnitLayer)))}); units are drawn with their layers out of order.");
-            }
-        }
-
-        /// <summary>The clips and tint a gear layer shows; no clips: hidden.</summary>
-        private readonly struct WornGear
-        {
-            public readonly GearClips? Clips;
-            public readonly Color Tint;
-
-            public WornGear(GearClips? clips, Color tint)
-            {
-                Clips = clips;
-                Tint = tint;
             }
         }
     }

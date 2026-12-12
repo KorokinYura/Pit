@@ -5,7 +5,7 @@ using Unity.Entities;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// The definition keys of classes, items, enemies, locations and look options, read from the content blob on first
+    /// The definition keys of classes, items (and their content order), enemies, locations and look options, read from the content blob on first
     /// use, once it exists, and again whenever the content entity is replaced (in the editor a SubScene is streamed in
     /// again during play when its baked content changed); "?" for an id the asked kind doesn't know, and for every id
     /// while there is no content. Each kind has its own dictionary, so two kinds with an equal id never overwrite each other. The look options' keys are also kept as the debug panel's pickers list them (<see cref="Appearance"/>).
@@ -13,6 +13,7 @@ namespace Pit.DevTools
     public sealed class ContentKeys
     {
         private const string Unknown = "?";
+        private readonly List<ContentId> _noItems = new List<ContentId>();
 
         private readonly EntityQuery _content;
         private Keys? _keys;
@@ -33,6 +34,19 @@ namespace Pit.DevTools
             {
                 Refresh();
                 return _appearance;
+            }
+        }
+
+        /// <summary>
+        /// The items in content order; a new list whenever the content is read again, the same one until then. Empty
+        /// without content.
+        /// </summary>
+        public IReadOnlyList<ContentId> Items
+        {
+            get
+            {
+                Refresh();
+                return (IReadOnlyList<ContentId>?)_keys?.ItemOrder ?? _noItems;
             }
         }
 
@@ -101,6 +115,7 @@ namespace Pit.DevTools
             for (int i = 0; i < blob.Items.Length; i++)
             {
                 keys.Items[blob.Items[i].Id] = blob.Items[i].Key.ToString();
+                keys.ItemOrder.Add(blob.Items[i].Id);
             }
 
             for (int i = 0; i < blob.Enemies.Length; i++)
@@ -144,6 +159,7 @@ namespace Pit.DevTools
         {
             public readonly Dictionary<ContentId, string> Classes = new Dictionary<ContentId, string>();
             public readonly Dictionary<ContentId, string> Items = new Dictionary<ContentId, string>();
+            public readonly List<ContentId> ItemOrder = new List<ContentId>();
             public readonly Dictionary<ContentId, string> Enemies = new Dictionary<ContentId, string>();
             public readonly Dictionary<ContentId, string> Locations = new Dictionary<ContentId, string>();
             public readonly Dictionary<ContentId, string> Appearance = new Dictionary<ContentId, string>();

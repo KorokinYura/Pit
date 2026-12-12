@@ -8,6 +8,9 @@ namespace Pit.UI.Common
     {
         public TMP_Text Name = null!;
 
+        /// <summary>Said under the name; with one, the name shows also when it isn't cut.</summary>
+        public string Hint { get; set; } = "";
+
         /// <summary>Once, before it is shown.</summary>
         /// <param name="beside">The rect the tooltip stands right of; null for over this one.</param>
         public void Attach(Tooltip tooltip, RectTransform? beside = null)
@@ -18,8 +21,8 @@ namespace Pit.UI.Common
         protected override bool TryDescribe(out string name, out string description)
         {
             name = Name.text;
-            description = "";
-            return Name.preferredWidth > Name.rectTransform.rect.width;
+            description = Hint;
+            return Hint.Length > 0 || Name.preferredWidth > Name.rectTransform.rect.width;
         }
     }
 }

@@ -21,12 +21,18 @@ using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using VContainer;
 using VContainer.Unity;
 
@@ -101,6 +107,27 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, killsMember: true, readsWindow: true), Is.EqualTo(RunWatchedField(withReads: false, killsMember: true)));
         }
 
+        /// <summary>The inventory of a hero that fights and picks up what falls.</summary>
+        [Test]
+        public void InventoryFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsInventory: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The skills and the stats of a hero that fights, with the books and the gold that fall.</summary>
+        [Test]
+        public void SkillsAndStatsFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsSkillsAndStats: true), Is.EqualTo(RunWatchedField(withReads: false)));
+        }
+
+        /// <summary>The enhancement window of a hero that fights, with a sword in it and a scroll chosen, beside its inventory.</summary>
+        [Test]
+        public void EnhancementFrame_LeavesStateHash()
+        {
+            Assert.That(RunWatchedField(withReads: true, readsEnhancement: true), Is.EqualTo(RunWatchedField(withReads: false, readsEnhancement: true)));
+        }
+
         /// <summary>The settings of a group that fights and loses a member.</summary>
         [Test]
         public void SettingsFrame_LeavesStateHash()
@@ -128,7 +155,7 @@ namespace Pit.Tests.Presentation
             var rat = sim.SpawnEnemy("rat", "arena", new float2(7.5f, 7.5f));
             entityManager.SetComponentData(rat, new EnemyTarget { Value = hero });
             var clock = new TickClock(sim.World);
-            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config);
+            var reader = new RosterReader(sim.World, rig.Assets, clock, rig.Config, new CharacterHealth(sim.World));
             // A tick moves the global change version on, so a write after it would show.
             sim.Tick();
             var before = RosterVersions(entityManager, hero, pooled, group, rat);
@@ -204,12 +231,12 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
-        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false)
+        private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false)
         {
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
-            if (readsWindow || readsSettings)
+            if (readsWindow || readsSettings || readsInventory || readsSkillsAndStats || readsEnhancement)
             {
                 stage.UseShippedWindows();
             }
@@ -225,8 +252,9 @@ namespace Pit.Tests.Presentation
                 var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
                 var loop = loops.OfType<PresentationLoop>().Single();
                 var uiLoop = loops.OfType<UiLoop>().Single();
-                var reader = new DebugSnapshotReader(sim.World, new ContentKeys(sim.World), config);
-                var draft = new GroupDraft();
+                var keys = new ContentKeys(sim.World);
+                var reader = new DebugSnapshotReader(sim.World, keys, config);
+                var items = new ItemChoices(keys, rig.Assets);
                 var hero = sim.Hire("hero", "warrior");
                 var member = killsMember ? sim.Hire("member", "warrior") : Entity.Null;
                 var group = killsMember ? sim.CreateGroup(hero, member) : sim.CreateGroup(hero);
@@ -234,6 +262,13 @@ namespace Pit.Tests.Presentation
                 if (hasHubGroup)
                 {
                     sim.CreateGroup(sim.Hire("reserve", "warrior"));
+                }
+
+                var bag = sim.InventoryOf(hero);
+                if (readsEnhancement)
+                {
+                    sim.Put(bag, 0, "iron_sword", 1);
+                    sim.Put(bag, 1, "weapon_scroll", 1);
                 }
 
                 sim.Observe(group);
@@ -264,6 +299,29 @@ namespace Pit.Tests.Presentation
                         {
                             container.Resolve<WindowStack>().Open(WindowId.Groups);
                         }
+                        else if (readsInventory && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Inventory, hero);
+                        }
+                        else if (readsSkillsAndStats && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Skills, hero);
+                            container.Resolve<WindowStack>().Open(WindowId.Stats, hero);
+                        }
+                        else if (readsEnhancement && tick == 0)
+                        {
+                            container.Resolve<WindowStack>().Open(WindowId.Inventory, hero);
+                            container.Resolve<EnhancementChoice>().SetScroll(new DragPayload(hero, bag, 1, new ContentId("weapon_scroll"), Entity.Null));
+                            container.Resolve<WindowStack>().Open(WindowId.Enhancement, hero);
+                        }
+                        else if (readsEnhancement && tick == 1)
+                        {
+                            var from = stage.Canvas.GetComponentInChildren<InventoryView>().Bag[0].Slot.gameObject;
+                            var to = stage.Canvas.GetComponentInChildren<EnhancementView>().ItemSlot.Slot.gameObject;
+                            ExecuteEvents.Execute(from, new PointerEventData(null), ExecuteEvents.beginDragHandler);
+                            ExecuteEvents.Execute(to, new PointerEventData(null), ExecuteEvents.dropHandler);
+                            ExecuteEvents.Execute(from, new PointerEventData(null) { pointerCurrentRaycast = new RaycastResult { gameObject = to } }, ExecuteEvents.endDragHandler);
+                        }
                         else if (readsSettings && tick == 2)
                         {
                             stage.Canvas.GetComponentInChildren<GroupsWindowView>().Tiles[hasHubGroup ? 1 : 0].Control.onClick.Invoke();
@@ -284,7 +342,7 @@ namespace Pit.Tests.Presentation
 
                         reader.CollectRejections();
                         snapshot = reader.Read();
-                        draft.Sync(snapshot);
+                        Assert.That(items.Read().Labels, Is.Not.Empty, "the debug panel's item picker read");
                     }
                 }
 
@@ -311,6 +369,31 @@ namespace Pit.Tests.Presentation
                         Assert.That(window.Tiles[0].Group, Is.EqualTo(group), "the window shows the group");
                         Assert.That(window.Tiles[0].Dead.enabled, Is.True, "with its dead member");
                         Assert.That(window.Create.isActiveAndEnabled, Is.True, "and its create view");
+                    }
+
+                    if (readsEnhancement)
+                    {
+                        var enhancement = stage.Canvas.GetComponentInChildren<EnhancementView>();
+                        Assert.That(enhancement.ItemName.text, Is.EqualTo("Iron sword"), "the window shows the sword");
+                        Assert.That(enhancement.ScrollSlot.Item.Id, Is.EqualTo(new ContentId("weapon_scroll")), "and the scroll");
+                        Assert.That(enhancement.EnhanceButton.interactable, Is.True, "to enhance it with");
+                    }
+
+                    if (readsInventory)
+                    {
+                        var inventory = stage.Canvas.GetComponentInChildren<InventoryView>();
+                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone), Is.True, "the window shows the loot");
+                        Assert.That(inventory.Portrait.Layers[0].enabled, Is.True, "and the hero");
+                    }
+
+                    if (readsSkillsAndStats)
+                    {
+                        var skills = stage.Canvas.GetComponentInChildren<SkillsView>();
+                        Assert.That(skills.Rows, Is.Not.Empty, "the skills are listed");
+                        var stats = stage.Canvas.GetComponentInChildren<StatsView>();
+                        Assert.That(container.Resolve<RosterReader>().Snapshot.Value.TryFindCharacter(hero, out var listed), Is.True);
+                        Assert.That(stats.Level.text, Is.EqualTo($"Level {listed.Level}"), "the stats follow the fight");
+                        Assert.That(stats.Xp.text, Is.EqualTo($"{listed.Xp}/{listed.XpToNext}"));
                     }
 
                     if (readsSettings && hasHubGroup)

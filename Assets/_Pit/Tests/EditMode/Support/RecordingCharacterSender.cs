@@ -7,12 +7,18 @@ using Unity.Entities;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>An <see cref="ICharacterCommandSender"/> that only writes down the skill bar changes it was asked to send, in order.</summary>
+    /// <summary>An <see cref="ICharacterCommandSender"/> that only writes down what it was asked to send, in order.</summary>
     public sealed class RecordingCharacterSender : ICharacterCommandSender
     {
         public List<SentSlot> Sent { get; } = new List<SentSlot>();
 
         public List<SentSwap> Swaps { get; } = new List<SentSwap>();
+
+        public List<(Entity Character, int Percent)> HealThresholds { get; } = new List<(Entity Character, int Percent)>();
+
+        public List<(Entity Character, float Radius)> SearchRadii { get; } = new List<(Entity Character, float Radius)>();
+
+        public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
 
         public void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped)
         {
@@ -26,17 +32,17 @@ namespace Pit.Tests.Support
 
         public void SetHealThreshold(Entity character, int percent)
         {
-            throw new NotSupportedException();
+            HealThresholds.Add((character, percent));
         }
 
         public void SetSearchRadius(Entity character, float radius)
         {
-            throw new NotSupportedException();
+            SearchRadii.Add((character, radius));
         }
 
         public void LearnSkill(Entity character, ContentId skillId)
         {
-            throw new NotSupportedException();
+            Learned.Add((character, skillId));
         }
 
         public void SetAppearance(Entity character, Appearance appearance)

@@ -8,5 +8,6 @@ namespace Pit.UI.Windowing
         Skills = 20,
         Stats = 30,
         Groups = 40,
+        Enhancement = 50,
     }
 }

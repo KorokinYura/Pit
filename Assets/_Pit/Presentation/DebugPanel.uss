@@ -45,3 +45,7 @@
 .pit-debug-watched {
     border-color: rgb(120, 200, 120);
 }
+
+.pit-debug-number {
+    min-width: 90px;
+}

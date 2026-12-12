@@ -159,13 +159,23 @@ namespace Pit.Sim.Items
         }
 
         /// <summary>
-        /// Whether the container's owner takes hub actions (buying into it, enhancing in it, learning): it is in the hub
-        /// and not dead. A fallen member is in a hub group only right after a load, before its group's send lays its body
-        /// at the entry; everywhere else IsInHub already refuses it.
+        /// Whether the container's owner takes hub actions (buying into it): it is in the hub and not dead. A fallen member
+        /// is in a hub group only right after a load, before its group's send lays its body at the entry; everywhere else
+        /// IsInHub already refuses it.
         /// </summary>
         public bool TakesHubActions(in ItemContainerRef container, ComponentLookup<Fallen> fallen)
         {
             return IsInHub(container) && !IsFallen(container.Owner, fallen);
+        }
+
+        /// <summary>
+        /// Whether a character's action (learning, enhancing) may take from the container: its own inventory and equipment
+        /// anywhere, the stash while the character is in the hub, another owner's container never.
+        /// </summary>
+        public bool IsReachable(in ItemContainerRef container, Entity character)
+        {
+            return container.Owner == character
+                || (IsUnlimited(container) && IsInHub(new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory }));
         }
 
         /// <summary>Whether an owner is a fallen character (dead, lying in a location); anything else is not.</summary>

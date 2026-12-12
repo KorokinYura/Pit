@@ -20,6 +20,8 @@ MonoBehaviour:
   DigitColor: {r: 0.9254902, g: 0.89411765, b: 0.8235294, a: 1}
   HotkeyColor: {r: 0.57254905, g: 0.5411765, b: 0.4862745, a: 1}
   DisabledTextColor: {r: 0.47058824, g: 0.44705883, b: 0.40784314, a: 1}
+  WarningColor: {r: 0.91764706, g: 0.42352942, b: 0.29803923, a: 1}
+  SuccessColor: {r: 0.5882353, g: 0.8862745, b: 0.43137255, a: 1}
   TextShadowColor: {r: 0.03529412, g: 0.02745098, b: 0.078431375, a: 1}
   SelectionColor: {r: 0.5019608, g: 0.39215687, b: 0.20392157, a: 0.74509805}
   PressedLabelDrop: 1
@@ -44,6 +46,65 @@ MonoBehaviour:
   CooldownMessageSeconds: 2
   BottomBarPrefab: {fileID: 1734018444391948883, guid: 59d46c3909bafdb45bf4c11f16b4357e, type: 3}
   TooltipPrefab: {fileID: 1182768846178513787, guid: 96800a0a80bc25240a9defc9336d8f19, type: 3}
+  DragIconPrefab: {fileID: 5175119587895966348, guid: 23a3c42ba3e432546b2ae1fd33fe8eda, type: 3}
+  ItemCardPrefab: {fileID: 1432488154944897696, guid: 754f8d8ea5eba5741876114507cb7f15, type: 3}
+  ConfirmDialogPrefab: {fileID: 2491228850436388847, guid: 9fe4842a7a81a5740b5390e8fba7d93d, type: 3}
+  ModalShadeColor: {r: 0, g: 0, b: 0, a: 0.64705884}
+  StatLines:
+  - Stat: 0
+    Name: Health
+    Description: The most health it can have.
+    Format: 0
+  - Stat: 10
+    Name: Attack
+    Description: The strength of its hits.
+    Format: 0
+  - Stat: 20
+    Name: Defense
+    Description: Weakens the hits it takes.
+    Format: 0
+  - Stat: 30
+    Name: Debuff resist
+    Description: Harmful effects land on it less often.
+    Format: 0
+  - Stat: 40
+    Name: Attack speed
+    Description: The speed of its basic attacks and physical skills.
+    Format: 20
+  - Stat: 120
+    Name: Cast speed
+    Description: The speed of its magic skills.
+    Format: 20
+  - Stat: 50
+    Name: Move speed
+    Description: The speed it walks at.
+    Format: 20
+  - Stat: 60
+    Name: Basic crit chance
+    Description: How often its basic attack is a critical hit.
+    Format: 10
+  - Stat: 70
+    Name: Basic crit power
+    Description: The damage of a critical basic attack, against a normal one.
+    Format: 20
+  - Stat: 80
+    Name: Physical crit chance
+    Description: How often its physical skill is a critical hit.
+    Format: 10
+  - Stat: 90
+    Name: Physical crit power
+    Description: The damage of a critical physical skill, against a normal one.
+    Format: 20
+  - Stat: 100
+    Name: Magic crit chance
+    Description: How often its magic skill is a critical hit.
+    Format: 10
+  - Stat: 110
+    Name: Magic crit power
+    Description: The damage of a critical magic skill, against a normal one.
+    Format: 20
+  HealThresholdStep: 5
+  SearchRadiusStep: 0.1
   GroupPanelWidth: 128
   GroupPanelMargin: 4
   GroupEntrySpacing: 3
@@ -53,7 +114,16 @@ MonoBehaviour:
   TooltipTextWidth: 148
   TooltipGap: 2
   WindowPrefabs:
+  - Id: 10
+    Prefab: {fileID: 1296860187097167699, guid: 5c4e0b4db49b66d449cf51763b7017c8, type: 3}
+  - Id: 20
+    Prefab: {fileID: 7416061068242762082, guid: 687267b13a4c51a4bbba956ecb0a05f5, type: 3}
+  - Id: 30
+    Prefab: {fileID: 7238477896155959745, guid: 2817f19eb153c6842a1b22fcdfd42a7f, type: 3}
   - Id: 40
     Prefab: {fileID: 8871523960990010031, guid: c92c8bc7e538e1445b9742789a2f22b9, type: 3}
+  - Id: 50
+    Prefab: {fileID: 479015916573807238, guid: 0d2cf3ff1caec724f88e0c7213f67734, type: 3}
   WindowHandleWidth: 24
+  WindowCascade: 16
   GroupNameMaxLength: 24

@@ -33,9 +33,6 @@ namespace Pit.UI.Groups
         public CreateGroupView Create = null!;
         public GroupSettingsView Settings = null!;
         public LocationListView Locations = null!;
-        [Tooltip("The dragged character's name, at the pointer.")]
-        public RectTransform DragLabel = null!;
-        public TMP_Text DragName = null!;
 
         private readonly List<GroupTileView> _tiles = new List<GroupTileView>();
         private UiConfig _config = null!;
@@ -54,6 +51,9 @@ namespace Pit.UI.Groups
         /// <summary>A character of the pool or a member of the shown group.</summary>
         public Action<CharacterRowView>? CharacterClicked { get; set; }
 
+        /// <summary>A character of any list.</summary>
+        public Action<CharacterRowView>? CharacterRightClicked { get; set; }
+
         /// <summary>One of the pool to choose from, or one chosen already.</summary>
         public Action<CharacterRowView>? CandidateClicked { get; set; }
 
@@ -61,15 +61,16 @@ namespace Pit.UI.Groups
 
         public Action<PointerEventData>? DragMoved { get; set; }
 
-        /// <summary>After the drop, if it was let go over something.</summary>
-        public Action? DragEnded { get; set; }
+        /// <summary>Let go over an object, or over none; after the drop, if it was let go over something that hears of it.</summary>
+        public Action<GameObject?>? DragEnded { get; set; }
 
-        /// <summary>The drag was let go over a group's tile.</summary>
-        public Action<Entity>? DroppedOnGroup { get; set; }
+        /// <summary>A group's tile was made.</summary>
+        public Action<GroupTileView>? TileMade { get; set; }
 
-        public Action? DroppedOnPool { get; set; }
+        /// <summary>Something dragged was let go over a group's tile or the Pool's.</summary>
+        public Action<GroupTileView>? DroppedOnTile { get; set; }
 
-        /// <summary>The drag was let go over the chosen ones or the shown group's members: the index it would be inserted at.</summary>
+        /// <summary>Something dragged was let go over the chosen ones or the shown group's members: the index it would be inserted at.</summary>
         public Action<int>? DroppedOnMembers { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
@@ -78,17 +79,18 @@ namespace Pit.UI.Groups
             _config = config;
             _tooltip = tooltip;
             Active.color = config.DigitColor;
-            DragName.color = config.TextColor;
             GroupTemplate.gameObject.SetActive(false);
             PoolTile.Attach(config, tooltip);
             PoolTile.Name.SetText(PoolName);
             PoolTile.Clicked = _ => PageAsked?.Invoke(GroupsWindowPage.Pool);
-            PoolTile.Dropped = _ => DroppedOnPool?.Invoke();
+            PoolTile.Dropped = tile => DroppedOnTile?.Invoke(tile);
             AddTile.Attach(config, tooltip);
             AddTile.Clicked = _ => PageAsked?.Invoke(GroupsWindowPage.Create);
-            Pool.Attach(config, tooltip);
-            Create.Attach(config, tooltip);
-            Settings.Attach(config, tooltip);
+            // A row's tooltip would cover the rows by it.
+            var window = (RectTransform)transform;
+            Pool.Attach(config, tooltip, window);
+            Create.Attach(config, tooltip, window);
+            Settings.Attach(config, tooltip, window);
             Locations.Attach(config);
             Wire(Pool, row => CharacterClicked?.Invoke(row));
             Wire(Create.Candidates, row => CandidateClicked?.Invoke(row));
@@ -96,7 +98,7 @@ namespace Pit.UI.Groups
             Create.Members.Dropped = index => DroppedOnMembers?.Invoke(index);
             Wire(Settings.Members, row => CharacterClicked?.Invoke(row));
             Settings.Members.Dropped = index => DroppedOnMembers?.Invoke(index);
-            HideDrag();
+            HideDropLines();
         }
 
         /// <summary>Draws the tiles and shows a page; the pool is drawn with it.</summary>
@@ -117,26 +119,16 @@ namespace Pit.UI.Groups
             }
         }
 
-        /// <summary>A name follows the pointer until <see cref="HideDrag"/>.</summary>
-        public void ShowDrag(string character)
-        {
-            DragName.SetText(character);
-            DragLabel.gameObject.SetActive(true);
-        }
-
-        /// <summary>The name goes to the pointer.</summary>
+        /// <summary>Shows where a drag at the pointer would land in a list, until <see cref="HideDropLines"/>.</summary>
         /// <param name="list">The list it can be moved within; null for none.</param>
-        public void MoveDrag(PointerEventData pointer, CharacterListView? list)
+        public void MoveDropLines(PointerEventData pointer, CharacterListView? list)
         {
-            // An overlay canvas's world units are screen pixels.
-            DragLabel.position = pointer.position;
             MoveDropLine(Create.Members, list, pointer);
             MoveDropLine(Settings.Members, list, pointer);
         }
 
-        public void HideDrag()
+        public void HideDropLines()
         {
-            DragLabel.gameObject.SetActive(false);
             Create.Members.HideDropLine();
             Settings.Members.HideDropLine();
         }
@@ -199,16 +191,18 @@ namespace Pit.UI.Groups
             var tile = Instantiate(GroupTemplate, GroupTemplate.transform.parent, false);
             tile.Attach(_config, _tooltip);
             tile.Clicked = clicked => GroupOpened?.Invoke(clicked.Group);
-            tile.Dropped = target => DroppedOnGroup?.Invoke(target.Group);
+            tile.Dropped = target => DroppedOnTile?.Invoke(target);
             _tiles.Add(tile);
+            TileMade?.Invoke(tile);
         }
 
         private void Wire(CharacterListView list, Action<CharacterRowView> clicked)
         {
             list.RowClicked = clicked;
+            list.RowRightClicked = row => CharacterRightClicked?.Invoke(row);
             list.RowDragStarted = row => DragStarted?.Invoke(row);
             list.RowDragMoved = pointer => DragMoved?.Invoke(pointer);
-            list.RowDragEnded = () => DragEnded?.Invoke();
+            list.RowDragEnded = over => DragEnded?.Invoke(over);
         }
     }
 }

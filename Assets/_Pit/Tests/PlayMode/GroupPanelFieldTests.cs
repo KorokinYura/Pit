@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
@@ -10,13 +11,18 @@ using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
+using Pit.Sim.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
+using Pit.Presentation.Follow;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Collections;
@@ -55,9 +61,23 @@ namespace Pit.Tests.PlayMode
         // More than the groups window's lists show at once.
         private const int RecruitCount = 24;
         private const int MainCapacity = 14000;
+        // The window sets' steady tick frames: more than the fight's 300, so the p99 is not one rare frame.
+        private const int WindowTickFrames = 1000;
+        // 1000 tick frames at up to 200 frames a second.
+        private const int WindowCapacity = 20000;
+        // A tick frame slower than this misses two frames at 60 frames a second.
+        private const double SlowTickFrameMs = 33.0;
+        // Past Unity's default of 180 s for a test.
+        private const int TimeoutMs = 900000;
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // Big field's ceiling: about twice the measured p99s (measurements.md).
         private const double TickFrameP99CeilingMs = 24.0;
+        // The steady frames with the groups window open on a group's settings: about 1.5 times the highest measured p99 of its
+        // 1000 tick frames (25.50 ms, measurements.md), rounded up; pending Yura's OK.
+        private const double SettingsTickFrameP99CeilingMs = 39.0;
+        // The steady frames with character windows open over the panel (two inventories, or every M1-M3 window): about 1.5
+        // times the highest measured p99 of 1000 tick frames (36.94 ms, measurements.md), rounded up; pending Yura's OK.
+        private const double WindowsTickFrameP99CeilingMs = 56.0;
         // A bar redraws at any change.
         private const int HealthChange = 5;
         // The poison's damage between two heals is less than this.
@@ -74,6 +94,14 @@ namespace Pit.Tests.PlayMode
         private const int PictureOrder = 1000;
 
         private static readonly string[] EffectKeys = { "battle_cry_fx", "rage_fx", "poison" };
+        // Every slot the inventory's drawing of the character shows, and more.
+        private static readonly (EquipmentSlotKind Slot, string Item)[] Gear =
+        {
+            (EquipmentSlotKind.MainHand, "iron_sword"), (EquipmentSlotKind.OffHand, "wooden_shield"), (EquipmentSlotKind.Helmet, "iron_helmet"),
+            (EquipmentSlotKind.Armor, "cloth_armor"), (EquipmentSlotKind.Gloves, "cloth_gloves"), (EquipmentSlotKind.Boots, "cloth_boots"),
+            (EquipmentSlotKind.Ring, "copper_ring"), (EquipmentSlotKind.Cloak, "cloth_cloak"),
+        };
+        private static readonly string[] BarItems = { "heal_potion", "bandage", "rage_potion" };
 
         private readonly GameScenes _game = new GameScenes();
         private readonly int _width;
@@ -90,6 +118,8 @@ namespace Pit.Tests.PlayMode
         private bool _showedHeal;
         private int _changedTicks;
         private RenderTexture? _screen;
+        // The steady window sets' tick frames, checked at the test's end: label, average, p99, the p99's ceiling.
+        private readonly List<(string Label, double Average, double P99, double P99Ceiling)> _checks = new List<(string Label, double Average, double P99, double P99Ceiling)>();
         private float _scale;
 
         public GroupPanelFieldTests(int width, int height)
@@ -102,6 +132,7 @@ namespace Pit.Tests.PlayMode
         public void SetUp()
         {
             _timeScale = Time.timeScale;
+            _checks.Clear();
         }
 
         /// <summary>
@@ -145,6 +176,8 @@ namespace Pit.Tests.PlayMode
         }
 
         [UnityTest]
+        // The window sets' 1000 tick frames take about 100 s each at 10 ticks a second.
+        [Timeout(TimeoutMs)]
         public IEnumerator EightGroupsOfFour_InTheField_FrameUnderCeiling()
         {
             if (!_game.UsesScratchSave())
@@ -177,12 +210,33 @@ namespace Pit.Tests.PlayMode
             double tickP99 = frames.P99Ms(tickMs);
             TestContext.WriteLine($"[Perf] group panel with {GroupCount} groups of {GroupSize} in the field at {frames.Width}x{frames.Height} pixels, {_game.Living(watched.Index).Length} living units, every warrior's health changing every tick, {EffectKeys.Length} effects on each, {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render, the canvas in it, {frames.RenderMs.Average():F2} ms (average); the roster changed in {_changedTicks} of the tick frames; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
             yield return MeasureSettings(container);
+            yield return MeasureCharacterWindows(container);
+            yield return EnhancementPictures(container);
             yield return PrepareForPicture(panel);
             yield return HireRecruits();
             yield return Picture(container);
             yield return WindowPictures(container);
-            Assert.That(tickMs.Average(), Is.LessThan(FrameCeilingMs), "the average of the tick frames");
-            Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
+            // Every ceiling is checked before the test fails, so a red run shows each one it broke (Unity's NUnit has no
+            // Assert.Multiple).
+            var broken = new List<string>();
+            Under(broken, "the average of the tick frames", tickMs.Average(), FrameCeilingMs);
+            Under(broken, "the p99 of the tick frames", tickP99, TickFrameP99CeilingMs);
+            foreach (var check in _checks)
+            {
+                Under(broken, $"the average of the tick frames with {check.Label}", check.Average, FrameCeilingMs);
+                Under(broken, $"the p99 of the tick frames with {check.Label}", check.P99, check.P99Ceiling);
+            }
+
+            Assert.That(broken, Is.Empty, "the ceilings the frames broke");
+        }
+
+        /// <summary>Adds a broken ceiling to <paramref name="broken"/>: its label, the measured time and the ceiling.</summary>
+        private void Under(List<string> broken, string label, double ms, double ceilingMs)
+        {
+            if (ms >= ceilingMs)
+            {
+                broken.Add($"{label}: {ms:F2} ms, not under {ceilingMs:F1} ms");
+            }
         }
 
         /// <summary>Measures until there are enough tick frames, every warrior's health changing in every tick.</summary>
@@ -211,28 +265,243 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>Prints the frames with the groups window open on a fighting group's settings, the two that open them first.</summary>
+        /// <summary>
+        /// Prints the frames with the groups window open on a fighting group's settings: the two that open them, on their own,
+        /// then, after <see cref="WarmUpFrames"/> unmeasured frames, the steady ones, which are checked at the test's end.
+        /// </summary>
         private IEnumerator MeasureSettings(IObjectResolver container)
         {
-            using var frames = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
-            // The recorders have nothing in their first frame.
-            yield return frames.Next(false);
             var windows = container.Resolve<WindowStack>();
-            var window = windows.Open(WindowId.Groups);
+            IWindow? window = null;
+            var opening = Array.Empty<double>();
             try
             {
-                yield return frames.Next(true);
-                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
-                ClickTile(view, Groups()[0]);
-                yield return frames.Next(true);
-                Assert.That(view.Settings.gameObject.activeInHierarchy, Is.True, "the settings are shown");
-                yield return MeasureFight(frames, 0);
-                TestContext.WriteLine($"[Perf] the same with the groups window on a fighting group's settings at {frames.Width}x{frames.Height} pixels, {frames.FrameMs.Count} frames: the window opens in {frames.FrameMs[0]:F2} ms, its settings in {frames.FrameMs[1]:F2} ms; {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.WorstFrameSplit()}");
+                using (var open = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity))
+                {
+                    // The recorders have nothing in their first frame.
+                    yield return open.Next(false);
+                    window = windows.Open(WindowId.Groups);
+                    yield return open.Next(true);
+                    var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                    ClickTile(view, Groups()[0]);
+                    yield return open.Next(true);
+                    Assert.That(view.Settings.gameObject.activeInHierarchy, Is.True, "the settings are shown");
+                    opening = open.FrameMs.ToArray();
+                }
+
+                using var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
+                yield return MeasureFight(frames, WarmUpFrames);
+                TestContext.WriteLine($"[Perf] the same with the groups window on a fighting group's settings at {frames.Width}x{frames.Height} pixels: the window opens in {opening[0]:F2} ms, its settings in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
+                Check("the groups window's settings", frames, SettingsTickFrameP99CeilingMs);
             }
             finally
             {
-                windows.Close(window);
+                if (window != null)
+                {
+                    windows.Close(window);
+                }
             }
+        }
+
+        /// <summary>
+        /// A steady set's printout: the tick split, the tick frames slower than <see cref="SlowTickFrameMs"/>, the canvas and
+        /// its batching, the UI loop, the slowest tick frame and the worst frame by marker.
+        /// </summary>
+        private string Steady(RenderedFrames frames)
+        {
+            const string batching = "UGUI.Rendering.UpdateBatches";
+            return $"{frames.TickSplit()}; {frames.TickFramesOver(SlowTickFrameMs)} tick frames over {SlowTickFrameMs:F0} ms; {frames.CanvasTimes()}; {frames.MarkerTimes(batching, name => name == batching)}; {frames.MarkerTimes("UI loop", name => name.Contains("VContainer"))}; {frames.SlowestTickFrameSplit()}; {frames.WorstFrameSplit()}";
+        }
+
+        /// <summary>Keeps a steady set's tick frames for the ceilings checked at the test's end, after its pictures.</summary>
+        private void Check(string label, RenderedFrames frames, double p99Ceiling)
+        {
+            var tickMs = frames.TickFrameMs();
+            _checks.Add((label, tickMs.Average(), frames.P99Ms(tickMs), p99Ceiling));
+        }
+
+        /// <summary>
+        /// Prints the frames with every character window open over the fighting groups: the hero, selected, wears gear in every
+        /// drawn slot and has the bar's page full; first the frame that opens its inventory, then two inventories (the hero's and
+        /// a warrior's), then every M1-M3 window: those two, the hero's skills and stats, the groups window and the warrior's
+        /// enhancement window with a sword and a scroll in it.
+        /// </summary>
+        private IEnumerator MeasureCharacterWindows(IObjectResolver container)
+        {
+            var entityManager = _game.World.EntityManager;
+            var hero = container.Resolve<Selection>().Selected;
+            var warrior = _warriors[0];
+            var bar = entityManager.GetBuffer<SkillBarSlot>(hero).ToNativeArray(Allocator.Temp).ToArray();
+            var gear = _game.Dress(entityManager, hero, Gear);
+            var windows = container.Resolve<WindowStack>();
+            var opened = new List<IWindow>();
+            try
+            {
+                FillBarPage(hero);
+                PutForEnhancing(warrior);
+                var opening = Array.Empty<double>();
+                using (var open = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity))
+                {
+                    yield return open.Next(false);
+                    opened.Add(windows.Open(WindowId.Inventory, hero));
+                    yield return open.Next(true);
+                    var view = container.Resolve<Canvas>().GetComponentInChildren<InventoryView>();
+                    Assert.That(view.Equipment.Count(slot => !slot.Item.IsNone), Is.GreaterThanOrEqualTo(Gear.Length), "the hero wears the gear");
+                    Assert.That(container.Resolve<BottomBarView>().Slots.Take(10).All(slot => slot.Icon.enabled), Is.True, "the bar's page is full");
+                    opened.Add(windows.Open(WindowId.Inventory, warrior));
+                    yield return open.Next(true);
+                    opening = open.FrameMs.ToArray();
+                }
+
+                using (var frames = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames))
+                {
+                    yield return MeasureFight(frames, WarmUpFrames);
+                    TestContext.WriteLine($"[Perf] the same with two inventories open (the hero's, in full gear, and a fighting warrior's) at {frames.Width}x{frames.Height} pixels: the hero's inventory opens in {opening[0]:F2} ms, the warrior's in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {frames.FrameMs.Count} frames: {Steady(frames)}");
+                    Check("two inventories", frames, WindowsTickFrameP99CeilingMs);
+                }
+
+                using (var open = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity))
+                {
+                    yield return open.Next(false);
+                    opened.Add(windows.Open(WindowId.Skills, hero));
+                    opened.Add(windows.Open(WindowId.Stats, hero));
+                    opened.Add(windows.Open(WindowId.Groups));
+                    yield return open.Next(true);
+                    yield return OpenEnhancement(container, warrior, opened, open.Next(true));
+                    opening = open.FrameMs.ToArray();
+                }
+
+                using var all = new RenderedFrames(_game, _camera!, _width, _height, WindowCapacity, WindowTickFrames);
+                yield return MeasureFight(all, WarmUpFrames);
+                var enhancement = container.Resolve<Canvas>().GetComponentInChildren<EnhancementView>();
+                Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "the sword is in the enhancement window");
+                TestContext.WriteLine($"[Perf] the same with every M1-M3 window open (two inventories, the hero's skills and stats, the groups window, the warrior's enhancement window) at {all.Width}x{all.Height} pixels: the skills, stats and groups windows open in {opening[0]:F2} ms, the enhancement window in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {all.FrameMs.Count} frames: {Steady(all)}");
+                Check("every window", all, WindowsTickFrameP99CeilingMs);
+            }
+            finally
+            {
+                container.Resolve<ConfirmDialog>().TryCancel();
+                opened.ForEach(windows.Close);
+                var restored = entityManager.GetBuffer<SkillBarSlot>(hero);
+                for (int i = 0; i < bar.Length; i++)
+                {
+                    restored[i] = bar[i];
+                }
+
+                _game.Undress(entityManager, hero, gear);
+            }
+        }
+
+        /// <summary>
+        /// Pictures of the enhancement window beside a fighting warrior's inventory, the AI paused: a fresh sword with a scroll,
+        /// the same at a risky chance with its warning, the question before a risky attempt, after a success, after a break.
+        /// The chances are set for each picture and put back after.
+        /// </summary>
+        private IEnumerator EnhancementPictures(IObjectResolver container)
+        {
+            var entityManager = _game.World.EntityManager;
+            var warrior = _warriors[1];
+            var rulesHolder = Find<EnhancementRules>().Single();
+            var rules = entityManager.GetComponentData<EnhancementRules>(rulesHolder);
+            var windows = container.Resolve<WindowStack>();
+            var dialog = container.Resolve<ConfirmDialog>();
+            var opened = new List<IWindow>();
+            container.Resolve<Tooltip>().Hide();
+            _game.SetDecisions(false);
+            try
+            {
+                PutForEnhancing(warrior);
+                opened.Add(windows.Open(WindowId.Inventory, warrior));
+                SetChance(rulesHolder, 1000);
+                yield return null;
+                yield return OpenEnhancement(container, warrior, opened, null);
+                yield return null;
+                var view = container.Resolve<Canvas>().GetComponentInChildren<EnhancementView>();
+                SavePicture("14-beside-inventory");
+
+                SetChance(rulesHolder, 400);
+                yield return null;
+                yield return null;
+                Assert.That(view.Failure.text, Does.Contain("breaks"), "the warning");
+                SavePicture("14-risky");
+
+                view.EnhanceButton.onClick.Invoke();
+                yield return null;
+                Assert.That(dialog.IsOpen, Is.True, "the question");
+                SavePicture("14-question");
+
+                SetChance(rulesHolder, 1000);
+                dialog.YesButton.onClick.Invoke();
+                yield return Until(() => view.Result.text == "Enhanced to +1.");
+                yield return null;
+                SavePicture("14-success");
+
+                SetChance(rulesHolder, 1);
+                yield return null;
+                view.EnhanceButton.onClick.Invoke();
+                yield return null;
+                dialog.YesButton.onClick.Invoke();
+                yield return Until(() => view.Result.text == "The item broke.");
+                yield return null;
+                SavePicture("14-broken");
+            }
+            finally
+            {
+                dialog.TryCancel();
+                opened.ForEach(windows.Close);
+                entityManager.SetComponentData(rulesHolder, rules);
+                _game.SetDecisions(true);
+            }
+        }
+
+        /// <summary>Opens the character's enhancement window with its bag's weapon scroll chosen and drags its sword in; <paramref name="frame"/> is the frame to wait, null for one plain frame.</summary>
+        private IEnumerator OpenEnhancement(IObjectResolver container, Entity character, List<IWindow> opened, IEnumerator? frame)
+        {
+            var bag = new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory };
+            container.Resolve<EnhancementChoice>().SetScroll(new DragPayload(character, bag, 1, new ContentId("weapon_scroll"), Entity.Null));
+            opened.Add(container.Resolve<WindowStack>().Open(WindowId.Enhancement, character));
+            yield return frame;
+            var canvas = container.Resolve<Canvas>();
+            var inventory = canvas.GetComponentsInChildren<InventoryView>().Single(view => view.Bag[0].Item.Id == new ContentId("iron_sword") && view.Bag[1].Item.Id == new ContentId("weapon_scroll"));
+            var from = inventory.Bag[0].Slot.gameObject;
+            var to = canvas.GetComponentInChildren<EnhancementView>().ItemSlot.Slot.gameObject;
+            ExecuteEvents.Execute(from, new PointerEventData(EventSystem.current) { eligibleForClick = true }, ExecuteEvents.beginDragHandler);
+            ExecuteEvents.Execute(to, new PointerEventData(EventSystem.current), ExecuteEvents.dropHandler);
+            ExecuteEvents.Execute(from, new PointerEventData(EventSystem.current) { pointerCurrentRaycast = new RaycastResult { gameObject = to } }, ExecuteEvents.endDragHandler);
+        }
+
+        /// <summary>The first page of the character's bar: its own slots kept, the empty ones given consumables.</summary>
+        private void FillBarPage(Entity character)
+        {
+            var slots = _game.World.EntityManager.GetBuffer<SkillBarSlot>(character);
+            for (int i = 0; i < 10; i++)
+            {
+                if (slots[i].SkillId.IsNone && slots[i].ItemId.IsNone)
+                {
+                    slots[i] = new SkillBarSlot { ItemId = new ContentId(BarItems[i % BarItems.Length]) };
+                }
+            }
+        }
+
+        /// <summary>A fresh sword and the three kinds of scroll in the first bag slots of a warrior (hired for the test, so nothing is put back).</summary>
+        private void PutForEnhancing(Entity warrior)
+        {
+            var bag = _game.World.EntityManager.GetBuffer<InventorySlot>(warrior);
+            bag[0] = new InventorySlot { ItemId = new ContentId("iron_sword"), Count = 1 };
+            bag[1] = new InventorySlot { ItemId = new ContentId("weapon_scroll"), Count = 5 };
+            bag[2] = new InventorySlot { ItemId = new ContentId("stable_weapon_scroll"), Count = 2 };
+            bag[3] = new InventorySlot { ItemId = new ContentId("armor_scroll"), Count = 1 };
+        }
+
+        private void SetChance(Entity rulesHolder, int permille)
+        {
+            var rules = new EnhancementRules();
+            for (int level = 0; level < 10; level++)
+            {
+                rules.SuccessChancePermille.Add(permille);
+            }
+
+            _game.World.EntityManager.SetComponentData(rulesHolder, rules);
         }
 
         /// <summary>Hires the warriors, for gold it adds, and groups them in the hub, while time runs.</summary>

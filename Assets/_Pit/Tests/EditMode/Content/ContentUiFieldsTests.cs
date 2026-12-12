@@ -1,15 +1,20 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.Common;
 using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.U2D;
 using Hash128 = Unity.Entities.Hash128;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Content
 {
@@ -41,6 +46,21 @@ namespace Pit.Tests.Content
             foreach (var item in items)
             {
                 AssertShown(item.name, item.Icon, item.DisplayName, item.Description);
+            }
+        }
+
+        [Test]
+        public void EveryStatType_InShippedStatLines()
+        {
+            var lines = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).StatLines;
+
+            Assert.That(lines.Select(line => line.Stat), Is.EquivalentTo(Enum.GetValues(typeof(StatType))));
+            foreach (var line in lines)
+            {
+                Assert.That(line.Name, Is.Not.Empty, line.Stat.ToString());
+                Assert.That(line.Description, Is.Not.Empty, line.Stat.ToString());
+                bool isPermille = line.Stat == StatType.BasicCritChance || line.Stat == StatType.PhysicalCritChance || line.Stat == StatType.MagicCritChance;
+                Assert.That(line.Format == StatFormat.PermilleAsPercent, Is.EqualTo(isPermille), line.Stat.ToString());
             }
         }
 

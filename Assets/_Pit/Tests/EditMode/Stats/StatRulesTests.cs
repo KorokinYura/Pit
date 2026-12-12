@@ -8,6 +8,19 @@ namespace Pit.Tests.Stats
     public sealed class StatRulesTests
     {
         [Test]
+        public void Blocks_DifferInAnyStat([Values] StatType stat)
+        {
+            var block = default(StatBlock);
+            block.Set(stat, 1);
+
+            Assert.That(block.Equals(default), Is.False);
+            var same = default(StatBlock);
+            same.Set(stat, 1);
+            Assert.That(block.Equals(same), Is.True);
+            Assert.That(block.GetHashCode(), Is.EqualTo(same.GetHashCode()));
+        }
+
+        [Test]
         public void FlatThenPercent()
         {
             Assert.That(Calc(attack: 10, (StatType.Attack, 10, 0), (StatType.Attack, 0, 50)).Attack, Is.EqualTo(30));

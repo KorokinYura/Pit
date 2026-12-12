@@ -2,11 +2,17 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
+using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
@@ -89,11 +95,53 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Prefabs_ControlsHaveNoNavigation()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                var modes = prefab.GetComponentsInChildren<Selectable>(true).Select(control => control.navigation.mode);
+                Assert.That(modes, Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None), prefab.name);
+            }
+        }
+
+        [Test]
         public void GroupsWindow_IsShipped()
         {
             var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Groups).Prefab;
 
             Assert.That(prefab.GetComponent<GroupsWindowView>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void InventoryWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Inventory).Prefab;
+
+            Assert.That(prefab.GetComponent<InventoryView>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void SkillsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Skills).Prefab;
+
+            Assert.That(prefab.GetComponent<SkillsView>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void StatsWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Stats).Prefab;
+
+            Assert.That(prefab.GetComponent<StatsView>(), Is.Not.Null);
+        }
+
+        [Test]
+        public void EnhancementWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Enhancement).Prefab;
+
+            Assert.That(prefab.GetComponent<EnhancementView>(), Is.Not.Null);
         }
 
         /// <summary>The title moves the window, and the close button doesn't.</summary>
@@ -125,6 +173,31 @@ namespace Pit.Tests.UI
             Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
         }
 
+        /// <summary>The bar is under the windows; what it says is not, but it is under what lies over them.</summary>
+        [Test]
+        public void RejectionAndCooldownLines_OverWindows()
+        {
+            using var stage = new BottomBarStage();
+            var layer = stage.Ui.Canvas.transform.Find("Windows");
+            var slot = stage.View.Slots[0];
+            stage.Parts.Card.Open(new TestCardSlot(slot) { Item = new ShownItem(new ContentId("iron_sword")) });
+            stage.Parts.Confirm.Ask(stage.View, "Title", "Question?", () => { });
+
+            stage.Tooltip.Show(slot.Rect, slot.Rect, "Name", "Description");
+            stage.View.ShowRejection("A refusal.");
+            stage.View.ShowCooldown("Battle Cry", 12);
+
+            foreach (var line in new[] { stage.View.Rejection, stage.View.CooldownLine })
+            {
+                Assert.That(line.transform.parent, Is.SameAs(layer.parent), line.name);
+                Assert.That(line.transform.GetSiblingIndex(), Is.GreaterThan(layer.GetSiblingIndex()), line.name);
+                foreach (var over in new Component[] { stage.Parts.Card, stage.Parts.Confirm, stage.Parts.Tooltip })
+                {
+                    Assert.That(line.transform.GetSiblingIndex(), Is.LessThan(over.transform.GetSiblingIndex()), $"{line.name} under {over.name}");
+                }
+            }
+        }
+
         private string[] PanelsOf(GameObject prefab)
         {
             if (prefab.GetComponent<BottomBarView>() != null)
@@ -132,10 +205,44 @@ namespace Pit.Tests.UI
                 return new[] { "LeftPanel", "RightPanel", "CenterPanel" };
             }
 
+            if (prefab.GetComponent<ItemCard>() != null)
+            {
+                return new[] { prefab.name };
+            }
+
+            if (prefab.GetComponent<ConfirmDialog>() != null)
+            {
+                return new[] { "Shade", "Box" };
+            }
+
             if (prefab.GetComponent<GroupsWindowView>() != null)
             {
                 // The frame and its title, the tiles row and the five lists, with the six's scrollbars' tracks.
                 return new[] { "GroupsWindow", "TitleBand", "Tiles", "Pool", "Candidates", "Members", "Members", "Locations", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<InventoryView>() != null)
+            {
+                // The frame and its title, the portrait's panel, the bag, its gaps too, and its scrollbar's track.
+                return new[] { "InventoryWindow", "TitleBand", "Doll", "Bag", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<SkillsView>() != null)
+            {
+                // The frame and its title, the list, its gaps too, and its scrollbar's track.
+                return new[] { "SkillsWindow", "TitleBand", "List", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<EnhancementView>() != null)
+            {
+                // The frame and its title, the scrolls' row, its gaps too, and its scrollbar's track.
+                return new[] { "EnhancementWindow", "TitleBand", "Scrolls", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<StatsView>() != null)
+            {
+                // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
+                return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
@@ -153,6 +260,9 @@ namespace Pit.Tests.UI
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
             yield return config.GroupPanelPrefab.gameObject;
+            yield return config.DragIconPrefab.gameObject;
+            yield return config.ItemCardPrefab.gameObject;
+            yield return config.ConfirmDialogPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

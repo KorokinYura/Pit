@@ -1,18 +1,26 @@
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
+using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
+using Pit.UI;
+using Pit.UI.BottomBar;
 using Pit.UI.Common;
+using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
+using Pit.UI.Skills;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -33,33 +41,38 @@ namespace Pit.Tests.Support
         private float _now;
         private int _hired;
 
-        /// <param name="hasGroupsWindow">The shipped groups window can be opened.</param>
-        public GroupPanelStage(bool hasGroupsWindow = false)
+        /// <param name="hasWindows">The shipped windows can be opened.</param>
+        /// <param name="hasEnhancement">So can the enhancement window.</param>
+        /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null)
         {
             Sim = new SimTestWorld(decisions: false, ticks: 1);
             try
             {
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
-                Ui = new UiStage();
+                Ui = new UiStage(Sim.World);
                 Watched = new WatchedLocation(Sim.World);
                 Selection = new Selection(Sim.World, Watched);
-                Assets = new ContentAssetIndex(new ShippedContent().LoadCatalog());
+                Assets = new ContentAssetIndex(catalog != null ? catalog : new ShippedContent().LoadCatalog());
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
-                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig());
+                Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
                 _rig = new PresentationRig();
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, new IsoProjection(_rig.Scene), out _bodies);
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
-                Tooltip = Object.Instantiate(Ui.Config.TooltipPrefab, Ui.Canvas.transform, false);
-                Tooltip.Attach(Ui.Config);
+                Parts = new UiParts(Ui, Assets, Controls);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
+                HealEdits = new HealThresholdEdits(CharacterOrders);
+                SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
-                if (hasGroupsWindow)
+                ItemOrders = new ItemOrders(Sim.World, Clock, Items);
+                if (hasWindows)
                 {
                     Ui.UseShippedWindows();
-                    Windows = Ui.CreateStack(new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, Ui.Config, Tooltip));
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateEnhancementFactory() };
+                    Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
                 {
@@ -99,7 +112,9 @@ namespace Pit.Tests.Support
 
         public GroupReorders Reorders { get; } = null!;
 
-        public Tooltip Tooltip { get; } = null!;
+        public UiParts Parts { get; } = null!;
+
+        public Tooltip Tooltip => Parts.Tooltip;
 
         public GroupPanelView View { get; } = null!;
 
@@ -115,6 +130,19 @@ namespace Pit.Tests.Support
         public RecordingCommandSender Orders { get; } = new RecordingCommandSender();
 
         public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
+
+        public RecordingItemSender Items { get; } = new RecordingItemSender();
+
+        public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
+
+        public HealThresholdEdits HealEdits { get; } = null!;
+
+        public SearchRadiusEdits SearchEdits { get; } = null!;
+
+        public EnhancementChoice Choice { get; } = new EnhancementChoice();
+
+        /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
+        public ItemOrders ItemOrders { get; private set; } = null!;
 
         /// <summary>The groups the panel shows, in order.</summary>
         public GroupEntryView[] Shown => View.Groups.Where(group => group.gameObject.activeSelf).ToArray();
@@ -148,23 +176,74 @@ namespace Pit.Tests.Support
             Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, then the panel.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, the panel, then what goes with what it came from.</summary>
         public void Refresh()
         {
             _now += 1f;
             Watched.Refresh();
             Clock.Observe(_now);
+            HealEdits.Send(Clock.Tick);
+            SearchEdits.Send(Clock.Tick);
             Selection.Sync();
             Camera.Sync();
             Roster.Read();
             Reorders.Sync();
-            Windows.Refresh();
+            Windows.Refresh(_now);
             Controller.Refresh();
+            Parts.Sync();
+        }
+
+        /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
+        public UiLoop CreateLoop(BottomBarController bar)
+        {
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows));
+        }
+
+        /// <summary>The groups window's factory over this world, for a UI's windows.</summary>
+        public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
+        {
+            return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+        }
+
+        private InventoryWindowFactory CreateInventoryFactory()
+        {
+            var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
+            return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice);
+        }
+
+        private EnhancementWindowFactory CreateEnhancementFactory()
+        {
+            return new EnhancementWindowFactory(Sim.World, Roster, Clock, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Drag, Parts.Confirm, ItemOrders, Choice);
+        }
+
+        private SkillsWindowFactory CreateSkillsFactory()
+        {
+            return new SkillsWindowFactory(Sim.World, Roster, new StashCounts(Sim.World), Clock, CharacterOrders, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.SkillTooltip, Parts.Drag);
+        }
+
+        private StatsWindowFactory CreateStatsFactory()
+        {
+            return new StatsWindowFactory(Sim.World, Roster, Clock, HealEdits, SearchEdits, Ui.Config, Tooltip);
+        }
+
+        /// <summary>A character's window, opened or brought to the front, and the frame that fills it: its view.</summary>
+        public T Open<T>(WindowId id, Entity character) where T : Component
+        {
+            Refresh();
+            Windows.Open(id, character);
+            Refresh();
+            return Windows.Layer.GetChild(Windows.Layer.childCount - 1).GetComponent<T>();
         }
 
         public void Click(Component target)
         {
             ExecuteEvents.Execute(target.gameObject, new PointerEventData(null), ExecuteEvents.pointerClickHandler);
+        }
+
+        public void RightClick(Component target)
+        {
+            ExecuteEvents.Execute(target.gameObject, new PointerEventData(null) { button = PointerEventData.InputButton.Right }, ExecuteEvents.pointerClickHandler);
         }
 
         public void Hover(Component target)

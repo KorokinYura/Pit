@@ -74,6 +74,32 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True, "both scrolls used");
         }
 
+        /// <summary>The one rule of what upgrades add: the tooltip's and the character's stats agree.</summary>
+        [Test]
+        public void EnhancedModifier_SameAsPermanentStats()
+        {
+            var gain = default(EnhancementGain);
+            var enhanced = gain.CalculateEnhancedModifier(new StatModifier { Stat = StatType.Defense, Flat = 2, Percent = -3 }, 4);
+            Assert.That((enhanced.Stat, enhanced.Flat, enhanced.Percent), Is.EqualTo((StatType.Defense, 8, -12)));
+
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Tick();
+            int plain = Stats(sim, hero).Attack;
+            sim.Give(hero, "weapon_scroll", 3);
+            for (int level = 1; level <= 3; level++)
+            {
+                sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+                Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(level), "precondition");
+                ref var content = ref sim.GetSingleton<ContentDatabase>().Blob.Value;
+                ref var modifiers = ref content.Items[content.FindItem(new ContentId("iron_sword"))].EnhancementModifiers;
+                Assert.That(modifiers.Length, Is.EqualTo(1), "precondition");
+
+                Assert.That(Stats(sim, hero).Attack, Is.EqualTo(plain + gain.CalculateEnhancedModifier(modifiers[0], level).Flat));
+            }
+        }
+
         [Test]
         public void Enhance_SafeLevels_NeverFail()
         {
@@ -309,40 +335,171 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void Enhance_CharacterInLocation_Rejected()
+        public void Enhance_InLocation_OwnItemOwnScroll_Applied()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.Give(hero, "iron_sword", 1);
+            sim.Give(hero, "weapon_scroll", 1);
+
+            sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(LevelAt(sim, sim.InventoryOf(hero), 0), Is.EqualTo(1));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 1).IsEmpty, Is.True, "the scroll is used");
+        }
+
+        /// <summary>The stash as either container is out of reach of a character in a location.</summary>
+        [Test]
+        public void Enhance_InLocation_StashScroll_Refused()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.Give(hero, "iron_sword", 1);
+            sim.Give(hero, "weapon_scroll", 1);
+            sim.Give(sim.Stash, "iron_sword", 1);
+            sim.Give(sim.Stash, "weapon_scroll", 1);
+
+            sim.Enhance(sim.InventoryOf(hero), 0, Stash(sim), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the hub."), "a stash scroll");
+            sim.Enhance(Stash(sim), 0, sim.InventoryOf(hero), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("The stash is only reachable in the hub."), "a stash item");
+
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "weapon_scroll", 1);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void Enhance_ItemAndScrollOfTwoCharacters_RefusedInHubToo()
+        {
+            using var sim = new SimTestWorld();
+            var first = sim.Hire("a", "warrior");
+            var second = sim.Hire("b", "warrior");
+            sim.Give(first, "iron_sword", 1);
+            sim.Give(second, "weapon_scroll", 1);
+
+            sim.Enhance(sim.InventoryOf(first), 0, sim.InventoryOf(second), 0);
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item and the scroll must be in one place."), "in the hub");
+
+            sim.SendGroup(sim.CreateGroup(first, second), "arena");
+            sim.Enhance(sim.InventoryOf(first), 0, sim.InventoryOf(second), 0);
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item and the scroll must be in one place."), "in a location");
+
+            AssertSlot(sim, sim.InventoryOf(second), 0, "weapon_scroll", 1);
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+        }
+
+        /// <summary>In the hub the stash is within reach, but it and the character are two places, whichever holds the item.</summary>
+        [Test]
+        public void Enhance_OwnItemStashScroll_RefusedInHub()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Give(hero, "iron_sword", 1);
             sim.Give(hero, "weapon_scroll", 1);
             sim.Give(sim.Stash, "iron_sword", 1);
-            sim.SendGroup(sim.CreateGroup(hero), "arena");
+            sim.Give(sim.Stash, "weapon_scroll", 1);
 
-            sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
-            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be enhanced in the hub."));
+            sim.Enhance(sim.InventoryOf(hero), 0, Stash(sim), 1);
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item and the scroll must be in one place."), "a stash scroll");
             sim.Enhance(Stash(sim), 0, sim.InventoryOf(hero), 1);
-            Assert.That(Rejections(sim), Is.EqualTo(1), "scroll in a location");
+            Assert.That(RejectionReason(sim), Is.EqualTo("The item and the scroll must be in one place."), "a stash item");
 
             AssertSlot(sim, sim.InventoryOf(hero), 1, "weapon_scroll", 1);
+            AssertSlot(sim, Stash(sim), 1, "weapon_scroll", 1);
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
         }
 
-        /// <summary>A dead member is in its group's location, not in the hub: its gear is not enhanced, even with a stash scroll.</summary>
+        /// <summary>A character's equipment and inventory are one place, in a location too.</summary>
+        [Test]
+        public void Enhance_EquippedItemOwnBagScroll_Applied()
+        {
+            // No decisions: the looped battle cry would raise the attack too.
+            using var sim = new SimTestWorld(decisions: false);
+            var hero = sim.HireInArena();
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Give(hero, "weapon_scroll", 1);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(LevelAt(sim, sim.EquipmentOf(hero), MainHand), Is.EqualTo(1));
+            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12 + 6 + 1));
+        }
+
+        [Test]
+        public void Enhance_BothInStash_InHub_Applied()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 1);
+            sim.Hire("a", "warrior");
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(LevelAt(sim, Stash(sim), 0), Is.EqualTo(1));
+        }
+
+        /// <summary>A lock guards against selling, dismantling and unloading, not against use.</summary>
+        [Test]
+        public void Enhance_ScrollInLockedSlot_Used()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.HireInArena();
+            sim.Give(hero, "iron_sword", 1);
+            sim.Put(sim.InventoryOf(hero), 1, "weapon_scroll", 2, isLocked: true);
+
+            sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
+
+            Assert.That(LevelAt(sim, sim.InventoryOf(hero), 0), Is.EqualTo(1));
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "weapon_scroll", 1);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 1).IsLocked, Is.True);
+        }
+
+        [Test]
+        public void Enhance_InLocation_NormalScrollFails_CrystalsToStash()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.DisableDecisions();
+            sim.SetSingleton(Rules(1));
+            var hero = sim.HireInArena();
+            sim.Give(hero, "iron_sword", 1);
+            sim.Give(hero, "weapon_scroll", 1);
+
+            sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
+
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+        }
+
+        /// <summary>In a location the living enhance and the dead don't, with a scroll of their own or the stash's.</summary>
         [Test]
         public void Enhance_DeadMembersGear_Refused()
         {
             using var sim = new SimTestWorld();
             var dead = sim.CreateDeadMember();
+            var living = sim.FindCharacter("b");
             sim.Equip(dead, "iron_sword", MainHand);
+            sim.Give(dead, "weapon_scroll", 1);
             sim.Give(sim.Stash, "weapon_scroll", 1);
+            sim.Equip(living, "iron_sword", MainHand);
+            sim.Give(living, "weapon_scroll", 1);
 
+            sim.Enhance(sim.EquipmentOf(dead), MainHand, sim.InventoryOf(dead), 0);
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character takes no item orders."), "its own scroll");
             sim.Enhance(sim.EquipmentOf(dead), MainHand, Stash(sim), 0);
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character takes no item orders."), "the stash's scroll");
+            sim.Enhance(sim.EquipmentOf(living), MainHand, sim.InventoryOf(dead), 0);
+            Assert.That(RejectionReason(sim), Is.EqualTo("A dead character takes no item orders."), "the dead one's scroll");
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Items can only be enhanced in the hub."));
             AssertSlot(sim, sim.EquipmentOf(dead), MainHand, "iron_sword", 1);
-            Assert.That(Get(sim, sim.EquipmentOf(dead), MainHand).Instance, Is.EqualTo(Entity.Null));
+            AssertSlot(sim, sim.InventoryOf(dead), 0, "weapon_scroll", 1);
             AssertSlot(sim, Stash(sim), 0, "weapon_scroll", 1);
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
+
+            sim.Enhance(sim.EquipmentOf(living), MainHand, sim.InventoryOf(living), 0);
+            Assert.That(LevelAt(sim, sim.EquipmentOf(living), MainHand), Is.EqualTo(1), "the living fellow");
         }
 
         [Test]

@@ -44,14 +44,15 @@ namespace Pit.UI.Groups
         public Action? DisbandAsked { get; set; }
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, Tooltip tooltip)
+        /// <param name="beside">The rect its rows' tooltips stand right of.</param>
+        public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
             Name.Attach(config);
             Name.RestoresOnEsc = true;
             Place.color = config.DisabledTextColor;
             MembersTitle.color = config.DisabledTextColor;
             ModesTitle.color = config.DisabledTextColor;
-            Members.Attach(config, tooltip);
+            Members.Attach(config, tooltip, beside);
             Modes.Attach(config, tooltip);
             Wire(BackButton, config, () => BackAsked?.Invoke());
             Wire(SendButton, config, () => SendAsked?.Invoke());

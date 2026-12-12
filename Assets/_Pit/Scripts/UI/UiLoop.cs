@@ -10,9 +10,9 @@ using VContainer.Unity;
 namespace Pit.UI
 {
     /// <summary>
-    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, the key that closes
-    /// windows, the groups' waiting reorders, the open windows (so one closed this frame reads nothing), the group
-    /// panel, then the bottom bar.
+    /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
+    /// reorders, the open windows (so one closed this frame reads nothing), the group panel, the bottom bar, then what
+    /// goes with what it came from: the item card, the confirmation and the drag.
     /// </summary>
     public sealed class UiLoop : ILateTickable
     {
@@ -22,8 +22,12 @@ namespace Pit.UI
         private readonly WindowStack _windows;
         private readonly GroupPanelController _panel;
         private readonly BottomBarController _bar;
+        private readonly UiDrag _drag;
+        private readonly ConfirmDialog _confirm;
+        private readonly ItemCard _card;
+        private readonly CharacterWindowKeys _windowKeys;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, BottomBarController bar)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys)
         {
             _scale = scale;
             _controls = controls;
@@ -31,22 +35,39 @@ namespace Pit.UI
             _windows = windows;
             _panel = panel;
             _bar = bar;
+            _drag = drag;
+            _confirm = confirm;
+            _card = card;
+            _windowKeys = windowKeys;
         }
 
         public void LateTick()
         {
             _scale.Sync(Screen.height);
-            // Esc leaves the text field being typed in; the window it is in stays.
-            if (_controls.Actions != null && _controls.Actions.Ui.CloseWindow.WasPerformedThisFrame() && !_controls.TryLeaveField())
+            if (_controls.Actions != null && _controls.Actions.Ui.CloseWindow.WasPerformedThisFrame())
+            {
+                CloseOne();
+            }
+
+            _windowKeys.Read();
+            _reorders.Sync();
+            // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.
+            float now = Time.unscaledTime;
+            _windows.Refresh(now);
+            _panel.Refresh();
+            _bar.Refresh(now);
+            _card.Sync();
+            _confirm.Sync();
+            _drag.Sync();
+        }
+
+        /// <summary>Esc goes to the first that takes it; what is under that stays.</summary>
+        private void CloseOne()
+        {
+            if (!_drag.TryCancel() && !_confirm.TryCancel() && !_card.TryClose() && !_controls.TryLeaveField())
             {
                 _windows.CloseFocused();
             }
-
-            _reorders.Sync();
-            _windows.Refresh();
-            _panel.Refresh();
-            // Unscaled: the running lights and the rejection line go on while the game is paused.
-            _bar.Refresh(Time.unscaledTime);
         }
     }
 }

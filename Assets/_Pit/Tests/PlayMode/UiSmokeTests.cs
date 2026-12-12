@@ -8,6 +8,7 @@ using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
 using Pit.Sim.Progression;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;
@@ -16,6 +17,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -403,8 +405,8 @@ namespace Pit.Tests.PlayMode
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = to }.WithButton(MouseButton.Left));
                 yield return null;
                 yield return null;
-                Assert.That(view.DragLabel.gameObject.activeInHierarchy, Is.True);
-                Assert.That(Vector2.Distance(view.DragLabel.position, to), Is.LessThan(1f), "the name is at the pointer");
+                Assert.That(_game.Container.Resolve<DragIcon>().Label.activeInHierarchy, Is.True);
+                Assert.That(Vector2.Distance(_game.Container.Resolve<DragIcon>().transform.position, to), Is.LessThan(1f), "the name is at the pointer");
                 InputSystem.QueueStateEvent(mouse, new MouseState { position = to });
                 yield return null;
                 yield return null;
@@ -451,7 +453,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -593,6 +595,144 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>A press outside the question is No and nothing else: no order in the world, no click of a window's button; the next one works.</summary>
+        [UnityTest]
+        public IEnumerator Confirm_PressOutside_IsConsumed()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var entityManager = _game.World.EntityManager;
+            var hero = container.Resolve<Selection>().Selected;
+            var dialog = container.Resolve<ConfirmDialog>();
+            var windows = container.Resolve<WindowStack>();
+            // Owned by the world and disposed with it.
+            var orders = entityManager.CreateEntityQuery(new EntityQueryBuilder(Allocator.Temp).WithAny<ManualMoveRequest, ManualAttackRequest>());
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                HideDebugPanel();
+                yield return SetMode(hero, ControlMode.Manual);
+                // Between the hero in the middle of the screen and its top, over the dialog.
+                var ground = new Vector2(Screen.width * 0.5f, Screen.height * 0.7f);
+                Assert.That(HitAt(ground), Is.Null, "precondition: the world");
+                dialog.Ask(container.Resolve<BottomBarView>(), "Title", "Question?", () => Assert.Fail("not asked"));
+                yield return null;
+                Assert.That(HitAt(ground), Is.SameAs(dialog.Shade.gameObject), "precondition: outside the dialog");
+                yield return Click(mouse, ground);
+                yield return null;
+                Assert.That(dialog.IsOpen, Is.False);
+                Assert.That(orders.CalculateEntityCount(), Is.Zero, "no order");
+                yield return Click(mouse, ground);
+                yield return null;
+                Assert.That(orders.CalculateEntityCount(), Is.EqualTo(1), "the next click is an order");
+
+                yield return Press(Key.G);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<GroupsWindowView>();
+                var add = CenterOf(view.AddTile);
+                dialog.Ask(view, "Title", "Question?", () => Assert.Fail("not asked"));
+                yield return null;
+                Assert.That(HitAt(add), Is.SameAs(dialog.Shade.gameObject), "the shade is over a window, whose layer is a canvas of its own");
+                yield return Click(mouse, add);
+                yield return null;
+                Assert.That(dialog.IsOpen, Is.False);
+                Assert.That(view.Create.isActiveAndEnabled, Is.False, "no click");
+                yield return Click(mouse, add);
+                yield return null;
+                Assert.That(view.Create.isActiveAndEnabled, Is.True, "the next one is a click");
+            }
+            finally
+            {
+                dialog.TryCancel();
+                CloseGroups(windows);
+                InputSystem.RemoveDevice(mouse);
+                entityManager.DestroyEntity(orders);
+                container.Resolve<ISimCommandSender>().SetControlMode(hero, ControlMode.Auto);
+            }
+        }
+
+        /// <summary>A press on the card leaves it open; one on a button closes it and is the button's click too.</summary>
+        [UnityTest]
+        public IEnumerator ItemCard_PressOnAButton_ClosesItAndClicks()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var card = container.Resolve<ItemCard>();
+            var layoutLock = container.Resolve<BottomBarView>().Lock.Padlock.Control;
+            var mouse = InputSystem.AddDevice<Mouse>();
+            int clicks = 0;
+            void Count() => clicks++;
+            layoutLock.onClick.AddListener(Count);
+            try
+            {
+                HideDebugPanel();
+                card.Open(new CardSlot((RectTransform)container.Resolve<GroupPanelView>().GroupsButton.transform, new ShownItem(new ContentId("iron_sword"))));
+                yield return null;
+                yield return Click(mouse, CenterOf(card));
+                Assert.That(card.IsOpen, Is.True, "a press on the card");
+
+                yield return Click(mouse, CenterOf(layoutLock));
+
+                Assert.That(card.IsOpen, Is.False);
+                Assert.That(clicks, Is.EqualTo(1));
+            }
+            finally
+            {
+                card.TryClose();
+                layoutLock.onClick.RemoveListener(Count);
+                if (clicks > 0)
+                {
+                    // The lock as it was.
+                    layoutLock.onClick.Invoke();
+                }
+
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
+        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card and I closes the window.</summary>
+        [UnityTest]
+        public IEnumerator InventoryWindow_OpensFromTheBar_ShowsTheHerosGear()
+        {
+            yield return StartPaused();
+            var container = _game.Container;
+            var hero = container.Resolve<Selection>().Selected;
+            var windows = container.Resolve<WindowStack>();
+            var card = container.Resolve<ItemCard>();
+            var mouse = InputSystem.AddDevice<Mouse>();
+            try
+            {
+                HideDebugPanel();
+                yield return Click(mouse, CenterOf(container.Resolve<BottomBarView>().InventoryButton));
+                yield return null;
+                Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.True);
+                var view = container.Resolve<Canvas>().GetComponentInChildren<InventoryView>();
+                var worn = _game.World.EntityManager.GetBuffer<EquipmentSlot>(hero, true);
+                var gear = Enumerable.Range(0, worn.Length).Select(slot => worn[slot].ItemId).ToArray();
+                Assert.That(gear, Has.Some.Matches<ContentId>(item => !item.IsNone), "precondition: the hero wears something");
+                Assert.That(view.Equipment.Select(slot => slot.Item.Id), Is.EqualTo(gear));
+                Assert.That(view.Bag, Is.Not.Empty);
+                Assert.That(view.Portrait.Layers[0].sprite != null, Is.True, "the hero is drawn");
+
+                var first = view.Equipment.First(slot => !slot.Item.IsNone);
+                yield return Click(mouse, CenterOf(first));
+                yield return null;
+                Assert.That(card.IsOpen, Is.True);
+                Assert.That(card.Lock.gameObject.activeSelf, Is.False, "worn gear has no lock");
+                yield return Click(mouse, CenterOf(first));
+                yield return null;
+                Assert.That(card.IsOpen, Is.False);
+
+                yield return Press(Key.I);
+                Assert.That(windows.IsOpen(WindowId.Inventory, hero), Is.False);
+            }
+            finally
+            {
+                card.TryClose();
+                windows.CloseFocused();
+                InputSystem.RemoveDevice(mouse);
+            }
+        }
+
         /// <summary>Where the debug panel and the canvas overlap, the panel takes the click.</summary>
         [UnityTest]
         public IEnumerator DebugPanel_IsOverTheCanvas()
@@ -622,9 +762,7 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         private IEnumerator OpenTwoWindows()
         {
-            var debugPanel = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
-            debugPanel.style.display = DisplayStyle.None;
-            _hidden = debugPanel;
+            HideDebugPanel();
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
             config.WindowPrefabs = new[] { new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateSolidPrefab() }, new WindowPrefab { Id = WindowId.Skills, Prefab = CreateSolidPrefab() } };
@@ -644,6 +782,21 @@ namespace Pit.Tests.PlayMode
             yield return null;
             yield return null;
             Assert.That(WindowAt(CenterOf(_below.Content)), Is.SameAs(_below), "precondition: the button of the one below can be pressed");
+        }
+
+        /// <summary>Until the test ends: it covers much of the batchmode screen.</summary>
+        private void HideDebugPanel()
+        {
+            _hidden = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            _hidden.style.display = DisplayStyle.None;
+        }
+
+        private void CloseGroups(WindowStack windows)
+        {
+            while (windows.IsOpen(WindowId.Groups))
+            {
+                windows.CloseFocused();
+            }
         }
 
         private WindowView OpenAt(WindowStack windows, WindowId id, Entity character, Vector2 position)
@@ -812,6 +965,25 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        private sealed class CardSlot : ICardSlot
+        {
+            public CardSlot(RectTransform rect, ShownItem item)
+            {
+                Rect = rect;
+                Item = item;
+            }
+
+            public RectTransform Rect { get; }
+
+            public ShownItem Item { get; }
+
+            public bool CanLock => false;
+
+            public void ToggleLock()
+            {
+            }
+        }
+
         private sealed class PlainWindowFactory : IWindowFactory
         {
             public PlainWindowFactory(WindowId id)
@@ -844,7 +1016,7 @@ namespace Pit.Tests.PlayMode
 
             public Entity Character { get; }
 
-            public void Refresh()
+            public void Refresh(float now)
             {
             }
 

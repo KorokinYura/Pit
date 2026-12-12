@@ -47,7 +47,7 @@ namespace Pit.Tests.UI
             ui.Config.WindowPrefabs = shipped.Concat(ui.Config.WindowPrefabs).ToArray();
             var panel = _stage.Panel;
             panel.Refresh();
-            using var windows = ui.CreateStack(new GroupsWindowFactory(panel.Sim.World, panel.Roster, panel.Focus, panel.Reorders, panel.Locations, panel.Orders, panel.GroupOrders, ui.Config, panel.Tooltip));
+            using var windows = ui.CreateStack(panel.CreateGroupsFactory(ui));
             windows.Open(other);
 
             var window = windows.Open(WindowId.Groups);
@@ -70,7 +70,7 @@ namespace Pit.Tests.UI
             ui.Config.WindowPrefabs = shipped.Concat(ui.Config.WindowPrefabs).ToArray();
             var panel = _stage.Panel;
             panel.Refresh();
-            using var windows = ui.CreateStack(new GroupsWindowFactory(panel.Sim.World, panel.Roster, panel.Focus, panel.Reorders, panel.Locations, panel.Orders, panel.GroupOrders, ui.Config, panel.Tooltip));
+            using var windows = ui.CreateStack(panel.CreateGroupsFactory(ui));
             var view = OpenIn(ui, windows);
             Assert.That(view.Rect.anchoredPosition, Is.EqualTo(Vector2.zero), "in the middle the first time");
             ui.DragTitle(view, new Vector2(120f, 80f));
@@ -103,7 +103,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void GroupsKey_OpensAndBringsToFront()
+        public void GroupsKey_Toggles()
         {
             using var input = new EditModeInput();
             _stage.Panel.Controls.Start();
@@ -112,16 +112,53 @@ namespace Pit.Tests.UI
             input.Press(Key.G);
             _stage.Panel.Refresh();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.True);
-            var window = _stage.View.transform;
             input.Release();
             _stage.Panel.Refresh();
-            window.SetAsFirstSibling();
 
             input.Press(Key.G);
             _stage.Panel.Refresh();
 
-            Assert.That(window.GetSiblingIndex(), Is.EqualTo(window.parent.childCount - 1));
-            Assert.That(_stage.View.transform, Is.SameAs(window), "the same window");
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.False);
+        }
+
+        /// <summary>A group's gear shows its settings and a member's right click its inventory, and they close nothing.</summary>
+        [Test]
+        public void RightClickMember_And_GearButton_DoNotToggle()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.Open();
+            var member = _stage.Panel.MembersOf(_stage.Panel.Shown[0])[0];
+            _stage.Panel.RightClick(member);
+            _stage.Panel.RightClick(member);
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Inventory, _stage.Panel.Member(group, 0)), Is.True);
+
+            _stage.Click(_stage.Panel.Shown[0].GearButton);
+            _stage.Click(_stage.Panel.Shown[0].GearButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.True);
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.True);
+
+            _stage.Click(_stage.Panel.View.GroupsButton);
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Groups), Is.False);
+        }
+
+        [Test]
+        public void CharacterPayloadOnTile_SendsMove()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            var other = _stage.Panel.CreateGroup(1);
+            var member = _stage.Panel.Member(group, 1);
+            _stage.OpenSettings(group);
+            var plain = _stage.Tile(other).Control.image.sprite;
+            _stage.BeginDrag(MemberRow(member));
+            Assert.That(_stage.Tile(other).Control.image.sprite, Is.Not.SameAs(plain), "a tile it can go to is lit");
+
+            _stage.DropOn(MemberRow(member), _stage.Tile(other));
+            AssertMoved((member, other));
+            Assert.That(_stage.Tile(other).Control.image.sprite, Is.SameAs(plain));
+            _stage.Panel.GroupOrders.Moves.Clear();
+            _stage.Drag(MemberRow(member), _stage.View.PoolTile);
+            AssertMoved((member, Entity.Null));
         }
 
         [Test]
@@ -131,12 +168,12 @@ namespace Pit.Tests.UI
             _stage.Open();
 
             Assert.That(_stage.BeginDrag(_stage.PoolRow(_second)), Is.False, "a drag is no click");
-            Assert.That(_stage.View.DragLabel.gameObject.activeSelf, Is.True);
-            Assert.That(_stage.View.DragName.text, Is.EqualTo("second"));
+            Assert.That(_stage.Panel.Parts.IsDragIconShown, Is.True);
+            Assert.That(_stage.Panel.Parts.DragIcon.Name.text, Is.EqualTo("second"));
             _stage.DropOn(_stage.PoolRow(_second), _stage.Tiles[0]);
 
             AssertMoved((_second, group));
-            Assert.That(_stage.View.DragLabel.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Panel.Parts.IsDragIconShown, Is.False);
             Assert.That(_stage.Panel.Orders.Sent, Is.Empty, "and nothing else");
         }
 
@@ -213,12 +250,12 @@ namespace Pit.Tests.UI
         {
             _stage.Open();
             _stage.BeginDrag(_stage.PoolRow(_first));
-            Assert.That(_stage.View.DragLabel.gameObject.activeSelf, Is.True, "precondition: dragged");
+            Assert.That(_stage.Panel.Parts.IsDragIconShown, Is.True, "precondition: dragged");
 
             _stage.Sim.EntityManager.DestroyEntity(_first);
             _stage.Panel.Refresh();
 
-            Assert.That(_stage.View.DragLabel.gameObject.activeSelf, Is.False);
+            Assert.That(_stage.Panel.Parts.IsDragIconShown, Is.False);
         }
 
         [Test]
@@ -304,7 +341,7 @@ namespace Pit.Tests.UI
             var panel = _stage.Panel;
             panel.Controls.Start();
             _stage.OpenCreate();
-            var loop = CreateLoop(bar);
+            var loop = _stage.CreateLoop(bar);
             var window = _stage.View.transform;
             window.SetAsFirstSibling();
             input.Focus(_stage.View.Create.Name.Field);
@@ -1032,7 +1069,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Disband_OnlyInHub_ThenPoolView()
+        public void Disband_AsksFirst_SendsOnlyOnYes()
         {
             var group = _stage.Panel.CreateGroup(1, "arena");
             _stage.OpenSettings(group);
@@ -1043,11 +1080,57 @@ namespace Pit.Tests.UI
             _stage.Panel.Refresh();
             Assert.That(button.interactable, Is.True);
             _stage.Click(button);
+            var confirm = _stage.Panel.Parts.Confirm;
+            Assert.That(confirm.IsOpen, Is.True);
+            Assert.That(confirm.Title.text, Is.EqualTo("Disband"));
+            Assert.That(confirm.Question.text, Is.EqualTo($"Disband {_stage.Sim.EntityManager.GetComponentData<GroupName>(group).Value}?"));
+            _stage.Click(confirm.NoButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+            Assert.That(_stage.View.Settings.gameObject.activeSelf, Is.True);
+
             _stage.Click(button);
+            _stage.Click(confirm.YesButton);
             _stage.Panel.Refresh();
 
             AssertSent(SentCommandKind.DisbandGroup, group);
             AssertPoolShown();
+        }
+
+        [Test]
+        public void Disband_YesAfterGroupChanged_SendsNothing()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            _stage.OpenSettings(group);
+            _stage.Click(_stage.View.Settings.DisbandButton);
+            _stage.Sim.Disband(group);
+            // In the frame it went.
+            _stage.Click(_stage.Panel.Parts.Confirm.YesButton);
+            _stage.Panel.Refresh();
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+
+            // Another group's settings came under the question.
+            var asked = _stage.Panel.CreateGroup(1);
+            var other = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(asked);
+            _stage.Click(_stage.View.Settings.DisbandButton);
+            _stage.Click(_stage.Tile(other));
+            _stage.Click(_stage.Panel.Parts.Confirm.YesButton);
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void Disband_GroupLeftHubBeforeYes_SendsNothing()
+        {
+            var group = _stage.Panel.CreateGroup(2);
+            _stage.OpenSettings(group);
+            _stage.Click(_stage.View.Settings.DisbandButton);
+            _stage.Sim.SendGroup(group, "arena");
+
+            _stage.Click(_stage.Panel.Parts.Confirm.YesButton);
+
+            Assert.That(_stage.Panel.Orders.Sent, Is.Empty);
+            Assert.That(_stage.Panel.Parts.Confirm.IsOpen, Is.False);
         }
 
         [Test]
@@ -1211,7 +1294,7 @@ namespace Pit.Tests.UI
         {
             using var bar = new BottomBarStage();
             var panel = _stage.Panel;
-            var loop = CreateLoop(bar);
+            var loop = _stage.CreateLoop(bar);
             var group = panel.CreateGroup(3);
             var members = Members(group);
             var sent = new[] { members[2], members[0], members[1] };
@@ -1244,12 +1327,6 @@ namespace Pit.Tests.UI
 
             AssertReorders(group, sent);
             AssertOrder(members[2], members[1], members[0]);
-        }
-
-        private UiLoop CreateLoop(BottomBarStage bar)
-        {
-            var panel = _stage.Panel;
-            return new UiLoop(new UiScale(panel.Ui.Config, panel.Ui.Scaler), panel.Controls, panel.Reorders, panel.Windows, panel.Controller, bar.Controller);
         }
 
         private void OpenLocations(Entity group)

@@ -10,9 +10,10 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// One scroll enhancement attempt per request: a scroll of the item's rank and category, both containers in the hub
-    /// and not a dead character's, both slots still holding what the request names (the item down to its instance, and
-    /// the scroll), the item below its maximum level with a chance above 0. The scroll is used up and the roll follows
+    /// One scroll enhancement attempt per request: a scroll of the item's rank and category, the item and the scroll in one
+    /// place (both in the stash, or both one character's, its inventory and equipment, anywhere) and not a dead
+    /// character's, both slots still holding what the request names (the item down to its instance, and the scroll), the
+    /// item below its maximum level with a chance above 0. The scroll is used up and the roll follows
     /// EnhancementRules: success raises the level (a fresh item gets an instance at level 1, linked to its slot by
     /// AttachItemInstanceSystem); a failed stable scroll changes nothing else; a failed normal scroll destroys the item
     /// and puts its crystals into the stash. A fresh item already enhanced earlier this tick is rejected, since its
@@ -68,9 +69,27 @@ namespace Pit.Sim.Items
                 var request = requests[i].Request;
                 var container = request.Container;
                 var scrollContainer = request.ScrollContainer;
-                if (!containers.Exists(container) || !containers.Exists(scrollContainer) || !containers.TakesHubActions(container, fallen) || !containers.TakesHubActions(scrollContainer, fallen))
+                if (!containers.Exists(container) || !containers.Exists(scrollContainer))
                 {
-                    rejections.Reject("Items can only be enhanced in the hub.");
+                    rejections.Reject("Item container does not exist.");
+                    continue;
+                }
+
+                if (containers.IsFallen(container.Owner, fallen) || containers.IsFallen(scrollContainer.Owner, fallen))
+                {
+                    rejections.Reject(ItemRefusals.DeadCharacter);
+                    continue;
+                }
+
+                if (IsStashOutOfReach(containers, container, scrollContainer) || IsStashOutOfReach(containers, scrollContainer, container))
+                {
+                    rejections.Reject("The stash is only reachable in the hub.");
+                    continue;
+                }
+
+                if (container.Owner != scrollContainer.Owner)
+                {
+                    rejections.Reject("The item and the scroll must be in one place.");
                     continue;
                 }
 
@@ -105,7 +124,7 @@ namespace Pit.Sim.Items
                 int level = enhancements.TryGetComponent(stack.Instance, out var enhancement) ? enhancement.Level : 0;
                 if (level >= item.MaxEnhancementLevel)
                 {
-                    rejections.Reject("The item is at its maximum level.");
+                    rejections.Reject(ItemRefusals.MaxLevel);
                     continue;
                 }
 
@@ -113,17 +132,16 @@ namespace Pit.Sim.Items
                 int chance = rules.CalculateSuccessChancePermille(level);
                 if (chance <= 0)
                 {
-                    rejections.Reject("The item can't be enhanced further.");
+                    rejections.Reject(ItemRefusals.NoChance);
                     continue;
                 }
 
                 int scrollIndex = scroll.IsEmpty ? -1 : content.Value.FindItem(scroll.ItemId);
                 if (scrollIndex < 0
                     || content.Value.Items[scrollIndex].Kind != ItemKind.Scroll
-                    || content.Value.Items[scrollIndex].Rank != item.Rank
-                    || content.Value.Items[scrollIndex].ScrollCategory != default(EquipmentFit).ScrollCategoryOf(item.Equipment))
+                    || !default(EquipmentFit).IsScrollFor(content.Value.Items[scrollIndex].Rank, content.Value.Items[scrollIndex].ScrollCategory, item.Rank, item.Equipment))
                 {
-                    rejections.Reject("This scroll can't enhance this item.");
+                    rejections.Reject(ItemRefusals.WrongScroll);
                     continue;
                 }
 
@@ -187,6 +205,12 @@ namespace Pit.Sim.Items
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
+        }
+
+        /// <summary>Whether the container is the stash and the other one's owner can't reach it.</summary>
+        private bool IsStashOutOfReach(in ItemContainers containers, in ItemContainerRef container, in ItemContainerRef other)
+        {
+            return containers.IsUnlimited(container) && !containers.IsReachable(container, other.Owner);
         }
 
         private bool IsPending(NativeList<PendingItemInstance> pending, in ItemContainerRef container, int slot)

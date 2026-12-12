@@ -6,7 +6,8 @@ namespace Pit.DevTools
 {
     /// <summary>
     /// Registers the debug panel and what it uses; shared by <see cref="DevToolsLifetimeScope"/> and tests. Needs the
-    /// simulation World, the command senders (SimInstaller) and the presentation (PresentationInstaller) from the parent scope.
+    /// simulation World, the command senders (SimInstaller, the dev sender included) and the presentation
+    /// (PresentationInstaller) from the parent scope.
     /// </summary>
     public sealed class DevToolsInstaller : IInstaller
     {
@@ -25,11 +26,11 @@ namespace Pit.DevTools
             builder.RegisterInstance(_config);
             builder.Register<ContentKeys>(Lifetime.Singleton);
             builder.Register<DebugSnapshotReader>(Lifetime.Singleton);
-            builder.Register<GroupDraft>(Lifetime.Singleton);
-            builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
+            builder.Register<ItemChoices>(Lifetime.Singleton);
             builder.Register<Recruiter>(Lifetime.Singleton);
             builder.Register<QuickStart>(Lifetime.Singleton);
             builder.Register<PanelPointer>(Lifetime.Singleton);
+            builder.Register<PanelKeyboard>(Lifetime.Singleton);
             builder.RegisterEntryPoint<DebugPanel>();
         }
     }

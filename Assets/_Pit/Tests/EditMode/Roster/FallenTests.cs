@@ -171,12 +171,12 @@ namespace Pit.Tests.Roster
         }
 
         /// <summary>
-        /// Rejoin runs right after recalls, before every hub command of the tick: a hub action that would change the
-        /// rejoining character's stats (learning a +MaxHp passive) sees it out in the location and is rejected, so it
-        /// arrives with the stats it is placed with, at full health.
+        /// Rejoin runs right after recalls, before learning, and raises the member in its own playback: learning a +MaxHp
+        /// passive in the Rejoin tick finds it alive in the location and works as after its arrival, so it has the full
+        /// health of the stats it was placed with.
         /// </summary>
         [Test]
-        public void Rejoin_WithStatChangingHubActionInTheSameTick_ArrivesAtFullHealth()
+        public void Rejoin_WithLearningInTheSameTick_LearnsAfterArrival()
         {
             using var sim = new SimTestWorld();
             sim.DisableDecisions();
@@ -193,9 +193,9 @@ namespace Pit.Tests.Roster
 
             var finalStats = sim.EntityManager.GetComponentData<FinalStats>(heroes[0]).Value;
             Assert.That(sim.EntityManager.HasComponent<LocalTransform>(heroes[0]), Is.True, "rejoined");
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1), "learning is for the hub");
-            Assert.That(finalStats.MaxHp, Is.EqualTo(110));
-            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(finalStats.MaxHp));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(finalStats.MaxHp, Is.EqualTo(121));
+            Assert.That(sim.EntityManager.GetComponentData<Health>(heroes[0]).Current, Is.EqualTo(110));
         }
 
         /// <summary>

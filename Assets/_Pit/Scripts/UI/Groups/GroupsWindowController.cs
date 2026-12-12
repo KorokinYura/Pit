@@ -6,6 +6,7 @@ using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
+using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Pit.UI.Groups
@@ -16,7 +17,7 @@ namespace Pit.UI.Groups
     /// selected, and put together into a new group. It redraws when the roster or what it shows changed; an action on
     /// anything that is gone since it was drawn does nothing.
     /// </summary>
-    public sealed class GroupsWindowController : IWindow
+    public sealed class GroupsWindowController : IWindow, IDragSource
     {
         private readonly GroupsWindowView _view;
         private readonly EntityManager _entityManager;
@@ -26,17 +27,20 @@ namespace Pit.UI.Groups
         private readonly IGroupCommandSender _groupCommands;
         private readonly GroupSettingsController _settings;
         private readonly GroupReorders _reorders;
+        private readonly UiDrag _drag;
+        private readonly IWindowOpener _windows;
         private readonly NewGroup _draft = new NewGroup();
+        private readonly Dictionary<GroupTileView, IDropTarget> _tiles = new Dictionary<GroupTileView, IDropTarget>();
 
         private GroupsWindowPage _page;
-        private CharacterDrag _drag;
+        private bool _isClosed;
         private FixedString32Bytes _defaultName;
         // The roster drawn last, and whether something of the window's own changed since.
         private uint _version;
         private uint _reordersVersion;
         private bool _isChanged;
 
-        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands)
+        public GroupsWindowController(GroupsWindowView view, World world, RosterReader roster, RosterFocus focus, GroupReorders reorders, SendableLocations locations, ISimCommandSender commands, IGroupCommandSender groupCommands, UiDrag drag, ConfirmDialog confirm, IWindowOpener windows)
         {
             _view = view;
             _entityManager = world.EntityManager;
@@ -45,23 +49,33 @@ namespace Pit.UI.Groups
             _commands = commands;
             _groupCommands = groupCommands;
             _reorders = reorders;
-            _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands)
+            _drag = drag;
+            _windows = windows;
+            _settings = new GroupSettingsController(view, world, roster, reorders, locations, commands, groupCommands, confirm)
             {
                 Changed = () => _isChanged = true,
             };
             view.PageAsked = ShowPage;
             view.GroupOpened = OpenGroup;
             view.CharacterClicked = row => _focus.ShowCharacter(row.Drawn.Character);
+            view.CharacterRightClicked = OpenInventory;
             view.CandidateClicked = ToggleCandidate;
             view.DragStarted = StartDrag;
             view.DragMoved = MoveDrag;
-            view.DragEnded = StopDrag;
-            view.DroppedOnGroup = MoveDragged;
-            view.DroppedOnPool = () => MoveDragged(Entity.Null);
-            view.DroppedOnMembers = ReorderDragged;
+            view.DragEnded = drag.Release;
+            view.DroppedOnTile = tile => drag.DropOn(_tiles[tile]);
+            view.DroppedOnMembers = index => drag.DropOn(new MembersTarget(this, index));
             view.Create.Modes.Clicked = ChooseMode;
             view.Create.CreateAsked = CreateGroup;
-            Refresh();
+            Sync();
+            // Last: a window that couldn't be made leaves no target behind.
+            AddTarget(view.PoolTile);
+            foreach (var tile in view.Tiles)
+            {
+                AddTarget(tile);
+            }
+
+            view.TileMade = AddTarget;
         }
 
         public WindowId Id => WindowId.Groups;
@@ -72,13 +86,13 @@ namespace Pit.UI.Groups
 
         private RosterSnapshot Roster => _roster.Snapshot.Value;
 
-        public void Refresh()
+        public void Refresh(float now)
         {
-            if (!_drag.IsNone && !_drag.IsStillThere(_entityManager))
-            {
-                StopDrag();
-            }
+            Sync();
+        }
 
+        private void Sync()
+        {
             uint version = _roster.Snapshot.Version;
             if (version == _version && _reorders.Version == _reordersVersion && !_isChanged)
             {
@@ -105,8 +119,30 @@ namespace Pit.UI.Groups
             Draw();
         }
 
+        /// <summary>The dragged character is still the one that was drawn.</summary>
+        public bool IsStillValid => !_isClosed && _drag.Payload.Dragged.IsStillThere(_entityManager);
+
+        public bool IsOver(GameObject hovered)
+        {
+            return !_isClosed && hovered.transform.IsChildOf(_view.transform);
+        }
+
+        public void Ended(in DragPayload payload, DragEnd end)
+        {
+            if (!_isClosed)
+            {
+                _view.HideDropLines();
+            }
+        }
+
         public void Close()
         {
+            _isClosed = true;
+            foreach (var tile in _tiles.Values)
+            {
+                _drag.Remove(tile);
+            }
+
             // A field left by the closing view renames nothing.
             _settings.Hide();
         }
@@ -198,35 +234,40 @@ namespace Pit.UI.Groups
             ShowPage(GroupsWindowPage.Pool);
         }
 
+        private void OpenInventory(CharacterRowView row)
+        {
+            _windows.TryOpen(WindowId.Inventory, row.Drawn.Character);
+        }
+
         private void StartDrag(CharacterRowView row)
         {
-            _drag = new CharacterDrag(row.Drawn);
-            _view.ShowDrag(row.Name.text);
+            _drag.Start(this, row.gameObject, new DragPayload(new CharacterDrag(row.Drawn)), row.Name.text);
         }
 
         private void MoveDrag(PointerEventData pointer)
         {
-            // None when the dragged character is gone.
-            if (!_drag.IsNone)
+            // Off when the dragged character is gone.
+            if (_drag.IsOn)
             {
-                _view.MoveDrag(pointer, ListOf(_drag.Character));
+                _drag.MoveTo(pointer.position);
+                _view.MoveDropLines(pointer, ListOf(_drag.Payload.Character));
             }
         }
 
-        private void StopDrag()
+        private void AddTarget(GroupTileView tile)
         {
-            _drag = default;
-            _view.HideDrag();
+            var target = new TileTarget(this, tile);
+            _tiles.Add(tile, target);
+            _drag.Add(target);
         }
 
-        /// <summary>The dragged character goes to a group or the pool (Entity.Null), unless it is there already.</summary>
-        private void MoveDragged(Entity group)
+        /// <summary>Whether a dragged character can go to a group or the pool (Entity.Null): it isn't there already.</summary>
+        private bool CanMove(in DragPayload payload, Entity group)
         {
-            bool isThere = group == Entity.Null || _entityManager.Exists(group);
-            if (isThere && _drag.IsStillThere(_entityManager) && _entityManager.GetComponentData<GroupMember>(_drag.Character).Group != group)
-            {
-                _groupCommands.MoveMember(_drag.Character, group);
-            }
+            return payload.Kind == DragKind.Character
+                && (group == Entity.Null || _entityManager.Exists(group))
+                && payload.Dragged.IsStillThere(_entityManager)
+                && _entityManager.GetComponentData<GroupMember>(payload.Character).Group != group;
         }
 
         /// <summary>The shown list whose order the character has a place in.</summary>
@@ -240,15 +281,15 @@ namespace Pit.UI.Groups
             return _page == GroupsWindowPage.Settings && _settings.Has(character) ? _view.Settings.Members : null;
         }
 
-        private void ReorderDragged(int index)
+        private void Reorder(Entity character, int index)
         {
             if (_page == GroupsWindowPage.Settings)
             {
-                _settings.Reorder(_drag.Character, index);
+                _settings.Reorder(character, index);
             }
             else
             {
-                _draft.Move(_drag.Character, index);
+                _draft.Move(character, index);
             }
 
             _isChanged = true;
@@ -269,6 +310,67 @@ namespace Pit.UI.Groups
             {
                 _defaultName = name;
                 _view.Create.Name.ShowHint(name.ToString());
+            }
+        }
+
+        /// <summary>A tile, as a dragged character finds it: it goes to the tile's group, or to the pool.</summary>
+        private sealed class TileTarget : IDropTarget
+        {
+            private readonly GroupsWindowController _window;
+            private readonly GroupTileView _tile;
+
+            public TileTarget(GroupsWindowController window, GroupTileView tile)
+            {
+                _window = window;
+                _tile = tile;
+            }
+
+            public bool Accepts(in DragPayload payload)
+            {
+                return _window.CanMove(payload, _tile.Group);
+            }
+
+            public void Light(bool isLit)
+            {
+                _tile.Control.Light(isLit);
+            }
+
+            public void Drop(in DragPayload payload)
+            {
+                if (Accepts(payload))
+                {
+                    _window._groupCommands.MoveMember(payload.Character, _tile.Group);
+                }
+            }
+        }
+
+        /// <summary>A place in the shown list with an order, as one of its characters let go there finds it. The drop line is its light.</summary>
+        private sealed class MembersTarget : IDropTarget
+        {
+            private readonly GroupsWindowController _window;
+            private readonly int _index;
+
+            public MembersTarget(GroupsWindowController window, int index)
+            {
+                _window = window;
+                _index = index;
+            }
+
+            public bool Accepts(in DragPayload payload)
+            {
+                return payload.Kind == DragKind.Character && _window.ListOf(payload.Character) != null;
+            }
+
+            public void Light(bool isLit)
+            {
+            }
+
+            public void Drop(in DragPayload payload)
+            {
+                if (Accepts(payload))
+                {
+                    _window.Reorder(payload.Character, _index);
+                }
             }
         }
     }

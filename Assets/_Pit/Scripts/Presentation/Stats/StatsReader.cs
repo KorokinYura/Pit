@@ -1,0 +1,57 @@
+using Pit.Presentation.Roster;
+using Pit.Sim.AI;
+using Pit.Sim.Skills;
+using Pit.Sim.Stats;
+using Unity.Entities;
+
+namespace Pit.Presentation.Stats
+{
+    /// <summary>
+    /// Reads one character's stats for a window, as long as that is open: read-only, with no allocation. A character
+    /// that is gone keeps its last snapshot.
+    /// </summary>
+    public sealed class StatsReader
+    {
+        private readonly EntityManager _entityManager;
+        private readonly RosterReader _roster;
+        private readonly EntityQuery _rules;
+        private readonly Entity _character;
+
+        /// <param name="rules">Of <see cref="DecisionRules"/>.</param>
+        public StatsReader(World world, RosterReader roster, EntityQuery rules, Entity character)
+        {
+            _entityManager = world.EntityManager;
+            _roster = roster;
+            _rules = rules;
+            _character = character;
+        }
+
+        /// <summary>Its version changes only with what is in it.</summary>
+        public ObservableData<StatsSnapshot> Snapshot { get; } = new ObservableData<StatsSnapshot>(default);
+
+        /// <summary>Call after <see cref="RosterReader.Read"/> of the same frame.</summary>
+        public void Read()
+        {
+            if (!_entityManager.HasComponent<FinalStats>(_character)
+                || !_entityManager.HasComponent<HealThreshold>(_character)
+                || !_entityManager.HasComponent<SearchRadius>(_character)
+                || !_rules.TryGetSingleton<DecisionRules>(out var rules)
+                || !_roster.Snapshot.Value.TryFindCharacter(_character, out var character))
+            {
+                return;
+            }
+
+            var next = new StatsSnapshot(
+                character,
+                _entityManager.GetComponentData<FinalStats>(_character).Value,
+                _entityManager.GetComponentData<HealThreshold>(_character).Percent,
+                _entityManager.GetComponentData<SearchRadius>(_character).Value,
+                rules.MinSearchRadius,
+                rules.MaxSearchRadius);
+            if (!next.Equals(Snapshot.Value))
+            {
+                Snapshot.Set(next);
+            }
+        }
+    }
+}

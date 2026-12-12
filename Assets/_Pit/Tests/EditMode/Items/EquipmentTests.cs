@@ -83,6 +83,18 @@ namespace Pit.Tests.Items
             Assert.That(Stats(sim, hero).Defense, Is.EqualTo(4 + 1), "its Defense bonus");
         }
 
+        /// <summary>A scroll enhances an item of its own rank and of its category; the window and the simulation ask the same.</summary>
+        [Test]
+        public void IsScrollFor_SameRankAndCategory()
+        {
+            var fit = default(EquipmentFit);
+            Assert.That(fit.IsScrollFor(1, ScrollCategory.Weapon, 1, EquipmentType.TwoHandedWeapon), Is.True);
+            Assert.That(fit.IsScrollFor(1, ScrollCategory.Armor, 1, EquipmentType.Shield), Is.True);
+            Assert.That(fit.IsScrollFor(2, ScrollCategory.Weapon, 1, EquipmentType.OneHandedWeapon), Is.False, "another rank");
+            Assert.That(fit.IsScrollFor(1, ScrollCategory.Armor, 1, EquipmentType.OneHandedWeapon), Is.False, "another category");
+            Assert.That(fit.IsScrollFor(1, ScrollCategory.None, 1, EquipmentType.Ring), Is.False, "jewelry takes none");
+        }
+
         /// <summary>The cloak is main-slot equipment like the other drawn slots: ranked, enhanced with armor scrolls [builder].</summary>
         [Test]
         public void Cloak_IsMain_CanHaveRankAndEnhancement()

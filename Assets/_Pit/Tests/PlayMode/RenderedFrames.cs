@@ -28,7 +28,7 @@ namespace Pit.Tests.PlayMode
     /// </summary>
     public sealed class RenderedFrames : IDisposable
     {
-        /// <summary>The tick frames a test measures before it asserts.</summary>
+        /// <summary>The tick frames a set measures before it asserts, unless the constructor was given another number.</summary>
         public const int TickFrames = 300;
         /// <summary>
         /// The default most frames a set measures while waiting for <see cref="TickFrames"/> tick frames: at 10 ticks a second,
@@ -49,16 +49,19 @@ namespace Pit.Tests.PlayMode
         private readonly List<(string Name, ProfilerRecorder Recorder)> _markers = new List<(string, ProfilerRecorder)>();
         // The per-frame lists and marker times are allocated up front, so the bookkeeping of a measured frame allocates nothing.
         private readonly int _capacity;
+        private readonly int _tickFrames;
         private readonly float[] _markerMs;
         private int _recorded;
 
         /// <param name="capacity">The most frames it measures (an assertion fails past it); the lists and marker times are allocated for it.</param>
-        public RenderedFrames(GameScenes game, Camera camera, int width, int height, int capacity = MaxFrames)
+        /// <param name="tickFrames">The tick frames <see cref="NeedsTickFrames"/> waits for.</param>
+        public RenderedFrames(GameScenes game, Camera camera, int width, int height, int capacity = MaxFrames, int tickFrames = TickFrames)
         {
             Assert.That(camera.aspect, Is.EqualTo((float)width / height).Within(1e-4f), $"the camera shows a {width}x{height} screen's aspect");
             _game = game;
             _camera = camera;
             _capacity = capacity;
+            _tickFrames = tickFrames;
             FrameMs = new List<double>(capacity);
             RenderMs = new List<double>(capacity);
             Batches = new List<long>(capacity);
@@ -157,17 +160,18 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// Whether fewer than <see cref="TickFrames"/> tick frames are measured yet; fails once the set's capacity
-        /// (<see cref="MaxFrames"/> unless the constructor was given another) is measured without them.
+        /// Whether fewer tick frames than the set waits for (<see cref="TickFrames"/> unless the constructor was given another
+        /// number) are measured yet; fails once the set's capacity (<see cref="MaxFrames"/> unless the constructor was given
+        /// another) is measured without them.
         /// </summary>
         public bool NeedsTickFrames()
         {
-            if (TickFrameCount >= TickFrames)
+            if (TickFrameCount >= _tickFrames)
             {
                 return false;
             }
 
-            Assert.That(FrameMs.Count, Is.LessThan(_capacity), $"{TickFrames} frames with a simulation tick within {_capacity} measured frames (got {TickFrameCount})");
+            Assert.That(FrameMs.Count, Is.LessThan(_capacity), $"{_tickFrames} frames with a simulation tick within {_capacity} measured frames (got {TickFrameCount})");
             return true;
         }
 
@@ -181,6 +185,12 @@ namespace Pit.Tests.PlayMode
         public List<double> OtherFrameMs()
         {
             return FrameMs.Where((ms, i) => !IsTickFrame[i]).ToList();
+        }
+
+        /// <summary>How many measured tick frames took longer than some milliseconds.</summary>
+        public int TickFramesOver(double ms)
+        {
+            return TickFrameMs().Count(frame => frame > ms);
         }
 
         /// <summary>The 99th percentile of some frame times, in milliseconds.</summary>
@@ -248,11 +258,22 @@ namespace Pit.Tests.PlayMode
         /// </summary>
         public string WorstFrameSplit()
         {
+            return FrameSplit("worst frame", FrameMs.IndexOf(FrameMs.Max()));
+        }
+
+        /// <summary>The same for the slowest measured frame the simulation ticked in.</summary>
+        public string SlowestTickFrameSplit()
+        {
+            int slowest = Enumerable.Range(0, FrameMs.Count).Where(i => IsTickFrame[i]).OrderByDescending(i => FrameMs[i]).First();
+            return FrameSplit($"slowest tick frame ({FrameMs[slowest]:F2} ms)", slowest);
+        }
+
+        private string FrameSplit(string label, int frame)
+        {
             const int shown = 12;
-            int worst = FrameMs.IndexOf(FrameMs.Max());
-            var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(worst, i), Average: Enumerable.Range(0, _recorded).Average(frame => (double)MarkerMs(frame, i))))
+            var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(frame, i), Average: Enumerable.Range(0, _recorded).Average(measured => (double)MarkerMs(measured, i))))
                 .OrderByDescending(marker => marker.Ms).Take(shown);
-            return $"worst frame {worst} of {FrameMs.Count}: " + string.Join(", ", split.Select(marker => $"{marker.Name} {marker.Ms:F2} (avg {marker.Average:F2})"));
+            return $"{label} {frame} of {FrameMs.Count}: " + string.Join(", ", split.Select(marker => $"{marker.Name} {marker.Ms:F2} (avg {marker.Average:F2})"));
         }
 
         public void Dispose()

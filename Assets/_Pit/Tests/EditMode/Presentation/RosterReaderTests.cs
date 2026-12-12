@@ -45,7 +45,7 @@ namespace Pit.Tests.Presentation
             // 20 ticks.
             _config.InCombatSeconds = 2f;
             _clock = new TickClock(_sim.World);
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config);
+            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World));
         }
 
         [TearDown]
@@ -302,6 +302,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Gold_IsTheWallets_ChangeIsSeen()
+        {
+            _sim.Tick();
+            _sim.SetSingleton(new PlayerWallet { Gold = 12345 });
+            Read();
+            Assert.That(Snapshot.Gold, Is.EqualTo(12345));
+            uint version = _reader.Snapshot.Version;
+
+            _sim.SetSingleton(new PlayerWallet { Gold = 12346 });
+            Read();
+
+            Assert.That(Snapshot.Gold, Is.EqualTo(12346));
+            Assert.That(_reader.Snapshot.Version, Is.GreaterThan(version));
+        }
+
+        [Test]
         public void UnchangedWorld_SnapshotNotReplaced()
         {
             var group = _sim.CreateGroup(Hire("a"));
@@ -390,7 +406,7 @@ namespace Pit.Tests.Presentation
         {
             var hero = GroupInArena(out _);
             Add<EffectAsset>("poison").IsDebuff = true;
-            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config);
+            _reader = new RosterReader(_sim.World, new ContentAssetIndex(_catalog), _clock, _config, new CharacterHealth(_sim.World));
             var character = _sim.EntityManager.GetComponentData<Character>(hero);
             character.Xp = 7;
             _sim.EntityManager.SetComponentData(hero, character);

@@ -56,8 +56,6 @@ namespace Pit.UI.BottomBar
         [Tooltip("The seconds left of a skill that isn't ready; over the reason while both show.")]
         public GameObject CooldownLine = null!;
         public TMP_Text CooldownText = null!;
-        [Tooltip("The icon under the pointer while a slot is dragged; the bar moves it onto the canvas, over the windows.")]
-        public Image DragIcon = null!;
 
         [Header("Running lights, one lap each")]
         public Sprite[] LoopFrames = new Sprite[0];
@@ -67,8 +65,11 @@ namespace Pit.UI.BottomBar
         // What each slot view shows.
         private BottomBarSlot[] _drawn = new BottomBarSlot[0];
         private UiConfig _config = null!;
-        private ContentAssetIndex _assets = null!;
+        private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
+        private ItemTooltip _itemTooltip = null!;
+        private SkillTooltip _skillTooltip = null!;
+        private UiDrag _drag = null!;
         private uint _version;
         private int _page = -1;
         private int _pageCount;
@@ -92,13 +93,11 @@ namespace Pit.UI.BottomBar
         /// <summary>A slot was right-clicked.</summary>
         public Action<int>? SlotLooped { get; set; }
 
+        /// <summary>A slot is dragged.</summary>
         public Action<int>? DragStarted { get; set; }
 
-        /// <summary>The drag was let go over this slot.</summary>
+        /// <summary>Something dragged was let go over this slot.</summary>
         public Action<int>? Dropped { get; set; }
-
-        /// <summary>The drag ended, over the bar (true) or off it. After <see cref="Dropped"/>.</summary>
-        public Action<bool>? DragEnded { get; set; }
 
         /// <summary>A page arrow was clicked: -1 for the page before, 1 for the next.</summary>
         public Action<int>? PageTurned { get; set; }
@@ -114,11 +113,14 @@ namespace Pit.UI.BottomBar
         public Action<WindowId>? WindowAsked { get; set; }
 
         /// <summary>Makes the page's slots and wires everything; once, before the first draw.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip)
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, SkillTooltip skillTooltip, UiDrag drag)
         {
             _config = config;
-            _assets = assets;
+            _looks = looks;
             _tooltip = tooltip;
+            _itemTooltip = itemTooltip;
+            _skillTooltip = skillTooltip;
+            _drag = drag;
             Name.color = config.TextColor;
             HealthText.color = config.DigitColor;
             ExperienceText.color = config.DigitColor;
@@ -130,7 +132,6 @@ namespace Pit.UI.BottomBar
             RejectionText.color = config.TextColor;
             CooldownText.color = config.TextColor;
             MakeSlots(config.SlotsPerPage);
-            DragIcon.transform.SetParent(tooltip.transform.parent, false);
             PageUp.onClick.AddListener(() => PageTurned?.Invoke(1));
             PageDown.onClick.AddListener(() => PageTurned?.Invoke(-1));
             PageUpHover.Entered = () => ArrowHovered?.Invoke(1);
@@ -138,9 +139,19 @@ namespace Pit.UI.BottomBar
             InventoryButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Inventory));
             StatsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Stats));
             SkillsButton.onClick.AddListener(() => WindowAsked?.Invoke(WindowId.Skills));
-            Lock.Control.onClick.AddListener(() => LockToggled?.Invoke());
+            Lock.Padlock.Control.onClick.AddListener(() => LockToggled?.Invoke());
             Lock.Hovered = OnLockHovered;
             Switch.Toggled = () => AutoToggled?.Invoke();
+        }
+
+        /// <summary>
+        /// Puts the lines right over the windows' layer, so they aren't under the bar, which is under the windows; what shows
+        /// over the windows makes itself the canvas's last and is over the lines too.
+        /// </summary>
+        public void PutLinesOver(Transform windows)
+        {
+            PutOver(windows, Rejection);
+            PutOver(windows, CooldownLine);
         }
 
         /// <summary>Draws the snapshot's page when either changed since the last draw.</summary>
@@ -235,20 +246,6 @@ namespace Pit.UI.BottomBar
             PlaceTooltip();
         }
 
-        /// <summary>The slot's icon follows the pointer until <see cref="HideDrag"/>.</summary>
-        public void ShowDrag(in BottomBarSlot slot)
-        {
-            _tooltip.Hide();
-            DragIcon.sprite = IconOf(slot);
-            DragIcon.transform.SetAsLastSibling();
-            DragIcon.gameObject.SetActive(DragIcon.sprite != null);
-        }
-
-        public void HideDrag()
-        {
-            DragIcon.gameObject.SetActive(false);
-        }
-
         /// <summary>The slot of the skill bar shown at a place of a page.</summary>
         public int SlotIndex(int page, int place)
         {
@@ -267,8 +264,8 @@ namespace Pit.UI.BottomBar
                 slot.Clicked = button => OnClicked(place, button);
                 slot.Hovered = isOver => OnHovered(place, isOver);
                 slot.DragStarted = () => DragStarted?.Invoke(place);
-                slot.DragMoved = point => DragIcon.transform.position = point;
-                slot.DragEnded = over => DragEnded?.Invoke(over != null && over.transform.IsChildOf(transform));
+                slot.DragMoved = _drag.MoveTo;
+                slot.DragEnded = _drag.Release;
                 slot.Dropped = () => Dropped?.Invoke(place);
                 slot.Show(LookOf(default));
                 slot.ShowLight(null);
@@ -364,32 +361,27 @@ namespace Pit.UI.BottomBar
         {
             if (slot.IsEmpty)
             {
-                return new SlotLook(null, _config.EmptySlotColor, SlotLook.NoCount, 0f, false);
+                return _looks.Empty();
             }
 
             int count = slot.ItemId.IsNone ? SlotLook.NoCount : slot.Count;
-            return new SlotLook(IconOf(slot), BackOf(slot), count, slot.CooldownLeft, !slot.CanBeUsed);
+            return _looks.LookOf(slot.SkillId, slot.ItemId, count, slot.CooldownLeft, !slot.CanBeUsed);
         }
 
-        private Sprite? IconOf(in BottomBarSlot slot)
+        private void PutOver(Transform windows, GameObject line)
         {
-            return slot.ItemId.IsNone ? _assets.SkillIcon(slot.SkillId) : _assets.ItemIcon(slot.ItemId);
-        }
-
-        private Color BackOf(in BottomBarSlot slot)
-        {
-            if (_assets.TryGetItem(slot.ItemId, out var item))
-            {
-                return _config.RarityColors[(int)item.Rarity / 10];
-            }
-
-            return slot.Role == SkillRole.None ? _config.EmptySlotColor : _config.SkillRoleColors.Of(slot.Role);
+            var rect = (RectTransform)line.transform;
+            rect.SetParent(windows.parent, false);
+            rect.SetSiblingIndex(windows.GetSiblingIndex() + 1);
+            // The bar stands at the middle of the bottom edge.
+            rect.anchorMin = Bar.anchorMin;
+            rect.anchorMax = Bar.anchorMax;
         }
 
         /// <summary>Stacks the lines on show over the bar, the reason's first, and the tooltip over them.</summary>
         private void PlaceLines()
         {
-            float top = 0f;
+            float top = Bar.rect.height;
             foreach (var line in new[] { Rejection, CooldownLine })
             {
                 if (line.activeSelf)
@@ -468,14 +460,7 @@ namespace Pit.UI.BottomBar
 
         private void ShowLockTooltip()
         {
-            if (DragIcon.gameObject.activeSelf)
-            {
-                _tooltip.Hide();
-            }
-            else
-            {
-                _tooltip.Show(Lock.Rect, TooltipBase(), Lock.Name, Lock.Description);
-            }
+            _tooltip.Show(Lock.Rect, TooltipBase(), Lock.Name, Lock.Description);
         }
 
         /// <summary>What a tooltip stands over: the upper line on show, else the bar.</summary>
@@ -492,18 +477,17 @@ namespace Pit.UI.BottomBar
         private void ShowTooltip(int place)
         {
             var slot = _drawn[place];
-            bool isDragging = DragIcon.gameObject.activeSelf;
-            if (slot.IsEmpty || isDragging)
+            if (slot.IsEmpty)
             {
-                _tooltip.Hide();
+                _tooltip.ShowNothing(_slots[place].Rect);
             }
             else if (slot.ItemId.IsNone)
             {
-                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.SkillName(slot.SkillId), _assets.SkillDescription(slot.SkillId));
+                _skillTooltip.Show(_slots[place].Rect, TooltipBase(), slot.SkillId);
             }
             else
             {
-                _tooltip.Show(_slots[place].Rect, TooltipBase(), _assets.ItemName(slot.ItemId), _assets.ItemDescription(slot.ItemId));
+                _itemTooltip.Show(_slots[place].Rect, TooltipBase(), new ShownItem(slot.ItemId));
             }
         }
     }

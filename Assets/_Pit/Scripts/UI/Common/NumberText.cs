@@ -1,0 +1,85 @@
+using System.Text;
+
+namespace Pit.UI.Common
+{
+    /// <summary>
+    /// Numbers written digit by digit into a reused <see cref="StringBuilder"/>: no number is turned into a string, so once the
+    /// builder's buffer is big enough nothing is allocated (<c>StringBuilder.Append(int)</c> allocates a string in Unity's Mono).
+    /// <c>default(NumberText)</c> is enough to call it.
+    /// </summary>
+    public readonly struct NumberText
+    {
+        /// <summary>A whole number as "D" writes it: 1234567.</summary>
+        public StringBuilder AppendWhole(StringBuilder text, long value)
+        {
+            return AppendDigits(AppendSign(text, value), SizeOf(value));
+        }
+
+        /// <summary>A whole number with its thousands grouped by commas, as "N0" writes it: 1,234,567.</summary>
+        public StringBuilder AppendGrouped(StringBuilder text, long value)
+        {
+            AppendSign(text, value);
+            ulong rest = SizeOf(value);
+            ulong group = 1;
+            while (rest / group >= 1000)
+            {
+                group *= 1000;
+            }
+
+            AppendDigits(text, rest / group);
+            for (group /= 1000; group > 0; group /= 1000)
+            {
+                ulong part = rest / group % 1000;
+                text.Append(',').Append(Digit(part / 100)).Append(Digit(part / 10 % 10)).Append(Digit(part % 10));
+            }
+
+            return text;
+        }
+
+        /// <summary>A number in permille as percent with at most one decimal, as "0.#" writes it: 125 is 12.5%, 500 is 50%.</summary>
+        public StringBuilder AppendPermilleAsPercent(StringBuilder text, int permille)
+        {
+            AppendSign(text, permille);
+            ulong size = SizeOf(permille);
+            AppendDigits(text, size / 10);
+            if (size % 10 != 0)
+            {
+                text.Append('.').Append(Digit(size % 10));
+            }
+
+            return text.Append('%');
+        }
+
+        private StringBuilder AppendSign(StringBuilder text, long value)
+        {
+            return value < 0 ? text.Append('-') : text;
+        }
+
+        // Its size; long.MinValue has none of its own.
+        private ulong SizeOf(long value)
+        {
+            return value < 0 ? 0UL - (ulong)value : (ulong)value;
+        }
+
+        private StringBuilder AppendDigits(StringBuilder text, ulong value)
+        {
+            ulong power = 1;
+            while (value / power >= 10)
+            {
+                power *= 10;
+            }
+
+            for (; power > 0; power /= 10)
+            {
+                text.Append(Digit(value / power % 10));
+            }
+
+            return text;
+        }
+
+        private char Digit(ulong digit)
+        {
+            return (char)('0' + (int)digit);
+        }
+    }
+}
