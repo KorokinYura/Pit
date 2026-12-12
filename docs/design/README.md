@@ -91,6 +91,7 @@ Pit is Yura's personal game, made for Yura alone; there is no deadline or market
 - Settings (the damage and heal number switches, see interface) are a separate file, `settings.json`, next to the save and never inside it: a new game or a broken save leaves them as they are, and a missing or unreadable settings file means the defaults. **[builder]**
 - Planned with the final version: opened locations and found passages, hub building levels, the bestiary and each group's loot filter and auto re-entry are saved too; the path display setting is saved with the settings, apart from the game save. **[builder]** Planned with the wider game (2026-12-08): each character's background and the reputation with each settlement are saved too, and the weather switch with the settings; the weather and the time of day are not saved. **[builder]**
 - Saved state that names content that no longer exists (a removed class or item) is skipped with a warning; everything else loads. Shipped content is therefore never renamed. **[builder]**
+- Worn gear that no longer fits its slot after a load goes to the stash with a warning (not the bag, which may be full): an item whose slot is gone or changed, the off hand next to a weapon that is now two-handed, and a weapon in the off hand of a character that knows no Dual wield skill (saves from before that rule, see items, Equipment slots). **[builder]**
 
 ## 6. Open questions
 

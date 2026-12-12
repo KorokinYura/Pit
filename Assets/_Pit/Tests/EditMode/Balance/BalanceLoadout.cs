@@ -9,9 +9,10 @@ namespace Pit.Tests.Balance
     /// <summary>
     /// Places a balance scenario's gear on a character: each item, in order, goes into the first empty layout slot it fits
     /// (EquipmentLayout, EquipmentFit) under the hand rules: a two-handed weapon needs the off hand empty and then keeps it
-    /// empty. This mirrors the game's own rule in ItemCommandSystem (AreHandsValid: an equipment container never holds a
-    /// two-handed main-hand weapon together with an off-hand item); keep the two in sync. The game swaps a displaced hand
-    /// item out instead, but a balance setup that would need that is a mistake, so it throws.
+    /// empty, and a one-handed weapon never goes into the off hand, since no balance scenario's character knows Dual wield.
+    /// The hands are asked of the game's own rule, EquipmentFit.AreHandsValid, which ItemCommandSystem checks too; keep
+    /// the two in sync. The game swaps a displaced hand item out instead, but a balance setup that would need that is a
+    /// mistake, so it throws.
     /// </summary>
     public sealed class BalanceLoadout
     {
@@ -47,14 +48,8 @@ namespace Pit.Tests.Balance
 
         private int FindSlot(EquipmentType type, EquipmentType[] occupied)
         {
-            bool holdsTwoHanded = false;
-            bool offHandTaken = false;
-            for (int i = 0; i < occupied.Length; i++)
-            {
-                holdsTwoHanded |= occupied[i] == EquipmentType.TwoHandedWeapon;
-                offHandTaken |= _layout.KindAt(i) == EquipmentSlotKind.OffHand && occupied[i] != EquipmentType.None;
-            }
-
+            var mainHand = occupied[_layout.SlotOf(EquipmentSlotKind.MainHand)];
+            var offHand = occupied[_layout.SlotOf(EquipmentSlotKind.OffHand)];
             for (int i = 0; i < occupied.Length; i++)
             {
                 var kind = _layout.KindAt(i);
@@ -63,12 +58,12 @@ namespace Pit.Tests.Balance
                     continue;
                 }
 
-                if (kind == EquipmentSlotKind.OffHand && holdsTwoHanded)
+                if (kind == EquipmentSlotKind.MainHand && !_fit.AreHandsValid(type, offHand, false))
                 {
                     continue;
                 }
 
-                if (type == EquipmentType.TwoHandedWeapon && offHandTaken)
+                if (kind == EquipmentSlotKind.OffHand && !_fit.AreHandsValid(mainHand, type, false))
                 {
                     continue;
                 }

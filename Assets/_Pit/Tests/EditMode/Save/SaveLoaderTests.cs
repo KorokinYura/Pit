@@ -1005,6 +1005,41 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
         }
 
+        /// <summary>A weapon in the off hand of a character that knows no dual-wield skill goes to the stash, not the full bag.</summary>
+        [Test]
+        public void Load_OffHandWeaponWithoutSkill_MovedToStash_Warned()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("iron_sword") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[1].IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(report.Warnings, Has.Count.EqualTo(1));
+            Assert.That(report.Warnings[0], Does.Contain("'a'").And.Contain("off hand"));
+        }
+
+        [Test]
+        public void Load_OffHandWeaponWithSkill_Kept()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].LearnedSkills.Add(Id("dual_wield"));
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("iron_sword") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[1].ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.Zero);
+            Assert.That(report.Warnings, Is.Empty);
+        }
+
         [Test]
         public void Load_SkillBarEntriesTheBarRejects_Cleared()
         {

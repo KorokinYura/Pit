@@ -98,6 +98,8 @@ namespace Pit.Sim.Content
         public List<StatModifier> PassiveModifiers = new List<StatModifier>();
         /// <summary>Only for passive skills: extra inventory slots.</summary>
         public int InventorySlotBonus;
+        /// <summary>Only for passive skills: while it is known, a one-handed weapon fits the off hand (EquipmentFit.AreHandsValid).</summary>
+        public bool AllowsDualWield;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;

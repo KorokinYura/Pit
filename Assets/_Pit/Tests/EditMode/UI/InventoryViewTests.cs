@@ -73,6 +73,44 @@ namespace Pit.Tests.UI
             Assert.That(view.Equipment[2].Slot.Level.enabled, Is.False);
         }
 
+        /// <summary>
+        /// While the main hand holds a two-handed weapon, the empty off hand draws it darker: no item of the slot, so it
+        /// doesn't drag and a right click does nothing; its hover shows the weapon's tooltip.
+        /// </summary>
+        [Test]
+        public void TwoHandedHeld_OffHandShowsItDarker_NoDragNoRightClick_WeaponTooltip()
+        {
+            const int mainHand = 0;
+            const int offHandIndex = 1;
+            var axe = new ContentId("great_axe");
+            Sim.Equip(_stage.Hero, "great_axe", mainHand);
+            var view = _stage.Open();
+            var offHand = view.Equipment[offHandIndex];
+            var tooltip = _stage.Parts.Tooltip;
+
+            Assert.That(offHand.Item.IsNone, Is.True, "no item of the slot");
+            Assert.That(offHand.Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(axe)));
+            Assert.That(offHand.Slot.Dim.enabled, Is.True, "darker");
+            Assert.That(view.Equipment[mainHand].Slot.Dim.enabled, Is.False);
+
+            _stage.RightClick(offHand);
+            _stage.BeginDrag(offHand);
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
+
+            _stage.Hover(offHand);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Great axe"));
+            Assert.That(tooltip.Description.text, Does.Contain("Attack +").And.Not.Contain("Right click"));
+
+            // Taken off: the off hand is an empty one again, under the pointer too.
+            Sim.CreateItemContainers().Set(_stage.Worn, mainHand, default);
+            _stage.Refresh();
+            Assert.That(offHand.Slot.Icon.sprite.name, Is.EqualTo("slot_equip_off_hand"));
+            Assert.That(offHand.Slot.Dim.enabled, Is.False);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Off hand"));
+        }
+
         [Test]
         public void Bag_FollowsSlotCount_PassiveBonusAddsRow_Scrolls()
         {

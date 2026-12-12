@@ -230,7 +230,7 @@ namespace Pit.Save
 
                 var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
                 RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
-                RestoreEquipment(character, record);
+                RestoreEquipment(character, record, knownSkills);
                 RestoreSkillBar(character, record, knownSkills);
                 RestoreCooldowns(character, record);
                 _commands.SetComponentEnabled<StatsDirty>(character, true);
@@ -411,7 +411,8 @@ namespace Pit.Save
                 }
             }
 
-            private void RestoreEquipment(Entity character, CharacterRecord record)
+            /// <param name="knownSkills">Every skill the character knows, as RestoreLearnedSkills returns them.</param>
+            private void RestoreEquipment(Entity character, CharacterRecord record, HashSet<int> knownSkills)
             {
                 var layout = default(EquipmentLayout);
                 var fit = default(EquipmentFit);
@@ -443,26 +444,54 @@ namespace Pit.Save
                     equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance };
                 }
 
-                FreeOffHandForTwoHanded(equipment, layout, record.Name);
+                FreeOffHand(equipment, layout, record.Name, MayDualWield(knownSkills));
             }
 
-            /// <summary>A two-handed weapon needs the off hand empty; content may have made a weapon two-handed since the save.</summary>
-            private void FreeOffHandForTwoHanded(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName)
+            /// <summary>
+            /// The hands as EquipmentFit.AreHandsValid has them, else the off hand's item goes to the stash (not the bag,
+            /// which may be full): content may have made a weapon two-handed since the save, and a weapon in the off hand
+            /// needs a known dual-wield skill.
+            /// </summary>
+            private void FreeOffHand(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName, bool mayDualWield)
             {
                 int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
                 int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
-                if (equipment[mainHand].IsEmpty || equipment[offHand].IsEmpty)
+                var fit = default(EquipmentFit);
+                var mainType = TypeOf(equipment[mainHand].ItemId);
+                var offType = TypeOf(equipment[offHand].ItemId);
+                if (fit.AreHandsValid(mainType, offType, mayDualWield))
                 {
                     return;
                 }
 
-                ref var weapon = ref _content.Value.Items[_content.Value.FindItem(equipment[mainHand].ItemId)];
-                if (weapon.Equipment == EquipmentType.TwoHandedWeapon)
+                string reason = fit.BlocksOffHand(mainType)
+                    ? $"Character '{characterName}' holds a two-handed weapon, so its off hand"
+                    : $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield), so its off hand";
+                var offHandItem = equipment[offHand];
+                MoveToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance }, reason);
+                equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+            }
+
+            /// <summary>None for an empty slot.</summary>
+            private EquipmentType TypeOf(ContentId itemId)
+            {
+                int item = itemId.IsNone ? -1 : _content.Value.FindItem(itemId);
+                return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
+            }
+
+            /// <summary>The loader's own reading of EquipmentFit.AllowsDualWield: a known skill whose blob has the flag.</summary>
+            private bool MayDualWield(HashSet<int> knownSkills)
+            {
+                foreach (int skillId in knownSkills)
                 {
-                    var offHandItem = equipment[offHand];
-                    MoveToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance }, $"Character '{characterName}' holds a two-handed weapon, so its off hand");
-                    equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+                    int skill = _content.Value.FindSkill(new ContentId(skillId));
+                    if (skill >= 0 && _content.Value.Skills[skill].AllowsDualWield)
+                    {
+                        return true;
+                    }
                 }
+
+                return false;
             }
 
             private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)

@@ -363,6 +363,7 @@ namespace Pit.Tests.Authoring
             toughness.IsPassive = true;
             toughness.PassiveModifiers.Add(new StatModifierEntry { Stat = StatType.MaxHp, Percent = 10 });
             toughness.InventorySlotBonus = 5;
+            toughness.AllowsDualWield = true;
             var book = Create<ItemAsset>("toughness_book");
             book.Kind = ItemKind.SkillBook;
             book.Rarity = ItemRarity.Epic;
@@ -384,6 +385,7 @@ namespace Pit.Tests.Authoring
             Assert.That(passive.PassiveModifiers[0].Stat, Is.EqualTo(StatType.MaxHp));
             Assert.That(passive.PassiveModifiers[0].Percent, Is.EqualTo(10));
             Assert.That(passive.InventorySlotBonus, Is.EqualTo(5));
+            Assert.That(passive.AllowsDualWield, Is.True);
             Assert.That(content.Items[0].Rarity, Is.EqualTo(ItemRarity.Epic));
         }
 
@@ -677,7 +679,7 @@ namespace Pit.Tests.Authoring
                 Assert.That(content.FindRecipe(new ContentId("long_sword")), Is.GreaterThanOrEqualTo(0));
                 Assert.That(content.Quests[content.FindQuest(new ContentId("king_slayer"))].RequiredQuestId, Is.EqualTo(new ContentId("rat_hunt")));
                 Assert.That(content.Skills[content.FindSkill(new ContentId("drink_bandage"))].HealAmount, Is.EqualTo(30));
-                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(4));
+                Assert.That(content.Classes[content.FindClass(new ContentId("warrior"))].Learnable.Length, Is.EqualTo(5), "pack_mule, toughness, whirlwind, second_wind, dual_wield");
                 int chanceTableLength = configObject.AddComponent<SimConfigAuthoring>().EnhanceSuccessChancePermille.Length;
                 for (int i = 0; i < content.Items.Length; i++)
                 {

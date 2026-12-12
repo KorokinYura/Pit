@@ -109,6 +109,21 @@ namespace Pit.Tests.Content
             Assert.That(count, Is.GreaterThan(0));
         }
 
+        /// <summary>Dual wield (decision 7 of Plan 05's M3c): a Weapon passive the warrior learns; its needs are placeholders.</summary>
+        [Test]
+        public void Shipped_DualWield_WarriorLearnsThePassive()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var dualWield = assets.OfType<SkillAsset>().Single(skill => skill.name == "dual_wield");
+            var learnable = assets.OfType<ClassAsset>().Single(characterClass => characterClass.name == "warrior").Learnable.Single(entry => entry.Skill == dualWield);
+
+            Assert.That((dualWield.IsPassive, dualWield.AllowsDualWield, dualWield.Category), Is.EqualTo((true, true, SkillCategory.Weapon)));
+            Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Lets a one-handed weapon be held in the off hand.")));
+            Assert.That(dualWield.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Icons/Skills/dual_wield.png")));
+            Assert.That((learnable.Level, learnable.GoldCost), Is.EqualTo((5, 1000)));
+            Assert.That(learnable.Book == null, Is.True, "no book");
+        }
+
         [Test]
         public void EveryShippedLocationAndClass_HasDisplayName()
         {

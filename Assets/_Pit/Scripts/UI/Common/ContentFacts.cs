@@ -153,6 +153,11 @@ namespace Pit.UI.Common
                 number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
             }
 
+            if (skill.AllowsDualWield)
+            {
+                NewLine().Append("A one-handed weapon fits the off hand.");
+            }
+
             return _text.ToString();
         }
 

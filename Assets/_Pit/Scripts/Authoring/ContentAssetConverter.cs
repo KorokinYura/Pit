@@ -130,6 +130,7 @@ namespace Pit.Authoring
                 IsPassive = asset.IsPassive,
                 PassiveModifiers = ToModifiers(asset.PassiveModifiers),
                 InventorySlotBonus = asset.InventorySlotBonus,
+                AllowsDualWield = asset.AllowsDualWield,
             };
         }
 

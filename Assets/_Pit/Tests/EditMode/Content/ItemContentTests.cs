@@ -120,17 +120,25 @@ namespace Pit.Tests.Content
             Assert.That((gear[0].Slot, gear[1].Slot), Is.EqualTo((layout.SlotOf(EquipmentSlotKind.Cloak), layout.SlotOf(EquipmentSlotKind.Helmet))));
         }
 
+        /// <summary>No class starts with Dual wield, so no starting gear puts a weapon into the off hand.</summary>
         [Test]
-        public void Build_TwoOneHandedStartingWeapons_TakeBothHands()
+        public void Content_StartingGearTwoWeapons_Refused()
         {
             var definitions = new TestContent().Create();
             Class(definitions, "warrior").StartingGear.AddRange(new[] { "rusty_sword", "rusty_sword" });
 
-            using var blob = new ContentBlobBuilder().Build(definitions);
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>()
+                .With.Message.StartsWith("Class 'warrior' starts with a weapon in the off hand, but no class starts with Dual wield."));
+        }
 
-            ref var gear = ref blob.Value.Classes[blob.Value.FindClass(new ContentId("warrior"))].StartingGear;
-            var layout = default(EquipmentLayout);
-            Assert.That((gear[0].Slot, gear[1].Slot), Is.EqualTo((layout.SlotOf(EquipmentSlotKind.MainHand), layout.SlotOf(EquipmentSlotKind.OffHand))));
+        [Test]
+        public void Content_AllowsDualWieldOnActiveSkill_Refused()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Skills.Add(new SkillDefinition { Key = "twin_strike", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100, AllowsDualWield = true });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("twin_strike"));
+            Assert.That(() => new ContentBlobBuilder().Build(new TestContent().Create()), Throws.Nothing, "the passive dual_wield");
         }
 
         [Test]
@@ -159,7 +167,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Builder_RejectsTwoStartingItemsForOneSlot()
         {
-            foreach (var gear in new[] { new[] { "leather_cap", "leather_cap" }, new[] { "rusty_sword", "rusty_sword", "rusty_sword" }, new[] { "club", "wooden_shield" }, new[] { "wooden_shield", "club" } })
+            foreach (var gear in new[] { new[] { "leather_cap", "leather_cap" }, new[] { "rusty_sword", "wooden_shield", "rusty_sword" }, new[] { "club", "wooden_shield" }, new[] { "wooden_shield", "club" } })
             {
                 var definitions = new TestContent().Create();
                 // A two-handed weapon of the starting rank (the test content's great_axe ranks above it).

@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -125,22 +126,6 @@ namespace Pit.Tests.Items
             Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsLocked, Is.False);
             Assert.That(Get(sim, sim.InventoryOf(hero), 3).IsEmpty, Is.True);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(15));
-        }
-
-        [Test]
-        public void Equip_SecondOneHanded_GoesToOffHand()
-        {
-            using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 0, "rusty_sword", 1);
-            sim.Put(sim.InventoryOf(hero), 1, "rusty_sword", 1);
-
-            sim.MoveItem(sim.InventoryOf(hero), 0, sim.EquipmentOf(hero), -1);
-            sim.MoveItem(sim.InventoryOf(hero), 1, sim.EquipmentOf(hero), -1);
-
-            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
-            AssertSlot(sim, sim.EquipmentOf(hero), 1, "rusty_sword", 1);
-            Assert.That(Stats(sim, hero).Attack, Is.EqualTo(18));
         }
 
         [Test]
@@ -327,6 +312,7 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
+            sim.EntityManager.GetBuffer<KnownSkill>(hero).Add(new KnownSkill { SkillId = new ContentId("dual_wield") });
             sim.Equip(hero, "rusty_sword", 0);
             sim.Equip(hero, "iron_sword", 1);
 

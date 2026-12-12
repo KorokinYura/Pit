@@ -96,6 +96,12 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void ContentFacts_DualWield_SaysOffHand()
+        {
+            AssertLines(_facts.Skill(Id("dual_wield")), "A one-handed weapon fits the off hand.");
+        }
+
+        [Test]
         public void Skill_CooldownNotWhole_OneDecimal()
         {
             AssertLines(_facts.Skill(Id("jab")), "Damage 80% of attack (physical)", "Range 1.2", "Cooldown 2.5 s");

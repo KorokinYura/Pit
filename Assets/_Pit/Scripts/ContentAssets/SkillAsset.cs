@@ -46,5 +46,7 @@ namespace Pit.ContentAssets
         public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
         [Min(0)]
         public int InventorySlotBonus;
+        [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
+        public bool AllowsDualWield;
     }
 }
