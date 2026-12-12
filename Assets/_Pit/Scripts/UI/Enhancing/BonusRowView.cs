@@ -26,7 +26,7 @@ namespace Pit.UI.Enhancing
 
         /// <summary>Writes only when the bonus, or whether there is a next level, changed.</summary>
         /// <param name="hasNext">The item can have one level more.</param>
-        public void Show(in EnhancementBonus bonus, bool hasNext, UiConfig config, ItemText text)
+        public void Show(in EnhancementBonus bonus, bool hasNext, UiConfig config)
         {
             if (_isDrawn && bonus.Equals(_shown) && hasNext == _hasNext)
             {
@@ -38,13 +38,13 @@ namespace Pit.UI.Enhancing
             _hasNext = hasNext;
             var stat = config.StatLines[bonus.Line];
             _line.Clear().Append(stat.Name).Append(' ');
-            text.AppendAmount(_line, stat, bonus.Now, bonus.IsPercent);
+            stat.AppendAmount(_line, bonus.Now, bonus.IsPercent);
             Now.SetText(_line);
             Arrow.enabled = hasNext;
             Next.enabled = hasNext;
             if (hasNext)
             {
-                text.AppendAmount(_line.Clear(), stat, bonus.Next, bonus.IsPercent);
+                stat.AppendAmount(_line.Clear(), bonus.Next, bonus.IsPercent);
                 Next.SetText(_line);
             }
         }

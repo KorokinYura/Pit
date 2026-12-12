@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -12,11 +13,13 @@ namespace Pit.UI.Common
         private RectTransform? _by;
         private bool _isHovered;
         private bool _isShown;
+        // What it says under the name, written anew each time.
+        private readonly StringBuilder _body = new StringBuilder();
 
         /// <summary>What it says may have changed.</summary>
         public void Refresh()
         {
-            bool isShown = _isHovered && TryDescribe(out string name, out string description) && Show(name, description);
+            bool isShown = _isHovered && TryDescribe(out string name, _body.Clear()) && Show(name, _body);
             // The tooltip may be gone before this, with the scene.
             if (_isShown && !isShown && _tooltip != null)
             {
@@ -61,9 +64,10 @@ namespace Pit.UI.Common
         }
 
         /// <summary>Asked only while the pointer is over it; false when there is nothing to say.</summary>
-        protected abstract bool TryDescribe(out string name, out string description);
+        /// <param name="body">Empty; takes what is said under the name.</param>
+        protected abstract bool TryDescribe(out string name, StringBuilder body);
 
-        private bool Show(string name, string description)
+        private bool Show(string name, StringBuilder description)
         {
             var rect = (RectTransform)transform;
             var by = _by != null ? _by : rect;

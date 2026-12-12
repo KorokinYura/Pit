@@ -32,6 +32,7 @@ namespace Pit.UI.GroupPanel
         private readonly List<GroupEntryView> _groups = new List<GroupEntryView>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
+        private ContentFacts _facts = null!;
         private Tooltip _tooltip = null!;
         private uint _version;
         private uint _hiddenVersion;
@@ -57,10 +58,11 @@ namespace Pit.UI.GroupPanel
 
         /// <summary>Places it and wires everything; once, before the first draw.</summary>
         /// <param name="barHeight">The bottom bar's height, which it stays above.</param>
-        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, float barHeight)
+        public void Attach(UiConfig config, ContentAssetIndex assets, ContentFacts facts, Tooltip tooltip, float barHeight)
         {
             _config = config;
             _assets = assets;
+            _facts = facts;
             _tooltip = tooltip;
             float margin = config.GroupPanelMargin;
             var rect = (RectTransform)transform;
@@ -122,7 +124,7 @@ namespace Pit.UI.GroupPanel
         private void MakeGroup()
         {
             var group = _groups.Count == 0 ? FirstGroup : Instantiate(_config.GroupPanelPrefab.FirstGroup, FirstGroup.transform.parent, false);
-            group.Attach(_config, _assets, _tooltip, (RectTransform)transform);
+            group.Attach(_config, _assets, _facts, _tooltip, (RectTransform)transform);
             group.Clicked = clicked => GroupClicked?.Invoke(clicked.Group);
             group.MemberClicked = member => MemberClicked?.Invoke(member.Drawn.Character);
             group.MemberRightClicked = member => MemberRightClicked?.Invoke(member.Drawn.Character);

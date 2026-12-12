@@ -1,0 +1,274 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using NUnit.Framework;
+using Pit.Sim.Content;
+using Pit.Sim.Stats;
+using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.Common;
+using Unity.Entities;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+// Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
+using Is = UnityEngine.TestTools.Constraints.Is;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>What a skill, an effect or a consumable gives, written from the test content at 10 ticks a second.</summary>
+    public sealed class ContentFactsTests
+    {
+        private SimTestWorld _sim = null!;
+        private UiConfig _config = null!;
+        private ContentFacts _facts = null!;
+
+        /// <summary>The shipped config without the move speed's stat line.</summary>
+        [SetUp]
+        public void SetUp()
+        {
+            _config = Object.Instantiate(AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath));
+            try
+            {
+                _config.StatLines = _config.StatLines.Where(line => line.Stat != StatType.MoveSpeed).ToArray();
+                _sim = new SimTestWorld(Content(), decisions: false);
+                _facts = new ContentFacts(_sim.World, _config);
+                _facts.Read();
+            }
+            catch
+            {
+                // NUnit runs no TearDown after a SetUp that threw.
+                TearDown();
+                throw;
+            }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _sim?.Dispose();
+            _sim = null!;
+            Object.DestroyImmediate(_config);
+        }
+
+        [Test]
+        public void Skill_Attack_DamagePercentKindRangeCooldown()
+        {
+            AssertLines(_facts.Skill(Id("whirlwind")), "Damage 150% of attack (physical)", "Range 0.5", "Cooldown 10 s");
+            AssertLines(_facts.Skill(Id("spark")), "Damage 100% of attack (magic)", "Range 0.5", "Cooldown 2 s");
+        }
+
+        [Test]
+        public void Skill_GroupBuff_EffectModifierDurationRadius()
+        {
+            AssertLines(_facts.Skill(Id("battle_cry")), "Attack +20% for 10 s", "Radius 6", "Cooldown 15 s");
+        }
+
+        [Test]
+        public void Skill_SelfHeal_PercentAndAmount()
+        {
+            AssertLines(_facts.Skill(Id("second_wind")), "Restores 30% of maximum health", "Cooldown 30 s");
+            AssertLines(_facts.Skill(Id("mend")), "Restores 10% of maximum health and 5 health", "Cooldown 30 s");
+            AssertLines(_facts.Use(Id("bandage")), "Restores 30 health", "Cooldown 3 s");
+        }
+
+        [Test]
+        public void Skill_DebuffWithChance_DamagePerSecondAndChance()
+        {
+            AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of attack (physical)", "3 damage per second for 5 s (50% chance)", "Range 0.5", "Cooldown 5 s");
+        }
+
+        /// <summary>A buff always lands, whatever its skill's chance (the simulation rolls only a debuff's).</summary>
+        [Test]
+        public void Skill_BuffWithChance_NoChance()
+        {
+            AssertLines(_facts.Skill(Id("lucky_cry")), "Attack +20% for 10 s", "Radius 3", "Cooldown 1 s");
+        }
+
+        [Test]
+        public void Skill_Passive_ModifiersAndSlots()
+        {
+            // The stat's name is the stats window's, UiConfig.StatLines.
+            AssertLines(_facts.Skill(Id("toughness")), "Health +10%");
+            AssertLines(_facts.Skill(Id("pack_mule")), "Inventory +10 slots");
+            // A permille stat: flat as the stats window writes it, its percent "of total"; a stat without a line by its enum name.
+            AssertLines(_facts.Skill(Id("keen_eye")), "Basic crit chance +2.5%", "Basic crit chance +10% of total", "MoveSpeed +3");
+        }
+
+        [Test]
+        public void Skill_CooldownNotWhole_OneDecimal()
+        {
+            AssertLines(_facts.Skill(Id("jab")), "Damage 80% of attack (physical)", "Range 1.2", "Cooldown 2.5 s");
+        }
+
+        [Test]
+        public void Use_HealPotion_RestoresAndCooldown_NoRange()
+        {
+            AssertLines(_facts.Use(Id("heal_potion")), "Restores 40% of maximum health", "Cooldown 3 s");
+            AssertLines(_facts.Use(Id("rage_potion")), "Attack +30% for 20 s", "Cooldown 3 s");
+            // A use skill's reach is no part of a use.
+            AssertLines(_facts.Use(Id("fire_flask")), "Defense -2, 4 damage per second for 3 s", "Cooldown 1 s");
+        }
+
+        [Test]
+        public void Use_ItemWithoutUseSkill_WritesNothing()
+        {
+            Assert.That(_facts.Use(Id("rat_tail")), Is.Empty);
+            Assert.That(_facts.Use(Id("iron_sword")), Is.Empty);
+        }
+
+        [Test]
+        public void Effect_ModifiersAndDamage_NoDuration()
+        {
+            AssertLines(_facts.Effect(Id("battle_cry_fx")), "Attack +20%");
+            AssertLines(_facts.Effect(Id("poison")), "3 damage per second");
+            AssertLines(_facts.Effect(Id("burn")), "Defense -2", "4 damage per second");
+        }
+
+        [Test]
+        public void MissingContent_WritesNothing_NoException()
+        {
+            using var world = new World("NoContent");
+            var facts = new ContentFacts(world, _config);
+
+            Assert.DoesNotThrow(() => facts.Read());
+            Assert.That(facts.Skill(Id("battle_cry")), Is.Empty);
+            Assert.That(facts.Use(Id("heal_potion")), Is.Empty);
+            Assert.That(facts.Effect(Id("poison")), Is.Empty);
+            // Unknown ids in a world with content.
+            Assert.That(_facts.Skill(Id("nothing")), Is.Empty);
+            Assert.That(_facts.Use(Id("nothing")), Is.Empty);
+            Assert.That(_facts.Effect(Id("nothing")), Is.Empty);
+        }
+
+        [Test]
+        public void Lookup_SteadyState_NoAllocation()
+        {
+            var skill = Id("battle_cry");
+            var item = Id("heal_potion");
+            var effect = Id("poison");
+            _facts.Read();
+            _facts.Skill(skill);
+            _facts.Use(item);
+            _facts.Effect(effect);
+
+            Assert.That(() =>
+            {
+                _facts.Read();
+                _facts.Skill(skill);
+                _facts.Use(item);
+                _facts.Effect(effect);
+            }, Is.Not.AllocatingGCMemory());
+        }
+
+        [Test]
+        public void StatLine_OutputUnchanged_PercentWithOneDecimal()
+        {
+            var text = new StringBuilder(64);
+            Assert.That(Written(text, StatFormat.PermilleAsPercent, 50), Is.EqualTo("5.0%"));
+            Assert.That(Written(text, StatFormat.PermilleAsPercent, 125), Is.EqualTo("12.5%"));
+            Assert.That(Written(text, StatFormat.PermilleAsPercent, 0), Is.EqualTo("0.0%"));
+            Assert.That(Written(text, StatFormat.PermilleAsPercent, -5), Is.EqualTo("-0.5%"));
+            Assert.That(Written(text, StatFormat.Percent, 200), Is.EqualTo("200%"));
+            Assert.That(Written(text, StatFormat.Percent, -15), Is.EqualTo("-15%"));
+            Assert.That(Written(text, StatFormat.Whole, 1234), Is.EqualTo("1234"));
+            Assert.That(Written(text, StatFormat.Whole, -7), Is.EqualTo("-7"));
+
+            var line = new StatLine { Format = StatFormat.PermilleAsPercent };
+            line.Append(text.Clear(), 1234);
+            Assert.That(() => line.Append(text.Clear(), 1234), Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// A re-bake destroys the content entity and makes a new one: rebuilt then, from the new entity even with the same blob,
+        /// and kept through the gap between.
+        /// </summary>
+        [Test]
+        public void ContentChanged_TextsRebuilt_UnchangedNotRebuilt()
+        {
+            string before = _facts.Skill(Id("battle_cry"));
+            _facts.Read();
+            Assert.That(_facts.Skill(Id("battle_cry")), Is.SameAs(before), "the same content: not rebuilt");
+
+            var entityManager = _sim.EntityManager;
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            var shipped = query.GetSingleton<ContentDatabase>().Blob;
+            entityManager.DestroyEntity(query.GetSingletonEntity());
+            _facts.Read();
+            Assert.That(_facts.Skill(Id("battle_cry")), Is.SameAs(before), "kept while the content is missing");
+
+            entityManager.AddComponentData(entityManager.CreateEntity(), new ContentDatabase { Blob = shipped });
+            _facts.Read();
+            string rebuilt = _facts.Skill(Id("battle_cry"));
+            Assert.That(rebuilt, Is.Not.SameAs(before), "a new content entity: rebuilt");
+            Assert.That(rebuilt, Is.EqualTo(before));
+
+            var content = Content();
+            content.Effects.Find(effect => effect.Key == "battle_cry_fx").Modifiers[0] = new StatModifier { Stat = StatType.Attack, Percent = 25 };
+            var blob = new ContentBlobBuilder().Build(content);
+            try
+            {
+                entityManager.DestroyEntity(query.GetSingletonEntity());
+                entityManager.AddComponentData(entityManager.CreateEntity(), new ContentDatabase { Blob = blob });
+                Assert.That(_facts.Skill(Id("battle_cry")), Is.SameAs(rebuilt), "nothing changes before the read");
+
+                _facts.Read();
+
+                AssertLines(_facts.Skill(Id("battle_cry")), "Attack +25% for 10 s", "Radius 6", "Cooldown 15 s");
+                AssertLines(_facts.Effect(Id("battle_cry_fx")), "Attack +25%");
+            }
+            finally
+            {
+                // The world's own blob is disposed with it.
+                entityManager.DestroyEntity(query.GetSingletonEntity());
+                blob.Dispose();
+            }
+        }
+
+        /// <summary>The test content and a few skills, effects and items of their own.</summary>
+        private ContentDefinitions Content()
+        {
+            var content = new TestContent().Create();
+            content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
+            content.Skills.Add(new SkillDefinition { Key = "lucky_cry", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx", EffectChancePermille = 500 });
+            content.Skills.Add(new SkillDefinition { Key = "jab", Target = SkillTarget.Enemy, Range = 1.2f, CooldownTicks = 25, DamagePercent = 80 });
+            content.Skills.Add(new SkillDefinition
+            {
+                Key = "keen_eye",
+                IsPassive = true,
+                PassiveModifiers = new List<StatModifier>
+                {
+                    new StatModifier { Stat = StatType.BasicCritChance, Flat = 25, Percent = 10 },
+                    new StatModifier { Stat = StatType.MoveSpeed, Flat = 3 },
+                },
+            });
+            content.Skills.Add(new SkillDefinition { Key = "throw_flask", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "burn" });
+            content.Effects.Add(new EffectDefinition
+            {
+                Key = "burn",
+                IsDebuff = true,
+                DurationTicks = 30,
+                DamagePerSecond = 4,
+                Modifiers = new List<StatModifier> { new StatModifier { Stat = StatType.Defense, Flat = -2 } },
+            });
+            content.Items.Add(new ItemDefinition { Key = "fire_flask", Kind = ItemKind.Consumable, MaxStack = 20, Price = 30, UseSkill = "throw_flask", UseTrigger = ConsumableTrigger.EffectMissing });
+            return content;
+        }
+
+        private string Written(StringBuilder text, StatFormat format, int value)
+        {
+            new StatLine { Format = format }.Append(text.Clear(), value);
+            return text.ToString();
+        }
+
+        private void AssertLines(string text, params string[] lines)
+        {
+            Assert.That(text.Split('\n'), Is.EqualTo(lines));
+        }
+
+        private ContentId Id(string key)
+        {
+            return new ContentId(key);
+        }
+    }
+}

@@ -69,7 +69,13 @@ namespace Pit.UI.Common
         /// <summary>Shows it whole on the canvas, from the left edge of what is hovered, over a rect it must not cover.</summary>
         public void Show(RectTransform hovered, RectTransform over, string name, string description)
         {
-            Show(hovered, over, name, _config.DigitColor, TextOf(description));
+            Show(hovered, over, name, TextOf(description));
+        }
+
+        /// <summary>The same, with a body of many parts.</summary>
+        public void Show(RectTransform hovered, RectTransform over, string name, StringBuilder body)
+        {
+            Show(hovered, over, name, _config.DigitColor, body);
         }
 
         /// <summary>The same, with a colored name.</summary>
@@ -83,7 +89,13 @@ namespace Pit.UI.Common
         /// <summary>Shows it whole on the canvas, down from the top of what is hovered, right of a rect it must not cover.</summary>
         public void ShowBeside(RectTransform hovered, RectTransform beside, string name, string description)
         {
-            Write(hovered, name, _config.DigitColor, TextOf(description));
+            ShowBeside(hovered, beside, name, TextOf(description));
+        }
+
+        /// <summary>The same, with a body of many parts.</summary>
+        public void ShowBeside(RectTransform hovered, RectTransform beside, string name, StringBuilder body)
+        {
+            Write(hovered, name, _config.DigitColor, body);
             PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
             Appear();
         }
@@ -91,7 +103,13 @@ namespace Pit.UI.Common
         /// <summary>Shows it whole on the canvas, from the left edge of what is hovered, hanging under a rect it must not cover.</summary>
         public void ShowBelow(RectTransform hovered, RectTransform under, string name, string description)
         {
-            Write(hovered, name, _config.DigitColor, TextOf(description));
+            ShowBelow(hovered, under, name, TextOf(description));
+        }
+
+        /// <summary>The same, with a body of many parts.</summary>
+        public void ShowBelow(RectTransform hovered, RectTransform under, string name, StringBuilder body)
+        {
+            Write(hovered, name, _config.DigitColor, body);
             float height = ((RectTransform)transform).rect.height;
             Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(under, BottomLeft).y - _config.TooltipGap - height));
             Appear();

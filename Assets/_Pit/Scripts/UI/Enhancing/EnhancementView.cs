@@ -274,7 +274,7 @@ namespace Pit.UI.Enhancing
                 }
 
                 SetActive(_bonuses[i].gameObject, true);
-                _bonuses[i].Show(shown.Bonuses[i], shown.HasNext, _config, _text);
+                _bonuses[i].Show(shown.Bonuses[i], shown.HasNext, _config);
             }
 
             for (int i = count; i < _bonuses.Count; i++)

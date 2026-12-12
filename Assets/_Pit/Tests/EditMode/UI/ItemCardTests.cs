@@ -81,6 +81,15 @@ namespace Pit.Tests.UI
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
         }
 
+        /// <summary>What a consumable gives stands with the stats, before its description.</summary>
+        [Test]
+        public void Card_RagePotion_WhatItGivesThenDescription()
+        {
+            Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
+
+            AssertBody("Common", "Consumable", "Attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
+        }
+
         [Test]
         public void Card_DescriptionInDescriptionColor_NameInRarityNameColor()
         {

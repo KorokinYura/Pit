@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 
 namespace Pit.UI.Common
@@ -31,10 +32,10 @@ namespace Pit.UI.Common
             Refresh();
         }
 
-        protected override bool TryDescribe(out string name, out string description)
+        protected override bool TryDescribe(out string name, StringBuilder body)
         {
             name = _name;
-            description = _description;
+            body.Append(_description);
             return true;
         }
     }

@@ -454,7 +454,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;

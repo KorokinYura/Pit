@@ -63,7 +63,7 @@ namespace Pit.Tests.Support
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
                 Parts = new UiParts(Ui, Assets, Controls);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
-                View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
+                View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);
                 TopBar = Object.Instantiate(Ui.Config.TopBarPrefab, Ui.Canvas.transform, false);
                 TopBar.Attach(Ui.Config, Tooltip);
                 TopBarController = new TopBarController(TopBar, Roster);
@@ -207,7 +207,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>

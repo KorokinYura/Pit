@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using System.Text;
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Stats;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Pit.UI.Common
+{
+    /// <summary>
+    /// What each skill, consumable and effect gives, written from the baked content a line each, for the tooltips. The texts
+    /// are built when the content changes, so a tooltip only looks one up and no view reads the world. Stats are named and
+    /// written as the stats window has them (<see cref="UiConfig.StatLines"/>).
+    /// </summary>
+    public sealed class ContentFacts
+    {
+        private const int Always = 1000;
+
+        private readonly UiConfig _config;
+        private readonly EntityQuery _content;
+        private readonly EntityQuery _simConfig;
+        private readonly Dictionary<ContentId, string> _skills = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _uses = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _effects = new Dictionary<ContentId, string>();
+        private readonly Dictionary<StatType, StatLine> _stats = new Dictionary<StatType, StatLine>();
+        private readonly StringBuilder _text = new StringBuilder();
+        // The content query's order version at the last build: a re-bake replaces the content entity.
+        private int? _contentVersion;
+        private int _ticksPerSecond;
+
+        public ContentFacts(World world, UiConfig config)
+        {
+            _config = config;
+            // Owned by the world and disposed with it.
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _simConfig = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<SimConfig>());
+        }
+
+        /// <summary>
+        /// Rebuilds the texts when the content entity (or the tick rate) changed since the last build; while the content is
+        /// missing, as during a subscene's re-bake, it keeps what it has.
+        /// </summary>
+        public void Read()
+        {
+            // Changes whenever a content entity is created or destroyed.
+            int version = _content.GetCombinedComponentOrderVersion(false);
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content)
+                || !_simConfig.TryGetSingleton<SimConfig>(out var config)
+                || !content.Blob.IsCreated)
+            {
+                return;
+            }
+
+            if (version == _contentVersion && config.TicksPerSecond == _ticksPerSecond)
+            {
+                return;
+            }
+
+            _contentVersion = version;
+            _ticksPerSecond = config.TicksPerSecond;
+            Build(ref content.Blob.Value);
+        }
+
+        /// <summary>What a skill gives; empty for an unknown one.</summary>
+        public string Skill(ContentId skill) => Find(_skills, skill);
+
+        /// <summary>What using an item gives; empty for an item without a use skill.</summary>
+        public string Use(ContentId item) => Find(_uses, item);
+
+        /// <summary>What an effect does, without its duration; empty for an unknown one.</summary>
+        public string Effect(ContentId effect) => Find(_effects, effect);
+
+        private string Find(Dictionary<ContentId, string> texts, ContentId id)
+        {
+            return texts.TryGetValue(id, out string text) ? text : string.Empty;
+        }
+
+        private void Build(ref ContentBlob blob)
+        {
+            _stats.Clear();
+            foreach (var line in _config.StatLines)
+            {
+                _stats[line.Stat] = line;
+            }
+
+            _skills.Clear();
+            _uses.Clear();
+            _effects.Clear();
+            for (int i = 0; i < blob.Skills.Length; i++)
+            {
+                ref var skill = ref blob.Skills[i];
+                _skills[skill.Id] = TextOf(ref blob, ref skill, isUse: false);
+            }
+
+            for (int i = 0; i < blob.Items.Length; i++)
+            {
+                ref var item = ref blob.Items[i];
+                int skill = item.UseSkillId.IsNone ? -1 : blob.FindSkill(item.UseSkillId);
+                if (skill >= 0)
+                {
+                    _uses[item.Id] = TextOf(ref blob, ref blob.Skills[skill], isUse: true);
+                }
+            }
+
+            for (int i = 0; i < blob.Effects.Length; i++)
+            {
+                ref var effect = ref blob.Effects[i];
+                _text.Clear();
+                AppendEffect(ref effect, "\n");
+                _effects[effect.Id] = _text.ToString();
+            }
+        }
+
+        /// <param name="isUse">A consumable's use: no damage and no reach.</param>
+        private string TextOf(ref ContentBlob blob, ref SkillBlob skill, bool isUse)
+        {
+            var number = default(NumberText);
+            _text.Clear();
+            if (!isUse && skill.DamagePercent > 0)
+            {
+                number.AppendWhole(NewLine().Append("Damage "), skill.DamagePercent).Append("% of attack (").Append(skill.Kind == SkillKind.Magic ? "magic" : "physical").Append(')');
+            }
+
+            if (skill.Heals)
+            {
+                AppendHeal(ref skill);
+            }
+
+            int effect = skill.EffectId.IsNone ? -1 : blob.FindEffect(skill.EffectId);
+            if (effect >= 0)
+            {
+                AppendEffectLine(ref blob.Effects[effect], skill.EffectChancePermille);
+            }
+
+            if (!isUse)
+            {
+                AppendReach(ref skill);
+            }
+
+            if (skill.CooldownTicks > 0)
+            {
+                AppendSeconds(NewLine().Append("Cooldown "), skill.CooldownTicks);
+            }
+
+            for (int i = 0; i < skill.PassiveModifiers.Length; i++)
+            {
+                AppendModifier(skill.PassiveModifiers[i], "\n");
+            }
+
+            if (skill.InventorySlotBonus > 0)
+            {
+                number.AppendWhole(NewLine().Append("Inventory +"), skill.InventorySlotBonus).Append(" slots");
+            }
+
+            return _text.ToString();
+        }
+
+        private void AppendHeal(ref SkillBlob skill)
+        {
+            var number = default(NumberText);
+            NewLine().Append("Restores ");
+            if (skill.HealPercent > 0)
+            {
+                number.AppendWhole(_text, skill.HealPercent).Append("% of maximum health");
+            }
+
+            if (skill.HealPercent > 0 && skill.HealAmount > 0)
+            {
+                _text.Append(" and ");
+            }
+
+            if (skill.HealAmount > 0)
+            {
+                number.AppendWhole(_text, skill.HealAmount).Append(" health");
+            }
+        }
+
+        /// <summary>
+        /// "Attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below always
+        /// (before the target's resist; a buff always lands).
+        /// </summary>
+        private void AppendEffectLine(ref EffectBlob effect, int chancePermille)
+        {
+            int start = _text.Length;
+            NewLine();
+            int parts = _text.Length;
+            AppendEffect(ref effect, ", ");
+            if (_text.Length == parts)
+            {
+                // It does nothing a line could say.
+                _text.Length = start;
+                return;
+            }
+
+            if (effect.DurationTicks > 0)
+            {
+                AppendSeconds(_text.Append(" for "), effect.DurationTicks);
+            }
+
+            if (effect.IsDebuff && chancePermille < Always)
+            {
+                default(NumberText).AppendPermilleAsPercent(_text.Append(" ("), chancePermille).Append(" chance)");
+            }
+        }
+
+        /// <summary>Each modifier and the damage per second, apart by a separator.</summary>
+        private void AppendEffect(ref EffectBlob effect, string separator)
+        {
+            int start = _text.Length;
+            for (int i = 0; i < effect.Modifiers.Length; i++)
+            {
+                AppendModifier(effect.Modifiers[i], separator, start);
+            }
+
+            if (effect.DamagePerSecond > 0)
+            {
+                Separate(separator, start);
+                default(NumberText).AppendWhole(_text, effect.DamagePerSecond).Append(" damage per second");
+            }
+        }
+
+        /// <summary>A flat part and a percent part, each as "Attack +3" and "Attack +20%".</summary>
+        private void AppendModifier(in StatModifier modifier, string separator, int start = 0)
+        {
+            var stat = LineOf(modifier.Stat);
+            if (modifier.Flat != 0)
+            {
+                Separate(separator, start);
+                stat.AppendAmount(_text.Append(stat.Name).Append(' '), modifier.Flat, isPercent: false);
+            }
+
+            if (modifier.Percent != 0)
+            {
+                Separate(separator, start);
+                stat.AppendAmount(_text.Append(stat.Name).Append(' '), modifier.Percent, isPercent: true);
+            }
+        }
+
+        /// <summary>"Range 0.5" for an enemy or an ally, "Radius 20" for the group, nothing for oneself.</summary>
+        private void AppendReach(ref SkillBlob skill)
+        {
+            if (skill.IsPassive || skill.Target == SkillTarget.Self)
+            {
+                return;
+            }
+
+            NewLine().Append(skill.Target == SkillTarget.Group ? "Radius " : "Range ");
+            default(NumberText).AppendTenths(_text, (long)math.round(skill.Range * 10f));
+        }
+
+        /// <summary>Ticks as seconds with at most one decimal: "15 s", "2.5 s".</summary>
+        private void AppendSeconds(StringBuilder text, int ticks)
+        {
+            long perSecond = math.max(1, _ticksPerSecond);
+            default(NumberText).AppendTenths(text, (ticks * 10L + perSecond / 2) / perSecond).Append(" s");
+        }
+
+        /// <summary>The stats window's line of a stat; one named by the stat itself when it has none.</summary>
+        private StatLine LineOf(StatType stat)
+        {
+            return _stats.TryGetValue(stat, out var line) ? line : new StatLine { Stat = stat, Name = stat.ToString(), Format = StatFormat.Whole };
+        }
+
+        private StringBuilder NewLine()
+        {
+            return _text.Length > 0 ? _text.Append('\n') : _text;
+        }
+
+        /// <summary>The separator, unless this is the first part since <paramref name="start"/>.</summary>
+        private void Separate(string separator, int start)
+        {
+            if (_text.Length > start)
+            {
+                _text.Append(separator);
+            }
+        }
+    }
+}

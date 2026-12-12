@@ -40,6 +40,7 @@ namespace Pit.UI.GroupPanel
         private readonly List<EffectsRowView> _effectRows = new List<EffectsRowView>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
+        private ContentFacts _facts = null!;
         private Tooltip _tooltip = null!;
         private FixedString32Bytes _name;
         private string _place = "";
@@ -73,10 +74,11 @@ namespace Pit.UI.GroupPanel
 
         /// <summary>Once, before the first draw.</summary>
         /// <param name="panel">The panel, which the tooltips stand right of.</param>
-        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, RectTransform panel)
+        public void Attach(UiConfig config, ContentAssetIndex assets, ContentFacts facts, Tooltip tooltip, RectTransform panel)
         {
             _config = config;
             _assets = assets;
+            _facts = facts;
             _tooltip = tooltip;
             NameTip.Attach(tooltip, panel);
             GearTip.Attach(tooltip, "Settings", "Open this group's settings.", panel);
@@ -154,7 +156,7 @@ namespace Pit.UI.GroupPanel
             var member = _members.Count == 0 ? FirstMember : Instantiate(FirstMember, FirstMember.transform.parent, false);
             member.Attach(_config, _assets);
             var effects = Instantiate(EffectsTemplate, EffectsTemplate.transform.parent, false);
-            effects.Attach(_config, _assets, _tooltip);
+            effects.Attach(_config, _assets, _facts, _tooltip);
             _effectRows.Add(effects);
             member.Clicked = clicked => MemberClicked?.Invoke(clicked);
             member.RightClicked = clicked => MemberRightClicked?.Invoke(clicked);

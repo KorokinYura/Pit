@@ -12,11 +12,13 @@ namespace Pit.UI.Common
     {
         private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
+        private readonly ContentFacts _facts;
 
-        public ItemText(ContentAssetIndex assets, UiConfig config)
+        public ItemText(ContentAssetIndex assets, UiConfig config, ContentFacts facts)
         {
             _assets = assets;
             _config = config;
+            _facts = facts;
         }
 
         /// <summary>The display name, with +N when enhanced.</summary>
@@ -42,32 +44,17 @@ namespace Pit.UI.Common
             return _assets.TryGetItem(item.Id, out var asset) ? _config.NameColorOf(asset.Rarity) : _config.DigitColor;
         }
 
-        /// <summary>Writes how much an item gives of a stat, with its sign.</summary>
-        /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
-        public void AppendAmount(StringBuilder text, in StatLine stat, int amount, bool isPercent)
-        {
-            if (amount >= 0)
-            {
-                text.Append('+');
-            }
-
-            if (!isPercent)
-            {
-                stat.Append(text, amount);
-                return;
-            }
-
-            // On a stat written as a percent, "+10%" is ten more of it.
-            text.Append(amount).Append(stat.Format == StatFormat.Whole ? "%" : "% of total");
-        }
-
-        /// <summary>The tooltip's text under the name: the stat lines, the enhancement's included, in place of what the text held.</summary>
+        /// <summary>
+        /// The tooltip's text under the name, in place of what the text held: the stat lines, the enhancement's included, then
+        /// what using it gives.
+        /// </summary>
         public void WriteStats(StringBuilder text, in ShownItem item)
         {
             text.Clear();
             if (_assets.TryGetItem(item.Id, out var asset))
             {
                 AddStats(text, asset, item.Level);
+                AddUse(text, item.Id);
             }
         }
 
@@ -92,6 +79,7 @@ namespace Pit.UI.Common
             }
 
             AddStats(text, asset, item.Level);
+            AddUse(text, item.Id);
             if (asset.MaxEnhancementLevel > 0)
             {
                 AddLine(text, $"Enhancement {item.Level} / {asset.MaxEnhancementLevel}");
@@ -119,17 +107,27 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>What using it gives, a line each; nothing for an item without a use.</summary>
+        private void AddUse(StringBuilder text, ContentId item)
+        {
+            string use = _facts.Use(item);
+            if (use.Length > 0)
+            {
+                AddLine(text, use);
+            }
+        }
+
         private void AddModifiers(StringBuilder text, in StatLine stat, ItemAsset asset, int level)
         {
             var sum = default(ItemModifiers).SumOf(asset, stat.Stat, level);
             if (sum.Flat != 0)
             {
-                AppendAmount(AddLine(text, stat.Name).Append(' '), stat, sum.Flat, isPercent: false);
+                stat.AppendAmount(AddLine(text, stat.Name).Append(' '), sum.Flat, isPercent: false);
             }
 
             if (sum.Percent != 0)
             {
-                AppendAmount(AddLine(text, stat.Name).Append(' '), stat, sum.Percent, isPercent: true);
+                stat.AppendAmount(AddLine(text, stat.Name).Append(' '), sum.Percent, isPercent: true);
             }
         }
 

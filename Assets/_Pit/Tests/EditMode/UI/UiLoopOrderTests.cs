@@ -6,6 +6,7 @@ using Pit.App;
 using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Settings;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
@@ -42,6 +43,25 @@ namespace Pit.Tests.UI
 
             Assert.That(starts, Has.Member(typeof(Controls)).And.Member(typeof(UiLoop)));
             Assert.That(starts.IndexOf(typeof(UiLoop)), Is.GreaterThan(starts.IndexOf(typeof(Controls))));
+        }
+
+        /// <summary>One set of the content's facts, read by the UI loop, for every tooltip.</summary>
+        [Test]
+        public void ContentFacts_OneForTheWholeUi_ReadByTheLoop()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var facts = container.Resolve<ContentFacts>();
+            Assert.That(container.Resolve<ContentFacts>(), Is.SameAs(facts));
+            Assert.That(facts.Skill(new ContentId("battle_cry")), Is.Empty, "nothing before the first frame");
+
+            container.Resolve<IReadOnlyList<ILateTickable>>().OfType<UiLoop>().Single().LateTick();
+
+            Assert.That(facts.Skill(new ContentId("battle_cry")), Is.Not.Empty);
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

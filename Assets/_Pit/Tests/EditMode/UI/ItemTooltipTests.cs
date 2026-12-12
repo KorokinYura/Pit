@@ -65,6 +65,15 @@ namespace Pit.Tests.UI
         }
 
         [Test]
+        public void Tooltip_HealPotion_NameAndWhatItGives()
+        {
+            Show(new ShownItem(_stage.HealPotion, place: ItemPlace.Inventory));
+
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Healing potion"));
+            AssertBody("Restores 40% of maximum health", "Cooldown 3 s");
+        }
+
+        [Test]
         public void Tooltip_EmptyEquipmentSlot_NamesKind()
         {
             _stage.Parts.ItemTooltip.Show(_slot, _slot, default, EquipmentSlotKind.MainHand);

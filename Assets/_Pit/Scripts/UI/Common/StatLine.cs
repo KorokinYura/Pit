@@ -15,27 +15,49 @@ namespace Pit.UI.Common
         public string Description;
         public StatFormat Format;
 
-        /// <summary>Writes a number of this stat.</summary>
+        /// <summary>Writes a number of this stat, allocating nothing once the builder is big enough.</summary>
         public readonly void Append(StringBuilder text, int value)
         {
+            var number = default(NumberText);
             switch (Format)
             {
                 case StatFormat.PermilleAsPercent:
+                    // Always one decimal: 50 is 5.0%.
                     if (value < 0)
                     {
                         text.Append('-');
                     }
 
                     int permille = Math.Abs(value);
-                    text.Append(permille / 10).Append('.').Append(permille % 10).Append('%');
+                    number.AppendWhole(text, permille / 10).Append('.');
+                    number.AppendWhole(text, permille % 10).Append('%');
                     break;
                 case StatFormat.Percent:
-                    text.Append(value).Append('%');
+                    number.AppendWhole(text, value).Append('%');
                     break;
                 default:
-                    text.Append(value);
+                    number.AppendWhole(text, value);
                     break;
             }
+        }
+
+        /// <summary>Writes how much something gives of this stat, with its sign.</summary>
+        /// <param name="isPercent">The amount is a share of the stat, not a number of it.</param>
+        public readonly void AppendAmount(StringBuilder text, int amount, bool isPercent)
+        {
+            if (amount >= 0)
+            {
+                text.Append('+');
+            }
+
+            if (!isPercent)
+            {
+                Append(text, amount);
+                return;
+            }
+
+            // On a stat written as a percent, "+10%" is ten more of it.
+            default(NumberText).AppendWhole(text, amount).Append(Format == StatFormat.Whole ? "%" : "% of total");
         }
     }
 }

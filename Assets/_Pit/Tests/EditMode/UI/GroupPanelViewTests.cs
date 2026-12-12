@@ -627,6 +627,70 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "gone with the effect");
         }
 
+        /// <summary>The effect's description, what it does from the content, then the time left.</summary>
+        [Test]
+        public void EffectTip_PoisonSaysDamagePerSecond()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.Refresh();
+            LayOut();
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+
+            _stage.Hover(icon);
+
+            string description = _stage.Assets.EffectDescription(new ContentId("poison"));
+            Assert.That(description, Is.Not.Empty, "precondition");
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
+        }
+
+        /// <summary>
+        /// A hovered icon describes its effect again as its time runs and writes no string of its own: it allocates no more than
+        /// the tooltip's text does when given the same body (TMP keeps a string copy of a text set in the editor only).
+        /// </summary>
+        [Test]
+        public void EffectTip_Redescribed_AllocatesNoStringOfItsOwn()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.Refresh();
+            LayOut();
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+            _stage.Hover(icon);
+            var tooltip = _stage.Tooltip;
+            string name = tooltip.Name.text;
+            var body = new System.Text.StringBuilder(tooltip.Description.text);
+            Assert.That(body.ToString(), Does.EndWith("3 damage per second\n5 s left"), "precondition");
+            var rect = (RectTransform)icon.transform;
+
+            int ownText = AllocationsOf(() => tooltip.ShowBeside(rect, rect, name, body));
+
+            Assert.That(AllocationsOf(() => icon.Refresh()), Is.LessThanOrEqualTo(ownText));
+            Assert.That(tooltip.Description.text, Is.EqualTo(body.ToString()));
+        }
+
+        /// <summary>How many allocations a warm run of the code makes on this thread.</summary>
+        private int AllocationsOf(TestDelegate code)
+        {
+            code();
+            code();
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            recorder.enabled = false;
+            recorder.FilterToCurrentThread();
+            recorder.enabled = true;
+            try
+            {
+                code();
+            }
+            finally
+            {
+                recorder.enabled = false;
+                recorder.CollectFromAllThreads();
+            }
+
+            return recorder.sampleBlockCount;
+        }
+
         /// <summary>A member's tooltip leaves its effects to be seen.</summary>
         [Test]
         public void MemberTooltip_RightOfItsEffects()

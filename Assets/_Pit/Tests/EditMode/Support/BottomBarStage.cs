@@ -47,7 +47,7 @@ namespace Pit.Tests.Support
                 Sim.SendGroup(group, "arena");
                 Sim.Observe(group);
 
-                Ui = new UiStage();
+                Ui = new UiStage(Sim.World);
                 Ui.Config.SlotsPerPage = slotsPerPage;
                 Assets = assets ?? new ContentAssetIndex(new ShippedContent().LoadCatalog());
                 _watched = new WatchedLocation(Sim.World);

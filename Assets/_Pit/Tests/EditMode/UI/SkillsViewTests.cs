@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.Skills;
@@ -158,7 +159,7 @@ namespace Pit.Tests.UI
             _stage.Panel.Hover(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
             Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
-            Assert.That(tooltip.Description.text, Is.EqualTo(row.Description.text));
+            Assert.That(tooltip.Description.text, Does.StartWith(row.Description.text + "\n"));
             _stage.Panel.Leave(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
 
@@ -169,6 +170,21 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.Name.text, Does.StartWith("Missing"));
             _stage.Panel.Leave(learnable.LearnArea);
             Assert.That(tooltip.Name.text, Is.EqualTo("Toughness"));
+        }
+
+        /// <summary>The skill's own words, what it gives from the content, then what learning it needs.</summary>
+        [Test]
+        public void SkillTooltip_DescriptionThenFactsThenMore()
+        {
+            var view = Open();
+            var tooltip = _stage.Panel.Parts.Tooltip;
+            var assets = _stage.Panel.Assets;
+
+            _stage.Panel.Hover(view.Rows[0]);
+            Assert.That(tooltip.Description.text, Is.EqualTo($"{assets.SkillDescription(new ContentId("battle_cry"))}\nAttack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+
+            _stage.Panel.Hover(view.Rows[Toughness]);
+            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(new ContentId("toughness"))}\nHealth +10%\nLevel 2"));
         }
 
         [Test]
