@@ -6,6 +6,7 @@ using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;
+using UnityEngine.UI;
 using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
@@ -63,7 +64,7 @@ namespace Pit.Tests.UI
 
             Assert.That(_stack.IsOpen(_global), Is.False);
             Assert.That(first.Closes, Is.EqualTo(1));
-            Assert.That(first.View == null, Is.True, "its view is destroyed");
+            Assert.That(first.View.gameObject.activeSelf, Is.False, "its view is hidden in the pool");
             Assert.That(_stack.IsOpen(_otherGlobal), Is.True);
             Assert.That(inventory.Closes, Is.Zero, "character windows stay open beside a global one");
         }
@@ -457,14 +458,182 @@ namespace Pit.Tests.UI
         [Test]
         public void Dispose_CanvasGone_StillCloses()
         {
+            _stack.Prewarm();
             var first = Open(_inventory, _hero);
             var second = Open(_global);
+            _stack.Close(Open(_skills, _hero));
             Object.DestroyImmediate(_stage.Canvas.gameObject);
 
-            _stack.Dispose();
+            Assert.That(() => _stack.Dispose(), Throws.Nothing, "the pooled views went with the scene");
 
             Assert.That(first.Closes, Is.EqualTo(1));
             Assert.That(second.Closes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Prewarm_BuildsOneHiddenViewPerWindowIdWithFactory_Prepared()
+        {
+            _stack.Prewarm();
+
+            var views = AllViews();
+            Assert.That(views.Length, Is.EqualTo(4), "one per id");
+            Assert.That(views.Select(view => view.gameObject.activeSelf), Has.All.False);
+            Assert.That(_stage.Factories.Select(factory => factory.Prepares), Has.All.EqualTo(1));
+            Assert.That(views.Select(view => view.TitleBand.GetComponents<WindowDrag>().Length), Has.All.EqualTo(1), "movable once made");
+            Assert.That(_stack.IsOpen(_global) || _stack.IsOpen(_inventory, _hero), Is.False);
+        }
+
+        [Test]
+        public void Open_AfterPrewarm_InstantiatesNothing()
+        {
+            _stack.Prewarm();
+            var pooled = AllViews();
+
+            var opened = new[] { Open(_inventory, _hero), Open(_skills, _hero), Open(_global), Open(_otherGlobal) };
+
+            Assert.That(AllViews(), Is.EquivalentTo(pooled));
+            Assert.That(opened.Select(window => window.View), Is.SubsetOf(pooled));
+            Assert.That(_stage.Factories.Select(factory => factory.Prepares), Has.All.EqualTo(1));
+        }
+
+        [Test]
+        public void Close_HidesViewInPool_ReopenTakesSameView()
+        {
+            var first = Open(_inventory, _hero);
+            var view = first.View;
+
+            _stack.Close(first);
+            Assert.That(view != null, Is.True, "not destroyed");
+            Assert.That(view!.gameObject.activeSelf, Is.False);
+
+            var again = Open(_inventory, _other);
+            Assert.That(again.View, Is.SameAs(view));
+            Assert.That(view.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Factories[2].Prepares, Is.EqualTo(1), "prepared once");
+            Assert.That(Views().Last(), Is.SameAs(view), "in front");
+        }
+
+        [Test]
+        public void TwoOpenOfOneId_SecondMade_BothPooledOnClose()
+        {
+            _stack.Prewarm();
+            var hers = Open(_inventory, _hero);
+            var theirs = Open(_inventory, _other);
+            Assert.That(theirs.View, Is.Not.SameAs(hers.View));
+            Assert.That(_stage.Factories[2].Prepares, Is.EqualTo(2), "the second one made");
+
+            _stack.Close(hers);
+            _stack.Close(theirs);
+            Assert.That(new[] { hers.View, theirs.View }.Select(view => view.gameObject.activeSelf), Has.All.False);
+
+            var views = new[] { Open(_inventory, _hero).View, Open(_inventory, _other).View };
+            Assert.That(views, Is.EquivalentTo(new[] { hers.View, theirs.View }));
+            Assert.That(_stage.Factories[2].Prepares, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Reopen_PlacedAtItsWindowsPosition_NotPooledViewsLast()
+        {
+            var first = Open(_inventory, _hero);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            var place = first.View.Rect.anchoredPosition;
+            _stack.Close(first);
+
+            var others = Open(_inventory, _other);
+            Assert.That(others.View, Is.SameAs(first.View));
+            Assert.That(others.View.Rect.anchoredPosition, Is.EqualTo(Vector2.zero), "centered, as never placed");
+            _stack.Close(others);
+
+            Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(place));
+        }
+
+        /// <summary>Its size comes back too: a window grown on its last opening starts from the prefab's.</summary>
+        [Test]
+        public void Reopen_ForCharacterNeverPlaced_NothingElseOpen_OpensCentered()
+        {
+            var first = Open(_inventory, _hero);
+            var size = first.View.Rect.sizeDelta;
+            Grow(first.View.Rect);
+            _stage.DragTitle(first.View, new Vector2(100f, 60f));
+            _stack.Close(first);
+
+            var again = Open(_inventory, _other).View.Rect;
+
+            Assert.That(again.sizeDelta, Is.EqualTo(size));
+            Assert.That(again.anchoredPosition, Is.EqualTo(Vector2.zero));
+        }
+
+        /// <summary>One drag on the title: the last opening's would put its character's window where this one is dragged.</summary>
+        [Test]
+        public void Reopen_DragTitleOnce_MovesByPointerOnly()
+        {
+            _stack.Close(Open(_inventory, _hero));
+            var others = Open(_inventory, _other);
+
+            _stage.DragTitle(others.View, new Vector2(100f, 60f));
+
+            Assert.That(others.View.TitleBand.GetComponents<WindowDrag>().Length, Is.EqualTo(1));
+            Assert.That(others.View.Rect.anchoredPosition, Is.EqualTo(new Vector2(50f, 30f)), "by the pointer over the scale");
+            _stack.Close(others);
+            Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(Vector2.zero), "the hero's window was never put");
+        }
+
+        [Test]
+        public void CreateThrows_ViewBackInPool_NothingOpen()
+        {
+            _stack.Prewarm();
+            var pooled = AllViews();
+            _stage.Factories[2].Failure = new NotSupportedException();
+
+            Assert.That(() => _stack.Open(_inventory, _hero), Throws.TypeOf<NotSupportedException>());
+
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            Assert.That(Views(), Is.Empty);
+            Assert.That(AllViews(), Is.EquivalentTo(pooled));
+            _stage.Factories[2].Failure = null;
+            Assert.That(pooled, Does.Contain(Open(_inventory, _hero).View));
+            Assert.That(AllViews(), Is.EquivalentTo(pooled), "the view went back and is taken again");
+        }
+
+        [Test]
+        public void PrepareThrows_InstanceDestroyed_NothingLeaks()
+        {
+            _stage.Factories[2].PrepareFailure = new NotSupportedException();
+
+            Assert.That(() => _stack.Open(_inventory, _hero), Throws.TypeOf<NotSupportedException>());
+            Assert.That(() => _stack.Prewarm(), Throws.TypeOf<NotSupportedException>());
+
+            Assert.That(AllViews().Length, Is.EqualTo(2), "only the ids prepared before it in the prewarm");
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            _stage.Factories[2].PrepareFailure = null;
+            Assert.That(Open(_inventory, _hero).View.gameObject.activeSelf, Is.True);
+        }
+
+        [Test]
+        public void Dispose_DestroysPooledViews()
+        {
+            _stack.Prewarm();
+            _stack.Close(Open(_inventory, _hero));
+            Open(_skills, _hero);
+            var views = AllViews();
+
+            _stack.Dispose();
+
+            Assert.That(views.Select(view => view == null), Has.All.True);
+        }
+
+        [Test]
+        public void ClosedPooledView_NotRefreshed_DoesNotBlockPointer()
+        {
+            var closed = Open(_inventory, _hero);
+            _stack.Refresh(0f);
+            _stack.Close(closed);
+
+            _stack.Refresh(0f);
+
+            Assert.That(closed.Refreshes, Is.EqualTo(1));
+            Assert.That(closed.View.gameObject.activeInHierarchy, Is.False, "a hidden view takes no raycast");
+            Assert.That(closed.View.GetComponentsInChildren<Graphic>(true).Select(graphic => graphic.isActiveAndEnabled), Has.All.False, "nothing of it is drawn");
         }
 
         [Test]
@@ -503,6 +672,12 @@ namespace Pit.Tests.UI
         {
             var rect = window.rect;
             return (Vector2)window.localPosition + new Vector2(rect.xMin, rect.yMax);
+        }
+
+        /// <summary>Every view in the windows' layer, the pooled ones too.</summary>
+        private WindowView[] AllViews()
+        {
+            return _stack.Layer.GetComponentsInChildren<WindowView>(true);
         }
 
         /// <summary>The open windows' views in drawing order.</summary>

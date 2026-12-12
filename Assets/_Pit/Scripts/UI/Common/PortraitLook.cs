@@ -5,15 +5,17 @@ using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.UI.Windowing;
 using UnityEngine;
 
 namespace Pit.UI.Common
 {
     /// <summary>
     /// What a <see cref="CharacterPortrait"/> draws: the character as the world draws it, standing idle, dimmed and marked
-    /// when it is dead. One per portrait. Its look is chosen again only when its equipment or its appearance changed.
+    /// when it is dead. One per portrait, made with its window's view. Its look is chosen again only when its equipment or
+    /// its appearance changed.
     /// </summary>
-    public sealed class PortraitLook
+    public sealed class PortraitLook : IViewReset
     {
         private readonly UnitStyler _styler;
         private readonly CharacterPortrait _portrait;
@@ -35,6 +37,19 @@ namespace Pit.UI.Common
             _portrait = portrait;
             _dim = config.DimColor;
             portrait.Attach(look.LayerOrder);
+        }
+
+        /// <summary>For a pooled window's next opening: no look chosen, nothing drawn.</summary>
+        public void Forget()
+        {
+            _body = null;
+            _gear = Array.Empty<WornGear>();
+            _classId = default;
+            _appearance = null;
+            _equipment = Array.Empty<EquipmentSlot>();
+            _frame = -1;
+            _isDead = false;
+            _portrait.Forget();
         }
 
         /// <summary>Every frame while the portrait is open.</summary>

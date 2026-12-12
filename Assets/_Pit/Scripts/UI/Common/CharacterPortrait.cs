@@ -41,6 +41,17 @@ namespace Pit.UI.Common
             DeadMark.enabled = false;
         }
 
+        /// <summary>Every layer and the dead mark hidden, as made.</summary>
+        public void Forget()
+        {
+            foreach (var layer in _layers)
+            {
+                layer.enabled = false;
+            }
+
+            DeadMark.enabled = false;
+        }
+
         /// <param name="sprite">Null: the layer is hidden.</param>
         public void Show(UnitLayer layer, Sprite? sprite, Color color)
         {

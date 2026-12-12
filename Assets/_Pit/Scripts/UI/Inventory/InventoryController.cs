@@ -74,7 +74,7 @@ namespace Pit.UI.Inventory
             _equipment = new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
             var bagArea = new BagTarget(this);
             view.BagArea.Dropped = () => drag.DropOn(bagArea);
-            view.UnloadButton.onClick.AddListener(() => orders.Unload(character));
+            view.UnloadClicked = () => orders.Unload(character);
             Draw();
             // Last: a window that couldn't be made leaves no target behind.
             for (int i = 0; i < view.Equipment.Length; i++)
@@ -114,6 +114,12 @@ namespace Pit.UI.Inventory
             foreach (var place in _places)
             {
                 _drag.Remove(place);
+            }
+
+            // Its view is pooled for another opening: a card on its slots goes now, unless the scene took both.
+            if (_view != null && _card != null)
+            {
+                _card.TryCloseIn(_view.transform);
             }
         }
 

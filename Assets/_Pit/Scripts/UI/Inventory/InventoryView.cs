@@ -16,7 +16,7 @@ namespace Pit.UI.Inventory
     /// button. It makes the bag's slots on demand. It tells <see cref="InventoryController"/> what the player
     /// did; it decides nothing.
     /// </summary>
-    public sealed class InventoryView : MonoBehaviour
+    public sealed class InventoryView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Inventory";
 
@@ -49,12 +49,18 @@ namespace Pit.UI.Inventory
         /// <summary>Every slot made so far; those past the inventory's are hidden.</summary>
         public IReadOnlyList<ItemSlotView> Bag => _bag;
 
+        /// <summary>What the portrait draws.</summary>
+        public PortraitLook Look { get; private set; } = null!;
+
         /// <summary>The bag got a slot, at an index.</summary>
         public Action<int>? BagSlotMade { get; set; }
 
-        /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
+        public Action? UnloadClicked { get; set; }
+
+        /// <summary>Once, when the view is made.</summary>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, PortraitLook look)
         {
+            Look = look;
             _config = config;
             _looks = looks;
             _tooltip = tooltip;
@@ -68,6 +74,29 @@ namespace Pit.UI.Inventory
             BagTemplate.gameObject.SetActive(false);
             TitleTip.Attach(tooltip);
             UnloadTip.Attach(tooltip, "Unload to the stash; locked slots stay", "");
+            UnloadButton.onClick.AddListener(() => UnloadClicked?.Invoke());
+        }
+
+        /// <summary>Nothing of the last opening: no slot drawn or lit, the bag at its top, the portrait empty.</summary>
+        public void Forget()
+        {
+            _version = 0;
+            _name = default;
+            BagSlotMade = null;
+            UnloadClicked = null;
+            foreach (var slot in Equipment)
+            {
+                slot.Forget();
+            }
+
+            foreach (var slot in _bag)
+            {
+                slot.Forget();
+                slot.gameObject.SetActive(false);
+            }
+
+            Scroll.Rewind();
+            Look.Forget();
         }
 
         /// <summary>Draws what changed since the last draw.</summary>

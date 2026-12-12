@@ -179,6 +179,43 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Windows.IsOpen(WindowId.Stats, _hero), Is.False);
         }
 
+        /// <summary>The pooled view shows another's numbers and sliders, though both readers are at their first version; its sliders speak for it only.</summary>
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.SetLevel(_hero, 3);
+            Sim.SetHealThreshold(_hero, 30);
+            var hers = Open(_hero);
+            Assert.That(hers.Heal.value, Is.EqualTo(30f), "precondition");
+            _stage.Windows.CloseFocused();
+
+            var others = Open(other);
+
+            Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Frame.Title.text, Is.EqualTo("Stats: Mira"));
+            Assert.That(others.Level.text, Is.EqualTo("Level 1"));
+            Assert.That(others.Heal.value, Is.EqualTo(50f));
+            Assert.That(others.Heal.Readout.text, Is.EqualTo("50%"));
+            others.Heal.value = 70f;
+            _stage.Refresh();
+            Assert.That(_stage.CharacterOrders.HealThresholds, Is.EqualTo(new[] { (other, 70) }));
+        }
+
+        [Test]
+        public void Reopen_StatsRowsAndPortraitLayersNotDoubled()
+        {
+            var hers = Open(_hero);
+            int children = hers.Template.transform.parent.childCount;
+            _stage.Windows.CloseFocused();
+
+            var again = Open(_hero);
+
+            Assert.That(again, Is.SameAs(hers));
+            Assert.That(again.Rows, Has.Count.EqualTo(_stage.Ui.Config.StatLines.Length));
+            Assert.That(again.Template.transform.parent.childCount, Is.EqualTo(children));
+        }
+
         private StatsView Open(Entity character)
         {
             return _stage.Open<StatsView>(WindowId.Stats, character);

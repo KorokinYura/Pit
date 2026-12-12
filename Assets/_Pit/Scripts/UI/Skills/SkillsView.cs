@@ -13,7 +13,7 @@ namespace Pit.UI.Skills
     /// The skills window's content, on its prefab: a list of skills, whose rows it makes on demand. It tells
     /// <see cref="SkillsController"/> what the player did; it decides nothing.
     /// </summary>
-    public sealed class SkillsView : MonoBehaviour
+    public sealed class SkillsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Skills";
 
@@ -48,7 +48,7 @@ namespace Pit.UI.Skills
         /// <summary>The drag ended over an object, or over none.</summary>
         public Action<GameObject?>? DragEnded { get; set; }
 
-        /// <summary>Once, before the first draw.</summary>
+        /// <summary>Once, when the view is made.</summary>
         public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
         {
             _config = config;
@@ -58,6 +58,24 @@ namespace Pit.UI.Skills
             _skillTooltip = skillTooltip;
             Template.gameObject.SetActive(false);
             TitleTip.Attach(tooltip);
+        }
+
+        /// <summary>Nothing of the last opening: no row drawn, the list at its top.</summary>
+        public void Forget()
+        {
+            _version = 0;
+            _name = default;
+            LearnClicked = null;
+            DragStarted = null;
+            DragMoved = null;
+            DragEnded = null;
+            foreach (var row in _rows)
+            {
+                row.Forget();
+                row.gameObject.SetActive(false);
+            }
+
+            Scroll.Rewind();
         }
 
         /// <summary>Draws what changed since the last draw.</summary>

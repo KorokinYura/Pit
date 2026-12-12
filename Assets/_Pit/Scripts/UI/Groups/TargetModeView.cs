@@ -32,6 +32,15 @@ namespace Pit.UI.Groups
             Spread.onClick.AddListener(() => Clicked?.Invoke(GroupTargetMode.Spread));
         }
 
+        /// <summary>For a pooled window's next opening: none chosen, so the next show draws its mode.</summary>
+        public void Forget()
+        {
+            Clicked = null;
+            Focus.Choose(false);
+            Defend.Choose(false);
+            Spread.Choose(false);
+        }
+
         public void Show(GroupTargetMode mode)
         {
             if (ButtonOf(mode).IsChosen)

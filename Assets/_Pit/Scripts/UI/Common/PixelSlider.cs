@@ -48,6 +48,18 @@ namespace Pit.UI.Common
             Settle();
         }
 
+        /// <summary>For a pooled window's next opening: a held thumb is let go and nobody hears it move until told.</summary>
+        public void Forget()
+        {
+            Moved = null;
+            InstantClearState();
+            var eventSystem = EventSystem.current;
+            if (eventSystem != null && !eventSystem.alreadySelecting && eventSystem.currentSelectedGameObject == gameObject)
+            {
+                eventSystem.SetSelectedGameObject(null);
+            }
+        }
+
         public override void OnMove(AxisEventData move)
         {
         }

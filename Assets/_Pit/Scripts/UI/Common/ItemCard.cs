@@ -75,6 +75,12 @@ namespace Pit.UI.Common
             return true;
         }
 
+        /// <summary>Closes it when its slot is in a part of the interface, a window that closes; false when it isn't open there.</summary>
+        public bool TryCloseIn(Transform part)
+        {
+            return _slot != null && _slot.Rect != null && _slot.Rect.IsChildOf(part) && TryClose();
+        }
+
         /// <summary>What a click on a slot does: shows its item, or closes the card that shows it.</summary>
         public void Toggle(ICardSlot slot)
         {

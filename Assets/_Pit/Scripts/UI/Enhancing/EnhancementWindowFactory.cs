@@ -50,10 +50,14 @@ namespace Pit.UI.Enhancing
 
         public WindowId Id => WindowId.Enhancement;
 
+        public void Prepare(WindowView view)
+        {
+            view.GetComponent<EnhancementView>().Attach(_config, _looks, _tooltip, _itemTooltip, _text);
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<EnhancementView>();
-            content.Attach(_config, _looks, _tooltip, _itemTooltip, _text);
             var reader = new EnhancementReader(_world, new ItemsReader(_world, _roster, character), _rules, _results, _clock, _config, _assets);
             return new EnhancementController(content, character, reader, _clock, _orders, _choice, _assets, _drag, _confirm);
         }

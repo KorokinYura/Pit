@@ -12,9 +12,10 @@ namespace Pit.UI
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
     /// reorders, the open windows (so one closed this frame reads nothing), the group panel, the bottom bar, then what
-    /// goes with what it came from: the item card, the confirmation and the drag.
+    /// goes with what it came from: the item card, the confirmation and the drag. At its start, once everything the
+    /// windows need exists, it prewarms the windows' views.
     /// </summary>
-    public sealed class UiLoop : ILateTickable
+    public sealed class UiLoop : IStartable, ILateTickable
     {
         private readonly UiScale _scale;
         private readonly Controls _controls;
@@ -39,6 +40,11 @@ namespace Pit.UI
             _confirm = confirm;
             _card = card;
             _windowKeys = windowKeys;
+        }
+
+        public void Start()
+        {
+            _windows.Prewarm();
         }
 
         public void LateTick()

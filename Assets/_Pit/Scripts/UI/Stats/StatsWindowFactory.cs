@@ -36,10 +36,14 @@ namespace Pit.UI.Stats
 
         public WindowId Id => WindowId.Stats;
 
+        public void Prepare(WindowView view)
+        {
+            view.GetComponent<StatsView>().Attach(_config, _tooltip);
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<StatsView>();
-            content.Attach(_config, _tooltip);
             return new StatsController(content, character, new StatsReader(_world, _roster, _rules, character), _clock, _heal, _search);
         }
     }

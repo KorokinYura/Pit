@@ -61,6 +61,22 @@ namespace Pit.UI.Groups
             Wire(DisbandButton, config, () => DisbandAsked?.Invoke());
         }
 
+        /// <summary>For a pooled window's next opening: no group drawn, its list and modes drawn anew.</summary>
+        public void Forget()
+        {
+            _group = Entity.Null;
+            _name = default;
+            _place = "";
+            BackAsked = null;
+            SendAsked = null;
+            RecallAsked = null;
+            RejoinAsked = null;
+            DisbandAsked = null;
+            Name.Forget();
+            Members.Forget();
+            Modes.Forget();
+        }
+
         /// <param name="order">The members in an order the roster doesn't show yet; null for the group's own.</param>
         public void Draw(RosterSnapshot roster, in RosterGroup group, IReadOnlyList<Entity>? order)
         {

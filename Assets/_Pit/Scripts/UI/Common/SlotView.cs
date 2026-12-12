@@ -106,6 +106,14 @@ namespace Pit.UI.Common
             }
         }
 
+        /// <summary>For a pooled window's next opening: its cached texts as when made, not lit.</summary>
+        public void Forget()
+        {
+            _count = SlotLook.NoCount;
+            _level = 0;
+            ShowLit(false);
+        }
+
         /// <summary>One frame of the running light; null for none.</summary>
         public void ShowLight(Sprite? frame)
         {

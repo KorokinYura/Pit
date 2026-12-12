@@ -20,6 +20,22 @@ namespace Pit.Tests.Support
         /// <summary>Set to make <see cref="Create"/> throw it.</summary>
         public Exception? Failure { get; set; }
 
+        /// <summary>Set to make <see cref="Prepare"/> throw it.</summary>
+        public Exception? PrepareFailure { get; set; }
+
+        /// <summary>How many views were prepared: made, as each opening doesn't.</summary>
+        public int Prepares { get; private set; }
+
+        public void Prepare(WindowView view)
+        {
+            if (PrepareFailure != null)
+            {
+                throw PrepareFailure;
+            }
+
+            Prepares++;
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             if (Failure != null)

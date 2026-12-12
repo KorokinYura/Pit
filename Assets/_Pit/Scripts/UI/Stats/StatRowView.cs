@@ -27,6 +27,12 @@ namespace Pit.UI.Stats
             Tip.Attach(tooltip, line.Name, line.Description);
         }
 
+        /// <summary>For a pooled window's next opening: written anew at its next show.</summary>
+        public void Forget()
+        {
+            _isDrawn = false;
+        }
+
         /// <param name="text">To write with.</param>
         public void Show(int value, StringBuilder text)
         {

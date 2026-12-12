@@ -543,6 +543,73 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>An iron sword in the bag's first slot and a weapon scroll in its second; the window opened from the scroll, with the sword dragged in.</summary>
+        /// <summary>The pooled view of the hero's window, after an attempt, shows another's scroll and nothing of the hero's.</summary>
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(Sim.InventoryOf(other), 0, "stable_weapon_scroll", 3);
+            var hers = OpenWithSword(0);
+            _stage.Click(hers.EnhanceButton);
+            Handle(0);
+            Assert.That(hers.Result.text, Is.EqualTo("Enhanced to +1."), "precondition");
+            CloseEnhancement(Hero);
+
+            _stage.RightClick(_stage.Open(other).Bag[0]);
+            _stage.Refresh();
+            var others = Views().Single();
+
+            Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Frame.Title.text, Is.EqualTo("Enhance: Mira"));
+            Assert.That(others.ScrollSlot.Item.Id, Is.EqualTo(_stable));
+            Assert.That(others.ScrollSlot.Slot.Count.text, Is.EqualTo("3"));
+            Assert.That(others.ItemSlot.Item.IsNone, Is.True);
+            Assert.That(Offered(others).Select(scroll => scroll.Slot.Item.Id), Is.EqualTo(new[] { _stable }));
+        }
+
+        /// <summary>Closed grown and after an attempt, it opens again with empty places, no result and the prefab's height.</summary>
+        [Test]
+        public void Reopen_EnhancementPlacesAndResultLineEmpty_HeightAsPrefab()
+        {
+            var prefab = _stage.Panel.Ui.Config.WindowPrefabs.Single(window => window.Id == WindowId.Enhancement).Prefab.Rect.sizeDelta;
+            var hers = OpenWithSword(0);
+            _stage.Click(hers.EnhanceButton);
+            Handle(0);
+            hers.Frame.Rect.sizeDelta += new Vector2(0f, 40f);
+            CloseEnhancement(Hero);
+
+            _stage.Panel.Windows.Open(WindowId.Enhancement, Hero);
+
+            Assert.That(hers.Frame.gameObject.activeSelf, Is.True, "the pooled view");
+            Assert.That(hers.Frame.Rect.sizeDelta, Is.EqualTo(prefab));
+            Assert.That(hers.ItemSlot.Item.IsNone && hers.ScrollSlot.Item.IsNone, Is.True);
+            Assert.That(hers.Result.text, Is.Empty);
+            Assert.That(hers.ResultIcon.enabled, Is.False);
+            Assert.That(hers.Lines.activeSelf, Is.False);
+            Assert.That(hers.Hint.gameObject.activeSelf, Is.True);
+        }
+
+        /// <summary>Only the newest opening's controller hears Enhance: one attempt.</summary>
+        [Test]
+        public void Reopen_ButtonClickSendsOnce()
+        {
+            OpenWithSword(0);
+            CloseEnhancement(Hero);
+            var view = OpenFrom(1);
+            _stage.Drag(Inventory().Bag[0], view.ItemSlot.Slot);
+
+            _stage.Click(view.EnhanceButton);
+
+            Assert.That(_stage.Sent.Enhancements, Is.EqualTo(new[] { Attempt(0, Entity.Null, 1) }));
+        }
+
+        private void CloseEnhancement(Entity character)
+        {
+            _stage.Panel.Windows.Open(WindowId.Enhancement, character);
+            _stage.Panel.Windows.CloseFocused();
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, character), Is.False);
+        }
+
         private EnhancementView OpenWithSword(int level)
         {
             return OpenWithSword(level > 0 ? _stage.CreateInstance(level) : Entity.Null);

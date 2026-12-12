@@ -48,13 +48,17 @@ namespace Pit.UI.Inventory
 
         public WindowId Id => WindowId.Inventory;
 
+        public void Prepare(WindowView view)
+        {
+            var content = view.GetComponent<InventoryView>();
+            content.Attach(_config, _looks, _tooltip, _itemTooltip, new PortraitLook(_styler, _look, _config, content.Portrait));
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<InventoryView>();
-            content.Attach(_config, _looks, _tooltip, _itemTooltip);
             var items = new ItemsReader(_world, _roster, character);
-            var portrait = new PortraitLook(_styler, _look, _config, content.Portrait);
-            return new InventoryController(content, character, _roster, _handOvers, _clock, items, portrait, _orders, _assets, _drag, _card, _choice, windows);
+            return new InventoryController(content, character, _roster, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, windows);
         }
     }
 }

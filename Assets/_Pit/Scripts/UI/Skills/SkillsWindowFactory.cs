@@ -45,10 +45,14 @@ namespace Pit.UI.Skills
 
         public WindowId Id => WindowId.Skills;
 
+        public void Prepare(WindowView view)
+        {
+            view.GetComponent<SkillsView>().Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<SkillsView>();
-            content.Attach(_config, _assets, _looks, _tooltip, _skillTooltip);
             return new SkillsController(content, character, new SkillsReader(_world, _roster, _stash, _content, character), _clock, _commands, _assets, _drag);
         }
     }

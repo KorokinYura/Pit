@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI.Common;
@@ -483,6 +484,77 @@ namespace Pit.Tests.UI
 
             Assert.That(() => stage.RightClick(window.Bag[0]), Throws.Nothing);
             Assert.That(stage.Sent.Moves, Is.Empty);
+        }
+
+        /// <summary>The pooled view of the hero's window shows another's items, title and portrait, though both readers are at their first version.</summary>
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var hers = _stage.Open();
+            Assert.That(hers.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: the helmet is drawn");
+            _stage.Panel.Windows.CloseFocused();
+
+            var others = _stage.Open(other);
+
+            Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Frame.Title.text, Is.EqualTo("Inventory: Mira"));
+            Assert.That(others.Bag[1].Item.IsNone, Is.True);
+            Assert.That(others.Bag[1].Slot.Icon.enabled, Is.False);
+            Assert.That(others.Equipment[Helmet].Item.IsNone, Is.True);
+            Assert.That(others.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.False);
+        }
+
+        [Test]
+        public void Reopen_StatsRowsAndPortraitLayersNotDoubled()
+        {
+            var hers = _stage.Open();
+            int parts = hers.Portrait.Template.transform.parent.childCount;
+            _stage.Panel.Windows.CloseFocused();
+
+            var again = _stage.Open();
+
+            Assert.That(again, Is.SameAs(hers));
+            Assert.That(again.Portrait.Template.transform.parent.childCount, Is.EqualTo(parts));
+        }
+
+        /// <summary>Closed during a drag, with the card open on its slot and its bag scrolled: opened again at once, none of it is left.</summary>
+        [Test]
+        public void Reopen_CardClosed_BagScrolledToTop_NothingLit()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 1, "iron_helmet", 1);
+            var hers = _stage.Open();
+            _stage.BeginDrag(hers.Bag[0]);
+            Assert.That(hers.Bag[4].Slot.Lit.enabled, Is.True, "precondition: lit");
+            Click(hers.Bag[1]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition: the card");
+            hers.Scroll.content.anchoredPosition = new UnityEngine.Vector2(0f, 24f);
+
+            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.Open(WindowId.Inventory, other);
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+            Assert.That(hers.Scroll.content.anchoredPosition, Is.EqualTo(UnityEngine.Vector2.zero));
+            Assert.That(hers.Bag.Concat(hers.Equipment).Select(slot => slot.Slot.Lit.enabled), Has.All.False);
+            _stage.Parts.Drag.TryCancel();
+        }
+
+        /// <summary>Only the newest opening's controller hears the button: one order, for its character.</summary>
+        [Test]
+        public void Reopen_ButtonClickSendsOnce()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            _stage.Open();
+            _stage.Panel.Windows.CloseFocused();
+            var window = _stage.Open(other);
+
+            _stage.Click(window.UnloadButton);
+
+            Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { other }));
         }
 
         [Test]

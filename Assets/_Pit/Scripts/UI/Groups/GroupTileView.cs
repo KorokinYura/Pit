@@ -85,6 +85,20 @@ namespace Pit.UI.Groups
             }
         }
 
+        /// <summary>For a pooled window's next opening: not chosen or lit, drawn anew at its next show.</summary>
+        public void Forget()
+        {
+            _name = default;
+            _place = "";
+            _count = -1;
+            _inCombat = false;
+            _hasDead = false;
+            Combat.enabled = false;
+            Dead.enabled = false;
+            Control.Choose(false);
+            Control.Light(false);
+        }
+
         public void ShowCount(int count)
         {
             if (count != _count)

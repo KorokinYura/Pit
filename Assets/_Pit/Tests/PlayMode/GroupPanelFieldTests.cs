@@ -377,6 +377,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "the sword is in the enhancement window");
                 TestContext.WriteLine($"[Perf] the same with every M1-M3 window open (two inventories, the hero's skills and stats, the groups window, the warrior's enhancement window) at {all.Width}x{all.Height} pixels: the skills, stats and groups windows open in {opening[0]:F2} ms, the enhancement window in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {all.FrameMs.Count} frames: {Steady(all)}");
                 Check("every window", all, WindowsTickFrameP99CeilingMs);
+                yield return MeasureReopening(container, hero, warrior, opened);
             }
             finally
             {
@@ -390,6 +391,30 @@ namespace Pit.Tests.PlayMode
 
                 _game.Undress(entityManager, hero, gear);
             }
+        }
+
+        /// <summary>
+        /// Closes every window and opens them again in the frames they were first opened in, their views taken from the pools:
+        /// prints those frames on their own, with no ceiling (Plan 05 Task 14f).
+        /// </summary>
+        private IEnumerator MeasureReopening(IObjectResolver container, Entity hero, Entity warrior, List<IWindow> opened)
+        {
+            var windows = container.Resolve<WindowStack>();
+            opened.ForEach(windows.Close);
+            opened.Clear();
+            using var open = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+            yield return open.Next(false);
+            opened.Add(windows.Open(WindowId.Inventory, hero));
+            yield return open.Next(true);
+            opened.Add(windows.Open(WindowId.Inventory, warrior));
+            yield return open.Next(true);
+            opened.Add(windows.Open(WindowId.Skills, hero));
+            opened.Add(windows.Open(WindowId.Stats, hero));
+            opened.Add(windows.Open(WindowId.Groups));
+            yield return open.Next(true);
+            yield return OpenEnhancement(container, warrior, opened, open.Next(true));
+            var reopening = open.FrameMs.ToArray();
+            TestContext.WriteLine($"[Perf] every M1-M3 window closed and opened again, their views pooled, at {open.Width}x{open.Height} pixels: the hero's inventory opens in {reopening[0]:F2} ms, the warrior's in {reopening[1]:F2} ms, the skills, stats and groups windows in {reopening[2]:F2} ms, the enhancement window in {reopening[3]:F2} ms");
         }
 
         /// <summary>

@@ -18,7 +18,7 @@ namespace Pit.UI.Enhancing
     /// do, the bag's scrolls, the result line and the Enhance button. It makes the bonuses' rows and the scrolls' slots
     /// on demand. It tells <see cref="EnhancementController"/> what the player did; it decides nothing.
     /// </summary>
-    public sealed class EnhancementView : MonoBehaviour
+    public sealed class EnhancementView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Enhance";
 
@@ -94,7 +94,9 @@ namespace Pit.UI.Enhancing
         /// <summary>An offered scroll was clicked: the bag's slot it is in.</summary>
         public Action<int>? ScrollPicked { get; set; }
 
-        /// <summary>Once, before the first draw.</summary>
+        public Action? EnhanceClicked { get; set; }
+
+        /// <summary>Once, when the view is made.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText text)
         {
             _config = config;
@@ -110,6 +112,40 @@ namespace Pit.UI.Enhancing
             Hint.color = config.DisabledTextColor;
             TitleTip.Attach(tooltip);
             EnhanceButton.Attach(config);
+            EnhanceButton.onClick.AddListener(() => EnhanceClicked?.Invoke());
+            DrawLine(default);
+        }
+
+        /// <summary>Nothing of the last opening: empty places, no bonuses or scrolls, an empty result line, the list at its start.</summary>
+        public void Forget()
+        {
+            _version = 0;
+            _name = default;
+            _nameId = default;
+            _nameLevel = -1;
+            _chance = -1;
+            _level = -1;
+            _maxLevel = -1;
+            _failure = null;
+            ScrollPicked = null;
+            EnhanceClicked = null;
+            ItemSlot.Forget();
+            ScrollSlot.Forget();
+            foreach (var bonus in _bonuses)
+            {
+                bonus.Forget();
+                SetActive(bonus.gameObject, false);
+            }
+
+            foreach (var scroll in _scrolls)
+            {
+                scroll.Forget();
+                SetActive(scroll.gameObject, false);
+            }
+
+            SetActive(Hint.gameObject, true);
+            SetActive(Lines, false);
+            Scroll.Rewind();
             DrawLine(default);
         }
 

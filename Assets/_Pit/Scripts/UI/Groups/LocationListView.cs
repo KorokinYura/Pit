@@ -45,6 +45,21 @@ namespace Pit.UI.Groups
             BackButton.onClick.AddListener(() => BackAsked?.Invoke());
         }
 
+        /// <summary>For a pooled window's next opening: no group or location drawn, at its top.</summary>
+        public void Forget()
+        {
+            _group = default;
+            BackAsked = null;
+            Chosen = null;
+            for (int i = 0; i < _buttons.Count; i++)
+            {
+                _drawn[i] = default;
+                _buttons[i].gameObject.SetActive(false);
+            }
+
+            Scroll.Rewind();
+        }
+
         public void Draw(in FixedString32Bytes group, IReadOnlyList<SendableLocation> locations)
         {
             if (group != _group)

@@ -82,6 +82,21 @@ namespace Pit.UI.Groups
             }
         }
 
+        /// <summary>For a pooled window's next opening: drawn anew at its next show.</summary>
+        public void Forget()
+        {
+            _drawn = default;
+            if (_health != null)
+            {
+                _health.Forget();
+            }
+
+            if (_leader != null)
+            {
+                _leader.Show(false);
+            }
+        }
+
         /// <summary>Until the next <see cref="Show"/>.</summary>
         public void Hide()
         {
