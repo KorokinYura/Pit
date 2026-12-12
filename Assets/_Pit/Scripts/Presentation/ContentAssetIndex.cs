@@ -9,7 +9,7 @@ namespace Pit.Presentation
 {
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
-    /// names, descriptions, icons and colors (a skill's role, an item's rarity, a debuff's frame) only: rules read the content blob. Built once from the game's one catalog;
+    /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
     /// each kind has its own lookup. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
     /// of their keys.
     /// </summary>
@@ -150,6 +150,9 @@ namespace Pit.Presentation
 
         /// <summary>The effect's one-line description; empty for an effect without one or an unknown id.</summary>
         public string EffectDescription(ContentId id) => _effects.TryGetValue(id, out var effect) ? effect.Description : "";
+
+        /// <summary>How the skills window groups the skill; None for a skill without one or an unknown id.</summary>
+        public SkillCategory SkillCategoryOf(ContentId id) => TryGetSkill(id, out var skill) ? skill.Category : SkillCategory.None;
 
         /// <summary>A real null for a field left empty: the editor fills it with an object that only Unity's null check sees through.</summary>
         private Sprite? Assigned(Sprite? icon) => icon != null ? icon : null;

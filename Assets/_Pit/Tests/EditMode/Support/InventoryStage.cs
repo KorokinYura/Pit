@@ -25,9 +25,10 @@ namespace Pit.Tests.Support
 
         /// <param name="hasEnhancement">Some enhancement window can be opened.</param>
         /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
-        public InventoryStage(bool hasEnhancement = false, ContentCatalog? catalog = null)
+        /// <param name="content">The simulation's content; null for the test content.</param>
+        public InventoryStage(bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null)
         {
-            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement, catalog: catalog);
+            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement, catalog: catalog, content: content);
             try
             {
                 Hero = Sim.Hire("Bran", "warrior");

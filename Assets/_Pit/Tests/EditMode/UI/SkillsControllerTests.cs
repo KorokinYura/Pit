@@ -10,13 +10,15 @@ using UnityEngine.InputSystem;
 
 namespace Pit.Tests.UI
 {
-    /// <summary>The warrior of the tests' content knows Battle cry besides its basic attack, and can learn four more.</summary>
+    /// <summary>
+    /// The warrior of the tests' content knows Battle cry besides its basic attack, and can learn four more: the Learn
+    /// tab's rows, Pack mule, Toughness, Whirlwind and Second wind, until they are learned.
+    /// </summary>
     public sealed class SkillsControllerTests
     {
-        private const int BattleCry = 0;
-        private const int PackMule = 1;
-        private const int Toughness = 2;
-        private const int Whirlwind = 3;
+        private const int PackMule = 0;
+        private const int Toughness = 1;
+        private const int Whirlwind = 2;
 
         private InventoryStage _stage = null!;
 
@@ -35,28 +37,20 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void Rows_StartingThenLearnable_InClassOrder_NoBasicAttack()
+        public void LearnRows_InClassOrder_TitledWithTheName()
         {
-            var view = Open(_stage.Hero);
+            var view = OpenOnLearn(_stage.Hero);
 
-            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Battle cry", "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
-            Assert.That(view.Rows[BattleCry].State.text, Is.EqualTo("Known"));
-            Assert.That(Shown(view).Select(row => row.State.gameObject.activeSelf), Is.EqualTo(new[] { true, false, false, false, false }));
-            Assert.That(Shown(view).Select(row => row.Learn.gameObject.activeSelf), Is.EqualTo(new[] { false, true, true, true, true }));
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
+            Assert.That(Shown(view).Select(row => row.State.gameObject.activeSelf), Has.All.False);
+            Assert.That(Shown(view).Select(row => row.Learn.gameObject.activeSelf), Has.All.True);
             Assert.That(view.Frame.Title.text, Is.EqualTo("Skills: Bran"));
-
-            Sim.Gold = 500;
-            Sim.Learn(_stage.Hero, "pack_mule");
-            _stage.Refresh();
-            Assert.That(Shown(view).Select(row => row.Name.text).ElementAt(PackMule), Is.EqualTo("Pack mule"), "it keeps its place");
-            Assert.That(view.Rows[PackMule].State.text, Is.EqualTo("Passive"));
-            Assert.That(view.Rows[PackMule].Learn.gameObject.activeSelf, Is.False);
         }
 
         [Test]
         public void Learn_EnabledOnlyWhenMet_TooltipNamesMissing()
         {
-            var view = Open(_stage.Hero);
+            var view = OpenOnLearn(_stage.Hero);
             var toughness = view.Rows[Toughness];
             var whirlwind = view.Rows[Whirlwind];
             AssertMissing(toughness, "Missing: level 2, 300 gold");
@@ -94,7 +88,7 @@ namespace Pit.Tests.UI
             var group = Sim.CreateGroup(_stage.Hero);
             Sim.SetLevel(_stage.Hero, 5);
             Sim.Give(Sim.Stash, "rare_spellbook", 2);
-            var view = Open(_stage.Hero);
+            var view = OpenOnLearn(_stage.Hero);
             var row = view.Rows[Whirlwind];
             Assert.That(row.Book.text + row.BookCount.text, Is.EqualTo("Rare spellbook 0, stash 2"));
             Assert.That(row.Learn.interactable, Is.True, "in the hub");
@@ -115,8 +109,9 @@ namespace Pit.Tests.UI
         {
             Sim.Gold = 1000;
             Sim.SetLevel(_stage.Hero, 2);
-            var row = Open(_stage.Hero).Rows[PackMule];
-            var other = Open(_stage.Hero).Rows[Toughness];
+            var view = OpenOnLearn(_stage.Hero);
+            var row = view.Rows[PackMule];
+            var other = view.Rows[Toughness];
 
             _stage.Click(row.Learn);
             _stage.Click(row.Learn);
@@ -134,8 +129,9 @@ namespace Pit.Tests.UI
 
             Sim.Learn(_stage.Hero, "pack_mule");
             _stage.Refresh();
-            Assert.That(row.Learn.gameObject.activeSelf, Is.False);
-            Assert.That(row.State.text, Is.EqualTo("Passive"));
+            Assert.That(Shown(view).Select(shown => shown.Name.text), Does.Not.Contain("Pack mule"));
+            Assert.That(view.Rows[PackMule].Name.text, Is.EqualTo("Toughness"), "the next moved up");
+            Assert.That(view.Rows[PackMule].Learn.interactable, Is.True, "and isn't held");
         }
 
         [Test]
@@ -144,47 +140,43 @@ namespace Pit.Tests.UI
             Sim.Gold = 1000;
             var dead = Sim.CreateDeadMember();
 
-            var view = Open(dead);
+            var view = OpenOnLearn(dead);
 
             Assert.That(view.Rows[PackMule].Drawn.HasEverything, Is.True, "precondition");
             AssertMissing(view.Rows[PackMule], "A dead character can't learn skills");
         }
 
         [Test]
-        public void DragKnownActive_SkillPayload_PassiveNotDraggable()
+        public void GridSlot_Drag_SkillPayload_GoesOn()
         {
-            Sim.Gold = 500;
-            Sim.Learn(_stage.Hero, "pack_mule");
             var view = Open(_stage.Hero);
+            var slot = view.ActiveGrid.Slots[0];
             var drag = _stage.Parts.Drag;
 
-            _stage.BeginDrag(view.Rows[BattleCry].Slot);
+            _stage.BeginDrag(slot);
             Assert.That(drag.IsOn, Is.True);
             Assert.That((drag.Payload.Kind, drag.Payload.Character, drag.Payload.SkillId), Is.EqualTo((DragKind.Skill, _stage.Hero, new ContentId("battle_cry"))));
             Assert.That(_stage.Parts.IsDragIconShown, Is.True);
             _stage.Refresh();
             Assert.That(drag.IsOn, Is.True, "it goes on");
-            _stage.DropOn(view.Rows[BattleCry].Slot, view.Rows[PackMule]);
+            _stage.DropOn(slot, view.ActiveGrid);
             Assert.That(drag.IsOn, Is.False);
-
-            _stage.BeginDrag(view.Rows[PackMule].Slot);
-            Assert.That(drag.IsOn, Is.False, "a passive");
-            _stage.BeginDrag(view.Rows[Whirlwind].Slot);
-            Assert.That(drag.IsOn, Is.False, "not known");
         }
 
         [Test]
-        public void SkillDraggedOntoTheBar_TakesTheSlot()
+        public void GridSlot_Drag_PutsActiveSkillOnBar()
         {
             Sim.SetLevel(_stage.Hero, 3);
             Sim.Learn(_stage.Hero, "second_wind");
-            var row = Open(_stage.Hero).Rows[4];
+            var view = Open(_stage.Hero);
+            Assert.That(view.ActiveGrid.Skills[1], Is.EqualTo(new ContentId("second_wind")), "precondition");
+            var slot = view.ActiveGrid.Slots[1];
             Select(_stage.Hero);
             _stage.Click(_stage.BarView.Lock.Padlock.Control);
             _stage.Refresh();
 
-            _stage.BeginDrag(row.Slot);
-            _stage.DropOn(row.Slot, _stage.BarView.Slots[3]);
+            _stage.BeginDrag(slot);
+            _stage.DropOn(slot, _stage.BarView.Slots[3]);
 
             Assert.That(_stage.BarOrders.Sent, Is.EqualTo(new[] { new SentSlot(_stage.Hero, 3, new ContentId("second_wind"), default, false) }));
         }
@@ -192,8 +184,8 @@ namespace Pit.Tests.UI
         [Test]
         public void WindowClosed_DragCalledOff()
         {
-            var row = Open(_stage.Hero).Rows[BattleCry];
-            _stage.BeginDrag(row.Slot);
+            var slot = Open(_stage.Hero).ActiveGrid.Slots[0];
+            _stage.BeginDrag(slot);
 
             _stage.Panel.Windows.Toggle(WindowId.Skills, _stage.Hero);
             Assert.That(IsOpen(WindowId.Skills), Is.False, "precondition");
@@ -232,17 +224,19 @@ namespace Pit.Tests.UI
             var other = Sim.Hire("Mira", "warrior");
             Sim.Gold = 500;
             Sim.Learn(_stage.Hero, "pack_mule");
-            var hers = Open(_stage.Hero);
-            Assert.That(hers.Rows[PackMule].State.gameObject.activeSelf, Is.True, "precondition: known");
+            var hers = OpenOnLearn(_stage.Hero);
+            Assert.That(hers.PassiveGrid.Skills, Is.EqualTo(new[] { new ContentId("pack_mule") }), "precondition: known");
             _stage.Panel.Windows.CloseFocused();
 
             var others = Open(other);
 
             Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Tab, Is.EqualTo(SkillTab.Active), "on Active again");
             Assert.That(others.Frame.Title.text, Is.EqualTo("Skills: Mira"));
-            Assert.That(others.Rows[PackMule].State.gameObject.activeSelf, Is.False);
+            Assert.That(others.PassiveGrid.Skills, Is.Empty);
+            Assert.That(others.Rows[PackMule].Name.text, Is.EqualTo("Pack mule"));
             Assert.That(others.Rows[PackMule].Learn.gameObject.activeSelf, Is.True);
-            Assert.That(others.Scroll.content.anchoredPosition, Is.EqualTo(UnityEngine.Vector2.zero));
+            Assert.That(others.LearnScroll.content.anchoredPosition, Is.EqualTo(UnityEngine.Vector2.zero));
         }
 
         /// <summary>Only the newest opening's controller hears Learn: one order, for its character.</summary>
@@ -252,9 +246,9 @@ namespace Pit.Tests.UI
             var other = Sim.Hire("Mira", "warrior");
             Sim.Gold = 300;
             Sim.SetLevel(other, 2);
-            Open(_stage.Hero);
+            OpenOnLearn(_stage.Hero);
             _stage.Panel.Windows.CloseFocused();
-            var view = Open(other);
+            var view = OpenOnLearn(other);
 
             _stage.Click(view.Rows[Toughness].Learn);
 
@@ -274,6 +268,13 @@ namespace Pit.Tests.UI
         private SkillsView Open(Entity character)
         {
             return _stage.Panel.Open<SkillsView>(WindowId.Skills, character);
+        }
+
+        private SkillsView OpenOnLearn(Entity character)
+        {
+            var view = Open(character);
+            _stage.Click(view.Tabs[(int)SkillTab.Learn]);
+            return view;
         }
 
         private SkillRowView[] Shown(SkillsView view)

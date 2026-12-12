@@ -86,6 +86,29 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The skills window lists a class's skills but its basic attack under their category's header, in the tab of their kind.</summary>
+        [Test]
+        public void Content_ClassAndLearnableSkills_HaveCategoryOfTheirKind()
+        {
+            var active = new[] { SkillCategory.Physical, SkillCategory.Magic, SkillCategory.Buff, SkillCategory.Debuff, SkillCategory.Toggle };
+            var passive = new[] { SkillCategory.Class, SkillCategory.Weapon, SkillCategory.Items };
+            var classes = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().ToList();
+            int count = 0;
+            foreach (var characterClass in classes)
+            {
+                var listed = characterClass.Skills.Where(skill => skill != characterClass.BasicAttack).Concat(characterClass.Learnable.Select(learnable => learnable.Skill!));
+                foreach (var skill in listed)
+                {
+                    Assert.That(skill.IsPassive ? passive : active, Does.Contain(skill.Category), $"{characterClass.name}: {skill.name}");
+                    count++;
+                }
+
+                Assert.That(characterClass.BasicAttack!.Category, Is.EqualTo(SkillCategory.None), $"{characterClass.name}: the basic attack is listed nowhere");
+            }
+
+            Assert.That(count, Is.GreaterThan(0));
+        }
+
         [Test]
         public void EveryShippedLocationAndClass_HasDisplayName()
         {
@@ -152,6 +175,7 @@ namespace Pit.Tests.Content
                 skill.DisplayName = "";
                 skill.Description = "";
                 skill.Icon = null;
+                skill.Category = SkillCategory.None;
             }
 
             foreach (var location in bare.OfType<LocationAsset>())

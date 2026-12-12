@@ -1,25 +1,38 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
+using Pit.UI.Common;
 using Pit.UI.Skills;
 using Pit.UI.Windowing;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 // Unity's Is is NUnit's with AllocatingGCMemory (Is.Not.AllocatingGCMemory comes from the namespace's extension).
 using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI
 {
-    /// <summary>The shipped skills window.</summary>
+    /// <summary>
+    /// The shipped skills window. The warrior of the tests' content knows Battle cry besides its basic attack; the Learn
+    /// tab lists Pack mule, Toughness, Whirlwind and Second wind, in that order, until they are learned.
+    /// </summary>
     public sealed class SkillsViewTests
     {
-        private const int Toughness = 2;
-        private const int Whirlwind = 3;
+        private const int Toughness = 1;
+        private const int Whirlwind = 2;
+        private const int RowPitch = 58;
+        private const int VisibleRows = 6;
+        private const float Pitch = 38f;
         private const string LongName = "A hero with a name far too long for any title it is in";
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
+        private readonly List<Object> _created = new List<Object>();
         private InventoryStage _stage = null!;
         private UiLayout _layout = null!;
 
@@ -35,7 +48,292 @@ namespace Pit.Tests.UI
         [TearDown]
         public void TearDown()
         {
-            _stage.Dispose();
+            _stage?.Dispose();
+            foreach (var asset in _created)
+            {
+                Object.DestroyImmediate(asset);
+            }
+
+            _created.Clear();
+        }
+
+        [Test]
+        public void Opens_OnActiveTab_KnownActiveSkillsByCategory_BasicAttackLeftOut()
+        {
+            Sim.SetLevel(_stage.Hero, 5);
+            Sim.Learn(_stage.Hero, "second_wind");
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            Sim.Learn(_stage.Hero, "whirlwind");
+            var view = Open();
+            var config = _stage.Panel.Ui.Config;
+
+            Assert.That(view.Tab, Is.EqualTo(SkillTab.Active));
+            Assert.That(view.ActiveGrid.gameObject.activeSelf, Is.True);
+            Assert.That(view.PassiveGrid.gameObject.activeSelf || view.LearnScroll.gameObject.activeSelf, Is.False);
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(new[] { "Active", "Passive", "Learn" }));
+            Assert.That(view.Tabs.Select(tab => tab.IsChosen), Is.EqualTo(new[] { true, false, false }));
+            Assert.That(view.TabLabels.Select(label => label.color), Is.EqualTo(new[] { config.TitleColor, config.TextColor, config.TextColor }));
+            var grid = view.ActiveGrid;
+            Assert.That(ShownHeaders(grid), Is.EqualTo(new[] { "Physical", "Buffs" }));
+            Assert.That(grid.Skills, Is.EqualTo(new[] { Id("whirlwind"), Id("battle_cry"), Id("second_wind") }), "the class's order in a category, no basic attack");
+            // Physical's header, its row, then Buffs' header and its row.
+            Assert.That(HeaderAt(grid, 0).anchoredPosition, Is.EqualTo(new Vector2(0f, 0f)));
+            Assert.That(grid.Slots[0].Rect.anchoredPosition, Is.EqualTo(new Vector2(0f, -Pitch)));
+            Assert.That(HeaderAt(grid, 1).anchoredPosition, Is.EqualTo(new Vector2(0f, -2f * Pitch)));
+            Assert.That(grid.Slots[1].Rect.anchoredPosition, Is.EqualTo(new Vector2(0f, -3f * Pitch)));
+            Assert.That(grid.Slots[2].Rect.anchoredPosition, Is.EqualTo(new Vector2(Pitch, -3f * Pitch)));
+            Assert.That(grid.Slots[0].Icon.sprite, Is.SameAs(_stage.Panel.Assets.SkillIcon(Id("whirlwind"))));
+            Assert.That(grid.Headers[0].color, Is.EqualTo(config.TitleColor));
+        }
+
+        [Test]
+        public void ActiveTab_CategoryWithoutKnownSkill_Hidden()
+        {
+            var view = Open();
+
+            Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Buffs" }));
+            Assert.That(view.ActiveGrid.Skills, Is.EqualTo(new[] { Id("battle_cry") }));
+            Assert.That(view.ActiveGrid.Slots.Count(slot => slot.gameObject.activeSelf), Is.EqualTo(1));
+            Assert.That(view.PassiveGrid.Skills, Is.Empty, "nothing passive known yet");
+            Assert.That(ShownHeaders(view.PassiveGrid), Is.Empty);
+        }
+
+        [Test]
+        public void PassiveTab_KnownPassivesByCategory_NotDraggable()
+        {
+            Sim.Gold = 1000;
+            Sim.SetLevel(_stage.Hero, 2);
+            Sim.Learn(_stage.Hero, "pack_mule");
+            Sim.Learn(_stage.Hero, "toughness");
+            var view = Open();
+
+            ShowTab(view, SkillTab.Passive);
+
+            Assert.That(view.PassiveGrid.gameObject.activeSelf, Is.True);
+            Assert.That(view.ActiveGrid.gameObject.activeSelf, Is.False);
+            Assert.That(ShownHeaders(view.PassiveGrid), Is.EqualTo(new[] { "Class", "Items" }));
+            Assert.That(view.PassiveGrid.Skills, Is.EqualTo(new[] { Id("toughness"), Id("pack_mule") }));
+            _stage.BeginDrag(view.PassiveGrid.Slots[0]);
+            Assert.That(_stage.Parts.Drag.IsOn, Is.False);
+        }
+
+        [Test]
+        public void LearnTab_OnlyNotKnownLearnable_RowsWithNeedsAndLearn()
+        {
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+
+            Assert.That(Names(view), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }), "not Battle cry, which is known");
+            Assert.That(ShownRows(view).Select(row => row.Learn.gameObject.activeSelf && row.Needs.activeSelf), Has.All.True);
+            Assert.That(view.NothingToLearn.gameObject.activeSelf, Is.False);
+
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            _stage.Refresh();
+            Assert.That(Names(view), Is.EqualTo(new[] { "Toughness", "Whirlwind", "Second wind" }));
+        }
+
+        [Test]
+        public void LearnTab_NothingLeft_SaysSo()
+        {
+            Sim.Gold = 1000;
+            Sim.SetLevel(_stage.Hero, 5);
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            foreach (var skill in new[] { "pack_mule", "toughness", "whirlwind", "second_wind" })
+            {
+                Sim.Learn(_stage.Hero, skill);
+            }
+
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+
+            Assert.That(ShownRows(view), Is.Empty);
+            Assert.That(view.NothingToLearn.gameObject.activeSelf, Is.True);
+            Assert.That(view.NothingToLearn.text, Is.EqualTo("Nothing left to learn."));
+            _layout.LayOut();
+            Assert.That(_layout.IsInside(view.LearnScroll.viewport, view.NothingToLearn), Is.True);
+        }
+
+        [Test]
+        public void Learned_LeavesLearnTab_AppearsInItsCategory()
+        {
+            Sim.SetLevel(_stage.Hero, 5);
+            Sim.Give(_stage.Hero, "rare_spellbook", 1);
+            var view = Open();
+            Assert.That(Names(view), Does.Contain("Whirlwind"), "precondition");
+
+            Sim.Learn(_stage.Hero, "whirlwind");
+            _stage.Refresh();
+
+            Assert.That(Names(view), Does.Not.Contain("Whirlwind"));
+            Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Physical", "Buffs" }));
+            Assert.That(view.ActiveGrid.Skills.First(), Is.EqualTo(Id("whirlwind")));
+        }
+
+        [Test]
+        public void GridSlot_Hover_ShowsSkillTooltip()
+        {
+            var view = Open();
+            var slot = view.ActiveGrid.Slots[0];
+            var tooltip = _stage.Parts.Tooltip;
+            var assets = _stage.Panel.Assets;
+
+            _stage.Panel.Hover(slot);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
+            Assert.That(tooltip.Description.text, Is.EqualTo($"{assets.SkillDescription(Id("battle_cry"))}\nAttack +20% for 10 s\nRadius 6\nCooldown 15 s"));
+            _stage.Panel.Leave(slot);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+
+            // Gone with its tab.
+            _stage.Panel.Hover(slot);
+            ShowTab(view, SkillTab.Learn);
+            Assert.That(tooltip.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void TabSwitch_KeptWhileOpen_ReopenStartsOnActive()
+        {
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            Assert.That(view.Tab, Is.EqualTo(SkillTab.Learn));
+            Assert.That(view.LearnScroll.gameObject.activeSelf, Is.True);
+            Assert.That(view.ActiveGrid.gameObject.activeSelf || view.PassiveGrid.gameObject.activeSelf, Is.False);
+            Assert.That(view.Tabs.Select(tab => tab.IsChosen), Is.EqualTo(new[] { false, false, true }));
+            // The chosen tab stands on the list, joining it; the others one pixel higher.
+            Assert.That(view.Tabs.Select(tab => ((RectTransform)tab.transform).anchoredPosition.y), Is.EqualTo(new[] { 1f, 1f, 0f }));
+            Assert.That(view.Tabs.Select(tab => tab.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None), "a click doesn't leave it selected");
+
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            _stage.Refresh();
+            Assert.That(view.Tab, Is.EqualTo(SkillTab.Learn), "kept over a new snapshot");
+
+            _stage.Panel.Windows.CloseFocused();
+            var reopened = Open();
+            Assert.That(reopened, Is.SameAs(view), "the pooled view");
+            Assert.That(reopened.Tab, Is.EqualTo(SkillTab.Active));
+            Assert.That(reopened.ActiveGrid.gameObject.activeSelf, Is.True);
+            Assert.That(reopened.LearnScroll.gameObject.activeSelf, Is.False);
+            Assert.That(reopened.Tabs.Select(tab => tab.IsChosen), Is.EqualTo(new[] { true, false, false }));
+        }
+
+        [Test]
+        public void ManyKnownSkills_GridScrollsByWholeUnits_HeadersOnePitch()
+        {
+            const int Drills = 40;
+            var content = new TestContent().Create();
+            var catalog = Catalog();
+            var warrior = content.Classes.Find(characterClass => characterClass.Key == "warrior");
+            for (int i = 0; i < Drills; i++)
+            {
+                string key = $"drill{i}";
+                content.Skills.Add(new SkillDefinition { Key = key, Target = SkillTarget.Self, CooldownTicks = 10 });
+                warrior.Skills.Add(key);
+                var skill = ScriptableObject.CreateInstance<SkillAsset>();
+                skill.name = key;
+                skill.DisplayName = $"Drill {i}";
+                skill.Target = SkillTarget.Self;
+                skill.Category = i < Drills / 2 ? SkillCategory.Physical : SkillCategory.Magic;
+                _created.Add(skill);
+                catalog.Assets.Add(skill);
+            }
+
+            Restage(catalog, content);
+            var view = Open();
+            var grid = view.ActiveGrid;
+            _layout.LayOut();
+
+            Assert.That(ShownHeaders(grid), Is.EqualTo(new[] { "Physical", "Magic", "Buffs" }));
+            Assert.That(grid.Skills.Count, Is.EqualTo(Drills + 1));
+            Assert.That(grid.Pitch, Is.EqualTo(Pitch));
+            Assert.That(grid.Columns, Is.EqualTo(8));
+            Assert.That(grid.Scroll.Step, Is.EqualTo(Pitch));
+            Assert.That(HeaderAt(grid, 0).rect.height, Is.EqualTo(Pitch), "a header is one unit");
+            var viewport = grid.Scroll.viewport.rect.height;
+            var height = grid.Scroll.content.rect.height;
+            Assert.That(viewport % Pitch, Is.Zero, "whole units shown");
+            // Physical: a header and 3 rows; Magic too; Buffs a header and a row.
+            Assert.That(height, Is.EqualTo(10 * Pitch));
+            Assert.That(height, Is.GreaterThan(viewport), "it scrolls");
+            Assert.That(grid.Slots[8].Rect.anchoredPosition, Is.EqualTo(new Vector2(0f, -2f * Pitch)), "8 a row");
+
+            ExecuteEvents.Execute(grid.Scroll.gameObject, new PointerEventData(null) { scrollDelta = new Vector2(0f, -6f) }, ExecuteEvents.scrollHandler);
+            float moved = grid.Scroll.content.anchoredPosition.y;
+            Assert.That(moved, Is.GreaterThan(0f));
+            Assert.That(moved % Pitch, Is.Zero);
+            grid.Scroll.verticalScrollbar.value = 0.37f;
+            Assert.That(grid.Scroll.content.anchoredPosition.y % Pitch, Is.Zero);
+        }
+
+        [Test]
+        public void KnownSkillWithoutCategory_UnderOtherLast()
+        {
+            var catalog = Catalog();
+            int index = catalog.Assets.FindIndex(asset => asset.name == "battle_cry");
+            var cry = (SkillAsset)Object.Instantiate(catalog.Assets[index]);
+            cry.name = "battle_cry";
+            cry.Category = SkillCategory.None;
+            _created.Add(cry);
+            catalog.Assets[index] = cry;
+            Restage(catalog, null);
+            Sim.SetLevel(_stage.Hero, 3);
+            Sim.Learn(_stage.Hero, "second_wind");
+
+            var view = Open();
+
+            Assert.That(ShownHeaders(view.ActiveGrid), Is.EqualTo(new[] { "Buffs", "Other" }));
+            Assert.That(view.ActiveGrid.Skills, Is.EqualTo(new[] { Id("second_wind"), Id("battle_cry") }));
+        }
+
+        [TestCase(1366f, 768f)]
+        [TestCase(960f, 540f)]
+        public void LearnTab_SixRowsVisible_WindowFitsAt1366(float width, float height)
+        {
+            Sim.EntityManager.SetComponentData(_stage.Hero, new CharacterName { Value = LongName });
+            ((RectTransform)_stage.Panel.Ui.Canvas.transform).sizeDelta = new Vector2(width, height);
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            _layout.LayOut();
+
+            Assert.That(((RectTransform)view.transform).rect.height, Is.EqualTo(401f));
+            Assert.That(_layout.IsInside(_stage.Panel.Ui.Canvas, view), Is.True, "on the screen");
+            Assert.That(view.LearnScroll.viewport.rect.height, Is.EqualTo(VisibleRows * RowPitch - 2f), "six rows");
+            foreach (var part in new Component[] { view.LearnScroll, view.ActiveGrid, view.PassiveGrid })
+            {
+                Assert.That(_layout.IsInside(view, part), Is.True, part.name);
+            }
+
+            foreach (var tab in view.Tabs)
+            {
+                Assert.That(_layout.IsInside(view, tab), Is.True, tab.name);
+                Assert.That(_layout.BoundsOf(tab).yMin, Is.GreaterThanOrEqualTo(_layout.BoundsOf(view.LearnScroll).yMax - (1f * UiStage.Scale) - 0.01f), "over the list, the chosen one into its edge");
+            }
+        }
+
+        [Test]
+        public void Forget_BackToActive_EveryScrollRewound_GridsDrawnAnew()
+        {
+            var view = Open();
+            ShowTab(view, SkillTab.Learn);
+            view.ActiveGrid.Scroll.content.anchoredPosition = new Vector2(0f, Pitch);
+            view.LearnScroll.content.anchoredPosition = new Vector2(0f, RowPitch);
+            view.ActiveGrid.Slots[0].Icon.sprite = null;
+            view.ActiveGrid.Headers[0].SetText("?");
+
+            view.Forget();
+
+            Assert.That(view.Tab, Is.EqualTo(SkillTab.Active));
+            Assert.That(view.ActiveGrid.Scroll.content.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(view.PassiveGrid.Scroll.content.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(view.LearnScroll.content.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(view.ActiveGrid.Skills, Is.Empty);
+            Assert.That(view.ActiveGrid.Slots.Any(slot => slot.gameObject.activeSelf), Is.False);
+            Assert.That(view.ActiveGrid.Headers.Any(header => header.transform.parent.gameObject.activeSelf), Is.False);
+
+            var reopened = Reopen(view);
+            Assert.That(reopened.ActiveGrid.Slots[0].Icon.sprite, Is.Not.Null, "drawn anew");
+            Assert.That(reopened.ActiveGrid.Headers[0].text, Is.EqualTo("Buffs"));
         }
 
         [Test]
@@ -46,6 +344,8 @@ namespace Pit.Tests.UI
             view.Rows[0].Name.SetText("?");
             view.Rows[0].Slot.Icon.sprite = null;
             view.Rows[Toughness].Level.color = Color.magenta;
+            view.ActiveGrid.Slots[0].Icon.sprite = null;
+            view.ActiveGrid.Headers[0].SetText("?");
 
             _stage.Refresh();
             // One row's change writes that row; another gold that changes no row, none.
@@ -58,6 +358,8 @@ namespace Pit.Tests.UI
             Assert.That(view.Rows[0].Name.text, Is.EqualTo("?"));
             Assert.That(view.Rows[0].Slot.Icon.sprite == null, Is.True);
             Assert.That(view.Rows[Toughness].Level.color, Is.EqualTo(Color.magenta));
+            Assert.That(view.ActiveGrid.Slots[0].Icon.sprite == null, Is.True);
+            Assert.That(view.ActiveGrid.Headers[0].text, Is.EqualTo("?"));
         }
 
         [Test]
@@ -66,25 +368,41 @@ namespace Pit.Tests.UI
             Sim.EntityManager.SetComponentData(_stage.Hero, new CharacterName { Value = LongName });
             ((RectTransform)_stage.Panel.Ui.Canvas.transform).sizeDelta = _smallestCanvas;
             var view = Open();
+            ShowTab(view, SkillTab.Learn);
             _layout.LayOut();
 
             Assert.That(_layout.IsInside(_stage.Panel.Ui.Canvas, view), Is.True, "on the screen");
-            Assert.That(_layout.IsInside(view, view.Scroll), Is.True);
+            Assert.That(_layout.IsInside(view, view.LearnScroll), Is.True);
             Assert.That(_layout.BoundsOf(view.Frame.Title).xMax, Is.LessThan(_layout.BoundsOf(view.Frame.CloseButton).xMin));
-            Assert.That(_layout.BoundsOf(view.Scroll.viewport).Overlaps(_layout.BoundsOf(view.Scroll.verticalScrollbar)), Is.False);
-            var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToArray();
-            Assert.That(rows, Has.Length.EqualTo(5), "precondition");
+            Assert.That(_layout.BoundsOf(view.LearnScroll.viewport).Overlaps(_layout.BoundsOf(view.LearnScroll.verticalScrollbar)), Is.False);
+            var rows = ShownRows(view);
+            Assert.That(rows, Has.Length.EqualTo(4), "precondition");
             foreach (var row in rows)
             {
-                Assert.That(_layout.IsInside(view.Scroll.viewport, row), Is.True, "all of the class's skills at once");
+                Assert.That(_layout.IsInside(view.LearnScroll.viewport, row), Is.True, "all of the class's skills at once");
                 Assert.That(rows.Count(other => _layout.BoundsOf(other).Overlaps(_layout.BoundsOf(row))), Is.EqualTo(1), "no two overlap");
-                foreach (var part in new Component[] { row.Slot, row.Name, row.Description, row.Learn, row.State })
+                foreach (var part in new Component[] { row.Slot, row.Name, row.Description, row.Learn })
                 {
                     Assert.That(_layout.IsInside(row, part), Is.True, part.name);
                 }
 
                 Assert.That(row.Description.preferredHeight, Is.LessThanOrEqualTo(row.Description.rectTransform.rect.height), row.Name.text);
                 AssertWhole(_layout.BoundsIn(view, row), row.Name.text);
+            }
+
+            ShowTab(view, SkillTab.Active);
+            _layout.LayOut();
+            var grid = view.ActiveGrid;
+            Assert.That(_layout.BoundsOf(grid.Scroll.viewport).Overlaps(_layout.BoundsOf(grid.Scroll.verticalScrollbar)), Is.False);
+            var header = HeaderAt(grid, 0);
+            Assert.That(_layout.IsInside(grid.Scroll.viewport, header), Is.True);
+            Assert.That(_layout.IsInside(grid.Scroll.viewport, grid.Slots[0]), Is.True);
+            AssertWhole(_layout.BoundsIn(view, grid.Slots[0]), "slot");
+            AssertWhole(_layout.BoundsIn(view, grid.Headers[0]), "header");
+            foreach (var label in view.TabLabels)
+            {
+                AssertWhole(_layout.BoundsIn(view, label), label.text);
+                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(label.rectTransform.rect.width), label.text);
             }
         }
 
@@ -93,6 +411,7 @@ namespace Pit.Tests.UI
         public void Description_InTwoLines_ThenCut(string description, bool isCut)
         {
             var view = Open();
+            ShowTab(view, SkillTab.Learn);
             var row = view.Rows[Toughness];
             row.Description.SetText(description);
             _layout.LayOut();
@@ -102,7 +421,7 @@ namespace Pit.Tests.UI
             Assert.That(text.lineCount, Is.EqualTo(2));
             Assert.That(text.lineInfo[0].baseline - text.lineInfo[1].baseline, Is.EqualTo(12f).Within(0.01f));
             Assert.That(row.Description.isTextTruncated, Is.EqualTo(isCut));
-            Assert.That(text.characterInfo[text.lineInfo[1].lastVisibleCharacterIndex].character, Is.EqualTo(isCut ? '\u2026' : '.'));
+            Assert.That(text.characterInfo[text.lineInfo[1].lastVisibleCharacterIndex].character, Is.EqualTo(isCut ? '…' : '.'));
             Assert.That(_layout.IsInside(row, row.Description), Is.True);
             Assert.That(_layout.BoundsOf(row.Description).Overlaps(_layout.BoundsOf(row.Learn)), Is.False);
         }
@@ -113,6 +432,7 @@ namespace Pit.Tests.UI
         {
             Sim.SetLevel(_stage.Hero, 2);
             var view = Open();
+            ShowTab(view, SkillTab.Learn);
             var config = _stage.Panel.Ui.Config;
             var gold = view.Rows[Toughness];
             Assert.That(gold.Level.text, Is.EqualTo("Level 2"));
@@ -145,7 +465,7 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             _layout.LayOut();
             Assert.That(book.Book.rectTransform.rect.width, Is.LessThan(book.Book.preferredWidth));
-            Assert.That(book.Book.overflowMode, Is.EqualTo(TMPro.TextOverflowModes.Ellipsis));
+            Assert.That(book.Book.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
             Assert.That(_layout.BoundsOf(book.BookCount).xMax, Is.LessThan(_layout.BoundsOf(book.Learn).xMin));
         }
 
@@ -153,12 +473,13 @@ namespace Pit.Tests.UI
         public void RowUnderPointer_TellsTheSkill()
         {
             var view = Open();
+            ShowTab(view, SkillTab.Learn);
             var row = view.Rows[0];
             var tooltip = _stage.Parts.Tooltip;
 
             _stage.Panel.Hover(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(tooltip.Name.text, Is.EqualTo("Battle cry"));
+            Assert.That(tooltip.Name.text, Is.EqualTo("Pack mule"));
             Assert.That(tooltip.Description.text, Does.StartWith(row.Description.text + "\n"));
             _stage.Panel.Leave(row);
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
@@ -177,14 +498,12 @@ namespace Pit.Tests.UI
         public void SkillTooltip_DescriptionThenFactsThenMore()
         {
             var view = Open();
+            ShowTab(view, SkillTab.Learn);
             var tooltip = _stage.Panel.Parts.Tooltip;
             var assets = _stage.Panel.Assets;
 
-            _stage.Panel.Hover(view.Rows[0]);
-            Assert.That(tooltip.Description.text, Is.EqualTo($"{assets.SkillDescription(new ContentId("battle_cry"))}\nAttack +20% for 10 s\nRadius 6\nCooldown 15 s"));
-
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(new ContentId("toughness"))}\nHealth +10%\nLevel 2"));
+            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nHealth +10%\nLevel 2"));
         }
 
         [Test]
@@ -196,7 +515,7 @@ namespace Pit.Tests.UI
             RefreshFrames(window, 10);
             Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
 
-            _stage.BeginDrag(view.Rows[0].Slot);
+            _stage.BeginDrag(view.ActiveGrid.Slots[0]);
             RefreshFrames(window, 1);
             Assert.That(_stage.Parts.Drag.IsOn, Is.True, "precondition");
             Assert.That(() => RefreshFrames(window, 60), Is.Not.AllocatingGCMemory());
@@ -218,6 +537,64 @@ namespace Pit.Tests.UI
         private SkillsView Open()
         {
             return _stage.Panel.Open<SkillsView>(WindowId.Skills, _stage.Hero);
+        }
+
+        /// <summary>Its next opening, as the stack does it: forgotten, then made again.</summary>
+        private SkillsView Reopen(SkillsView view)
+        {
+            _stage.Panel.Windows.CloseFocused();
+            var reopened = Open();
+            Assert.That(reopened, Is.SameAs(view), "the pooled view");
+            return reopened;
+        }
+
+        private void ShowTab(SkillsView view, SkillTab tab)
+        {
+            _stage.Click(view.Tabs[(int)tab]);
+        }
+
+        /// <summary>A catalog of its own, with the shipped assets in it, that a test may change.</summary>
+        private ContentCatalog Catalog()
+        {
+            var shipped = new ShippedContent().LoadCatalog();
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            catalog.Assets = new List<ScriptableObject>(shipped.Assets);
+            _created.Add(catalog);
+            return catalog;
+        }
+
+        private void Restage(ContentCatalog catalog, ContentDefinitions? content)
+        {
+            _stage.Dispose();
+            // A stage that fails to be made leaves nothing for the tear down to dispose again.
+            _stage = null!;
+            _stage = new InventoryStage(catalog: catalog, content: content);
+            _layout = new UiLayout(_stage.Panel.Ui.Canvas);
+        }
+
+        private string[] ShownHeaders(SkillGridView grid)
+        {
+            return grid.Headers.Where(header => header.transform.parent.gameObject.activeSelf).Select(header => header.text).ToArray();
+        }
+
+        private RectTransform HeaderAt(SkillGridView grid, int index)
+        {
+            return (RectTransform)grid.Headers[index].transform.parent;
+        }
+
+        private SkillRowView[] ShownRows(SkillsView view)
+        {
+            return view.Rows.Where(row => row.gameObject.activeSelf).ToArray();
+        }
+
+        private string[] Names(SkillsView view)
+        {
+            return ShownRows(view).Select(row => row.Name.text).ToArray();
+        }
+
+        private ContentId Id(string key)
+        {
+            return new ContentId(key);
         }
 
         private void AssertWhole(Rect place, string what)

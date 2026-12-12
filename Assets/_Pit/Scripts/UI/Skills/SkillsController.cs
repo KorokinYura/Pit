@@ -80,10 +80,9 @@ namespace Pit.UI.Skills
             _view.Draw(_skills.Snapshot, _sent);
         }
 
-        private void StartDrag(SkillRowView row)
+        private void StartDrag(ContentId skill, SlotView slot)
         {
-            var skill = row.Drawn.Skill;
-            _drag.Start(this, row.Slot.gameObject, new DragPayload(Character, skill), _assets.SkillIcon(skill));
+            _drag.Start(this, slot.gameObject, new DragPayload(Character, skill), _assets.SkillIcon(skill));
         }
 
         private bool IsUsable(ContentId skill)

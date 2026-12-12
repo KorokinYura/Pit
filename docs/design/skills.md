@@ -5,6 +5,7 @@
 - **Active skills:** attacks, heals, buffs and debuffs, used by the player or by autobattle. **[Yura]**
 - **Passive skills:** a few stats, a utility (for example more inventory slots), or an upgrade of one active skill (for example two hits instead of one, or area damage; planned, see below). **[Yura]**
 - Content: `Assets/_Pit/Content/Skills/` (target, range, cooldown, damage percent and kind, effect and its chance, heal, passive modifiers, inventory bonus).
+- **Categories [Yura, 2026-12-12]:** each skill a character can know has a category, how the skills window groups it under a header: active skills Physical, Magic, Buffs, Debuffs or Toggles; passive ones Class, Weapon or Items (see interface, Character windows). **[builder]** It is a presentation field of the skill asset (`Category`), like its name: no rule reads it. The basic attack, enemies' skills and consumables' use skills have none.
 
 ## Learning
 

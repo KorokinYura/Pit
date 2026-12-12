@@ -45,9 +45,10 @@ namespace Pit.Tests.Support
         /// <param name="hasWindows">The shipped windows can be opened.</param>
         /// <param name="hasEnhancement">So can the enhancement window.</param>
         /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
-        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null)
+        /// <param name="content">The simulation's content; null for the test content.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null)
         {
-            Sim = new SimTestWorld(decisions: false, ticks: 1);
+            Sim = new SimTestWorld(content, decisions: false, ticks: 1);
             try
             {
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });

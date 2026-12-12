@@ -161,6 +161,31 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<SkillsView>(), Is.Not.Null);
         }
 
+        /// <summary>The tabs are the kit's tab sprites; the two grids scroll by one slot pitch, the Learn list by a row.</summary>
+        [Test]
+        public void SkillsWindow_TabsAndGrids()
+        {
+            var view = Config().WindowPrefabs.Single(window => window.Id == WindowId.Skills).Prefab.GetComponent<SkillsView>();
+
+            Assert.That(view.Tabs, Has.Length.EqualTo(3));
+            Assert.That(view.TabLabels, Has.Length.EqualTo(3));
+            foreach (var tab in view.Tabs)
+            {
+                Assert.That((tab.Plain.name, tab.Chosen.name, tab.spriteState.highlightedSprite.name), Is.EqualTo(("tab", "tab_active", "tab_hover")), tab.name);
+                Assert.That(((RectTransform)tab.transform).rect.size, Is.EqualTo(new Vector2(72f, 16f)), tab.name);
+            }
+
+            foreach (var grid in new[] { view.ActiveGrid, view.PassiveGrid })
+            {
+                Assert.That((grid.Pitch, grid.Columns, grid.Scroll.Step), Is.EqualTo((38f, 8, 38f)), grid.name);
+                Assert.That(grid.HeaderTemplate.gameObject.activeSelf || grid.SlotTemplate.gameObject.activeSelf, Is.False, "templates are hidden");
+                Assert.That(grid.HeaderTemplate.GetComponentInChildren<UnityEngine.UI.Image>(true).sprite.name, Is.EqualTo("category_line"));
+            }
+
+            Assert.That(view.LearnScroll.Step, Is.EqualTo(58f));
+            Assert.That(((RectTransform)view.transform).rect.height, Is.EqualTo(401f));
+        }
+
         [Test]
         public void StatsWindow_IsShipped()
         {
@@ -288,8 +313,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<SkillsView>() != null)
             {
-                // The frame and its title, the list, its gaps too, and its scrollbar's track.
-                return new[] { "SkillsWindow", "TitleBand", "List", "Scrollbar" };
+                // The frame and its title, the three tabs' lists (Learn's is List), their gaps too, and their scrollbars' tracks.
+                return new[] { "SkillsWindow", "TitleBand", "List", "Scrollbar", "Active", "Scrollbar", "Passive", "Scrollbar" };
             }
 
             if (prefab.GetComponent<EnhancementView>() != null)
