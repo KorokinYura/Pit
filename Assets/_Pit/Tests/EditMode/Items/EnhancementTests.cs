@@ -189,7 +189,7 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void NormalScroll_Failure_DestroysItemGivesCrystals()
+        public void Break_WornItem_CrystalsIntoWearersBag()
         {
             using var sim = new SimTestWorld(seed: FailingSeed);
             sim.SetSingleton(Rules(1000, 1));
@@ -203,12 +203,87 @@ namespace Pit.Tests.Items
 
             Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).IsEmpty, Is.True);
             Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
-            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "crystal", 3);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0), "nothing in the stash");
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
             var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
             Assert.That(enhanced.Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
             Assert.That(enhanced.ItemId, Is.EqualTo(new ContentId("iron_sword")));
-            Assert.That(enhanced.CrystalCount, Is.EqualTo(3));
+            Assert.That((enhanced.BagCrystalCount, enhanced.StashCrystalCount), Is.EqualTo((3, 0)));
+        }
+
+        /// <summary>A broken bag item frees its own slot first, so the crystals land there.</summary>
+        [Test]
+        public void Break_CharactersBagItem_CrystalsIntoItsBag()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.SetSingleton(Rules(1));
+            var hero = sim.Hire("a", "warrior");
+            sim.Give(hero, "weapon_scroll", 2);
+            sim.Give(hero, "iron_sword", 1);
+            sim.Give(hero, "leather_cap", 18);
+
+            sim.Enhance(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
+
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "crystal", 3);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "weapon_scroll", 1);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That((enhanced.BagCrystalCount, enhanced.StashCrystalCount), Is.EqualTo((3, 0)));
+        }
+
+        [Test]
+        public void Break_WornItem_BagFull_CrystalsStackOnExisting_RestToStash()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.SetSingleton(Rules(1));
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Give(hero, "weapon_scroll", 2);
+            sim.Put(sim.InventoryOf(hero), 1, "crystal", 998);
+            sim.Give(hero, "leather_cap", 18);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            AssertSlot(sim, sim.InventoryOf(hero), 1, "crystal", 999);
+            AssertSlot(sim, Stash(sim), 0, "crystal", 2);
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That((enhanced.BagCrystalCount, enhanced.StashCrystalCount), Is.EqualTo((1, 2)));
+        }
+
+        [Test]
+        public void Break_WornItem_BagFullNoCrystalStack_AllToStash_EventSaysSo()
+        {
+            using var sim = new SimTestWorld(seed: FailingSeed);
+            sim.SetSingleton(Rules(1));
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "iron_sword", MainHand);
+            sim.Give(hero, "weapon_scroll", 2);
+            sim.Give(hero, "leather_cap", 19);
+
+            sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
+
+            Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "weapon_scroll", 1);
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That(enhanced.Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
+            Assert.That((enhanced.BagCrystalCount, enhanced.StashCrystalCount), Is.EqualTo((0, 3)));
+        }
+
+        [Test]
+        public void Break_StashItem_CrystalsToStash()
+        {
+            using var sim = StashWith("iron_sword", 1, "weapon_scroll", 2, FailingSeed);
+            sim.SetSingleton(Rules(1));
+            var hero = sim.Hire("a", "warrior");
+
+            sim.Enhance(Stash(sim), 0, Stash(sim), 1);
+
+            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(hero).AsNativeArray().ToArray().All(slot => slot.IsEmpty), Is.True, "no character's bag");
+            var enhanced = sim.GetSingleton<ItemEnhancedEvent>();
+            Assert.That((enhanced.BagCrystalCount, enhanced.StashCrystalCount), Is.EqualTo((0, 3)));
         }
 
         [Test]
@@ -223,7 +298,7 @@ namespace Pit.Tests.Items
             sim.Enhance(sim.EquipmentOf(hero), MainHand, sim.InventoryOf(hero), 0);
 
             Assert.That(Get(sim, sim.EquipmentOf(hero), MainHand).IsEmpty, Is.True);
-            AssertSlot(sim, Stash(sim), 0, "crystal", 6);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "crystal", 6);
             Assert.That(Stats(sim, hero).Attack, Is.EqualTo(12));
         }
 
@@ -241,7 +316,8 @@ namespace Pit.Tests.Items
             sim.Enhance(Stash(sim), 0, Stash(sim), 1);
 
             Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
-            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().CrystalCount, Is.EqualTo(0));
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().BagCrystalCount, Is.EqualTo(0));
+            Assert.That(sim.GetSingleton<ItemEnhancedEvent>().StashCrystalCount, Is.EqualTo(0));
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
@@ -457,7 +533,7 @@ namespace Pit.Tests.Items
         }
 
         [Test]
-        public void Enhance_InLocation_NormalScrollFails_CrystalsToStash()
+        public void Break_InLocation_CrystalsIntoBag()
         {
             using var sim = new SimTestWorld(seed: FailingSeed);
             sim.DisableDecisions();
@@ -469,8 +545,8 @@ namespace Pit.Tests.Items
             sim.Enhance(sim.InventoryOf(hero), 0, sim.InventoryOf(hero), 1);
 
             Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Destroyed));
-            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
-            AssertSlot(sim, Stash(sim), 0, "crystal", 3);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "crystal", 3);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.EqualTo(0));
         }
 
         /// <summary>In a location the living enhance and the dead don't, with a scroll of their own or the stash's.</summary>

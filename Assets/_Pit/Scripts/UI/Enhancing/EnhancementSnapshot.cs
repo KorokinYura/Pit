@@ -18,6 +18,9 @@ namespace Pit.UI.Enhancing
         /// <summary>The item to enhance.</summary>
         public SlotItem Item { get; private set; }
 
+        /// <summary>The item is the stash's, so its crystals go there when it breaks; a character's go to its bag.</summary>
+        public bool IsStashItem { get; private set; }
+
         public int MaxLevel { get; private set; }
 
         /// <summary>The next attempt's; 0 when there can be none.</summary>
@@ -60,10 +63,11 @@ namespace Pit.UI.Enhancing
             return isChanged;
         }
 
-        internal bool SetItem(in SlotItem item, int maxLevel, int chancePermille)
+        internal bool SetItem(in SlotItem item, bool isStashItem, int maxLevel, int chancePermille)
         {
-            bool isChanged = !item.Equals(Item) || maxLevel != MaxLevel || chancePermille != ChancePermille;
+            bool isChanged = !item.Equals(Item) || isStashItem != IsStashItem || maxLevel != MaxLevel || chancePermille != ChancePermille;
             Item = item;
+            IsStashItem = isStashItem;
             MaxLevel = maxLevel;
             ChancePermille = chancePermille;
             return isChanged;

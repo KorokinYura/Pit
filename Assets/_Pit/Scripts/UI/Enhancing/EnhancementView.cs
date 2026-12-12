@@ -68,6 +68,7 @@ namespace Pit.UI.Enhancing
         private readonly List<BonusRowView> _bonuses = new List<BonusRowView>();
         private readonly List<ScrollChoiceView> _scrolls = new List<ScrollChoiceView>();
         private readonly StringBuilder _number = new StringBuilder();
+        private readonly EnhancementWords _words = new EnhancementWords();
         private UiConfig _config = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
@@ -260,7 +261,7 @@ namespace Pit.UI.Enhancing
                 return "It can't fail.";
             }
 
-            return shown.IsRisky ? "If it fails, the item breaks; its crystals go to the stash." : "If it fails, the item stays.";
+            return shown.IsRisky ? _words.Risk(shown.IsStashItem) : "If it fails, the item stays.";
         }
 
         private void DrawBonuses(EnhancementSnapshot shown)
@@ -367,7 +368,7 @@ namespace Pit.UI.Enhancing
             Result.SetText(line.Kind switch
             {
                 EnhancementLineKind.Enhanced => $"Enhanced to +{line.Level}.",
-                EnhancementLineKind.Broken => "The item broke.",
+                EnhancementLineKind.Broken => _words.Broken(line.BagCrystals, line.StashCrystals),
                 EnhancementLineKind.Kept => "Failed; the item stays.",
                 _ => line.Reason ?? "",
             });

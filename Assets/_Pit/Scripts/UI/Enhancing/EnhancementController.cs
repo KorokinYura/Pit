@@ -213,7 +213,7 @@ namespace Pit.UI.Enhancing
                 _line = result.Outcome switch
                 {
                     EnhanceOutcome.Succeeded => new EnhancementLine(EnhancementLineKind.Enhanced, result.Level),
-                    EnhanceOutcome.Destroyed => new EnhancementLine(EnhancementLineKind.Broken),
+                    EnhanceOutcome.Destroyed => new EnhancementLine(result.BagCrystalCount, result.StashCrystalCount),
                     _ => new EnhancementLine(EnhancementLineKind.Kept),
                 };
                 isSame &= result.Outcome != EnhanceOutcome.Destroyed;
