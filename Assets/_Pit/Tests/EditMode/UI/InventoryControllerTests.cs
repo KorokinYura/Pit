@@ -395,7 +395,7 @@ namespace Pit.Tests.UI
             Select(_stage.Hero);
             _stage.Hover(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(_stage.Parts.Tooltip.Description.text, Does.Contain("Right click: equip"));
+            Assert.That(_stage.Parts.Tooltip.Description.text, Is.EqualTo("Attack +6"), "the short tooltip");
 
             Click(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
@@ -558,6 +558,10 @@ namespace Pit.Tests.UI
             Assert.That(Front(), Is.EqualTo("Inventory: Mira"));
             PressKey(input, Key.I);
             Assert.That(Front(), Is.EqualTo("Inventory: Bran"), "the selected one's comes to the front");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.False, "Tab as I");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.True);
             PressKey(input, Key.I);
             Assert.That(IsOpen(_stage.Hero), Is.False);
 
@@ -586,7 +590,9 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             input.Focus(groups.Create.Name.Field);
             PressKey(input, Key.I);
-            Assert.That(IsOpen(_stage.Hero), Is.False, "it is typed");
+            Assert.That(IsOpen(_stage.Hero), Is.False, "I is typed");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.False, "Tab is typed");
         }
 
         [Test]

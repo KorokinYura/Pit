@@ -27,15 +27,18 @@ namespace Pit.UI.Common
         public Image Lock = null!;
         [Tooltip("Over the frame of a slot that would take what is dragged.")]
         public Image Lit = null!;
-        [Tooltip("The count, or an enhanced item's +N.")]
+        [Tooltip("A stack's count, at the top left.")]
         public TMP_Text Count = null!;
+        [Tooltip("An enhanced item's +N, at the bottom left.")]
+        public TMP_Text Level = null!;
         public TMP_Text Hotkey = null!;
         public PixelText CountPixels = null!;
+        public PixelText LevelPixels = null!;
         public PixelText HotkeyPixels = null!;
 
-        // What the count's text says.
-        private int _number = SlotLook.NoCount;
-        private bool _isEnhanced;
+        // What the count's and the level's texts say.
+        private int _count = SlotLook.NoCount;
+        private int _level;
 
         public Action<PointerEventData.InputButton>? Clicked { get; set; }
 
@@ -67,8 +70,10 @@ namespace Pit.UI.Common
             Cooldown.color = config.CooldownColor;
             Dim.color = config.DimColor;
             Count.color = config.DigitColor;
+            Level.color = config.DigitColor;
             Hotkey.color = config.HotkeyColor;
             CountPixels.Ring(config.TextShadowColor);
+            LevelPixels.Ring(config.TextShadowColor);
             HotkeyPixels.Ring(config.TextShadowColor);
         }
 
@@ -86,14 +91,18 @@ namespace Pit.UI.Common
             Cooldown.fillAmount = look.CooldownLeft;
             SetShown(Dim, look.IsDimmed);
             SetShown(Lock, look.IsLocked);
-            bool isEnhanced = look.Level > 0;
-            SetShown(Count, isEnhanced || look.Count != SlotLook.NoCount);
-            int number = isEnhanced ? look.Level : look.Count;
-            if (number != _number || isEnhanced != _isEnhanced)
+            SetShown(Count, look.Count != SlotLook.NoCount);
+            if (look.Count != _count)
             {
-                _number = number;
-                _isEnhanced = isEnhanced;
-                Count.SetText(isEnhanced ? "+{0}" : "{0}", number);
+                _count = look.Count;
+                Count.SetText("{0}", _count);
+            }
+
+            SetShown(Level, look.Level > 0);
+            if (look.Level != _level)
+            {
+                _level = look.Level;
+                Level.SetText("+{0}", _level);
             }
         }
 

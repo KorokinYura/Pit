@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Pit.UI.Common
 {
-    /// <summary>The tooltip of a slot with an item, wherever it is.</summary>
+    /// <summary>The tooltip of a slot with an item, wherever it is: the item's name and stats; its card has the rest.</summary>
     public sealed class ItemTooltip
     {
         private readonly Tooltip _tooltip;
@@ -40,7 +40,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            _text.WriteBody(_body, item);
+            _text.WriteStats(_body, item);
             _tooltip.Show(hovered, over, _text.NameOf(item), _text.ColorOf(item), _body);
         }
 

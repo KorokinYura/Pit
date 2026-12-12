@@ -21,6 +21,8 @@ namespace Pit.UI.Common
         private ItemText _text = null!;
         private ICardSlot? _slot;
         private ShownItem _item;
+        // The markup that colors the description.
+        private string _descriptionColor = "";
         // The canvas it was placed on, and the slot's place there.
         private Vector2 _canvasSize;
         private float _canvasScale;
@@ -35,6 +37,7 @@ namespace Pit.UI.Common
         {
             _tooltip = tooltip;
             _text = text;
+            _descriptionColor = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.DescriptionColor)}>";
             Box.Attach(config);
             Lock.Control.onClick.AddListener(ToggleLock);
         }
@@ -116,8 +119,7 @@ namespace Pit.UI.Common
         {
             _item = item;
             Lock.Show(item.IsLocked);
-            // Without the tooltip's hints of what a click does.
-            _text.WriteBody(_body, new ShownItem(item.Id, item.Instance, item.Level, item.IsLocked));
+            _text.WriteBody(_body, item, _descriptionColor);
             Box.ShowAside(_slot!.Rect, _text.NameOf(item), _text.ColorOf(item), _body);
         }
 

@@ -94,6 +94,38 @@ namespace Pit.Tests.UI
             Assert.That(count, Is.GreaterThan(0), "the prefabs have texts");
         }
 
+        /// <summary>Only the item card's body reads markup (its description's color); it wraps the content's words so none is read.</summary>
+        [Test]
+        public void Prefabs_OnlyTheCardBodyIsRichText()
+        {
+            var body = Config().ItemCardPrefab.Box.Description;
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var text in prefab.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    Assert.That(text.richText, Is.EqualTo(text == body), $"{prefab.name}/{text.name}");
+                }
+            }
+        }
+
+        /// <summary>Every slot has its +N at the bottom left, apart from its count, ringed as the count is.</summary>
+        [Test]
+        public void Slots_HaveALevelText()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var slot in prefab.GetComponentsInChildren<SlotView>(true))
+                {
+                    string where = $"{prefab.name}/{slot.name}";
+                    Assert.That(slot.Level != null && slot.Level != slot.Count, Is.True, where);
+                    Assert.That(slot.LevelPixels != null && slot.LevelPixels.gameObject == slot.Level!.gameObject, Is.True, where);
+                    Assert.That(slot.Level.transform.parent, Is.SameAs(slot.Count.transform.parent), where);
+                    Assert.That(slot.Level.rectTransform.anchoredPosition, Is.EqualTo(new Vector2(3f, -22f)), where);
+                    Assert.That(slot.Level.rectTransform.rect.height, Is.EqualTo(12f), where);
+                }
+            }
+        }
+
         [Test]
         public void Prefabs_ControlsHaveNoNavigation()
         {
@@ -245,8 +277,8 @@ namespace Pit.Tests.UI
                 return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
             }
 
-            // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
-            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
+            // The list, its gaps too, the scrollbar's track, a group's name, an effect's icon and the gold, which have tooltips.
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back", "Gold" } : new string[0];
         }
 
         private UiConfig Config()

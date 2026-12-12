@@ -209,16 +209,16 @@ namespace Pit.Tests.UI
             using var input = new EditModeInput();
             _stage.Panel.Controls.Start();
             Press(input, Key.K);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Skills) || IsOpen(WindowId.Stats), Is.False, "nobody is selected");
             Assert.That(_stage.BarView.SkillsButton.interactable || _stage.BarView.StatsButton.interactable, Is.False);
 
             Select(_stage.Hero);
             Press(input, Key.K);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Skills), Is.True);
             Assert.That(IsOpen(WindowId.Stats), Is.True);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Stats), Is.False);
             _stage.Click(_stage.BarView.SkillsButton);
             Assert.That(IsOpen(WindowId.Skills), Is.False);

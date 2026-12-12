@@ -1,4 +1,6 @@
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Roster;
 using Pit.Sim.Stats;
@@ -156,6 +158,25 @@ namespace Pit.Tests.UI
             }
 
             Assert.That(view.SearchName.preferredWidth + view.Search.Readout.preferredWidth, Is.LessThan(view.Search.Readout.rectTransform.rect.width));
+        }
+
+        /// <summary>The window is taller than its content by the room under the last slider; the content stays where it was.</summary>
+        [Test]
+        public void Stats_LastSliderHasRoomAboveFrame()
+        {
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
+            var stats = manifest["stats"]!;
+            var slider = stats["sliders"]!["slider"]!;
+            float sliderTop = (float)stats["sliders"]!["y"]![1]! + (float)slider["dy"]!;
+            var view = Open();
+            _layout.LayOut();
+
+            var window = _layout.BoundsOf(view);
+            var content = _layout.BoundsOf(view.Frame.Content);
+            Assert.That(window.height, Is.EqualTo((float)stats["h"]!).Within(0.01f));
+            Assert.That(window.yMax - content.yMax, Is.EqualTo((float)manifest["window"]!["content"]!["top"]!).Within(0.01f), "the content's top unmoved");
+            Assert.That(content.yMax - _layout.BoundsOf(view.Search).yMax, Is.EqualTo(sliderTop).Within(0.01f), "the slider where it was");
+            Assert.That(_layout.BoundsOf(view.Search).yMin - content.yMin, Is.EqualTo(8f).Within(0.01f), "its bottom 8 px above the window's inner edge");
         }
 
         [Test]

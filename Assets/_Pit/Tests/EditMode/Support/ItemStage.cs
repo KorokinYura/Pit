@@ -41,7 +41,8 @@ namespace Pit.Tests.Support
             swift.Modifiers.Add(new StatModifierEntry { Stat = StatType.AttackSpeed, Flat = 10, Percent = 10 });
             Create(catalog, "potion", "Potion", ItemKind.Consumable);
             Create(catalog, "scroll", "Scroll", ItemKind.Scroll);
-            Parts = new UiParts(Ui, new ContentAssetIndex(catalog), new Controls());
+            Assets = new ContentAssetIndex(catalog);
+            Parts = new UiParts(Ui, Assets, new Controls());
         }
 
         public ContentId Sword { get; } = new ContentId("fine_sword");
@@ -55,6 +56,9 @@ namespace Pit.Tests.Support
         public ContentId Scroll { get; } = new ContentId("scroll");
 
         public UiStage Ui { get; }
+
+        /// <summary>The stage's items, which a test may change.</summary>
+        public ContentAssetIndex Assets { get; }
 
         public UiParts Parts { get; }
 

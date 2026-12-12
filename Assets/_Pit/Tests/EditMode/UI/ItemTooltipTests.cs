@@ -30,37 +30,48 @@ namespace Pit.Tests.UI
             _stage.Dispose();
         }
 
+        /// <summary>Everything else is on the card.</summary>
         [Test]
-        public void EnhancedSword_NameInRarityColorPlusLevel_StatsIncludeEnhancement()
-        {
-            Show(new ShownItem(_stage.Sword, _instance, level: 3));
-
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
-            Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.RarityColors[(int)ItemRarity.Rare / 10]));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Health +6", "Attack +9", "Enhancement 3 / 10", "About the Fine sword.", "Price 120");
-        }
-
-        [Test]
-        public void Jewelry_NoRankNoLevel()
-        {
-            Show(new ShownItem(_stage.Ring));
-
-            Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
-            AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120");
-        }
-
-        [Test]
-        public void LockedSlot_SaysLocked_HintLineByKind()
+        public void Tooltip_ShowsNameAndStatsOnly()
         {
             Show(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.Inventory));
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip", "Click: details");
+
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword"));
+            Assert.That(Tooltip.Name.color, Is.EqualTo(_stage.Ui.Config.NameColorOf(ItemRarity.Rare)));
+            AssertBody("Attack +6");
 
             Show(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
-            AssertEnds("Price 120", "Right click: take off", "Click: details");
-            Show(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
-            AssertEnds("Price 120", "Right click: enhance an item", "Click: details");
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Plain ring"));
+            AssertBody("Attack +10%", "Basic crit chance +0.5%");
+        }
+
+        [Test]
+        public void Tooltip_EnhancedItem_NameHasPlusN_StatsIncludeEnhancement()
+        {
+            Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
+
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
+            AssertBody("Health +6", "Attack +9");
+        }
+
+        [Test]
+        public void Tooltip_ItemWithoutStats_ShowsOnlyName()
+        {
             Show(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
-            AssertEnds("Price 120", "Click: details");
+
+            Assert.That(Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Potion"));
+            Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void Tooltip_EmptyEquipmentSlot_NamesKind()
+        {
+            _stage.Parts.ItemTooltip.Show(_slot, _slot, default, EquipmentSlotKind.MainHand);
+
+            Assert.That(Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Main hand"));
+            Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False);
         }
 
         [Test]
@@ -89,7 +100,7 @@ namespace Pit.Tests.UI
         public void PercentStat_FlatAndPercent_ReadApart()
         {
             Show(new ShownItem(_stage.SwiftRing));
-            AssertBody("Common", "Equipment: ring", "Attack speed +10%", "Attack speed +10% of total", "About the Swift ring.", "Price 120");
+            AssertBody("Attack speed +10%", "Attack speed +10% of total");
         }
 
         [Test]
@@ -102,22 +113,20 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void BarItemSlot_SameTooltipAsInventory()
+        public void Tooltip_BarItemSlot_SameShortText()
         {
             using var bar = new BottomBarStage();
-            bar.SetSlot(bar.Hero, 0, itemKey: "rage_potion");
+            bar.SetSlot(bar.Hero, 0, itemKey: "iron_sword");
             bar.Refresh();
             bar.Hover(bar.View.Slots[0]);
             var shown = bar.Tooltip;
-            string name = shown.Name.text;
-            string body = shown.Description.text;
-            var color = shown.Name.color;
+            Assert.That(shown.gameObject.activeSelf, Is.True, "precondition");
+            var drawn = (shown.Name.text, shown.Name.color, shown.Description.text);
 
-            bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("rage_potion"), place: ItemPlace.Inventory));
+            bar.Parts.ItemTooltip.Show(_slot, _slot, new ShownItem(new ContentId("iron_sword"), place: ItemPlace.Inventory));
 
-            Assert.That((name, color), Is.EqualTo((shown.Name.text, shown.Name.color)));
-            Assert.That($"{body}\nClick: details", Is.EqualTo(shown.Description.text), "and the hint");
-            Assert.That(body, Does.Contain("Consumable").And.Contain("Price"));
+            Assert.That(drawn, Is.EqualTo((shown.Name.text, shown.Name.color, shown.Description.text)));
+            Assert.That(drawn.Item3, Does.StartWith("Attack +").And.Not.Contain("Price").And.Not.Contain("Click"));
         }
 
         private void Show(in ShownItem item)
@@ -128,11 +137,6 @@ namespace Pit.Tests.UI
         private void AssertBody(params string[] lines)
         {
             Assert.That(Tooltip.Description.text, Is.EqualTo(string.Join("\n", lines)));
-        }
-
-        private void AssertEnds(params string[] lines)
-        {
-            Assert.That(Tooltip.Description.text, Does.EndWith("\n" + string.Join("\n", lines)));
         }
     }
 }

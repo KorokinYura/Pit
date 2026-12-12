@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Sim.Items;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
-using TMPro;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,8 +12,8 @@ using UnityEngine.UI;
 namespace Pit.UI.Inventory
 {
     /// <summary>
-    /// The inventory window's content, on its prefab: the character with its equipment round it, the bag, the gold and
-    /// the unload button. It makes the bag's slots on demand. It tells <see cref="InventoryController"/> what the player
+    /// The inventory window's content, on its prefab: the character with its equipment round it, the bag and the unload
+    /// button. It makes the bag's slots on demand. It tells <see cref="InventoryController"/> what the player
     /// did; it decides nothing.
     /// </summary>
     public sealed class InventoryView : MonoBehaviour
@@ -37,19 +35,16 @@ namespace Pit.UI.Inventory
         public DropArea BagArea = null!;
         [Tooltip("An inactive slot; the bag makes its slots from it.")]
         public ItemSlotView BagTemplate = null!;
-        public TMP_Text Gold = null!;
         public Button UnloadButton = null!;
         public HoverTip UnloadTip = null!;
 
         private readonly List<ItemSlotView> _bag = new List<ItemSlotView>();
-        private readonly StringBuilder _gold = new StringBuilder();
         private UiConfig _config = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private ItemTooltip _itemTooltip = null!;
         private uint _version;
         private FixedString64Bytes _name;
-        private long _drawnGold = -1;
 
         /// <summary>Every slot made so far; those past the inventory's are hidden.</summary>
         public IReadOnlyList<ItemSlotView> Bag => _bag;
@@ -71,7 +66,6 @@ namespace Pit.UI.Inventory
             }
 
             BagTemplate.gameObject.SetActive(false);
-            Gold.color = config.DigitColor;
             TitleTip.Attach(tooltip);
             UnloadTip.Attach(tooltip, "Unload to the stash; locked slots stay", "");
         }
@@ -87,7 +81,6 @@ namespace Pit.UI.Inventory
             _version = data.Version;
             var items = data.Value;
             DrawTitle(items.Name);
-            DrawGold(items.Gold);
             for (int i = 0; i < items.Equipment.Count; i++)
             {
                 Equipment[i].Show(items.Equipment[i]);
@@ -103,15 +96,6 @@ namespace Pit.UI.Inventory
                 _name = name;
                 Frame.SetTitle($"{Kind}: {name}");
                 TitleTip.Refresh();
-            }
-        }
-
-        private void DrawGold(long gold)
-        {
-            if (gold != _drawnGold)
-            {
-                _drawnGold = gold;
-                Gold.SetText(default(NumberText).AppendGrouped(_gold.Clear(), gold));
             }
         }
 

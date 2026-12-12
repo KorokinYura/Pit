@@ -1,0 +1,78 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Presentation.Input;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Pit.Tests.UI
+{
+    /// <summary>The window keys, in the input asset and in the class generated from it alike.</summary>
+    public sealed class ControlsBindingTests
+    {
+        private const string AssetPath = "Assets/_Pit/Scripts/Presentation/Input/PitControls.inputactions";
+
+        private readonly List<InputActionAsset> _assets = new List<InputActionAsset>();
+
+        [SetUp]
+        public void SetUp()
+        {
+            try
+            {
+                _assets.Add(InputActionAsset.FromJson(File.ReadAllText(AssetPath)));
+                // Not disposed: the generated Dispose destroys its asset as in play mode.
+                _assets.Add(new PitControls().asset);
+            }
+            catch
+            {
+                // NUnit skips the tear-down of a set-up that throws.
+                TearDown();
+                throw;
+            }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var asset in _assets)
+            {
+                Object.DestroyImmediate(asset);
+            }
+
+            _assets.Clear();
+        }
+
+        [Test]
+        public void OpenInventory_BoundToIAndTab_OpenSkillsToK_OpenStatsToT()
+        {
+            foreach (var asset in _assets)
+            {
+                Assert.That(PathsOf(asset, "Ui/OpenInventory"), Is.EquivalentTo(new[] { "<Keyboard>/i", "<Keyboard>/tab" }));
+                Assert.That(PathsOf(asset, "Ui/OpenSkills"), Is.EquivalentTo(new[] { "<Keyboard>/k" }));
+                Assert.That(PathsOf(asset, "Ui/OpenStats"), Is.EquivalentTo(new[] { "<Keyboard>/t" }));
+            }
+        }
+
+        [Test]
+        public void TabAndT_BoundToNoOtherAction()
+        {
+            foreach (var asset in _assets)
+            {
+                Assert.That(ActionsOn(asset, "<Keyboard>/tab"), Is.EqualTo(new[] { "OpenInventory" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/t"), Is.EqualTo(new[] { "OpenStats" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/c"), Is.Empty, "the stats' old key is free");
+            }
+        }
+
+        private string[] PathsOf(InputActionAsset asset, string action)
+        {
+            return asset.FindAction(action, throwIfNotFound: true).bindings.Select(binding => binding.path).ToArray();
+        }
+
+        private string[] ActionsOn(InputActionAsset asset, string path)
+        {
+            return asset.actionMaps.SelectMany(map => map.bindings).Where(binding => binding.path == path).Select(binding => binding.action).ToArray();
+        }
+    }
+}

@@ -49,6 +49,16 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>The item card wraps a description in noparse, which this would end early.</summary>
+        [Test]
+        public void EveryShippedItem_DescriptionHasNoNoparseEnd()
+        {
+            foreach (var item in Items())
+            {
+                Assert.That(item.Description, Does.Not.Contain("</noparse>").IgnoreCase, item.name);
+            }
+        }
+
         [Test]
         public void EveryStatType_InShippedStatLines()
         {

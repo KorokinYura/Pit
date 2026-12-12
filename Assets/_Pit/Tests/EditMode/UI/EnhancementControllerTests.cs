@@ -430,7 +430,7 @@ namespace Pit.Tests.UI
 
             Handle(0);
 
-            Assert.That(view.ItemSlot.Slot.Count.text, Is.EqualTo("+7"), "then it takes the drop");
+            Assert.That(view.ItemSlot.Slot.Level.text, Is.EqualTo("+7"), "then it takes the drop");
             Assert.That(view.Result.text, Is.EqualTo("Enhanced to +1."));
         }
 
@@ -454,7 +454,7 @@ namespace Pit.Tests.UI
             Assert.That(view.Result.text, Is.EqualTo("Failed; the item stays."));
             Assert.That(view.Result.color, Is.EqualTo(config.TextColor));
             Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_kept"));
-            Assert.That(view.ItemSlot.Slot.Count.text, Is.EqualTo("+1"));
+            Assert.That(view.ItemSlot.Slot.Level.text, Is.EqualTo("+1"));
 
             Sim.Put(_stage.Bag, 3, "weapon_scroll", 1);
             _stage.Refresh();
@@ -474,7 +474,7 @@ namespace Pit.Tests.UI
             _stage.Click(view.EnhanceButton);
             Handle(0, ticks: 2);
             Assert.That(view.Result.text, Is.EqualTo("Enhanced to +1."), "a fresh item that got its instance");
-            Assert.That(view.ItemSlot.Slot.Count.text, Is.EqualTo("+1"));
+            Assert.That(view.ItemSlot.Slot.Level.text, Is.EqualTo("+1"));
 
             // It goes on with the item's instance.
             var instance = Sim.SeenStack(_stage.Bag, 0).Instance;
