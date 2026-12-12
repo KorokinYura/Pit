@@ -166,6 +166,7 @@ GameObject:
   - component: {fileID: 7296683002085849604}
   - component: {fileID: 2744903565056888256}
   - component: {fileID: 3233899288803423430}
+  - component: {fileID: 2142423576779005234}
   m_Layer: 5
   m_Name: AutoSwitch
   m_TagString: Untagged
@@ -287,6 +288,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2142423576779005234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 785255475829115333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &796689444831769404
 GameObject:
   m_ObjectHideFlags: 0
@@ -2828,6 +2841,7 @@ GameObject:
   - component: {fileID: 1372659048736146278}
   - component: {fileID: 4509011908079302647}
   - component: {fileID: 4267532102690736676}
+  - component: {fileID: 8846884632966627202}
   m_Layer: 5
   m_Name: InventoryButton
   m_TagString: Untagged
@@ -2936,6 +2950,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &8846884632966627202
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5775168156100664611}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &6657102970842327008
 GameObject:
   m_ObjectHideFlags: 0
@@ -3010,6 +3036,10 @@ MonoBehaviour:
   StatsButton: {fileID: 6827510079342636442}
   SkillsButton: {fileID: 2727276859528152458}
   Switch: {fileID: 8081693401076115764}
+  InventoryTip: {fileID: 8846884632966627202}
+  StatsTip: {fileID: 2556836151884679994}
+  SkillsTip: {fileID: 4353904271278304957}
+  AutoTip: {fileID: 2142423576779005234}
   Lock: {fileID: 6937051044637023551}
   Rejection: {fileID: 5721682195028434491}
   RejectionText: {fileID: 4373835656456136845}
@@ -4121,6 +4151,7 @@ GameObject:
   - component: {fileID: 6827510079342636442}
   - component: {fileID: 2144691260310372557}
   - component: {fileID: 5526430517257045623}
+  - component: {fileID: 2556836151884679994}
   m_Layer: 5
   m_Name: StatsButton
   m_TagString: Untagged
@@ -4229,6 +4260,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2556836151884679994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8003734229196691194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &8381977680733278797
 GameObject:
   m_ObjectHideFlags: 0
@@ -4391,6 +4434,7 @@ GameObject:
   - component: {fileID: 2727276859528152458}
   - component: {fileID: 2983295535730291236}
   - component: {fileID: 2836572270637104071}
+  - component: {fileID: 4353904271278304957}
   m_Layer: 5
   m_Name: SkillsButton
   m_TagString: Untagged
@@ -4499,6 +4543,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &4353904271278304957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8571415481677989836}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &8986263756571971700
 GameObject:
   m_ObjectHideFlags: 0

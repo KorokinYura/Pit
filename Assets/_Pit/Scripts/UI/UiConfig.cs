@@ -2,6 +2,7 @@ using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -115,6 +116,10 @@ namespace Pit.UI
         public float GroupEffectsWidth => (MaxEffectIcons + 2) * EffectIconPitch;
 
         public GroupPanelView GroupPanelPrefab = null!;
+
+        [Header("Top bar")]
+        [Tooltip("The gold and the characters, at the top of the screen, under every window.")]
+        public TopBarView TopBarPrefab = null!;
 
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]

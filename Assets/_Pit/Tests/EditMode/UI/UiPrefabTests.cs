@@ -13,6 +13,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
 using Pit.UI.Stats;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEditor;
@@ -230,6 +231,32 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>The window buttons and the autobattle switch say in a tooltip what they do and their keys.</summary>
+        [Test]
+        public void BottomBar_WindowButtonsAndSwitch_HaveTips()
+        {
+            var bar = Config().BottomBarPrefab;
+            var tips = new (Component, HoverTip)[] { (bar.InventoryButton, bar.InventoryTip), (bar.SkillsButton, bar.SkillsTip), (bar.StatsButton, bar.StatsTip), (bar.Switch, bar.AutoTip) };
+
+            foreach (var (control, tip) in tips)
+            {
+                Assert.That(tip != null && tip.gameObject == control.gameObject, Is.True, control.name);
+            }
+        }
+
+        /// <summary>The top bar's frame is a raycast target, so a click on it doesn't reach the field.</summary>
+        [Test]
+        public void TopBar_FrameTakesThePointer()
+        {
+            var bar = Config().TopBarPrefab;
+            var frame = bar.GetComponent<Image>();
+
+            Assert.That(frame != null && frame.raycastTarget, Is.True);
+            Assert.That(bar.GetComponentsInChildren<Selectable>(true), Is.Empty, "nothing on it to select or navigate to");
+            Assert.That(bar.GoldTip.gameObject, Is.SameAs(bar.Gold.gameObject));
+            Assert.That(bar.CharactersTip.gameObject, Is.SameAs(bar.Characters.gameObject));
+        }
+
         private string[] PanelsOf(GameObject prefab)
         {
             if (prefab.GetComponent<BottomBarView>() != null)
@@ -277,8 +304,14 @@ namespace Pit.Tests.UI
                 return new[] { "StatsWindow", "TitleBand", "Value", "Track", "Track" };
             }
 
-            // The list, its gaps too, the scrollbar's track, a group's name, an effect's icon and the gold, which have tooltips.
-            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back", "Gold" } : new string[0];
+            if (prefab.GetComponent<TopBarView>() != null)
+            {
+                // The bar, which keeps clicks off the field, and the gold and the characters, which have tooltips.
+                return new[] { prefab.name, "Gold", "Characters" };
+            }
+
+            // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
+            return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
         }
 
         private UiConfig Config()
@@ -292,6 +325,7 @@ namespace Pit.Tests.UI
             yield return config.BottomBarPrefab.gameObject;
             yield return config.TooltipPrefab.gameObject;
             yield return config.GroupPanelPrefab.gameObject;
+            yield return config.TopBarPrefab.gameObject;
             yield return config.DragIconPrefab.gameObject;
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;

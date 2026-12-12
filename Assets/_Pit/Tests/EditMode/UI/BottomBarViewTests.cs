@@ -460,6 +460,53 @@ namespace Pit.Tests.UI
             Assert.That(tooltip.gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>The keys come from the input actions, whatever the keyboard's layout; the tooltip stands over the bar.</summary>
+        [Test]
+        public void WindowButtons_TooltipNamesKeys_InventoryIAndTab_SkillsK_StatsT()
+        {
+            NameKeys();
+            var buttons = new (Component, string, string)[]
+            {
+                (_stage.View.InventoryButton, "Inventory (I, Tab)", "Open the inventory window."),
+                (_stage.View.SkillsButton, "Skills (K)", "Open the skills window."),
+                (_stage.View.StatsButton, "Stats (T)", "Open the stats window."),
+            };
+            foreach (var (button, title, description) in buttons)
+            {
+                _stage.Hover(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, title);
+                Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(title));
+                Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(description));
+                AssertApart(_stage.Tooltip, _stage.View);
+                ExecuteEvents.Execute(button.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, title);
+            }
+        }
+
+        [Test]
+        public void AutoSwitch_TooltipNamesSpace()
+        {
+            NameKeys();
+
+            _stage.Hover(_stage.View.Switch);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Autobattle (Space)"));
+            Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty);
+            AssertApart(_stage.Tooltip, _stage.View);
+        }
+
+        /// <summary>A control no key works shows no key.</summary>
+        [Test]
+        public void Lock_TooltipWithoutKey()
+        {
+            NameKeys();
+
+            _stage.Hover(_stage.View.Lock);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Does.Not.Contain("("));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Skill bar locked"));
+        }
+
         /// <summary>On the canvases of 1920x1080, drawn at twice the size, and of the smallest screen.</summary>
         [TestCase(960f, 540f)]
         [TestCase(1366f, 768f)]
@@ -613,6 +660,14 @@ namespace Pit.Tests.UI
             Assert.That(rect.anchorMin, Is.EqualTo(new Vector2(0f, 1f)), rect.name);
             Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2((float)x, -(float)y)), rect.name);
             Assert.That(rect.rect.size, Is.EqualTo(new Vector2((float)width, (float)height)), rect.name);
+        }
+
+        /// <summary>As the UI's start does, once the input has started.</summary>
+        private void NameKeys()
+        {
+            _stage.Controls.Start();
+            _stage.Controller.NameKeys();
+            _stage.Refresh();
         }
 
         private void AssertApart(Component one, Component other)

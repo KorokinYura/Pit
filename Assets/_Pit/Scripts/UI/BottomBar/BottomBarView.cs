@@ -18,6 +18,14 @@ namespace Pit.UI.BottomBar
     public sealed class BottomBarView : MonoBehaviour
     {
         private const int HotkeyCount = 10;
+        private const string InventoryName = "Inventory";
+        private const string InventoryDescription = "Open the inventory window.";
+        private const string SkillsName = "Skills";
+        private const string SkillsDescription = "Open the skills window.";
+        private const string StatsName = "Stats";
+        private const string StatsDescription = "Open the stats window.";
+        private const string AutoName = "Autobattle";
+        private const string AutoDescription = "Switch between autobattle and manual control.";
 
         [Header("Character")]
         public TMP_Text Name = null!;
@@ -46,6 +54,10 @@ namespace Pit.UI.BottomBar
         public Button StatsButton = null!;
         public Button SkillsButton = null!;
         public AutoSwitch Switch = null!;
+        public HoverTip InventoryTip = null!;
+        public HoverTip StatsTip = null!;
+        public HoverTip SkillsTip = null!;
+        public HoverTip AutoTip = null!;
 
         [Header("Layout")]
         public LayoutLock Lock = null!;
@@ -142,6 +154,21 @@ namespace Pit.UI.BottomBar
             Lock.Padlock.Control.onClick.AddListener(() => LockToggled?.Invoke());
             Lock.Hovered = OnLockHovered;
             Switch.Toggled = () => AutoToggled?.Invoke();
+            // Over the bar, as its slots' tooltips; the keys come with the input's start.
+            InventoryTip.Attach(tooltip, InventoryName, InventoryDescription, TipSide.Over, Bar);
+            SkillsTip.Attach(tooltip, SkillsName, SkillsDescription, TipSide.Over, Bar);
+            StatsTip.Attach(tooltip, StatsName, StatsDescription, TipSide.Over, Bar);
+            AutoTip.Attach(tooltip, AutoName, AutoDescription, TipSide.Over, Bar);
+        }
+
+        /// <summary>The window buttons' and the switch's tooltips name the keys that do what they do; "" for none.</summary>
+        public void NameKeys(string inventory, string skills, string stats, string auto)
+        {
+            var title = default(KeyTitle);
+            InventoryTip.Say(title.Of(InventoryName, inventory), InventoryDescription);
+            SkillsTip.Say(title.Of(SkillsName, skills), SkillsDescription);
+            StatsTip.Say(title.Of(StatsName, stats), StatsDescription);
+            AutoTip.Say(title.Of(AutoName, auto), AutoDescription);
         }
 
         /// <summary>

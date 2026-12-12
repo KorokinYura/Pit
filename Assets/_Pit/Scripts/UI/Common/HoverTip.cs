@@ -16,6 +16,14 @@ namespace Pit.UI.Common
             Say(name, description);
         }
 
+        /// <summary>Once, before it is shown.</summary>
+        /// <param name="side">Where the tooltip stands to <paramref name="by"/>.</param>
+        public void Attach(Tooltip tooltip, string name, string description, TipSide side, RectTransform by)
+        {
+            Wire(tooltip, side, by);
+            Say(name, description);
+        }
+
         public void Say(string name, string description)
         {
             _name = name;

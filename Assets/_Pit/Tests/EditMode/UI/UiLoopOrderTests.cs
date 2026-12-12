@@ -4,6 +4,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation;
+using Pit.Presentation.Input;
 using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI;
@@ -31,6 +32,16 @@ namespace Pit.Tests.UI
         public void PressReaders_RunInUpdate()
         {
             Assert.That(LoopsOf<ITickable>(), Has.Member(typeof(WindowFocus)).And.Member(typeof(ItemCardDismissal)));
+        }
+
+        /// <summary>The UI names the keys in its tooltips at its start, which needs the input actions started first.</summary>
+        [Test]
+        public void UiStart_AfterTheInputStart()
+        {
+            var starts = LoopsOf<IStartable>();
+
+            Assert.That(starts, Has.Member(typeof(Controls)).And.Member(typeof(UiLoop)));
+            Assert.That(starts.IndexOf(typeof(UiLoop)), Is.GreaterThan(starts.IndexOf(typeof(Controls))));
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

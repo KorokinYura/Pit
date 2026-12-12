@@ -127,6 +127,31 @@ namespace Pit.Tests.UI
             Assert.That(alphas, Is.EquivalentTo(new byte[] { 0, 255 }), "drawn, and without antialiasing");
         }
 
+        /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>
+        [Test]
+        public void Manifest_V11_TopBarAndSkillsTabs()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(11));
+            var top = manifest["topBar"]!;
+            Assert.That((string)top["anchor"]!, Is.EqualTo("top center"));
+            Assert.That(new[] { (float)top["w"]!, (float)top["h"]! }, Is.EqualTo(new[] { 132f, 20f }));
+            Assert.That(manifest["groupPanel"]!["header"]!["gold"], Is.Null, "the gold left the panel's header");
+            Assert.That((int)manifest["skills"]!["h"]!, Is.EqualTo(401));
+            Assert.That(manifest["skills"]!["tabs"], Is.Not.Null);
+            Assert.That(manifest["skills"]!["grid"], Is.Not.Null);
+            var named = new[] { top["sprite"]!, top["gold"]!["icon"]!["sprite"]!, top["characters"]!["icon"]!["sprite"]!, manifest["skills"]!["grid"]!["header"]!["line"]!["sprite"]! }.Select(name => (string)name!);
+            named = named.Concat(manifest["skills"]!["tabs"]!["sprites"]!.Select(name => (string)name!));
+            var sprites = manifest["sprites"]!.ToDictionary(sprite => (string)sprite["name"]!, PathOf);
+            foreach (string name in named)
+            {
+                Assert.That(sprites.ContainsKey(name), Is.True, name);
+                Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(sprites[name]), Is.Not.Null, name);
+            }
+
+            Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/{manifest["icons"]!["skills"]!["dual_wield"]!["file"]}"), Is.Not.Null, "Dual wield's icon");
+        }
+
         private List<JToken> Entries()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));

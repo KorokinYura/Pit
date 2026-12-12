@@ -32,6 +32,7 @@ namespace Pit.UI.BottomBar
         private readonly WindowStack _windows;
         private readonly Rejections _rejections;
         private readonly Controls _controls;
+        private readonly KeyNames _keys;
         private readonly UiConfig _config;
         private readonly UiDrag _drag;
         // By PersistentId; a character not in it is on the first page.
@@ -43,7 +44,7 @@ namespace Pit.UI.BottomBar
         // Whose cooldown message shows.
         private Entity _cooling;
 
-        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, UiConfig config, UiDrag drag)
+        public BottomBarController(BottomBarView view, BottomBarReader reader, CharacterOrders orders, ICharacterCommandSender commands, ContentAssetIndex assets, SlotLooks looks, WindowStack windows, Rejections rejections, Controls controls, KeyNames keys, UiConfig config, UiDrag drag)
         {
             _view = view;
             _reader = reader;
@@ -54,6 +55,7 @@ namespace Pit.UI.BottomBar
             _windows = windows;
             _rejections = rejections;
             _controls = controls;
+            _keys = keys;
             _config = config;
             _drag = drag;
             view.SlotUsed = UseSlot;
@@ -92,6 +94,16 @@ namespace Pit.UI.BottomBar
 
         /// <summary>A slot's drag goes on while the layout may be changed and the bar shows the same character.</summary>
         public bool IsStillValid => !IsLocked && _drag.Payload.Character == Shown.Character;
+
+        /// <summary>Once the input has started: the window buttons' and the switch's tooltips name their keys.</summary>
+        public void NameKeys()
+        {
+            var actions = _controls.Actions;
+            if (actions != null)
+            {
+                _view.NameKeys(_keys.Of(actions.Ui.OpenInventory), _keys.Of(actions.Ui.OpenSkills), _keys.Of(actions.Ui.OpenStats), _keys.Of(actions.World.ToggleAuto));
+            }
+        }
 
         /// <summary>Every frame, after the presentation.</summary>
         public void Refresh(float unscaledTime)

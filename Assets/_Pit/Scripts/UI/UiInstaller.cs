@@ -9,6 +9,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
 using Pit.UI.Stats;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,7 @@ using Object = UnityEngine.Object;
 namespace Pit.UI
 {
     /// <summary>
-    /// Registers the UI: its config, the scene's canvas, the window layer, the bottom bar and the group panel, driven by
+    /// Registers the UI: its config, the scene's canvas, the window layer, the bottom bar, the group panel and the top bar, driven by
     /// <see cref="UiLoop"/>. Install it after PresentationInstaller: late tickables run in registration order, and the UI
     /// reads what the presentation of the same frame settled. A window's <see cref="IWindowFactory"/> is registered here.
     /// </summary>
@@ -73,6 +74,8 @@ namespace Pit.UI
             builder.Register<BottomBarController>(Lifetime.Singleton);
             builder.Register(CreateGroupPanel, Lifetime.Singleton);
             builder.Register<GroupPanelController>(Lifetime.Singleton);
+            builder.Register(CreateTopBar, Lifetime.Singleton);
+            builder.Register<TopBarController>(Lifetime.Singleton);
             builder.RegisterEntryPoint<UiLoop>();
         }
 
@@ -121,6 +124,15 @@ namespace Pit.UI
             panel.transform.SetAsFirstSibling();
             panel.Attach(_config, resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<Tooltip>(), ((RectTransform)bar.transform).rect.height);
             return panel;
+        }
+
+        private TopBarView CreateTopBar(IObjectResolver resolver)
+        {
+            var top = Object.Instantiate(_config.TopBarPrefab, _canvas.transform, false);
+            // Under every window.
+            top.transform.SetAsFirstSibling();
+            top.Attach(_config, resolver.Resolve<Tooltip>());
+            return top;
         }
     }
 }

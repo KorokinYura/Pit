@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
-using TMPro;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,24 +10,19 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// The group panel's prefab: two buttons and the player's gold over a scrolled list of the groups. It tells
+    /// The group panel's prefab: two buttons over a scrolled list of the groups. It tells
     /// <see cref="GroupPanelController"/> what the player clicked, makes its entries on demand and reuses them. It decides
     /// nothing.
     /// </summary>
     public sealed class GroupPanelView : MonoBehaviour
     {
-        // From here the gold is written in whole millions, so it fits its place.
-        private const long MillionsFrom = 100_000_000;
-        private const long Million = 1_000_000;
+        private const string GroupsName = "Groups";
+        private const string GroupsDescription = "Open the groups window.";
 
         public Button HubButton = null!;
         public Button GroupsButton = null!;
         public HoverTip HubTip = null!;
         public HoverTip GroupsTip = null!;
-        [Tooltip("The player's gold, right of the buttons.")]
-        public TMP_Text Gold = null!;
-        public HoverTip GoldTip = null!;
-        public PixelText GoldPixels = null!;
         public PixelScroll Scroll = null!;
         [Tooltip("Stacks the groups.")]
         public VerticalLayoutGroup List = null!;
@@ -37,14 +30,12 @@ namespace Pit.UI.GroupPanel
         public GroupEntryView FirstGroup = null!;
 
         private readonly List<GroupEntryView> _groups = new List<GroupEntryView>();
-        private readonly StringBuilder _gold = new StringBuilder();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
         private Tooltip _tooltip = null!;
         private uint _version;
         private uint _hiddenVersion;
         private Entity _watched;
-        private long _drawnGold = -1;
 
         /// <summary>Every entry made so far; those past the groups are hidden.</summary>
         public IReadOnlyList<GroupEntryView> Groups => _groups;
@@ -80,10 +71,7 @@ namespace Pit.UI.GroupPanel
             List.spacing = config.GroupEntrySpacing;
             FirstGroup.gameObject.SetActive(false);
             HubTip.Attach(tooltip, "Hub", "Look at the hub.", rect);
-            GroupsTip.Attach(tooltip, "Groups", "Open the groups window (G).", rect);
-            Gold.color = config.DigitColor;
-            GoldPixels.Ring(config.TextShadowColor);
-            GoldTip.Attach(tooltip, "Gold", "", rect);
+            GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, rect);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
         }
@@ -120,28 +108,10 @@ namespace Pit.UI.GroupPanel
             }
         }
 
-        /// <summary>The player's gold, written only when it changed: grouped, or in whole millions from a hundred of them.</summary>
-        public void DrawGold(long gold)
+        /// <summary>The Groups button's tooltip names the keys that open the window; "" for none.</summary>
+        public void NameKeys(string groupsKeys)
         {
-            if (gold == _drawnGold)
-            {
-                return;
-            }
-
-            _drawnGold = gold;
-            var number = default(NumberText);
-            _gold.Clear();
-            if (gold < MillionsFrom)
-            {
-                number.AppendGrouped(_gold, gold);
-            }
-            else
-            {
-                number.AppendGrouped(_gold, gold / Million).Append('M');
-            }
-
-            Gold.SetText(_gold);
-            GoldTip.Say("Gold", number.AppendGrouped(_gold.Clear(), gold).ToString());
+            GroupsTip.Say(default(KeyTitle).Of(GroupsName, groupsKeys), GroupsDescription);
         }
 
         public void ShowGroupsButton(bool isUsable)

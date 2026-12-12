@@ -118,6 +118,7 @@ MonoBehaviour:
   MaxEffectIcons: 6
   EffectIconPitch: 13
   GroupPanelPrefab: {fileID: 1041768208871257499, guid: 87c4fed818899fa4584da6fae3d55561, type: 3}
+  TopBarPrefab: {fileID: 9178644146643724659, guid: fa70bafae0e0dbc48a756fa49b26e6e8, type: 3}
   TooltipTextWidth: 148
   TooltipGap: 2
   WindowPrefabs:

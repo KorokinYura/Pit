@@ -11,6 +11,7 @@ namespace Pit.UI.Common
     /// </summary>
     public sealed class Tooltip : MonoBehaviour
     {
+        private const int BottomLeft = 0;
         private const int TopLeft = 1;
         private const int TopRight = 2;
 
@@ -84,6 +85,15 @@ namespace Pit.UI.Common
         {
             Write(hovered, name, _config.DigitColor, TextOf(description));
             PlaceBelowTop(hovered, CornerOf(beside, TopRight).x + _config.TooltipGap);
+            Appear();
+        }
+
+        /// <summary>Shows it whole on the canvas, from the left edge of what is hovered, hanging under a rect it must not cover.</summary>
+        public void ShowBelow(RectTransform hovered, RectTransform under, string name, string description)
+        {
+            Write(hovered, name, _config.DigitColor, TextOf(description));
+            float height = ((RectTransform)transform).rect.height;
+            Place(new Vector2(CornerOf(hovered, TopLeft).x, CornerOf(under, BottomLeft).y - _config.TooltipGap - height));
             Appear();
         }
 

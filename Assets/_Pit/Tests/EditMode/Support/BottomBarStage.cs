@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -13,6 +14,7 @@ using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Support
@@ -58,7 +60,7 @@ namespace Pit.Tests.Support
                 Reader = new BottomBarReader(Sim.World, Selection, Parts.Looks, Roster, new CharacterHealth(Sim.World));
                 View = Object.Instantiate(Ui.Config.BottomBarPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.SkillTooltip, Parts.Drag);
-                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Ui.Config, Parts.Drag);
+                Controller = new BottomBarController(View, Reader, orders, Bar, Assets, Parts.Looks, Ui.CreateStack(), Rejections, Controls, Keys, Ui.Config, Parts.Drag);
             }
             catch
             {
@@ -91,8 +93,10 @@ namespace Pit.Tests.Support
 
         public Tooltip Tooltip => Parts.Tooltip;
 
-        /// <summary>No key reaches it.</summary>
+        /// <summary>No key reaches it until it is started.</summary>
         public Controls Controls { get; } = new Controls();
+
+        public KeyNames Keys { get; } = new KeyNames();
 
         public BottomBarController Controller { get; } = null!;
 
@@ -183,6 +187,13 @@ namespace Pit.Tests.Support
 
         public void Dispose()
         {
+            if (Controls.Actions != null)
+            {
+                // The generated Dispose destroys its asset as in play mode.
+                LogAssert.Expect(LogType.Error, new Regex("^PitControls: Destroy may not be called from edit mode"));
+                Controls.Dispose();
+            }
+
             Ui?.Dispose();
             Sim.Dispose();
         }
