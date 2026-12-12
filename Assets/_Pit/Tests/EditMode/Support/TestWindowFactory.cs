@@ -26,6 +26,9 @@ namespace Pit.Tests.Support
         /// <summary>How many views were prepared: made, as each opening doesn't.</summary>
         public int Prepares { get; private set; }
 
+        /// <summary>The view prepared last.</summary>
+        public WindowView? Prepared { get; private set; }
+
         public void Prepare(WindowView view)
         {
             if (PrepareFailure != null)
@@ -34,6 +37,7 @@ namespace Pit.Tests.Support
             }
 
             Prepares++;
+            Prepared = view;
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)

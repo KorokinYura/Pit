@@ -96,6 +96,31 @@ namespace Pit.Tests.UI
             Assert.That(_stage.CharacterOrders.HealThresholds, Is.Empty);
         }
 
+        /// <summary>A thumb held through the window's close and its pooled view's next opening moves nothing and sends nothing.</summary>
+        [Test]
+        public void ThumbHeldThroughCloseAndReopen_DragMovesNothing()
+        {
+            var view = Open();
+            var slider = view.Heal;
+            var held = Press(slider);
+            _stage.Windows.CloseFocused();
+            Assert.That(Open(), Is.SameAs(view), "precondition: the pooled view");
+            _stage.Refresh();
+            float value = slider.value;
+            int sent = _stage.CharacterOrders.HealThresholds.Count;
+
+            held.position = PointOn(slider, 1f);
+            slider.OnDrag(held);
+            _stage.Refresh();
+
+            Assert.That(slider.value, Is.EqualTo(value));
+            Assert.That(_stage.CharacterOrders.HealThresholds.Count, Is.EqualTo(sent));
+            var pressed = Press(slider);
+            pressed.position = PointOn(slider, 1f);
+            slider.OnDrag(pressed);
+            Assert.That(slider.value, Is.Not.EqualTo(value), "a drag begun after the opening moves it");
+        }
+
         [Test]
         public void UnchangedSnapshot_WritesNothing()
         {
@@ -212,6 +237,23 @@ namespace Pit.Tests.UI
         private StatsView Open()
         {
             return _stage.Open<StatsView>(WindowId.Stats, _hero);
+        }
+
+        /// <summary>The left button pressed on the thumb, where it is.</summary>
+        private PointerEventData Press(PixelSlider slider)
+        {
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left, position = slider.handleRect.position };
+            pointer.pressPosition = pointer.position;
+            slider.OnPointerDown(pointer);
+            return pointer;
+        }
+
+        /// <summary>A point on the thumb's track, at a share of its width (the world canvas draws with no camera, so screen = world).</summary>
+        private Vector2 PointOn(PixelSlider slider, float share)
+        {
+            var corners = new Vector3[4];
+            ((RectTransform)slider.handleRect.parent).GetWorldCorners(corners);
+            return Vector2.Lerp((corners[0] + corners[1]) / 2f, (corners[2] + corners[3]) / 2f, share);
         }
 
         private void AssertThumb(PixelSlider slider, string at)

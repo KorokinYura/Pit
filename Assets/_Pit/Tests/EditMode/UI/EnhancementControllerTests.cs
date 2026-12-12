@@ -542,7 +542,6 @@ namespace Pit.Tests.UI
             Assert.That(view.EnhanceButton.interactable, Is.False);
         }
 
-        /// <summary>An iron sword in the bag's first slot and a weapon scroll in its second; the window opened from the scroll, with the sword dragged in.</summary>
         /// <summary>The pooled view of the hero's window, after an attempt, shows another's scroll and nothing of the hero's.</summary>
         [Test]
         public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
@@ -610,6 +609,7 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Enhancement, character), Is.False);
         }
 
+        /// <summary>An iron sword in the bag's first slot and a weapon scroll in its second; the window opened from the scroll, with the sword dragged in.</summary>
         private EnhancementView OpenWithSword(int level)
         {
             return OpenWithSword(level > 0 ? _stage.CreateInstance(level) : Entity.Null);

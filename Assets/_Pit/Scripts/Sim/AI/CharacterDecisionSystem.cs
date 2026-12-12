@@ -652,8 +652,8 @@ namespace Pit.Sim.AI
 
         /// <summary>
         /// A Group skill is worth using when it is worth using on the character itself or on any other member of its group
-        /// that it would reach (alive in the location, its edge within the skill's Range of the character's, as SkillHits
-        /// collects them): one lacks the effect, or it heals and one is below its heal threshold.
+        /// that it would reach (GroupReach, as SkillHits collects them): one lacks the effect, or it heals and one is below
+        /// its heal threshold.
         /// </summary>
         private bool IsWantedByGroup(Entity character, ref SkillBlob skill, ref DecisionContext context)
         {
@@ -668,14 +668,13 @@ namespace Pit.Sim.AI
                 return false;
             }
 
-            var living = new LivingUnits(context.Teams, context.Dead, context.Entities);
+            var reach = context.Reach;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member != character && living.IsAliveIn(member, context.LocationIndex) && body.EdgeDistanceTo(context.Body(member)) <= skill.Range
-                    && IsWanted(member, ref skill, ref context))
+                if (member != character && reach.Reaches(body, context.LocationIndex, member, skill.Range) && IsWanted(member, ref skill, ref context))
                 {
                     return true;
                 }
@@ -685,8 +684,8 @@ namespace Pit.Sim.AI
         }
 
         /// <summary>
-        /// The first member of the character's group (itself included) in range and alive here that the skill is worth
-        /// using on: its effect is missing, or it heals and the member is below its heal threshold.
+        /// The first member of the character's group (itself included) in range and alive here (GroupReach) that the skill
+        /// is worth using on: its effect is missing, or it heals and the member is below its heal threshold.
         /// </summary>
         private bool TryFindAllyInNeed(Entity character, ref SkillBlob skill, ref DecisionContext context, out Entity ally)
         {
@@ -697,17 +696,13 @@ namespace Pit.Sim.AI
                 return false;
             }
 
+            var reach = context.Reach;
             var body = context.Body(character);
             var members = context.GroupEntries[group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (!context.Transforms.HasComponent(member) || context.Dead.IsComponentEnabled(member) || !IsWanted(member, ref skill, ref context))
-                {
-                    continue;
-                }
-
-                if (body.EdgeDistanceTo(context.Body(member)) <= skill.Range)
+                if (reach.Reaches(body, context.LocationIndex, member, skill.Range) && IsWanted(member, ref skill, ref context))
                 {
                     ally = member;
                     return true;
@@ -935,6 +930,9 @@ namespace Pit.Sim.AI
             {
                 return ObservedGroup != Entity.Null && GroupMembers[character].Group == ObservedGroup && Controls[character].Mode == ControlMode.Manual;
             }
+
+            /// <summary>The members a Group or Ally skill reaches, from this context's lookups.</summary>
+            public GroupReach Reach => new GroupReach(new LivingUnits(Teams, Dead, Entities), Transforms, Radii, Entities);
 
             public UnitBody Body(Entity unit)
             {

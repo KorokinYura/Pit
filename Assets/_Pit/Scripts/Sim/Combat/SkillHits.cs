@@ -174,8 +174,8 @@ namespace Pit.Sim.Combat
         }
 
         /// <summary>
-        /// The user and every member of its group alive in its location whose edge is within the skill's Range of the user's;
-        /// an enemy has no group.
+        /// The user and every member of its group that GroupReach reaches (alive in its location, its edge within the
+        /// skill's Range of the user's); an enemy has no group.
         /// </summary>
         private void CollectGroup(Entity user, ref SkillBlob skill, ref NativeList<Entity> targets)
         {
@@ -185,14 +185,14 @@ namespace Pit.Sim.Combat
                 return;
             }
 
-            var living = Living;
+            var reach = new GroupReach(Living, _transforms, _radii, _entities);
             int locationIndex = LocationOf(user);
             var body = Body(user);
             var members = _groupEntries[_groupMembers[user].Group];
             for (int i = 0; i < members.Length; i++)
             {
                 var member = members[i].Character;
-                if (member == user || (living.IsAliveIn(member, locationIndex) && body.EdgeDistanceTo(Body(member)) <= skill.Range))
+                if (member == user || reach.Reaches(body, locationIndex, member, skill.Range))
                 {
                     targets.Add(member);
                 }

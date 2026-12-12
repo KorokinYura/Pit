@@ -18,6 +18,8 @@ namespace Pit.UI.Windowing
         private Canvas _canvas = null!;
         private Action _moved = null!;
         private Vector2 _start;
+        // Begun since the last Attach: a drag held through a pooled window's close and reopening moves nothing.
+        private bool _isDragging;
 
         /// <summary>The window to move, in a layer that fills the canvas, the width of the handle that stays on the screen, and what to tell that it moved.</summary>
         public void Attach(WindowView window, Canvas canvas, float handleWidth, Action moved)
@@ -27,6 +29,7 @@ namespace Pit.UI.Windowing
             _handleWidth = handleWidth;
             _canvas = canvas;
             _moved = moved;
+            _isDragging = false;
         }
 
         public void OnBeginDrag(PointerEventData pointer)
@@ -34,12 +37,13 @@ namespace Pit.UI.Windowing
             if (pointer.button == PointerEventData.InputButton.Left)
             {
                 _start = _window.anchoredPosition;
+                _isDragging = true;
             }
         }
 
         public void OnDrag(PointerEventData pointer)
         {
-            if (pointer.button != PointerEventData.InputButton.Left)
+            if (!_isDragging || pointer.button != PointerEventData.InputButton.Left)
             {
                 return;
             }

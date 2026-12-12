@@ -11,9 +11,10 @@ namespace Pit.Presentation.Roster
 {
     /// <summary>
     /// The one read of whether a character's item may go into another character's bag now, as ItemCommandSystem would
-    /// decide it: read-only, on the main thread after the simulation. A taker in the hub takes from anyone alive (the
-    /// hub's rule; a fallen giver is refused there too, as the system refuses a dead character's orders); out in a location both must be living units in one location (LivingUnits.IsAliveInLocationOf both ways)
-    /// near enough (HandOverRule, the same call the system makes). Allocates nothing.
+    /// decide it: read-only, on the main thread after the simulation. A taker in the hub takes from anyone (the hub's
+    /// rule), but nothing goes from or to a fallen character, as the system refuses a fallen character's items. Out in a
+    /// location both must be living units in one location (LivingUnits.IsAliveInLocationOf both ways) and near enough
+    /// (HandOverRule, the same call the system makes). Allocates nothing.
     /// </summary>
     public sealed class HandOverReach
     {
@@ -40,7 +41,7 @@ namespace Pit.Presentation.Roster
 
             if (IsInHub(taker))
             {
-                return IsFallen(giver) ? HandOver.NotHere : HandOver.Allowed;
+                return IsFallen(giver) || IsFallen(taker) ? HandOver.NotHere : HandOver.Allowed;
             }
 
             if (_entityManager.HasComponent<SharedStash>(giver))
@@ -66,7 +67,7 @@ namespace Pit.Presentation.Roster
             return !_entityManager.HasComponent<Group>(group) || _entityManager.GetComponentData<Group>(group).Location == Entity.Null;
         }
 
-        /// <summary>As ItemContainers.IsFallen: a fallen character takes no item orders.</summary>
+        /// <summary>As ItemContainers.IsFallen: nothing goes into or out of a fallen character's containers.</summary>
         private bool IsFallen(Entity owner)
         {
             return _entityManager.HasComponent<Fallen>(owner) && _entityManager.IsComponentEnabled<Fallen>(owner);

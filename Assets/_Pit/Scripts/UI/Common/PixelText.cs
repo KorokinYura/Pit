@@ -50,7 +50,8 @@ namespace Pit.UI.Common
         {
             ref var mesh = ref info.meshInfo[0];
             // A text cut by the ellipsis counts one quad more than TextMeshPro sized the buffer for, which can end right
-            // there once the ring has sized it. TextMeshPro wrote nothing past the buffer.
+            // there once the ring has sized it. TextMeshPro wrote nothing past the buffer; vertexCount stays as counted.
+            // When the buffer ends exactly there, the ellipsis quad it counted is lost: neither drawn nor ringed.
             int count = Mathf.Min(mesh.vertexCount, mesh.vertices.Length);
             if (count == 0)
             {

@@ -2,6 +2,8 @@ using System;
 using System.Linq;
 using NUnit.Framework;
 using Pit.Tests.Support;
+using Pit.UI.Common;
+using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -593,6 +595,28 @@ namespace Pit.Tests.UI
             _stage.Factories[2].Failure = null;
             Assert.That(pooled, Does.Contain(Open(_inventory, _hero).View));
             Assert.That(AllViews(), Is.EquivalentTo(pooled), "the view went back and is taken again");
+        }
+
+        [Test]
+        public void ForgetThrows_ViewBackInPool_NothingOpen()
+        {
+            _stack.Prewarm();
+            var pooled = AllViews();
+            var view = _stage.Factories[2].Prepared!;
+            // A part whose Forget throws: a stats view none of whose parts were set (an editor-only test assembly can't
+            // add a MonoBehaviour of its own). Added before the view's first opening, which collects its parts.
+            var part = view.gameObject.AddComponent<StatsView>();
+
+            Assert.That(() => _stack.Open(_inventory, _hero), Throws.Exception);
+
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.False);
+            Assert.That(Views(), Is.Empty);
+            Assert.That(AllViews(), Is.EquivalentTo(pooled));
+            Assert.That(view.gameObject.activeSelf, Is.False, "hidden in its pool");
+            part.Heal = view.Content.gameObject.AddComponent<PixelSlider>();
+            part.Search = part.Heal;
+            Assert.That(Open(_inventory, _hero).View, Is.SameAs(view), "the view went back and is taken again");
+            Assert.That(AllViews(), Is.EquivalentTo(pooled));
         }
 
         [Test]

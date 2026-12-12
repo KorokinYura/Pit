@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Presentation.Roster;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.Sim.Roster;
 using Pit.Sim.Units;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -22,13 +23,22 @@ namespace Pit.Tests.Presentation
         public void SetUp()
         {
             _sim = new SimTestWorld(decisions: false);
-            _reach = new HandOverReach(_sim.World);
+            try
+            {
+                _reach = new HandOverReach(_sim.World);
+            }
+            catch
+            {
+                // NUnit skips the tear-down of a set-up that throws.
+                TearDown();
+                throw;
+            }
         }
 
         [TearDown]
         public void TearDown()
         {
-            _sim.Dispose();
+            _sim?.Dispose();
         }
 
         [Test]
@@ -105,6 +115,18 @@ namespace Pit.Tests.Presentation
 
             AssertAgrees(_sim.InventoryOf(living), taker, HandOver.Allowed);
             AssertAgrees(_sim.InventoryOf(dead), taker, HandOver.NotHere);
+        }
+
+        /// <summary>Nothing goes to a fallen character, in the hub too.</summary>
+        [Test]
+        public void HubTaker_Fallen_NotHere()
+        {
+            var taker = _sim.Hire("a", "warrior");
+            var giver = _sim.Hire("b", "warrior");
+            _sim.Put(_sim.InventoryOf(giver), 0, "rat_tail", 1);
+            _sim.EntityManager.SetComponentEnabled<Fallen>(taker, true);
+
+            AssertAgrees(_sim.InventoryOf(giver), taker, HandOver.NotHere);
         }
 
         /// <summary>A subscene re-bake leaves no SimConfig for a moment: nothing is handed over.</summary>

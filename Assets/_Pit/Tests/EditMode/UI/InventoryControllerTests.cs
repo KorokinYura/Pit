@@ -156,6 +156,24 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "The characters are too far apart." }));
         }
 
+        /// <summary>The answer is asked again on a new tick: a taker that walked away goes dark during the drag.</summary>
+        [Test]
+        public void Drag_OtherCharactersItem_TakerMovesAway_BagGoesDarkNextTick()
+        {
+            var (giver, taker) = PairInArena(apart: 1f);
+            Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+            _stage.BeginDrag(givers.Bag[0]);
+            _stage.Refresh();
+            Assert.That(takers.Bag[3].Slot.Lit.enabled, Is.True, "precondition: near");
+
+            Sim.Teleport(taker, new float2(2f + 6f, 5f));
+            _stage.Tick();
+
+            Assert.That(takers.Bag[3].Slot.Lit.enabled, Is.False);
+        }
+
         [Test]
         public void Drag_OtherCharactersItem_OnEquipmentInLocation_NotLit()
         {

@@ -58,7 +58,7 @@ namespace Pit.UI.Inventory
         {
             var content = view.GetComponent<InventoryView>();
             var items = new ItemsReader(_world, _roster, character);
-            return new InventoryController(content, character, _roster, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, windows);
+            return new InventoryController(content, character, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, windows);
         }
     }
 }
