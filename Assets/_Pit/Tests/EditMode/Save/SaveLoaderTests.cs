@@ -359,6 +359,81 @@ namespace Pit.Tests.Save
             Assert.That(cooldowns[0].ReadyTick, Is.EqualTo(save.Tick + 7));
         }
 
+        /// <summary>
+        /// Yura, 2026-12-12: a cooldown no skill can have (hours long) is cut to the skill's longest one: the basic attack
+        /// slash (base 10) at the slowest attack speed (MinSpeedPercent 10) waits 100 ticks, battle cry its base 150.
+        /// </summary>
+        [Test]
+        public void Load_CooldownLongerThanSkillAllows_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 400_000 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 400_000 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
+            Assert.That(report.Warnings, Is.EqualTo(new[]
+            {
+                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("slash")}, longer than the skill's longest of 100; it is loaded as 100.",
+                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("battle_cry")}, longer than the skill's longest of 150; it is loaded as 150.",
+            }));
+        }
+
+        [Test]
+        public void Load_CooldownAtSkillsLongest_KeptExactly()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 100 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 150 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
+        }
+
+        /// <summary>
+        /// The shape of Yura's save of 2026-12-12 21:02 as JSON: two characters of a group in a location carry cooldowns of
+        /// about 400,000 ticks (11 hours) for every skill they used, a third waits in the hub without any. After the load
+        /// the field characters' skills are ready within their own cooldowns, so they fight again.
+        /// </summary>
+        [Test]
+        public void Load_SaveWithHoursLongCooldownsInFieldGroup_SkillsReadyWithinOwnCooldown()
+        {
+            var save = SaveOf(world =>
+            {
+                world.Hire("Hero", "warrior");
+                world.SendGroup(world.CreateGroup(world.Hire("Hero 3", "warrior"), world.Hire("Hero 5", "warrior")), "field");
+            });
+            var json = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in json[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                if ((string)character[nameof(CharacterRecord.Name)]! != "Hero")
+                {
+                    character[nameof(CharacterRecord.Cooldowns)] = JArray.Parse($"[{{\"SkillId\":{Id("slash")},\"RemainingTicks\":399805}},{{\"SkillId\":{Id("battle_cry")},\"RemainingTicks\":405855}}]");
+                }
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(report.Warnings, Has.Count.EqualTo(4));
+            foreach (string name in new[] { "Hero 3", "Hero 5" })
+            {
+                var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter(name)));
+                Assert.That(editor.IsReady(new ContentId("slash"), save.Tick + 100), Is.True, name);
+                Assert.That(editor.IsReady(new ContentId("battle_cry"), save.Tick + 150), Is.True, name);
+            }
+
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("Hero")).Length, Is.Zero);
+        }
+
         [Test]
         public void SearchRadius_SavedAndLoaded()
         {
@@ -1002,7 +1077,7 @@ namespace Pit.Tests.Save
             Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("great_axe")));
             Assert.That(equipment[1].IsEmpty, Is.True);
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("wooden_shield")));
-            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' holds a two-handed weapon; its off-hand item is moved to the stash." }));
         }
 
         /// <summary>A weapon in the off hand of a character that knows no dual-wield skill goes to the stash, not the full bag.</summary>
@@ -1019,8 +1094,7 @@ namespace Pit.Tests.Save
             Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
             Assert.That(equipment[1].IsEmpty, Is.True);
             Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("iron_sword")));
-            Assert.That(report.Warnings, Has.Count.EqualTo(1));
-            Assert.That(report.Warnings[0], Does.Contain("'a'").And.Contain("off hand"));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash." }));
         }
 
         [Test]
