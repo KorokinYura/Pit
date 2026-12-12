@@ -53,7 +53,7 @@
 ## Dismantling and crystals **[Yura]**
 
 - Crystals are a required, but not the only, crafting ingredient. One crystal is worth `CrystalValue` gold (config).
-- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]**. It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
+- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]** (**Planned (Plan 05, Task 22)**: no window dismantles yet). It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
 - **[builder]** Enhancement levels add no crystals; otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals.
 
 ## Crafting **[Yura]**
