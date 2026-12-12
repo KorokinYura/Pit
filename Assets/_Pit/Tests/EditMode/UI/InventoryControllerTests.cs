@@ -401,7 +401,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void CardPadlock_TogglesLock_NoneOnEquipment()
+        public void CardPadlock_TogglesLock_InBagAndOnWornItem()
         {
             Sim.Put(_stage.Bag, 3, "iron_sword", 1);
             Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
@@ -419,9 +419,12 @@ namespace Pit.Tests.UI
             card.Lock.Control.onClick.Invoke();
             Assert.That(_stage.Sent.Locks.Last(), Is.EqualTo((_stage.Bag, 3, _sword, false)));
 
+            // A worn item locks too (Yura, 2026-12-12): the request names the equipment slot.
             Click(window.Equipment[Helmet]);
             Assert.That(card.IsOpen, Is.True);
-            Assert.That(card.Lock.gameObject.activeSelf, Is.False);
+            Assert.That(card.Lock.gameObject.activeSelf, Is.True);
+            card.Lock.Control.onClick.Invoke();
+            Assert.That(_stage.Sent.Locks.Last(), Is.EqualTo((_stage.Worn, Helmet, new ContentId("iron_helmet"), true)));
         }
 
         [Test]

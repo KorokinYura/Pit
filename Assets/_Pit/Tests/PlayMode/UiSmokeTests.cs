@@ -692,7 +692,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card and I closes the window.</summary>
+        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card, padlock included, and I closes the window.</summary>
         [UnityTest]
         public IEnumerator InventoryWindow_OpensFromTheBar_ShowsTheHerosGear()
         {
@@ -720,7 +720,7 @@ namespace Pit.Tests.PlayMode
                 yield return Click(mouse, CenterOf(first));
                 yield return null;
                 Assert.That(card.IsOpen, Is.True);
-                Assert.That(card.Lock.gameObject.activeSelf, Is.False, "worn gear has no lock");
+                Assert.That(card.Lock.gameObject.activeSelf, Is.True, "worn gear locks too (Yura, 2026-12-12)");
                 yield return Click(mouse, CenterOf(first));
                 yield return null;
                 Assert.That(card.IsOpen, Is.False);

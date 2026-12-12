@@ -55,6 +55,7 @@ namespace Pit.Tests.Support
                 foreach (var slot in equipment)
                 {
                     Add(slot.ItemId.Value);
+                    Add(slot.IsLocked ? 1 : 0);
                     Add(InstanceId(sim, slot.Instance));
                 }
 

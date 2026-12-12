@@ -153,6 +153,26 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
         }
 
+        /// <summary>
+        /// A worn item shows its padlock as a bag item does (Yura, 2026-12-12); a locked two-handed weapon's darker copy in
+        /// the off hand shows none, so the one lock isn't drawn twice.
+        /// </summary>
+        [Test]
+        public void LockedWornItem_ShowsLock_DarkerCopyInOffHandDoesNot()
+        {
+            Sim.Put(_stage.Worn, 0, "great_axe", 1, isLocked: true);
+            Sim.Put(_stage.Worn, 2, "iron_helmet", 1);
+            var view = _stage.Open();
+
+            Assert.That(view.Equipment[0].Slot.Lock.enabled, Is.True, "the axe in the main hand");
+            Assert.That(view.Equipment[0].Item.IsLocked, Is.True);
+            Assert.That(view.Equipment[1].Slot.Dim.enabled, Is.True, "the darker copy is drawn");
+            Assert.That(view.Equipment[1].Slot.Lock.enabled, Is.False, "the darker copy has no padlock");
+            Assert.That(view.Equipment[2].Slot.Lock.enabled, Is.False, "an unlocked helmet");
+            _stage.Click(view.Equipment[0]);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
+        }
+
         /// <summary>An enhanced item never stacks: its +N stands at the bottom left, where the padlock isn't.</summary>
         [Test]
         public void EnhancedItem_PlusNAtBottomLeft_CountPlaceEmpty()

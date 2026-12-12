@@ -8,9 +8,9 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Sets or clears the lock of a filled inventory slot (a character's or the stash), anywhere; a lock on equipment, an
+    /// Sets or clears the lock of a filled inventory slot (a character's or the stash) or equipment slot, anywhere; an
     /// empty slot, a slot holding another item than the request names or a missing container is rejected. Requests are
-    /// applied in an order derived from their content.
+    /// applied in an order derived from their content, after the tick's moves.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ItemCommandSystem))]
@@ -44,12 +44,10 @@ namespace Pit.Sim.Items
             {
                 var request = requests[i].Request;
                 var container = request.Container;
-                var stack = container.Kind == ContainerKind.Inventory && containers.Exists(container)
-                    ? containers.Get(container, request.Slot)
-                    : default;
+                var stack = containers.Exists(container) ? containers.Get(container, request.Slot) : default;
                 if (stack.IsEmpty)
                 {
-                    rejections.Reject("Only a filled inventory slot can be locked or unlocked.");
+                    rejections.Reject("Only a filled slot can be locked or unlocked.");
                     continue;
                 }
 

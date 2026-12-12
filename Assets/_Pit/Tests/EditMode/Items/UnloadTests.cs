@@ -85,8 +85,63 @@ namespace Pit.Tests.Items
             AssertSlot(sim, sim.InventoryOf(dead), 0, "rat_tail", 4);
         }
 
+        /// <summary>A worn item locks and unlocks as a bag item does (Yura, 2026-12-12).</summary>
         [Test]
-        public void Lock_EmptyOrEquipmentSlot_Rejected()
+        public void Lock_WornItem_SetsAndClears()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", 0);
+
+            sim.SetItemLock(sim.EquipmentOf(hero), 0, true);
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsLocked, Is.True);
+
+            sim.SetItemLock(sim.EquipmentOf(hero), 0, false);
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsLocked, Is.False);
+            AssertSlot(sim, sim.EquipmentOf(hero), 0, "rusty_sword", 1);
+        }
+
+        [Test]
+        public void Lock_WornSlotHoldsAnotherItem_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", 0);
+
+            var request = new SetItemLockRequest { Container = sim.EquipmentOf(hero), Slot = 0, ItemId = new ContentId("iron_sword"), IsLocked = true };
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), request);
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("The slot no longer holds that item."));
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsLocked, Is.False);
+        }
+
+        /// <summary>
+        /// A lock and a taking off of the same worn item in one tick: moves are applied first (SetItemLockSystem runs after
+        /// ItemCommandSystem), so the lock finds the slot empty and is refused; the item is in the bag, unlocked.
+        /// </summary>
+        [Test]
+        public void Lock_WornItem_UnequippedSameTick_Rejected()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior");
+            sim.Equip(hero, "rusty_sword", 0);
+            var sword = new ContentId("rusty_sword");
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SetItemLockRequest { Container = sim.EquipmentOf(hero), Slot = 0, ItemId = sword, IsLocked = true });
+            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new MoveItemRequest { From = sim.EquipmentOf(hero), FromSlot = 0, ItemId = sword, To = sim.InventoryOf(hero), ToSlot = -1 });
+
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Only a filled slot can be locked or unlocked."));
+            Assert.That(Get(sim, sim.EquipmentOf(hero), 0).IsEmpty, Is.True);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "rusty_sword", 1);
+            Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsLocked, Is.False);
+        }
+
+        [Test]
+        public void Lock_EmptySlot_Rejected()
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
@@ -94,8 +149,10 @@ namespace Pit.Tests.Items
 
             sim.SetItemLock(sim.InventoryOf(hero), 5, true);
             Assert.That(Rejections(sim), Is.EqualTo(1), "empty slot");
-            sim.SetItemLock(sim.EquipmentOf(hero), 0, true);
-            Assert.That(Rejections(sim), Is.EqualTo(1), "equipment");
+            sim.SetItemLock(sim.EquipmentOf(hero), 2, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "empty equipment slot");
+            sim.SetItemLock(sim.EquipmentOf(hero), 99, true);
+            Assert.That(Rejections(sim), Is.EqualTo(1), "equipment out of range");
             sim.SetItemLock(sim.InventoryOf(hero), 20, true);
             Assert.That(Rejections(sim), Is.EqualTo(1), "out of range");
 
@@ -270,6 +327,12 @@ namespace Pit.Tests.Items
         private int Rejections(SimTestWorld sim)
         {
             return sim.CountEntitiesWith<CommandRejectedEvent>();
+        }
+
+        private string RejectionReason(SimTestWorld sim)
+        {
+            Assert.That(Rejections(sim), Is.EqualTo(1));
+            return sim.GetSingleton<CommandRejectedEvent>().Reason.ToString();
         }
     }
 }

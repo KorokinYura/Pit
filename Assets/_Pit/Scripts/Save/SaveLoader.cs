@@ -431,7 +431,7 @@ namespace Pit.Save
                 foreach (var slot in record.Equipment)
                 {
                     string place = $"Character '{record.Name}' equipment slot {slot?.Slot}";
-                    var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId };
+                    var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId, IsLocked = slot.IsLocked };
                     if (!TryReadStack(asStack, place, out var stack))
                     {
                         continue;
@@ -446,7 +446,7 @@ namespace Pit.Save
                         continue;
                     }
 
-                    equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance };
+                    equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance, IsLocked = stack.IsLocked };
                 }
 
                 FreeOffHand(equipment, layout, record.Name, MayDualWield(knownSkills));
@@ -473,7 +473,7 @@ namespace Pit.Save
                     ? $"Character '{characterName}' holds a two-handed weapon; its off-hand item is moved to the stash."
                     : $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash.");
                 var offHandItem = equipment[offHand];
-                _toStash.Add(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance });
+                _toStash.Add(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance, IsLocked = offHandItem.IsLocked });
                 equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
             }
 

@@ -81,7 +81,7 @@ namespace Pit.Presentation.Items
             for (int i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
-                isChanged |= items.SetEquipmentSlot(i, slot, Read(slot.ItemId, slot.IsEmpty ? 0 : 1, slot.Instance, false));
+                isChanged |= items.SetEquipmentSlot(i, slot, Read(slot.ItemId, slot.IsEmpty ? 0 : 1, slot.Instance, slot.IsLocked));
             }
 
             return isChanged;

@@ -58,7 +58,8 @@ namespace Pit.Sim.Items
                     return default;
                 }
 
-                return new ItemStack { ItemId = equipment[slot].ItemId, Count = 1, Instance = equipment[slot].Instance };
+                var worn = equipment[slot];
+                return new ItemStack { ItemId = worn.ItemId, Count = 1, Instance = worn.Instance, IsLocked = worn.IsLocked };
             }
 
             var inventory = _inventories[container.Owner];
@@ -79,7 +80,7 @@ namespace Pit.Sim.Items
                 var equipment = _equipment[container.Owner];
                 equipment[slot] = stack.IsEmpty
                     ? new EquipmentSlot { Kind = equipment[slot].Kind }
-                    : new EquipmentSlot { Kind = equipment[slot].Kind, ItemId = stack.ItemId, Instance = stack.Instance };
+                    : new EquipmentSlot { Kind = equipment[slot].Kind, ItemId = stack.ItemId, Instance = stack.Instance, IsLocked = stack.IsLocked };
                 return;
             }
 

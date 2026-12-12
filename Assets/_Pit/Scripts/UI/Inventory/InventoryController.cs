@@ -307,7 +307,8 @@ namespace Pit.UI.Inventory
 
             public bool IsWorn => _container.Kind == ContainerKind.Equipment;
 
-            public bool CanLock => !IsWorn;
+            /// <summary>A worn item locks as a bag item does (Yura, 2026-12-12).</summary>
+            public bool CanLock => true;
 
             /// <summary>The object a drag starts from.</summary>
             public GameObject Origin => _view.Slot.gameObject;

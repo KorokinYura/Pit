@@ -281,7 +281,7 @@ namespace Pit.Tests.Support
             Request(new MoveItemRequest { From = from, FromSlot = fromSlot, ItemId = SeenItem(from, fromSlot), To = to, ToSlot = toSlot, Count = count });
         }
 
-        /// <summary>Requests a lock change of an inventory slot and runs one tick.</summary>
+        /// <summary>Requests a lock change of a slot (inventory or equipment) and runs one tick.</summary>
         public void SetItemLock(ItemContainerRef container, int slot, bool isLocked)
         {
             Request(new SetItemLockRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), IsLocked = isLocked });
@@ -602,6 +602,7 @@ namespace Pit.Tests.Support
             var target = equipment[slot];
             target.ItemId = new ContentId(itemKey);
             target.Instance = Entity.Null;
+            target.IsLocked = false;
             equipment[slot] = target;
             EntityManager.SetComponentEnabled<PermanentStatsChanged>(character, true);
         }

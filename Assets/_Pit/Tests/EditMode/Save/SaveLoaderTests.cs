@@ -323,6 +323,47 @@ namespace Pit.Tests.Save
             Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
         }
 
+        /// <summary>A worn item keeps its lock through a save (Yura, 2026-12-12).</summary>
+        [Test]
+        public void RoundTrip_LockedWornItem_StaysLocked()
+        {
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.Put(world.EquipmentOf(hero), 0, "iron_sword", 1, isLocked: true);
+                world.Put(world.EquipmentOf(hero), 2, "leather_cap", 1);
+            });
+            Assert.That(save.Characters[0].Equipment.Select(slot => (slot.Slot, slot.IsLocked)), Is.EqualTo(new[] { (0, true), (2, false) }));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That((equipment[0].ItemId, equipment[0].IsLocked), Is.EqualTo((new ContentId("iron_sword"), true)));
+            Assert.That((equipment[2].ItemId, equipment[2].IsLocked), Is.EqualTo((new ContentId("leather_cap"), false)));
+        }
+
+        /// <summary>A save from before worn items had a lock loads them unlocked, without a warning.</summary>
+        [Test]
+        public void Load_OlderSaveWithoutWornLock_Unlocked()
+        {
+            var save = SaveOf(world => world.Put(world.EquipmentOf(world.Hire("a", "warrior")), 0, "iron_sword", 1, isLocked: true));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                foreach (var slot in character[nameof(CharacterRecord.Equipment)]!.Children<JObject>())
+                {
+                    Assert.That(slot.Remove(nameof(EquipmentSlotRecord.IsLocked)), Is.True);
+                }
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var worn = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[0];
+            Assert.That((worn.ItemId, worn.IsLocked), Is.EqualTo((new ContentId("iron_sword"), false)));
+        }
+
         [Test]
         public void Load_OlderSaveWithoutCooldowns_EverySkillReady()
         {
@@ -985,13 +1026,13 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             var hero = save.Characters[0];
-            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = new ContentId("iron_sword").Value });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = new ContentId("iron_sword").Value, IsLocked = true });
             hero.Inventory.Add(new ItemSlotRecord { Slot = 99, ItemId = new ContentId("rat_tail").Value, Count = 3, IsLocked = true });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray();
-            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, false) }));
+            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, true) }), "each keeps its lock");
             Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[2].IsEmpty, Is.True);
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
         }
@@ -1069,14 +1110,16 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("great_axe") });
-            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield"), IsLocked = true });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
             Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("great_axe")));
             Assert.That(equipment[1].IsEmpty, Is.True);
-            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("wooden_shield")));
+            Assert.That(equipment[1].IsLocked, Is.False, "the emptied slot keeps no lock");
+            var stashed = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0];
+            Assert.That((stashed.ItemId, stashed.IsLocked), Is.EqualTo((new ContentId("wooden_shield"), true)), "the shield keeps its lock");
             Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' holds a two-handed weapon; its off-hand item is moved to the stash." }));
         }
 
