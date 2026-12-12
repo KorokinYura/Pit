@@ -42,6 +42,10 @@ namespace Pit.UI
         public Color SuccessColor;
         [Tooltip("Dark: the ring round a slot's digits, which keeps them readable on a bright icon.")]
         public Color TextShadowColor;
+        [Tooltip("An item's name by rarity, indexed by the rarity value divided by 10 (common first); apart from the slots' RarityColors.")]
+        public Color[] RarityNameColors = new Color[0];
+        [Tooltip("An item card's description line: a little dimmer than the text.")]
+        public Color DescriptionColor;
 
         [Tooltip("Behind the selected part of a text field's text; translucent.")]
         public Color SelectionColor;
@@ -133,10 +137,16 @@ namespace Pit.UI
         [Min(1)]
         public int GroupNameMaxLength;
 
-        /// <summary>An item's color by its rarity.</summary>
+        /// <summary>An item slot's background by its rarity.</summary>
         public Color ColorOf(ItemRarity rarity)
         {
             return RarityColors[(int)rarity / 10];
+        }
+
+        /// <summary>An item's name color by its rarity.</summary>
+        public Color NameColorOf(ItemRarity rarity)
+        {
+            return RarityNameColors[(int)rarity / 10];
         }
     }
 }

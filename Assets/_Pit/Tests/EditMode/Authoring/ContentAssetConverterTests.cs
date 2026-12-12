@@ -771,6 +771,7 @@ namespace Pit.Tests.Authoring
             buff.Modifiers.Add(new StatModifierEntry { Stat = StatType.Attack, Percent = 20 });
             var battleCry = Create<SkillAsset>("battle_cry");
             battleCry.Target = SkillTarget.Group;
+            battleCry.Range = 6f;
             battleCry.CooldownTicks = 150;
             battleCry.Effect = buff;
             var bite = Create<SkillAsset>("bite");

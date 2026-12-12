@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
+using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace Pit.UI.Groups
     /// The groups window's content, on its prefab: the tiles row, the count of active characters and the page below. It
     /// tells <see cref="GroupsWindowController"/> what the player did; it decides nothing.
     /// </summary>
-    public sealed class GroupsWindowView : MonoBehaviour
+    public sealed class GroupsWindowView : MonoBehaviour, IViewReset
     {
         private const string PoolName = "Pool";
 
@@ -73,7 +74,7 @@ namespace Pit.UI.Groups
         /// <summary>Something dragged was let go over the chosen ones or the shown group's members: the index it would be inserted at.</summary>
         public Action<int>? DroppedOnMembers { get; set; }
 
-        /// <summary>Once, before the first draw.</summary>
+        /// <summary>Once, when the view is made.</summary>
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             _config = config;
@@ -99,6 +100,37 @@ namespace Pit.UI.Groups
             Wire(Settings.Members, row => CharacterClicked?.Invoke(row));
             Settings.Members.Dropped = index => DroppedOnMembers?.Invoke(index);
             HideDropLines();
+        }
+
+        /// <summary>Nothing of the last opening: no tile, list or count drawn, nothing chosen, every list at its start.</summary>
+        public void Forget()
+        {
+            _activeCount = -1;
+            _activeLimit = 0;
+            PageAsked = null;
+            GroupOpened = null;
+            CharacterClicked = null;
+            CharacterRightClicked = null;
+            CandidateClicked = null;
+            DragStarted = null;
+            DragMoved = null;
+            DragEnded = null;
+            TileMade = null;
+            DroppedOnTile = null;
+            DroppedOnMembers = null;
+            PoolTile.Forget();
+            AddTile.Forget();
+            foreach (var tile in _tiles)
+            {
+                tile.Forget();
+                tile.Hide();
+            }
+
+            TilesScroll.Rewind();
+            Pool.Forget();
+            Create.Forget();
+            Settings.Forget();
+            Locations.Forget();
         }
 
         /// <summary>Draws the tiles and shows a page; the pool is drawn with it.</summary>

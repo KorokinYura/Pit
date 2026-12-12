@@ -82,9 +82,20 @@ namespace Pit.UI.Groups
 
         public void ScrollToTop()
         {
-            Scroll.StopMovement();
-            // The content hangs from the top of the viewport.
-            Content.anchoredPosition = Vector2.zero;
+            Scroll.Rewind();
+        }
+
+        /// <summary>For a pooled window's next opening: no row drawn, at its top, no drop line.</summary>
+        public void Forget()
+        {
+            foreach (var row in _rows)
+            {
+                row.Forget();
+            }
+
+            EndAt(0);
+            ScrollToTop();
+            HideDropLine();
         }
 
         public void OnDrop(PointerEventData pointer)

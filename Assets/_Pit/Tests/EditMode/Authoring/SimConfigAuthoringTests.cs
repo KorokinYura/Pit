@@ -55,6 +55,14 @@ namespace Pit.Tests.Authoring
         }
 
         [Test]
+        public void CreateSimConfig_HandOverDistanceNotAboveZero_Throws()
+        {
+            _authoring.HandOverDistance = 0f;
+
+            Assert.That(() => _authoring.CreateSimConfig(), Throws.ArgumentException.With.Message.Contains("HandOverDistance"));
+        }
+
+        [Test]
         public void CreateCombatRules_CopiesDamageSpread()
         {
             _authoring.DamageSpreadPercent = 25;

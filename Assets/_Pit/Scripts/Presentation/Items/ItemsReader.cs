@@ -36,7 +36,7 @@ namespace Pit.Presentation.Items
 
             var items = Snapshot.Value;
             // No short circuit: each is read.
-            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items) | items.SetGold(_roster.Snapshot.Value.Gold);
+            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items);
             if (isChanged)
             {
                 Snapshot.Set(items);

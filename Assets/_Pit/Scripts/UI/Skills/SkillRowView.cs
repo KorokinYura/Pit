@@ -72,6 +72,17 @@ namespace Pit.UI.Skills
             LearnArea.Left = () => HoverLearn(false);
         }
 
+        /// <summary>For a pooled window's next opening: drawn anew at its next show.</summary>
+        public void Forget()
+        {
+            _isDrawn = false;
+            _drawn = default;
+            _isDead = false;
+            _needs = "";
+            _missing = "";
+            Slot.Forget();
+        }
+
         public void Show(in SkillRow row, bool isDead)
         {
             if (_isDrawn && row.Equals(_drawn) && isDead == _isDead)

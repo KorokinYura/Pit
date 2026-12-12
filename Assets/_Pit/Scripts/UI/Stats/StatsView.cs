@@ -15,7 +15,7 @@ namespace Pit.UI.Stats
     /// The stats window's content, on its prefab: the level, the two bars, a row per stat of the config and the two
     /// sliders. It tells <see cref="StatsController"/> what the player did; it decides nothing.
     /// </summary>
-    public sealed class StatsView : MonoBehaviour
+    public sealed class StatsView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Stats";
 
@@ -44,7 +44,7 @@ namespace Pit.UI.Stats
         /// <summary>One per stat line of the config, in its order.</summary>
         public IReadOnlyList<StatRowView> Rows => _rows;
 
-        /// <summary>Once, before the first draw.</summary>
+        /// <summary>Once, when the view is made: it makes the rows.</summary>
         public void Attach(UiConfig config, Tooltip tooltip)
         {
             _config = config;
@@ -68,6 +68,20 @@ namespace Pit.UI.Stats
             }
 
             Template.gameObject.SetActive(false);
+        }
+
+        /// <summary>Nothing of the last opening: drawn whole at the next draw, the sliders let go.</summary>
+        public void Forget()
+        {
+            _version = 0;
+            _drawn = default;
+            foreach (var row in _rows)
+            {
+                row.Forget();
+            }
+
+            Heal.Forget();
+            Search.Forget();
         }
 
         /// <summary>Draws what changed since the last draw; not the sliders.</summary>

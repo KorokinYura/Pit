@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Presentation;
@@ -61,6 +62,8 @@ namespace Pit.Tests.PlayMode
         // More than the groups window's lists show at once.
         private const int RecruitCount = 24;
         private const int MainCapacity = 14000;
+        /// <summary>How many times every window is closed and opened again to measure a reopening.</summary>
+        private const int Reopenings = 10;
         // The window sets' steady tick frames: more than the fight's 300, so the p99 is not one rare frame.
         private const int WindowTickFrames = 1000;
         // 1000 tick frames at up to 200 frames a second.
@@ -377,6 +380,7 @@ namespace Pit.Tests.PlayMode
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "the sword is in the enhancement window");
                 TestContext.WriteLine($"[Perf] the same with every M1-M3 window open (two inventories, the hero's skills and stats, the groups window, the warrior's enhancement window) at {all.Width}x{all.Height} pixels: the skills, stats and groups windows open in {opening[0]:F2} ms, the enhancement window in {opening[1]:F2} ms; then, after {WarmUpFrames} frames, {all.FrameMs.Count} frames: {Steady(all)}");
                 Check("every window", all, WindowsTickFrameP99CeilingMs);
+                yield return MeasureReopening(container, hero, warrior, opened);
             }
             finally
             {
@@ -390,6 +394,57 @@ namespace Pit.Tests.PlayMode
 
                 _game.Undress(entityManager, hero, gear);
             }
+        }
+
+        /// <summary>
+        /// Closes every window and opens them again in the frames they were first opened in, their views taken from the pools,
+        /// <see cref="Reopenings"/> times: prints those frames on their own, whether each had a simulation tick, and each
+        /// set's median and maximum, with no ceiling (Plan 05 Task 14f).
+        /// </summary>
+        private IEnumerator MeasureReopening(IObjectResolver container, Entity hero, Entity warrior, List<IWindow> opened)
+        {
+            var windows = container.Resolve<WindowStack>();
+            var sets = new[] { "the hero's inventory", "the warrior's inventory", "the skills, stats and groups windows", "the enhancement window" };
+            var frameMs = sets.Select(_ => new List<double>(Reopenings)).ToArray();
+            var ticks = new int[sets.Length];
+            int width = 0;
+            int height = 0;
+            for (int round = 0; round < Reopenings; round++)
+            {
+                opened.ForEach(windows.Close);
+                opened.Clear();
+                using var open = new RenderedFrames(_game, _camera!, _width, _height, MainCapacity);
+                yield return open.Next(false);
+                opened.Add(windows.Open(WindowId.Inventory, hero));
+                yield return open.Next(true);
+                opened.Add(windows.Open(WindowId.Inventory, warrior));
+                yield return open.Next(true);
+                opened.Add(windows.Open(WindowId.Skills, hero));
+                opened.Add(windows.Open(WindowId.Stats, hero));
+                opened.Add(windows.Open(WindowId.Groups));
+                yield return open.Next(true);
+                yield return OpenEnhancement(container, warrior, opened, open.Next(true));
+                (width, height) = (open.Width, open.Height);
+                var line = new StringBuilder($"[Perf] reopening {round + 1} of {Reopenings}:");
+                for (int i = 0; i < sets.Length; i++)
+                {
+                    frameMs[i].Add(open.FrameMs[i]);
+                    ticks[i] += open.IsTickFrame[i] ? 1 : 0;
+                    line.Append($" {sets[i]} {open.FrameMs[i]:F2} ms{(open.IsTickFrame[i] ? " (tick)" : string.Empty)};");
+                }
+
+                TestContext.WriteLine(line.ToString());
+            }
+
+            TestContext.WriteLine($"[Perf] every M1-M3 window closed and opened again {Reopenings} times, their views pooled, at {width}x{height} pixels (median / max, frames with a tick): "
+                + string.Join("; ", sets.Select((set, i) => $"{set} {Median(frameMs[i]):F2} / {frameMs[i].Max():F2} ms, {ticks[i]} with a tick")));
+        }
+
+        private double Median(List<double> values)
+        {
+            var sorted = values.OrderBy(value => value).ToArray();
+            int middle = sorted.Length / 2;
+            return sorted.Length % 2 == 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2.0;
         }
 
         /// <summary>

@@ -209,21 +209,56 @@ namespace Pit.Tests.UI
             using var input = new EditModeInput();
             _stage.Panel.Controls.Start();
             Press(input, Key.K);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Skills) || IsOpen(WindowId.Stats), Is.False, "nobody is selected");
             Assert.That(_stage.BarView.SkillsButton.interactable || _stage.BarView.StatsButton.interactable, Is.False);
 
             Select(_stage.Hero);
             Press(input, Key.K);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Skills), Is.True);
             Assert.That(IsOpen(WindowId.Stats), Is.True);
-            Press(input, Key.C);
+            Press(input, Key.T);
             Assert.That(IsOpen(WindowId.Stats), Is.False);
             _stage.Click(_stage.BarView.SkillsButton);
             Assert.That(IsOpen(WindowId.Skills), Is.False);
             _stage.Click(_stage.BarView.StatsButton);
             Assert.That(IsOpen(WindowId.Stats), Is.True);
+        }
+
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Gold = 500;
+            Sim.Learn(_stage.Hero, "pack_mule");
+            var hers = Open(_stage.Hero);
+            Assert.That(hers.Rows[PackMule].State.gameObject.activeSelf, Is.True, "precondition: known");
+            _stage.Panel.Windows.CloseFocused();
+
+            var others = Open(other);
+
+            Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Frame.Title.text, Is.EqualTo("Skills: Mira"));
+            Assert.That(others.Rows[PackMule].State.gameObject.activeSelf, Is.False);
+            Assert.That(others.Rows[PackMule].Learn.gameObject.activeSelf, Is.True);
+            Assert.That(others.Scroll.content.anchoredPosition, Is.EqualTo(UnityEngine.Vector2.zero));
+        }
+
+        /// <summary>Only the newest opening's controller hears Learn: one order, for its character.</summary>
+        [Test]
+        public void Reopen_ButtonClickSendsOnce()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Gold = 300;
+            Sim.SetLevel(other, 2);
+            Open(_stage.Hero);
+            _stage.Panel.Windows.CloseFocused();
+            var view = Open(other);
+
+            _stage.Click(view.Rows[Toughness].Learn);
+
+            Assert.That(_stage.Panel.CharacterOrders.Learned, Is.EqualTo(new[] { (other, new ContentId("toughness")) }));
         }
 
         private void AssertMissing(SkillRowView row, string missing)

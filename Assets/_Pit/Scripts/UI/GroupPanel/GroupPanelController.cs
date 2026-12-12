@@ -10,7 +10,7 @@ using Unity.Entities;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// The group panel: every frame it redraws what changed in the roster, and it passes the player's clicks on.
+    /// The group panel: every frame it redraws what changed in the roster and the gold, and it passes the player's clicks on.
     /// </summary>
     public sealed class GroupPanelController
     {
@@ -49,6 +49,7 @@ namespace Pit.UI.GroupPanel
 
             _view.ShowGroupsButton(CanOpenGroups);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
+            _view.DrawGold(_roster.Snapshot.Value.Gold);
         }
 
         private void ToggleGroups()

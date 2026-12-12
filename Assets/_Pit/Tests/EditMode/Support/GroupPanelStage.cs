@@ -209,7 +209,7 @@ namespace Pit.Tests.Support
         {
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
-            return new InventoryWindowFactory(Sim.World, Roster, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()

@@ -33,6 +33,16 @@ namespace Pit.UI.Groups
             CreateButton.onClick.AddListener(() => CreateAsked?.Invoke());
         }
 
+        /// <summary>For a pooled window's next opening: as <see cref="Clear"/>, its lists and modes drawn anew.</summary>
+        public void Forget()
+        {
+            CreateAsked = null;
+            Name.Forget();
+            Candidates.Forget();
+            Members.Forget();
+            Modes.Forget();
+        }
+
         /// <summary>No name typed and nothing scrolled, for a new group.</summary>
         public void Clear()
         {

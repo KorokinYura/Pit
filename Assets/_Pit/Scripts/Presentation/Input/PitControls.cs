@@ -491,6 +491,17 @@ namespace Pit.Presentation.Input
                 },
                 {
                     ""name"": """",
+                    ""id"": ""e38289d9-d225-451a-ba8e-adbe7b25b21b"",
+                    ""path"": ""<Keyboard>/tab"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenInventory"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""e3b6ce96-8045-4fe5-8d64-dbb211bbbde1"",
                     ""path"": ""<Keyboard>/k"",
                     ""interactions"": """",
@@ -503,7 +514,7 @@ namespace Pit.Presentation.Input
                 {
                     ""name"": """",
                     ""id"": ""299d78c1-f2b6-45dd-a785-12a638cd22d1"",
-                    ""path"": ""<Keyboard>/c"",
+                    ""path"": ""<Keyboard>/t"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": """",

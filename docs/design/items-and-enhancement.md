@@ -36,11 +36,12 @@
 ## Moving items **[Yura, 2026-12-02]**
 
 - Anything may go into the stash from anywhere, also from a character fighting in a location (**unloading**). A dead character's items reach the stash only by unloading (see characters, Death).
-- An item may go to a character from another owner (the stash, another character, the shop) only while that character is in the hub. Moves inside one character (inventory ↔ equipment) work anywhere while the character is alive.
+- An item may go to a character from another owner (the stash, another character, the shop) while that character is in the hub (from a living character wherever it is). Moves inside one character (inventory ↔ equipment) work anywhere while the character is alive.
+- **Handing items over in a location [Yura, 2026-12-12].** Out in a location an item may go from one character into another character's **inventory** when both are alive in the same location and stand close: their bodies' edges at most `HandOverDistance` apart (`SimConfig`). Any two characters, also of different groups. **[builder]** The giver's item may be in its inventory or worn: a worn item dropped on the other's bag is taken off into it, as in the hub. Never into another's equipment. Nothing goes from the stash to a character in a location. Refused: too far apart ("The characters are too far apart."); another location, the stash or a giver in the hub ("Items reach a character out in a location only from a character close to it there."); a dead giver or taker as everywhere ("A dead character takes no item orders.", see characters, Death). The distance is checked in the tick the move is applied, so characters that walked apart since the drag are refused. The inventory window lights the other's bag only while the rule allows it now; a drop on a bag that doesn't light is still sent, and the refusal shows on the line above the bottom bar.
 - A character equips only from its own inventory. Between different containers an item only ever goes into an inventory: dropped onto another container's item it goes into that inventory's free room (merging with the same stackable item), never swaps; an equipped item dropped onto an inventory item is simply unequipped.
 - A move that can't be completed is refused and nothing changes. Stackable items move as many as fit, and the rest stays in its slot; a move between containers where nothing fits is refused with nothing changed, and inside one container a drop onto a full stack of the same item changes nothing. **[Yura, 2026-12-06]**
 - **Quick unload:** one button sends all of a character's unlocked inventory slots to the stash, from anywhere. Equipment stays.
-- **Locks:** an inventory slot can be locked (the padlock on the item's card; a locked slot shows a lock). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. The lock moves with its stack inside inventories and is dropped when the item is equipped.
+- **Locks:** an inventory slot can be locked (the padlock on the item's card; a locked slot shows a lock). Unloading skips locked slots. A locked item can't be sold or dismantled **[builder]**, but can be enhanced **[Yura]**. A lock guards only selling, dismantling and unloading: crafting, learning a skill, turning in a quest and enhancing take ingredients, books, brought items and scrolls from locked stacks and slots, of the stash or of a character's own inventory. **[Yura, 2026-12-12]** The lock moves with its stack inside inventories and is dropped when the item is equipped.
 
 ## Enhancement **[Yura]**
 
@@ -53,7 +54,7 @@
 ## Dismantling and crystals **[Yura]**
 
 - Crystals are a required, but not the only, crafting ingredient. One crystal is worth `CrystalValue` gold (config).
-- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash. It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
+- Only equipment above the starting rank (the items that can be enhanced) can be dismantled, and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]** (**Planned (Plan 05, Task 22)**: no window dismantles yet). It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same.
 - **[builder]** Enhancement levels add no crystals; otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals.
 
 ## Crafting **[Yura]**

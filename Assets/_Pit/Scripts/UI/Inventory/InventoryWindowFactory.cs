@@ -13,6 +13,8 @@ namespace Pit.UI.Inventory
     {
         private readonly World _world;
         private readonly RosterReader _roster;
+        private readonly HandOverReach _handOvers;
+        private readonly TickClock _clock;
         private readonly UnitStyler _styler;
         private readonly PresentationConfig _look;
         private readonly UiConfig _config;
@@ -25,10 +27,12 @@ namespace Pit.UI.Inventory
         private readonly ItemOrders _orders;
         private readonly EnhancementChoice _choice;
 
-        public InventoryWindowFactory(World world, RosterReader roster, UnitStyler styler, PresentationConfig look, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, UiDrag drag, ItemCard card, ItemOrders orders, EnhancementChoice choice)
+        public InventoryWindowFactory(World world, RosterReader roster, HandOverReach handOvers, TickClock clock, UnitStyler styler, PresentationConfig look, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, UiDrag drag, ItemCard card, ItemOrders orders, EnhancementChoice choice)
         {
             _world = world;
             _roster = roster;
+            _handOvers = handOvers;
+            _clock = clock;
             _styler = styler;
             _look = look;
             _config = config;
@@ -44,13 +48,17 @@ namespace Pit.UI.Inventory
 
         public WindowId Id => WindowId.Inventory;
 
+        public void Prepare(WindowView view)
+        {
+            var content = view.GetComponent<InventoryView>();
+            content.Attach(_config, _looks, _tooltip, _itemTooltip, new PortraitLook(_styler, _look, _config, content.Portrait));
+        }
+
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<InventoryView>();
-            content.Attach(_config, _looks, _tooltip, _itemTooltip);
             var items = new ItemsReader(_world, _roster, character);
-            var portrait = new PortraitLook(_styler, _look, _config, content.Portrait);
-            return new InventoryController(content, character, _roster, items, portrait, _orders, _assets, _drag, _card, _choice, windows);
+            return new InventoryController(content, character, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, windows);
         }
     }
 }

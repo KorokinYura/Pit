@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
@@ -152,7 +152,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "overlay the slot's size: a steel padlock in the bottom-left corner (x 3..13, y 21..32) on a locked item; over the frame"
+      "note": "overlay the slot's size: a padlock all in one red (dark outline) in the top-right corner (x 22..32, y 3..14) on a locked item; over the frame"
     },
     {
       "name": "slot_disabled",
@@ -3295,6 +3295,7 @@
       "slot_loop_anim_<frame> (looped slots only, over the frame)",
       "slot_lock (locked items only)",
       "count text (top left, colors.text.digits)",
+      "level text (+N of an enhanced item, bottom left at x 3, y 22, h 12, colors.text.digits; Yura 2026-12-12)",
       "hotkey text (bottom right, bar only, colors.text.hotkey)"
     ]
   },
@@ -3459,7 +3460,23 @@
       "buttonX": 0,
       "buttonY": 0,
       "buttonPitch": 34,
-      "note": "button_hub and button_groups side by side at the panel's top"
+      "gold": {
+        "icon": {
+          "x": 68,
+          "y": 12,
+          "sprite": "icon_gold"
+        },
+        "text": {
+          "x": 79,
+          "y": 10,
+          "w": 49,
+          "h": 12,
+          "align": "right",
+          "color": "digits"
+        },
+        "note": "the player's gold (Yura, 2026-12-12: only here, not in the inventory): the coin right of the two buttons, the amount right-aligned to the panel's right edge; 49 px fit '99,999,999' (digits 5 px, the comma 4 px at 10 pt); from 100,000,000 the amount is written in millions with 'M' ('123,456M'); the tooltip 'Gold' gives the full amount"
+      },
+      "note": "button_hub and button_groups side by side at the panel's top, the gold right of them"
     },
     "entry": {
       "sprite": "group_entry",
@@ -3712,22 +3729,7 @@
         "w": 12,
         "h": 190
       },
-      "note": "slots from (4, 4) in the bag panel, as many as the character's inventory has (the config's slot count plus its passives' bonus), in rows of columns; past visibleRows the bag scrolls by whole rows (scroll_track, scroll_thumb); the track's place is kept when nothing scrolls, so the layout doesn't jump; an enhanced item's slot shows +N at its top left (colors.text.digits) where a count would be (enhanceable items don't stack)"
-    },
-    "gold": {
-      "x": 200,
-      "y": 202,
-      "h": 32,
-      "icon": {
-        "x": 4,
-        "y": 12,
-        "sprite": "icon_gold"
-      },
-      "text": {
-        "x": 16,
-        "color": "digits"
-      },
-      "note": "under the bag: the coin and the player's gold, vertically centered on the row"
+      "note": "slots from (4, 4) in the bag panel, as many as the character's inventory has (the config's slot count plus its passives' bonus), in rows of columns; past visibleRows the bag scrolls by whole rows (scroll_track, scroll_thumb); the track's place is kept when nothing scrolls, so the layout doesn't jump; an enhanced item's slot shows +N at its bottom left (colors.text.digits, Yura 2026-12-12; the padlock stands top right) (enhanceable items don't stack, so a count never shows with it)"
     },
     "unload": {
       "x": 378,
@@ -3835,8 +3837,9 @@
   },
   "stats": {
     "w": 260,
-    "h": 300,
+    "h": 308,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
+    "note": "308 tall since Yura's note of 2026-12-12 (was 300): 8 px of room under the last slider",
     "level": {
       "x": 0,
       "y": 0,

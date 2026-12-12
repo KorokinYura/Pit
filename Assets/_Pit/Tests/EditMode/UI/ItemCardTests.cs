@@ -1,6 +1,10 @@
+using System;
 using NUnit.Framework;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
+using Pit.UI;
 using Pit.UI.Common;
+using UnityEditor;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -54,6 +58,86 @@ namespace Pit.Tests.UI
 
             Card.Open(new TestCardSlot(_slot.Rect));
             Assert.That(Card.IsOpen, Is.False, "nothing to show");
+        }
+
+        /// <summary>All the tooltip doesn't say, and what a right click does; a left click shows the card.</summary>
+        [Test]
+        public void Card_ShowsEverything_WithRightClickHint_NoClickLine()
+        {
+            Card.Open(_slot);
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Health +4", "Attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
+
+            _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
+            Card.Sync();
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Health +4", "Attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
+
+            Open(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
+            AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
+            Open(new ShownItem(_stage.Scroll, place: ItemPlace.Inventory));
+            AssertBody("Common", "Scroll", "About the Scroll.", "Price 120", "Right click: enhance an item");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.Inventory));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
+            Open(new ShownItem(_stage.Potion));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
+        }
+
+        [Test]
+        public void Card_DescriptionInDescriptionColor_NameInRarityNameColor()
+        {
+            var config = _stage.Ui.Config;
+            Card.Open(_slot);
+
+            Assert.That(Card.Box.Name.color, Is.EqualTo(config.NameColorOf(ItemRarity.Rare)));
+            var text = Parsed();
+            var characters = Card.Box.Description.textInfo.characterInfo;
+            int description = text.IndexOf("About the Fine sword.", StringComparison.Ordinal);
+            Assert.That(description, Is.GreaterThan(0), "precondition");
+            Assert.That(characters[description].color, Is.EqualTo((Color32)config.DescriptionColor), "the description");
+            Assert.That(characters["About the Fine sword.".Length - 1 + description].color, Is.EqualTo((Color32)config.DescriptionColor));
+            Assert.That(characters[0].color, Is.EqualTo((Color32)config.TextColor), "the other lines");
+            int price = text.IndexOf("Price", StringComparison.Ordinal);
+            Assert.That(characters[price].color, Is.EqualTo((Color32)config.TextColor), "after it");
+        }
+
+        /// <summary>The content's text is never read as markup.</summary>
+        [Test]
+        public void Card_DescriptionWithAngleBrackets_ShownAsWritten()
+        {
+            const string Written = "Hits <b>hard</b> <color=red>2 < 3</color> <br>";
+            Assert.That(_stage.Assets.TryGetItem(_stage.Sword, out var sword), Is.True);
+            sword.Description = Written;
+
+            Card.Open(_slot);
+
+            Assert.That(Parsed(), Does.Contain("\n" + Written + "\n"));
+        }
+
+        /// <summary>The name's color is apart from the slot's background.</summary>
+        [Test]
+        public void CommonName_UsesTitleColor_SlotBackgroundUnchanged()
+        {
+            var config = _stage.Ui.Config;
+            Open(new ShownItem(_stage.Ring, place: ItemPlace.Inventory));
+            Assert.That(Card.Box.Name.color, Is.EqualTo(config.TitleColor));
+
+            _stage.Parts.ItemTooltip.Show(_slot.Rect, _slot.Rect, new ShownItem(_stage.SwiftRing));
+            Assert.That(_stage.Parts.Tooltip.Name.color, Is.EqualTo(config.TitleColor), "the tooltip's too");
+            Assert.That(_stage.Parts.Looks.BackOf(default, _stage.Ring), Is.EqualTo(config.RarityColors[0]));
+            Assert.That(_stage.Parts.Looks.BackOf(default, _stage.Sword), Is.EqualTo(config.RarityColors[(int)ItemRarity.Rare / 10]));
+        }
+
+        [Test]
+        public void UiConfig_EveryRarityHasANameColor()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+            foreach (ItemRarity rarity in Enum.GetValues(typeof(ItemRarity)))
+            {
+                Assert.That(config.NameColorOf(rarity).a, Is.EqualTo(1f), rarity.ToString());
+            }
+
+            Assert.That(config.RarityNameColors, Has.Length.EqualTo(Enum.GetValues(typeof(ItemRarity)).Length));
+            Assert.That(config.NameColorOf(ItemRarity.Common), Is.EqualTo(config.TitleColor));
+            Assert.That(config.DescriptionColor.a, Is.EqualTo(1f));
         }
 
         /// <summary>While the card shows, its slot's own tooltip doesn't; another's does.</summary>
@@ -173,6 +257,24 @@ namespace Pit.Tests.UI
             _slot.Item = default;
             Card.Sync();
             Assert.That(Card.IsOpen, Is.False, "emptied");
+        }
+
+        private void Open(in ShownItem item)
+        {
+            _slot.Item = item;
+            Card.Open(_slot);
+        }
+
+        /// <summary>The body as it reads, the markup gone.</summary>
+        private string Parsed()
+        {
+            Card.Box.Description.ForceMeshUpdate();
+            return Card.Box.Description.GetParsedText();
+        }
+
+        private void AssertBody(params string[] lines)
+        {
+            Assert.That(Parsed(), Is.EqualTo(string.Join("\n", lines)));
         }
 
         private void ClickLock()

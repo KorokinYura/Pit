@@ -84,7 +84,7 @@ namespace Pit.Tests.Support
         private void AddSkills(ContentDefinitions content)
         {
             content.Skills.Add(new SkillDefinition { Key = "slash", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100 });
-            content.Skills.Add(new SkillDefinition { Key = "battle_cry", Target = SkillTarget.Group, Range = 0f, CooldownTicks = 150, DamagePercent = 0, Effect = "battle_cry_fx" });
+            content.Skills.Add(new SkillDefinition { Key = "battle_cry", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 150, DamagePercent = 0, Effect = "battle_cry_fx" });
             content.Skills.Add(new SkillDefinition { Key = "bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 12, DamagePercent = 100 });
             content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });
             content.Skills.Add(new SkillDefinition { Key = "drink_heal", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, HealPercent = 40 });

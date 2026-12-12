@@ -20,6 +20,8 @@ namespace Pit.UI.Common
         public float Step = 1f;
 
         private bool _isShowing;
+        // Pressed since the last Forget: a drag held through a pooled window's close and reopening moves nothing.
+        private bool _isHeld;
 
         /// <summary>The player moved it: the new value.</summary>
         public Action<float>? Moved { get; set; }
@@ -48,8 +50,42 @@ namespace Pit.UI.Common
             Settle();
         }
 
+        /// <summary>
+        /// For a pooled window's next opening: nobody hears it move until told, and a thumb still held from the last opening
+        /// moves no more (its drag events are ignored until the next press).
+        /// </summary>
+        public void Forget()
+        {
+            Moved = null;
+            _isHeld = false;
+            InstantClearState();
+            var eventSystem = EventSystem.current;
+            if (eventSystem != null && !eventSystem.alreadySelecting && eventSystem.currentSelectedGameObject == gameObject)
+            {
+                eventSystem.SetSelectedGameObject(null);
+            }
+        }
+
         public override void OnMove(AxisEventData move)
         {
+        }
+
+        public override void OnPointerDown(PointerEventData pointer)
+        {
+            if (pointer.button == PointerEventData.InputButton.Left)
+            {
+                _isHeld = true;
+            }
+
+            base.OnPointerDown(pointer);
+        }
+
+        public override void OnDrag(PointerEventData pointer)
+        {
+            if (_isHeld)
+            {
+                base.OnDrag(pointer);
+            }
         }
 
         /// <summary>One still selected would keep the keys.</summary>

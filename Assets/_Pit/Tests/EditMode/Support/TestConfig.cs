@@ -31,6 +31,7 @@ namespace Pit.Tests.Support
                 DefaultHealThresholdPercent = 50,
                 MaxActiveQuests = 5,
                 RejoinDelayTicks = 0,
+                HandOverDistance = 2f,
             };
         }
 

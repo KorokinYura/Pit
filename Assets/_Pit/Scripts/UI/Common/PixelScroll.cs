@@ -17,6 +17,14 @@ namespace Pit.UI.Common
         // The wheel's turn that was too little for a step.
         private Vector2 _rest;
 
+        /// <summary>Back to the start, where its content hangs from the viewport's top left: stopped, nothing left of a turn.</summary>
+        public void Rewind()
+        {
+            StopMovement();
+            _rest = Vector2.zero;
+            content.anchoredPosition = Vector2.zero;
+        }
+
         public override void OnScroll(PointerEventData pointer)
         {
             var turn = pointer.scrollDelta;

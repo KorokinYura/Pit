@@ -19,7 +19,7 @@ namespace Pit.ContentAssets
         public Sprite? Icon;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
-        [Tooltip("Edge distance in world units.")]
+        [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0.")]
         public float Range;
         public int CooldownTicks;
         public int DamagePercent;

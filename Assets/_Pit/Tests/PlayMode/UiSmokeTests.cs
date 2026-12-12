@@ -513,10 +513,10 @@ namespace Pit.Tests.PlayMode
                 Assert.That(WindowAt(Shared), Is.SameAs(_below), "a release");
 
                 yield return Press(Key.Escape);
-                Assert.That(_below == null, Is.True, "Esc closes the focused one");
-                Assert.That(_top == null, Is.False);
+                Assert.That(IsClosed(_below), Is.True, "Esc closes the focused one");
+                Assert.That(IsClosed(_top), Is.False);
                 yield return Press(Key.Escape);
-                Assert.That(_top == null, Is.True);
+                Assert.That(IsClosed(_top), Is.True);
             }
             finally
             {
@@ -586,8 +586,8 @@ namespace Pit.Tests.PlayMode
                 Assert.That(WindowAt(Shared), Is.SameAs(_top));
 
                 yield return Press(Key.Escape);
-                Assert.That(_top == null, Is.True, "Esc closes the one opened last");
-                Assert.That(_below == null, Is.False);
+                Assert.That(IsClosed(_top), Is.True, "Esc closes the one opened last");
+                Assert.That(IsClosed(_below), Is.False);
             }
             finally
             {
@@ -984,6 +984,12 @@ namespace Pit.Tests.PlayMode
             }
         }
 
+        /// <summary>A closed window's view is hidden in its pool, or gone with the stack.</summary>
+        private bool IsClosed(WindowView view)
+        {
+            return view == null || !view.gameObject.activeSelf;
+        }
+
         private sealed class PlainWindowFactory : IWindowFactory
         {
             public PlainWindowFactory(WindowId id)
@@ -992,6 +998,10 @@ namespace Pit.Tests.PlayMode
             }
 
             public WindowId Id { get; }
+
+            public void Prepare(WindowView view)
+            {
+            }
 
             public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
             {

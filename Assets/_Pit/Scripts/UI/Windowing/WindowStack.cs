@@ -13,6 +13,8 @@ namespace Pit.UI.Windowing
     /// closes one. A global window closes the open global one; a character window opens once per character. Every window
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
     /// of and below the newest open window of a character; the enhancement window beside its character's inventory.
+    /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
+    /// prepared once (<see cref="IWindowFactory.Prepare"/>) and forgets each opening before the next (<see cref="IViewReset"/>).
     /// </summary>
     public sealed class WindowStack : IWindowOpener, IDisposable
     {
@@ -24,6 +26,9 @@ namespace Pit.UI.Windowing
         private readonly RectTransform _layer;
         private readonly ViewDestroyer _destroyer;
         private readonly Dictionary<WindowId, IWindowFactory> _factories = new Dictionary<WindowId, IWindowFactory>();
+        // By id, in the factories' order.
+        private readonly Dictionary<WindowId, ViewPool<WindowView>> _pools = new Dictionary<WindowId, ViewPool<WindowView>>();
+        private readonly List<WindowId> _ids = new List<WindowId>();
         private readonly Dictionary<(Entity Character, WindowId Id), Vector2> _positions = new Dictionary<(Entity Character, WindowId Id), Vector2>();
         private readonly List<OpenWindow> _open = new List<OpenWindow>();
         // The windows a refresh goes through: they may open and close windows meanwhile.
@@ -44,6 +49,8 @@ namespace Pit.UI.Windowing
             foreach (var factory in factories)
             {
                 _factories.Add(factory.Id, factory);
+                _ids.Add(factory.Id);
+                _pools.Add(factory.Id, new ViewPool<WindowView>(() => Make(factory), destroyer));
             }
         }
 
@@ -64,16 +71,17 @@ namespace Pit.UI.Windowing
                 throw new InvalidOperationException($"No window factory for {id}; register one in UiInstaller.");
             }
 
-            var view = Object.Instantiate(PrefabOf(id), _layer, false);
-            view.Title.color = _config.TitleColor;
+            var pool = _pools[id];
+            var view = pool.Get();
             IWindow window;
             try
             {
+                view.Forget();
                 window = factory.Create(view, character, this);
             }
             catch
             {
-                _destroyer.Destroy(view.gameObject);
+                pool.Release(view);
                 throw;
             }
 
@@ -82,10 +90,21 @@ namespace Pit.UI.Windowing
                 CloseGlobal();
             }
 
-            var drag = MakeMovable(view, window);
+            view.BringToFront();
+            var drag = Place(view, window);
             view.SetClose(() => Close(window));
             _open.Add(new OpenWindow(window, view, drag, _opened++));
             return window;
+        }
+
+        /// <summary>Once the factories' dependencies exist: one prepared view per window id, hidden in its pool, so no opening makes one.</summary>
+        public void Prewarm()
+        {
+            foreach (var id in _ids)
+            {
+                var pool = _pools[id];
+                pool.Release(pool.Get());
+            }
         }
 
         public bool TryOpen(WindowId id, Entity character = default)
@@ -192,12 +211,17 @@ namespace Pit.UI.Windowing
             }
         }
 
-        /// <summary>With the scope: closes every window.</summary>
+        /// <summary>With the scope: closes every window and destroys the views, the pooled ones too.</summary>
         public void Dispose()
         {
             while (_open.Count > 0)
             {
                 CloseAt(_open.Count - 1);
+            }
+
+            foreach (var pool in _pools.Values)
+            {
+                pool.Dispose();
             }
 
             if (_layer != null)
@@ -230,10 +254,30 @@ namespace Pit.UI.Windowing
             return focused.Window;
         }
 
-        private WindowDrag MakeMovable(WindowView view, IWindow window)
+        /// <summary>A view of the id's prefab, active, prepared and movable; one whose preparation throws is destroyed.</summary>
+        private WindowView Make(IWindowFactory factory)
+        {
+            var view = Object.Instantiate(PrefabOf(factory.Id), _layer, false);
+            try
+            {
+                view.Title.color = _config.TitleColor;
+                factory.Prepare(view);
+                view.TitleBand.gameObject.AddComponent<WindowDrag>();
+            }
+            catch
+            {
+                _destroyer.Destroy(view.gameObject);
+                throw;
+            }
+
+            return view;
+        }
+
+        /// <summary>Where it was put for its character, else its first place; the title's drag now moves it for them.</summary>
+        private WindowDrag Place(WindowView view, IWindow window)
         {
             var key = (window.Character, window.Id);
-            var drag = view.TitleBand.gameObject.AddComponent<WindowDrag>();
+            var drag = view.TitleBand.GetComponent<WindowDrag>();
             // Its top left corner: a window that grows from its bottom keeps its title there.
             drag.Attach(view, _canvas, _config.WindowHandleWidth, () => _positions[key] = TopLeftOf(view.Rect));
             if (_positions.TryGetValue(key, out var lastCorner))
@@ -335,10 +379,10 @@ namespace Pit.UI.Windowing
             var closed = _open[index];
             _open.RemoveAt(index);
             closed.Window.Close();
-            // Already gone when the scene was unloaded first.
+            // Already gone when the scene was unloaded first: its pool skips it when it is disposed.
             if (closed.View != null)
             {
-                _destroyer.Destroy(closed.View.gameObject);
+                _pools[closed.Window.Id].Release(closed.View);
             }
         }
 

@@ -64,13 +64,13 @@ namespace Pit.Tests.UI
             Sim.Put(_stage.Worn, 2, "iron_helmet", 1, instance: _stage.CreateInstance(3));
             _stage.Refresh();
             Assert.That(view.Equipment[2].Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(new ContentId("iron_helmet"))));
-            Assert.That(view.Equipment[2].Slot.Count.text, Is.EqualTo("+3"));
+            Assert.That(view.Equipment[2].Slot.Level.text, Is.EqualTo("+3"));
             Assert.That(tooltip.Name.text, Is.EqualTo("Iron helmet +3"));
-            Assert.That(tooltip.Description.text, Does.Contain("Right click: take off"));
+            Assert.That(tooltip.Description.text, Does.Contain(" +").And.Not.Contain("Right click"), "its stats only");
             Sim.CreateItemContainers().Set(_stage.Worn, 2, default);
             _stage.Refresh();
             Assert.That(tooltip.Name.text, Is.EqualTo("Helmet"));
-            Assert.That(view.Equipment[2].Slot.Count.enabled, Is.False);
+            Assert.That(view.Equipment[2].Slot.Level.enabled, Is.False);
         }
 
         [Test]
@@ -111,24 +111,83 @@ namespace Pit.Tests.UI
             Assert.That(view.Bag[0].Slot.Lock.enabled, Is.True);
             Assert.That(view.Bag[0].Slot.Lock.sprite.name, Is.EqualTo("slot_lock"));
             Assert.That(view.Bag[1].Slot.Lock.enabled, Is.False);
-            _stage.Hover(view.Bag[0]);
-            Assert.That(_stage.Parts.Tooltip.Description.text, Does.Contain("Locked"));
+            _stage.Click(view.Bag[0]);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
         }
 
-        /// <summary>One of something isn't counted, and an upgraded item says by how much.</summary>
+        /// <summary>An enhanced item never stacks: its +N stands at the bottom left, where the padlock isn't.</summary>
         [Test]
-        public void Slot_CountOrLevel()
+        public void EnhancedItem_PlusNAtBottomLeft_CountPlaceEmpty()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1, instance: _stage.CreateInstance(7));
+            var view = _stage.Open();
+            LayOut();
+            var slot = view.Bag[0].Slot;
+
+            Assert.That(slot.Level.enabled, Is.True);
+            Assert.That(slot.Level.text, Is.EqualTo("+7"));
+            Assert.That(slot.Count.enabled, Is.False);
+            Assert.That(slot.Level.color, Is.EqualTo(_stage.Panel.Ui.Config.DigitColor));
+            var place = Bounds(slot.Level);
+            var box = Bounds(slot);
+            Assert.That(place.xMin - box.xMin, Is.EqualTo(3f).Within(0.01f));
+            Assert.That(box.yMax - place.yMax, Is.EqualTo(22f).Within(0.01f));
+            Assert.That(place.height, Is.EqualTo(12f).Within(0.01f));
+            Assert.That(slot.Level.transform.GetSiblingIndex(), Is.GreaterThan(slot.Lock.transform.GetSiblingIndex()), "over the padlock's layer");
+        }
+
+        [Test]
+        public void LockedEnhancedItem_PadlockTopRight_PlusNBottomLeft_NoOverlap()
+        {
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1, isLocked: true, instance: _stage.CreateInstance(10));
+            var view = _stage.Open();
+            LayOut();
+            var slot = view.Bag[0].Slot;
+            Assert.That(slot.Lock.enabled && slot.Level.enabled, Is.True, "both");
+            Assert.That(slot.Level.text, Is.EqualTo("+10"));
+
+            // The padlock's drawn pixels and the digits as drawn, their ring too, from the slot's top left.
+            var padlock = DrawnPixels(slot.Lock.sprite);
+            Assert.That(padlock.xMin, Is.GreaterThanOrEqualTo(18f), "at the right");
+            Assert.That(padlock.yMax, Is.LessThanOrEqualTo(18f), "at the top");
+            slot.Level.ForceMeshUpdate();
+            var mesh = slot.Level.textInfo.meshInfo[0];
+            var low = Vector3.positiveInfinity;
+            var high = Vector3.negativeInfinity;
+            for (int i = 0; i < mesh.vertexCount; i++)
+            {
+                low = Vector3.Min(low, mesh.vertices[i]);
+                high = Vector3.Max(high, mesh.vertices[i]);
+            }
+
+            var box = Bounds(slot);
+            var corner = slot.Level.rectTransform.TransformPoint(low);
+            var far = slot.Level.rectTransform.TransformPoint(high);
+            var digits = Rect.MinMaxRect(corner.x - box.xMin, box.yMax - far.y, far.x - box.xMin, box.yMax - corner.y);
+            Assert.That(digits.Overlaps(padlock), Is.False, $"{digits} and {padlock}");
+            // The quads hold each glyph's clear padding too, so they are a little larger than the pixels drawn.
+            Assert.That(digits.xMin, Is.GreaterThanOrEqualTo(0f), "inside the slot");
+            Assert.That(digits.yMax, Is.LessThanOrEqualTo(34f), "above the frame's bottom");
+        }
+
+        [Test]
+        public void Stack_CountAtTopLeft_LevelPlaceEmpty()
         {
             Sim.Put(_stage.Bag, 0, "iron_sword", 1);
-            Sim.Put(_stage.Bag, 1, "iron_sword", 1, instance: _stage.CreateInstance(7));
-            Sim.Put(_stage.Bag, 2, "rage_potion", 20);
+            Sim.Put(_stage.Bag, 1, "rage_potion", 20);
             var view = _stage.Open();
+            LayOut();
 
-            Assert.That(view.Bag[0].Slot.Count.enabled, Is.False);
-            Assert.That(view.Bag[1].Slot.Count.enabled, Is.True);
-            Assert.That(view.Bag[1].Slot.Count.text, Is.EqualTo("+7"));
-            Assert.That(view.Bag[2].Slot.Count.text, Is.EqualTo("20"));
-            Assert.That(view.Bag[0].Slot.Hotkey.enabled, Is.False);
+            var stack = view.Bag[1].Slot;
+            Assert.That(stack.Count.enabled, Is.True);
+            Assert.That(stack.Count.text, Is.EqualTo("20"));
+            Assert.That(stack.Level.enabled, Is.False);
+            var box = Bounds(stack);
+            Assert.That(box.yMax - Bounds(stack.Count).yMax, Is.LessThan(4f), "at the top");
+            Assert.That(Bounds(stack.Count).xMin - box.xMin, Is.LessThan(6f), "at the left");
+            var single = view.Bag[0].Slot;
+            Assert.That(single.Count.enabled || single.Level.enabled, Is.False, "one of something shows neither");
+            Assert.That(single.Hotkey.enabled, Is.False);
         }
 
         [Test]
@@ -161,7 +220,6 @@ namespace Pit.Tests.UI
             view.Bag[0].Slot.Icon.sprite = null;
             view.Bag[1].Slot.Back.color = Color.magenta;
             view.Equipment[0].Slot.Icon.sprite = null;
-            view.Gold.SetText("?");
             view.Frame.SetTitle("?");
 
             _stage.Refresh();
@@ -173,22 +231,20 @@ namespace Pit.Tests.UI
             Assert.That(view.Bag[0].Slot.Icon.sprite == null, Is.True);
             Assert.That(view.Bag[1].Slot.Back.color, Is.EqualTo(Color.magenta));
             Assert.That(view.Equipment[0].Slot.Icon.sprite == null, Is.True);
-            Assert.That(view.Gold.text, Is.EqualTo("?"));
             Assert.That(view.Frame.Title.text, Is.EqualTo("?"));
         }
 
+        /// <summary>The gold stands on the group panel's header instead.</summary>
         [Test]
-        public void Gold_UnderTheBag()
+        public void Inventory_HasNoGoldLine_UnloadStays()
         {
             Sim.Gold = 1234567;
             var view = _stage.Open();
-            Assert.That(view.Gold.text, Is.EqualTo("1,234,567"));
 
-            Sim.Gold = 5;
-            _stage.Refresh();
-            Assert.That(view.Gold.text, Is.EqualTo("5"));
-            LayOut();
-            Assert.That(Bounds(view.Gold).yMax, Is.LessThanOrEqualTo(Bounds(view.BagArea).yMin));
+            Assert.That(view.GetComponentsInChildren<TMP_Text>(true).Select(text => text.text), Has.None.Contains("1,234,567"));
+            Assert.That(view.GetComponentsInChildren<TMP_Text>(true).Select(text => text.name), Has.None.EqualTo("Gold"));
+            Assert.That(view.GetComponentsInChildren<Image>(true).Select(image => image.sprite != null ? image.sprite.name : ""), Has.None.EqualTo("icon_gold"));
+            Assert.That(view.UnloadButton.gameObject.activeInHierarchy && view.UnloadButton.interactable, Is.True);
         }
 
         [Test]
@@ -213,13 +269,12 @@ namespace Pit.Tests.UI
             Assert.That(body.canvas.transform.IsChildOf(view.transform), Is.True);
             Assert.That(body.canvas.overrideSorting, Is.False);
             Assert.That(body.canvas.GetComponent<GraphicRaycaster>() == null, Is.True);
-            Assert.That(view.Gold.canvas.transform.IsChildOf(view.transform), Is.False);
+            Assert.That(view.Frame.Title.canvas.transform.IsChildOf(view.transform), Is.False);
         }
 
         [Test]
         public void FitsAtSmallestCanvas()
         {
-            Sim.Gold = 999999999;
             AddSlots(40);
             Sim.EntityManager.SetComponentData(_stage.Hero, new CharacterName { Value = LongName });
             ((RectTransform)_stage.Panel.Ui.Canvas.transform).sizeDelta = _smallestCanvas;
@@ -228,12 +283,11 @@ namespace Pit.Tests.UI
 
             var window = Bounds(view);
             Assert.That(Holds(Bounds(_stage.Panel.Ui.Canvas), window), Is.True, "on the screen");
-            foreach (var part in view.Equipment.Select(slot => (Component)slot).Concat(new Component[] { view.Portrait, view.Scroll, view.Scroll.verticalScrollbar, view.UnloadButton, view.Gold, view.Frame.Title }))
+            foreach (var part in view.Equipment.Select(slot => (Component)slot).Concat(new Component[] { view.Portrait, view.Scroll, view.Scroll.verticalScrollbar, view.UnloadButton, view.Frame.Title }))
             {
                 Assert.That(Holds(window, Bounds(part)), Is.True, part.name);
             }
 
-            Assert.That(view.Gold.preferredWidth, Is.LessThanOrEqualTo(view.Gold.rectTransform.rect.width));
             for (int i = 0; i < Columns * VisibleRows; i++)
             {
                 Assert.That(IsInView(view, i), Is.True, $"slot {i}");
@@ -377,6 +431,37 @@ namespace Pit.Tests.UI
         {
             float top = Bounds(view.Scroll.viewport).yMax;
             Assert.That(view.Bag.Any(slot => Mathf.Abs(Bounds(slot).yMax - top) < 0.01f), Is.True, "a row starts at the top");
+        }
+
+        /// <summary>A sprite's pixels that aren't clear, from its top left.</summary>
+        private Rect DrawnPixels(Sprite sprite)
+        {
+            var texture = new Texture2D(2, 2);
+            try
+            {
+                Assert.That(texture.LoadImage(System.IO.File.ReadAllBytes(UnityEditor.AssetDatabase.GetAssetPath(sprite))), Is.True);
+                int xMin = int.MaxValue, yMin = int.MaxValue, xMax = int.MinValue, yMax = int.MinValue;
+                for (int y = 0; y < texture.height; y++)
+                {
+                    for (int x = 0; x < texture.width; x++)
+                    {
+                        if (texture.GetPixel(x, y).a > 0f)
+                        {
+                            int top = texture.height - 1 - y;
+                            xMin = Mathf.Min(xMin, x);
+                            xMax = Mathf.Max(xMax, x + 1);
+                            yMin = Mathf.Min(yMin, top);
+                            yMax = Mathf.Max(yMax, top + 1);
+                        }
+                    }
+                }
+
+                return Rect.MinMaxRect(xMin, yMin, xMax, yMax);
+            }
+            finally
+            {
+                Object.DestroyImmediate(texture);
+            }
         }
 
         private bool Holds(Rect box, Rect part)

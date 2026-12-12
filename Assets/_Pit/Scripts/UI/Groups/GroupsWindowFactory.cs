@@ -40,11 +40,15 @@ namespace Pit.UI.Groups
 
         public WindowId Id => WindowId.Groups;
 
-        public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+        public void Prepare(WindowView view)
         {
             view.SetTitle(Title);
+            view.GetComponent<GroupsWindowView>().Attach(_config, _tooltip);
+        }
+
+        public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
+        {
             var content = view.GetComponent<GroupsWindowView>();
-            content.Attach(_config, _tooltip);
             return new GroupsWindowController(content, _world, _roster, _focus, _reorders, _locations, _commands, _groupCommands, _drag, _confirm, windows);
         }
     }

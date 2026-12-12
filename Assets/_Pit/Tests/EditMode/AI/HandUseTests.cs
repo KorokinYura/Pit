@@ -287,6 +287,27 @@ namespace Pit.Tests.AI
             Assert.That(SwingOf(sim, hero).Target, Is.EqualTo(hero));
         }
 
+        /// <summary>A group skill targets its user, so a hand use needs nobody within its Range (battle_cry: 6).</summary>
+        [Test]
+        public void HandUse_GroupSkill_NobodyNear_StillUsed_BuffsUser()
+        {
+            using var sim = HandUseWorld();
+            var hero = sim.Hire("hero", "warrior");
+            var friend = sim.Hire("friend", "warrior");
+            Send(sim, "arena", hero, friend);
+            // Centers 7 apart on both axes: edges about 9.3 apart, past 6.
+            sim.Teleport(hero, new float2(1.5f, 1.5f));
+            sim.Teleport(friend, new float2(8.5f, 8.5f));
+            PutSkill(sim, hero, Slot, "battle_cry");
+
+            Click(sim, hero, Slot);
+            sim.Tick();
+
+            AssertUsedNow(sim, hero, "battle_cry");
+            Assert.That(HasEffect(sim, hero, "battle_cry_fx"), Is.True);
+            Assert.That(HasEffect(sim, friend, "battle_cry_fx"), Is.False);
+        }
+
         [Test]
         public void UseSlot_Consumable_UsesOneItem()
         {

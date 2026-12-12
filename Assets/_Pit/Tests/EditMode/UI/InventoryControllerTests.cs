@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI.Common;
@@ -8,6 +9,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine.InputSystem;
 
 namespace Pit.Tests.UI
@@ -112,18 +114,38 @@ namespace Pit.Tests.UI
             Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Only the character's own items can be equipped." }));
         }
 
+        /// <summary>Two living characters close to each other in a location: the other's bag takes the item.</summary>
         [Test]
-        public void DragToCharacterInLocation_NotLit_StillSent()
+        public void Drag_OtherCharactersItem_NearInLocation_BagLights_DropSendsMove()
         {
-            var group = _stage.Panel.CreateGroup(2, "arena");
-            var giver = _stage.Panel.Member(group, 0);
-            var taker = _stage.Panel.Member(group, 1);
+            var (giver, taker) = PairInArena(apart: 1f);
+            Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+
+            _stage.BeginDrag(givers.Bag[0]);
+            _stage.Refresh();
+            Assert.That(takers.Bag[3].Slot.Lit.enabled, Is.True);
+            _stage.DropOn(givers.Bag[0], takers.BagArea);
+
+            AssertMoved(_stage.Move(Sim.InventoryOf(giver), 0, "iron_sword", Sim.InventoryOf(taker), -1));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.Rejections.Reasons, Is.Empty);
+            Assert.That(takers.Bag[0].Item.Id, Is.EqualTo(_sword));
+        }
+
+        /// <summary>Not lit, but sent: the simulation's refusal says why (decision 8).</summary>
+        [Test]
+        public void Drag_OtherCharactersItem_Far_BagNotLit_DropSendsMove_SimRefusalShown()
+        {
+            var (giver, taker) = PairInArena(apart: 6f);
             Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
             var givers = _stage.Open(giver);
             var takers = _stage.Open(taker);
             var hubs = _stage.Open();
 
             _stage.BeginDrag(givers.Bag[0]);
+            _stage.Refresh();
             Assert.That(takers.Bag[0].Slot.Lit.enabled, Is.False);
             Assert.That(givers.Bag[1].Slot.Lit.enabled, Is.True, "inside one character it moves anywhere");
             Assert.That(hubs.Bag[0].Slot.Lit.enabled, Is.True, "the hub takes it");
@@ -131,7 +153,57 @@ namespace Pit.Tests.UI
 
             AssertMoved(_stage.Move(Sim.InventoryOf(giver), 0, "iron_sword", Sim.InventoryOf(taker), 0));
             _stage.Handle(_stage.Sent.Moves[0]);
-            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Items can be given only to a character in the hub." }));
+            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "The characters are too far apart." }));
+        }
+
+        /// <summary>The answer is asked again on a new tick: a taker that walked away goes dark during the drag.</summary>
+        [Test]
+        public void Drag_OtherCharactersItem_TakerMovesAway_BagGoesDarkNextTick()
+        {
+            var (giver, taker) = PairInArena(apart: 1f);
+            Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+            _stage.BeginDrag(givers.Bag[0]);
+            _stage.Refresh();
+            Assert.That(takers.Bag[3].Slot.Lit.enabled, Is.True, "precondition: near");
+
+            Sim.Teleport(taker, new float2(2f + 6f, 5f));
+            _stage.Tick();
+
+            Assert.That(takers.Bag[3].Slot.Lit.enabled, Is.False);
+        }
+
+        [Test]
+        public void Drag_OtherCharactersItem_OnEquipmentInLocation_NotLit()
+        {
+            var (giver, taker) = PairInArena(apart: 1f);
+            Sim.Put(Sim.InventoryOf(giver), 0, "iron_sword", 1);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+
+            _stage.BeginDrag(givers.Bag[0]);
+            _stage.Refresh();
+            Assert.That(takers.Equipment[MainHand].Slot.Lit.enabled, Is.False);
+            Assert.That(takers.Bag[0].Slot.Lit.enabled, Is.True, "its bag would take it");
+            Assert.That(givers.Equipment[MainHand].Slot.Lit.enabled, Is.True, "its own hand would");
+        }
+
+        /// <summary>A worn item dropped on the near character's bag is taken off into it.</summary>
+        [Test]
+        public void Drag_OtherCharactersWornItem_Near_BagLights()
+        {
+            var (giver, taker) = PairInArena(apart: 1f);
+            Sim.Equip(giver, "iron_sword", MainHand);
+            var givers = _stage.Open(giver);
+            var takers = _stage.Open(taker);
+
+            _stage.BeginDrag(givers.Equipment[MainHand]);
+            _stage.Refresh();
+            Assert.That(takers.Bag[0].Slot.Lit.enabled, Is.True);
+            _stage.DropOn(givers.Equipment[MainHand], takers.BagArea);
+
+            AssertMoved(_stage.Move(Sim.EquipmentOf(giver), MainHand, "iron_sword", Sim.InventoryOf(taker), -1));
         }
 
         [Test]
@@ -395,7 +467,7 @@ namespace Pit.Tests.UI
             Select(_stage.Hero);
             _stage.Hover(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(_stage.Parts.Tooltip.Description.text, Does.Contain("Right click: equip"));
+            Assert.That(_stage.Parts.Tooltip.Description.text, Is.EqualTo("Attack +6"), "the short tooltip");
 
             Click(window.Bag[0]);
             Assert.That(_stage.Parts.Tooltip.gameObject.activeSelf, Is.False);
@@ -430,6 +502,77 @@ namespace Pit.Tests.UI
 
             Assert.That(() => stage.RightClick(window.Bag[0]), Throws.Nothing);
             Assert.That(stage.Sent.Moves, Is.Empty);
+        }
+
+        /// <summary>The pooled view of the hero's window shows another's items, title and portrait, though both readers are at their first version.</summary>
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var hers = _stage.Open();
+            Assert.That(hers.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "precondition: the helmet is drawn");
+            _stage.Panel.Windows.CloseFocused();
+
+            var others = _stage.Open(other);
+
+            Assert.That(others, Is.SameAs(hers), "the pooled view");
+            Assert.That(others.Frame.Title.text, Is.EqualTo("Inventory: Mira"));
+            Assert.That(others.Bag[1].Item.IsNone, Is.True);
+            Assert.That(others.Bag[1].Slot.Icon.enabled, Is.False);
+            Assert.That(others.Equipment[Helmet].Item.IsNone, Is.True);
+            Assert.That(others.Portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.False);
+        }
+
+        [Test]
+        public void Reopen_StatsRowsAndPortraitLayersNotDoubled()
+        {
+            var hers = _stage.Open();
+            int parts = hers.Portrait.Template.transform.parent.childCount;
+            _stage.Panel.Windows.CloseFocused();
+
+            var again = _stage.Open();
+
+            Assert.That(again, Is.SameAs(hers));
+            Assert.That(again.Portrait.Template.transform.parent.childCount, Is.EqualTo(parts));
+        }
+
+        /// <summary>Closed during a drag, with the card open on its slot and its bag scrolled: opened again at once, none of it is left.</summary>
+        [Test]
+        public void Reopen_CardClosed_BagScrolledToTop_NothingLit()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 1, "iron_helmet", 1);
+            var hers = _stage.Open();
+            _stage.BeginDrag(hers.Bag[0]);
+            Assert.That(hers.Bag[4].Slot.Lit.enabled, Is.True, "precondition: lit");
+            Click(hers.Bag[1]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition: the card");
+            hers.Scroll.content.anchoredPosition = new UnityEngine.Vector2(0f, 24f);
+
+            _stage.Panel.Windows.CloseFocused();
+            _stage.Panel.Windows.Open(WindowId.Inventory, other);
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+            Assert.That(hers.Scroll.content.anchoredPosition, Is.EqualTo(UnityEngine.Vector2.zero));
+            Assert.That(hers.Bag.Concat(hers.Equipment).Select(slot => slot.Slot.Lit.enabled), Has.All.False);
+            _stage.Parts.Drag.TryCancel();
+        }
+
+        /// <summary>Only the newest opening's controller hears the button: one order, for its character.</summary>
+        [Test]
+        public void Reopen_ButtonClickSendsOnce()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            _stage.Open();
+            _stage.Panel.Windows.CloseFocused();
+            var window = _stage.Open(other);
+
+            _stage.Click(window.UnloadButton);
+
+            Assert.That(_stage.Sent.Unloads, Is.EqualTo(new[] { other }));
         }
 
         [Test]
@@ -558,6 +701,10 @@ namespace Pit.Tests.UI
             Assert.That(Front(), Is.EqualTo("Inventory: Mira"));
             PressKey(input, Key.I);
             Assert.That(Front(), Is.EqualTo("Inventory: Bran"), "the selected one's comes to the front");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.False, "Tab as I");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.True);
             PressKey(input, Key.I);
             Assert.That(IsOpen(_stage.Hero), Is.False);
 
@@ -586,7 +733,9 @@ namespace Pit.Tests.UI
             _stage.Refresh();
             input.Focus(groups.Create.Name.Field);
             PressKey(input, Key.I);
-            Assert.That(IsOpen(_stage.Hero), Is.False, "it is typed");
+            Assert.That(IsOpen(_stage.Hero), Is.False, "I is typed");
+            PressKey(input, Key.Tab);
+            Assert.That(IsOpen(_stage.Hero), Is.False, "Tab is typed");
         }
 
         [Test]
@@ -599,6 +748,17 @@ namespace Pit.Tests.UI
             _stage.Refresh();
 
             Assert.That(IsOpen(lone), Is.False);
+        }
+
+        /// <summary>Two members of a group in the arena, standing on one row, their centers this far apart.</summary>
+        private (Entity Giver, Entity Taker) PairInArena(float apart)
+        {
+            var group = _stage.Panel.CreateGroup(2, "arena");
+            var giver = _stage.Panel.Member(group, 0);
+            var taker = _stage.Panel.Member(group, 1);
+            Sim.Teleport(giver, new float2(2f, 5f));
+            Sim.Teleport(taker, new float2(2f + apart, 5f));
+            return (giver, taker);
         }
 
         /// <summary>A press and a click of the left button.</summary>

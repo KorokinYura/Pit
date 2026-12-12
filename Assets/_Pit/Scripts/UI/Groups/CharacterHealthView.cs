@@ -15,6 +15,12 @@ namespace Pit.UI.Groups
         private float _share = -1f;
         private bool _isDead;
 
+        /// <summary>For a pooled window's next opening: drawn anew at its next show.</summary>
+        public void Forget()
+        {
+            _share = -1f;
+        }
+
         public void Show(in RosterCharacter character)
         {
             if (character.HealthShare != _share)

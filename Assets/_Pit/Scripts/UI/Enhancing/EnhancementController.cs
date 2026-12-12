@@ -48,7 +48,7 @@ namespace Pit.UI.Enhancing
             _drag = drag;
             _confirm = confirm;
             view.ScrollPicked = PickScroll;
-            view.EnhanceButton.onClick.AddListener(Enhance);
+            view.EnhanceClicked = Enhance;
             Draw();
             // Last: a window that couldn't be made leaves no target behind.
             _itemPlace = new Place(this, view.ItemSlot, false);

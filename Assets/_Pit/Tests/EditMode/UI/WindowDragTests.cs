@@ -155,6 +155,26 @@ namespace Pit.Tests.UI
             Assert.That(Position(view), Is.EqualTo(new Vector2(60f, 0f) / UiStage.Scale));
         }
 
+        /// <summary>A drag held through the window's close and its pooled view's next opening moves nothing.</summary>
+        [Test]
+        public void DragBegunBeforeClose_DragAfterReopen_MovesNothing()
+        {
+            var view = Open(_hero);
+            var drag = view.TitleBand.GetComponent<WindowDrag>();
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            drag.OnBeginDrag(pointer);
+            _stack.CloseFocused();
+
+            var again = Open(_hero);
+            Assert.That(again, Is.SameAs(view), "precondition: the pooled view");
+            pointer.position = new Vector2(60f, -40f);
+            drag.OnDrag(pointer);
+
+            Assert.That(Position(again), Is.EqualTo(Vector2.zero));
+            _stack.CloseFocused();
+            Assert.That(Position(Open(_hero)), Is.EqualTo(Vector2.zero), "nothing was kept as its place");
+        }
+
         [Test]
         public void Reopen_SameSession_KeepsPosition()
         {

@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace Pit.UI.Common
 {
-    /// <summary>What the interface says about an item: its tooltip's and its card's text.</summary>
+    /// <summary>What the interface says about an item: its tooltip's short text and its card's whole one.</summary>
     public sealed class ItemText
     {
         private readonly ContentAssetIndex _assets;
@@ -36,10 +36,10 @@ namespace Pit.UI.Common
             };
         }
 
-        /// <summary>The name's color: the rarity's.</summary>
+        /// <summary>The name's color: the rarity's name color, apart from the slot's background.</summary>
         public Color ColorOf(in ShownItem item)
         {
-            return _assets.TryGetItem(item.Id, out var asset) ? _config.ColorOf(asset.Rarity) : _config.DigitColor;
+            return _assets.TryGetItem(item.Id, out var asset) ? _config.NameColorOf(asset.Rarity) : _config.DigitColor;
         }
 
         /// <summary>Writes how much an item gives of a stat, with its sign.</summary>
@@ -61,8 +61,22 @@ namespace Pit.UI.Common
             text.Append(amount).Append(stat.Format == StatFormat.Whole ? "%" : "% of total");
         }
 
-        /// <summary>Writes everything under the name, a line each, in place of what the text held.</summary>
-        public void WriteBody(StringBuilder text, in ShownItem item)
+        /// <summary>The tooltip's text under the name: the stat lines, the enhancement's included, in place of what the text held.</summary>
+        public void WriteStats(StringBuilder text, in ShownItem item)
+        {
+            text.Clear();
+            if (_assets.TryGetItem(item.Id, out var asset))
+            {
+                AddStats(text, asset, item.Level);
+            }
+        }
+
+        /// <summary>
+        /// The card's text under the name, a line each, in place of what the text held: everything, and what a right click
+        /// does. For a text that reads markup: the description, the content's own words, is written as it is, in a color.
+        /// </summary>
+        /// <param name="descriptionColor">The markup that colors the description, such as "&lt;color=#b3a891ff&gt;".</param>
+        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor)
         {
             text.Clear();
             if (!_assets.TryGetItem(item.Id, out var asset))
@@ -77,11 +91,7 @@ namespace Pit.UI.Common
                 AddLine(text, $"Rank {asset.Rank}");
             }
 
-            foreach (var stat in _config.StatLines)
-            {
-                AddModifiers(text, stat, asset, item.Level);
-            }
-
+            AddStats(text, asset, item.Level);
             if (asset.MaxEnhancementLevel > 0)
             {
                 AddLine(text, $"Enhancement {item.Level} / {asset.MaxEnhancementLevel}");
@@ -94,11 +104,19 @@ namespace Pit.UI.Common
 
             if (asset.Description.Length > 0)
             {
-                AddLine(text, asset.Description);
+                AddLine(text, descriptionColor).Append("<noparse>").Append(asset.Description).Append("</noparse></color>");
             }
 
             AddLine(text, $"Price {asset.Price}");
             AddHints(text, asset, item.Place);
+        }
+
+        private void AddStats(StringBuilder text, ItemAsset asset, int level)
+        {
+            foreach (var stat in _config.StatLines)
+            {
+                AddModifiers(text, stat, asset, level);
+            }
         }
 
         private void AddModifiers(StringBuilder text, in StatLine stat, ItemAsset asset, int level)
@@ -134,8 +152,6 @@ namespace Pit.UI.Common
             {
                 AddLine(text, "Right click: enhance an item");
             }
-
-            AddLine(text, "Click: details");
         }
 
         private StringBuilder AddLine(StringBuilder text, string line)

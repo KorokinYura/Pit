@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
@@ -15,8 +16,9 @@ namespace Pit.UI.Inventory
     /// <summary>
     /// A character's inventory window: its items are dragged between slots, bags and the equipment, a left click shows an
     /// item's card, a right click puts gear on or takes it off and opens the enhancement window for a scroll. An action on
-    /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit;
-    /// a drop on another is sent too, so that the refusal says why.
+    /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit
+    /// (out in a location another character's bag only while HandOverReach allows it now); a drop on another is sent too,
+    /// so that the refusal says why.
     /// </summary>
     public sealed class InventoryController : IWindow, IDragSource
     {
@@ -24,7 +26,8 @@ namespace Pit.UI.Inventory
         private const int AnySlot = -1;
 
         private readonly InventoryView _view;
-        private readonly RosterReader _roster;
+        private readonly HandOverReach _handOvers;
+        private readonly TickClock _clock;
         private readonly ItemsReader _items;
         private readonly PortraitLook _portrait;
         private readonly ItemOrders _orders;
@@ -39,17 +42,20 @@ namespace Pit.UI.Inventory
         // What was dragged last, and which slots it fits: every target is asked on every frame of a drag.
         private ContentId _fitItem;
         private EquipmentType _fitType;
-        // Whose item was dragged last, and whether it is dead, as of a version of the roster.
-        private Entity _giver;
-        private uint _giverVersion;
-        private bool _isGiverDead;
+        // Whether another's item reaches this character, as of a giver, its container's kind and a tick.
+        private bool _hasHandOver;
+        private Entity _handOverGiver;
+        private ContainerKind _handOverFrom;
+        private uint _handOverTick;
+        private HandOver _handOver;
         private bool _isClosed;
 
-        public InventoryController(InventoryView view, Entity character, RosterReader roster, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, IWindowOpener windows)
+        public InventoryController(InventoryView view, Entity character, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, IWindowOpener windows)
         {
             _view = view;
             Character = character;
-            _roster = roster;
+            _handOvers = handOvers;
+            _clock = clock;
             _items = items;
             _portrait = portrait;
             _orders = orders;
@@ -62,7 +68,7 @@ namespace Pit.UI.Inventory
             _equipment = new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
             var bagArea = new BagTarget(this);
             view.BagArea.Dropped = () => drag.DropOn(bagArea);
-            view.UnloadButton.onClick.AddListener(() => orders.Unload(character));
+            view.UnloadClicked = () => orders.Unload(character);
             Draw();
             // Last: a window that couldn't be made leaves no target behind.
             for (int i = 0; i < view.Equipment.Length; i++)
@@ -102,6 +108,12 @@ namespace Pit.UI.Inventory
             foreach (var place in _places)
             {
                 _drag.Remove(place);
+            }
+
+            // Its view is pooled for another opening: a card on its slots goes now, unless the scene took both.
+            if (_view != null && _card != null)
+            {
+                _card.TryCloseIn(_view.transform);
             }
         }
 
@@ -181,19 +193,33 @@ namespace Pit.UI.Inventory
         private bool MayTake(in DragPayload payload)
         {
             var items = _items.Snapshot.Value;
-            return !items.IsDead && (payload.Character == Character || (items.IsInHub && !IsDead(payload.Character)));
-        }
-
-        private bool IsDead(Entity giver)
-        {
-            if (giver != _giver || _roster.Snapshot.Version != _giverVersion)
+            if (items.IsDead)
             {
-                _giver = giver;
-                _giverVersion = _roster.Snapshot.Version;
-                _isGiverDead = _roster.Snapshot.Value.TryFindCharacter(giver, out var found) && found.IsDead;
+                return false;
             }
 
-            return _isGiverDead;
+            if (payload.Character == Character)
+            {
+                return true;
+            }
+
+            return HandOverOf(payload.Container) == HandOver.Allowed;
+        }
+
+        /// <summary>Whether another's item reaches this character, in the hub or out in a location: asked once per giver, container kind and tick.</summary>
+        private HandOver HandOverOf(in ItemContainerRef from)
+        {
+            uint tick = _clock.Tick;
+            if (!_hasHandOver || from.Owner != _handOverGiver || from.Kind != _handOverFrom || tick != _handOverTick)
+            {
+                _hasHandOver = true;
+                _handOverGiver = from.Owner;
+                _handOverFrom = from.Kind;
+                _handOverTick = tick;
+                _handOver = _handOvers.Check(from.Owner, from.Kind, Character);
+            }
+
+            return _handOver;
         }
 
         private bool Fits(ContentId item, EquipmentSlotKind kind)

@@ -35,7 +35,6 @@ namespace Pit.Tests.Presentation
             sim.Put(_stage.Bag, 1, "iron_sword", 1, isLocked: true, instance: upgraded);
             sim.Put(_stage.Bag, 2, "rage_potion", 7);
             sim.Put(_stage.Worn, 2, "iron_helmet", 1, instance: _stage.CreateInstance(5));
-            sim.Gold = 1234;
             _stage.Refresh();
             var reader = new ItemsReader(sim.World, _stage.Panel.Roster, _stage.Hero);
 
@@ -52,7 +51,6 @@ namespace Pit.Tests.Presentation
             Assert.That(items.Name.ToString(), Is.EqualTo("Bran"));
             Assert.That(items.ClassId, Is.EqualTo(new ContentId("warrior")));
             Assert.That(items.Appearance, Is.EqualTo(sim.EntityManager.GetComponentData<Appearance>(_stage.Hero)));
-            Assert.That(items.Gold, Is.EqualTo(1234));
 
             uint version = reader.Snapshot.Version;
             reader.Read();

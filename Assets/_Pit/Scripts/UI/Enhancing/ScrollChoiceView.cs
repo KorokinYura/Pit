@@ -14,6 +14,14 @@ namespace Pit.UI.Enhancing
         /// <summary>The bag's slot it shows.</summary>
         public int BagSlot { get; private set; }
 
+        /// <summary>For a pooled window's next opening: nothing shown, not chosen.</summary>
+        public void Forget()
+        {
+            BagSlot = 0;
+            Slot.Forget();
+            Selected.enabled = false;
+        }
+
         public void Show(in OfferedScroll scroll, bool isChosen)
         {
             BagSlot = scroll.Slot;

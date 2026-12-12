@@ -140,6 +140,70 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>The player's gold, on the header as the manifest places it; a frame without a new amount writes nothing.</summary>
+        [Test]
+        public void Header_ShowsGold_RightOfButtons_UpdatesOnlyWhenChanged()
+        {
+            var layout = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["header"]!["gold"]!;
+            _stage.Sim.Gold = 1234;
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.Refresh();
+            LayOut();
+            var gold = _stage.View.Gold;
+
+            Assert.That(gold.text, Is.EqualTo("1,234"));
+            Assert.That(gold.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
+            Assert.That(gold.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            var header = gold.transform.parent;
+            Assert.That(header, Is.SameAs(_stage.View.HubButton.transform.parent), "on the header");
+            Assert.That(Place(header, gold), Is.EqualTo(PlaceOf(layout["text"]!)));
+            Assert.That(Bounds(gold).size, Is.EqualTo(new Vector2((float)layout["text"]!["w"]!, (float)layout["text"]!["h"]!)));
+            Assert.That(Bounds(gold).xMax, Is.EqualTo(Bounds(_stage.View).xMax).Within(0.01f), "at the panel's right edge");
+            var icon = header.GetComponentsInChildren<Image>(true).Single(image => image.sprite != null && image.sprite.name == "icon_gold");
+            Assert.That(Place(header, icon), Is.EqualTo(PlaceOf(layout["icon"]!)));
+            Assert.That(icon.raycastTarget, Is.False);
+            Assert.That(Bounds(icon).xMin, Is.GreaterThan(Bounds(_stage.View.GroupsButton).xMax), "right of the buttons");
+
+            gold.SetText("mark");
+            _stage.Refresh();
+            _stage.Sim.RequestDamage(_stage.Member(group, 0), 7);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(gold.text, Is.EqualTo("mark"), "the same gold isn't written again");
+
+            _stage.Sim.Gold = 5;
+            _stage.Refresh();
+            Assert.That(gold.text, Is.EqualTo("5"));
+        }
+
+        [TestCase(99_999_999L, "99,999,999")]
+        [TestCase(100_000_000L, "100M")]
+        [TestCase(123_456_789L, "123M")]
+        [TestCase(999_999_999_999L, "999,999M")]
+        public void Header_Gold_99999999Fits_100000000InMillions_TooltipFull(long amount, string shown)
+        {
+            _stage.Sim.Gold = amount;
+            _stage.Refresh();
+            var gold = _stage.View.Gold;
+
+            Assert.That(gold.text, Is.EqualTo(shown));
+            Assert.That(gold.preferredWidth, Is.LessThanOrEqualTo(gold.rectTransform.rect.width), "it fits");
+            gold.ForceMeshUpdate();
+            Assert.That(gold.textInfo.characterCount, Is.EqualTo(shown.Length));
+            Assert.That(Enumerable.Range(0, shown.Length).Select(i => gold.textInfo.characterInfo[i].isVisible), Has.All.True, "all of it drawn");
+            // Ringed, as a slot's digits: each glyph's quad and its eight copies in the shadow color.
+            Assert.That(gold.textInfo.meshInfo[0].vertexCount, Is.EqualTo(shown.Length * 4 * 9), "ringed");
+            Assert.That(gold.textInfo.meshInfo[0].colors32[0], Is.EqualTo((Color32)_stage.Ui.Config.TextShadowColor), "the ring's color");
+            _stage.Hover(_stage.View.GoldTip);
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Gold"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
+
+            _stage.Sim.Gold = amount + 1;
+            _stage.Refresh();
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo((amount + 1).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)), "follows while hovered");
+        }
+
         [Test]
         public void UnchangedSnapshot_WritesNothing()
         {

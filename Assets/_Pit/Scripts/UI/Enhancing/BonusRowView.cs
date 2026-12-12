@@ -18,6 +18,12 @@ namespace Pit.UI.Enhancing
         private bool _hasNext;
         private bool _isDrawn;
 
+        /// <summary>For a pooled window's next opening: written anew at its next show.</summary>
+        public void Forget()
+        {
+            _isDrawn = false;
+        }
+
         /// <summary>Writes only when the bonus, or whether there is a next level, changed.</summary>
         /// <param name="hasNext">The item can have one level more.</param>
         public void Show(in EnhancementBonus bonus, bool hasNext, UiConfig config, ItemText text)

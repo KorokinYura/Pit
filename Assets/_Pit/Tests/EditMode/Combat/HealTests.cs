@@ -82,7 +82,7 @@ namespace Pit.Tests.Combat
         public void FlatGroupHeal_UsedWhenAMemberIsLow()
         {
             var content = new TestContent().Create();
-            content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Group, CooldownTicks = 50, HealAmount = 25 });
+            content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 50, HealAmount = 25 });
             using var sim = new SimTestWorld(content);
             var healer = sim.Hire("healer", "warrior");
             var other = sim.Hire("other", "warrior");

@@ -1,12 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Sim.Items;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
-using TMPro;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,11 +12,11 @@ using UnityEngine.UI;
 namespace Pit.UI.Inventory
 {
     /// <summary>
-    /// The inventory window's content, on its prefab: the character with its equipment round it, the bag, the gold and
-    /// the unload button. It makes the bag's slots on demand. It tells <see cref="InventoryController"/> what the player
+    /// The inventory window's content, on its prefab: the character with its equipment round it, the bag and the unload
+    /// button. It makes the bag's slots on demand. It tells <see cref="InventoryController"/> what the player
     /// did; it decides nothing.
     /// </summary>
-    public sealed class InventoryView : MonoBehaviour
+    public sealed class InventoryView : MonoBehaviour, IViewReset
     {
         private const string Kind = "Inventory";
 
@@ -37,29 +35,32 @@ namespace Pit.UI.Inventory
         public DropArea BagArea = null!;
         [Tooltip("An inactive slot; the bag makes its slots from it.")]
         public ItemSlotView BagTemplate = null!;
-        public TMP_Text Gold = null!;
         public Button UnloadButton = null!;
         public HoverTip UnloadTip = null!;
 
         private readonly List<ItemSlotView> _bag = new List<ItemSlotView>();
-        private readonly StringBuilder _gold = new StringBuilder();
         private UiConfig _config = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private ItemTooltip _itemTooltip = null!;
         private uint _version;
         private FixedString64Bytes _name;
-        private long _drawnGold = -1;
 
         /// <summary>Every slot made so far; those past the inventory's are hidden.</summary>
         public IReadOnlyList<ItemSlotView> Bag => _bag;
 
+        /// <summary>What the portrait draws.</summary>
+        public PortraitLook Look { get; private set; } = null!;
+
         /// <summary>The bag got a slot, at an index.</summary>
         public Action<int>? BagSlotMade { get; set; }
 
-        /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
+        public Action? UnloadClicked { get; set; }
+
+        /// <summary>Once, when the view is made.</summary>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, PortraitLook look)
         {
+            Look = look;
             _config = config;
             _looks = looks;
             _tooltip = tooltip;
@@ -71,9 +72,31 @@ namespace Pit.UI.Inventory
             }
 
             BagTemplate.gameObject.SetActive(false);
-            Gold.color = config.DigitColor;
             TitleTip.Attach(tooltip);
             UnloadTip.Attach(tooltip, "Unload to the stash; locked slots stay", "");
+            UnloadButton.onClick.AddListener(() => UnloadClicked?.Invoke());
+        }
+
+        /// <summary>Nothing of the last opening: no slot drawn or lit, the bag at its top, the portrait empty.</summary>
+        public void Forget()
+        {
+            _version = 0;
+            _name = default;
+            BagSlotMade = null;
+            UnloadClicked = null;
+            foreach (var slot in Equipment)
+            {
+                slot.Forget();
+            }
+
+            foreach (var slot in _bag)
+            {
+                slot.Forget();
+                slot.gameObject.SetActive(false);
+            }
+
+            Scroll.Rewind();
+            Look.Forget();
         }
 
         /// <summary>Draws what changed since the last draw.</summary>
@@ -87,7 +110,6 @@ namespace Pit.UI.Inventory
             _version = data.Version;
             var items = data.Value;
             DrawTitle(items.Name);
-            DrawGold(items.Gold);
             for (int i = 0; i < items.Equipment.Count; i++)
             {
                 Equipment[i].Show(items.Equipment[i]);
@@ -103,15 +125,6 @@ namespace Pit.UI.Inventory
                 _name = name;
                 Frame.SetTitle($"{Kind}: {name}");
                 TitleTip.Refresh();
-            }
-        }
-
-        private void DrawGold(long gold)
-        {
-            if (gold != _drawnGold)
-            {
-                _drawnGold = gold;
-                Gold.SetText(default(NumberText).AppendGrouped(_gold.Clear(), gold));
             }
         }
 

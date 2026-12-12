@@ -48,6 +48,19 @@ namespace Pit.UI.Common
             Field.onEndEdit.AddListener(End);
         }
 
+        /// <summary>For a pooled window's next opening: empty, not typed in, no hint, the plain frame.</summary>
+        public void Forget()
+        {
+            // First: leaving the field ends an edit, which nobody hears now.
+            Edited = null;
+            Leave();
+            _isTyping = false;
+            _before = "";
+            Clear();
+            Hint.SetText("");
+            Frame.sprite = Plain;
+        }
+
         public void Clear()
         {
             Show("");

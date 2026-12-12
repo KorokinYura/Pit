@@ -56,6 +56,15 @@ namespace Pit.UI.Common
             Slot.IsDraggable = false;
         }
 
+        /// <summary>For a pooled window's next opening: it shows nothing until it is told of an item, which it then draws.</summary>
+        public void Forget()
+        {
+            _isDrawn = false;
+            _drawn = default;
+            Item = default;
+            Slot.Forget();
+        }
+
         public void Show(in SlotItem item)
         {
             if (_isDrawn && item.Equals(_drawn))

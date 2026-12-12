@@ -13,7 +13,8 @@ namespace Pit.Sim.Items
     /// <summary>
     /// A test tool, only in the editor and development builds: puts the count of an item into a character's inventory as
     /// loot and buying do (InventoryEditor.TryAdd: a fresh unlocked item, topping up stacks first), anywhere and for a
-    /// dead character too, past the rule that items reach a character from another owner only in the hub. An unknown
+    /// dead character too, past the rules of where items reach a character from another owner (in the hub, or by a
+    /// hand-over in a location, HandOverRule). An unknown
     /// item, a count below 1, a missing character or nothing fitting is rejected; of a give that fits in part the rest is
     /// dropped and the rejection says how many were added. Requests are applied in an order derived from their content
     /// (character, item, count). It runs before anything of the tick reads or moves an inventory.

@@ -1329,6 +1329,57 @@ namespace Pit.Tests.UI
             AssertOrder(members[2], members[1], members[0]);
         }
 
+        /// <summary>The pooled view opens on the pool, though it was closed on a group's settings.</summary>
+        [Test]
+        public void Reopen_ForAnotherCharacter_ShowsOnlyItsData()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            var view = _stage.View;
+            _stage.Panel.Windows.CloseFocused();
+            _stage.Sim.EntityManager.DestroyEntity(_first);
+
+            _stage.Open();
+
+            Assert.That(_stage.View, Is.SameAs(view), "the pooled view");
+            AssertPoolShown();
+            Assert.That(_stage.Tiles.Select(tile => tile.Control.IsChosen), Has.All.False);
+            Assert.That(_stage.Shown(view.Pool).Select(row => row.Drawn.Character), Is.EqualTo(new[] { _second, _third }));
+        }
+
+        /// <summary>Only the newest opening's controller hears Send and the location: one order.</summary>
+        [Test]
+        public void Reopen_ButtonClickSendsOnce()
+        {
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            _stage.Panel.Windows.CloseFocused();
+
+            OpenLocations(group);
+            _stage.Click(Locations()[1]);
+            _stage.Panel.Refresh();
+
+            var sent = _stage.Panel.Orders.Sent.Single();
+            Assert.That((sent.Kind, sent.Target), Is.EqualTo((SentCommandKind.SendGroup, group)));
+        }
+
+        [Test]
+        public void Reopen_GroupsWindow_RenameOnce_OneRenameSent()
+        {
+            using var input = new EditModeInput();
+            var group = _stage.Panel.CreateGroup(1);
+            _stage.OpenSettings(group);
+            _stage.Panel.Windows.CloseFocused();
+            _stage.OpenSettings(group);
+            var field = _stage.View.Settings.Name.Field;
+
+            input.Focus(field);
+            field.text = "Scouts";
+            field.DeactivateInputField();
+
+            Assert.That(_stage.Panel.GroupOrders.Renames, Is.EqualTo(new[] { (group, "Scouts") }));
+        }
+
         private void OpenLocations(Entity group)
         {
             _stage.OpenSettings(group);

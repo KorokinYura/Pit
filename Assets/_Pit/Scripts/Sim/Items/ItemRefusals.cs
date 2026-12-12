@@ -10,5 +10,9 @@ namespace Pit.Sim.Items
         public const string MaxLevel = "The item is at its maximum level.";
         public const string NoChance = "The item can't be enhanced further.";
         public const string WrongScroll = "This scroll can't enhance this item.";
+        /// <summary>HandOver.TooFar.</summary>
+        public const string TooFar = "The characters are too far apart.";
+        /// <summary>HandOver.NotHere, and anything from the stash to a character out in a location.</summary>
+        public const string NotHere = "Items reach a character out in a location only from a character close to it there.";
     }
 }

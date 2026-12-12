@@ -26,9 +26,6 @@ namespace Pit.Presentation.Items
 
         public Appearance? Appearance { get; private set; }
 
-        /// <summary>The player's gold.</summary>
-        public long Gold { get; private set; }
-
         /// <summary>The inventory's slots, in order.</summary>
         public IReadOnlyList<SlotItem> Bag => _bag;
 
@@ -52,13 +49,6 @@ namespace Pit.Presentation.Items
             IsInHub = isInHub;
             Appearance = appearance;
             return true;
-        }
-
-        internal bool SetGold(long gold)
-        {
-            bool isChanged = gold != Gold;
-            Gold = gold;
-            return isChanged;
         }
 
         internal bool SetBagSlot(int index, in SlotItem item)
