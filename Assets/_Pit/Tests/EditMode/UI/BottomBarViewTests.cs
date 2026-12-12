@@ -467,9 +467,9 @@ namespace Pit.Tests.UI
             NameKeys();
             var buttons = new (Component, string, string)[]
             {
-                (_stage.View.InventoryButton, "Inventory (I, Tab)", "Open the inventory window."),
-                (_stage.View.SkillsButton, "Skills (K)", "Open the skills window."),
-                (_stage.View.StatsButton, "Stats (T)", "Open the stats window."),
+                (_stage.View.InventoryButton, "Inventory (I, Tab)", "Open or close the inventory window."),
+                (_stage.View.SkillsButton, "Skills (K)", "Open or close the skills window."),
+                (_stage.View.StatsButton, "Stats (T)", "Open or close the stats window."),
             };
             foreach (var (button, title, description) in buttons)
             {

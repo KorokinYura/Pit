@@ -228,7 +228,7 @@ namespace Pit.Sim.Items
                     reason = "A two-handed weapon needs a free off hand.";
                     isMoved = false;
                 }
-                else if (isMoved && (!AreHandsValid(from, MayDualWield(from.Owner)) || !AreHandsValid(to, MayDualWield(to.Owner))))
+                else if (isMoved && (!IsOffHandAllowed(from) || !IsOffHandAllowed(to)))
                 {
                     reason = ItemRefusals.OffHandWeapon;
                     isMoved = false;
@@ -492,12 +492,12 @@ namespace Pit.Sim.Items
 
                 var fit = default(EquipmentFit);
                 bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, type, MayDualWield(container.Owner));
+                int offHand = mayTakeOffHand ? -1 : FindSlot(container, EquipmentSlotKind.OffHand);
                 int fitting = -1;
                 int count = Containers.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (!Containers.Accepts(container, slot, stack, Content)
-                        || (!mayTakeOffHand && Equipment[container.Owner][slot].Kind == EquipmentSlotKind.OffHand))
+                    if (!Containers.Accepts(container, slot, stack, Content) || slot == offHand)
                     {
                         continue;
                     }
@@ -601,6 +601,12 @@ namespace Pit.Sim.Items
                 int offHand = FindSlot(container, EquipmentSlotKind.OffHand);
                 return mainHand < 0 || offHand < 0
                     || default(EquipmentFit).AreHandsValid(TypeOf(Containers.Get(container, mainHand).ItemId), TypeOf(Containers.Get(container, offHand).ItemId), mayDualWield);
+            }
+
+            /// <summary>Whether an equipment container's off hand holds no one-handed weapon its character may not dual wield; any other container's does.</summary>
+            private bool IsOffHandAllowed(in ItemContainerRef container)
+            {
+                return container.Kind != ContainerKind.Equipment || AreHandsValid(container, MayDualWield(container.Owner));
             }
 
             /// <summary>Whether a character knows a skill that lets a one-handed weapon into the off hand.</summary>

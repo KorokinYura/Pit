@@ -110,7 +110,9 @@ namespace Pit.Tests.UI
             Assert.That(characters.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
             Assert.That(characters.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Left));
             Assert.That(Place(bar, characters), Is.EqualTo(PlaceOf(layout["text"]!)));
-            Assert.That(Bounds(characters).size, Is.EqualTo(SizeOf(layout["text"]!)));
+            Assert.That(Bounds(characters).height, Is.EqualTo(SizeOf(layout["text"]!).y));
+            // A glyph's advance ends in a blank column, so the text's box may reach one unit into the border while what is drawn doesn't.
+            Assert.That(Bounds(characters).xMax, Is.EqualTo(InnerRight(bar) + 1f).Within(0.01f), "as wide as the frame lets it be");
             var icon = IconOf(bar, "icon_characters");
             Assert.That(Place(bar, icon), Is.EqualTo(PlaceOf(layout["icon"]!)));
             Assert.That(icon.raycastTarget, Is.False);
@@ -179,7 +181,7 @@ namespace Pit.Tests.UI
             Assert.That(bar.transform.GetSiblingIndex(), Is.LessThan(layer.GetSiblingIndex()), "under the windows");
             var frame = bar.GetComponent<Image>();
             Assert.That(frame.raycastTarget, Is.True, "the pointer finds it, not the field under it");
-            Assert.That(bar.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget).Select(graphic => graphic.name), Is.EquivalentTo(new[] { bar.name, "Gold", "Characters" }), "the frame, and the texts with tooltips");
+            Assert.That(bar.GetComponentsInChildren<Graphic>(true).Where(graphic => graphic.raycastTarget).Select(graphic => graphic.name), Is.EquivalentTo(new[] { bar.name, "GoldHover", "CharactersHover" }), "the frame, and the tooltips' places");
         }
 
         /// <summary>Hung from the bar's bottom, not stood over the hovered text (clamped back over it at the screen's top).</summary>
@@ -199,10 +201,45 @@ namespace Pit.Tests.UI
                 Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, text.name);
                 Assert.That(bar.yMin - tooltip.yMax, Is.EqualTo(_stage.Ui.Config.TooltipGap).Within(0.51f), $"{text.name}: under the bar");
                 Assert.That(tooltip.Overlaps(Bounds(text)), Is.False, text.name);
-                Assert.That(tooltip.xMin, Is.EqualTo(Bounds(text).xMin).Within(0.51f), $"{text.name}: from the text's left");
+                Assert.That(tooltip.xMin, Is.EqualTo(Bounds(tip).xMin).Within(0.51f), $"{text.name}: from the icon's left");
                 _stage.Leave(tip);
                 Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, text.name);
             }
+        }
+
+        /// <summary>The coin or the people icon shows the same tooltip as its amount: one place to hover covers both.</summary>
+        [Test]
+        public void TopBar_IconAndText_OneTipCoversBoth()
+        {
+            _stage.Refresh();
+            Canvas.ForceUpdateCanvases();
+            var bar = _stage.TopBar;
+            foreach (var (tip, text, icon) in new[] { (bar.GoldTip, bar.Gold, "icon_gold"), (bar.CharactersTip, bar.Characters, "icon_characters") })
+            {
+                var place = Bounds(tip);
+                foreach (var part in new[] { Bounds(text), Bounds(IconOf(bar, icon)) })
+                {
+                    Assert.That(part.xMin >= place.xMin - 0.01f && part.xMax <= place.xMax + 0.01f && part.yMin >= place.yMin - 0.01f && part.yMax <= place.yMax + 0.01f, Is.True, $"{text.name}: {part} in {place}");
+                }
+
+                Assert.That(tip.GetComponent<Graphic>().raycastTarget, Is.True, text.name);
+                Assert.That(text.raycastTarget, Is.False, $"{text.name}: the place takes the pointer");
+            }
+        }
+
+        /// <summary>The most characters it shows whole: "100/100" (a limit of a hundred), as the gold has its own.</summary>
+        [Test]
+        public void TopBar_Characters_100Of100Fits()
+        {
+            _stage.Refresh();
+            var characters = _stage.TopBar.Characters;
+
+            _stage.TopBar.DrawCharacters(100, 100);
+
+            Assert.That(characters.text, Is.EqualTo("100/100"));
+            Assert.That(characters.preferredWidth, Is.LessThanOrEqualTo(characters.rectTransform.rect.width), "it fits");
+            characters.ForceMeshUpdate();
+            Assert.That(Enumerable.Range(0, characters.text.Length).Select(i => characters.textInfo.characterInfo[i].isVisible), Has.All.True, "all of it drawn");
         }
 
         [TestCase(1366f, 768f)]
@@ -221,6 +258,12 @@ namespace Pit.Tests.UI
 
             Assert.That(Bounds(_stage.View).Overlaps(bar), Is.False, "the panel");
             Assert.That(bar.xMin - Bounds(_stage.View).xMax, Is.GreaterThan(_stage.Ui.Config.GroupEffectsWidth), "and the effects right of it");
+        }
+
+        /// <summary>Where the frame's right border starts: the 9-sliced sprite's right border, one unit per art pixel.</summary>
+        private float InnerRight(Component bar)
+        {
+            return Bounds(bar).xMax - bar.GetComponent<Image>().sprite.border.z;
         }
 
         private Image IconOf(Component owner, string sprite)

@@ -447,6 +447,8 @@ namespace Pit.Tests.PlayMode
             var hero = _game.Container.Resolve<Selection>().Selected;
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
+            // The game's bar, which a window's first place keeps clear.
+            config.BottomBarPrefab = container.Resolve<UiConfig>().BottomBarPrefab;
             config.WindowPrefabs = new[]
             {
                 new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateWindowPrefab() },
@@ -766,6 +768,8 @@ namespace Pit.Tests.PlayMode
             HideDebugPanel();
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
+            // The game's bar, which a window's first place keeps clear.
+            config.BottomBarPrefab = _game.Container.Resolve<UiConfig>().BottomBarPrefab;
             config.WindowPrefabs = new[] { new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateSolidPrefab() }, new WindowPrefab { Id = WindowId.Skills, Prefab = CreateSolidPrefab() } };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             var canvas = _game.Container.Resolve<Canvas>();

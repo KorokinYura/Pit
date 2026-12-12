@@ -134,4 +134,5 @@ MonoBehaviour:
     Prefab: {fileID: 479015916573807238, guid: 0d2cf3ff1caec724f88e0c7213f67734, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
+  TabLift: 1
   GroupNameMaxLength: 24

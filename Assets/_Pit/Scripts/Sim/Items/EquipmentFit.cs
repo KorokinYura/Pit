@@ -82,14 +82,20 @@ namespace Pit.Sim.Items
         {
             for (int i = 0; i < known.Length; i++)
             {
-                int skill = content.FindSkill(known[i].SkillId);
-                if (skill >= 0 && content.Skills[skill].AllowsDualWield)
+                if (AllowsDualWield(ref content, known[i].SkillId))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>Whether a skill allows a one-handed weapon in the off hand; an unknown id doesn't.</summary>
+        public bool AllowsDualWield(ref ContentBlob content, ContentId skillId)
+        {
+            int skill = content.FindSkill(skillId);
+            return skill >= 0 && content.Skills[skill].AllowsDualWield;
         }
 
         /// <summary>

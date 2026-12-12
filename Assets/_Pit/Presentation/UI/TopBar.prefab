@@ -1,5 +1,181 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &479187357837278084
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5569933665225075597}
+  - component: {fileID: 6303800452698962924}
+  - component: {fileID: 8140823845283688246}
+  - component: {fileID: 5661374335953859027}
+  m_Layer: 5
+  m_Name: CharactersHover
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5569933665225075597
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479187357837278084}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4732575997013616063}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 80, y: -4}
+  m_SizeDelta: {x: 47, y: 12}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &6303800452698962924
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479187357837278084}
+  m_CullTransparentMesh: 1
+--- !u!114 &8140823845283688246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479187357837278084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &5661374335953859027
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 479187357837278084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
+--- !u!1 &891914901954749030
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3501982811230509829}
+  - component: {fileID: 701843900664791244}
+  - component: {fileID: 6833510166692797094}
+  - component: {fileID: 7276592373605038662}
+  m_Layer: 5
+  m_Name: GoldHover
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3501982811230509829
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891914901954749030}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4732575997013616063}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 8, y: -4}
+  m_SizeDelta: {x: 60, y: 12}
+  m_Pivot: {x: 0, y: 1}
+--- !u!222 &701843900664791244
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891914901954749030}
+  m_CullTransparentMesh: 1
+--- !u!114 &6833510166692797094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891914901954749030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7276592373605038662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 891914901954749030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &1053811388368837808
 GameObject:
   m_ObjectHideFlags: 0
@@ -12,7 +188,6 @@ GameObject:
   - component: {fileID: 6713212738568896931}
   - component: {fileID: 197165638322461376}
   - component: {fileID: 8593725322243262260}
-  - component: {fileID: 5225054858398942719}
   m_Layer: 5
   m_Name: Gold
   m_TagString: Untagged
@@ -61,7 +236,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -151,18 +326,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a7d3b4cc12cdc14f998878d9cdad469, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.PixelText
---- !u!114 &5225054858398942719
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1053811388368837808}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &2395204424085386703
 GameObject:
   m_ObjectHideFlags: 0
@@ -273,6 +436,8 @@ RectTransform:
   - {fileID: 1908987258713309221}
   - {fileID: 7936304668755110026}
   - {fileID: 3500241419478549053}
+  - {fileID: 3501982811230509829}
+  - {fileID: 5569933665225075597}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
@@ -332,10 +497,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Pit.UI::Pit.UI.TopBar.TopBarView
   Gold: {fileID: 197165638322461376}
   GoldPixels: {fileID: 8593725322243262260}
-  GoldTip: {fileID: 5225054858398942719}
+  GoldTip: {fileID: 7276592373605038662}
   Characters: {fileID: 4200715476056734758}
   CharactersPixels: {fileID: 4487197048352360170}
-  CharactersTip: {fileID: 2095477459946461165}
+  CharactersTip: {fileID: 5661374335953859027}
 --- !u!1 &3909230450001543386
 GameObject:
   m_ObjectHideFlags: 0
@@ -348,7 +513,6 @@ GameObject:
   - component: {fileID: 1285493676296557056}
   - component: {fileID: 4200715476056734758}
   - component: {fileID: 4487197048352360170}
-  - component: {fileID: 2095477459946461165}
   m_Layer: 5
   m_Name: Characters
   m_TagString: Untagged
@@ -373,7 +537,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 91, y: -4}
-  m_SizeDelta: {x: 33, y: 12}
+  m_SizeDelta: {x: 36, y: 12}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1285493676296557056
 CanvasRenderer:
@@ -397,7 +561,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -487,18 +651,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2a7d3b4cc12cdc14f998878d9cdad469, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.PixelText
---- !u!114 &2095477459946461165
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3909230450001543386}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &6836479949849375978
 GameObject:
   m_ObjectHideFlags: 0

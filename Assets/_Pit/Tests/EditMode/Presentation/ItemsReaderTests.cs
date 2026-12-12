@@ -8,6 +8,7 @@ using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.Inventory;
 using Pit.UI.Windowing;
+using Unity.Entities;
 
 namespace Pit.Tests.Presentation
 {
@@ -36,7 +37,7 @@ namespace Pit.Tests.Presentation
             sim.Put(_stage.Bag, 2, "rage_potion", 7);
             sim.Put(_stage.Worn, 2, "iron_helmet", 1, instance: _stage.CreateInstance(5));
             _stage.Refresh();
-            var reader = new ItemsReader(sim.World, _stage.Panel.Roster, _stage.Hero);
+            var reader = new ItemsReader(sim.World, _stage.Panel.Roster, sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>()), _stage.Hero);
 
             reader.Read();
             var items = reader.Snapshot.Value;

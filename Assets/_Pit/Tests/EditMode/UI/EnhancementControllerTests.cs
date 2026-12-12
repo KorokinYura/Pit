@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -580,10 +581,12 @@ namespace Pit.Tests.UI
             _stage.Click(view.EnhanceButton);
             _stage.Click(_stage.Parts.Confirm.YesButton);
             Handle(0);
-            Assert.That(view.Result.text, Is.EqualTo("Broke: 1 crystal in the bag, 2 in the stash."));
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 1 in the bag, 2 in the stash."));
             Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_broken"));
-            var longest = new EnhancementWords().Broken(88, 88);
-            Assert.That(view.Result.GetPreferredValues(longest).x, Is.LessThanOrEqualTo(view.Result.rectTransform.rect.width), "two-digit counts fit the line whole");
+            // Neither place gets more than one item's whole yield.
+            int most = MostShippedCrystalYield();
+            var longest = new EnhancementWords().Broken(most, most);
+            Assert.That(view.Result.GetPreferredValues(longest).x, Is.LessThanOrEqualTo(view.Result.rectTransform.rect.width), $"the shipped content's most, {most}, fits the line whole");
 
             Sim.Put(_stage.Bag, 2, "iron_sword", 1);
             _stage.Refresh();
@@ -772,6 +775,14 @@ namespace Pit.Tests.UI
             var corners = new Vector3[4];
             ((RectTransform)component.transform).GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        /// <summary>The crystals the shipped content's dearest enhanceable item breaks into (its price over the crystal's, which the bake holds equal to CrystalValue).</summary>
+        private int MostShippedCrystalYield()
+        {
+            var items = new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().ToList();
+            int crystalValue = items.Single(item => item.name == "crystal").Price;
+            return items.Where(item => item.MaxEnhancementLevel > 0).Max(item => item.Price) / crystalValue;
         }
     }
 }

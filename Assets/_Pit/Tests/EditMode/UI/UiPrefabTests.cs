@@ -278,8 +278,8 @@ namespace Pit.Tests.UI
 
             Assert.That(frame != null && frame.raycastTarget, Is.True);
             Assert.That(bar.GetComponentsInChildren<Selectable>(true), Is.Empty, "nothing on it to select or navigate to");
-            Assert.That(bar.GoldTip.gameObject, Is.SameAs(bar.Gold.gameObject));
-            Assert.That(bar.CharactersTip.gameObject, Is.SameAs(bar.Characters.gameObject));
+            Assert.That(bar.GoldTip.name, Is.EqualTo("GoldHover"));
+            Assert.That(bar.CharactersTip.name, Is.EqualTo("CharactersHover"));
         }
 
         private string[] PanelsOf(GameObject prefab)
@@ -331,8 +331,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<TopBarView>() != null)
             {
-                // The bar, which keeps clicks off the field, and the gold and the characters, which have tooltips.
-                return new[] { prefab.name, "Gold", "Characters" };
+                // The bar, which keeps clicks off the field, and the places over the gold and the characters (icon and text), which have tooltips.
+                return new[] { prefab.name, "GoldHover", "CharactersHover" };
             }
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.

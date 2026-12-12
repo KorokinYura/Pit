@@ -163,7 +163,7 @@ namespace Pit.Tests.UI
             _stage.Hover(_stage.View.GroupsButton);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo($"Groups ({_stage.Keys.Of(_stage.Controls.Actions!.Ui.OpenGroups)})"));
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Groups (G)"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open the groups window."));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open or close the groups window."));
             _stage.Leave(_stage.View.GroupsButton);
             _stage.Hover(_stage.View.HubButton);
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Hub"));

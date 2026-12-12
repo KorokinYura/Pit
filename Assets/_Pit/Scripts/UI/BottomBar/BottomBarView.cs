@@ -19,11 +19,11 @@ namespace Pit.UI.BottomBar
     {
         private const int HotkeyCount = 10;
         private const string InventoryName = "Inventory";
-        private const string InventoryDescription = "Open the inventory window.";
+        private const string InventoryDescription = "Open or close the inventory window.";
         private const string SkillsName = "Skills";
-        private const string SkillsDescription = "Open the skills window.";
+        private const string SkillsDescription = "Open or close the skills window.";
         private const string StatsName = "Stats";
-        private const string StatsDescription = "Open the stats window.";
+        private const string StatsDescription = "Open or close the stats window.";
         private const string AutoName = "Autobattle";
         private const string AutoDescription = "Switch between autobattle and manual control.";
 

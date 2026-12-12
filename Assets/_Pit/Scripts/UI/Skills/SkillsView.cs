@@ -38,9 +38,7 @@ namespace Pit.UI.Skills
         [Tooltip("In the Learn list when nothing is left to learn.")]
         public TMP_Text NothingToLearn = null!;
 
-        // The categories of each grid, in the order of their headers.
-        private readonly SkillCategory[] _activeOrder = { SkillCategory.Physical, SkillCategory.Magic, SkillCategory.Buff, SkillCategory.Debuff, SkillCategory.Toggle };
-        private readonly SkillCategory[] _passiveOrder = { SkillCategory.Class, SkillCategory.Weapon, SkillCategory.Items };
+        private readonly SkillCategories _categories = new SkillCategories();
         private readonly List<SkillRowView> _rows = new List<SkillRowView>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
@@ -82,7 +80,7 @@ namespace Pit.UI.Skills
             NothingToLearn.color = config.DisabledTextColor;
             foreach (var grid in new[] { ActiveGrid, PassiveGrid })
             {
-                grid.Attach(config, assets, looks, tooltip, skillTooltip);
+                grid.Attach(config, assets, looks, tooltip, skillTooltip, _categories);
                 grid.DragStarted = (skill, slot) => DragStarted?.Invoke(skill, slot);
                 grid.DragMoved = point => DragMoved?.Invoke(point);
                 grid.DragEnded = over => DragEnded?.Invoke(over);
@@ -129,8 +127,8 @@ namespace Pit.UI.Skills
             {
                 _version = data.Version;
                 DrawTitle(skills.Name);
-                ActiveGrid.Show(skills.Rows, false, _activeOrder);
-                PassiveGrid.Show(skills.Rows, true, _passiveOrder);
+                ActiveGrid.Show(skills.Rows, false);
+                PassiveGrid.Show(skills.Rows, true);
                 DrawRows(skills);
             }
 
@@ -160,9 +158,9 @@ namespace Pit.UI.Skills
                 bool isChosen = i == (int)tab;
                 Tabs[i].Choose(isChosen);
                 TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the list under it; the others stand on its edge, a pixel higher.
+                // The chosen tab joins the list under it; the others stand on its edge, higher.
                 var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : 1f);
+                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
             }
         }
 

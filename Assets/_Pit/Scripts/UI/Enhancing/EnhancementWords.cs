@@ -13,12 +13,12 @@ namespace Pit.UI.Enhancing
             return isStashItem ? StashRisk : BagRisk;
         }
 
-        /// <summary>The result line of a broken item, with where its crystals went. One line: two places drop "The item" to fit two-digit counts.</summary>
+        /// <summary>The result line of a broken item, with where its crystals went. One line: two places name the crystals once.</summary>
         public string Broken(int bagCrystals, int stashCrystals)
         {
             if (bagCrystals > 0 && stashCrystals > 0)
             {
-                return $"Broke: {bagCrystals} {Crystals(bagCrystals)} in the bag, {stashCrystals} in the stash.";
+                return $"The item broke: {bagCrystals} in the bag, {stashCrystals} in the stash.";
             }
 
             if (bagCrystals > 0)

@@ -11,15 +11,13 @@ namespace Pit.UI.Common
         private readonly Tooltip _tooltip;
         private readonly ContentAssetIndex _assets;
         private readonly ContentFacts _facts;
-        private readonly UiConfig _config;
         private readonly StringBuilder _body = new StringBuilder();
 
-        public SkillTooltip(Tooltip tooltip, ContentAssetIndex assets, ContentFacts facts, UiConfig config)
+        public SkillTooltip(Tooltip tooltip, ContentAssetIndex assets, ContentFacts facts)
         {
             _tooltip = tooltip;
             _assets = assets;
             _facts = facts;
-            _config = config;
         }
 
         /// <param name="over">The rect the tooltip stands over.</param>
@@ -30,7 +28,7 @@ namespace Pit.UI.Common
             AddLine(_assets.SkillDescription(skill));
             AddLine(_facts.Skill(skill));
             AddLine(more);
-            _tooltip.Show(hovered, over, _assets.SkillName(skill), _config.DigitColor, _body);
+            _tooltip.Show(hovered, over, _assets.SkillName(skill), _body);
         }
 
         private void AddLine(string line)

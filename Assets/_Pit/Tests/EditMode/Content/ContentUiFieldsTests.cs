@@ -90,8 +90,7 @@ namespace Pit.Tests.Content
         [Test]
         public void Content_ClassAndLearnableSkills_HaveCategoryOfTheirKind()
         {
-            var active = new[] { SkillCategory.Physical, SkillCategory.Magic, SkillCategory.Buff, SkillCategory.Debuff, SkillCategory.Toggle };
-            var passive = new[] { SkillCategory.Class, SkillCategory.Weapon, SkillCategory.Items };
+            var categories = new SkillCategories();
             var classes = new ShippedContent().LoadCatalog().Assets.OfType<ClassAsset>().ToList();
             int count = 0;
             foreach (var characterClass in classes)
@@ -99,7 +98,7 @@ namespace Pit.Tests.Content
                 var listed = characterClass.Skills.Where(skill => skill != characterClass.BasicAttack).Concat(characterClass.Learnable.Select(learnable => learnable.Skill!));
                 foreach (var skill in listed)
                 {
-                    Assert.That(skill.IsPassive ? passive : active, Does.Contain(skill.Category), $"{characterClass.name}: {skill.name}");
+                    Assert.That(categories.Of(skill.IsPassive), Does.Contain(skill.Category), $"{characterClass.name}: {skill.name}");
                     count++;
                 }
 
@@ -109,7 +108,7 @@ namespace Pit.Tests.Content
             Assert.That(count, Is.GreaterThan(0));
         }
 
-        /// <summary>Dual wield (decision 7 of Plan 05's M3c): a Weapon passive the warrior learns; its needs are placeholders.</summary>
+        /// <summary>Dual wield (decision 7 of Plan 05's M3c): a Weapon passive the warrior learns without a book; its other needs are the content's.</summary>
         [Test]
         public void Shipped_DualWield_WarriorLearnsThePassive()
         {
@@ -120,7 +119,6 @@ namespace Pit.Tests.Content
             Assert.That((dualWield.IsPassive, dualWield.AllowsDualWield, dualWield.Category), Is.EqualTo((true, true, SkillCategory.Weapon)));
             Assert.That((dualWield.DisplayName, dualWield.Description), Is.EqualTo(("Dual wield", "Lets a one-handed weapon be held in the off hand.")));
             Assert.That(dualWield.Icon, Is.SameAs(AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Pit/Art/Icons/Skills/dual_wield.png")));
-            Assert.That((learnable.Level, learnable.GoldCost), Is.EqualTo((5, 1000)));
             Assert.That(learnable.Book == null, Is.True, "no book");
         }
 

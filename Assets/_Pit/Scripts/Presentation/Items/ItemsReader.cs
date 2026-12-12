@@ -18,13 +18,13 @@ namespace Pit.Presentation.Items
         private readonly Entity _character;
         private readonly EntityQuery _content;
 
-        public ItemsReader(World world, RosterReader roster, Entity character)
+        /// <param name="content">The <see cref="ContentDatabase"/> query, its window factory's.</param>
+        public ItemsReader(World world, RosterReader roster, EntityQuery content, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
+            _content = content;
             _character = character;
-            // Owned by the world and disposed with it.
-            _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -40,7 +40,7 @@ namespace Pit.Presentation.Items
 
             var items = Snapshot.Value;
             // No short circuit: each is read.
-            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items) | ReadHands(items);
+            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand) | ReadHands(items, mainHand);
             if (isChanged)
             {
                 Snapshot.Set(items);
@@ -72,9 +72,11 @@ namespace Pit.Presentation.Items
             return isChanged;
         }
 
-        private bool ReadEquipment(ItemsSnapshot items)
+        /// <param name="mainHand">The main hand's item; None when it is empty.</param>
+        private bool ReadEquipment(ItemsSnapshot items, out ContentId mainHand)
         {
             var slots = _entityManager.GetBuffer<EquipmentSlot>(_character, true);
+            mainHand = slots[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].ItemId;
             bool isChanged = false;
             for (int i = 0; i < slots.Length; i++)
             {
@@ -86,7 +88,7 @@ namespace Pit.Presentation.Items
         }
 
         /// <summary>The hand rules' facts the window draws with, from EquipmentFit (no copy of the rule here).</summary>
-        private bool ReadHands(ItemsSnapshot items)
+        private bool ReadHands(ItemsSnapshot items, ContentId mainHand)
         {
             if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated || !_entityManager.HasBuffer<KnownSkill>(_character))
             {
@@ -95,7 +97,6 @@ namespace Pit.Presentation.Items
 
             var fit = default(EquipmentFit);
             ref var blob = ref content.Blob.Value;
-            var mainHand = _entityManager.GetBuffer<EquipmentSlot>(_character, true)[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].ItemId;
             int mainHandItem = mainHand.IsNone ? -1 : blob.FindItem(mainHand);
             bool isOffHandBlocked = mainHandItem >= 0 && fit.BlocksOffHand(blob.Items[mainHandItem].Equipment);
             bool mayDualWield = fit.AllowsDualWield(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));

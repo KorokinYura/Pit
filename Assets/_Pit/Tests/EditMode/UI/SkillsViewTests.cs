@@ -202,6 +202,10 @@ namespace Pit.Tests.UI
             Assert.That(view.Tabs.Select(tab => tab.IsChosen), Is.EqualTo(new[] { false, false, true }));
             // The chosen tab stands on the list, joining it; the others one pixel higher.
             Assert.That(view.Tabs.Select(tab => ((RectTransform)tab.transform).anchoredPosition.y), Is.EqualTo(new[] { 1f, 1f, 0f }));
+            _stage.Panel.Ui.Config.TabLift = 2;
+            ShowTab(view, SkillTab.Passive);
+            Assert.That(view.Tabs.Select(tab => ((RectTransform)tab.transform).anchoredPosition.y), Is.EqualTo(new[] { 2f, 0f, 2f }), "the config's lift");
+            ShowTab(view, SkillTab.Learn);
             Assert.That(view.Tabs.Select(tab => tab.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None), "a click doesn't leave it selected");
 
             Sim.Gold = 500;
@@ -346,6 +350,11 @@ namespace Pit.Tests.UI
             view.Rows[Toughness].Level.color = Color.magenta;
             view.ActiveGrid.Slots[0].Icon.sprite = null;
             view.ActiveGrid.Headers[0].SetText("?");
+            // Nothing a grid placed is written again either.
+            var moved = new Vector2(3f, 5f);
+            view.ActiveGrid.Slots[0].Rect.anchoredPosition = moved;
+            view.ActiveGrid.Slots[0].IsDraggable = false;
+            HeaderAt(view.ActiveGrid, 0).anchoredPosition = moved;
 
             _stage.Refresh();
             // One row's change writes that row; another gold that changes no row, none.
@@ -360,6 +369,9 @@ namespace Pit.Tests.UI
             Assert.That(view.Rows[Toughness].Level.color, Is.EqualTo(Color.magenta));
             Assert.That(view.ActiveGrid.Slots[0].Icon.sprite == null, Is.True);
             Assert.That(view.ActiveGrid.Headers[0].text, Is.EqualTo("?"));
+            Assert.That(view.ActiveGrid.Slots[0].Rect.anchoredPosition, Is.EqualTo(moved));
+            Assert.That(view.ActiveGrid.Slots[0].IsDraggable, Is.False);
+            Assert.That(HeaderAt(view.ActiveGrid, 0).anchoredPosition, Is.EqualTo(moved));
         }
 
         [Test]

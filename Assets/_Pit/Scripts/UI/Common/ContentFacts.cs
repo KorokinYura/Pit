@@ -182,7 +182,7 @@ namespace Pit.UI.Common
         }
 
         /// <summary>
-        /// "Attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below always
+        /// "Attack +20% for 10 s (50% chance)": what the effect does on one line, how long, and a debuff's base chance below 100%
         /// (before the target's resist; a buff always lands).
         /// </summary>
         private void AppendEffectLine(ref EffectBlob effect, int chancePermille)

@@ -479,13 +479,13 @@ namespace Pit.Save
                 return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
             }
 
-            /// <summary>The loader's own reading of EquipmentFit.AllowsDualWield: a known skill whose blob has the flag.</summary>
+            /// <summary>Whether a known skill allows dual wielding (EquipmentFit.AllowsDualWield).</summary>
             private bool MayDualWield(HashSet<int> knownSkills)
             {
+                var fit = default(EquipmentFit);
                 foreach (int skillId in knownSkills)
                 {
-                    int skill = _content.Value.FindSkill(new ContentId(skillId));
-                    if (skill >= 0 && _content.Value.Skills[skill].AllowsDualWield)
+                    if (fit.AllowsDualWield(ref _content.Value, new ContentId(skillId)))
                     {
                         return true;
                     }

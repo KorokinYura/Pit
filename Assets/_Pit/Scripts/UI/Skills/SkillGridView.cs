@@ -33,6 +33,12 @@ namespace Pit.UI.Skills
         private readonly List<SlotView> _slots = new List<SlotView>();
         // What each slot shows; None: nothing drawn yet.
         private readonly List<ContentId> _drawnSkills = new List<ContentId>();
+        // Where each slot stands, its column and unit; null: not placed yet.
+        private readonly List<Vector2Int?> _slotPlaces = new List<Vector2Int?>();
+        // Whether each slot was made draggable; null: not yet.
+        private readonly List<bool?> _slotDrags = new List<bool?>();
+        // The unit each header stands on; null: not placed yet.
+        private readonly List<int?> _headerUnits = new List<int?>();
         private readonly List<TMP_Text> _headers = new List<TMP_Text>();
         // What each header shows; null: nothing drawn yet.
         private readonly List<SkillCategory?> _drawnHeaders = new List<SkillCategory?>();
@@ -41,6 +47,7 @@ namespace Pit.UI.Skills
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
         private SkillTooltip _skillTooltip = null!;
+        private SkillCategories _categories = null!;
         private bool _isPassive;
 
         /// <summary>The shown skills, in their order on the grid.</summary>
@@ -60,9 +67,10 @@ namespace Pit.UI.Skills
         public Action<GameObject?>? DragEnded { get; set; }
 
         /// <summary>Once, when the view is made.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
+        public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip, SkillCategories categories)
         {
             _config = config;
+            _categories = categories;
             _assets = assets;
             _looks = looks;
             _tooltip = tooltip;
@@ -80,6 +88,8 @@ namespace Pit.UI.Skills
             for (int i = 0; i < _slots.Count; i++)
             {
                 _drawnSkills[i] = default;
+                _slotPlaces[i] = null;
+                _slotDrags[i] = null;
                 _slots[i].Forget();
                 _slots[i].gameObject.SetActive(false);
             }
@@ -87,6 +97,7 @@ namespace Pit.UI.Skills
             for (int i = 0; i < _headers.Count; i++)
             {
                 _drawnHeaders[i] = null;
+                _headerUnits[i] = null;
                 _headers[i].transform.parent.gameObject.SetActive(false);
             }
 
@@ -94,10 +105,11 @@ namespace Pit.UI.Skills
         }
 
         /// <param name="rows">The window's snapshot rows; the known ones of the tab's kind are shown.</param>
-        /// <param name="order">The tab's categories in order; a skill of none of them goes under Other, last.</param>
-        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive, IReadOnlyList<SkillCategory> order)
+        /// <param name="isPassive">The tab's kind: its categories in order; a skill of none of them goes under Other, last.</param>
+        public void Show(IReadOnlyList<SkillRow> rows, bool isPassive)
         {
             _isPassive = isPassive;
+            var order = _categories.Of(isPassive);
             _skills.Clear();
             int unit = 0;
             int headers = 0;
@@ -164,12 +176,17 @@ namespace Pit.UI.Skills
 
             var header = _headers[index];
             var rect = (RectTransform)header.transform.parent;
-            rect.gameObject.SetActive(true);
-            rect.anchoredPosition = new Vector2(0f, -unit * Pitch);
+            Activate(rect.gameObject);
+            if (_headerUnits[index] != unit)
+            {
+                _headerUnits[index] = unit;
+                rect.anchoredPosition = new Vector2(0f, -unit * Pitch);
+            }
+
             if (_drawnHeaders[index] != category)
             {
                 _drawnHeaders[index] = category;
-                header.SetText(NameOf(category));
+                header.SetText(_categories.NameOf(category));
             }
         }
 
@@ -181,9 +198,20 @@ namespace Pit.UI.Skills
             }
 
             var slot = _slots[index];
-            slot.gameObject.SetActive(true);
-            slot.Rect.anchoredPosition = new Vector2(column * Pitch, -unit * Pitch);
-            slot.IsDraggable = !_isPassive;
+            Activate(slot.gameObject);
+            var place = new Vector2Int(column, unit);
+            if (_slotPlaces[index] != place)
+            {
+                _slotPlaces[index] = place;
+                slot.Rect.anchoredPosition = new Vector2(column * Pitch, -unit * Pitch);
+            }
+
+            if (_slotDrags[index] != !_isPassive)
+            {
+                _slotDrags[index] = !_isPassive;
+                slot.IsDraggable = !_isPassive;
+            }
+
             if (_drawnSkills[index] != skill)
             {
                 _drawnSkills[index] = skill;
@@ -195,12 +223,28 @@ namespace Pit.UI.Skills
         {
             for (int i = headers; i < _headers.Count; i++)
             {
-                _headers[i].transform.parent.gameObject.SetActive(false);
+                Deactivate(_headers[i].transform.parent.gameObject);
             }
 
             for (int i = slots; i < _slots.Count; i++)
             {
-                _slots[i].gameObject.SetActive(false);
+                Deactivate(_slots[i].gameObject);
+            }
+        }
+
+        private void Activate(GameObject shown)
+        {
+            if (!shown.activeSelf)
+            {
+                shown.SetActive(true);
+            }
+        }
+
+        private void Deactivate(GameObject hidden)
+        {
+            if (hidden.activeSelf)
+            {
+                hidden.SetActive(false);
             }
         }
 
@@ -209,6 +253,7 @@ namespace Pit.UI.Skills
             var header = Instantiate(HeaderTemplate, HeaderTemplate.parent, false);
             _headers.Add(header.GetComponentInChildren<TMP_Text>(true));
             _drawnHeaders.Add(null);
+            _headerUnits.Add(null);
         }
 
         private void MakeSlot()
@@ -222,6 +267,8 @@ namespace Pit.UI.Skills
             slot.DragEnded = over => DragEnded?.Invoke(over);
             _slots.Add(slot);
             _drawnSkills.Add(default);
+            _slotPlaces.Add(null);
+            _slotDrags.Add(null);
         }
 
         private void Hover(SlotView slot, int index, bool isOver)
@@ -234,22 +281,6 @@ namespace Pit.UI.Skills
             {
                 _tooltip.Hide();
             }
-        }
-
-        private string NameOf(SkillCategory category)
-        {
-            return category switch
-            {
-                SkillCategory.Physical => "Physical",
-                SkillCategory.Magic => "Magic",
-                SkillCategory.Buff => "Buffs",
-                SkillCategory.Debuff => "Debuffs",
-                SkillCategory.Toggle => "Toggles",
-                SkillCategory.Class => "Class",
-                SkillCategory.Weapon => "Weapon",
-                SkillCategory.Items => "Items",
-                _ => "Other",
-            };
         }
 
         // A hidden one doesn't hear that the pointer left.

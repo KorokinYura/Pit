@@ -2,6 +2,7 @@ using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
@@ -28,6 +29,7 @@ namespace Pit.UI.Enhancing
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _rules;
         private readonly EntityQuery _results;
+        private readonly EntityQuery _content;
 
         public EnhancementWindowFactory(World world, RosterReader roster, TickClock clock, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText text, UiDrag drag, ConfirmDialog confirm, ItemOrders orders, EnhancementChoice choice)
         {
@@ -46,6 +48,7 @@ namespace Pit.UI.Enhancing
             _choice = choice;
             _rules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnhancementRules>());
             _results = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ItemEnhancedEvent>());
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         public WindowId Id => WindowId.Enhancement;
@@ -58,7 +61,7 @@ namespace Pit.UI.Enhancing
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<EnhancementView>();
-            var reader = new EnhancementReader(_world, new ItemsReader(_world, _roster, character), _rules, _results, _clock, _config, _assets);
+            var reader = new EnhancementReader(_world, new ItemsReader(_world, _roster, _content, character), _rules, _results, _clock, _config, _assets);
             return new EnhancementController(content, character, reader, _clock, _orders, _choice, _assets, _drag, _confirm);
         }
     }

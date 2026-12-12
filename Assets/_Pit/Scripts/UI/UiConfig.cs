@@ -136,6 +136,9 @@ namespace Pit.UI
         [Tooltip("How far right of and below the newest character window another one opens.")]
         [Min(0)]
         public int WindowCascade;
+        [Tooltip("How much higher than the chosen tab the others stand on the panel's edge, in art pixels (manifest window.tabs.overlap).")]
+        [Min(0)]
+        public int TabLift = 1;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]

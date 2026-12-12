@@ -21,7 +21,7 @@ namespace Pit.Tests.Support
             Facts.Read();
             ItemText = new ItemText(assets, ui.Config, Facts);
             ItemTooltip = new ItemTooltip(Tooltip, ItemText);
-            SkillTooltip = new SkillTooltip(Tooltip, assets, Facts, ui.Config);
+            SkillTooltip = new SkillTooltip(Tooltip, assets, Facts);
             DragIcon = Object.Instantiate(ui.Config.DragIconPrefab, canvas, false);
             DragIcon.Attach(ui.Config);
             Drag = new UiDrag(DragIcon, Tooltip);

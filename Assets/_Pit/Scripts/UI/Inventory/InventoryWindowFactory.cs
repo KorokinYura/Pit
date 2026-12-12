@@ -2,6 +2,7 @@ using Pit.Presentation;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -26,6 +27,8 @@ namespace Pit.UI.Inventory
         private readonly ItemCard _card;
         private readonly ItemOrders _orders;
         private readonly EnhancementChoice _choice;
+        // One for every window, owned by the world and disposed with it.
+        private readonly EntityQuery _content;
 
         public InventoryWindowFactory(World world, RosterReader roster, HandOverReach handOvers, TickClock clock, UnitStyler styler, PresentationConfig look, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, UiDrag drag, ItemCard card, ItemOrders orders, EnhancementChoice choice)
         {
@@ -44,6 +47,7 @@ namespace Pit.UI.Inventory
             _card = card;
             _orders = orders;
             _choice = choice;
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         public WindowId Id => WindowId.Inventory;
@@ -57,7 +61,7 @@ namespace Pit.UI.Inventory
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<InventoryView>();
-            var items = new ItemsReader(_world, _roster, character);
+            var items = new ItemsReader(_world, _roster, _content, character);
             return new InventoryController(content, character, _handOvers, _clock, items, content.Look, _orders, _assets, _drag, _card, _choice, windows);
         }
     }

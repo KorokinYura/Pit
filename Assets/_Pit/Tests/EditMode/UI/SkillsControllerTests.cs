@@ -42,7 +42,7 @@ namespace Pit.Tests.UI
             var view = OpenOnLearn(_stage.Hero);
 
             Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Pack mule", "Toughness", "Whirlwind", "Second wind" }));
-            Assert.That(Shown(view).Select(row => row.State.gameObject.activeSelf), Has.All.False);
+            Assert.That(Shown(view).Select(row => row.Slot.IsDraggable), Has.All.False, "a skill to learn doesn't go on the bar");
             Assert.That(Shown(view).Select(row => row.Learn.gameObject.activeSelf), Has.All.True);
             Assert.That(view.Frame.Title.text, Is.EqualTo("Skills: Bran"));
         }

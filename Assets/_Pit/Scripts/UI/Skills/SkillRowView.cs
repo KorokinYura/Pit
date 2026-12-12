@@ -9,17 +9,15 @@ using UnityEngine.UI;
 namespace Pit.UI.Skills
 {
     /// <summary>
-    /// One skill of the list: what it is, and either that the character knows it or what learning it takes, with the
-    /// button. Its tooltip tells it in full; over the button of one that can't be learned, what is missing. It writes
-    /// only what changed and decides nothing.
+    /// One skill of the Learn list: what it is and what learning it takes, with the button; its slot doesn't drag. Its
+    /// tooltip tells it in full; over the button of one that can't be learned, what is missing. It writes only what
+    /// changed and decides nothing.
     /// </summary>
     public sealed class SkillRowView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         public SlotView Slot = null!;
         public TMP_Text Name = null!;
         public TMP_Text Description = null!;
-        [Tooltip("What a known skill says, at the right of the name's line.")]
-        public TMP_Text State = null!;
         [Tooltip("Over what learning it takes.")]
         public GameObject Needs = null!;
         public TMP_Text Level = null!;
@@ -33,7 +31,7 @@ namespace Pit.UI.Skills
         public HoverArea LearnArea = null!;
         [Tooltip("Between two needs, in art pixels.")]
         public float NeedGap;
-        [Tooltip("Between the gold's icon and its amount, between the name and the state, and between the needs and the button.")]
+        [Tooltip("Between the gold's icon and its amount, after the name, and between the needs and the button.")]
         public float SmallGap;
 
         private UiConfig _config = null!;
@@ -67,7 +65,7 @@ namespace Pit.UI.Skills
             Learn.Attach(config);
             Name.color = config.TitleColor;
             Description.color = config.TextColor;
-            State.color = config.DisabledTextColor;
+            Slot.IsDraggable = false;
             LearnArea.Entered = () => HoverLearn(true);
             LearnArea.Left = () => HoverLearn(false);
         }
@@ -94,10 +92,9 @@ namespace Pit.UI.Skills
             _drawn = row;
             _isDead = isDead;
             Slot.Show(_looks.LookOf(row.Skill, default));
-            Slot.IsDraggable = row.IsUsable;
             Name.SetText(_assets.SkillName(row.Skill));
             Description.SetText(_assets.SkillDescription(row.Skill));
-            DrawState();
+            SetWidth(Name, Rect.rect.width - SmallGap - Name.rectTransform.anchoredPosition.x);
             DrawNeeds();
             DrawTooltip();
         }
@@ -124,19 +121,6 @@ namespace Pit.UI.Skills
         {
             _isLearnHovered = isOver;
             DrawTooltip();
-        }
-
-        private void DrawState()
-        {
-            State.gameObject.SetActive(_drawn.IsKnown);
-            float end = Rect.rect.width - SmallGap;
-            if (_drawn.IsKnown)
-            {
-                State.SetText(_drawn.IsPassive ? "Passive" : "Known");
-                end -= WidthOf(State) + SmallGap;
-            }
-
-            SetWidth(Name, end - Name.rectTransform.anchoredPosition.x);
         }
 
         private void DrawNeeds()

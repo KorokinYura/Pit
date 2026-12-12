@@ -17,7 +17,7 @@ namespace Pit.UI.GroupPanel
     public sealed class GroupPanelView : MonoBehaviour
     {
         private const string GroupsName = "Groups";
-        private const string GroupsDescription = "Open the groups window.";
+        private const string GroupsDescription = "Open or close the groups window.";
 
         public Button HubButton = null!;
         public Button GroupsButton = null!;
