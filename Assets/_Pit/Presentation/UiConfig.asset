@@ -59,7 +59,7 @@ MonoBehaviour:
   ModalShadeColor: {r: 0, g: 0, b: 0, a: 0.64705884}
   StatLines:
   - Stat: 0
-    Name: Health
+    Name: Max health
     Description: The most health it can have.
     Format: 0
   - Stat: 10

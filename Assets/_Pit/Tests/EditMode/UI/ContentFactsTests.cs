@@ -78,18 +78,11 @@ namespace Pit.Tests.UI
             AssertLines(_facts.Skill(Id("poison_bite")), "Damage 50% of attack (physical)", "3 damage per second for 5 s (50% chance)", "Range 0.5", "Cooldown 5 s");
         }
 
-        /// <summary>A buff always lands, whatever its skill's chance (the simulation rolls only a debuff's).</summary>
-        [Test]
-        public void Skill_BuffWithChance_NoChance()
-        {
-            AssertLines(_facts.Skill(Id("lucky_cry")), "Attack +20% for 10 s", "Radius 3", "Cooldown 1 s");
-        }
-
         [Test]
         public void Skill_Passive_ModifiersAndSlots()
         {
             // The stat's name is the stats window's, UiConfig.StatLines.
-            AssertLines(_facts.Skill(Id("toughness")), "Health +10%");
+            AssertLines(_facts.Skill(Id("toughness")), "Max health +10%");
             AssertLines(_facts.Skill(Id("pack_mule")), "Inventory +10 slots");
             // A permille stat: flat as the stats window writes it, its percent "of total"; a stat without a line by its enum name.
             AssertLines(_facts.Skill(Id("keen_eye")), "Basic crit chance +2.5%", "Basic crit chance +10% of total", "MoveSpeed +3");
@@ -236,7 +229,6 @@ namespace Pit.Tests.UI
         {
             var content = new TestContent().Create();
             content.Skills.Add(new SkillDefinition { Key = "mend", Target = SkillTarget.Self, CooldownTicks = 300, HealPercent = 10, HealAmount = 5 });
-            content.Skills.Add(new SkillDefinition { Key = "lucky_cry", Target = SkillTarget.Group, Range = 3f, CooldownTicks = 10, Effect = "battle_cry_fx", EffectChancePermille = 500 });
             content.Skills.Add(new SkillDefinition { Key = "jab", Target = SkillTarget.Enemy, Range = 1.2f, CooldownTicks = 25, DamagePercent = 80 });
             content.Skills.Add(new SkillDefinition
             {

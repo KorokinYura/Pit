@@ -68,6 +68,7 @@ namespace Pit.Sim.Content
                 BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
+                RejectChancyBuffs(definitions);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
@@ -598,6 +599,28 @@ namespace Pit.Sim.Content
                 if (yield > cost)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A buff always lands (only a debuff rolls its chance against debuff resist), so a skill whose effect is not a
+        /// debuff (its EffectDefinition.IsDebuff, the flag the simulation reads) must carry EffectChancePermille 1000.
+        /// Runs after the effects are resolved, so every effect key is known.
+        /// </summary>
+        private void RejectChancyBuffs(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (string.IsNullOrEmpty(skill.Effect) || skill.EffectChancePermille >= 1000)
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
+                if (!effect.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
                 }
             }
         }

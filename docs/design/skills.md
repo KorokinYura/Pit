@@ -4,7 +4,7 @@
 
 - **Active skills:** attacks, heals, buffs and debuffs, used by the player or by autobattle. **[Yura]**
 - **Passive skills:** a few stats, a utility (for example more inventory slots), or an upgrade of one active skill (for example two hits instead of one, or area damage; planned, see below). **[Yura]**
-- Content: `Assets/_Pit/Content/Skills/` (target, range, cooldown, damage percent and kind, effect and its chance, heal, passive modifiers, inventory bonus, `AllowsDualWield`, `Category`).
+- Content: `Assets/_Pit/Content/Skills/` (target, range, cooldown, damage percent and kind, effect and its chance (`EffectChancePermille`; a buff's is always 100%, and a content bake refuses a skill whose effect is not a debuff with less **[Yura, 2026-12-12]**), heal, passive modifiers, inventory bonus, `AllowsDualWield`, `Category`).
 - **Dual wield (warrior, passive) [Yura, 2026-12-12]:** while it is known, a one-handed weapon fits the off hand (see items, Equipment slots). **[builder]** It is the skill field `AllowsDualWield` (a passive only; refused on an active skill when content is baked), in the Weapon category; its tooltip says "A one-handed weapon fits the off hand." The warrior learns it; its needs (level, gold, book) are placeholders on the class's `Learnable` list until Yura sets them.
 - **Categories [Yura, 2026-12-12]:** each skill a character can know has a category, how the skills window groups it under a header: active skills Physical, Magic, Buffs, Debuffs or Toggles; passive ones Class, Weapon or Items (see interface, Character windows). **[builder]** It is a presentation field of the skill asset (`Category`), like its name: no rule reads it. The basic attack, enemies' skills and consumables' use skills have none.
 

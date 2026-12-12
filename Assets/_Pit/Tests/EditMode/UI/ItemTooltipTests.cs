@@ -51,7 +51,7 @@ namespace Pit.Tests.UI
             Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
-            AssertBody("Health +6", "Attack +9");
+            AssertBody("Max health +6", "Attack +9");
         }
 
         [Test]

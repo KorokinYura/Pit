@@ -95,7 +95,7 @@ namespace Pit.Tests.UI
             _stage.Drag(Inventory().Equipment[Helmet], view.ItemSlot.Slot);
 
             Assert.That(view.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_helmet")));
-            Assert.That(Shown(view).Select(row => (row.Now.text, row.Next.text)), Is.EqualTo(new[] { ("Health +0", "+5") }));
+            Assert.That(Shown(view).Select(row => (row.Now.text, row.Next.text)), Is.EqualTo(new[] { ("Max health +0", "+5") }));
             Assert.That(view.EnhanceButton.interactable, Is.True, "the scroll fits");
         }
 

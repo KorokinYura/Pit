@@ -515,7 +515,7 @@ namespace Pit.Tests.UI
             var assets = _stage.Panel.Assets;
 
             _stage.Panel.Hover(view.Rows[Toughness]);
-            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nHealth +10%\nLevel 2"));
+            Assert.That(tooltip.Description.text, Does.StartWith($"{assets.SkillDescription(Id("toughness"))}\nMax health +10%\nLevel 2"));
         }
 
         [Test]
