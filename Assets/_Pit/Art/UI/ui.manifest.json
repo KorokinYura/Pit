@@ -1,6 +1,6 @@
 {
-  "version": 11,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g)",
+  "version": 12,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3353,6 +3353,26 @@
       },
       "imageType": "Sliced",
       "note": "the skills window's line under a category's name, Sliced along its width"
+    },
+    {
+      "name": "icon_search",
+      "file": "UI/icon_search.png",
+      "size": [
+        8,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "8x8, at the left inside a search field (stash.search, shop.search), vertically centered; the same in both field states"
     }
   ],
   "slot": {
@@ -4136,6 +4156,281 @@
       "w": 64,
       "h": 16,
       "note": "the Enhance text button, centered"
+    }
+  },
+  "stash": {
+    "w": 376,
+    "h": 411,
+    "columns": 9,
+    "rows": 9,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
+    "size": "w = 38 * columns + 34, h = 38 * rows + 69 (UiConfig.StashColumns and StashRows take columns and rows)",
+    "title": "Stash",
+    "firstPlace": {
+      "anchor": "top left",
+      "x": 136,
+      "y": 24,
+      "note": "on the canvas, right of the group panel (groupPanel.x + w + 4) and under the top bar (topBar.h + 4), so the gold and the panel stay visible and an inventory window (424 wide) fits right of it at x 516 (to 940) on a 960x540 canvas; the bottom at y 435, above the bottom bar (its top at 462); at x 136 the stash covers the group panel's effect icons (drawn from the panel's right edge + 2, x 134 onward), accepted because hub characters rarely carry effects and the window moves"
+    },
+    "sort": {
+      "x": 0,
+      "y": 0,
+      "w": 54,
+      "h": 16,
+      "labels": [
+        "Kind",
+        "Rank",
+        "Rarity",
+        "Name"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ],
+      "note": "the sort buttons as the skills window's tabs (skills.tabs): side by side from the content's left (pitch = w), standing on the grid panel's top edge, the chosen one tab_active (title color, 1 px higher, joins the panel), Kind at first; the tooltip names the order ('Sort by rarity, then kind, rank and name')"
+    },
+    "search": {
+      "sprites": [
+        "text_field",
+        "text_field_focus"
+      ],
+      "icon": {
+        "x": 4,
+        "y": 3,
+        "sprite": "icon_search"
+      },
+      "text": {
+        "x": 15,
+        "y": 1,
+        "right": 4,
+        "h": 12,
+        "color": "text"
+      },
+      "placeholder": {
+        "text": "Search",
+        "color": "disabled"
+      },
+      "note": "a plain TMP input field (as the group name field: navigation None, so the game's keys are off while it has the focus); text_field_focus while focused; the magnifier at the left in both states; the placeholder shows only while the field is empty and not focused; the text ends with no ellipsis (it scrolls inside the field, TMP's default)",
+      "x": 224,
+      "y": 0,
+      "w": 138,
+      "h": 14
+    },
+    "grid": {
+      "x": 0,
+      "y": 15,
+      "w": 362,
+      "h": 350,
+      "sprite": "panel",
+      "slotInset": 4,
+      "pitch": 38,
+      "slot": 36,
+      "scrollBar": {
+        "x": 346,
+        "y": 4,
+        "w": 12,
+        "h": 342
+      },
+      "note": "the stash's filled slots in the window's order, columns a row from (4, 4) every pitch, rows shown at once, scrolled by whole rows (scroll_track, scroll_thumb; the track's place kept when nothing scrolls, as the bag's); slots as the bag's (slot_back tinted by rarity, the icon, the frame, slot_lock on a locked item, the count top left, +N bottom left); the whole panel is the drop target for an item from an inventory window; empty: 'The stash is empty.' or, while a search is on, 'Nothing found.' at (4, 4), colors.text.disabled"
+    },
+    "count": {
+      "x": 0,
+      "y": 367,
+      "h": 12,
+      "align": "left",
+      "color": "text",
+      "note": "under the grid: '340 items' ('1 item'), '12 of 340' while a search is on"
+    },
+    "message": {
+      "right": 0,
+      "y": 367,
+      "h": 12,
+      "align": "right",
+      "color": "warning",
+      "note": "the window's line, right aligned on the count's row: 'Select a character in the village' after a Shift+click with no character in the hub selected; the count's text ends before it"
+    },
+    "enhancement": {
+      "block": "enhancement",
+      "title": "Enhance: Stash",
+      "note": "the stash's enhancement window is the enhancement block unchanged (260x282); it opens beside the stash window, tops in line: right of it at (512, 24) on a 960x540 canvas, over the inventory window's left part when one stands there (the three don't fit side by side at 960: 132 + 376 + 260 + 424 > 960); the scroll row lists the stash's fitting scrolls"
+    }
+  },
+  "shop": {
+    "w": 400,
+    "h": 391,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window",
+    "title": "Shop",
+    "firstPlace": {
+      "anchor": "center",
+      "note": "centered as every global window; on a 960x540 canvas the bottom bar's clearance lifts it to y 71..462, well under the top bar (20), so the gold there stays visible"
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 72,
+      "h": 16,
+      "labels": [
+        "Buy",
+        "Sell",
+        "Buyback"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ],
+      "note": "as skills.tabs: side by side from the content's left, the active one joins the list's panel; Buy at first"
+    },
+    "into": {
+      "x": 222,
+      "y": 0,
+      "w": 164,
+      "h": 14,
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "text": {
+        "h": 12,
+        "color": "text",
+        "align": "center"
+      },
+      "note": "Buy tab only, right of the tabs: one text button, 'Into: Stash' or 'Into: <name>' (the character selected in the hub; the name cut with an ellipsis to fit); a click toggles between the two; with no character in the hub selected it stays 'Into: Stash' and the toggle uses button_disabled with the tooltip 'Select a character in the village'; enabled otherwise"
+    },
+    "search": {
+      "sprites": [
+        "text_field",
+        "text_field_focus"
+      ],
+      "icon": {
+        "x": 4,
+        "y": 3,
+        "sprite": "icon_search"
+      },
+      "text": {
+        "x": 15,
+        "y": 1,
+        "right": 4,
+        "h": 12,
+        "color": "text"
+      },
+      "placeholder": {
+        "text": "Search",
+        "color": "disabled"
+      },
+      "note": "Sell tab only, in the into toggle's place: the stash's search (stash.search's rules)",
+      "x": 222,
+      "y": 0,
+      "w": 164,
+      "h": 14
+    },
+    "list": {
+      "x": 0,
+      "y": 15,
+      "w": 386,
+      "h": 344,
+      "sprite": "panel",
+      "inset": 4,
+      "visibleRows": 8,
+      "scrollBar": {
+        "x": 370,
+        "y": 4,
+        "w": 12,
+        "h": 336
+      },
+      "note": "the active tab's rows from (4, 4) every row.pitch, scrolled by whole rows (a rank header counts as one); the track's place kept when nothing scrolls; empty: 'Nothing sold yet.' (Buyback), 'The stash is empty.' or 'Nothing found.' (Sell) at (4, 4), colors.text.disabled"
+    },
+    "row": {
+      "w": 362,
+      "h": 40,
+      "gap": 2,
+      "pitch": 42,
+      "sprites": [
+        "skill_row",
+        "skill_row_hover"
+      ],
+      "slot": {
+        "x": 2,
+        "y": 2,
+        "note": "the item's slot as the bag's: slot_back tinted by rarity, the icon, the frame; its count top left (Sell: the stash stack's count; Buy: none), slot_lock on a locked item (Sell); the item tooltip on hover, the card on a left click"
+      },
+      "name": {
+        "x": 44,
+        "y": 6,
+        "w": 172,
+        "h": 12,
+        "color": "rarity",
+        "note": "the display name in its rarity's color, +N after it for an enhanced item, cut with an ellipsis (the full name in FullNameTip)"
+      },
+      "kind": {
+        "x": 44,
+        "y": 20,
+        "w": 172,
+        "h": 12,
+        "color": "disabled",
+        "note": "the item card's kind line ('One-handed weapon, rank 1'), cut with an ellipsis"
+      },
+      "price": {
+        "text": {
+          "x": 222,
+          "y": 14,
+          "w": 52,
+          "h": 12,
+          "align": "right",
+          "color": "digits"
+        },
+        "icon": {
+          "x": 278,
+          "y": 16,
+          "sprite": "icon_gold"
+        },
+        "note": "the amount right aligned, the coin right of it: Buy the price of one, CalculateBuyPrice(price, 1) (colors.text.warning while the gold is short), Sell the price of one, CalculateSellPrice(price, 1), Buyback the whole sale's price (its count on the slot; colors.text.warning while the gold is short); grouped with commas ('30,000')"
+      },
+      "button": {
+        "x": 294,
+        "y": 12,
+        "w": 64,
+        "h": 16,
+        "labels": {
+          "buy": "Buy",
+          "sell": "Sell",
+          "buyback": "Buy back"
+        },
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "one per row; button_disabled with the reason in its tooltip on Sell ('Locked.', 'The shop doesn't buy this.'); the Shift line in the tooltip ('Shift+click: a whole stack (20)')"
+      },
+      "note": "the same row on Buy, Sell and Buyback"
+    },
+    "header": {
+      "h": 40,
+      "name": {
+        "x": 2,
+        "y": 18,
+        "h": 12,
+        "color": "title"
+      },
+      "line": {
+        "x": 2,
+        "y": 33,
+        "h": 2,
+        "right": 2,
+        "sprite": "category_line"
+      },
+      "labels": [
+        "Rank 0",
+        "Rank 1",
+        "...",
+        "Other"
+      ],
+      "note": "Buy tab only: a rank's header, one row tall (row.pitch with the gap, so the list scrolls by whole rows), no row sprite: the name at the bottom, the groove under it as the skills window's category header; a header per rank of the main-slot gear from the lowest, then 'Other' for everything else"
     }
   },
   "confirm": {
