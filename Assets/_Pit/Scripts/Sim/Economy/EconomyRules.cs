@@ -26,10 +26,7 @@ namespace Pit.Sim.Economy
             return hiredCount < FreeHires ? 0 : HireCost;
         }
 
-        /// <summary>
-        /// What buying <paramref name="count"/> items of the given price costs. The shop window's Buy tab draws again only when
-        /// the content or <see cref="SellPricePercent"/> changed (its reader's check): a field read here joins that check.
-        /// </summary>
+        /// <summary>What buying <paramref name="count"/> items of the given price costs.</summary>
         public long CalculateBuyPrice(int price, int count)
         {
             return (long)price * count;

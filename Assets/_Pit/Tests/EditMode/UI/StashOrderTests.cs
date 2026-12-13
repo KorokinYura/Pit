@@ -14,7 +14,7 @@ using UnityEngine.TestTools.Constraints;
 using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
-namespace Pit.Tests.UI.Stash
+namespace Pit.Tests.UI
 {
     /// <summary>The stash window's order: its sort keys and its search, made again only when the stash, the sort or the search changed.</summary>
     public sealed class StashOrderTests

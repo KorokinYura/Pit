@@ -17,8 +17,6 @@ namespace Pit.UI.Stash
     /// </summary>
     public sealed class StashView : MonoBehaviour, IViewReset
     {
-        private const string Title = "Stash";
-
         public WindowView Frame = null!;
         [Tooltip("On the title band: the title in full when it is cut.")]
         public FullNameTip TitleTip = null!;
@@ -83,7 +81,7 @@ namespace Pit.UI.Stash
             }
 
             TitleTip.Attach(tooltip);
-            Frame.SetTitle(Title);
+            Frame.SetTitle(VillageLines.Stash);
             Search.Attach(config);
             Message.color = config.WarningColor;
             Count.color = config.TextColor;

@@ -33,8 +33,8 @@ namespace Pit.UI.Shop
 
         private readonly StringBuilder _text = new StringBuilder();
         private readonly StringBuilder _name = new StringBuilder();
-        // The tooltip's tag for an amount the gold is short of.
-        private string _warning = "";
+        // The button's tooltip has a name only.
+        private readonly StringBuilder _noBody = new StringBuilder();
         private UiConfig _config = null!;
         private Tooltip _tooltip = null!;
         private ItemText _itemText = null!;
@@ -76,19 +76,16 @@ namespace Pit.UI.Shop
 
         private RectTransform Rect => (RectTransform)transform;
 
-        /// <summary>"Shift+click: a whole stack (20), 1,000 gold", the amount in the warning color while the gold is short.</summary>
+        /// <summary>"Shift+click: a whole stack (20), 1,000 gold"; shown in the warning color while the gold is short.</summary>
         private string StackLine(string start)
         {
             var number = default(NumberText);
             var text = number.AppendWhole(_text.Clear().Append(start), _tip.Count).Append("), ");
-            if (_tip.IsShort)
-            {
-                text.Append(_warning);
-            }
-
-            number.AppendGrouped(text, _tip.Gold).Append(" gold");
-            return (_tip.IsShort ? text.Append("</color>") : text).ToString();
+            return number.AppendGrouped(text, _tip.Gold).Append(" gold").ToString();
         }
+
+        /// <summary>The button tooltip's color: a stack the gold is short of warns, as a short price does.</summary>
+        private Color TipColor => _tip.IsShort ? _config.WarningColor : _config.DigitColor;
 
         private RectTransform ButtonRect => (RectTransform)Button.transform;
 
@@ -98,7 +95,6 @@ namespace Pit.UI.Shop
             _config = config;
             _tooltip = tooltip;
             _itemText = itemText;
-            _warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(config.WarningColor)}>";
             Slot.AttachShown(config, looks, tooltip, itemTooltip, null);
             Button.Attach(config);
             NameTip.Attach(tooltip, Rect);
@@ -220,7 +216,7 @@ namespace Pit.UI.Shop
             string tip = _isButtonHovered ? ButtonTip : "";
             if (tip.Length > 0)
             {
-                _tooltip.Show(ButtonRect, Rect, tip, "");
+                _tooltip.Show(ButtonRect, Rect, tip, TipColor, _noBody);
             }
             // The tooltip may be gone before this, with the scene.
             else if (_tooltip != null && _tooltip.Hovered == ButtonRect)

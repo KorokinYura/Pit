@@ -21,7 +21,7 @@ namespace Pit.UI.Shop
         /// <summary>What they cost or pay.</summary>
         public long Gold { get; }
 
-        /// <summary>The gold is short of what they cost: the amount in the warning color.</summary>
+        /// <summary>The gold is short of what they cost: the tooltip in the warning color.</summary>
         public bool IsShort { get; }
 
         public bool Equals(RowTip other)

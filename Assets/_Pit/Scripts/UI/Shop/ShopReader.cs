@@ -12,7 +12,7 @@ namespace Pit.UI.Shop
     /// <summary>
     /// Reads the hub's shop for its window, read-only and with no allocation once warm. The goods and the items' prices come
     /// from the simulation's content, so the window shows what a buy costs; they are read again only when the content entity
-    /// changed. The recent sales are read only while the Buyback tab asks for them.
+    /// or its blob changed, the rules when any of their fields did. The recent sales are read only while the Buyback tab asks for them.
     /// </summary>
     public sealed class ShopReader
     {
@@ -23,8 +23,10 @@ namespace Pit.UI.Shop
         private readonly EntityQuery _buyback;
         // The goods by rank as they are read, made once.
         private readonly List<(int Rank, int Order, ShopLine Line)> _sorted = new List<(int Rank, int Order, ShopLine Line)>();
-        // The content query's order version at the last read: a re-bake replaces the content entity.
+        // What the goods were read from: a re-bake replaces the content entity (the query's order version), a blob set
+        // in place keeps it.
         private int? _contentVersion;
+        private BlobAssetReference<ContentBlob> _contentBlob;
 
         public ShopReader(World world, ContentAssetIndex assets)
         {
@@ -44,18 +46,17 @@ namespace Pit.UI.Shop
         {
             var snapshot = Snapshot.Value;
             bool isChanged = false;
-            if (_economy.TryGetSingleton<EconomyRules>(out var rules))
+            if (_economy.TryGetSingleton<EconomyRules>(out var rules) && !IsSame(rules, snapshot.Rules))
             {
-                // Of the rules the window uses, only the sell share changes what it shows: CalculateBuyPrice reads no field.
-                // A field a price formula comes to read joins this check, or the tab keeps an old price.
-                isChanged = rules.SellPricePercent != snapshot.Rules.SellPricePercent;
                 snapshot.Rules = rules;
+                isChanged = true;
             }
 
             int version = _content.GetCombinedComponentOrderVersion(false);
-            if (version != _contentVersion && _content.TryGetSingleton<ContentDatabase>(out var content) && content.Blob.IsCreated)
+            if (_content.TryGetSingleton<ContentDatabase>(out var content) && content.Blob.IsCreated && (version != _contentVersion || content.Blob != _contentBlob))
             {
                 _contentVersion = version;
+                _contentBlob = content.Blob;
                 Fill(snapshot, ref content.Blob.Value);
                 isChanged = true;
             }
@@ -64,6 +65,17 @@ namespace Pit.UI.Shop
             {
                 Snapshot.Set(snapshot);
             }
+        }
+
+        /// <summary>
+        /// Every field of the rules, so whatever a price formula reads is drawn anew when it changes (a test changes each
+        /// field). No boxing, which the struct's own Equals would do.
+        /// </summary>
+        private bool IsSame(in EconomyRules a, in EconomyRules b)
+        {
+            return a.StartingGold == b.StartingGold && a.HireCost == b.HireCost && a.FreeHires == b.FreeHires
+                && a.SellPricePercent == b.SellPricePercent && a.CrystalItemId == b.CrystalItemId
+                && a.CrystalValue == b.CrystalValue && a.BuybackCapacity == b.BuybackCapacity;
         }
 
         /// <summary>The recent sales, newest first; nothing before the list exists.</summary>

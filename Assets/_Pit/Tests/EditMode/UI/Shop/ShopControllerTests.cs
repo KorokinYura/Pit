@@ -157,18 +157,26 @@ namespace Pit.Tests.UI.Shop
             Assert.That(RowOf(shop, "rusty_sword").ButtonTip, Does.Contain("Shift+click: a whole stack (1)"));
         }
 
-        /// <summary>A whole stack the gold can't pay: its total in the tooltip is in the warning color, as a short price is.</summary>
+        /// <summary>
+        /// A whole stack the gold can't pay: its tooltip is in the warning color, as a short price is, with no markup (the
+        /// tooltip's name is not rich text).
+        /// </summary>
         [Test]
-        public void Buy_ShiftStackGoldShort_TooltipTotalWarns()
+        public void Buy_ShiftStackGoldShort_TooltipWarns_NoMarkup()
         {
             Sim.Gold = 100;
             var shop = _stage.OpenShop();
-            string warning = $"<color=#{ColorUtility.ToHtmlStringRGBA(_stage.Panel.Ui.Config.WarningColor)}>";
+            var config = _stage.Panel.Ui.Config;
+            var row = RowOf(shop, "rage_potion");
+            var name = _stage.Parts.Tooltip.Name;
 
-            Assert.That(RowOf(shop, "rage_potion").ButtonTip, Does.Contain(warning + "1,000 gold"), "20 for 1,000 with 100 gold");
+            _stage.Panel.Hover(row.ButtonArea);
+            Assert.That(name.text, Is.EqualTo("Shift+click: a whole stack (20), 1,000 gold"), "20 for 1,000 with 100 gold");
+            Assert.That(name.color, Is.EqualTo(config.WarningColor));
             Sim.Gold = 1000;
             _stage.Refresh();
-            Assert.That(RowOf(shop, "rage_potion").ButtonTip, Does.Not.Contain(warning), "the gold pays it");
+            Assert.That(name.text, Is.EqualTo("Shift+click: a whole stack (20), 1,000 gold"));
+            Assert.That(name.color, Is.EqualTo(config.DigitColor), "the gold pays it");
         }
 
         /// <summary>Review Focus 1 for the shop: the price warns, the click still goes out, and the simulation's refusal shows.</summary>

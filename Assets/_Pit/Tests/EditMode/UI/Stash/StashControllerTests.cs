@@ -6,6 +6,7 @@ using Pit.Tests.Support;
 using Pit.UI.Enhancing;
 using Pit.UI.Inventory;
 using Pit.UI.Common;
+using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -406,6 +407,36 @@ namespace Pit.Tests.UI.Stash
             Assert.That(stash.FirstRow, Is.EqualTo(0));
             Assert.That(stash.Scroll.content.anchoredPosition.y, Is.EqualTo(0f));
             Assert.That(_stage.StashSlot(stash, 0).Item.Id, Is.EqualTo(new ContentId("rat_tail")), "by kind: the resource first");
+        }
+
+        /// <summary>
+        /// The other way of the shop's StashSortedAndSearched test: the order the Sell tab shares with the stash window, left
+        /// sorted and searched there, starts afresh when the stash window opens.
+        /// </summary>
+        [Test]
+        public void SellSortedAndSearched_ThenStash_ShowsKindOrderUnfiltered()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 1, "rat_tail", 3);
+            Sim.Put(_stage.Stash, 2, "weapon_scroll", 1);
+            var shop = _stage.OpenShop();
+            _stage.Click(shop.Tabs[(int)ShopTab.Sell]);
+            _stage.Panel.StashOrder.SortBy(StashSort.Name);
+            shop.Search.Field.text = "sword";
+            _stage.Refresh();
+            Assert.That(_stage.Panel.StashOrder.Count, Is.EqualTo(1), "precondition: the Sell tab searched");
+
+            new BuildingWindows(_stage.Panel.Windows, _stage.Panel.Assets).Open(BuildingKind.Storehouse);
+            _stage.Refresh();
+            var stash = _stage.Panel.Ui.Canvas.GetComponentsInChildren<StashView>().Single();
+
+            Assert.That(_stage.Panel.StashOrder.Sort, Is.EqualTo(StashSort.Kind));
+            Assert.That(_stage.Panel.StashOrder.Search, Is.Empty);
+            Assert.That(stash.Search.Text, Is.Empty);
+            Assert.That(stash.SortButtons[(int)StashSort.Kind].IsChosen, Is.True);
+            Assert.That(stash.Count.text, Is.EqualTo("3 items"));
+            Assert.That(Enumerable.Range(0, 3).Select(i => _stage.StashSlot(stash, _stage.Panel.StashOrder.IndexAt(i)).Item.Id),
+                Is.EqualTo(new[] { new ContentId("rat_tail"), _sword, new ContentId("weapon_scroll") }), "every item, in the Kind order");
         }
 
         [Test]

@@ -1,5 +1,6 @@
 using Pit.Presentation.Items;
 using Pit.Sim.Items;
+using Pit.UI.Common;
 using Unity.Collections;
 
 namespace Pit.UI.Enhancing
@@ -8,7 +9,7 @@ namespace Pit.UI.Enhancing
     public sealed class StashItems : IEnhancementItems
     {
         private readonly StashReader _stash;
-        private readonly FixedString64Bytes _name = "Stash";
+        private readonly FixedString64Bytes _name = VillageLines.Stash;
 
         public StashItems(StashReader stash)
         {
