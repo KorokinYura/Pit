@@ -73,6 +73,44 @@ namespace Pit.Tests.UI
             Assert.That(view.Equipment[2].Slot.Level.enabled, Is.False);
         }
 
+        /// <summary>
+        /// While the main hand holds a two-handed weapon, the empty off hand draws it darker: no item of the slot, so it
+        /// doesn't drag and a right click does nothing; its hover shows the weapon's tooltip.
+        /// </summary>
+        [Test]
+        public void TwoHandedHeld_OffHandShowsItDarker_NoDragNoRightClick_WeaponTooltip()
+        {
+            const int mainHand = 0;
+            const int offHandIndex = 1;
+            var axe = new ContentId("great_axe");
+            Sim.Equip(_stage.Hero, "great_axe", mainHand);
+            var view = _stage.Open();
+            var offHand = view.Equipment[offHandIndex];
+            var tooltip = _stage.Parts.Tooltip;
+
+            Assert.That(offHand.Item.IsNone, Is.True, "no item of the slot");
+            Assert.That(offHand.Slot.Icon.sprite, Is.SameAs(_stage.Panel.Assets.ItemIcon(axe)));
+            Assert.That(offHand.Slot.Dim.enabled, Is.True, "darker");
+            Assert.That(view.Equipment[mainHand].Slot.Dim.enabled, Is.False);
+
+            _stage.RightClick(offHand);
+            _stage.BeginDrag(offHand);
+            Assert.That(_stage.Sent.Moves, Is.Empty);
+            Assert.That(_stage.Parts.IsDragIconShown, Is.False);
+
+            _stage.Hover(offHand);
+            Assert.That(tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Great axe"));
+            Assert.That(tooltip.Description.text, Does.Contain("Attack +").And.Not.Contain("Right click"));
+
+            // Taken off: the off hand is an empty one again, under the pointer too.
+            Sim.CreateItemContainers().Set(_stage.Worn, mainHand, default);
+            _stage.Refresh();
+            Assert.That(offHand.Slot.Icon.sprite.name, Is.EqualTo("slot_equip_off_hand"));
+            Assert.That(offHand.Slot.Dim.enabled, Is.False);
+            Assert.That(tooltip.Name.text, Is.EqualTo("Off hand"));
+        }
+
         [Test]
         public void Bag_FollowsSlotCount_PassiveBonusAddsRow_Scrolls()
         {
@@ -112,6 +150,26 @@ namespace Pit.Tests.UI
             Assert.That(view.Bag[0].Slot.Lock.sprite.name, Is.EqualTo("slot_lock"));
             Assert.That(view.Bag[1].Slot.Lock.enabled, Is.False);
             _stage.Click(view.Bag[0]);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
+        }
+
+        /// <summary>
+        /// A worn item shows its padlock as a bag item does (Yura, 2026-12-12); a locked two-handed weapon's darker copy in
+        /// the off hand shows none, so the one lock isn't drawn twice.
+        /// </summary>
+        [Test]
+        public void LockedWornItem_ShowsLock_DarkerCopyInOffHandDoesNot()
+        {
+            Sim.Put(_stage.Worn, 0, "great_axe", 1, isLocked: true);
+            Sim.Put(_stage.Worn, 2, "iron_helmet", 1);
+            var view = _stage.Open();
+
+            Assert.That(view.Equipment[0].Slot.Lock.enabled, Is.True, "the axe in the main hand");
+            Assert.That(view.Equipment[0].Item.IsLocked, Is.True);
+            Assert.That(view.Equipment[1].Slot.Dim.enabled, Is.True, "the darker copy is drawn");
+            Assert.That(view.Equipment[1].Slot.Lock.enabled, Is.False, "the darker copy has no padlock");
+            Assert.That(view.Equipment[2].Slot.Lock.enabled, Is.False, "an unlocked helmet");
+            _stage.Click(view.Equipment[0]);
             Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Locked"), "on the card");
         }
 

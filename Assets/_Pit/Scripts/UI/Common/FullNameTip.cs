@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 
@@ -18,10 +19,10 @@ namespace Pit.UI.Common
             Wire(tooltip, beside);
         }
 
-        protected override bool TryDescribe(out string name, out string description)
+        protected override bool TryDescribe(out string name, StringBuilder body)
         {
             name = Name.text;
-            description = Hint;
+            body.Append(Hint);
             return Hint.Length > 0 || Name.preferredWidth > Name.rectTransform.rect.width;
         }
     }

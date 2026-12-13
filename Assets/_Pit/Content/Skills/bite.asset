@@ -12,6 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6d3da698e84db4c45a2b84daf4ffd28d, type: 3}
   m_Name: bite
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.SkillAsset
+  DisplayName: 
+  Description: 
+  Icon: {fileID: 0}
+  Category: 0
   Target: 10
   Range: 0.5
   CooldownTicks: 12

@@ -260,6 +260,8 @@ namespace Pit.Sim.Content
         /// <summary>Tagged with SourceSkillId = <see cref="Id"/>.</summary>
         public BlobArray<StatModifier> PassiveModifiers;
         public int InventorySlotBonus;
+        /// <summary>A passive: while it is known, a one-handed weapon fits the off hand.</summary>
+        public bool AllowsDualWield;
 
         /// <summary>Restores HP: a percent of max HP, a flat amount, or both.</summary>
         public bool Heals => HealPercent > 0 || HealAmount > 0;

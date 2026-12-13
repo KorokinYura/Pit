@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using Pit.Save.Records;
 using Pit.Sim.AI;
+using Pit.Sim.Combat;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -25,7 +26,7 @@ namespace Pit.Save
     /// Recreates a saved player state in a world whose bootstrap ran and that has no characters yet, through the same
     /// factories the simulation uses and one command buffer. Records that no longer match the content are skipped or
     /// repaired with a warning instead of failing the load. Not restored by design: positions, health, effects, enemies
-    /// and ground items. Skill cooldowns are restored as many ticks from ready as at the save. A group saved in a
+    /// and ground items. Skill cooldowns are restored as many ticks from ready as at the save, at most the skill's longest cooldown. A group saved in a
     /// location goes back in through ReenterLocation (its fallen members stay fallen, their fall as long before the
     /// restored clock as before the saved one, with no body until the group's send lays it at the entry; a group saved
     /// with every member fallen goes back in the same way, only bodies arriving), and the watched group is watched
@@ -87,6 +88,8 @@ namespace Pit.Save
             private readonly BlobAssetReference<ContentBlob> _content;
             private readonly SimConfig _config;
             private readonly DecisionRules _decisions;
+            private readonly CombatRules _combat;
+            private readonly StatRules _stats;
             private readonly Dictionary<ulong, ItemInstanceRecord> _instances = new Dictionary<ulong, ItemInstanceRecord>();
             private readonly HashSet<ulong> _usedInstances = new HashSet<ulong>();
             /// <summary>PersistentIds of every loaded character, group and item instance.</summary>
@@ -116,6 +119,8 @@ namespace Pit.Save
                 _content = GetSingleton<ContentDatabase>().Blob;
                 _config = GetSingleton<SimConfig>();
                 _decisions = GetSingleton<DecisionRules>();
+                _combat = GetSingleton<CombatRules>();
+                _stats = GetSingleton<StatRules>();
             }
 
             public void Run(SaveGame save)
@@ -230,9 +235,9 @@ namespace Pit.Save
 
                 var knownSkills = RestoreLearnedSkills(character, ref characterClass, record, out int slotBonus);
                 RestoreInventory(character, record, _config.InventorySlotCount + slotBonus);
-                RestoreEquipment(character, record);
+                RestoreEquipment(character, record, knownSkills);
                 RestoreSkillBar(character, record, knownSkills);
-                RestoreCooldowns(character, record);
+                RestoreCooldowns(character, record, characterClass.BasicAttackSkillId);
                 _commands.SetComponentEnabled<StatsDirty>(character, true);
                 _commands.SetComponentEnabled<PermanentStatsChanged>(character, true);
                 _characters.Add(record.Id, character);
@@ -411,7 +416,8 @@ namespace Pit.Save
                 }
             }
 
-            private void RestoreEquipment(Entity character, CharacterRecord record)
+            /// <param name="knownSkills">Every skill the character knows, as RestoreLearnedSkills returns them.</param>
+            private void RestoreEquipment(Entity character, CharacterRecord record, HashSet<int> knownSkills)
             {
                 var layout = default(EquipmentLayout);
                 var fit = default(EquipmentFit);
@@ -425,7 +431,7 @@ namespace Pit.Save
                 foreach (var slot in record.Equipment)
                 {
                     string place = $"Character '{record.Name}' equipment slot {slot?.Slot}";
-                    var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId };
+                    var asStack = slot == null ? null : new ItemSlotRecord { Slot = slot.Slot, ItemId = slot.ItemId, Count = 1, InstanceId = slot.InstanceId, IsLocked = slot.IsLocked };
                     if (!TryReadStack(asStack, place, out var stack))
                     {
                         continue;
@@ -440,29 +446,57 @@ namespace Pit.Save
                         continue;
                     }
 
-                    equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance };
+                    equipment[slot.Slot] = new EquipmentSlot { Kind = layout.KindAt(slot.Slot), ItemId = stack.ItemId, Instance = stack.Instance, IsLocked = stack.IsLocked };
                 }
 
-                FreeOffHandForTwoHanded(equipment, layout, record.Name);
+                FreeOffHand(equipment, layout, record.Name, MayDualWield(knownSkills));
             }
 
-            /// <summary>A two-handed weapon needs the off hand empty; content may have made a weapon two-handed since the save.</summary>
-            private void FreeOffHandForTwoHanded(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName)
+            /// <summary>
+            /// The hands as EquipmentFit.AreHandsValid has them, else the off hand's item goes to the stash (not the bag,
+            /// which may be full): content may have made a weapon two-handed since the save, and a weapon in the off hand
+            /// needs a known dual-wield skill.
+            /// </summary>
+            private void FreeOffHand(DynamicBuffer<EquipmentSlot> equipment, EquipmentLayout layout, string characterName, bool mayDualWield)
             {
                 int mainHand = SlotOfKind(layout, EquipmentSlotKind.MainHand);
                 int offHand = SlotOfKind(layout, EquipmentSlotKind.OffHand);
-                if (equipment[mainHand].IsEmpty || equipment[offHand].IsEmpty)
+                var fit = default(EquipmentFit);
+                var mainType = TypeOf(equipment[mainHand].ItemId);
+                var offType = TypeOf(equipment[offHand].ItemId);
+                if (fit.AreHandsValid(mainType, offType, mayDualWield))
                 {
                     return;
                 }
 
-                ref var weapon = ref _content.Value.Items[_content.Value.FindItem(equipment[mainHand].ItemId)];
-                if (weapon.Equipment == EquipmentType.TwoHandedWeapon)
+                Warn(fit.BlocksOffHand(mainType)
+                    ? $"Character '{characterName}' holds a two-handed weapon; its off-hand item is moved to the stash."
+                    : $"Character '{characterName}' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash.");
+                var offHandItem = equipment[offHand];
+                _toStash.Add(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance, IsLocked = offHandItem.IsLocked });
+                equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+            }
+
+            /// <summary>None for an empty slot.</summary>
+            private EquipmentType TypeOf(ContentId itemId)
+            {
+                int item = itemId.IsNone ? -1 : _content.Value.FindItem(itemId);
+                return item < 0 ? EquipmentType.None : _content.Value.Items[item].Equipment;
+            }
+
+            /// <summary>Whether a known skill allows dual wielding (EquipmentFit.AllowsDualWield).</summary>
+            private bool MayDualWield(HashSet<int> knownSkills)
+            {
+                var fit = default(EquipmentFit);
+                foreach (int skillId in knownSkills)
                 {
-                    var offHandItem = equipment[offHand];
-                    MoveToStash(new ItemStack { ItemId = offHandItem.ItemId, Count = 1, Instance = offHandItem.Instance }, $"Character '{characterName}' holds a two-handed weapon, so its off hand");
-                    equipment[offHand] = new EquipmentSlot { Kind = EquipmentSlotKind.OffHand };
+                    if (fit.AllowsDualWield(ref _content.Value, new ContentId(skillId)))
+                    {
+                        return true;
+                    }
                 }
+
+                return false;
             }
 
             private int SlotOfKind(EquipmentLayout layout, EquipmentSlotKind kind)
@@ -498,21 +532,39 @@ namespace Pit.Save
                 }
             }
 
-            /// <summary>Ready ticks from the restored clock; an older save without cooldowns leaves every skill ready.</summary>
-            private void RestoreCooldowns(Entity character, CharacterRecord record)
+            /// <summary>
+            /// Ready ticks from the restored clock; an older save without cooldowns leaves every skill ready. A cooldown
+            /// longer than its skill's longest (a clock that ran backwards) is cut to that longest, with a warning.
+            /// </summary>
+            private void RestoreCooldowns(Entity character, CharacterRecord record, ContentId basicAttackId)
             {
                 var editor = new SkillCooldownEditor(_commands.SetBuffer<SkillCooldown>(character));
                 var restored = new HashSet<int>();
                 foreach (var cooldown in record.Cooldowns ?? new List<SkillCooldownRecord>())
                 {
-                    if (cooldown == null || _content.Value.FindSkill(new ContentId(cooldown.SkillId)) < 0 || !restored.Add(cooldown.SkillId))
+                    int skillIndex = cooldown == null ? -1 : _content.Value.FindSkill(new ContentId(cooldown.SkillId));
+                    if (skillIndex < 0 || !restored.Add(cooldown!.SkillId))
                     {
                         Warn($"Character '{record.Name}' has a cooldown of an unknown or repeated skill {cooldown?.SkillId}; it is skipped.");
                         continue;
                     }
 
-                    editor.SetReadyTick(new ContentId(cooldown.SkillId), _tick + Math.Min(cooldown.RemainingTicks, uint.MaxValue - _tick));
+                    var skillId = new ContentId(cooldown.SkillId);
+                    uint longest = LongestCooldownOf(ref _content.Value.Skills[skillIndex], skillId == basicAttackId);
+                    uint remaining = Math.Min(cooldown.RemainingTicks, longest);
+                    if (remaining != cooldown.RemainingTicks)
+                    {
+                        Warn($"Character '{record.Name}' has a cooldown of {cooldown.RemainingTicks} ticks for skill {cooldown.SkillId}, longer than the skill's longest of {longest}; it is loaded as {longest}.");
+                    }
+
+                    editor.SetReadyTick(skillId, _tick + Math.Min(remaining, uint.MaxValue - _tick));
                 }
+            }
+
+            /// <summary>The skill's cooldown at the slowest attack speed (only the basic attack's depends on it).</summary>
+            private uint LongestCooldownOf(ref SkillBlob skill, bool isBasicAttack)
+            {
+                return (uint)Math.Max(0, _combat.CalculateCooldownTicks(skill.CooldownTicks, isBasicAttack, _stats.MinSpeedPercent));
             }
 
             private bool HoldsAlready(DynamicBuffer<SkillBarSlot> skillBar, SkillBarSlotRecord slot)

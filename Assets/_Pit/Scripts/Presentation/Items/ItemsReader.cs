@@ -2,6 +2,7 @@ using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Unity.Entities;
 
 namespace Pit.Presentation.Items
@@ -15,11 +16,14 @@ namespace Pit.Presentation.Items
         private readonly EntityManager _entityManager;
         private readonly RosterReader _roster;
         private readonly Entity _character;
+        private readonly EntityQuery _content;
 
-        public ItemsReader(World world, RosterReader roster, Entity character)
+        /// <param name="content">The <see cref="ContentDatabase"/> query, its window factory's.</param>
+        public ItemsReader(World world, RosterReader roster, EntityQuery content, Entity character)
         {
             _entityManager = world.EntityManager;
             _roster = roster;
+            _content = content;
             _character = character;
         }
 
@@ -36,7 +40,7 @@ namespace Pit.Presentation.Items
 
             var items = Snapshot.Value;
             // No short circuit: each is read.
-            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items);
+            bool isChanged = ReadOwner(items) | ReadBag(items) | ReadEquipment(items, out var mainHand) | ReadHands(items, mainHand);
             if (isChanged)
             {
                 Snapshot.Set(items);
@@ -68,17 +72,35 @@ namespace Pit.Presentation.Items
             return isChanged;
         }
 
-        private bool ReadEquipment(ItemsSnapshot items)
+        /// <param name="mainHand">The main hand's item; None when it is empty.</param>
+        private bool ReadEquipment(ItemsSnapshot items, out ContentId mainHand)
         {
             var slots = _entityManager.GetBuffer<EquipmentSlot>(_character, true);
+            mainHand = slots[default(EquipmentLayout).SlotOf(EquipmentSlotKind.MainHand)].ItemId;
             bool isChanged = false;
             for (int i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
-                isChanged |= items.SetEquipmentSlot(i, slot, Read(slot.ItemId, slot.IsEmpty ? 0 : 1, slot.Instance, false));
+                isChanged |= items.SetEquipmentSlot(i, slot, Read(slot.ItemId, slot.IsEmpty ? 0 : 1, slot.Instance, slot.IsLocked));
             }
 
             return isChanged;
+        }
+
+        /// <summary>The hand rules' facts the window draws with, from EquipmentFit (no copy of the rule here).</summary>
+        private bool ReadHands(ItemsSnapshot items, ContentId mainHand)
+        {
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated || !_entityManager.HasBuffer<KnownSkill>(_character))
+            {
+                return false;
+            }
+
+            var fit = default(EquipmentFit);
+            ref var blob = ref content.Blob.Value;
+            int mainHandItem = mainHand.IsNone ? -1 : blob.FindItem(mainHand);
+            bool isOffHandBlocked = mainHandItem >= 0 && fit.BlocksOffHand(blob.Items[mainHandItem].Equipment);
+            bool mayDualWield = fit.AllowsDualWield(ref blob, _entityManager.GetBuffer<KnownSkill>(_character, true));
+            return items.SetHands(mayDualWield, isOffHandBlocked);
         }
 
         private SlotItem Read(ContentId id, int count, Entity instance, bool isLocked)

@@ -26,13 +26,13 @@ namespace Pit.Tests.UI
         /// <summary>
         /// TextMeshPro sizes its buffer for the text's characters, then counts one quad more for the ellipsis it puts in
         /// when the text doesn't fit. The ring had fitted the buffer to its own copies, leaving no room for that quad: the
-        /// group panel's gold threw from the second text on (Task 14c's PlayMode failures).
+        /// gold, then on the group panel, threw from the second text on (Task 14c's PlayMode failures).
         /// </summary>
         [Test]
         public void Ring_TextCutByEllipsis_InBufferFittedToRing_DrawsWithinBuffer()
         {
             // The gold itself: its place, its font and its ellipsis.
-            var text = Object.Instantiate(_ui.Config.GroupPanelPrefab.Gold, _ui.Canvas.transform, false);
+            var text = Object.Instantiate(_ui.Config.TopBarPrefab.Gold, _ui.Canvas.transform, false);
             text.GetComponent<PixelText>().Ring(Color.black);
             text.SetText("50");
             text.ForceMeshUpdate();

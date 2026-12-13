@@ -8,7 +8,7 @@ namespace Pit.Sim.Items
         Succeeded = 0,
         /// <summary>A stable scroll failed: the item and its level are untouched.</summary>
         Failed = 10,
-        /// <summary>A normal scroll failed: the item is gone and its crystals are in the stash.</summary>
+        /// <summary>A normal scroll failed: the item is gone; its crystals are in its character's bag, what didn't fit and a stash item's in the stash.</summary>
         Destroyed = 20,
     }
 
@@ -20,8 +20,10 @@ namespace Pit.Sim.Items
         public ContentId ItemId;
         public int Level;
         public EnhanceOutcome Outcome;
-        /// <summary>Crystals that reached the stash from a destroyed item; 0 otherwise.</summary>
-        public int CrystalCount;
+        /// <summary>Crystals of a destroyed item that went into its character's bag; 0 otherwise.</summary>
+        public int BagCrystalCount;
+        /// <summary>Crystals of a destroyed item that went into the stash; 0 otherwise.</summary>
+        public int StashCrystalCount;
     }
 
     /// <summary>An item broken into crystals (+ SimEvent).</summary>

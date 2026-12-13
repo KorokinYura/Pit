@@ -18,6 +18,7 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
@@ -446,6 +447,8 @@ namespace Pit.Tests.PlayMode
             var hero = _game.Container.Resolve<Selection>().Selected;
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
+            // The game's bar, which a window's first place keeps clear.
+            config.BottomBarPrefab = container.Resolve<UiConfig>().BottomBarPrefab;
             config.WindowPrefabs = new[]
             {
                 new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateWindowPrefab() },
@@ -453,7 +456,7 @@ namespace Pit.Tests.PlayMode
             };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             using var windows = new WindowStack(_game.World, config, container.Resolve<Canvas>(), new ViewDestroyer(), factories);
-            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>());
+            var loop = new UiLoop(container.Resolve<UiScale>(), container.Resolve<Controls>(), container.Resolve<GroupReorders>(), windows, container.Resolve<GroupPanelController>(), container.Resolve<TopBarController>(), container.Resolve<BottomBarController>(), container.Resolve<UiDrag>(), container.Resolve<ConfirmDialog>(), container.Resolve<ItemCard>(), container.Resolve<CharacterWindowKeys>(), container.Resolve<ContentFacts>());
             windows.Open(WindowId.Inventory, hero);
             windows.Open(WindowId.Skills, hero);
             yield return null;
@@ -689,7 +692,7 @@ namespace Pit.Tests.PlayMode
             }
         }
 
-        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card and I closes the window.</summary>
+        /// <summary>The bottom bar's button opens the hero's inventory; a click on worn gear shows its card, padlock included, and I closes the window.</summary>
         [UnityTest]
         public IEnumerator InventoryWindow_OpensFromTheBar_ShowsTheHerosGear()
         {
@@ -717,7 +720,7 @@ namespace Pit.Tests.PlayMode
                 yield return Click(mouse, CenterOf(first));
                 yield return null;
                 Assert.That(card.IsOpen, Is.True);
-                Assert.That(card.Lock.gameObject.activeSelf, Is.False, "worn gear has no lock");
+                Assert.That(card.Lock.gameObject.activeSelf, Is.True, "worn gear locks too (Yura, 2026-12-12)");
                 yield return Click(mouse, CenterOf(first));
                 yield return null;
                 Assert.That(card.IsOpen, Is.False);
@@ -765,6 +768,8 @@ namespace Pit.Tests.PlayMode
             HideDebugPanel();
             var config = ScriptableObject.CreateInstance<UiConfig>();
             _created.Add(config);
+            // The game's bar, which a window's first place keeps clear.
+            config.BottomBarPrefab = _game.Container.Resolve<UiConfig>().BottomBarPrefab;
             config.WindowPrefabs = new[] { new WindowPrefab { Id = WindowId.Inventory, Prefab = CreateSolidPrefab() }, new WindowPrefab { Id = WindowId.Skills, Prefab = CreateSolidPrefab() } };
             var factories = new IWindowFactory[] { new PlainWindowFactory(WindowId.Inventory), new PlainWindowFactory(WindowId.Skills) };
             var canvas = _game.Container.Resolve<Canvas>();

@@ -17,6 +17,8 @@ namespace Pit.ContentAssets
         public string Description = "";
         [Tooltip("Empty: the interface draws an empty slot.")]
         public Sprite? Icon;
+        [Tooltip("Its header in the skills window (active: Physical to Toggle; passive: Class, Weapon, Items). Presentation only: no rule reads it. None for a skill no window lists (an enemy's, a consumable's).")]
+        public SkillCategory Category;
         [Header("Rules")]
         public SkillTarget Target = SkillTarget.Enemy;
         [Tooltip("Edge distance in world units. For a Group skill: the radius from the user's body within which its group's members are reached; above 0.")]
@@ -44,5 +46,7 @@ namespace Pit.ContentAssets
         public List<StatModifierEntry> PassiveModifiers = new List<StatModifierEntry>();
         [Min(0)]
         public int InventorySlotBonus;
+        [Tooltip("A passive only: while the character knows it, a one-handed weapon fits the off hand.")]
+        public bool AllowsDualWield;
     }
 }

@@ -50,6 +50,15 @@ namespace Pit.UI.Common
             return text.Append('%');
         }
 
+        /// <summary>A number of tenths with at most one decimal, as "0.#" writes it: 25 is 2.5, 150 is 15.</summary>
+        public StringBuilder AppendTenths(StringBuilder text, long tenths)
+        {
+            AppendSign(text, tenths);
+            ulong size = SizeOf(tenths);
+            AppendDigits(text, size / 10);
+            return size % 10 != 0 ? text.Append('.').Append(Digit(size % 10)) : text;
+        }
+
         private StringBuilder AppendSign(StringBuilder text, long value)
         {
             return value < 0 ? text.Append('-') : text;

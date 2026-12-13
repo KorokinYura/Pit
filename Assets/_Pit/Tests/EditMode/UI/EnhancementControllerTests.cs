@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -19,6 +20,7 @@ namespace Pit.Tests.UI
     /// </summary>
     public sealed class EnhancementControllerTests
     {
+        private const int MainHand = 0;
         private const int Helmet = 2;
 
         private readonly ContentId _sword = new ContentId("iron_sword");
@@ -93,7 +95,7 @@ namespace Pit.Tests.UI
             _stage.Drag(Inventory().Equipment[Helmet], view.ItemSlot.Slot);
 
             Assert.That(view.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_helmet")));
-            Assert.That(Shown(view).Select(row => (row.Now.text, row.Next.text)), Is.EqualTo(new[] { ("Health +0", "+5") }));
+            Assert.That(Shown(view).Select(row => (row.Now.text, row.Next.text)), Is.EqualTo(new[] { ("Max health +0", "+5") }));
             Assert.That(view.EnhanceButton.interactable, Is.True, "the scroll fits");
         }
 
@@ -310,7 +312,7 @@ namespace Pit.Tests.UI
             Sim.EntityManager.SetComponentData(instance, new Enhancement { Level = 4 });
             _stage.Refresh();
             Assert.That(view.Chance.text, Is.EqualTo("60%"));
-            Assert.That(view.Failure.text, Is.EqualTo("If it fails, the item breaks; its crystals go to the stash."));
+            Assert.That(view.Failure.text, Is.EqualTo("If it fails, the item breaks; its crystals go to the bag."));
             Assert.That(view.Failure.color, Is.EqualTo(config.WarningColor));
 
             Sim.Put(_stage.Bag, 2, "stable_weapon_scroll", 1);
@@ -462,7 +464,7 @@ namespace Pit.Tests.UI
             _stage.Click(view.EnhanceButton);
             _stage.Click(_stage.Parts.Confirm.YesButton);
             Handle(2);
-            Assert.That(view.Result.text, Is.EqualTo("The item broke."));
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 3 crystals in the bag."));
             Assert.That(view.Result.color, Is.EqualTo(config.WarningColor));
             Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_broken"));
         }
@@ -536,10 +538,85 @@ namespace Pit.Tests.UI
 
             Assert.That(view.ItemSlot.Item.IsNone, Is.True);
             Assert.That(view.Hint.gameObject.activeSelf, Is.True);
-            Assert.That(view.Result.text, Is.EqualTo("The item broke."));
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 3 crystals in the bag."));
             Assert.That(view.ScrollSlot.Item.Id, Is.EqualTo(_scroll), "the scroll's stack stays chosen");
             Assert.That(view.ScrollSlot.Slot.Count.enabled, Is.False, "one is left");
             Assert.That(view.EnhanceButton.interactable, Is.False);
+        }
+
+        /// <summary>A character's item breaks into its bag; the stash's into the stash (its window comes with Task 18, so its words are checked alone).</summary>
+        [Test]
+        public void EnhancementWindow_RiskyCharacterItem_WarnsBag_StashItemWarnsStash()
+        {
+            Sim.Equip(Hero, "iron_sword", MainHand);
+            Sim.Put(_stage.Bag, 0, "weapon_scroll", 1);
+            SetChance(600);
+            var view = OpenFrom(0);
+            _stage.Drag(Inventory().Equipment[MainHand], view.ItemSlot.Slot);
+
+            Assert.That(view.Failure.text, Is.EqualTo("If it fails, the item breaks; its crystals go to the bag."), "a worn item");
+            Assert.That(view.Failure.color, Is.EqualTo(_stage.Panel.Ui.Config.WarningColor));
+
+            var words = new EnhancementWords();
+            Assert.That(words.Risk(false), Is.EqualTo("If it fails, the item breaks; its crystals go to the bag."));
+            Assert.That(words.Risk(true), Is.EqualTo("If it fails, the item breaks; its crystals go to the stash."));
+        }
+
+        /// <summary>A worn item into a full bag with a crystal stack one short of full, then a bag item into its own freed slot.</summary>
+        [Test]
+        public void ResultLine_NamesWhereCrystalsWent()
+        {
+            RollAwayFirst();
+            SetChance(1);
+            Sim.Equip(Hero, "iron_sword", MainHand);
+            Sim.Put(_stage.Bag, 0, "weapon_scroll", 3);
+            Sim.Put(_stage.Bag, 1, "crystal", 998);
+            for (int slot = 2; slot < 20; slot++)
+            {
+                Sim.Put(_stage.Bag, slot, "leather_cap", 1);
+            }
+
+            var view = OpenFrom(0);
+            _stage.Drag(Inventory().Equipment[MainHand], view.ItemSlot.Slot);
+            _stage.Click(view.EnhanceButton);
+            _stage.Click(_stage.Parts.Confirm.YesButton);
+            Handle(0);
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 1 in the bag, 2 in the stash."));
+            Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_broken"));
+            // Neither place gets more than one item's whole yield.
+            int most = MostShippedCrystalYield();
+            var longest = new EnhancementWords().Broken(most, most);
+            Assert.That(view.Result.GetPreferredValues(longest).x, Is.LessThanOrEqualTo(view.Result.rectTransform.rect.width), $"the shipped content's most, {most}, fits the line whole");
+
+            Sim.Put(_stage.Bag, 2, "iron_sword", 1);
+            _stage.Refresh();
+            _stage.Drag(Inventory().Bag[2], view.ItemSlot.Slot);
+            _stage.Click(view.EnhanceButton);
+            _stage.Click(_stage.Parts.Confirm.YesButton);
+            Handle(1);
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 3 crystals in the bag."));
+
+            var words = new EnhancementWords();
+            Assert.That(words.Broken(0, 3), Is.EqualTo("The item broke: 3 crystals in the stash."));
+            Assert.That(words.Broken(0, 0), Is.EqualTo("The item broke."), "a cheap item gives none");
+        }
+
+        /// <summary>A frame that missed the event tells the break from the instance that is gone, without the crystals.</summary>
+        [Test]
+        public void ResultLine_EventMissed_ItemBroke()
+        {
+            RollAwayFirst();
+            SetChance(1);
+            var view = OpenWithSword(1);
+            Sim.Put(_stage.Bag, 1, "weapon_scroll", 2);
+            _stage.Refresh();
+            _stage.Click(view.EnhanceButton);
+            _stage.Click(_stage.Parts.Confirm.YesButton);
+
+            Handle(0, ticks: 2);
+
+            Assert.That(view.Result.text, Is.EqualTo("The item broke."));
+            Assert.That(view.ResultIcon.sprite.name, Is.EqualTo("result_broken"));
         }
 
         /// <summary>The pooled view of the hero's window, after an attempt, shows another's scroll and nothing of the hero's.</summary>
@@ -600,6 +677,14 @@ namespace Pit.Tests.UI
             _stage.Click(view.EnhanceButton);
 
             Assert.That(_stage.Sent.Enhancements, Is.EqualTo(new[] { Attempt(0, Entity.Null, 1) }));
+        }
+
+        /// <summary>A fresh world's first roll is 0, a success even at 1 permille: rolled away.</summary>
+        private void RollAwayFirst()
+        {
+            var random = Sim.GetSingleton<SimRandom>();
+            random.Value.NextInt();
+            Sim.SetSingleton(random);
         }
 
         private void CloseEnhancement(Entity character)
@@ -690,6 +775,14 @@ namespace Pit.Tests.UI
             var corners = new Vector3[4];
             ((RectTransform)component.transform).GetWorldCorners(corners);
             return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
+        }
+
+        /// <summary>The crystals the shipped content's dearest enhanceable item breaks into (its price over the crystal's, which the bake holds equal to CrystalValue).</summary>
+        private int MostShippedCrystalYield()
+        {
+            var items = new ShippedContent().LoadCatalog().Assets.OfType<ItemAsset>().ToList();
+            int crystalValue = items.Single(item => item.name == "crystal").Price;
+            return items.Where(item => item.MaxEnhancementLevel > 0).Max(item => item.Price) / crystalValue;
         }
     }
 }

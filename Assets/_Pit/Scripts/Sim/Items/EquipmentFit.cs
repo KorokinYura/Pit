@@ -1,4 +1,6 @@
 using Pit.Sim.Content;
+using Pit.Sim.Skills;
+using Unity.Entities;
 
 namespace Pit.Sim.Items
 {
@@ -62,8 +64,43 @@ namespace Pit.Sim.Items
         }
 
         /// <summary>
-        /// One-handed weapons fit either hand, two-handed weapons the main hand, shields the
-        /// off hand; every other type fits the slot kind of the same name.
+        /// Whether two hands may hold these together (None for an empty hand): a two-handed main hand needs the off hand
+        /// empty, and a one-handed weapon in the off hand needs a known skill that allows dual wield.
+        /// </summary>
+        public bool AreHandsValid(EquipmentType mainHand, EquipmentType offHand, bool mayDualWield)
+        {
+            if (offHand == EquipmentType.None)
+            {
+                return true;
+            }
+
+            return !BlocksOffHand(mainHand) && (offHand != EquipmentType.OneHandedWeapon || mayDualWield);
+        }
+
+        /// <summary>Whether one of the known skills allows a one-handed weapon in the off hand (SkillBlob.AllowsDualWield).</summary>
+        public bool AllowsDualWield(ref ContentBlob content, DynamicBuffer<KnownSkill> known)
+        {
+            for (int i = 0; i < known.Length; i++)
+            {
+                if (AllowsDualWield(ref content, known[i].SkillId))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Whether a skill allows a one-handed weapon in the off hand; an unknown id doesn't.</summary>
+        public bool AllowsDualWield(ref ContentBlob content, ContentId skillId)
+        {
+            int skill = content.FindSkill(skillId);
+            return skill >= 0 && content.Skills[skill].AllowsDualWield;
+        }
+
+        /// <summary>
+        /// One-handed weapons fit either hand (the off hand only as <see cref="AreHandsValid"/> allows), two-handed weapons
+        /// the main hand, shields the off hand; every other type fits the slot kind of the same name.
         /// </summary>
         public bool Fits(EquipmentType type, EquipmentSlotKind slot)
         {

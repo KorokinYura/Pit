@@ -3,6 +3,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using UnityEngine;
 using VContainer.Unity;
@@ -11,9 +12,9 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
-    /// reorders, the open windows (so one closed this frame reads nothing), the group panel, the bottom bar, then what
-    /// goes with what it came from: the item card, the confirmation and the drag. At its start, once everything the
-    /// windows need exists, it prewarms the windows' views.
+    /// reorders, the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, then what
+    /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
+    /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
     public sealed class UiLoop : IStartable, ILateTickable
     {
@@ -22,28 +23,35 @@ namespace Pit.UI
         private readonly GroupReorders _reorders;
         private readonly WindowStack _windows;
         private readonly GroupPanelController _panel;
+        private readonly TopBarController _top;
         private readonly BottomBarController _bar;
         private readonly UiDrag _drag;
         private readonly ConfirmDialog _confirm;
         private readonly ItemCard _card;
         private readonly CharacterWindowKeys _windowKeys;
+        private readonly ContentFacts _facts;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts)
         {
             _scale = scale;
             _controls = controls;
             _reorders = reorders;
             _windows = windows;
             _panel = panel;
+            _top = top;
             _bar = bar;
             _drag = drag;
             _confirm = confirm;
             _card = card;
             _windowKeys = windowKeys;
+            _facts = facts;
         }
 
         public void Start()
         {
+            // After the input's start, which the presentation registered first.
+            _panel.NameKeys();
+            _bar.NameKeys();
             _windows.Prewarm();
         }
 
@@ -57,10 +65,13 @@ namespace Pit.UI
 
             _windowKeys.Read();
             _reorders.Sync();
+            // Before anything draws a tooltip.
+            _facts.Read();
             // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.
             float now = Time.unscaledTime;
             _windows.Refresh(now);
             _panel.Refresh();
+            _top.Refresh();
             _bar.Refresh(now);
             _card.Sync();
             _confirm.Sync();

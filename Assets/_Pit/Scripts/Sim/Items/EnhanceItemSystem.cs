@@ -16,7 +16,8 @@ namespace Pit.Sim.Items
     /// item below its maximum level with a chance above 0. The scroll is used up and the roll follows
     /// EnhancementRules: success raises the level (a fresh item gets an instance at level 1, linked to its slot by
     /// AttachItemInstanceSystem); a failed stable scroll changes nothing else; a failed normal scroll destroys the item
-    /// and puts its crystals into the stash. A fresh item already enhanced earlier this tick is rejected, since its
+    /// and puts its crystals into its character's inventory (stacking as any add), what doesn't fit and a stash item's
+    /// into the stash. A fresh item already enhanced earlier this tick is rejected, since its
     /// instance is still pending. Requests are applied in an order derived from their content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -150,7 +151,8 @@ namespace Pit.Sim.Items
                 containers.Set(scrollContainer, request.ScrollSlot, scroll.Count > 0 ? scroll : default);
 
                 var outcome = EnhanceOutcome.Succeeded;
-                int crystals = 0;
+                int bagCrystals = 0;
+                int stashCrystals = 0;
                 if (random.RollPermille(chance))
                 {
                     level++;
@@ -183,10 +185,17 @@ namespace Pit.Sim.Items
                         commands.DestroyEntity(stack.Instance);
                     }
 
-                    crystals = economy.CalculateCrystalYield(item.Price);
-                    if (crystals > 0)
+                    // A character's item breaks into its own bag, what doesn't fit into the stash; the stash's into the stash.
+                    int crystals = economy.CalculateCrystalYield(item.Price);
+                    if (crystals > 0 && !containers.IsUnlimited(container))
                     {
-                        crystals = containers.GetInventory(stash, content).TryAdd(economy.CrystalItemId, crystals);
+                        var bag = new ItemContainerRef { Owner = container.Owner, Kind = ContainerKind.Inventory };
+                        bagCrystals = containers.GetInventory(bag, content).TryAdd(economy.CrystalItemId, crystals);
+                    }
+
+                    if (crystals > bagCrystals)
+                    {
+                        stashCrystals = containers.GetInventory(stash, content).TryAdd(economy.CrystalItemId, crystals - bagCrystals);
                     }
                 }
 
@@ -196,7 +205,7 @@ namespace Pit.Sim.Items
                 }
 
                 var message = commands.CreateEntity();
-                commands.AddComponent(message, new ItemEnhancedEvent { Container = container, Slot = request.Slot, ItemId = stack.ItemId, Level = level, Outcome = outcome, CrystalCount = crystals });
+                commands.AddComponent(message, new ItemEnhancedEvent { Container = container, Slot = request.Slot, ItemId = stack.ItemId, Level = level, Outcome = outcome, BagCrystalCount = bagCrystals, StashCrystalCount = stashCrystals });
                 commands.AddComponent<SimEvent>(message);
             }
 

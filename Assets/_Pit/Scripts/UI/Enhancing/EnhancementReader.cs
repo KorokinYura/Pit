@@ -62,7 +62,7 @@ namespace Pit.UI.Enhancing
             int chance = placed.Level < maxLevel ? rules.CalculateSuccessChancePermille(placed.Level) : 0;
             // No short circuit: each is set.
             bool isChanged = shown.SetName(items.Name)
-                | shown.SetItem(placed, maxLevel, chance)
+                | shown.SetItem(placed, IsStash(item.Container), maxLevel, chance)
                 | shown.SetChosen(new OfferedScroll(scroll.Slot, chosen), scrollAsset != null && scrollAsset.ScrollType == ScrollType.Stable)
                 | shown.SetRefusal(FindRefusal(items.IsDead, placed.Level, chance, asset, scrollAsset))
                 | ReadBonuses(shown, asset, placed.Level)
@@ -71,6 +71,11 @@ namespace Pit.UI.Enhancing
             {
                 Snapshot.Set(shown);
             }
+        }
+
+        private bool IsStash(in ItemContainerRef container)
+        {
+            return container.Kind == ContainerKind.Inventory && _entityManager.HasComponent<SharedStash>(container.Owner);
         }
 
         /// <summary>What an item's slot holds now.</summary>

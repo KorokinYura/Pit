@@ -74,9 +74,9 @@ namespace Pit.Tests.Balance
         {
             var loadout = new BalanceLoadout(new TestContent().Create());
 
-            Assert.That(loadout.Place(new[] { "rusty_sword", "rusty_sword", "leather_cap" }), Is.EqualTo(new[] { 0, 1, 2 }), "main hand, off hand, helmet");
-            var error = Assert.Throws<ArgumentException>(() => loadout.Place(new[] { "rusty_sword", "rusty_sword", "rusty_sword" }));
-            Assert.That(error.Message, Does.Contain("rusty_sword"));
+            Assert.That(loadout.Place(new[] { "rusty_sword", "wooden_shield", "leather_cap" }), Is.EqualTo(new[] { 0, 1, 2 }), "main hand, off hand, helmet");
+            var error = Assert.Throws<ArgumentException>(() => loadout.Place(new[] { "rusty_sword", "rusty_sword" }));
+            Assert.That(error.Message, Does.Contain("rusty_sword"), "no scenario dual wields");
             error = Assert.Throws<ArgumentException>(() => loadout.Place(new[] { "rat_tail" }));
             Assert.That(error.Message, Does.Contain("rat_tail"), "not equipment");
         }

@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11)",
+  "version": 11,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3273,6 +3273,86 @@
       },
       "imageType": "Simple",
       "note": "empty scroll place silhouette (an open scroll), on the icon rect (2, 2) of an empty slot"
+    },
+    {
+      "name": "top_bar",
+      "file": "UI/top_bar.png",
+      "size": [
+        24,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 6,
+        "right": 6,
+        "top": 5,
+        "bottom": 5
+      },
+      "imageType": "Sliced",
+      "note": "the top bar's frame (Plan 05 Task 14h), Sliced; 20 px tall (34 in variant a)"
+    },
+    {
+      "name": "icon_characters",
+      "file": "UI/icon_characters.png",
+      "size": [
+        8,
+        8
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "8x8, left of the top bar's active/limit characters"
+    },
+    {
+      "name": "tab_hover",
+      "file": "UI/tab_hover.png",
+      "size": [
+        32,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 7,
+        "right": 7,
+        "top": 4,
+        "bottom": 3
+      },
+      "imageType": "Sliced",
+      "note": "window tab under the pointer (not the active one)"
+    },
+    {
+      "name": "category_line",
+      "file": "UI/category_line.png",
+      "size": [
+        8,
+        2
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 1,
+        "right": 1,
+        "top": 0,
+        "bottom": 0
+      },
+      "imageType": "Sliced",
+      "note": "the skills window's line under a category's name, Sliced along its width"
     }
   ],
   "slot": {
@@ -3460,23 +3540,7 @@
       "buttonX": 0,
       "buttonY": 0,
       "buttonPitch": 34,
-      "gold": {
-        "icon": {
-          "x": 68,
-          "y": 12,
-          "sprite": "icon_gold"
-        },
-        "text": {
-          "x": 79,
-          "y": 10,
-          "w": 49,
-          "h": 12,
-          "align": "right",
-          "color": "digits"
-        },
-        "note": "the player's gold (Yura, 2026-12-12: only here, not in the inventory): the coin right of the two buttons, the amount right-aligned to the panel's right edge; 49 px fit '99,999,999' (digits 5 px, the comma 4 px at 10 pt); from 100,000,000 the amount is written in millions with 'M' ('123,456M'); the tooltip 'Gold' gives the full amount"
-      },
-      "note": "button_hub and button_groups side by side at the panel's top, the gold right of them"
+      "note": "button_hub and button_groups side by side at the panel's top (the gold is on the top bar since M3c)"
     },
     "entry": {
       "sprite": "group_entry",
@@ -3766,11 +3830,11 @@
   },
   "skills": {
     "w": 380,
-    "h": 386,
+    "h": 401,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "list": {
       "x": 0,
-      "y": 0,
+      "y": 15,
       "w": 366,
       "h": 354,
       "sprite": "panel",
@@ -3782,7 +3846,7 @@
         "w": 12,
         "h": 346
       },
-      "note": "rows from (4, 4), scrolling by whole rows past visibleRows; the track kept as in the bag; the class's skills but its basic attack (decision 11)"
+      "note": "the active tab's body, under the tabs: the Learn tab's rows from (4, 4), scrolling by whole rows past visibleRows; the Active and Passive tabs' grid (skills.grid) in the same panel"
     },
     "row": {
       "w": 342,
@@ -3833,7 +3897,103 @@
         "h": 16,
         "note": "a learnable skill: the Learn text button (button*) at the bottom right, on the needs line, disabled until all is met"
       }
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 72,
+      "h": 16,
+      "labels": [
+        "Active",
+        "Passive",
+        "Learn"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ],
+      "note": "side by side from the content's left (pitch = w); the label centered, colors.text.title on the active tab (1 px higher), colors.text.text on the others; the active one overlaps the list's panel by 1 px (window.tabs)"
+    },
+    "grid": {
+      "inset": 4,
+      "pitch": 38,
+      "columns": 8,
+      "header": {
+        "h": 38,
+        "name": {
+          "x": 2,
+          "y": 16,
+          "h": 12,
+          "color": "title"
+        },
+        "line": {
+          "x": 2,
+          "y": 31,
+          "h": 2,
+          "right": 18,
+          "sprite": "category_line"
+        }
+      },
+      "categories": {
+        "active": [
+          "Physical",
+          "Magic",
+          "Buffs",
+          "Debuffs",
+          "Toggles",
+          "Other"
+        ],
+        "passive": [
+          "Class",
+          "Weapon",
+          "Items",
+          "Other"
+        ]
+      },
+      "note": "known skills only: per category with a known skill, a header row (one pitch tall, so the list scrolls by whole 38 px units) then its slots, 8 a row from x inset; slots as the bar's (slot_back tinted by role, icon, slot frame); 'Nothing left to learn.' on an empty Learn tab"
     }
+  },
+  "topBar": {
+    "anchor": "top center",
+    "x": 0,
+    "y": 0,
+    "w": 132,
+    "h": 20,
+    "sprite": "top_bar",
+    "gold": {
+      "icon": {
+        "x": 8,
+        "y": 6,
+        "sprite": "icon_gold"
+      },
+      "text": {
+        "x": 19,
+        "y": 4,
+        "w": 49,
+        "h": 12,
+        "align": "right",
+        "color": "digits"
+      },
+      "note": "the player's gold, grouped up to 99,999,999, from 100,000,000 in whole millions with 'M'; tooltip 'Gold' with the full amount, hanging below the bar"
+    },
+    "characters": {
+      "icon": {
+        "x": 80,
+        "y": 6,
+        "sprite": "icon_characters"
+      },
+      "text": {
+        "x": 91,
+        "y": 4,
+        "w": 33,
+        "h": 12,
+        "align": "left",
+        "color": "digits"
+      },
+      "note": "active/limit ('3/4'), colors.text.warning when the limit is reached; tooltip 'Characters', 'In groups: N of M.', below the bar"
+    },
+    "note": "centered at the screen's top, under every window, a raycast target; x is the offset from the center (0); room for more blocks later (the strip grows, staying centered)"
   },
   "stats": {
     "w": 260,
@@ -4377,6 +4537,18 @@
       },
       "pack_mule": {
         "file": "Icons/Skills/pack_mule.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "role": "passive"
+      },
+      "dual_wield": {
+        "file": "Icons/Skills/dual_wield.png",
         "size": [
           32,
           32

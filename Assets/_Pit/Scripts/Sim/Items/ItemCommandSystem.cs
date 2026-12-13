@@ -4,6 +4,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Physics;
 using Pit.Sim.Roster;
+using Pit.Sim.Skills;
 using Pit.Sim.Units;
 using Unity.Burst;
 using Unity.Collections;
@@ -21,10 +22,11 @@ namespace Pit.Sim.Items
     /// stackable item; onto another item it swaps inside one container, while from another container (also from
     /// equipment) the item, or what doesn't merge, just goes into the target inventory's free room. Only a character's own inventory or equipment
     /// can equip it: the whole stack moves and displaces what the slot holds (and the other hand when two-handed rules
-    /// demand it) back into the source container. A move that can't be completed, or that would leave a two-handed weapon
-    /// next to an off-hand item, is rejected and leaves every container as it was. Changed equipment flags the owner's
-    /// permanent stats. A fallen character takes no orders: any move from or to its containers is rejected (only the
-    /// unload, UnloadInventorySystem, moves its items).
+    /// demand it) back into the source container. A move that can't be completed, or that would break the hands
+    /// (EquipmentFit.AreHandsValid: a two-handed weapon next to an off-hand item, or a weapon in the off hand of a
+    /// character that knows no dual-wield skill), is rejected and leaves every container as it was. Changed equipment
+    /// flags the owner's permanent stats. A fallen character takes no orders: any move from or to its containers is
+    /// rejected (only the unload, UnloadInventorySystem, moves its items).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(ManualCommandSystem))]
@@ -64,6 +66,7 @@ namespace Pit.Sim.Items
                 Inventories = inventories,
                 Equipment = equipment,
                 StatsChanged = SystemAPI.GetComponentLookup<PermanentStatsChanged>(),
+                KnownSkills = SystemAPI.GetBufferLookup<KnownSkill>(true),
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
             };
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -160,6 +163,7 @@ namespace Pit.Sim.Items
             public BufferLookup<InventorySlot> Inventories;
             public BufferLookup<EquipmentSlot> Equipment;
             public ComponentLookup<PermanentStatsChanged> StatsChanged;
+            public BufferLookup<KnownSkill> KnownSkills;
             public BlobAssetReference<ContentBlob> Content;
 
             public bool TryMove(in MoveItemRequest request, out FixedString128Bytes reason)
@@ -218,10 +222,15 @@ namespace Pit.Sim.Items
                 var fromBackup = Backup(from);
                 var toBackup = Backup(to);
                 bool isMoved = TryApply(request, stack, count, out reason);
-                if (isMoved && (!AreHandsValid(from) || !AreHandsValid(to)))
+                // Displaced items return to the source by slot fit alone, which can't see the other hand.
+                if (isMoved && (!AreHandsValid(from, true) || !AreHandsValid(to, true)))
                 {
-                    // Displaced items return to the source by slot fit alone, which can't see the other hand.
                     reason = "A two-handed weapon needs a free off hand.";
+                    isMoved = false;
+                }
+                else if (isMoved && (!IsOffHandAllowed(from) || !IsOffHandAllowed(to)))
+                {
+                    reason = ItemRefusals.OffHandWeapon;
                     isMoved = false;
                 }
 
@@ -467,23 +476,28 @@ namespace Pit.Sim.Items
 
             /// <summary>
             /// The main hand for a one-handed weapon while that hand holds a two-handed one; else the first empty slot the
-            /// item fits, else the first slot it fits, else -1.
+            /// item fits, else the first slot it fits, else -1. The off hand is never picked for a one-handed weapon of a
+            /// character that may not dual wield, so it takes the main hand.
             /// </summary>
             private int FindEquipmentSlot(in ItemContainerRef container, in ItemStack stack)
             {
+                var type = TypeOf(stack.ItemId);
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 if (mainHand >= 0
-                    && TypeOf(stack.ItemId) == EquipmentType.OneHandedWeapon
+                    && type == EquipmentType.OneHandedWeapon
                     && TypeOf(Containers.Get(container, mainHand).ItemId) == EquipmentType.TwoHandedWeapon)
                 {
                     return mainHand;
                 }
 
+                var fit = default(EquipmentFit);
+                bool mayTakeOffHand = fit.AreHandsValid(EquipmentType.None, type, MayDualWield(container.Owner));
+                int offHand = mayTakeOffHand ? -1 : FindSlot(container, EquipmentSlotKind.OffHand);
                 int fitting = -1;
                 int count = Containers.SlotCount(container);
                 for (int slot = 0; slot < count; slot++)
                 {
-                    if (!Containers.Accepts(container, slot, stack, Content))
+                    if (!Containers.Accepts(container, slot, stack, Content) || slot == offHand)
                     {
                         continue;
                     }
@@ -575,8 +589,8 @@ namespace Pit.Sim.Items
                 return index < 0 ? 0 : Content.Value.Items[index].MaxStack;
             }
 
-            /// <summary>An equipment container never holds a two-handed main-hand weapon together with an off-hand item.</summary>
-            private bool AreHandsValid(in ItemContainerRef container)
+            /// <summary>The hands of an equipment container as EquipmentFit.AreHandsValid has them; any other container has none.</summary>
+            private bool AreHandsValid(in ItemContainerRef container, bool mayDualWield)
             {
                 if (container.Kind != ContainerKind.Equipment)
                 {
@@ -586,8 +600,19 @@ namespace Pit.Sim.Items
                 int mainHand = FindSlot(container, EquipmentSlotKind.MainHand);
                 int offHand = FindSlot(container, EquipmentSlotKind.OffHand);
                 return mainHand < 0 || offHand < 0
-                    || TypeOf(Containers.Get(container, mainHand).ItemId) != EquipmentType.TwoHandedWeapon
-                    || Containers.Get(container, offHand).IsEmpty;
+                    || default(EquipmentFit).AreHandsValid(TypeOf(Containers.Get(container, mainHand).ItemId), TypeOf(Containers.Get(container, offHand).ItemId), mayDualWield);
+            }
+
+            /// <summary>Whether an equipment container's off hand holds no one-handed weapon its character may not dual wield; any other container's does.</summary>
+            private bool IsOffHandAllowed(in ItemContainerRef container)
+            {
+                return container.Kind != ContainerKind.Equipment || AreHandsValid(container, MayDualWield(container.Owner));
+            }
+
+            /// <summary>Whether a character knows a skill that lets a one-handed weapon into the off hand.</summary>
+            private bool MayDualWield(Entity character)
+            {
+                return KnownSkills.TryGetBuffer(character, out var known) && default(EquipmentFit).AllowsDualWield(ref Content.Value, known);
             }
 
             private void FlagStatsChanged(in ItemContainerRef container)

@@ -65,11 +65,11 @@ namespace Pit.Tests.UI
         public void Card_ShowsEverything_WithRightClickHint_NoClickLine()
         {
             Card.Open(_slot);
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Health +4", "Attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Attack +8", "Enhancement 2 / 10", "About the Fine sword.", "Price 120", "Right click: equip");
 
             _slot.Item = new ShownItem(_stage.Sword, _instance, 2, isLocked: true, place: ItemPlace.Inventory);
             Card.Sync();
-            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Health +4", "Attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Max health +4", "Attack +8", "Enhancement 2 / 10", "Locked", "About the Fine sword.", "Price 120", "Right click: equip");
 
             Open(new ShownItem(_stage.Ring, place: ItemPlace.Equipment));
             AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "Right click: take off");
@@ -79,6 +79,15 @@ namespace Pit.Tests.UI
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
             Open(new ShownItem(_stage.Potion));
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
+        }
+
+        /// <summary>What a consumable gives stands with the stats, before its description.</summary>
+        [Test]
+        public void Card_RagePotion_WhatItGivesThenDescription()
+        {
+            Open(new ShownItem(_stage.RagePotion, place: ItemPlace.Inventory));
+
+            AssertBody("Common", "Consumable", "Attack +30% for 20 s", "Cooldown 3 s", "About the Rage potion.", "Price 120");
         }
 
         [Test]

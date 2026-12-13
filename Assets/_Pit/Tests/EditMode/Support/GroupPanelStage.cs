@@ -21,6 +21,7 @@ using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
 using Pit.UI.Stats;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -44,9 +45,10 @@ namespace Pit.Tests.Support
         /// <param name="hasWindows">The shipped windows can be opened.</param>
         /// <param name="hasEnhancement">So can the enhancement window.</param>
         /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
-        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null)
+        /// <param name="content">The simulation's content; null for the test content.</param>
+        public GroupPanelStage(bool hasWindows = false, bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null)
         {
-            Sim = new SimTestWorld(decisions: false, ticks: 1);
+            Sim = new SimTestWorld(content, decisions: false, ticks: 1);
             try
             {
                 Sim.SetSingleton(new ActiveCharacterLimit { Value = 100 });
@@ -62,7 +64,10 @@ namespace Pit.Tests.Support
                 Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
                 Parts = new UiParts(Ui, Assets, Controls);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
-                View.Attach(Ui.Config, Assets, Tooltip, BarHeight);
+                View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);
+                TopBar = Object.Instantiate(Ui.Config.TopBarPrefab, Ui.Canvas.transform, false);
+                TopBar.Attach(Ui.Config, Tooltip);
+                TopBarController = new TopBarController(TopBar, Roster);
                 Focus = new RosterFocus(Sim.World, Roster, Watched, Selection, Camera, Orders);
                 HealEdits = new HealThresholdEdits(CharacterOrders);
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
@@ -79,7 +84,7 @@ namespace Pit.Tests.Support
                     Windows = Ui.CreateStack();
                 }
 
-                Controller = new GroupPanelController(View, Roster, Watched, Focus, Orders, Windows, Controls);
+                Controller = new GroupPanelController(View, Roster, Watched, Focus, Orders, Windows, Controls, Keys);
             }
             catch
             {
@@ -119,6 +124,12 @@ namespace Pit.Tests.Support
         public GroupPanelView View { get; } = null!;
 
         public GroupPanelController Controller { get; } = null!;
+
+        public TopBarView TopBar { get; } = null!;
+
+        public TopBarController TopBarController { get; } = null!;
+
+        public KeyNames Keys { get; } = new KeyNames();
 
         public RosterFocus Focus { get; } = null!;
 
@@ -176,7 +187,7 @@ namespace Pit.Tests.Support
             Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, the panel, then what goes with what it came from.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
         public void Refresh()
         {
             _now += 1f;
@@ -190,13 +201,14 @@ namespace Pit.Tests.Support
             Reorders.Sync();
             Windows.Refresh(_now);
             Controller.Refresh();
+            TopBarController.Refresh();
             Parts.Sync();
         }
 
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows));
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>

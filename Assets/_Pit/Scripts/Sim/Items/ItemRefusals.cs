@@ -12,6 +12,8 @@ namespace Pit.Sim.Items
         public const string WrongScroll = "This scroll can't enhance this item.";
         /// <summary>HandOver.TooFar.</summary>
         public const string TooFar = "The characters are too far apart.";
+        /// <summary>A one-handed weapon into the off hand of a character that knows no skill with AllowsDualWield.</summary>
+        public const string OffHandWeapon = "A weapon in the off hand needs the Dual wield skill.";
         /// <summary>HandOver.NotHere, and anything from the stash to a character out in a location.</summary>
         public const string NotHere = "Items reach a character out in a location only from a character close to it there.";
     }

@@ -68,6 +68,7 @@ namespace Pit.Sim.Content
                 BuildClasses(ref builder, ref root, definitions.Classes, definitions.Items, ids);
                 BuildSkills(ref builder, ref root, definitions.Skills, ids);
                 BuildEffects(ref builder, ref root, definitions.Effects);
+                RejectChancyBuffs(definitions);
                 BuildEnemies(ref builder, ref root, definitions.Enemies, ids);
                 BuildItems(ref builder, ref root, definitions.Items, definitions.Skills, ids);
                 BuildLootTables(ref builder, ref root, definitions.LootTables, ids);
@@ -169,9 +170,9 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// Starting gear is basic main-slot equipment (the starting rank); each item takes the first free layout slot it
-        /// fits, a two-handed weapon only with the off hand free and nothing in the off hand next to it (the game's hand
-        /// rule, EquipmentFit.BlocksOffHand). An item with no such slot left is rejected, so the gear never needs two items
-        /// in one slot.
+        /// fits under the game's hand rule (EquipmentFit.AreHandsValid): a two-handed weapon only with the off hand free and
+        /// nothing in the off hand next to it, and no weapon in the off hand, since no class starts with a dual-wield skill.
+        /// An item with no such slot left is rejected, so the gear never needs two items in one slot.
         /// </summary>
         private void BuildStartingGear(ref BlobBuilder builder, ref ClassBlob entry, ClassDefinition definition, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
@@ -194,7 +195,12 @@ namespace Pit.Sim.Content
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}' of rank {item.Rank}; starting gear is of the starting rank (0).");
                 }
 
-                int slot = FindFreeSlot(item.Equipment, worn, layout, fit);
+                int slot = FindFreeSlot(item.Equipment, worn, layout, fit, false);
+                if (slot < 0 && FindFreeSlot(item.Equipment, worn, layout, fit, true) == layout.SlotOf(EquipmentSlotKind.OffHand))
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with a weapon in the off hand, but no class starts with Dual wield.");
+                }
+
                 if (slot < 0)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definition), $"Class '{definition.Key}' starts with '{key}', but no free slot fits it next to the gear listed before it.");
@@ -205,19 +211,15 @@ namespace Pit.Sim.Content
             }
         }
 
-        private int FindFreeSlot(EquipmentType type, EquipmentType[] worn, EquipmentLayout layout, EquipmentFit fit)
+        private int FindFreeSlot(EquipmentType type, EquipmentType[] worn, EquipmentLayout layout, EquipmentFit fit, bool mayDualWield)
         {
+            int mainHand = layout.SlotOf(EquipmentSlotKind.MainHand);
             int offHand = layout.SlotOf(EquipmentSlotKind.OffHand);
-            bool isOffHandBlocked = fit.BlocksOffHand(worn[layout.SlotOf(EquipmentSlotKind.MainHand)]);
-            if (fit.BlocksOffHand(type) && worn[offHand] != EquipmentType.None)
-            {
-                return -1;
-            }
-
             for (int slot = 0; slot < layout.Count; slot++)
             {
-                bool isBlockedHand = slot == offHand && isOffHandBlocked;
-                if (worn[slot] == EquipmentType.None && !isBlockedHand && fit.Fits(type, layout.KindAt(slot)))
+                bool areHandsValid = slot == mainHand ? fit.AreHandsValid(type, worn[offHand], mayDualWield)
+                    : slot != offHand || fit.AreHandsValid(worn[mainHand], type, mayDualWield);
+                if (worn[slot] == EquipmentType.None && areHandsValid && fit.Fits(type, layout.KindAt(slot)))
                 {
                     return slot;
                 }
@@ -276,6 +278,7 @@ namespace Pit.Sim.Content
                 entry.HealAmount = definition.HealAmount;
                 entry.IsPassive = definition.IsPassive;
                 entry.InventorySlotBonus = definition.InventorySlotBonus;
+                entry.AllowsDualWield = definition.AllowsDualWield;
                 var passiveModifiers = builder.Allocate(ref entry.PassiveModifiers, definition.PassiveModifiers.Count);
                 for (int m = 0; m < definition.PassiveModifiers.Count; m++)
                 {
@@ -287,10 +290,10 @@ namespace Pit.Sim.Content
                     passiveModifiers[m] = modifier;
                 }
 
-                bool hasPassiveData = definition.PassiveModifiers.Count > 0 || definition.InventorySlotBonus != 0;
+                bool hasPassiveData = definition.PassiveModifiers.Count > 0 || definition.InventorySlotBonus != 0 || definition.AllowsDualWield;
                 if (definition.InventorySlotBonus < 0 || (hasPassiveData && !definition.IsPassive))
                 {
-                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers or a non-negative inventory slot bonus.");
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{definition.Key}': only a passive skill has passive modifiers, allows dual wield or has a non-negative inventory slot bonus.");
                 }
 
                 bool healsEnemy = definition.Heals && definition.Target == SkillTarget.Enemy;
@@ -596,6 +599,28 @@ namespace Pit.Sim.Content
                 if (yield > cost)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{recipe.Key}' takes {cost} crystals but its result dismantles into {yield}; crafting must not make crystals.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A buff always lands (only a debuff rolls its chance against debuff resist), so a skill whose effect is not a
+        /// debuff (its EffectDefinition.IsDebuff, the flag the simulation reads) must carry EffectChancePermille 1000.
+        /// Runs after the effects are resolved, so every effect key is known.
+        /// </summary>
+        private void RejectChancyBuffs(ContentDefinitions definitions)
+        {
+            foreach (var skill in definitions.Skills)
+            {
+                if (string.IsNullOrEmpty(skill.Effect) || skill.EffectChancePermille >= 1000)
+                {
+                    continue;
+                }
+
+                var effect = definitions.Effects.Find(definition => definition.Key == skill.Effect);
+                if (!effect.IsDebuff)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Skill '{skill.Key}': a buff's effect always applies; EffectChancePermille must be 1000.");
                 }
             }
         }

@@ -51,7 +51,7 @@ namespace Pit.Tests.UI
             Show(new ShownItem(_stage.Sword, _instance, level: 3, place: ItemPlace.Inventory));
 
             Assert.That(Tooltip.Name.text, Is.EqualTo("Fine sword +3"));
-            AssertBody("Health +6", "Attack +9");
+            AssertBody("Max health +6", "Attack +9");
         }
 
         [Test]
@@ -62,6 +62,15 @@ namespace Pit.Tests.UI
             Assert.That(Tooltip.gameObject.activeSelf, Is.True);
             Assert.That(Tooltip.Name.text, Is.EqualTo("Potion"));
             Assert.That(Tooltip.Description.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
+        public void Tooltip_HealPotion_NameAndWhatItGives()
+        {
+            Show(new ShownItem(_stage.HealPotion, place: ItemPlace.Inventory));
+
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Healing potion"));
+            AssertBody("Restores 40% of maximum health", "Cooldown 3 s");
         }
 
         [Test]

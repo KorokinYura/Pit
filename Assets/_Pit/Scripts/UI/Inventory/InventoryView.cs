@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.Presentation;
 using Pit.Presentation.Items;
+using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
@@ -110,9 +111,14 @@ namespace Pit.UI.Inventory
             _version = data.Version;
             var items = data.Value;
             DrawTitle(items.Name);
+            var layout = default(EquipmentLayout);
+            int mainHand = layout.SlotOf(EquipmentSlotKind.MainHand);
+            int offHand = layout.SlotOf(EquipmentSlotKind.OffHand);
             for (int i = 0; i < items.Equipment.Count; i++)
             {
-                Equipment[i].Show(items.Equipment[i]);
+                // A weapon that takes both hands shows, darker, in the off hand too.
+                bool showsHeld = i == offHand && items.IsOffHandBlocked;
+                Equipment[i].Show(items.Equipment[i], showsHeld ? items.Equipment[mainHand] : default);
             }
 
             DrawBag(items.Bag);

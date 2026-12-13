@@ -140,68 +140,33 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>The player's gold, on the header as the manifest places it; a frame without a new amount writes nothing.</summary>
+        /// <summary>The gold is on the top bar since M3c: the header keeps only its two buttons.</summary>
         [Test]
-        public void Header_ShowsGold_RightOfButtons_UpdatesOnlyWhenChanged()
+        public void Header_HasNoGold_OnlyHubAndGroups()
         {
-            var layout = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["header"]!["gold"]!;
-            _stage.Sim.Gold = 1234;
-            var group = _stage.CreateGroup(1, "arena");
-            _stage.Refresh();
-            LayOut();
-            var gold = _stage.View.Gold;
+            var header = _stage.View.HubButton.transform.parent;
 
-            Assert.That(gold.text, Is.EqualTo("1,234"));
-            Assert.That(gold.color, Is.EqualTo(_stage.Ui.Config.DigitColor));
-            Assert.That(gold.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
-            var header = gold.transform.parent;
-            Assert.That(header, Is.SameAs(_stage.View.HubButton.transform.parent), "on the header");
-            Assert.That(Place(header, gold), Is.EqualTo(PlaceOf(layout["text"]!)));
-            Assert.That(Bounds(gold).size, Is.EqualTo(new Vector2((float)layout["text"]!["w"]!, (float)layout["text"]!["h"]!)));
-            Assert.That(Bounds(gold).xMax, Is.EqualTo(Bounds(_stage.View).xMax).Within(0.01f), "at the panel's right edge");
-            var icon = header.GetComponentsInChildren<Image>(true).Single(image => image.sprite != null && image.sprite.name == "icon_gold");
-            Assert.That(Place(header, icon), Is.EqualTo(PlaceOf(layout["icon"]!)));
-            Assert.That(icon.raycastTarget, Is.False);
-            Assert.That(Bounds(icon).xMin, Is.GreaterThan(Bounds(_stage.View.GroupsButton).xMax), "right of the buttons");
-
-            gold.SetText("mark");
-            _stage.Refresh();
-            _stage.Sim.RequestDamage(_stage.Member(group, 0), 7);
-            _stage.Sim.Tick();
-            _stage.Refresh();
-            Assert.That(gold.text, Is.EqualTo("mark"), "the same gold isn't written again");
-
-            _stage.Sim.Gold = 5;
-            _stage.Refresh();
-            Assert.That(gold.text, Is.EqualTo("5"));
+            Assert.That(_stage.View.GroupsButton.transform.parent, Is.SameAs(header));
+            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EquivalentTo(new[] { _stage.View.HubButton.name, _stage.View.GroupsButton.name }));
+            Assert.That(_stage.View.GetComponentsInChildren<Image>(true).Where(image => image.sprite != null && image.sprite.name == "icon_gold"), Is.Empty);
+            Assert.That(_stage.View.GetComponentsInChildren<TMP_Text>(true).Select(text => text.name), Has.None.EqualTo("Gold"));
         }
 
-        [TestCase(99_999_999L, "99,999,999")]
-        [TestCase(100_000_000L, "100M")]
-        [TestCase(123_456_789L, "123M")]
-        [TestCase(999_999_999_999L, "999,999M")]
-        public void Header_Gold_99999999Fits_100000000InMillions_TooltipFull(long amount, string shown)
+        /// <summary>The key comes from the input actions; Hub has none, so its title stays bare.</summary>
+        [Test]
+        public void GroupsTip_KeyFromBinding()
         {
-            _stage.Sim.Gold = amount;
+            _stage.Controls.Start();
+            _stage.Controller.NameKeys();
             _stage.Refresh();
-            var gold = _stage.View.Gold;
 
-            Assert.That(gold.text, Is.EqualTo(shown));
-            Assert.That(gold.preferredWidth, Is.LessThanOrEqualTo(gold.rectTransform.rect.width), "it fits");
-            gold.ForceMeshUpdate();
-            Assert.That(gold.textInfo.characterCount, Is.EqualTo(shown.Length));
-            Assert.That(Enumerable.Range(0, shown.Length).Select(i => gold.textInfo.characterInfo[i].isVisible), Has.All.True, "all of it drawn");
-            // Ringed, as a slot's digits: each glyph's quad and its eight copies in the shadow color.
-            Assert.That(gold.textInfo.meshInfo[0].vertexCount, Is.EqualTo(shown.Length * 4 * 9), "ringed");
-            Assert.That(gold.textInfo.meshInfo[0].colors32[0], Is.EqualTo((Color32)_stage.Ui.Config.TextShadowColor), "the ring's color");
-            _stage.Hover(_stage.View.GoldTip);
-            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True);
-            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Gold"));
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)));
-
-            _stage.Sim.Gold = amount + 1;
-            _stage.Refresh();
-            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo((amount + 1).ToString("N0", System.Globalization.CultureInfo.InvariantCulture)), "follows while hovered");
+            _stage.Hover(_stage.View.GroupsButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo($"Groups ({_stage.Keys.Of(_stage.Controls.Actions!.Ui.OpenGroups)})"));
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Groups (G)"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open or close the groups window."));
+            _stage.Leave(_stage.View.GroupsButton);
+            _stage.Hover(_stage.View.HubButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Hub"));
         }
 
         [Test]
@@ -660,6 +625,70 @@ namespace Pit.Tests.UI
             _stage.Sim.EntityManager.GetBuffer<ActiveEffect>(hero).Clear();
             _stage.Refresh();
             Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "gone with the effect");
+        }
+
+        /// <summary>The effect's description, what it does from the content, then the time left.</summary>
+        [Test]
+        public void EffectTip_PoisonSaysDamagePerSecond()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.Refresh();
+            LayOut();
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+
+            _stage.Hover(icon);
+
+            string description = _stage.Assets.EffectDescription(new ContentId("poison"));
+            Assert.That(description, Is.Not.Empty, "precondition");
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo($"{description}\n3 damage per second\n5 s left"));
+        }
+
+        /// <summary>
+        /// A hovered icon describes its effect again as its time runs and writes no string of its own: it allocates no more than
+        /// the tooltip's text does when given the same body (TMP keeps a string copy of a text set in the editor only).
+        /// </summary>
+        [Test]
+        public void EffectTip_Redescribed_AllocatesNoStringOfItsOwn()
+        {
+            var group = _stage.CreateGroup(1, "arena");
+            _stage.AddEffect(_stage.Member(group, 0), "poison", 41);
+            _stage.Refresh();
+            LayOut();
+            var icon = IconsOf(_stage.Shown[0].EffectRows[0])[0];
+            _stage.Hover(icon);
+            var tooltip = _stage.Tooltip;
+            string name = tooltip.Name.text;
+            var body = new System.Text.StringBuilder(tooltip.Description.text);
+            Assert.That(body.ToString(), Does.EndWith("3 damage per second\n5 s left"), "precondition");
+            var rect = (RectTransform)icon.transform;
+
+            int ownText = AllocationsOf(() => tooltip.ShowBeside(rect, rect, name, body));
+
+            Assert.That(AllocationsOf(() => icon.Refresh()), Is.LessThanOrEqualTo(ownText));
+            Assert.That(tooltip.Description.text, Is.EqualTo(body.ToString()));
+        }
+
+        /// <summary>How many allocations a warm run of the code makes on this thread.</summary>
+        private int AllocationsOf(TestDelegate code)
+        {
+            code();
+            code();
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            recorder.enabled = false;
+            recorder.FilterToCurrentThread();
+            recorder.enabled = true;
+            try
+            {
+                code();
+            }
+            finally
+            {
+                recorder.enabled = false;
+                recorder.CollectFromAllThreads();
+            }
+
+            return recorder.sampleBlockCount;
         }
 
         /// <summary>A member's tooltip leaves its effects to be seen.</summary>

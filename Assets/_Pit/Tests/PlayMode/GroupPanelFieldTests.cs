@@ -496,7 +496,7 @@ namespace Pit.Tests.PlayMode
                 view.EnhanceButton.onClick.Invoke();
                 yield return null;
                 dialog.YesButton.onClick.Invoke();
-                yield return Until(() => view.Result.text == "The item broke.");
+                yield return Until(() => view.Result.text.StartsWith("The item broke", StringComparison.Ordinal));
                 yield return null;
                 SavePicture("14-broken");
             }

@@ -26,6 +26,12 @@ namespace Pit.Presentation.Items
 
         public Appearance? Appearance { get; private set; }
 
+        /// <summary>A known skill lets a one-handed weapon into the off hand (EquipmentFit.AllowsDualWield).</summary>
+        public bool MayDualWield { get; private set; }
+
+        /// <summary>The main hand holds a weapon that takes both hands (EquipmentFit.BlocksOffHand).</summary>
+        public bool IsOffHandBlocked { get; private set; }
+
         /// <summary>The inventory's slots, in order.</summary>
         public IReadOnlyList<SlotItem> Bag => _bag;
 
@@ -48,6 +54,18 @@ namespace Pit.Presentation.Items
             IsDead = character.IsDead;
             IsInHub = isInHub;
             Appearance = appearance;
+            return true;
+        }
+
+        internal bool SetHands(bool mayDualWield, bool isOffHandBlocked)
+        {
+            if (MayDualWield == mayDualWield && IsOffHandBlocked == isOffHandBlocked)
+            {
+                return false;
+            }
+
+            MayDualWield = mayDualWield;
+            IsOffHandBlocked = isOffHandBlocked;
             return true;
         }
 

@@ -54,14 +54,19 @@ namespace Pit.UI.Windowing
             _moved();
         }
 
-        /// <summary>Moves the window so that it is wholly on the screen, if it fits, and onto whole units.</summary>
-        public void KeepWhole()
+        /// <summary>
+        /// Moves the window so that it is wholly on the screen and above a strip along its bottom (the bottom bar), if it
+        /// fits there; else wholly on the screen, if it fits; and onto whole units.
+        /// </summary>
+        /// <param name="floor">The strip's height, in canvas units.</param>
+        public void KeepWhole(float floor)
         {
             var screen = Screen();
             _window.GetWorldCorners(_corners);
             Vector2 min = _canvas.transform.InverseTransformPoint(_corners[0]);
             Vector2 max = _canvas.transform.InverseTransformPoint(_corners[2]);
-            _window.anchoredPosition += new Vector2(ShiftInto(min.x, max.x, screen.xMin, screen.xMax), ShiftInto(min.y, max.y, screen.yMin, screen.yMax));
+            float lowest = max.y - min.y <= screen.height - floor ? screen.yMin + floor : screen.yMin;
+            _window.anchoredPosition += new Vector2(ShiftInto(min.x, max.x, screen.xMin, screen.xMax), ShiftInto(min.y, max.y, lowest, screen.yMax));
             KeepOnScreen();
         }
 

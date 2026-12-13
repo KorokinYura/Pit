@@ -247,13 +247,6 @@ namespace Pit.Tests.Authoring
             Assert.That(step.SimulationType, Is.EqualTo(SimulationType.UnityPhysics));
         }
 
-        [Test]
-        public void ZeroSeed_StillGivesValidRandom()
-        {
-            _authoring.RandomSeed = 0;
-            Assert.That(_authoring.CreateRandom().Value.state, Is.Not.EqualTo(0u));
-        }
-
         /// <summary>The config carries the seed SimRandom starts from (the hires' looks are rolled from it), 0 read as 1.</summary>
         [TestCase(0u, 1u)]
         [TestCase(42u, 42u)]
@@ -262,7 +255,6 @@ namespace Pit.Tests.Authoring
             _authoring.RandomSeed = seed;
 
             Assert.That(_authoring.CreateSimConfig().RandomSeed, Is.EqualTo(expected));
-            Assert.That(_authoring.CreateRandom().Value.state, Is.EqualTo(new Unity.Mathematics.Random(expected).state));
         }
 
         private int[] ChancesOf(EnhancementRules rules)

@@ -12,7 +12,8 @@ namespace Pit.UI.Windowing
     /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
     /// closes one. A global window closes the open global one; a character window opens once per character. Every window
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
-    /// of and below the newest open window of a character; the enhancement window beside its character's inventory.
+    /// of and below the newest open window of a character; the enhancement window beside its character's inventory; a
+    /// first place keeps the window above the bottom bar when it fits there.
     /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
     /// prepared once (<see cref="IWindowFactory.Prepare"/>) and forgets each opening before the next (<see cref="IViewReset"/>).
     /// </summary>
@@ -297,10 +298,16 @@ namespace Pit.UI.Windowing
                     Cascade(view.Rect);
                 }
 
-                drag.KeepWhole();
+                drag.KeepWhole(BarHeight());
             }
 
             return drag;
+        }
+
+        /// <summary>The bottom bar's height: the top of the strip along the screen's bottom that a first place keeps clear.</summary>
+        private float BarHeight()
+        {
+            return ((RectTransform)_config.BottomBarPrefab.transform).rect.height;
         }
 
         /// <summary>Puts a new window a step right of and below the top left corner of the character window opened last, if any is open.</summary>

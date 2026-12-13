@@ -2,6 +2,7 @@ using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
+using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -116,6 +117,10 @@ namespace Pit.UI
 
         public GroupPanelView GroupPanelPrefab = null!;
 
+        [Header("Top bar")]
+        [Tooltip("The gold and the characters, at the top of the screen, under every window.")]
+        public TopBarView TopBarPrefab = null!;
+
         [Header("Tooltip")]
         [Tooltip("A longer text wraps.")]
         public float TooltipTextWidth;
@@ -131,6 +136,9 @@ namespace Pit.UI
         [Tooltip("How far right of and below the newest character window another one opens.")]
         [Min(0)]
         public int WindowCascade;
+        [Tooltip("How much higher than the chosen tab the others stand on the panel's edge, in art pixels (manifest window.tabs.overlap).")]
+        [Min(0)]
+        public int TabLift = 1;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]

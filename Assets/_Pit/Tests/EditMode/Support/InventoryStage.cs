@@ -25,9 +25,10 @@ namespace Pit.Tests.Support
 
         /// <param name="hasEnhancement">Some enhancement window can be opened.</param>
         /// <param name="catalog">The content the UI shows; null for the shipped catalog.</param>
-        public InventoryStage(bool hasEnhancement = false, ContentCatalog? catalog = null)
+        /// <param name="content">The simulation's content; null for the test content.</param>
+        public InventoryStage(bool hasEnhancement = false, ContentCatalog? catalog = null, ContentDefinitions? content = null)
         {
-            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement, catalog: catalog);
+            Panel = new GroupPanelStage(hasWindows: true, hasEnhancement: hasEnhancement, catalog: catalog, content: content);
             try
             {
                 Hero = Sim.Hire("Bran", "warrior");
@@ -36,7 +37,7 @@ namespace Pit.Tests.Support
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
                 var reader = new BottomBarReader(Sim.World, Panel.Selection, parts.Looks, Panel.Roster, new CharacterHealth(Sim.World));
-                Bar = new BottomBarController(BarView, reader, new CharacterOrders(Sim.World, Panel.Orders, Panel.Watched), BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Ui.Config, parts.Drag);
+                Bar = new BottomBarController(BarView, reader, new CharacterOrders(Sim.World, Panel.Orders, Panel.Watched), BarOrders, Panel.Assets, parts.Looks, Panel.Windows, Rejections, Panel.Controls, Panel.Keys, Panel.Ui.Config, parts.Drag);
                 Loop = Panel.CreateLoop(Bar);
             }
             catch

@@ -17,8 +17,8 @@ namespace Pit.UI.Inventory
     /// A character's inventory window: its items are dragged between slots, bags and the equipment, a left click shows an
     /// item's card, a right click puts gear on or takes it off and opens the enhancement window for a scroll. An action on
     /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit
-    /// (out in a location another character's bag only while HandOverReach allows it now); a drop on another is sent too,
-    /// so that the refusal says why.
+    /// (out in a location another character's bag only while HandOverReach allows it now, the off hand for a one-handed
+    /// weapon only while the character may dual wield); a drop on another is sent too, so that the refusal says why.
     /// </summary>
     public sealed class InventoryController : IWindow, IDragSource
     {
@@ -224,13 +224,24 @@ namespace Pit.UI.Inventory
 
         private bool Fits(ContentId item, EquipmentSlotKind kind)
         {
+            CacheType(item);
+            return default(EquipmentFit).Fits(_fitType, kind);
+        }
+
+        /// <summary>Whether the hands rule lets the item into the off hand now; any other slot isn't asked.</summary>
+        private bool MayHold(ContentId item, EquipmentSlotKind kind)
+        {
+            CacheType(item);
+            return kind != EquipmentSlotKind.OffHand || default(EquipmentFit).AreHandsValid(EquipmentType.None, _fitType, _items.Snapshot.Value.MayDualWield);
+        }
+
+        private void CacheType(ContentId item)
+        {
             if (item != _fitItem)
             {
                 _fitItem = item;
                 _fitType = _assets.TryGetItem(item, out var asset) ? asset.Equipment : EquipmentType.None;
             }
-
-            return default(EquipmentFit).Fits(_fitType, kind);
         }
 
         /// <summary>The bag around its slots. Never lit itself: its slots are.</summary>
@@ -296,7 +307,8 @@ namespace Pit.UI.Inventory
 
             public bool IsWorn => _container.Kind == ContainerKind.Equipment;
 
-            public bool CanLock => !IsWorn;
+            /// <summary>A worn item locks as a bag item does (Yura, 2026-12-12).</summary>
+            public bool CanLock => true;
 
             /// <summary>The object a drag starts from.</summary>
             public GameObject Origin => _view.Slot.gameObject;
@@ -312,7 +324,8 @@ namespace Pit.UI.Inventory
 
             public bool Accepts(in DragPayload payload)
             {
-                return IsFor(payload) && _window.MayTake(payload) && (!IsWorn || payload.Character == _window.Character);
+                return IsFor(payload) && _window.MayTake(payload)
+                    && (!IsWorn || (payload.Character == _window.Character && _window.MayHold(payload.ItemId, default(EquipmentLayout).KindAt(_index))));
             }
 
             public void Light(bool isLit)

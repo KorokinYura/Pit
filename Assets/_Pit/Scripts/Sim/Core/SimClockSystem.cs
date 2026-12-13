@@ -4,7 +4,10 @@ using Unity.Entities;
 
 namespace Pit.Sim.Core
 {
-    /// <summary>Starts a tick: destroys the previous tick's event entities and advances the clock.</summary>
+    /// <summary>
+    /// Starts a tick: destroys the previous tick's event entities and advances the clock. Waits, like the rest of the
+    /// simulation, while the Simulation subscene (SimConfig) is not streamed in.
+    /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup), OrderFirst = true)]
     public partial struct SimClockSystem : ISystem
     {
@@ -14,6 +17,7 @@ namespace Pit.Sim.Core
         public void OnCreate(ref SystemState state)
         {
             state.RequireForUpdate<SimClock>();
+            state.RequireForUpdate<SimConfig>();
             _events = SystemAPI.QueryBuilder().WithAll<SimEvent>().Build();
         }
 

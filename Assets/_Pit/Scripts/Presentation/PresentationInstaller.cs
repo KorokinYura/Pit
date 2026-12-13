@@ -78,6 +78,7 @@ namespace Pit.Presentation
             builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             // The input actions, shared with the UI.
             builder.RegisterEntryPoint<Controls>().AsSelf();
+            builder.Register<KeyNames>(Lifetime.Singleton);
             builder.RegisterEntryPoint<PresentationLoop>();
             builder.RegisterEntryPoint<WorldInput>();
         }

@@ -10,7 +10,7 @@ using Unity.Entities;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// The group panel: every frame it redraws what changed in the roster and the gold, and it passes the player's clicks on.
+    /// The group panel: every frame it redraws what changed in the roster, and it passes the player's clicks on.
     /// </summary>
     public sealed class GroupPanelController
     {
@@ -19,15 +19,17 @@ namespace Pit.UI.GroupPanel
         private readonly WatchedLocation _watched;
         private readonly WindowStack _windows;
         private readonly Controls _controls;
+        private readonly KeyNames _keys;
         private readonly HiddenEffects _hiddenEffects = new HiddenEffects();
 
-        public GroupPanelController(GroupPanelView view, RosterReader roster, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls)
+        public GroupPanelController(GroupPanelView view, RosterReader roster, WatchedLocation watched, RosterFocus focus, ISimCommandSender commands, WindowStack windows, Controls controls, KeyNames keys)
         {
             _view = view;
             _roster = roster;
             _watched = watched;
             _windows = windows;
             _controls = controls;
+            _keys = keys;
             view.HubAsked = () => commands.ObserveGroup(Entity.Null);
             view.GroupsAsked = ToggleGroups;
             view.GroupClicked = focus.ShowGroup;
@@ -39,6 +41,15 @@ namespace Pit.UI.GroupPanel
 
         private bool CanOpenGroups => _windows.CanOpen(WindowId.Groups);
 
+        /// <summary>Once the input has started: the Groups button's tooltip names its key.</summary>
+        public void NameKeys()
+        {
+            if (_controls.Actions != null)
+            {
+                _view.NameKeys(_keys.Of(_controls.Actions.Ui.OpenGroups));
+            }
+        }
+
         /// <summary>Every frame, after the presentation.</summary>
         public void Refresh()
         {
@@ -49,7 +60,6 @@ namespace Pit.UI.GroupPanel
 
             _view.ShowGroupsButton(CanOpenGroups);
             _view.Draw(_roster.Snapshot, _watched.IsLocation ? _watched.Group : Entity.Null, _hiddenEffects);
-            _view.DrawGold(_roster.Snapshot.Value.Gold);
         }
 
         private void ToggleGroups()

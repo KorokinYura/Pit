@@ -365,6 +365,7 @@ namespace Pit.Tests.Presentation
                     Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(hero), "the hero was selected");
                     Assert.That(container.Resolve<BottomBarReader>().Snapshot.Value.Character, Is.EqualTo(hero), "the bar shows the hero");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.Members[0].Character, Is.EqualTo(hero), "the roster lists the hero");
+                    Assert.That(container.Resolve<ContentFacts>().Skill(new ContentId("battle_cry")), Is.Not.Empty, "the UI read what the skills give");
                     if (readsPanel)
                     {
                         var panel = container.Resolve<GroupPanelView>();

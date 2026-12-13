@@ -14,6 +14,8 @@ namespace Pit.Sim.Items
         public ContentId ItemId;
         /// <summary>The upgraded item's instance entity; Entity.Null for a fresh copy of its template.</summary>
         public Entity Instance;
+        /// <summary>The worn item's lock; it moves with the item between equipment and inventories.</summary>
+        public bool IsLocked;
 
         public bool IsEmpty => ItemId.IsNone;
     }

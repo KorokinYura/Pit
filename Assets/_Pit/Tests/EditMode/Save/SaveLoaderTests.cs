@@ -323,6 +323,47 @@ namespace Pit.Tests.Save
             Assert.That(_serializer.Serialize(reloaded), Is.EqualTo(json));
         }
 
+        /// <summary>A worn item keeps its lock through a save (Yura, 2026-12-12).</summary>
+        [Test]
+        public void RoundTrip_LockedWornItem_StaysLocked()
+        {
+            var save = SaveOf(world =>
+            {
+                var hero = world.Hire("a", "warrior");
+                world.Put(world.EquipmentOf(hero), 0, "iron_sword", 1, isLocked: true);
+                world.Put(world.EquipmentOf(hero), 2, "leather_cap", 1);
+            });
+            Assert.That(save.Characters[0].Equipment.Select(slot => (slot.Slot, slot.IsLocked)), Is.EqualTo(new[] { (0, true), (2, false) }));
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That((equipment[0].ItemId, equipment[0].IsLocked), Is.EqualTo((new ContentId("iron_sword"), true)));
+            Assert.That((equipment[2].ItemId, equipment[2].IsLocked), Is.EqualTo((new ContentId("leather_cap"), false)));
+        }
+
+        /// <summary>A save from before worn items had a lock loads them unlocked, without a warning.</summary>
+        [Test]
+        public void Load_OlderSaveWithoutWornLock_Unlocked()
+        {
+            var save = SaveOf(world => world.Put(world.EquipmentOf(world.Hire("a", "warrior")), 0, "iron_sword", 1, isLocked: true));
+            var olderJson = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                foreach (var slot in character[nameof(CharacterRecord.Equipment)]!.Children<JObject>())
+                {
+                    Assert.That(slot.Remove(nameof(EquipmentSlotRecord.IsLocked)), Is.True);
+                }
+            }
+
+            using var sim = LoadedWorld(olderJson.ToString(), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var worn = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[0];
+            Assert.That((worn.ItemId, worn.IsLocked), Is.EqualTo((new ContentId("iron_sword"), false)));
+        }
+
         [Test]
         public void Load_OlderSaveWithoutCooldowns_EverySkillReady()
         {
@@ -357,6 +398,81 @@ namespace Pit.Tests.Save
             var cooldowns = sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a"));
             Assert.That(cooldowns.Length, Is.EqualTo(1));
             Assert.That(cooldowns[0].ReadyTick, Is.EqualTo(save.Tick + 7));
+        }
+
+        /// <summary>
+        /// Yura, 2026-12-12: a cooldown no skill can have (hours long) is cut to the skill's longest one: the basic attack
+        /// slash (base 10) at the slowest attack speed (MinSpeedPercent 10) waits 100 ticks, battle cry its base 150.
+        /// </summary>
+        [Test]
+        public void Load_CooldownLongerThanSkillAllows_ClampedWithWarning()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 400_000 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 400_000 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
+            Assert.That(report.Warnings, Is.EqualTo(new[]
+            {
+                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("slash")}, longer than the skill's longest of 100; it is loaded as 100.",
+                $"Character 'a' has a cooldown of 400000 ticks for skill {Id("battle_cry")}, longer than the skill's longest of 150; it is loaded as 150.",
+            }));
+        }
+
+        [Test]
+        public void Load_CooldownAtSkillsLongest_KeptExactly()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            var record = save.Characters.Single();
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("slash"), RemainingTicks = 100 });
+            record.Cooldowns.Add(new SkillCooldownRecord { SkillId = Id("battle_cry"), RemainingTicks = 150 });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("a")));
+            Assert.That(editor.GetReadyTick(new ContentId("slash")), Is.EqualTo(save.Tick + 100));
+            Assert.That(editor.GetReadyTick(new ContentId("battle_cry")), Is.EqualTo(save.Tick + 150));
+        }
+
+        /// <summary>
+        /// The shape of Yura's save of 2026-12-12 21:02 as JSON: two characters of a group in a location carry cooldowns of
+        /// about 400,000 ticks (11 hours) for every skill they used, a third waits in the hub without any. After the load
+        /// the field characters' skills are ready within their own cooldowns, so they fight again.
+        /// </summary>
+        [Test]
+        public void Load_SaveWithHoursLongCooldownsInFieldGroup_SkillsReadyWithinOwnCooldown()
+        {
+            var save = SaveOf(world =>
+            {
+                world.Hire("Hero", "warrior");
+                world.SendGroup(world.CreateGroup(world.Hire("Hero 3", "warrior"), world.Hire("Hero 5", "warrior")), "field");
+            });
+            var json = JObject.Parse(_serializer.Serialize(save));
+            foreach (var character in json[nameof(SaveGame.Characters)]!.Children<JObject>())
+            {
+                if ((string)character[nameof(CharacterRecord.Name)]! != "Hero")
+                {
+                    character[nameof(CharacterRecord.Cooldowns)] = JArray.Parse($"[{{\"SkillId\":{Id("slash")},\"RemainingTicks\":399805}},{{\"SkillId\":{Id("battle_cry")},\"RemainingTicks\":405855}}]");
+                }
+            }
+
+            using var sim = LoadedWorld(json.ToString(), out var report);
+
+            Assert.That(report.Warnings, Has.Count.EqualTo(4));
+            foreach (string name in new[] { "Hero 3", "Hero 5" })
+            {
+                var editor = new SkillCooldownEditor(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter(name)));
+                Assert.That(editor.IsReady(new ContentId("slash"), save.Tick + 100), Is.True, name);
+                Assert.That(editor.IsReady(new ContentId("battle_cry"), save.Tick + 150), Is.True, name);
+            }
+
+            Assert.That(sim.EntityManager.GetBuffer<SkillCooldown>(sim.FindCharacter("Hero")).Length, Is.Zero);
         }
 
         [Test]
@@ -910,13 +1026,13 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             var hero = save.Characters[0];
-            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = new ContentId("iron_sword").Value });
+            hero.Equipment.Add(new EquipmentSlotRecord { Slot = 2, ItemId = new ContentId("iron_sword").Value, IsLocked = true });
             hero.Inventory.Add(new ItemSlotRecord { Slot = 99, ItemId = new ContentId("rat_tail").Value, Count = 3, IsLocked = true });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             var stash = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).AsNativeArray().ToArray();
-            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, false) }));
+            Assert.That(stash.Select(slot => (slot.ItemId, slot.Count, slot.IsLocked)), Is.EqualTo(new[] { (new ContentId("rat_tail"), 3, true), (new ContentId("iron_sword"), 1, true) }), "each keeps its lock");
             Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"))[2].IsEmpty, Is.True);
             Assert.That(report.Warnings.Count, Is.EqualTo(2));
         }
@@ -994,15 +1110,51 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world => world.Hire("a", "warrior"));
             save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("great_axe") });
-            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("wooden_shield"), IsLocked = true });
 
             using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
 
             var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
             Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("great_axe")));
             Assert.That(equipment[1].IsEmpty, Is.True);
-            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("wooden_shield")));
-            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(equipment[1].IsLocked, Is.False, "the emptied slot keeps no lock");
+            var stashed = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0];
+            Assert.That((stashed.ItemId, stashed.IsLocked), Is.EqualTo((new ContentId("wooden_shield"), true)), "the shield keeps its lock");
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' holds a two-handed weapon; its off-hand item is moved to the stash." }));
+        }
+
+        /// <summary>A weapon in the off hand of a character that knows no dual-wield skill goes to the stash, not the full bag.</summary>
+        [Test]
+        public void Load_OffHandWeaponWithoutSkill_MovedToStash_Warned()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("iron_sword") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[1].IsEmpty, Is.True);
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(report.Warnings, Is.EqualTo(new[] { "Character 'a' knows no skill for a weapon in the off hand (Dual wield); its off-hand weapon is moved to the stash." }));
+        }
+
+        [Test]
+        public void Load_OffHandWeaponWithSkill_Kept()
+        {
+            var save = SaveOf(world => world.Hire("a", "warrior"));
+            save.Characters[0].LearnedSkills.Add(Id("dual_wield"));
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 0, ItemId = Id("rusty_sword") });
+            save.Characters[0].Equipment.Add(new EquipmentSlotRecord { Slot = 1, ItemId = Id("iron_sword") });
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            var equipment = sim.EntityManager.GetBuffer<EquipmentSlot>(sim.FindCharacter("a"));
+            Assert.That(equipment[0].ItemId, Is.EqualTo(new ContentId("rusty_sword")));
+            Assert.That(equipment[1].ItemId, Is.EqualTo(new ContentId("iron_sword")));
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash).Length, Is.Zero);
+            Assert.That(report.Warnings, Is.Empty);
         }
 
         [Test]

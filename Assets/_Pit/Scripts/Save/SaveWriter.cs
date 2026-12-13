@@ -139,7 +139,13 @@ namespace Pit.Save
                 var equipped = slots[slot];
                 if (!equipped.IsEmpty)
                 {
-                    records.Add(new EquipmentSlotRecord { Slot = slot, ItemId = equipped.ItemId.Value, InstanceId = InstanceIdOf(entities, equipped.Instance) });
+                    records.Add(new EquipmentSlotRecord
+                    {
+                        Slot = slot,
+                        ItemId = equipped.ItemId.Value,
+                        InstanceId = InstanceIdOf(entities, equipped.Instance),
+                        IsLocked = equipped.IsLocked,
+                    });
                 }
             }
         }

@@ -2,6 +2,8 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Skills;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
@@ -18,6 +20,7 @@ namespace Pit.Tests.UI
     public sealed class InventoryControllerTests
     {
         private const int MainHand = 0;
+        private const int OffHand = 1;
         private const int Helmet = 2;
         private const int SecondRing = 7;
 
@@ -257,6 +260,34 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>A scroll dropped on an item enhances nothing.</summary>
+        /// <summary>The off hand lights for a one-handed weapon only where the simulation would take it; a drop there is still sent, so the refusal says why.</summary>
+        [Test]
+        public void Drag_OneHanded_OffHandNotLit_WithoutDualWield_LitWithIt()
+        {
+            Sim.Put(_stage.Bag, 1, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 2, "wooden_shield", 1);
+            var window = _stage.Open();
+
+            _stage.BeginDrag(window.Bag[1]);
+            Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
+            Assert.That(window.Equipment[OffHand].Slot.Lit.enabled, Is.False, "without Dual wield");
+            _stage.DropOn(window.Bag[1], window.Equipment[OffHand].Slot);
+            AssertMoved(_stage.Move(_stage.Bag, 1, "iron_sword", _stage.Worn, OffHand));
+            _stage.Handle(_stage.Sent.Moves[0]);
+            Assert.That(_stage.BarView.RejectionText.text, Is.EqualTo(ItemRefusals.OffHandWeapon));
+            Assert.That(window.Bag[1].Item.Id, Is.EqualTo(_sword), "refused");
+
+            _stage.BeginDrag(window.Bag[2]);
+            Assert.That(window.Equipment[OffHand].Slot.Lit.enabled, Is.True, "a shield");
+            _stage.DropOn(window.Bag[2], window.Bag[2].Slot);
+
+            Sim.EntityManager.GetBuffer<KnownSkill>(_stage.Hero).Add(new KnownSkill { SkillId = new ContentId("dual_wield") });
+            _stage.Tick();
+            _stage.BeginDrag(window.Bag[1]);
+            Assert.That(window.Equipment[OffHand].Slot.Lit.enabled, Is.True, "with Dual wield");
+            Assert.That(window.Equipment[MainHand].Slot.Lit.enabled, Is.True);
+        }
+
         [Test]
         public void DropScrollOnItem_MovesAsItem_MergesOrSwaps()
         {
@@ -370,7 +401,7 @@ namespace Pit.Tests.UI
         }
 
         [Test]
-        public void CardPadlock_TogglesLock_NoneOnEquipment()
+        public void CardPadlock_TogglesLock_InBagAndOnWornItem()
         {
             Sim.Put(_stage.Bag, 3, "iron_sword", 1);
             Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
@@ -388,9 +419,12 @@ namespace Pit.Tests.UI
             card.Lock.Control.onClick.Invoke();
             Assert.That(_stage.Sent.Locks.Last(), Is.EqualTo((_stage.Bag, 3, _sword, false)));
 
+            // A worn item locks too (Yura, 2026-12-12): the request names the equipment slot.
             Click(window.Equipment[Helmet]);
             Assert.That(card.IsOpen, Is.True);
-            Assert.That(card.Lock.gameObject.activeSelf, Is.False);
+            Assert.That(card.Lock.gameObject.activeSelf, Is.True);
+            card.Lock.Control.onClick.Invoke();
+            Assert.That(_stage.Sent.Locks.Last(), Is.EqualTo((_stage.Worn, Helmet, new ContentId("iron_helmet"), true)));
         }
 
         [Test]

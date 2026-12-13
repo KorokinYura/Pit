@@ -93,6 +93,8 @@ namespace Pit.Tests.Support
             content.Skills.Add(new SkillDefinition { Key = "spark", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 20, DamagePercent = 100, Kind = SkillKind.Magic });
             content.Skills.Add(new SkillDefinition { Key = "second_wind", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 300, DamagePercent = 0, HealPercent = 30 });
             content.Skills.Add(new SkillDefinition { Key = "pack_mule", IsPassive = true, InventorySlotBonus = 10 });
+            // Known by no class and learnable by none: a test gives it to a character itself.
+            content.Skills.Add(new SkillDefinition { Key = "dual_wield", IsPassive = true, AllowsDualWield = true });
             content.Skills.Add(new SkillDefinition
             {
                 Key = "toughness",

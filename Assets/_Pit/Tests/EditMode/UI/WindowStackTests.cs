@@ -123,7 +123,7 @@ namespace Pit.Tests.UI
             second.anchoredPosition = new Vector2(395f, -245f);
             var third = Open(_inventory, _other).View.Rect;
             var corner = (_stage.ScreenSize - third.rect.size) / 2f;
-            Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(corner.x, -corner.y)), "wholly on the screen");
+            Assert.That(third.anchoredPosition, Is.EqualTo(new Vector2(corner.x, -corner.y + BarHeight())), "wholly on the screen, above the bar");
         }
 
         [Test]
@@ -549,6 +549,43 @@ namespace Pit.Tests.UI
             Assert.That(Open(_inventory, _hero).View.Rect.anchoredPosition, Is.EqualTo(place));
         }
 
+        /// <summary>
+        /// The shipped inventory's and skills window's sizes on the canvases of 1366x768 (scale 1) and 1920x1080 (scale 2):
+        /// the first opens in the middle and the second cascaded from it, each wholly on the screen and above the bottom bar.
+        /// </summary>
+        [TestCase(1366f, 768f)]
+        [TestCase(960f, 540f)]
+        public void FirstPlace_CenteredAndCascaded_StaysAboveBottomBar(float width, float height)
+        {
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = new Vector2(width, height);
+            SizePrefab(_inventory, new Vector2(424f, 266f));
+            SizePrefab(_skills, new Vector2(380f, 401f));
+
+            var skillsAlone = Open(_skills, _hero).View.Rect;
+            AssertAboveBar(skillsAlone, width, height, "centered");
+            Assert.That(skillsAlone.anchoredPosition.x, Is.Zero, "still in the middle across");
+            _stack.Close(_stack.Open(_skills, _hero));
+
+            var inventory = Open(_inventory, _other).View.Rect;
+            var skills = Open(_skills, _other).View.Rect;
+
+            AssertAboveBar(inventory, width, height, "the inventory");
+            AssertAboveBar(skills, width, height, "the skills window cascaded from it");
+        }
+
+        /// <summary>A window taller than the room over the bar still opens wholly on the screen, its top at the screen's.</summary>
+        [Test]
+        public void FirstPlace_TallerThanRoomOverBar_WhollyOnScreen()
+        {
+            SizePrefab(_inventory, new Vector2(200f, _stage.ScreenSize.y - BarHeight() + 10f));
+
+            var window = Open(_inventory, _hero).View.Rect;
+
+            var (bottom, top) = Span(window);
+            Assert.That(bottom, Is.GreaterThanOrEqualTo(-_stage.ScreenSize.y / 2f - 0.01f));
+            Assert.That(top, Is.LessThanOrEqualTo(_stage.ScreenSize.y / 2f + 0.01f));
+        }
+
         /// <summary>Its size comes back too: a window grown on its last opening starts from the prefab's.</summary>
         [Test]
         public void Reopen_ForCharacterNeverPlaced_NothingElseOpen_OpensCentered()
@@ -683,6 +720,32 @@ namespace Pit.Tests.UI
         private TestWindow Open(WindowId id, Entity character = default)
         {
             return (TestWindow)_stack.Open(id, character);
+        }
+
+        private float BarHeight()
+        {
+            return ((RectTransform)_stage.Config.BottomBarPrefab.transform).rect.height;
+        }
+
+        private void SizePrefab(WindowId id, Vector2 size)
+        {
+            _stage.Config.WindowPrefabs.Single(window => window.Id == id).Prefab.Rect.sizeDelta = size;
+        }
+
+        /// <summary>A window's bottom and top in the windows' layer, whose middle is the screen's.</summary>
+        private (float Bottom, float Top) Span(RectTransform window)
+        {
+            float y = window.localPosition.y;
+            return (y + window.rect.yMin, y + window.rect.yMax);
+        }
+
+        private void AssertAboveBar(RectTransform window, float width, float height, string what)
+        {
+            var (bottom, top) = Span(window);
+            float left = window.localPosition.x + window.rect.xMin;
+            Assert.That(bottom, Is.GreaterThanOrEqualTo(-height / 2f + BarHeight() - 0.01f), $"{what}: above the bar");
+            Assert.That(top, Is.LessThanOrEqualTo(height / 2f + 0.01f), $"{what}: under the screen's top");
+            Assert.That(left >= -width / 2f - 0.01f && left + window.rect.width <= width / 2f + 0.01f, Is.True, $"{what}: wholly across");
         }
 
         /// <summary>Taller by its bottom, as a window that grows keeps its title in place.</summary>

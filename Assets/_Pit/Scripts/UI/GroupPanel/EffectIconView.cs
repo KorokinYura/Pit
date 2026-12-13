@@ -1,3 +1,4 @@
+using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
@@ -8,7 +9,7 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// One buff or debuff beside a member, with its name and the time left in the tooltip. It takes the
+    /// One buff or debuff beside a member, with its name, what it does and the time left in the tooltip. It takes the
     /// clicks on it and does nothing, or they would reach the group's frame, its parent.
     /// </summary>
     public sealed class EffectIconView : PointerTip, IPointerClickHandler
@@ -22,13 +23,15 @@ namespace Pit.UI.GroupPanel
         public Sprite Debuff = null!;
 
         private ContentAssetIndex _assets = null!;
+        private ContentFacts _facts = null!;
         private RosterEffect _drawn;
 
         /// <summary>Once, before the first draw.</summary>
         /// <param name="beside">The rect the tooltip stands right of.</param>
-        public void Attach(ContentAssetIndex assets, Tooltip tooltip, RectTransform beside)
+        public void Attach(ContentAssetIndex assets, ContentFacts facts, Tooltip tooltip, RectTransform beside)
         {
             _assets = assets;
+            _facts = facts;
             Wire(tooltip, beside);
             Frame.sprite = Buff;
             Icon.enabled = false;
@@ -69,13 +72,21 @@ namespace Pit.UI.GroupPanel
         {
         }
 
-        protected override bool TryDescribe(out string name, out string description)
+        protected override bool TryDescribe(out string name, StringBuilder body)
         {
             name = _assets.EffectName(_drawn.Id);
-            string about = _assets.EffectDescription(_drawn.Id);
-            string time = $"{_drawn.SecondsLeft} s left";
-            description = about.Length > 0 ? $"{about}\n{time}" : time;
+            AddLine(body, _assets.EffectDescription(_drawn.Id));
+            AddLine(body, _facts.Effect(_drawn.Id));
+            default(NumberText).AppendWhole(body, _drawn.SecondsLeft).Append(" s left");
             return true;
+        }
+
+        private void AddLine(StringBuilder body, string line)
+        {
+            if (line.Length > 0)
+            {
+                body.Append(line).Append('\n');
+            }
         }
     }
 }

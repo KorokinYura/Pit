@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 
 namespace Pit.UI.Common
@@ -16,6 +17,14 @@ namespace Pit.UI.Common
             Say(name, description);
         }
 
+        /// <summary>Once, before it is shown.</summary>
+        /// <param name="side">Where the tooltip stands to <paramref name="by"/>.</param>
+        public void Attach(Tooltip tooltip, string name, string description, TipSide side, RectTransform by)
+        {
+            Wire(tooltip, side, by);
+            Say(name, description);
+        }
+
         public void Say(string name, string description)
         {
             _name = name;
@@ -23,10 +32,10 @@ namespace Pit.UI.Common
             Refresh();
         }
 
-        protected override bool TryDescribe(out string name, out string description)
+        protected override bool TryDescribe(out string name, StringBuilder body)
         {
             name = _name;
-            description = _description;
+            body.Append(_description);
             return true;
         }
     }

@@ -307,7 +307,7 @@ namespace Pit.Tests.Items
             var sword = containers.Get(equipment, 0);
             Assert.That(sword.ItemId, Is.EqualTo(Sword));
             Assert.That(sword.Count, Is.EqualTo(1));
-            Assert.That(sword.IsLocked, Is.False, "equipping drops the lock");
+            Assert.That(sword.IsLocked, Is.True, "the lock moves with the item");
             Assert.That(sim.EntityManager.GetBuffer<EquipmentSlot>(hero)[0].Kind, Is.EqualTo(EquipmentSlotKind.MainHand));
             var tail = containers.Get(inventory, 2);
             Assert.That(tail.ItemId, Is.EqualTo(Tail));

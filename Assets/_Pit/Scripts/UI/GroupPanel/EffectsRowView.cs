@@ -21,6 +21,7 @@ namespace Pit.UI.GroupPanel
         private readonly List<EffectIconView> _icons = new List<EffectIconView>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
+        private ContentFacts _facts = null!;
         private Tooltip _tooltip = null!;
         private int _shown;
         private int _more;
@@ -35,10 +36,11 @@ namespace Pit.UI.GroupPanel
         public RectTransform Rect => (RectTransform)transform;
 
         /// <summary>Once, before the first draw.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip)
+        public void Attach(UiConfig config, ContentAssetIndex assets, ContentFacts facts, Tooltip tooltip)
         {
             _config = config;
             _assets = assets;
+            _facts = facts;
             _tooltip = tooltip;
             More.color = config.DigitColor;
             More.gameObject.SetActive(false);
@@ -102,7 +104,7 @@ namespace Pit.UI.GroupPanel
         private void MakeIcon()
         {
             var icon = Instantiate(Template, Template.transform.parent, false);
-            icon.Attach(_assets, _tooltip, Rect);
+            icon.Attach(_assets, _facts, _tooltip, Rect);
             var rect = (RectTransform)icon.transform;
             rect.anchoredPosition = new Vector2(_icons.Count * _config.EffectIconPitch, rect.anchoredPosition.y);
             _icons.Add(icon);
