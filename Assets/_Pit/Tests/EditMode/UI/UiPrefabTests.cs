@@ -20,8 +20,10 @@ using Pit.UI.Stats;
 using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
+using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Pit.Tests.UI
@@ -264,6 +266,43 @@ namespace Pit.Tests.UI
             Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
             Assert.That(view.Scroll.viewport.rect.height, Is.EqualTo((int)manifest["list"]!["visibleRows"]! * view.Pitch));
             Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
+        }
+
+        /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>
+        [Test]
+        public void Prefabs_OneTooltipPerObject()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var child in prefab.GetComponentsInChildren<Transform>(true))
+                {
+                    Assert.That(child.GetComponents<PointerTip>(), Has.Length.LessThanOrEqualTo(1), $"{prefab.name}/{child.name}");
+                }
+            }
+        }
+
+        /// <summary>Every tooltip of every shipped window, made by its factory, and of the bars and the panel is attached: hovering it throws nothing.</summary>
+        [Test]
+        public void Windows_EveryTipHovered_ThrowsNothing()
+        {
+            using var stage = new InventoryStage(hasEnhancement: true);
+            var windows = new (WindowId, Entity)[]
+            {
+                (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
+                (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null),
+            };
+            Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
+
+            foreach (var (id, character) in windows)
+            {
+                stage.Panel.Windows.Open(id, character);
+                stage.Refresh();
+                foreach (var tip in stage.Panel.Ui.Canvas.GetComponentsInChildren<PointerTip>())
+                {
+                    Assert.DoesNotThrow(() => tip.OnPointerEnter(new PointerEventData(null)), $"{id}: {tip.transform.parent.name}/{tip.name}");
+                    tip.Leave();
+                }
+            }
         }
 
         /// <summary>The title moves the window, and the close button doesn't.</summary>
