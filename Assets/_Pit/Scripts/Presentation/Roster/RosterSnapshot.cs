@@ -94,6 +94,15 @@ namespace Pit.Presentation.Roster
             return !TryFindMember(character, out var group, out _) || group.IsInHub;
         }
 
+        /// <summary>
+        /// A living character not out in a location: one that can take a hub action (a buy into its bag, a stash item sent to
+        /// it). False for none.
+        /// </summary>
+        public bool TryFindLivingInHub(Entity character, out RosterCharacter found)
+        {
+            return TryFindCharacter(character, out found) && !found.IsDead && IsInHub(character);
+        }
+
         public bool HasDead(in RosterGroup group)
         {
             for (int i = 0; i < group.MemberCount; i++)

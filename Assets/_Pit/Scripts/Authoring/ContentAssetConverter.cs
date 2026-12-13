@@ -29,6 +29,8 @@ namespace Pit.Authoring
             var content = new ContentDefinitions();
             // Villagers are checked against the appearance asset, which may come later in the catalog.
             var villagerLocations = new List<LocationAsset>();
+            // The hub's shop is checked against the catalog's shops, which may come later.
+            var shopLocations = new List<LocationAsset>();
             AppearanceAsset? appearanceAsset = null;
             for (int i = 0; i < assets.Count; i++)
             {
@@ -60,6 +62,12 @@ namespace Pit.Authoring
                             villagerLocations.Add(location);
                         }
 
+                        // Unity's null check: it also catches a reference to a deleted asset.
+                        if (location.Shop != null)
+                        {
+                            shopLocations.Add(location);
+                        }
+
                         break;
                     case ShopAsset shop:
                         content.Shops.Add(new ShopDefinition { Key = shop.name, Items = KeysOf(shop.Items) });
@@ -89,6 +97,11 @@ namespace Pit.Authoring
             foreach (var location in villagerLocations)
             {
                 CheckLooks(location, appearanceAsset);
+            }
+
+            foreach (var location in shopLocations)
+            {
+                CheckShop(location, assets);
             }
 
             return content;
@@ -284,6 +297,29 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        /// <summary>
+        /// Only the hub names a shop (presentation opens it from the hub's shop building; it is never baked), and the catalog
+        /// lists a shop of its key, so the simulation knows its id.
+        /// </summary>
+        private void CheckShop(LocationAsset location, IReadOnlyList<ScriptableObject> assets)
+        {
+            if (!location.IsHub)
+            {
+                throw new ArgumentException($"Location '{location.name}' names a shop, but only the hub's shop building opens one; clear its Shop.", nameof(location));
+            }
+
+            // By key, as the simulation finds a shop: a copy of the catalog names the original's shop.
+            for (int i = 0; i < assets.Count; i++)
+            {
+                if (assets[i] is ShopAsset shop && shop.name == location.Shop!.name)
+                {
+                    return;
+                }
+            }
+
+            throw new ArgumentException($"Location '{location.name}' names the shop '{location.Shop!.name}', which the catalog doesn't list; add it to the catalog.", nameof(location));
         }
 
         /// <summary>

@@ -31,6 +31,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
+using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Windowing;
@@ -179,6 +180,16 @@ namespace Pit.Tests.Presentation
         public void StashFrame_LeavesStateHash()
         {
             Assert.That(RunStash(withReads: true), Is.EqualTo(RunStash(withReads: false)));
+        }
+
+        /// <summary>
+        /// The shop window in the hub view, its three tabs shown in turn and scrolled every frame, the Sell tab searched,
+        /// with many stash items and a sale to buy back, while a group fights in the field: nothing changes.
+        /// </summary>
+        [Test]
+        public void ShopFrame_LeavesStateHash()
+        {
+            Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
         }
 
         [Test]
@@ -448,6 +459,72 @@ namespace Pit.Tests.Presentation
                 var enhancement = stage.Canvas.GetComponentInChildren<EnhancementView>();
                 Assert.That(enhancement.Frame.Title.text, Is.EqualTo("Enhance: Stash"));
                 Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "a stash sword in its place");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunShop(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            sim.CreateGroup(sim.Hire("resting", "warrior"));
+            sim.Observe(Entity.Null);
+            var stash = sim.InventoryOf(sim.Stash);
+            for (int i = 0; i < 500; i++)
+            {
+                sim.Put(stash, i, i % 3 == 0 ? "iron_sword" : i % 3 == 1 ? "rat_tail" : "weapon_scroll", 1 + i % 4);
+            }
+
+            sim.Sell(1, "rat_tail");
+            ShopView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    container.Resolve<WindowStack>().Open(WindowId.Shop);
+                }
+                else if (tick == 1)
+                {
+                    view = stage.Canvas.GetComponentInChildren<ShopView>();
+                }
+                else if (view != null)
+                {
+                    var tab = (ShopTab)(tick / 50 % 3);
+                    if (view.Tab != tab)
+                    {
+                        view.Tabs[(int)tab].onClick.Invoke();
+                        view.Search.Field.text = tab == ShopTab.Sell ? "SWORD" : "";
+                    }
+
+                    var content = view.Scroll.content;
+                    content.anchoredPosition = new Vector2(0f, tick % 7 * view.Pitch);
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
+                Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
+                Assert.That(view!.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(0), "and drew its rows");
             }
 
             return new SimStateHasher().Hash(sim);

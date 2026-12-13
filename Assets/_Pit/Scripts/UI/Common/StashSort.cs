@@ -1,4 +1,4 @@
-namespace Pit.UI.Stash
+namespace Pit.UI.Common
 {
     /// <summary>What the stash window orders its items by first; ties go by the others in this order, then by the stash slot.</summary>
     public enum StashSort

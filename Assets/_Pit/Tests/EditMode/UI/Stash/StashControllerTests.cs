@@ -5,6 +5,7 @@ using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Pit.UI.Enhancing;
 using Pit.UI.Inventory;
+using Pit.UI.Common;
 using Pit.UI.Stash;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -410,7 +411,7 @@ namespace Pit.Tests.UI.Stash
         [Test]
         public void StorehouseClickedWhileOpen_ComesToFront()
         {
-            var buildings = new BuildingWindows(_stage.Panel.Windows);
+            var buildings = new BuildingWindows(_stage.Panel.Windows, _stage.Panel.Assets);
             buildings.Open(BuildingKind.Storehouse);
             _stage.Refresh();
             var stash = _stage.Panel.Ui.Canvas.GetComponentsInChildren<StashView>().Single();

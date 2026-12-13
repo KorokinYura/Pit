@@ -7,7 +7,7 @@ using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Tests.Support;
-using Pit.UI.Stash;
+using Pit.UI.Common;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.TestTools.Constraints;

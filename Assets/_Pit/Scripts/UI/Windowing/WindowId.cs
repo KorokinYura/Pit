@@ -10,5 +10,6 @@ namespace Pit.UI.Windowing
         Groups = 40,
         Enhancement = 50,
         Stash = 60,
+        Shop = 70,
     }
 }

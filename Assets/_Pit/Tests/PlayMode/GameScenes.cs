@@ -118,9 +118,11 @@ namespace Pit.Tests.PlayMode
                     Assert.That(watched.IsLocation, Is.False, $"the wiped-out group was recalled to the hub within {RecallSeconds} s");
                 }
 
-                container.Resolve<QuickStart>().Start();
+                var quickStart = container.Resolve<QuickStart>();
+                quickStart.Start();
                 float deadline = Time.realtimeSinceStartup + EntrySeconds;
-                while (!watched.IsLocation && Time.realtimeSinceStartup < deadline)
+                // Until Quick start is done too: a watch it has yet to send would move a test's later watch away.
+                while ((!watched.IsLocation || quickStart.IsRunning) && Time.realtimeSinceStartup < deadline)
                 {
                     yield return null;
                 }

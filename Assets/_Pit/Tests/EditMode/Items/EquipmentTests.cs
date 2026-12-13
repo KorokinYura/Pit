@@ -95,6 +95,16 @@ namespace Pit.Tests.Items
             Assert.That(fit.IsScrollFor(1, ScrollCategory.None, 1, EquipmentType.Ring), Is.False, "jewelry takes none");
         }
 
+        /// <summary>Only main-slot equipment has a rank: what the item card, the shop's groups and its kind line ask.</summary>
+        [Test]
+        public void HasRank_MainSlotEquipmentOnly()
+        {
+            var fit = default(EquipmentFit);
+            Assert.That(fit.HasRank(ItemKind.Equipment, EquipmentType.OneHandedWeapon), Is.True);
+            Assert.That(fit.HasRank(ItemKind.Equipment, EquipmentType.Ring), Is.False, "jewelry");
+            Assert.That(fit.HasRank(ItemKind.Scroll, EquipmentType.OneHandedWeapon), Is.False, "not equipment, whatever its type field says");
+        }
+
         /// <summary>The cloak is main-slot equipment like the other drawn slots: ranked, enhanced with armor scrolls [builder].</summary>
         [Test]
         public void Cloak_IsMain_CanHaveRankAndEnhancement()

@@ -10,6 +10,7 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Inventory;
+using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -82,6 +83,15 @@ namespace Pit.Tests.Support
             Panel.Windows.Open(WindowId.Stash);
             Refresh();
             return Panel.Ui.Canvas.GetComponentsInChildren<StashView>().Single();
+        }
+
+        /// <summary>The shop window, opened if it isn't, and the frame that fills it.</summary>
+        public ShopView OpenShop()
+        {
+            Panel.Refresh();
+            Panel.Windows.Open(WindowId.Shop);
+            Refresh();
+            return Panel.Ui.Canvas.GetComponentsInChildren<ShopView>().Single();
         }
 
         /// <summary>The grid's slot that shows a stash slot now.</summary>

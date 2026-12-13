@@ -29,7 +29,6 @@ namespace Pit.UI.Stash
     {
         /// <summary>A target slot the simulation picks.</summary>
         private const int AnySlot = -1;
-        private const string SelectFirst = "Select a character in the village";
 
         private readonly StashView _view;
         private readonly StashReader _reader;
@@ -166,8 +165,7 @@ namespace Pit.UI.Stash
         private bool TryFindTaker(out Entity taker, out RosterCharacter character)
         {
             taker = _selection.Selected;
-            var roster = _roster.Snapshot.Value;
-            return roster.TryFindCharacter(taker, out character) && !character.IsDead && roster.IsInHub(taker);
+            return _roster.Snapshot.Value.TryFindLivingInHub(taker, out character);
         }
 
         /// <summary>The bag a Shift+click sends to, for the card ("Aldric's bag"); empty while none is.</summary>
@@ -207,7 +205,7 @@ namespace Pit.UI.Stash
 
             if (!TryFindTaker(out var taker, out _))
             {
-                Say(SelectFirst);
+                Say(VillageLines.SelectFirst);
                 return;
             }
 

@@ -20,6 +20,7 @@ using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
@@ -84,7 +85,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -151,6 +152,8 @@ namespace Pit.Tests.Support
         public RecordingGroupSender GroupOrders { get; } = new RecordingGroupSender();
 
         public RecordingItemSender Items { get; } = new RecordingItemSender();
+
+        public RecordingShopSender Shops { get; } = new RecordingShopSender();
 
         public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
 
@@ -256,6 +259,11 @@ namespace Pit.Tests.Support
         private StashWindowFactory CreateStashFactory()
         {
             return new StashWindowFactory(Stash, StashOrder, Watched, Selection, Roster, ItemOrders, Assets, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, Choice, Controls);
+        }
+
+        private ShopWindowFactory CreateShopFactory()
+        {
+            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, Watched, Selection, Roster, Shops, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

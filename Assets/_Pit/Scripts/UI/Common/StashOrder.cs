@@ -6,11 +6,13 @@ using Pit.Sim.Content;
 using Unity.Collections;
 using Unity.Profiling;
 
-namespace Pit.UI.Stash
+namespace Pit.UI.Common
 {
     /// <summary>
-    /// The order the stash window shows the stash's items in, and which of them its search finds: only the window's, the
-    /// stash's slots don't move. Searched and sorted again only when the stash's snapshot, the sort or the search changed.
+    /// The order the stash window and the shop's Sell tab show the stash's items in, and which of them a search finds: only
+    /// the window's, the stash's slots don't move. One, shared by the two global windows (one is open at a time), each opening
+    /// resetting it: <c>WindowStack.Open</c> makes the new window (its factory resets the order) before it closes the old one,
+    /// so a window's Close must leave the order alone. Searched and sorted again only when the stash's snapshot, the sort or the search changed.
     /// Each shown item gets one number holding its kind, rank, rarity and name's place among the content's names in the
     /// sort's order and then its place in the snapshot (the stash slot's order), so each compare is one compare of
     /// numbers, sorted by Collections' sort (Array.Sort allocates); the keys' list only grows.

@@ -11,7 +11,7 @@ using Unity.Entities;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// Buys items from a shop into an inventory in the hub (a character's or the stash) for Price × Count gold. An
+    /// Buys items from a shop into an inventory in the hub (a character's or the stash) for EconomyRules.CalculateBuyPrice. An
     /// unknown shop, an item it doesn't sell, a bad count, a target outside the hub, dead or not an inventory, too little gold
     /// or room is rejected with gold and containers untouched. Requests are applied in an order derived from their content.
     /// </summary>
@@ -27,6 +27,7 @@ namespace Pit.Sim.Economy
             _requests = SystemAPI.QueryBuilder().WithAll<BuyItemRequest>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
+            state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
         }
 
@@ -36,6 +37,7 @@ namespace Pit.Sim.Economy
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
+            var economy = SystemAPI.GetSingleton<EconomyRules>();
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
             var containers = new ItemContainers(
                 SystemAPI.GetBufferLookup<InventorySlot>(),
@@ -72,7 +74,7 @@ namespace Pit.Sim.Economy
                     continue;
                 }
 
-                long cost = (long)content.Value.Items[itemIndex].Price * request.Count;
+                long cost = economy.CalculateBuyPrice(content.Value.Items[itemIndex].Price, request.Count);
                 if (wallet.Gold < cost)
                 {
                     rejections.Reject("Not enough gold.");

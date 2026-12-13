@@ -147,6 +147,27 @@ namespace Pit.Tests.Presentation
             Assert.That(Snapshot.Groups[0].LocationName, Is.EqualTo("Old arena"));
         }
 
+        /// <summary>The one read of "a character that can take a hub action": the shop's Into and the stash's Shift+click.</summary>
+        [Test]
+        public void TryFindLivingInHub_AliveAndNotOutInALocation()
+        {
+            var pooled = Hire("pooled");
+            var hubMember = Hire("member");
+            _sim.CreateGroup(hubMember);
+            var away = Hire("away");
+            _sim.SendGroup(_sim.CreateGroup(away), "arena");
+            var fallen = Hire("fallen");
+            _sim.EntityManager.SetComponentEnabled<Fallen>(fallen, true);
+            Read();
+
+            Assert.That(Snapshot.TryFindLivingInHub(pooled, out var found), Is.True, "in the pool");
+            Assert.That(found.Character, Is.EqualTo(pooled));
+            Assert.That(Snapshot.TryFindLivingInHub(hubMember, out _), Is.True, "in a group in the hub");
+            Assert.That(Snapshot.TryFindLivingInHub(away, out _), Is.False, "out in a location");
+            Assert.That(Snapshot.TryFindLivingInHub(fallen, out _), Is.False, "dead");
+            Assert.That(Snapshot.TryFindLivingInHub(Entity.Null, out _), Is.False, "none");
+        }
+
         [Test]
         public void FallenMember_DeadZeroHealth()
         {
