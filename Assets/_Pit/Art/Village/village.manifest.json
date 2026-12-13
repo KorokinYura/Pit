@@ -1,0 +1,2006 @@
+{
+ "field": {
+  "fence": {
+   "file": "../Placeholders/fence.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32.0,
+    16
+   ]
+  },
+  "fence_y": {
+   "file": "../Placeholders/fence_y.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32.0,
+    16
+   ]
+  },
+  "fence_broken": {
+   "file": "../Placeholders/fence_broken.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32.0,
+    16
+   ]
+  },
+  "fence_y_broken": {
+   "file": "../Placeholders/fence_y_broken.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32.0,
+    16
+   ]
+  },
+  "fence_post": {
+   "file": "../Placeholders/fence_post.png",
+   "w": 64,
+   "h": 72,
+   "pivot": [
+    32.0,
+    16
+   ]
+  },
+  "log": {
+   "file": "../Placeholders/log.png",
+   "w": 88,
+   "h": 60,
+   "pivot": [
+    44.0,
+    16
+   ]
+  },
+  "stump": {
+   "file": "../Placeholders/stump.png",
+   "w": 64,
+   "h": 64,
+   "pivot": [
+    32.0,
+    16
+   ]
+  }
+ },
+ "version": 1,
+ "cell": [
+  64,
+  32
+ ],
+ "foot": 16,
+ "buildings": {
+  "tavern": {
+   "footprint": [
+    5,
+    4
+   ],
+   "kind": "Tavern",
+   "sheet": "Buildings/tavern.png",
+   "w": 311,
+   "h": 271,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      271
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ],
+     "hover_rect": [
+      311,
+      0,
+      60,
+      271
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ],
+     "hover_rect": [
+      371,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ],
+     "hover_rect": [
+      403,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ],
+     "hover_rect": [
+      435,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ],
+     "hover_rect": [
+      467,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ],
+     "hover_rect": [
+      499,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s06",
+     "rect": [
+      220,
+      0,
+      32,
+      271
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ],
+     "hover_rect": [
+      531,
+      0,
+      32,
+      271
+     ]
+    },
+    {
+     "name": "s07",
+     "rect": [
+      252,
+      0,
+      59,
+      271
+     ],
+     "pivot": [
+      16,
+      90
+     ],
+     "cell": [
+      4,
+      0
+     ],
+     "hover_rect": [
+      563,
+      0,
+      59,
+      271
+     ]
+    }
+   ]
+  },
+  "shop": {
+   "footprint": [
+    4,
+    3
+   ],
+   "kind": "Shop",
+   "sheet": "Buildings/shop.png",
+   "w": 247,
+   "h": 207,
+   "front_corner": [
+    108,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      207
+     ],
+     "pivot": [
+      44,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ],
+     "hover_rect": [
+      247,
+      0,
+      60,
+      207
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      207
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ],
+     "hover_rect": [
+      307,
+      0,
+      32,
+      207
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      207
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ],
+     "hover_rect": [
+      339,
+      0,
+      32,
+      207
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      207
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ],
+     "hover_rect": [
+      371,
+      0,
+      32,
+      207
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      207
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ],
+     "hover_rect": [
+      403,
+      0,
+      32,
+      207
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      59,
+      207
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ],
+     "hover_rect": [
+      435,
+      0,
+      59,
+      207
+     ]
+    }
+   ]
+  },
+  "storehouse": {
+   "footprint": [
+    5,
+    4
+   ],
+   "kind": "Storehouse",
+   "sheet": "Buildings/storehouse.png",
+   "w": 311,
+   "h": 247,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      247
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ],
+     "hover_rect": [
+      311,
+      0,
+      60,
+      247
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ],
+     "hover_rect": [
+      371,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ],
+     "hover_rect": [
+      403,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ],
+     "hover_rect": [
+      435,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ],
+     "hover_rect": [
+      467,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ],
+     "hover_rect": [
+      499,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s06",
+     "rect": [
+      220,
+      0,
+      32,
+      247
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ],
+     "hover_rect": [
+      531,
+      0,
+      32,
+      247
+     ]
+    },
+    {
+     "name": "s07",
+     "rect": [
+      252,
+      0,
+      59,
+      247
+     ],
+     "pivot": [
+      16,
+      90
+     ],
+     "cell": [
+      4,
+      0
+     ],
+     "hover_rect": [
+      563,
+      0,
+      59,
+      247
+     ]
+    }
+   ]
+  },
+  "forge": {
+   "footprint": [
+    4,
+    3
+   ],
+   "kind": "Forge",
+   "sheet": "Buildings/forge.png",
+   "w": 247,
+   "h": 205,
+   "front_corner": [
+    108,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      205
+     ],
+     "pivot": [
+      44,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ],
+     "hover_rect": [
+      247,
+      0,
+      60,
+      205
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      205
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ],
+     "hover_rect": [
+      307,
+      0,
+      32,
+      205
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      205
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ],
+     "hover_rect": [
+      339,
+      0,
+      32,
+      205
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      205
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ],
+     "hover_rect": [
+      371,
+      0,
+      32,
+      205
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      205
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ],
+     "hover_rect": [
+      403,
+      0,
+      32,
+      205
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      59,
+      205
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ],
+     "hover_rect": [
+      435,
+      0,
+      59,
+      205
+     ]
+    }
+   ]
+  },
+  "house_a": {
+   "footprint": [
+    3,
+    3
+   ],
+   "kind": "None",
+   "sheet": "Buildings/house_a.png",
+   "w": 215,
+   "h": 177,
+   "front_corner": [
+    108,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      177
+     ],
+     "pivot": [
+      44,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      177
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      177
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      177
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      59,
+      177
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    }
+   ]
+  },
+  "house_b": {
+   "footprint": [
+    4,
+    3
+   ],
+   "kind": "None",
+   "sheet": "Buildings/house_b.png",
+   "w": 247,
+   "h": 199,
+   "front_corner": [
+    108,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      199
+     ],
+     "pivot": [
+      44,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      199
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      59,
+      199
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ]
+    }
+   ]
+  },
+  "house_c": {
+   "footprint": [
+    3,
+    4
+   ],
+   "kind": "None",
+   "sheet": "Buildings/house_c.png",
+   "w": 247,
+   "h": 193,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      193
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      193
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      193
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      193
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      193
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      59,
+      193
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    }
+   ]
+  },
+  "house_d": {
+   "footprint": [
+    4,
+    4
+   ],
+   "kind": "None",
+   "sheet": "Buildings/house_d.png",
+   "w": 279,
+   "h": 241,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      241
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      241
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      241
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      241
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      241
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      32,
+      241
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "name": "s06",
+     "rect": [
+      220,
+      0,
+      59,
+      241
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ]
+    }
+   ]
+  },
+  "barn": {
+   "footprint": [
+    6,
+    4
+   ],
+   "kind": "None",
+   "sheet": "Buildings/barn.png",
+   "w": 343,
+   "h": 265,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      265
+     ],
+     "pivot": [
+      44,
+      74
+     ],
+     "cell": [
+      0,
+      3
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      124,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      156,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s05",
+     "rect": [
+      188,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    },
+    {
+     "name": "s06",
+     "rect": [
+      220,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      74
+     ],
+     "cell": [
+      3,
+      0
+     ]
+    },
+    {
+     "name": "s07",
+     "rect": [
+      252,
+      0,
+      32,
+      265
+     ],
+     "pivot": [
+      16,
+      90
+     ],
+     "cell": [
+      4,
+      0
+     ]
+    },
+    {
+     "name": "s08",
+     "rect": [
+      284,
+      0,
+      59,
+      265
+     ],
+     "pivot": [
+      16,
+      106
+     ],
+     "cell": [
+      5,
+      0
+     ]
+    }
+   ]
+  },
+  "shed_a": {
+   "footprint": [
+    2,
+    2
+   ],
+   "kind": "None",
+   "sheet": "Buildings/shed_a.png",
+   "w": 151,
+   "h": 125,
+   "front_corner": [
+    76,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      125
+     ],
+     "pivot": [
+      44,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      125
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      59,
+      125
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "shed_b": {
+   "footprint": [
+    2,
+    2
+   ],
+   "kind": "None",
+   "sheet": "Buildings/shed_b.png",
+   "w": 151,
+   "h": 125,
+   "front_corner": [
+    76,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      60,
+      125
+     ],
+     "pivot": [
+      44,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      60,
+      0,
+      32,
+      125
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      92,
+      0,
+      59,
+      125
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "windmill": {
+   "footprint": [
+    3,
+    3
+   ],
+   "kind": "None",
+   "sheet": "Buildings/windmill.png",
+   "w": 250,
+   "h": 293,
+   "front_corner": [
+    140,
+    10
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      92,
+      293
+     ],
+     "pivot": [
+      76,
+      58
+     ],
+     "cell": [
+      0,
+      2
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      92,
+      0,
+      32,
+      293
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      0,
+      1
+     ]
+    },
+    {
+     "name": "s02",
+     "rect": [
+      124,
+      0,
+      32,
+      293
+     ],
+     "pivot": [
+      16,
+      26
+     ],
+     "cell": [
+      0,
+      0
+     ]
+    },
+    {
+     "name": "s03",
+     "rect": [
+      156,
+      0,
+      32,
+      293
+     ],
+     "pivot": [
+      16,
+      42
+     ],
+     "cell": [
+      1,
+      0
+     ]
+    },
+    {
+     "name": "s04",
+     "rect": [
+      188,
+      0,
+      62,
+      293
+     ],
+     "pivot": [
+      16,
+      58
+     ],
+     "cell": [
+      2,
+      0
+     ]
+    }
+   ]
+  },
+  "quest_board": {
+   "footprint": [
+    2,
+    1
+   ],
+   "kind": "QuestBoard",
+   "sheet": "Buildings/quest_board.png",
+   "w": 96,
+   "h": 98,
+   "front_corner": [
+    30.0,
+    -3.0
+   ],
+   "strips": [
+    {
+     "name": "s00",
+     "rect": [
+      0,
+      0,
+      46,
+      98
+     ],
+     "pivot": [
+      30.0,
+      13.0
+     ],
+     "cell": [
+      0,
+      0
+     ],
+     "hover_rect": [
+      96,
+      0,
+      46,
+      98
+     ]
+    },
+    {
+     "name": "s01",
+     "rect": [
+      46,
+      0,
+      50,
+      98
+     ],
+     "pivot": [
+      16.0,
+      29.0
+     ],
+     "cell": [
+      1,
+      0
+     ],
+     "hover_rect": [
+      142,
+      0,
+      50,
+      98
+     ]
+    }
+   ]
+  }
+ },
+ "objects": {
+  "well": {
+   "file": "Objects/well.png",
+   "w": 80,
+   "h": 91,
+   "pivot": [
+    41.0,
+    16.0
+   ],
+   "layer": "Walls"
+  },
+  "cart": {
+   "file": "Objects/cart.png",
+   "w": 89,
+   "h": 63,
+   "pivot": [
+    48.0,
+    25.0
+   ],
+   "layer": "Walls"
+  },
+  "barrels": {
+   "file": "Objects/barrels.png",
+   "w": 53,
+   "h": 38,
+   "pivot": [
+    25.0,
+    14.0
+   ],
+   "layer": "Walls"
+  },
+  "crates": {
+   "file": "Objects/crates.png",
+   "w": 55,
+   "h": 46,
+   "pivot": [
+    25.0,
+    15.0
+   ],
+   "layer": "Walls"
+  },
+  "haystack": {
+   "file": "Objects/haystack.png",
+   "w": 78,
+   "h": 57,
+   "pivot": [
+    37.0,
+    23.0
+   ],
+   "layer": "Walls"
+  },
+  "woodpile": {
+   "file": "Objects/woodpile.png",
+   "w": 67,
+   "h": 50,
+   "pivot": [
+    33.0,
+    18.0
+   ],
+   "layer": "Walls"
+  },
+  "lantern_post": {
+   "file": "Objects/lantern_post.png",
+   "w": 24,
+   "h": 55,
+   "pivot": [
+    7.0,
+    5.0
+   ],
+   "layer": "Walls"
+  },
+  "bench": {
+   "file": "Objects/bench.png",
+   "w": 44,
+   "h": 32,
+   "pivot": [
+    22.0,
+    12.0
+   ],
+   "layer": "Walls"
+  },
+  "anvil": {
+   "file": "Objects/anvil.png",
+   "w": 31,
+   "h": 34,
+   "pivot": [
+    14.0,
+    9.0
+   ],
+   "layer": "Walls"
+  },
+  "garden_row": {
+   "file": "Objects/garden_row.png",
+   "w": 64,
+   "h": 48,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Decor"
+  },
+  "flower_bed": {
+   "file": "Objects/flower_bed.png",
+   "w": 51,
+   "h": 31,
+   "pivot": [
+    25.0,
+    15.0
+   ],
+   "layer": "Decor"
+  }
+ },
+ "ground": {
+  "cobble": {
+   "file": "Ground/cobble.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_00": {
+   "file": "Ground/cobble_blend_00.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_01": {
+   "file": "Ground/cobble_blend_01.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_02": {
+   "file": "Ground/cobble_blend_02.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_03": {
+   "file": "Ground/cobble_blend_03.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_04": {
+   "file": "Ground/cobble_blend_04.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_05": {
+   "file": "Ground/cobble_blend_05.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_06": {
+   "file": "Ground/cobble_blend_06.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_07": {
+   "file": "Ground/cobble_blend_07.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_08": {
+   "file": "Ground/cobble_blend_08.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_09": {
+   "file": "Ground/cobble_blend_09.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_10": {
+   "file": "Ground/cobble_blend_10.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_11": {
+   "file": "Ground/cobble_blend_11.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_12": {
+   "file": "Ground/cobble_blend_12.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_13": {
+   "file": "Ground/cobble_blend_13.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_14": {
+   "file": "Ground/cobble_blend_14.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  },
+  "cobble_blend_15": {
+   "file": "Ground/cobble_blend_15.png",
+   "w": 64,
+   "h": 32,
+   "pivot": [
+    32,
+    16
+   ],
+   "layer": "Ground"
+  }
+ },
+ "notes": "Buildings: one sheet each (plain strips; for a building with a kind, its lit copy on the right half, hover_rect). Strip pivots and object pivots are in pixels from the sprite's bottom left. Field props (fence*, log, stump) replace Assets/_Pit/Art/Placeholders sprites with the same names, sizes and pivots."
+}
