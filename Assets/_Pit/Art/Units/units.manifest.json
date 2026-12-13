@@ -135,7 +135,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -171,7 +171,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -198,7 +198,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -234,7 +234,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -270,7 +270,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -296,17 +296,8 @@
      ]
     },
     {
-     "slot": "Helmet",
-     "sheet": "villager_straw_hat",
-     "tint": [
-      255,
-      255,
-      255
-     ]
-    },
-    {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -342,7 +333,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -378,7 +369,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -414,7 +405,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -450,7 +441,7 @@
     },
     {
      "slot": "Boots",
-     "sheet": "villager_shoes",
+     "sheet": "villager_trousers_shoes",
      "tint": [
       255,
       255,
@@ -6093,11 +6084,11 @@
     }
    ]
   },
-  "villager_shoes": {
+  "villager_trousers_shoes": {
    "layer": "Boots",
    "frames": [
     {
-     "name": "villager_shoes_idle_0",
+     "name": "villager_trousers_shoes_idle_0",
      "clip": "idle",
      "index": 0,
      "x": 0,
@@ -6106,7 +6097,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_idle_1",
+     "name": "villager_trousers_shoes_idle_1",
      "clip": "idle",
      "index": 1,
      "x": 84,
@@ -6115,7 +6106,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_idle_2",
+     "name": "villager_trousers_shoes_idle_2",
      "clip": "idle",
      "index": 2,
      "x": 168,
@@ -6124,7 +6115,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_idle_3",
+     "name": "villager_trousers_shoes_idle_3",
      "clip": "idle",
      "index": 3,
      "x": 252,
@@ -6133,7 +6124,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_0",
+     "name": "villager_trousers_shoes_walk_0",
      "clip": "walk",
      "index": 0,
      "x": 0,
@@ -6142,7 +6133,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_1",
+     "name": "villager_trousers_shoes_walk_1",
      "clip": "walk",
      "index": 1,
      "x": 84,
@@ -6151,7 +6142,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_2",
+     "name": "villager_trousers_shoes_walk_2",
      "clip": "walk",
      "index": 2,
      "x": 168,
@@ -6160,7 +6151,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_3",
+     "name": "villager_trousers_shoes_walk_3",
      "clip": "walk",
      "index": 3,
      "x": 252,
@@ -6169,7 +6160,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_4",
+     "name": "villager_trousers_shoes_walk_4",
      "clip": "walk",
      "index": 4,
      "x": 336,
@@ -6178,7 +6169,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_walk_5",
+     "name": "villager_trousers_shoes_walk_5",
      "clip": "walk",
      "index": 5,
      "x": 420,
@@ -6187,7 +6178,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_attack_0",
+     "name": "villager_trousers_shoes_attack_0",
      "clip": "attack",
      "index": 0,
      "x": 0,
@@ -6196,7 +6187,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_attack_1",
+     "name": "villager_trousers_shoes_attack_1",
      "clip": "attack",
      "index": 1,
      "x": 84,
@@ -6205,7 +6196,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_attack_2",
+     "name": "villager_trousers_shoes_attack_2",
      "clip": "attack",
      "index": 2,
      "x": 168,
@@ -6214,7 +6205,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_attack_3",
+     "name": "villager_trousers_shoes_attack_3",
      "clip": "attack",
      "index": 3,
      "x": 252,
@@ -6223,7 +6214,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_attack_4",
+     "name": "villager_trousers_shoes_attack_4",
      "clip": "attack",
      "index": 4,
      "x": 336,
@@ -6232,7 +6223,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_die_0",
+     "name": "villager_trousers_shoes_die_0",
      "clip": "die",
      "index": 0,
      "x": 0,
@@ -6241,7 +6232,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_die_1",
+     "name": "villager_trousers_shoes_die_1",
      "clip": "die",
      "index": 1,
      "x": 84,
@@ -6250,7 +6241,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_die_2",
+     "name": "villager_trousers_shoes_die_2",
      "clip": "die",
      "index": 2,
      "x": 168,
@@ -6259,7 +6250,7 @@
      "height": 116
     },
     {
-     "name": "villager_shoes_die_3",
+     "name": "villager_trousers_shoes_die_3",
      "clip": "die",
      "index": 3,
      "x": 252,
