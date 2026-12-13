@@ -1,5 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Village;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -48,10 +49,10 @@ namespace Pit.Presentation.Input
 
         /// <summary>
         /// A left click: in the hub view a walker of the player's character is selected (the camera stays) and a building
-        /// with a window opens what it opens (<see cref="BuildingOpeners"/>); an
-        /// own character is selected (and the camera follows it again), the ground walks the selected character there, an
-        /// enemy is attacked by it, unless it is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or
-        /// with nothing selected: nothing.
+        /// with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
+        /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it,
+        /// unless it is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected:
+        /// nothing.
         /// </summary>
         public void Click(Vector2 screenPosition)
         {

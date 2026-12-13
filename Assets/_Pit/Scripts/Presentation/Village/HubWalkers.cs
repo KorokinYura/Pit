@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -24,9 +25,11 @@ namespace Pit.Presentation.Village
     /// linked spot (<see cref="WalkSpots"/>) at <see cref="VillageConfig.WalkSpeed"/>, playing the walk clip and facing its
     /// way (the units' <see cref="UnitAnimator"/>; a villager passes its own index where a unit passes its entity index),
     /// on the presentation's own random from <see cref="VillageConfig.Seed"/>, never the simulation's. Walkers don't
-    /// collide and are never saved. When the game starts they stand at random spots (different ones while there are free
-    /// ones); a character that comes to the hub later (recalled, hired, a fallen member raised) appears at the spot nearest
-    /// the entry and walks off; one that leaves it disappears; members of a group disbanded in the hub keep their places.
+    /// collide and are never saved. When the game starts (the first hub view once the save is loaded: the save session
+    /// holds the commands, <see cref="CommandHold"/>, until it is) they stand at random spots (different ones while there
+    /// are free ones); a character that comes to the hub later (recalled, hired, a fallen member raised) appears at the
+    /// spot nearest the entry and walks off; one that leaves it disappears; members of a group disbanded in the hub keep
+    /// their places.
     /// Outside the hub view it reads nothing and its walkers keep their places and views, hidden (they don't move), so
     /// coming back restyles nothing. A character's walker is styled as its unit in a location is
     /// (<see cref="UnitStyler.StyleCharacter"/>) and restyled only when its chunk's equipment or appearance changed and
@@ -53,6 +56,7 @@ namespace Pit.Presentation.Village
         private readonly ProfilerMarker _spotsMarker = new ProfilerMarker("Pit.WalkSpots.Build");
         private readonly EntityQuery _characters;
         private readonly EntityQuery _content;
+        private readonly EntityQuery _hold;
         private readonly List<Walker> _walkers = new List<Walker>();
         private readonly Dictionary<Entity, Walker> _byCharacter = new Dictionary<Entity, Walker>();
         // The characters the roster's last read put in the hub that have no walker yet, in its order.
@@ -88,6 +92,7 @@ namespace Pit.Presentation.Village
                 ComponentType.ReadOnly<GroupMember>(),
                 ComponentType.ReadOnly<EquipmentSlot>());
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _hold = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
             _random = new Random(CheckConfig());
         }
 
@@ -112,6 +117,13 @@ namespace Pit.Presentation.Village
             if (!_watched.IsHub)
             {
                 Hide();
+                return;
+            }
+
+            // The simulation's first tick watches the hub view before the save is loaded: the walkers start only once the
+            // load is done (the save session releases the commands it held), so the loaded characters start at random spots.
+            if (!_isStarted && !_hold.IsEmpty)
+            {
                 return;
             }
 

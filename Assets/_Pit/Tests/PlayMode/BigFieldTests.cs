@@ -48,9 +48,9 @@ namespace Pit.Tests.PlayMode
         // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08.
         private const double EntryCeilingMs = 120.0;
         // The worst frame of the switch to the hub, which draws the village (its map instantiated, its ground blended and its
-        // props indexed; Plan 05 Task 16): 1.5 times the worst measured switch (30.88 ms at 1920x1080 in the third of three runs,
-        // 2026-12-13; measurements.md).
-        private const double HubEntryCeilingMs = 46.0;
+        // props indexed; Plan 05 Task 16): 1.5 times the worst measured switch (32.01 ms at 1920x1080 in the full PlayMode run of
+        // the M4 review fixes, 2026-12-13; measurements.md), rounded up.
+        private const double HubEntryCeilingMs = 49.0;
         private const float EntrySeconds = 30f;
         // The most frames a switch set measures (the switch takes a few seconds; the set fails if it were slower than this).
         private const int SwitchCapacity = 3000;

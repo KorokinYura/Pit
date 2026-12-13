@@ -9,6 +9,7 @@ using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Pit.Sim.Units;

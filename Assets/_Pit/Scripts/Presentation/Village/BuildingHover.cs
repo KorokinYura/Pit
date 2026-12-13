@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Pit.ContentAssets;
-using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Unity.Profiling;
 using UnityEngine;

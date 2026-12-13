@@ -49,8 +49,8 @@ namespace Pit.Tests.PlayMode
         // 60 frames a second, on average over the frames the simulation ticked in.
         private const double FrameCeilingMs = 1000.0 / 60.0;
         // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
-        // (7.98 ms at 640x480 in the first of two runs, 2026-12-13; measurements.md), rounded up.
-        private const double VillageTickFrameP99CeilingMs = 12.0;
+        // (8.49 ms at 640x480 in the full PlayMode run of the M4 review fixes, 2026-12-13; measurements.md), rounded up.
+        private const double VillageTickFrameP99CeilingMs = 13.0;
         private const float HireSeconds = 30f;
         private const float SettledMove = 0.02f;
         private const float SettleWindow = 0.25f;

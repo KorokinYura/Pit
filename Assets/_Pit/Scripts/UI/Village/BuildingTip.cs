@@ -1,5 +1,5 @@
 using Pit.ContentAssets;
-using Pit.Presentation.Input;
+using Pit.Presentation.Village;
 using Pit.UI.Common;
 using UnityEngine;
 

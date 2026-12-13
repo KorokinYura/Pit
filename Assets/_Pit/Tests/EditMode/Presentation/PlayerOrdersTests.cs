@@ -5,6 +5,7 @@ using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -414,7 +415,6 @@ namespace Pit.Tests.Presentation
             Assert.That(opener.Opened, Is.EqualTo(new[] { BuildingKind.Tavern }), "the tavern opens");
             Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null), "the hidden walker isn't selected");
         }
-
 
         [Test]
         public void Click_WalkerWhoseCharacterLeft_NothingSelected_NoException()

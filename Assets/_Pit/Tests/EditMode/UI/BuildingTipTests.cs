@@ -107,6 +107,33 @@ namespace Pit.Tests.UI
             AssertAtPointer(moved);
         }
 
+        /// <summary>Near the canvas's right or bottom edge it turns to the pointer's other side instead of covering the pointer.</summary>
+        [Test]
+        public void Tip_NearRightOrBottomEdge_FlipsToOtherSide()
+        {
+            var canvas = ((RectTransform)_ui.Canvas.transform).rect.size;
+            var offset = _ui.Config.PointerTipOffset;
+            var rect = (RectTransform)_tooltip.transform;
+
+            // Right edge, room below: left of the pointer, top still below it.
+            var nearRight = new Vector2(canvas.x - 2f, canvas.y / 2f);
+            _tooltip.ShowAt(_tip.Owner, nearRight * UiStage.Scale, "Tavern");
+            Assert.That(rect.anchoredPosition.x + rect.rect.width, Is.EqualTo(nearRight.x - offset.x).Within(1f), "its right edge the offset left of the pointer");
+            Assert.That(rect.anchoredPosition.y + rect.rect.height, Is.EqualTo(nearRight.y - offset.y).Within(1f), "its top the offset below the pointer");
+
+            // Bottom edge, room right: above the pointer, left edge still right of it.
+            var nearBottom = new Vector2(canvas.x / 2f, 2f);
+            _tooltip.MoveTo(_tip.Owner, nearBottom * UiStage.Scale);
+            Assert.That(rect.anchoredPosition.x, Is.EqualTo(nearBottom.x + offset.x).Within(1f), "its left edge the offset right of the pointer");
+            Assert.That(rect.anchoredPosition.y, Is.EqualTo(nearBottom.y + offset.y).Within(1f), "its bottom the offset above the pointer");
+
+            // The bottom right corner: both.
+            var corner = new Vector2(canvas.x - 2f, 2f);
+            _tooltip.MoveTo(_tip.Owner, corner * UiStage.Scale);
+            Assert.That(rect.anchoredPosition.x + rect.rect.width, Is.EqualTo(corner.x - offset.x).Within(1f), "left of the pointer");
+            Assert.That(rect.anchoredPosition.y, Is.EqualTo(corner.y + offset.y).Within(1f), "above the pointer");
+        }
+
         [Test]
         public void Tip_BuildingThenOntoSlot_SlotTipStays()
         {

@@ -255,10 +255,7 @@ namespace Pit.Tests.Presentation
             };
         }
 
-        /// <summary>
-        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
-        /// reads run after every tick. The state hash at the end.
-        /// </summary>
+        /// <summary>The hub view while a group fights in the field; the tavern is hovered, lit, named and clicked. The state hash at the end.</summary>
         private ulong RunHubView(bool withReads)
         {
             using var sim = new SimTestWorld(seed: 3);
@@ -383,6 +380,10 @@ namespace Pit.Tests.Presentation
             return default;
         }
 
+        /// <summary>
+        /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
+        /// reads run after every tick. The state hash at the end.
+        /// </summary>
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false)
         {
             using var sim = new SimTestWorld(seed: 3);

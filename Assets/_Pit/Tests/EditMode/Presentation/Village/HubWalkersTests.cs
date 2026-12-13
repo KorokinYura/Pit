@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
@@ -118,6 +119,50 @@ namespace Pit.Tests.Presentation.Village
                 Assert.That(walker.Spot, Is.EqualTo(nearest), $"{character} at the spot nearest the entry");
                 Assert.That(math.distance(walker.Position, spots.CenterOf(nearest)), Is.LessThan(0.5f), $"{character} stands there or just left it");
             }
+        }
+
+        /// <summary>
+        /// The game's first frames: the simulation's first tick watches the hub view before the save session loads (it loads
+        /// on the next frame, while commands are held), so the loaded characters start at random spots, not at the entry.
+        /// </summary>
+        [Test]
+        public void LoadAfterFirstHubFrame_LoadedCharactersStartAtDifferentSpots()
+        {
+            var hold = _stage.Sim.EntityManager.CreateEntity(typeof(CommandHold));
+            _stage.ShowHub();
+
+            var loaded = Enumerable.Range(0, 4).Select(i => _stage.Sim.Hire($"loaded{i}", "warrior")).ToArray();
+            _stage.Sim.EntityManager.DestroyEntity(hold);
+            _stage.Draw(0f);
+
+            var spots = loaded.Select(character => _stage.WalkerOf(character).Spot).ToArray();
+            Assert.That(spots.Distinct().Count(), Is.EqualTo(loaded.Length), $"each at a spot of its own: {string.Join(", ", spots)}");
+            Assert.That(_stage.Walkers.Walkers.Count(walker => walker.IsVillager), Is.EqualTo(_stage.Rig.Assets.HubVillagers.Count), "the villagers walk too");
+        }
+
+        /// <summary>A save that watches a location: the hub view first opened later starts its characters at random spots.</summary>
+        [Test]
+        public void LoadWatchingLocation_HubOpenedLater_CharactersStartAtDifferentSpots()
+        {
+            var hold = _stage.Sim.EntityManager.CreateEntity(typeof(CommandHold));
+            _stage.ShowHub();
+
+            var pooled = Enumerable.Range(0, 4).Select(i => _stage.Sim.Hire($"pooled{i}", "warrior")).ToArray();
+            var hero = _stage.Sim.Hire("hero", "warrior");
+            var group = _stage.Sim.CreateGroup(hero);
+            _stage.Sim.SendGroup(group, "field");
+            _stage.Sim.Observe(group);
+            _stage.Sim.EntityManager.DestroyEntity(hold);
+            _stage.Sim.Tick();
+            _stage.Draw();
+            Assert.That(_stage.Watched.IsLocation, Is.True, "precondition: the loaded save watches the field");
+            _stage.Sim.Observe(Entity.Null);
+            _stage.Sim.Tick();
+            _stage.Draw();
+
+            Assert.That(_stage.Watched.IsHub, Is.True, "precondition: the hub view");
+            var spots = pooled.Select(character => _stage.WalkerOf(character).Spot).ToArray();
+            Assert.That(spots.Distinct().Count(), Is.EqualTo(pooled.Length), $"each at a spot of its own: {string.Join(", ", spots)}");
         }
 
         [Test]

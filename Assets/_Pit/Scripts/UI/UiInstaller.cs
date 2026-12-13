@@ -1,6 +1,7 @@
 using System;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Village;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
