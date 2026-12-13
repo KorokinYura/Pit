@@ -5,7 +5,7 @@
    "w": 64,
    "h": 72,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   },
@@ -14,7 +14,7 @@
    "w": 64,
    "h": 72,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   },
@@ -23,7 +23,7 @@
    "w": 64,
    "h": 72,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   },
@@ -32,7 +32,7 @@
    "w": 64,
    "h": 72,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   },
@@ -41,7 +41,7 @@
    "w": 64,
    "h": 72,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   },
@@ -50,7 +50,7 @@
    "w": 88,
    "h": 60,
    "pivot": [
-    44.0,
+    44,
     16
    ]
   },
@@ -59,7 +59,7 @@
    "w": 64,
    "h": 64,
    "pivot": [
-    32.0,
+    32,
     16
    ]
   }
@@ -102,7 +102,7 @@
       3
      ],
      "hover_rect": [
-      311,
+      313,
       0,
       60,
       271
@@ -125,7 +125,7 @@
       2
      ],
      "hover_rect": [
-      371,
+      373,
       0,
       32,
       271
@@ -148,7 +148,7 @@
       1
      ],
      "hover_rect": [
-      403,
+      405,
       0,
       32,
       271
@@ -171,7 +171,7 @@
       0
      ],
      "hover_rect": [
-      435,
+      437,
       0,
       32,
       271
@@ -194,7 +194,7 @@
       0
      ],
      "hover_rect": [
-      467,
+      469,
       0,
       32,
       271
@@ -217,7 +217,7 @@
       0
      ],
      "hover_rect": [
-      499,
+      501,
       0,
       32,
       271
@@ -240,7 +240,7 @@
       0
      ],
      "hover_rect": [
-      531,
+      533,
       0,
       32,
       271
@@ -263,7 +263,7 @@
       0
      ],
      "hover_rect": [
-      563,
+      565,
       0,
       59,
       271
@@ -302,7 +302,7 @@
       2
      ],
      "hover_rect": [
-      247,
+      249,
       0,
       60,
       207
@@ -325,7 +325,7 @@
       1
      ],
      "hover_rect": [
-      307,
+      309,
       0,
       32,
       207
@@ -348,7 +348,7 @@
       0
      ],
      "hover_rect": [
-      339,
+      341,
       0,
       32,
       207
@@ -371,7 +371,7 @@
       0
      ],
      "hover_rect": [
-      371,
+      373,
       0,
       32,
       207
@@ -394,7 +394,7 @@
       0
      ],
      "hover_rect": [
-      403,
+      405,
       0,
       32,
       207
@@ -417,7 +417,7 @@
       0
      ],
      "hover_rect": [
-      435,
+      437,
       0,
       59,
       207
@@ -456,7 +456,7 @@
       3
      ],
      "hover_rect": [
-      311,
+      313,
       0,
       60,
       247
@@ -479,7 +479,7 @@
       2
      ],
      "hover_rect": [
-      371,
+      373,
       0,
       32,
       247
@@ -502,7 +502,7 @@
       1
      ],
      "hover_rect": [
-      403,
+      405,
       0,
       32,
       247
@@ -525,7 +525,7 @@
       0
      ],
      "hover_rect": [
-      435,
+      437,
       0,
       32,
       247
@@ -548,7 +548,7 @@
       0
      ],
      "hover_rect": [
-      467,
+      469,
       0,
       32,
       247
@@ -571,7 +571,7 @@
       0
      ],
      "hover_rect": [
-      499,
+      501,
       0,
       32,
       247
@@ -594,7 +594,7 @@
       0
      ],
      "hover_rect": [
-      531,
+      533,
       0,
       32,
       247
@@ -617,7 +617,7 @@
       0
      ],
      "hover_rect": [
-      563,
+      565,
       0,
       59,
       247
@@ -656,7 +656,7 @@
       2
      ],
      "hover_rect": [
-      247,
+      249,
       0,
       60,
       205
@@ -679,7 +679,7 @@
       1
      ],
      "hover_rect": [
-      307,
+      309,
       0,
       32,
       205
@@ -702,7 +702,7 @@
       0
      ],
      "hover_rect": [
-      339,
+      341,
       0,
       32,
       205
@@ -725,7 +725,7 @@
       0
      ],
      "hover_rect": [
-      371,
+      373,
       0,
       32,
       205
@@ -748,7 +748,7 @@
       0
      ],
      "hover_rect": [
-      403,
+      405,
       0,
       32,
       205
@@ -771,7 +771,7 @@
       0
      ],
      "hover_rect": [
-      435,
+      437,
       0,
       59,
       205
@@ -1665,8 +1665,8 @@
    "w": 96,
    "h": 98,
    "front_corner": [
-    30.0,
-    -3.0
+    30,
+    -3
    ],
    "strips": [
     {
@@ -1678,15 +1678,15 @@
       98
      ],
      "pivot": [
-      30.0,
-      13.0
+      30,
+      13
      ],
      "cell": [
       0,
       0
      ],
      "hover_rect": [
-      96,
+      98,
       0,
       46,
       98
@@ -1701,15 +1701,15 @@
       98
      ],
      "pivot": [
-      16.0,
-      29.0
+      16,
+      29
      ],
      "cell": [
       1,
       0
      ],
      "hover_rect": [
-      142,
+      144,
       0,
       50,
       98
@@ -1724,8 +1724,8 @@
    "w": 80,
    "h": 91,
    "pivot": [
-    41.0,
-    16.0
+    41,
+    16
    ],
    "layer": "Walls"
   },
@@ -1734,8 +1734,8 @@
    "w": 89,
    "h": 63,
    "pivot": [
-    48.0,
-    25.0
+    48,
+    25
    ],
    "layer": "Walls"
   },
@@ -1744,8 +1744,8 @@
    "w": 53,
    "h": 38,
    "pivot": [
-    25.0,
-    14.0
+    25,
+    14
    ],
    "layer": "Walls"
   },
@@ -1754,8 +1754,8 @@
    "w": 55,
    "h": 46,
    "pivot": [
-    25.0,
-    15.0
+    25,
+    15
    ],
    "layer": "Walls"
   },
@@ -1764,8 +1764,8 @@
    "w": 78,
    "h": 57,
    "pivot": [
-    37.0,
-    23.0
+    37,
+    23
    ],
    "layer": "Walls"
   },
@@ -1774,18 +1774,18 @@
    "w": 67,
    "h": 50,
    "pivot": [
-    33.0,
-    18.0
+    33,
+    18
    ],
    "layer": "Walls"
   },
   "lantern_post": {
    "file": "Objects/lantern_post.png",
-   "w": 24,
-   "h": 55,
+   "w": 25,
+   "h": 83,
    "pivot": [
-    7.0,
-    5.0
+    7,
+    5
    ],
    "layer": "Walls"
   },
@@ -1794,8 +1794,8 @@
    "w": 44,
    "h": 32,
    "pivot": [
-    22.0,
-    12.0
+    22,
+    12
    ],
    "layer": "Walls"
   },
@@ -1804,8 +1804,28 @@
    "w": 31,
    "h": 34,
    "pivot": [
-    14.0,
-    9.0
+    14,
+    9
+   ],
+   "layer": "Walls"
+  },
+  "gate": {
+   "file": "Objects/gate.png",
+   "w": 138,
+   "h": 142,
+   "pivot": [
+    113,
+    6
+   ],
+   "layer": "Walls"
+  },
+  "gate_post": {
+   "file": "Objects/gate_post.png",
+   "w": 17,
+   "h": 79,
+   "pivot": [
+    7,
+    6
    ],
    "layer": "Walls"
   },
@@ -1824,8 +1844,8 @@
    "w": 51,
    "h": 31,
    "pivot": [
-    25.0,
-    15.0
+    25,
+    15
    ],
    "layer": "Decor"
   }
@@ -2002,5 +2022,5 @@
    "layer": "Ground"
   }
  },
- "notes": "Buildings: one sheet each (plain strips; for a building with a kind, its lit copy on the right half, hover_rect). Strip pivots and object pivots are in pixels from the sprite's bottom left. Field props (fence*, log, stump) replace Assets/_Pit/Art/Placeholders sprites with the same names, sizes and pivots."
+ "notes": "Buildings: one sheet each (plain strips; for a building with a kind, its lit copy on the right after a 2 px transparent gutter, hover_rect). Pivots are pixels from the sprite's bottom left. Field props (fence*, log, stump) replace Assets/_Pit/Art/Placeholders sprites with the same names, sizes and pivots. gate and gate_post are the village gate's two sprites (near post with the beam and roof; far post)."
 }
