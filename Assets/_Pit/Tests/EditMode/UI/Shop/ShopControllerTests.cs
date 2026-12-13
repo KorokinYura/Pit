@@ -8,6 +8,7 @@ using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.Tests.Support;
+using Pit.UI;
 using Pit.UI.Common;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
@@ -22,28 +23,42 @@ using Object = UnityEngine.Object;
 namespace Pit.Tests.UI.Shop
 {
     /// <summary>
-    /// What the player does in the shipped shop window (decision 13), and what it sends for it. The simulation's shop is the
-    /// test content's general_store: rank 0 rusty_sword, wooden_shield, leather_cap; rank 1 iron_sword, iron_helmet; then
-    /// rage_potion, the three scrolls and rare_spellbook.
+    /// What the player does in the shipped shop window with lists (decisions 14 to 18), and what it sends for it. The
+    /// simulation's shop is the test content's general_store: rank 0 rusty_sword, wooden_shield, leather_cap; rank 1
+    /// iron_sword, iron_helmet; then rage_potion, the three scrolls and rare_spellbook. Its rules sell for 25 % and keep 10
+    /// sales, so the Sell list holds 10 lines.
     /// </summary>
     public sealed class ShopControllerTests
     {
         private const string SelectFirst = "Select a character in the village";
+        private const string ListChanged = "A listed item changed; it left the list.";
+        private const int ListSlots = 28;
 
         private readonly ContentId _shop = new ContentId("general_store");
         private InventoryStage _stage = null!;
+        private EditModeInput? _input;
+        private int _deliveredBuys;
+        private int _deliveredSells;
+        private int _deliveredBuybacks;
 
         private SimTestWorld Sim => _stage.Sim;
 
         private RecordingShopSender Sent => _stage.Panel.Shops;
 
+        private UiConfig Config => _stage.Panel.Ui.Config;
+
+        private Tooltip Tooltip => _stage.Parts.Tooltip;
+
         [SetUp]
         public void SetUp()
         {
+            _deliveredBuys = 0;
+            _deliveredSells = 0;
+            _deliveredBuybacks = 0;
             _stage = new InventoryStage(hasEnhancement: true);
             try
             {
-                // The wallet and the buyback list exist from the first tick.
+                // The wallet, the buyback list and the deals' answers exist from the first tick.
                 _stage.Tick();
                 Sim.Gold = 100000;
             }
@@ -57,63 +72,286 @@ namespace Pit.Tests.UI.Shop
         [TearDown]
         public void TearDown()
         {
+            _input?.Dispose();
+            _input = null;
             _stage.Dispose();
         }
 
         [Test]
-        public void Buy_MainSlotGearByRankFromStartingRank_ThenOther_PricesFromRules()
+        public void Buy_Grid_GoodsByRankThenOther_NoHeaders_RankInTooltip()
         {
             var shop = _stage.OpenShop();
 
             Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buy));
-            Assert.That(Lines(shop).Select(line => line.Text), Is.EqualTo(new[]
-            {
-                "Rank 0", "Rusty sword", "Wooden shield", "Leather cap",
-                "Rank 1", "Iron sword", "Iron helmet",
-                "Other", "Rage potion", "Weapon scroll", "Stable weapon scroll", "Armor scroll", "Rare spellbook",
-            }));
-            var rules = Sim.GetSingleton<EconomyRules>();
-            Assert.That(Lines(shop).Single(line => line.Id == Item("stable_weapon_scroll")).Price, Is.EqualTo(Grouped(rules.CalculateBuyPrice(3000, 1))));
-            Assert.That(Lines(shop).Single(line => line.Id == Item("rusty_sword")).Price, Is.EqualTo("300"));
-            Assert.That(Lines(shop).Single(line => line.Id == Item("rusty_sword")).Kind, Is.EqualTo("One-handed weapon, rank 0"));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion", "weapon_scroll", "stable_weapon_scroll", "armor_scroll", "rare_spellbook")));
+            Assert.That(Goods(shop).Select(slot => slot.Slot.Count.enabled), Has.All.False, "no counts");
+            Assert.That(shop.Empty.gameObject.activeSelf, Is.False);
+
+            _stage.Hover(GoodOf(shop, "rusty_sword"));
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Rusty sword"));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "One-handed weapon, rank 0", "Price 300", "Right click: one to the list" }));
+            Assert.That(Lines(), Has.None.StartsWith("Shift+right click"), "it doesn't stack");
+            _stage.Hover(GoodOf(shop, "rage_potion"));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "Consumable", "Price 50", "Right click: one to the list", "Shift+right click: a whole stack (20)" }));
+            Assert.That(Lines(), Has.None.Contains("Left click"));
         }
 
         [Test]
-        public void Buy_IntoStash_ByDefault()
+        public void Buy_RightClick_OneToList_ShiftRight_WholeStack_OneForUnstackable()
         {
             var shop = _stage.OpenShop();
 
-            Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 1) }));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            ShiftRightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
 
-            Assert.That(Sent.Buys, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rage_potion"), 1), (Item("rusty_sword"), 1) }), "the stack fills its line, then spills");
+            Assert.That(ListSlotsShown(shop)[0].Slot.Count.text, Is.EqualTo("20"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"3/{ListSlots}"));
+            Assert.That(Ids(Goods(shop)), Has.Length.EqualTo(10), "the goods stay");
+            Assert.That(Sent.Buys, Is.Empty);
+        }
+
+        /// <summary>[Yura, 2026-12-13]: the Buy list shows the goods as the slots they will take; the deal sends those lines.</summary>
+        [Test]
+        public void Buy_UnstackableTwice_TwoLines_BoughtIntoTwoSlots()
+        {
+            var shop = _stage.OpenShop();
+
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1), (Item("iron_sword"), 1) }));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"2/{ListSlots}"));
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buys.Single().Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(new[] { (Item("iron_sword"), 1), (Item("iron_sword"), 1) }));
+            Deliver();
+            Assert.That(Sim.SeenStack(_stage.Stash, 0).ItemId, Is.EqualTo(Item("iron_sword")));
+            Assert.That(Sim.SeenStack(_stage.Stash, 1).ItemId, Is.EqualTo(Item("iron_sword")));
+            Assert.That(Listed(shop), Is.Empty);
         }
 
         [Test]
-        public void Buy_IntoSelectedHubCharacter_LineNamesIt_NoneSelectedOnlyStash()
+        public void Buy_RightClickStackableAgain_SameLineGrows()
+        {
+            var shop = _stage.OpenShop();
+            var rules = Sim.GetSingleton<EconomyRules>();
+
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 2) }));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"1/{ListSlots}"));
+            _stage.Hover(ListSlotsShown(shop)[0]);
+            Assert.That(Lines(), Is.SupersetOf(new[] { $"2 for {Grouped(rules.CalculateBuyPrice(50, 2))}", "Right click: one back", "Shift+right click: the whole line" }));
+        }
+
+        /// <summary>The Buy list's capacity counts its slots: a pick that needs a line past it is refused whole.</summary>
+        [Test]
+        public void Buy_Full_WhenSlotsRunOut()
+        {
+            var shop = _stage.OpenShop();
+            for (int i = 0; i < ListSlots - 1; i++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{ListSlots}/{ListSlots}"));
+
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That(Listed(shop).Last(), Is.EqualTo((Item("rage_potion"), 1)), "nothing half-added");
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(Listed(shop).Last(), Is.EqualTo((Item("rage_potion"), 2)), "its last line still fills");
+        }
+
+        /// <summary>Review Focus 1 for M4c: a good the shop no longer sells (a content re-bake) leaves the list at the next read, said once.</summary>
+        [Test]
+        public void Buy_LineDropsOut_WhenShopNoLongerSellsIt()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            var definitions = new TestContent().Create();
+            definitions.Shops.Single(store => store.Key == "general_store").Items.Remove("rusty_sword");
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                _stage.Refresh();
+
+                Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+                Assert.That(Ids(Goods(shop)), Has.No.Member(Item("rusty_sword")));
+                Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this test.
+                Sim.SetSingleton(old);
+            }
+        }
+
+        /// <summary>Decision 14: a new line on a full list does nothing and says so; a unit added to a listed line still goes. Its count warns while full.</summary>
+        [Test]
+        public void List_Full_NewLineNotAdded_LineSaysFull_CountNofM()
+        {
+            for (int i = 0; i <= ListSlots; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", 2);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 0; i < ListSlots; i++)
+            {
+                _stage.RightClick(GoodOfSlot(shop, i));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{ListSlots}/{ListSlots}"));
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.WarningColor), "full");
+
+            _stage.RightClick(GoodOfSlot(shop, ListSlots));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Has.Length.EqualTo(ListSlots), "not added");
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(Listed(shop)[0].Count, Is.EqualTo(2), "a listed line grows");
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.TextColor));
+        }
+
+        [Test]
+        public void List_RightClick_TakesOneBack_ShiftRight_WholeLine()
+        {
+            var shop = _stage.OpenShop();
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+
+            _stage.RightClick(ListSlotsShown(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 19), (Item("iron_sword"), 1) }));
+            ShiftRightClick(ListSlotsShown(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }), "the whole line; the next moves up");
+            _stage.RightClick(ListSlotsShown(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.Empty);
+            _stage.RightClick(shop.List.ViewAt(0));
+            Assert.DoesNotThrow(() => _stage.Refresh(), "an empty slot takes nothing back");
+        }
+
+        /// <summary>Decision 14 [Yura]: the lists are only the window's; nothing moves before the confirm.</summary>
+        [Test]
+        public void NothingSent_UntilConfirm()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Sell(0, "rat_tail", 2);
+            long gold = Sim.Gold;
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            ShowTab(shop, ShopTab.Sell);
+            ShiftRightClick(GoodOfSlot(shop, 0));
+            ShowTab(shop, ShopTab.Buyback);
+            _stage.RightClick(Goods(shop)[0]);
+            for (int i = 0; i < 5; i++)
+            {
+                _stage.Tick();
+            }
+
+            Assert.That((Sent.Buys.Count, Sent.Sells.Count, Sent.Buybacks.Count), Is.EqualTo((0, 0, 0)));
+            Assert.That(Sim.Gold, Is.EqualTo(gold));
+            Assert.That(Sim.BuybackList, Has.Length.EqualTo(1));
+
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buybacks, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>Decisions 15 and 16: the total is the lines' prices; above the gold it warns and the button is off, saying why.</summary>
+        [Test]
+        public void Buy_Total_SumOfLinePrices_WarningAndConfirmOff_WhenGoldShort()
+        {
+            Sim.Gold = 1000;
+            var shop = _stage.OpenShop();
+            var rules = Sim.GetSingleton<EconomyRules>();
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.RightClick(GoodOf(shop, "rage_potion"));
+            }
+
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+
+            Assert.That(shop.Total.text, Is.EqualTo(Grouped(rules.CalculateBuyPrice(50, 3) + rules.CalculateBuyPrice(300, 1))));
+            Assert.That(shop.Total.color, Is.EqualTo(Config.DigitColor));
+            Assert.That(shop.Gold.text, Is.EqualTo("1,000"));
+            Assert.That(shop.Confirm.interactable, Is.True);
+
+            Sim.Gold = 400;
+            _stage.Refresh();
+            Assert.That(shop.Total.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(shop.Confirm.interactable, Is.False);
+            _stage.Panel.Hover(shop.ConfirmTip);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Not enough gold."));
+            _stage.Panel.Leave(shop.ConfirmTip);
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buys, Is.Empty);
+        }
+
+        [Test]
+        public void Buy_Confirm_OneDealIntoStash()
+        {
+            var shop = _stage.OpenShop();
+            Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
+            Assert.That(shop.Confirm.Label.text, Is.EqualTo("Buy"));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+
+            _stage.Click(shop.Confirm);
+
+            var buy = Sent.Buys.Single();
+            Assert.That((buy.ShopId, buy.Target), Is.EqualTo((_shop, _stage.Stash)));
+            Assert.That(buy.Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rusty_sword"), 1) }));
+            Deliver();
+            Assert.That((Sim.SeenStack(_stage.Stash, 0).ItemId, Sim.SeenStack(_stage.Stash, 0).Count), Is.EqualTo((Item("rage_potion"), 20)));
+        }
+
+        [Test]
+        public void Buy_Confirm_IntoSelectedHubCharacter_TargetIsThatBag()
         {
             var shop = _stage.OpenShop();
             Assert.That(shop.Into.interactable, Is.False, "nobody selected");
             _stage.Panel.Hover(shop.IntoTip);
-            Assert.That(_stage.Parts.Tooltip.Name.text, Is.EqualTo(SelectFirst), "its tooltip says why");
+            Assert.That(Tooltip.Name.text, Is.EqualTo(SelectFirst), "its tooltip says why");
             _stage.Panel.Leave(shop.IntoTip);
-            _stage.Click(shop.Into);
-            _stage.Refresh();
-            Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
 
             Select(_stage.Hero);
-            Assert.That(shop.Into.interactable, Is.True);
             _stage.Click(shop.Into);
             _stage.Refresh();
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Bran"));
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-
-            _stage.Click(shop.Into);
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
             _stage.Refresh();
-            Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"), "toggled back");
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
+            _stage.Click(shop.Confirm);
 
-            Assert.That(Sent.Buys, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Bag), (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
+            Assert.That(Sent.Buys.Single().Target, Is.EqualTo(_stage.Bag));
         }
 
         [Test]
@@ -135,96 +373,241 @@ namespace Pit.Tests.UI.Shop
             Sim.SendGroup(Sim.CreateGroup(other), "arena");
             _stage.Refresh();
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"), "left the hub");
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
 
             Assert.That(Sent.Buys.Single().Target, Is.EqualTo(_stage.Stash));
         }
 
         [Test]
-        public void Buy_Shift_WholeStack_OneForUnstackable_TooltipSaysSo()
+        public void Confirm_EmptyList_Off_TooltipSaysWhy()
         {
-            using var input = new EditModeInput();
-            _stage.Panel.Controls.Start();
             var shop = _stage.OpenShop();
 
-            input.Press(Key.LeftShift);
-            _stage.Click(RowOf(shop, "rage_potion").Button);
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-            input.Release();
+            foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell, ShopTab.Buyback })
+            {
+                ShowTab(shop, tab);
+                Assert.That(shop.Confirm.interactable, Is.False, tab.ToString());
+                Assert.That(shop.Total.text, Is.EqualTo("0"), tab.ToString());
+                _stage.Panel.Hover(shop.ConfirmTip);
+                Assert.That(Tooltip.Name.text, Is.EqualTo("The list is empty."), tab.ToString());
+                _stage.Panel.Leave(shop.ConfirmTip);
+                _stage.Click(shop.Confirm);
+            }
 
-            Assert.That(Sent.Buys.Select(buy => (buy.ItemId, buy.Count)), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rusty_sword"), 1) }));
-            Assert.That(RowOf(shop, "rage_potion").ButtonTip, Does.Contain("Shift+click: a whole stack (20)"));
-            Assert.That(RowOf(shop, "rusty_sword").ButtonTip, Does.Contain("Shift+click: a whole stack (1)"));
+            Assert.That((Sent.Buys.Count, Sent.Sells.Count, Sent.Buybacks.Count), Is.EqualTo((0, 0, 0)));
+        }
+
+        /// <summary>Decision 15: a waiting list is frozen; a left click still shows the card.</summary>
+        [Test]
+        public void Confirm_Pending_ConfirmAndResetOff()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+
+            Assert.That(shop.Confirm.interactable, Is.False);
+            Assert.That(shop.Reset.interactable, Is.False);
+            _stage.Panel.Hover(shop.ConfirmTip);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Waiting for the shop's answer."));
+            _stage.Panel.Leave(shop.ConfirmTip);
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.RightClick(ListSlotsShown(shop)[0]);
+            ShiftRightClick(ListSlotsShown(shop)[0]);
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }), "frozen");
+            _stage.Click(GoodOf(shop, "rusty_sword"));
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "the card still shows");
+            Assert.That(Sent.Buys, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>Review Focus 2 for M4c: a second click in the frame sends nothing.</summary>
+        [Test]
+        public void Confirm_TwiceSameFrame_OneDeal()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+
+            _stage.Click(shop.Confirm);
+            _stage.Click(shop.Confirm);
+
+            Assert.That(Sent.Buys, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Confirm_Done_ListCleared()
+        {
+            Sim.Gold = 2000;
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+
+            Deliver();
+
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(Sim.Gold, Is.EqualTo(500));
+            Assert.That(shop.Total.text, Is.EqualTo("0"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(shop.Message.text, Is.Empty);
+            _stage.Panel.Hover(shop.ConfirmTip);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("The list is empty."), "no longer waiting");
+        }
+
+        /// <summary>Decision 15: a refused deal keeps its list as it was, its reason beside the button.</summary>
+        [Test]
+        public void Confirm_Refused_ListKept_ReasonShown()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            Sim.Gold = 100;
+
+            Deliver();
+
+            Assert.That(Sim.Answers.Buy.IsDone, Is.False, "precondition: refused");
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1), (Item("rage_potion"), 20) }));
+            Assert.That(shop.Message.text, Is.EqualTo("Not enough gold."));
+            Sim.Gold = 100000;
+            _stage.Refresh();
+            Assert.That(shop.Confirm.interactable, Is.True, "to be confirmed again");
+            Assert.That(shop.Reset.interactable, Is.True);
         }
 
         /// <summary>
-        /// A whole stack the gold can't pay: its tooltip is in the warning color, as a short price is, with no markup (the
-        /// tooltip's name is not rich text).
+        /// UI review: a refused deal's reason comes back the next frame as a rejection in the same words; it is the same
+        /// message, so its time counts from the answer, not from the read-back.
         /// </summary>
         [Test]
-        public void Buy_ShiftStackGoldShort_TooltipWarns_NoMarkup()
+        public void Confirm_Refused_ReasonReadBackAsRejection_TimedFromTheAnswer()
         {
-            Sim.Gold = 100;
             var shop = _stage.OpenShop();
-            var config = _stage.Panel.Ui.Config;
-            var row = RowOf(shop, "rage_potion");
-            var name = _stage.Parts.Tooltip.Name;
-
-            _stage.Panel.Hover(row.ButtonArea);
-            Assert.That(name.text, Is.EqualTo("Shift+click: a whole stack (20), 1,000 gold"), "20 for 1,000 with 100 gold");
-            Assert.That(name.color, Is.EqualTo(config.WarningColor));
-            Sim.Gold = 1000;
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
             _stage.Refresh();
-            Assert.That(name.text, Is.EqualTo("Shift+click: a whole stack (20), 1,000 gold"));
-            Assert.That(name.color, Is.EqualTo(config.DigitColor), "the gold pays it");
-        }
+            _stage.Click(shop.Confirm);
+            Sim.Gold = 0;
 
-        /// <summary>Review Focus 1 for the shop: the price warns, the click still goes out, and the simulation's refusal shows.</summary>
-        [Test]
-        public void Buy_GoldShort_PriceWarningColor_SendsAndShowsRefusal()
-        {
-            Sim.Gold = 100;
-            var shop = _stage.OpenShop();
-            var config = _stage.Panel.Ui.Config;
-
-            Assert.That(RowOf(shop, "rusty_sword").Price.color, Is.EqualTo(config.WarningColor), "300 for 100 gold");
-            Assert.That(RowOf(shop, "rage_potion").Price.color, Is.EqualTo(config.DigitColor), "50 for 100 gold");
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-            Assert.That(Sent.Buys, Has.Count.EqualTo(1), "sent all the same");
-            Handle(Sent.Buys[0]);
-
-            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Not enough gold." }));
-            Assert.That(Sim.Gold, Is.EqualTo(100));
-
-            Sim.Gold = 1000;
-            _stage.Refresh();
-            Assert.That(RowOf(shop, "rusty_sword").Price.color, Is.EqualTo(config.DigitColor), "the gold changed");
-        }
-
-        /// <summary>Review Focus 2 for M4b: two clicks in one frame are two requests; the simulation refuses what the gold can't pay.</summary>
-        [Test]
-        public void Buy_TwoClicksSameFrame_TwoRequests()
-        {
-            Sim.Gold = 400;
-            var shop = _stage.OpenShop();
-
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-
-            Assert.That(Sent.Buys, Has.Count.EqualTo(2));
-            foreach (var buy in Sent.Buys)
+            Deliver();
+            Assert.That(shop.Message.text, Is.EqualTo("Not enough gold."), "precondition: the answer's reason");
+            for (int i = 0; i < Mathf.CeilToInt(Config.RejectionSeconds); i++)
             {
-                Sim.Queue(new BuyItemRequest { ShopId = buy.ShopId, ItemId = buy.ItemId, Count = buy.Count, Target = buy.Target });
+                _stage.Refresh();
             }
 
+            Assert.That(shop.Message.text, Is.Empty, "gone RejectionSeconds after the answer");
+        }
+
+        /// <summary>Review Focus 2 for M4c: the answer is kept state, so a frame that ran several ticks still settles it.</summary>
+        [Test]
+        public void Confirm_AnswerAfterSeveralTicksInOneFrame_Settled()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            var buy = Sent.Buys.Single();
+            Sim.Queue(new BuyRequest { DealId = buy.DealId, ShopId = buy.ShopId, Target = buy.Target }, buy.Lines);
+
+            Sim.Tick();
+            Sim.Tick();
             Sim.Tick();
             _stage.Refresh();
-            Assert.That(Sim.Gold, Is.EqualTo(100), "one bought");
-            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { "Not enough gold." }));
+
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(Sim.SeenStack(_stage.Stash, 0).ItemId, Is.EqualTo(Item("iron_sword")));
         }
 
         [Test]
-        public void Sell_ListsStashItems_LockedOrUnsellableOff_TooltipSaysWhy()
+        public void Confirm_OtherTabWaiting_SettledWhileNotShown()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            ShowTab(shop, ShopTab.Sell);
+
+            Deliver();
+            ShiftRightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            ShowTab(shop, ShopTab.Buy);
+
+            Assert.That(Listed(shop), Is.Empty, "settled while Sell was shown");
+            _stage.Panel.Hover(shop.ConfirmTip);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("The list is empty."));
+        }
+
+        /// <summary>Decision 18, for Yura (e): Reset clears the shown tab's list only.</summary>
+        [Test]
+        public void Reset_ClearsShownTabsListOnly()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.Reset.interactable, Is.True);
+
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(GoodOfSlot(shop, 0).Slot.Count.text, Is.EqualTo("7"), "back on the grid");
+            ShowTab(shop, ShopTab.Buy);
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+        }
+
+        [Test]
+        public void Reset_Off_WhileListEmptyOrWaiting()
+        {
+            var shop = _stage.OpenShop();
+            Assert.That(shop.Reset.interactable, Is.False, "empty");
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            Assert.That(shop.Reset.interactable, Is.True);
+
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+            Assert.That(shop.Reset.interactable, Is.False, "waiting");
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Has.Length.EqualTo(1));
+        }
+
+        [Test]
+        public void Tabs_KeepTheirOwnLists()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 2);
+            Sim.Sell(1, "iron_ore");
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            ShowTab(shop, ShopTab.Buyback);
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_ore"), 2) }));
+            Assert.That(shop.Confirm.Label.text, Is.EqualTo("Buy back"));
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 1) }));
+            Assert.That(shop.Confirm.Label.text, Is.EqualTo("Sell"));
+            ShowTab(shop, ShopTab.Buy);
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+        }
+
+        [Test]
+        public void Sell_Grid_LockedOrUnsellableDimmed_LockedKeepsPadlock_RightClickListsNothing_LineSaysWhy()
         {
             Sim.Put(_stage.Stash, 0, "rat_tail", 7);
             Sim.Put(_stage.Stash, 1, "iron_sword", 1, isLocked: true);
@@ -233,55 +616,213 @@ namespace Pit.Tests.UI.Shop
 
             ShowTab(shop, ShopTab.Sell);
 
-            Assert.That(Shown(shop).Select(row => row.Item.Id), Is.EquivalentTo(new[] { Item("rat_tail"), Item("iron_sword"), Item("copper_ring") }));
-            var tail = RowOf(shop, "rat_tail");
-            Assert.That(tail.Button.interactable, Is.True);
-            Assert.That(tail.Slot.Item.Id, Is.EqualTo(Item("rat_tail")));
-            Assert.That(tail.Button.Label.text, Is.EqualTo("Sell"));
-            var sword = RowOf(shop, "iron_sword");
-            Assert.That(sword.Button.interactable, Is.False);
-            Assert.That(sword.ButtonTip, Is.EqualTo("Locked."));
-            Assert.That(sword.Slot.Slot.Lock.enabled, Is.True, "its padlock");
-            var ring = RowOf(shop, "copper_ring");
-            Assert.That(ring.Button.interactable, Is.False);
-            Assert.That(ring.ButtonTip, Is.EqualTo("The shop doesn't buy this."));
-            _stage.Click(sword.Button);
-            _stage.Click(ring.Button);
+            Assert.That(Ids(Goods(shop)), Is.EquivalentTo(Items("rat_tail", "iron_sword", "copper_ring")));
+            Assert.That(GoodOfSlot(shop, 0).Slot.Dim.enabled, Is.False);
+            var sword = GoodOfSlot(shop, 1);
+            Assert.That(sword.Slot.Dim.enabled, Is.True);
+            Assert.That(sword.Slot.Lock.enabled, Is.True, "its padlock");
+            var ring = GoodOfSlot(shop, 2);
+            Assert.That(ring.Slot.Dim.enabled, Is.True);
+            Assert.That(ring.Slot.Lock.enabled, Is.False);
+            _stage.Hover(sword);
+            Assert.That(Lines(), Has.Member("Locked.").And.None.StartsWith("Right click"));
+            _stage.Hover(ring);
+            Assert.That(Lines(), Has.Member("The shop doesn't buy this.").And.None.StartsWith("Right click"));
+
+            _stage.RightClick(sword);
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("Locked."));
+            ShiftRightClick(ring);
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("The shop doesn't buy this."));
+            Assert.That(Listed(shop), Is.Empty);
+        }
+
+        [Test]
+        public void Sell_RightClick_One_ShiftRight_RestOfStack_CountsHideListed_WholeStackLeavesGrid()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.Hover(GoodOfSlot(shop, 0));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "Resource", "Sells for 1", "Right click: one to the list", "Shift+right click: all of it (7)" }));
+
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 1) }));
+            Assert.That(GoodOfSlot(shop, 0).Slot.Count.text, Is.EqualTo("6"), "what is left of the stack");
+            Assert.That(Lines(), Has.Member("Shift+right click: all of it (6)"), "the hovered slot's lines follow");
+
+            ShiftRightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 7) }));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")), "the whole stack left the grid");
             Assert.That(Sent.Sells, Is.Empty);
         }
 
+        /// <summary>Design review: a stash item's card on the Sell tab says the Shift+right click as its tooltip does.</summary>
+        [Test]
+        public void Sell_Card_ShiftHintAsTooltip_AllOfIt()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+
+            _stage.Click(GoodOfSlot(shop, 0));
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
+        }
+
+        /// <summary>Decision 14 [Yura, 2026-12-13]: every tab's list holds its grid's slots, the Sell list too, whatever BuybackCapacity is.</summary>
+        [Test]
+        public void Sell_ListCapacity_IsTheListSlots()
+        {
+            var shop = _stage.OpenShop();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "Buy");
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
+
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
+            SetBuybackCapacity(3);
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "not the buyback capacity");
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
+
+            ShowTab(shop, ShopTab.Buyback);
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+        }
+
+        /// <summary>
+        /// Decision 14 [Yura, 2026-12-13]: a confirmed Sell of more lines than BuybackCapacity leaves the newest BuybackCapacity
+        /// sales in Buyback, newest first: the list's last lines; the earlier ones can't be bought back.
+        /// </summary>
+        [Test]
+        public void Sell_MoreLinesThanBuybackCapacity_BuybackShowsTheLastLines_NewestFirst()
+        {
+            int capacity = Sim.GetSingleton<EconomyRules>().BuybackCapacity;
+            int lines = capacity + 2;
+            for (int i = 0; i < lines; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", i + 2);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 0; i < lines; i++)
+            {
+                ShiftRightClick(GoodOfSlot(shop, i));
+                _stage.Refresh();
+            }
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(lines), "precondition: all listed");
+            _stage.Click(shop.Confirm);
+            Deliver();
+            ShowTab(shop, ShopTab.Buyback);
+
+            var counts = Goods(shop).Select(slot => int.Parse(slot.Slot.Count.text)).ToArray();
+            var newest = Enumerable.Range(0, capacity).Select(i => lines + 1 - i).ToArray();
+            Assert.That(counts, Is.EqualTo(newest), "the list's last lines, the last one first");
+        }
+
+        /// <summary>A sale names the slot, the item and the upgraded instance the line saw (decision 17).</summary>
+        [Test]
+        public void Sell_Confirm_LinesNameSlotItemInstanceCount()
+        {
+            var instance = _stage.CreateInstance(3);
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1, instance: instance);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 1));
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+
+            _stage.Click(shop.Confirm);
+
+            var lines = Sent.Sells.Single().Lines;
+            Assert.That(lines.Select(line => (line.Slot, line.ItemId, line.Instance, line.Count)), Is.EqualTo(new[] { (1, Item("iron_sword"), instance, 1), (0, Item("rat_tail"), Entity.Null, 2) }));
+            long gold = Sim.Gold;
+            var rules = Sim.GetSingleton<EconomyRules>();
+            Deliver();
+            Assert.That(Sim.Gold, Is.EqualTo(gold + rules.CalculateSellPrice(1500, 1) + rules.CalculateSellPrice(4, 2)), "the total the window showed");
+            Assert.That(Listed(shop), Is.Empty);
+        }
+
+        /// <summary>Review Focus 1 for M4c: a line whose slot changed leaves the list at the next read; a stack that only grew keeps it.</summary>
+        [Test]
+        public void Sell_LineDropsOut_WhenSoldMovedLockedOrFewer_GrownStackKeepsIt()
+        {
+            var other = Sim.Hire("Mira", "warrior");
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 4);
+            Sim.Put(_stage.Stash, 2, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 3, "weapon_scroll", 3);
+            Sim.Put(_stage.Stash, 4, "rage_potion", 2);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            ShiftRightClick(GoodOfSlot(shop, 1));
+            _stage.RightClick(GoodOfSlot(shop, 2));
+            _stage.RightClick(GoodOfSlot(shop, 3));
+            ShiftRightClick(GoodOfSlot(shop, 4));
+            _stage.Refresh();
+
+            Sim.Put(_stage.Stash, 0, "rat_tail", 10);
+            _stage.Tick();
+            Assert.That(Listed(shop), Has.Length.EqualTo(5), "grown: kept");
+            Assert.That(shop.Message.text, Is.Empty);
+
+            Sim.Put(_stage.Stash, 1, "iron_ore", 3);
+            Sim.SetItemLock(_stage.Stash, 2, true);
+            Sim.Sell(3, "weapon_scroll");
+            Sim.Queue(new MoveItemRequest { From = _stage.Stash, FromSlot = 4, ItemId = Item("rage_potion"), To = Sim.InventoryOf(other), ToSlot = -1 });
+            Assert.DoesNotThrow(() => _stage.Tick());
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 1) }), "fewer, locked, sold and moved: gone");
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+        }
+
+        [Test]
+        public void LineDropsOut_SaidOnlyOnWindowLine()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 2);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.RightClick(GoodOfSlot(shop, 1));
+            _stage.Refresh();
+
+            Sim.Put(_stage.Stash, 0, "iron_ore", 1);
+            Sim.Put(_stage.Stash, 1, "rat_tail", 1);
+            _stage.Tick();
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+            Assert.That(_stage.Rejections.Reasons, Has.No.Member(ListChanged), "the window's own: not on the shared line");
+        }
+
+        /// <summary>Decision 16: a sale is priced by its base price, so +N changes nothing.</summary>
         [Test]
         public void Sell_EnhancedItem_BasePrice()
         {
             var rules = Sim.GetSingleton<EconomyRules>();
             Sim.Put(_stage.Stash, 0, "iron_sword", 1, instance: _stage.CreateInstance(3));
             var shop = _stage.OpenShop();
-
             ShowTab(shop, ShopTab.Sell);
 
-            var row = RowOf(shop, "iron_sword");
-            Assert.That(row.Name.text, Is.EqualTo("Iron sword +3"));
-            Assert.That(row.Price.text, Is.EqualTo(Grouped(rules.CalculateSellPrice(1500, 1))));
-        }
+            _stage.Hover(GoodOfSlot(shop, 0));
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Iron sword +3"));
+            Assert.That(Lines(), Has.Member($"Sells for {Grouped(rules.CalculateSellPrice(1500, 1))}"));
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
 
-        [Test]
-        public void Sell_Shift_WholeStack()
-        {
-            using var input = new EditModeInput();
-            _stage.Panel.Controls.Start();
-            // The stash grows slot by slot: rat_tail goes into its second.
-            Sim.Put(_stage.Stash, 0, "wolf_pelt", 2);
-            Sim.Put(_stage.Stash, 1, "rat_tail", 7);
-            var shop = _stage.OpenShop();
-            ShowTab(shop, ShopTab.Sell);
-
-            _stage.Click(RowOf(shop, "rat_tail").Button);
-            input.Press(Key.LeftShift);
-            _stage.Click(RowOf(shop, "rat_tail").Button);
-            input.Release();
-
-            Assert.That(Sent.Sells, Is.EqualTo(new[] { (1, Item("rat_tail"), 1), (1, Item("rat_tail"), 0) }));
-            Assert.That(RowOf(shop, "rat_tail").ButtonTip, Does.Contain("Shift+click: the whole stack (7)"));
+            Assert.That(shop.Total.text, Is.EqualTo(Grouped(rules.CalculateSellPrice(1500, 1))));
+            Assert.That(ListSlotsShown(shop)[0].Slot.Level.text, Is.EqualTo("+3"));
         }
 
         /// <summary>Review Focus 3: the Sell tab reads the stash only while it is shown.</summary>
@@ -292,14 +833,14 @@ namespace Pit.Tests.UI.Shop
             var shop = _stage.OpenShop();
             uint version = _stage.Panel.Stash.Snapshot.Version;
 
-            Sim.Put(_stage.Stash, 1, "wolf_pelt", 2);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 2);
             _stage.Tick();
             _stage.Refresh();
             Assert.That(_stage.Panel.Stash.Snapshot.Version, Is.EqualTo(version), "Buy shown");
 
             ShowTab(shop, ShopTab.Sell);
             Assert.That(_stage.Panel.Stash.Snapshot.Version, Is.Not.EqualTo(version), "Sell shown");
-            Assert.That(Shown(shop), Has.Length.EqualTo(2));
+            Assert.That(Goods(shop), Has.Length.EqualTo(2));
 
             ShowTab(shop, ShopTab.Buyback);
             version = _stage.Panel.Stash.Snapshot.Version;
@@ -309,34 +850,37 @@ namespace Pit.Tests.UI.Shop
             Assert.That(_stage.Panel.Stash.Snapshot.Version, Is.EqualTo(version), "Buyback shown");
         }
 
-        /// <summary>Review Focus 1: a sale names what the row showed; the simulation refuses it when that is gone, and nothing throws.</summary>
         [Test]
-        public void Sell_ItemGoneUnderClick_Refused_NoException()
+        public void Grid_EmptiedOnlyByListing_SaysEverythingIsInTheList()
         {
-            var other = Sim.Hire("Mira", "warrior");
             Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 2);
+            Sim.Sell(1, "iron_ore");
             var shop = _stage.OpenShop();
             ShowTab(shop, ShopTab.Sell);
-            var row = RowOf(shop, "rat_tail");
-            // Taken elsewhere after the frame drew it.
-            Sim.Queue(new MoveItemRequest { From = _stage.Stash, FromSlot = 0, ItemId = Item("rat_tail"), To = Sim.InventoryOf(other), ToSlot = -1 });
-            Sim.Tick();
+            Assert.That(shop.Empty.gameObject.activeSelf, Is.False);
 
-            Assert.DoesNotThrow(() => _stage.Click(row.Button));
-            Assert.That(Sent.Sells, Is.EqualTo(new[] { (0, Item("rat_tail"), 1) }));
-            long gold = Sim.Gold;
-            Sim.Queue(new SellItemRequest { Slot = 0, ItemId = Item("rat_tail"), Count = 1 });
-            Sim.Tick();
-            Assert.DoesNotThrow(() => _stage.Refresh());
+            ShiftRightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(Goods(shop), Is.Empty);
+            Assert.That(shop.Empty.text, Is.EqualTo("Everything is in the list."));
+            Assert.That(shop.Empty.gameObject.activeSelf, Is.True);
+            shop.Search.Field.text = "ore";
+            _stage.Refresh();
+            Assert.That(shop.Empty.text, Is.EqualTo("Nothing found."));
 
-            Assert.That(Sim.Gold, Is.EqualTo(gold));
-            Assert.That(_stage.Rejections.Reasons, Has.Count.EqualTo(1));
-            Assert.That(Shown(shop), Is.Empty, "the stash is empty now");
-            Assert.That(shop.Empty.text, Is.EqualTo("The stash is empty."));
+            ShowTab(shop, ShopTab.Buyback);
+            Assert.That(shop.Empty.gameObject.activeSelf, Is.False);
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(shop.Empty.text, Is.EqualTo("Everything is in the list."));
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+            Assert.That(shop.Empty.gameObject.activeSelf, Is.False);
         }
 
         [Test]
-        public void Buyback_NewestFirst_BuysBackBySaleId()
+        public void Buyback_Grid_NewestFirst_RightClickListsWholeSale_ListedSaleLeavesGrid()
         {
             Sim.Put(_stage.Stash, 0, "rat_tail", 7);
             Sim.Put(_stage.Stash, 1, "iron_sword", 1);
@@ -344,28 +888,226 @@ namespace Pit.Tests.UI.Shop
             Sim.Sell(1, "iron_sword");
             var sales = Sim.BuybackList;
             var shop = _stage.OpenShop();
-
             ShowTab(shop, ShopTab.Buyback);
 
-            var rows = Shown(shop);
-            Assert.That(rows.Select(row => row.Item.Id), Is.EqualTo(new[] { Item("iron_sword"), Item("rat_tail") }), "newest first");
-            Assert.That(rows[1].Price.text, Is.EqualTo(Grouped(sales[0].Price)), "the whole sale's price");
-            Assert.That(rows[1].Slot.Slot.Count.text, Is.EqualTo("7"));
-            Assert.That(rows[1].Button.Label.text, Is.EqualTo("Buy back"));
-            _stage.Click(rows[1].Button);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "rat_tail")), "newest first");
+            Assert.That(Goods(shop)[1].Slot.Count.text, Is.EqualTo("7"));
+            _stage.Hover(Goods(shop)[1]);
+            Assert.That(Lines(), Is.SupersetOf(new[] { "Resource", $"Buy back for {Grouped(sales[0].Price)}", "Right click: to the list" }));
 
-            Assert.That(Sent.Buybacks, Is.EqualTo(new[] { sales[0].SaleId }));
+            _stage.RightClick(Goods(shop)[1]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 7) }), "the whole sale");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")), "it left the grid");
+            _stage.Hover(ListSlotsShown(shop)[0]);
+            Assert.That(Lines(), Has.Member("Right click: back").And.None.StartsWith("Shift+right"));
+            ShiftRightClick(ListSlotsShown(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.Empty, "a sale's line goes whole");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "rat_tail")));
         }
 
         [Test]
-        public void Buyback_Empty_SaysSo()
+        public void Buyback_LineDropsOut_WhenSaleLeftList()
         {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Sell(0, "rat_tail");
+            Sim.Sell(1, "iron_sword");
             var shop = _stage.OpenShop();
-
             ShowTab(shop, ShopTab.Buyback);
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Has.Length.EqualTo(2), "precondition");
 
-            Assert.That(Shown(shop), Is.Empty);
-            Assert.That(shop.Empty.text, Is.EqualTo("Nothing sold yet."));
+            Sim.Buyback(0);
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+        }
+
+        [Test]
+        public void Buyback_Confirm_SaleIds_WarningAndOff_WhenGoldShort()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Sell(0, "rat_tail");
+            Sim.Sell(1, "iron_sword");
+            var sales = Sim.BuybackList;
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Buyback);
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            _stage.RightClick(Goods(shop)[0]);
+            Sim.Gold = sales[0].Price + sales[1].Price - 1;
+            _stage.Refresh();
+
+            Assert.That(shop.Total.text, Is.EqualTo(Grouped(sales[0].Price + sales[1].Price)));
+            Assert.That(shop.Total.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(shop.Confirm.interactable, Is.False);
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buybacks, Is.Empty);
+
+            Sim.Gold += 1;
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buybacks.Single().Lines.Select(line => line.SaleId), Is.EqualTo(new[] { sales[1].SaleId, sales[0].SaleId }));
+            Deliver();
+            Assert.That(Sim.Gold, Is.Zero);
+            Assert.That(Listed(shop), Is.Empty);
+        }
+
+        /// <summary>The window's line says the newest reason read since this opening, an unrelated one too; none from before it.</summary>
+        [Test]
+        public void WindowLine_ShowsOnlyReasonsReadSinceOpening()
+        {
+            Sim.SellDeal((0, "rat_tail", 1));
+            _stage.Tick();
+            Assert.That(_stage.Rejections.Reasons, Is.Not.Empty, "precondition: a refusal before the opening");
+
+            var shop = _stage.OpenShop();
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.Empty);
+
+            Sim.SellDeal((5, "rat_tail", 1));
+            _stage.Tick();
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo(_stage.Rejections.Reasons.Last()));
+            Assert.That(shop.Message.text, Is.Not.Empty);
+            for (int i = 0; i < 1 + (int)Config.RejectionSeconds; i++)
+            {
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.Message.text, Is.Empty, "gone after its time");
+        }
+
+        /// <summary>
+        /// Decision 18 (coordinator, 2026-12-13, Yura's question 4): the window's own reasons stay on its line and never go
+        /// to the shared line above the bottom bar, which would cover the window's lower band.
+        /// </summary>
+        [Test]
+        public void WindowOwnReason_NotOnSharedLine()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1, isLocked: true);
+            for (int i = 1; i <= ListSlots + 1; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", 2);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.Refresh();
+            uint version = _stage.Rejections.Version;
+
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("Locked."));
+            Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a locked item: not on the shared line");
+
+            for (int i = 1; i <= ListSlots; i++)
+            {
+                _stage.RightClick(GoodOfSlot(shop, i));
+            }
+
+            _stage.RightClick(GoodOfSlot(shop, ListSlots + 1));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Has.Length.EqualTo(ListSlots), "precondition: full");
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a full list: not on the shared line");
+        }
+
+        /// <summary>Another source's reason read since the opening is shown on the window's line, in the window's own words too.</summary>
+        [Test]
+        public void WindowLine_SameWordsFromAnotherSource_Shown()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1, isLocked: true);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("Locked."), "precondition: the window's own");
+            for (int i = 0; i < 1 + (int)Config.RejectionSeconds; i++)
+            {
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.Message.text, Is.Empty, "precondition: gone after its time");
+
+            _stage.Rejections.Say("Locked.");
+            // Read at this frame's sync, after the window's refresh; the window shows it in the next frame.
+            _stage.Refresh();
+            _stage.Refresh();
+
+            Assert.That(shop.Message.text, Is.EqualTo("Locked."));
+        }
+
+        /// <summary>
+        /// Performance review: a list edit that leaves every stack partly listed doesn't order the stash again (only the
+        /// counts change); one that lists a whole stack does, and the stack leaves the grid.
+        /// </summary>
+        [Test]
+        public void Sell_PartialListEdit_KeepsOrder_WholeStackOrdersAgain()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 3);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            var order = _stage.Panel.StashOrder;
+            uint version = order.Version;
+
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(order.Version, Is.EqualTo(version), "one of seven listed: the same order");
+            Assert.That(GoodOfSlot(shop, 0).Slot.Count.text, Is.EqualTo("6"), "its count drawn all the same");
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(order.Version, Is.EqualTo(version), "two of seven");
+
+            ShiftRightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(order.Version, Is.Not.EqualTo(version), "the whole stack listed: ordered again");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_ore")));
+        }
+
+        /// <summary>Decision 18 [Yura]: a left click shows the card, with Shift held too, on every tab and both grids, no padlock, and lists nothing; a right click shows none.</summary>
+        [Test]
+        public void LeftClick_ShowsCard_NoPadlock_ListsNothing_OnEveryTabAndBothGrids()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_ore", 2);
+            Sim.Sell(1, "iron_ore");
+            var card = _stage.Parts.Card;
+            var shop = _stage.OpenShop();
+            var input = Input();
+
+            foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell, ShopTab.Buyback })
+            {
+                ShowTab(shop, tab);
+                _stage.Click(Goods(shop)[0]);
+                Assert.That(card.IsOpen, Is.True, $"{tab}: the goods");
+                Assert.That(card.Lock.gameObject.activeSelf, Is.False, $"{tab}: no padlock");
+                Assert.That(card.Box.Description.text, Does.Contain("Right click: "));
+                card.TryClose();
+                input.Press(Key.LeftShift);
+                _stage.Click(Goods(shop)[0]);
+                input.Release();
+                Assert.That(card.IsOpen, Is.True, $"{tab}: Shift held");
+                card.TryClose();
+                Assert.That(Listed(shop), Is.Empty, $"{tab}: nothing listed");
+
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+                Assert.That(card.IsOpen, Is.False, $"{tab}: a right click shows no card");
+                _stage.Click(ListSlotsShown(shop)[0]);
+                Assert.That(card.IsOpen, Is.True, $"{tab}: the list");
+                Assert.That(card.Lock.gameObject.activeSelf, Is.False);
+                Assert.That(Listed(shop), Has.Length.EqualTo(1), $"{tab}: the click took nothing back");
+                card.TryClose();
+            }
         }
 
         /// <summary>One global window at a time: the shop closes the stash and the stash's own enhancement window.</summary>
@@ -408,14 +1150,16 @@ namespace Pit.Tests.UI.Shop
 
             Assert.That(_stage.Panel.StashOrder.Sort, Is.EqualTo(StashSort.Kind));
             Assert.That(_stage.Panel.StashOrder.Search, Is.Empty);
-            Assert.That(Shown(shop).Select(row => row.Item.Id), Is.EqualTo(new[] { Item("rat_tail"), Item("iron_sword"), Item("weapon_scroll") }), "every item, in the Kind order");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rat_tail", "iron_sword", "weapon_scroll")), "every item, in the Kind order");
         }
 
-        /// <summary>Review Focus 4 for M4b: the shop belongs to the hub view.</summary>
+        /// <summary>Review Focus 4: the shop belongs to the hub view; leaving it closes the window and clears its lists.</summary>
         [Test]
-        public void LeavingHubView_ClosesShop()
+        public void LeavingHubView_ClosesShop_ListsCleared()
         {
-            _stage.OpenShop();
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
             var other = Sim.Hire("Mira", "warrior");
             var group = Sim.CreateGroup(other);
             Sim.SendGroup(group, "arena");
@@ -426,12 +1170,18 @@ namespace Pit.Tests.UI.Shop
 
             Assert.That(_stage.Panel.Watched.IsHub, Is.False, "precondition: a location watched");
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Shop), Is.False);
+            Sim.Observe(Entity.Null);
+            _stage.Tick();
+            shop = _stage.OpenShop();
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(Sent.Buys, Is.Empty);
         }
 
+        /// <summary>Review Focus 4: a reopening shows nothing of the last.</summary>
         [Test]
-        public void Reopen_BuyTab_IntoStash_SellSearchEmpty()
+        public void Reopen_BuyTab_IntoStash_ListsEmpty_SearchEmpty_GridsAtTop()
         {
-            for (int i = 0; i < 40; i++)
+            for (int i = 0; i < 60; i++)
             {
                 Sim.Put(_stage.Stash, i, i == 0 ? "rat_tail" : "iron_sword", 1);
             }
@@ -439,11 +1189,15 @@ namespace Pit.Tests.UI.Shop
             var shop = _stage.OpenShop();
             Select(_stage.Hero);
             _stage.Click(shop.Into);
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
             ShowTab(shop, ShopTab.Sell);
             shop.Search.Field.text = "sword";
             _stage.Refresh();
-            ScrollRows(shop, 10);
-            Assert.That(shop.FirstRow, Is.EqualTo(10), "precondition");
+            _stage.RightClick(Goods(shop)[0]);
+            ScrollRows(shop, 3);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(3), "precondition");
+            _stage.Click(shop.Confirm);
+            _stage.Click(Goods(shop)[0]);
             _stage.Panel.Windows.CloseFocused();
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Shop), Is.False);
 
@@ -452,13 +1206,21 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Tab, Is.EqualTo(ShopTab.Buy));
             Assert.That(shop.Tabs[(int)ShopTab.Buy].IsChosen, Is.True);
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
-            Assert.That(shop.FirstRow, Is.EqualTo(0));
-            _stage.Click(RowOf(shop, "rusty_sword").Button);
-            Assert.That(Sent.Buys.Single().Target, Is.EqualTo(_stage.Stash));
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(shop.Message.text, Is.Empty);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False, "no card");
+            Assert.That(shop.Confirm.interactable, Is.False);
+            Assert.That(shop.Total.text, Is.EqualTo("0"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
             ShowTab(shop, ShopTab.Sell);
             Assert.That(shop.Search.Text, Is.Empty);
-            Assert.That(shop.FirstRow, Is.EqualTo(0));
-            Assert.That(Shown(shop), Has.Length.EqualTo(8), "every item, from the top");
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
+            Assert.That(Listed(shop), Is.Empty, "the Sell list too, and none waits");
+            Assert.That(shop.Reset.interactable, Is.False);
+            Assert.That(Goods(shop), Has.Length.EqualTo(Config.ShopGridColumns * Config.ShopGridRows), "every item, from the top");
+            ShowTab(shop, ShopTab.Buyback);
+            Assert.That(Listed(shop), Is.Empty);
         }
 
         [Test]
@@ -489,24 +1251,14 @@ namespace Pit.Tests.UI.Shop
             }
         }
 
-        [Test]
-        public void RowSlot_LeftClick_ShowsCard_NoPadlock()
-        {
-            var shop = _stage.OpenShop();
-            var card = _stage.Parts.Card;
-
-            _stage.Click(RowOf(shop, "iron_sword").Slot);
-
-            Assert.That(card.IsOpen, Is.True);
-            Assert.That(card.Box.Name.text, Is.EqualTo("Iron sword"));
-            Assert.That(card.Lock.gameObject.activeSelf, Is.False);
-            ScrollRows(shop, 3);
-            Assert.That(card.IsOpen, Is.False, "its row shows another line");
-        }
-
         private ContentId Item(string key)
         {
             return new ContentId(key);
+        }
+
+        private ContentId[] Items(params string[] keys)
+        {
+            return keys.Select(Item).ToArray();
         }
 
         private string Grouped(long value)
@@ -514,57 +1266,92 @@ namespace Pit.Tests.UI.Shop
             return value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
-        /// <summary>Every line of the tab, scrolled through from the top and back.</summary>
-        private List<(string Text, ContentId Id, string Price, string Kind)> Lines(ShopView shop)
+        /// <summary>The tooltip's lines under the name.</summary>
+        private string[] Lines()
         {
-            var lines = new List<(string Text, ContentId Id, string Price, string Kind)>();
-            int seen = 0;
-            for (int first = 0; ; first++)
-            {
-                ScrollRows(shop, first);
-                if (shop.FirstRow != first)
-                {
-                    break;
-                }
-
-                foreach (var row in Shown(shop))
-                {
-                    int line = shop.LineOf(shop.Rows.ToList().IndexOf(row));
-                    if (line < seen)
-                    {
-                        continue;
-                    }
-
-                    seen = line + 1;
-                    lines.Add(row.IsHeader ? (row.HeaderName.text, default, "", "") : (row.Name.text, row.Item.Id, row.Price.text, row.Kind.text));
-                }
-            }
-
-            ScrollRows(shop, 0);
-            return lines;
+            return Tooltip.Description.text.Split('\n');
         }
 
-        /// <summary>The rows shown now, from the top.</summary>
-        private ShopRowView[] Shown(ShopView shop)
+        private ContentId[] Ids(IEnumerable<ItemSlotView> slots)
         {
-            return shop.Rows.Where(row => row.gameObject.activeSelf).OrderBy(row => -row.transform.localPosition.y).ToArray();
+            return slots.Select(slot => slot.Item.Id).ToArray();
         }
 
-        /// <summary>The row of an item, scrolled to it if it is not shown.</summary>
-        private ShopRowView RowOf(ShopView shop, string itemKey)
+        /// <summary>The left grid's slots shown now, in their places' order.</summary>
+        private ItemSlotView[] Goods(ShopView shop)
+        {
+            return Enumerable.Range(0, shop.Goods.ViewCount).Where(view => shop.Goods.PlaceOf(view) >= 0).OrderBy(shop.Goods.PlaceOf).Select(shop.Goods.ViewAt).ToArray();
+        }
+
+        /// <summary>The list's slots holding a line, in the lines' order.</summary>
+        private ItemSlotView[] ListSlotsShown(ShopView shop)
+        {
+            return Enumerable.Range(0, shop.List.ViewCount).Where(view => shop.List.PlaceOf(view) >= 0 && !shop.List.ViewAt(view).Item.IsNone).OrderBy(shop.List.PlaceOf).Select(shop.List.ViewAt).ToArray();
+        }
+
+        /// <summary>The list's lines as drawn: item and count.</summary>
+        private (ContentId Item, int Count)[] Listed(ShopView shop)
+        {
+            return ListSlotsShown(shop).Select(slot => (slot.Item.Id, slot.Slot.Count.enabled ? int.Parse(slot.Slot.Count.text) : 1)).ToArray();
+        }
+
+        private int DrawnListSlots(ShopView shop)
+        {
+            return shop.List.Views.Count(view => view.gameObject.activeSelf);
+        }
+
+        /// <summary>The good's slot, scrolled to it if it is not shown.</summary>
+        private ItemSlotView GoodOf(ShopView shop, string itemKey)
         {
             for (int first = 0; first < 200; first++)
             {
-                var row = Shown(shop).FirstOrDefault(shown => !shown.IsHeader && shown.Item.Id == Item(itemKey));
-                if (row != null)
+                var slot = Goods(shop).FirstOrDefault(shown => shown.Item.Id == Item(itemKey));
+                if (slot != null)
                 {
-                    return row;
+                    return slot;
                 }
 
                 ScrollRows(shop, first + 1);
             }
 
-            throw new AssertionException($"No row shows {itemKey}.");
+            throw new AssertionException($"No slot shows {itemKey}.");
+        }
+
+        /// <summary>The Sell tab's slot showing a stash slot now.</summary>
+        private ItemSlotView GoodOfSlot(ShopView shop, int stashSlot)
+        {
+            var stash = _stage.Panel.Stash.Snapshot.Value;
+            var order = _stage.Panel.StashOrder;
+            for (int view = 0; view < shop.Goods.ViewCount; view++)
+            {
+                int place = shop.Goods.PlaceOf(view);
+                if (place >= 0 && stash.Slots[order.IndexAt(place)] == stashSlot)
+                {
+                    return shop.Goods.ViewAt(view);
+                }
+            }
+
+            throw new AssertionException($"No slot shows stash slot {stashSlot}.");
+        }
+
+        private EditModeInput Input()
+        {
+            if (_input == null)
+            {
+                _input = new EditModeInput();
+                _stage.Panel.Controls.Start();
+            }
+
+            return _input;
+        }
+
+        /// <summary>A right click with Shift held, as the input system sees it.</summary>
+        private void ShiftRightClick(ItemSlotView slot)
+        {
+            var input = Input();
+            input.Press(Key.LeftShift);
+            _stage.RightClick(slot);
+            input.Release();
         }
 
         private void ShowTab(ShopView shop, ShopTab tab)
@@ -580,9 +1367,35 @@ namespace Pit.Tests.UI.Shop
             _stage.Refresh();
         }
 
-        private void Handle((ContentId ShopId, ContentId ItemId, int Count, ItemContainerRef Target) buy)
+        private void SetBuybackCapacity(int capacity)
         {
-            Sim.Queue(new BuyItemRequest { ShopId = buy.ShopId, ItemId = buy.ItemId, Count = buy.Count, Target = buy.Target });
+            var rules = Sim.GetSingleton<EconomyRules>();
+            rules.BuybackCapacity = capacity;
+            Sim.SetSingleton(rules);
+            _stage.Refresh();
+        }
+
+        /// <summary>The deals sent since the last delivery, as the simulation's tick handles them, then a frame.</summary>
+        private void Deliver()
+        {
+            foreach (var buy in Sent.Buys.Skip(_deliveredBuys))
+            {
+                Sim.Queue(new BuyRequest { DealId = buy.DealId, ShopId = buy.ShopId, Target = buy.Target }, buy.Lines);
+            }
+
+            foreach (var sell in Sent.Sells.Skip(_deliveredSells))
+            {
+                Sim.Queue(new SellRequest { DealId = sell.DealId }, sell.Lines);
+            }
+
+            foreach (var buyback in Sent.Buybacks.Skip(_deliveredBuybacks))
+            {
+                Sim.Queue(new BuybackRequest { DealId = buyback.DealId }, buyback.Lines);
+            }
+
+            _deliveredBuys = Sent.Buys.Count;
+            _deliveredSells = Sent.Sells.Count;
+            _deliveredBuybacks = Sent.Buybacks.Count;
             Sim.Tick();
             _stage.Refresh();
         }

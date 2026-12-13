@@ -9,6 +9,9 @@ namespace Pit.UI.Common
     /// </summary>
     public readonly struct NumberText
     {
+        public const long MillionsFrom = 100_000_000;
+        private const long Million = 1_000_000;
+
         /// <summary>A whole number as "D" writes it: 1234567.</summary>
         public StringBuilder AppendWhole(StringBuilder text, long value)
         {
@@ -34,6 +37,15 @@ namespace Pit.UI.Common
             }
 
             return text;
+        }
+
+        /// <summary>
+        /// An amount of gold as the top bar and the shop write it: grouped below <see cref="MillionsFrom"/>, whole millions with
+        /// an "M" from there, so it keeps to "99,999,999"'s width.
+        /// </summary>
+        public StringBuilder AppendAmount(StringBuilder text, long value)
+        {
+            return value < MillionsFrom ? AppendGrouped(text, value) : AppendGrouped(text, value / Million).Append('M');
         }
 
         /// <summary>A number in permille as percent with at most one decimal, as "0.#" writes it: 125 is 12.5%, 500 is 50%.</summary>

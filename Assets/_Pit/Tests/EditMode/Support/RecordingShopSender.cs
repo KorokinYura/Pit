@@ -1,32 +1,42 @@
 using System.Collections.Generic;
+using System.Linq;
 using Pit.Commands;
 using Pit.Sim.Content;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 
 namespace Pit.Tests.Support
 {
-    /// <summary>An <see cref="IShopCommandSender"/> that only writes down what it was asked to send, in order.</summary>
+    /// <summary>
+    /// An <see cref="IShopCommandSender"/> that only writes down the deals it was asked to send, in order, each with a
+    /// copy of its lines, and numbers them from 1 as the real sender does.
+    /// </summary>
     public sealed class RecordingShopSender : IShopCommandSender
     {
-        public List<(ContentId ShopId, ContentId ItemId, int Count, ItemContainerRef Target)> Buys { get; } = new List<(ContentId ShopId, ContentId ItemId, int Count, ItemContainerRef Target)>();
+        private ulong _lastDealId;
 
-        public List<(int Slot, ContentId ItemId, int Count)> Sells { get; } = new List<(int Slot, ContentId ItemId, int Count)>();
+        public List<(ulong DealId, ContentId ShopId, ItemContainerRef Target, BuyRequestLine[] Lines)> Buys { get; } = new List<(ulong DealId, ContentId ShopId, ItemContainerRef Target, BuyRequestLine[] Lines)>();
 
-        public List<ulong> Buybacks { get; } = new List<ulong>();
+        public List<(ulong DealId, SellRequestLine[] Lines)> Sells { get; } = new List<(ulong DealId, SellRequestLine[] Lines)>();
 
-        public void Buy(ContentId shopId, ContentId itemId, int count, ItemContainerRef target)
+        public List<(ulong DealId, BuybackRequestLine[] Lines)> Buybacks { get; } = new List<(ulong DealId, BuybackRequestLine[] Lines)>();
+
+        public ulong Buy(ContentId shopId, ItemContainerRef target, IReadOnlyList<BuyRequestLine> lines)
         {
-            Buys.Add((shopId, itemId, count, target));
+            Buys.Add((++_lastDealId, shopId, target, lines.ToArray()));
+            return _lastDealId;
         }
 
-        public void Sell(int stashSlot, ContentId itemId, int count)
+        public ulong Sell(IReadOnlyList<SellRequestLine> lines)
         {
-            Sells.Add((stashSlot, itemId, count));
+            Sells.Add((++_lastDealId, lines.ToArray()));
+            return _lastDealId;
         }
 
-        public void Buyback(ulong saleId)
+        public ulong Buyback(IReadOnlyList<BuybackRequestLine> lines)
         {
-            Buybacks.Add(saleId);
+            Buybacks.Add((++_lastDealId, lines.ToArray()));
+            return _lastDealId;
         }
     }
 }

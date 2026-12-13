@@ -176,6 +176,76 @@ namespace Pit.Tests.UI
             Assert.That(_order.Version, Is.EqualTo(version + 8));
         }
 
+        /// <summary>The Sell tab's order (decision 18): a stack wholly listed is left out, a partly listed one stays.</summary>
+        [Test]
+        public void Update_WholeStackListed_LeftOut_PartlyListedStays()
+        {
+            _sim.Put(Stash, 0, "rat_tail", 5);
+            _sim.Put(Stash, 1, "iron_sword", 1);
+            _sim.Put(Stash, 2, "wolf_pelt", 3);
+            var listed = new Listed();
+            listed.Set(0, 2);
+            listed.Set(1, 1);
+            listed.Set(2, 4);
+
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 0 }), "the sword and the pelts wholly listed, two tails of five");
+            Assert.That((_order.Count, _order.Total, _order.Listed), Is.EqualTo((1, 3, 2)));
+
+            listed.Set(0, 5);
+            Assert.That(Shown(listed), Is.Empty);
+            Assert.That((_order.Count, _order.Total, _order.Listed), Is.EqualTo((0, 3, 3)), "everything is in the list");
+        }
+
+        /// <summary>Review Focus 3: a list edit orders again, as a sort does, with no allocation.</summary>
+        [Test]
+        public void Update_ListChanged_Reorders_NoAllocation()
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                _sim.Put(Stash, i, i % 2 == 0 ? "iron_sword" : "rat_tail", 1);
+            }
+
+            var listed = new Listed();
+            _reader.Read();
+            _order.Update(_reader.Snapshot, listed);
+            uint version = _order.Version;
+            _order.Update(_reader.Snapshot, listed);
+            Assert.That(_order.Version, Is.EqualTo(version), "unchanged");
+
+            TestDelegate edit = () =>
+            {
+                listed.Set(0, 1);
+                _order.Update(_reader.Snapshot, listed);
+                listed.Set(0, 0);
+                _order.Update(_reader.Snapshot, listed);
+            };
+            edit();
+            Assert.That(edit, Is.Not.AllocatingGCMemory());
+            Assert.That(_order.Version, Is.EqualTo(version + 4), "each edit ordered again");
+            listed.Set(0, 1);
+            _order.Update(_reader.Snapshot, listed);
+            Assert.That(_order.Count, Is.EqualTo(999));
+        }
+
+        /// <summary>Review Focus 4: the stash window after the shop's Sell tab shows every item.</summary>
+        [Test]
+        public void Update_WithoutListed_AfterListedOrder_ShowsEverything()
+        {
+            Fill("iron_sword", "rat_tail");
+            var listed = new Listed();
+            listed.Set(0, 1);
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 1 }), "precondition");
+
+            Assert.That(Shown(), Is.EqualTo(new[] { 1, 0 }), "no list: everything");
+            Assert.That(_order.Listed, Is.EqualTo(0));
+
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 1 }), "the list again");
+            uint version = _order.Version;
+            _order.Reset();
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 1 }));
+            Assert.That(_order.Version, Is.Not.EqualTo(version), "a reset orders afresh");
+        }
+
         private void Fill(params string[] keys)
         {
             for (int i = 0; i < keys.Length; i++)
@@ -185,10 +255,18 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>The stash slots the window shows, in its order.</summary>
-        private int[] Shown()
+        private int[] Shown(IListedUnits? listed = null)
         {
             _reader.Read();
-            _order.Update(_reader.Snapshot);
+            if (listed != null)
+            {
+                _order.Update(_reader.Snapshot, listed);
+            }
+            else
+            {
+                _order.Update(_reader.Snapshot);
+            }
+
             var stash = _reader.Snapshot.Value;
             return Enumerable.Range(0, _order.Count).Select(place => stash.Slots[_order.IndexAt(place)]).ToArray();
         }
@@ -204,6 +282,25 @@ namespace Pit.Tests.UI
             item.Rarity = rarity;
             _created.Add(item);
             return item;
+        }
+
+        /// <summary>Units listed per stash slot, as the Sell tab's list says them.</summary>
+        private sealed class Listed : IListedUnits
+        {
+            private readonly Dictionary<int, int> _counts = new Dictionary<int, int>();
+
+            public uint Version { get; private set; } = 1;
+
+            public int ListedOf(int stashSlot)
+            {
+                return _counts.TryGetValue(stashSlot, out int count) ? count : 0;
+            }
+
+            public void Set(int stashSlot, int count)
+            {
+                _counts[stashSlot] = count;
+                Version++;
+            }
         }
     }
 }

@@ -21,6 +21,9 @@ namespace Pit.UI.Common
         private SlotItem _drawn;
         private SlotItem _held;
         private bool _isDrawn;
+        private bool _isDimmed;
+        private IItemTipLines? _lines;
+        private int _view;
         // What the hover shows: the slot's item, or the one of another slot drawn darker in it.
         private ShownItem _tipItem;
 
@@ -46,6 +49,16 @@ namespace Pit.UI.Common
             Slot.Hovered = OnHovered;
         }
 
+        /// <summary>Once, before the first draw: a slot of a grid with its own tooltip lines (the shop's), which tells its place with each item.</summary>
+        /// <param name="view">The slot's index among its grid's views, which the lines are written by.</param>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, IItemTipLines lines, int view)
+        {
+            Attach(config, looks, tooltip, itemTooltip, ItemPlace.Elsewhere);
+            _lines = lines;
+            _view = view;
+            Slot.IsDraggable = false;
+        }
+
         /// <summary>Once, before the first draw: a slot of the equipment, which shows what goes into it while it is empty.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, EquipmentSlotKind kind, Sprite silhouette)
         {
@@ -69,6 +82,7 @@ namespace Pit.UI.Common
         public void Forget()
         {
             _isDrawn = false;
+            _isDimmed = false;
             _drawn = default;
             _held = default;
             _tipItem = default;
@@ -113,11 +127,32 @@ namespace Pit.UI.Common
             _itemTooltip.Refresh(Rect, _tipItem);
         }
 
+        /// <summary>A slot of a grid with its own lines: the item at a place, which says what a right click does with it.</summary>
+        /// <param name="isDimmed">Drawn darker: nothing can be done with it there (a locked item keeps its padlock).</param>
+        public void Show(in SlotItem item, ItemPlace place, bool isDimmed)
+        {
+            if (_isDrawn && item.Equals(_drawn) && place == _place && isDimmed == _isDimmed)
+            {
+                return;
+            }
+
+            _isDrawn = true;
+            _drawn = item;
+            _place = place;
+            _isDimmed = isDimmed;
+            Item = new ShownItem(item.Id, item.Instance, item.Level, item.IsLocked, place);
+            _tipItem = Item;
+            Slot.Show(Item.IsNone
+                ? _looks.Empty(null)
+                : _looks.LookOf(default, item.Id, item.Count > 1 ? item.Count : SlotLook.NoCount, isDimmed: isDimmed, isLocked: item.IsLocked, level: item.Level));
+            _itemTooltip.Refresh(Rect, _tipItem, _lines != null);
+        }
+
         private void OnHovered(bool isOver)
         {
             if (isOver)
             {
-                _itemTooltip.Show(Rect, Rect, _tipItem, _kind);
+                _itemTooltip.Show(Rect, Rect, _tipItem, _kind, _lines, _view);
             }
             else
             {

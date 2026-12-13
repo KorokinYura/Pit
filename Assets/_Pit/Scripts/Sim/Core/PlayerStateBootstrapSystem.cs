@@ -11,7 +11,7 @@ namespace Pit.Sim.Core
 {
     /// <summary>
     /// Creates the player's shared state once: the shared stash with an empty, growing inventory, the empty buyback list,
-    /// the empty quest log and the active character limit from SimConfig.
+    /// the shop deals' answers (never saved), the empty quest log and the active character limit from SimConfig.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -39,6 +39,7 @@ namespace Pit.Sim.Core
             var buyback = commands.CreateEntity();
             commands.AddComponent<BuybackList>(buyback);
             commands.AddBuffer<BuybackEntry>(buyback);
+            commands.AddComponent<ShopDealAnswers>(commands.CreateEntity());
             var questLog = commands.CreateEntity();
             commands.AddComponent<QuestLog>(questLog);
             commands.AddBuffer<ActiveQuest>(questLog);

@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b)",
+  "version": 13,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3373,6 +3373,26 @@
       },
       "imageType": "Simple",
       "note": "8x8, at the left inside a search field (stash.search, shop.search), vertically centered; the same in both field states"
+    },
+    {
+      "name": "list_arrow",
+      "file": "UI/list_arrow.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16, the shop window's arrow between a tab's left grid and its list (shop.arrow), Simple; the same on every tab, never pressed"
     }
   ],
   "slot": {
@@ -4257,13 +4277,13 @@
     }
   },
   "shop": {
-    "w": 400,
-    "h": 391,
-    "coords": "x and y in the content rect (window.content), w and h of the whole window",
+    "w": 446,
+    "h": 393,
+    "coords": "x and y in the content rect (window.content), w and h of the whole window; a grid's slots, scroll bar and empty text in the grid's rect",
     "title": "Shop",
     "firstPlace": {
       "anchor": "center",
-      "note": "centered as every global window; on a 960x540 canvas the bottom bar's clearance lifts it to y 71..462, well under the top bar (20), so the gold there stays visible"
+      "note": "centered as every global window; on a 960x540 canvas at x 257..703 (clear of the group panel, which ends at x 132) and, lifted by the bottom bar's clearance, y 69..462 (under the top bar, which ends at y 20, so its gold stays visible)"
     },
     "tabs": {
       "x": 0,
@@ -4280,25 +4300,15 @@
         "tab_hover",
         "tab_active"
       ],
-      "note": "as skills.tabs: side by side from the content's left, the active one joins the list's panel; Buy at first"
+      "note": "as skills.tabs: side by side from the content's left, the active one joins the body's panel; Buy at first; each tab keeps its own list while the tabs are switched"
     },
-    "into": {
-      "x": 222,
-      "y": 0,
-      "w": 164,
-      "h": 14,
-      "sprites": [
-        "button",
-        "button_hover",
-        "button_pressed",
-        "button_disabled"
-      ],
-      "text": {
-        "h": 12,
-        "color": "text",
-        "align": "center"
-      },
-      "note": "Buy tab only, right of the tabs: one text button, 'Into: Stash' or 'Into: <name>' (the character selected in the hub; the name cut with an ellipsis to fit); a click toggles between the two; with no character in the hub selected it stays 'Into: Stash' and the toggle uses button_disabled with the tooltip 'Select a character in the village'; enabled otherwise"
+    "body": {
+      "x": 0,
+      "y": 15,
+      "w": 432,
+      "h": 292,
+      "sprite": "panel",
+      "note": "one recessed panel under the tabs holding the search row, both grids and the arrow; the grids are drawn on it (no panel of their own), so nothing moves between the tabs"
     },
     "search": {
       "sprites": [
@@ -4321,116 +4331,209 @@
         "text": "Search",
         "color": "disabled"
       },
-      "note": "Sell tab only, in the into toggle's place: the stash's search (stash.search's rules)",
-      "x": 222,
-      "y": 0,
-      "w": 164,
+      "note": "Sell tab only, on its own row over the left grid and as wide as it (its slots and scroll bar); the stash's search (stash.search's rules); the row stays empty on Buy and Buyback",
+      "x": 4,
+      "y": 19,
+      "w": 240,
       "h": 14
     },
-    "list": {
+    "count": {
+      "x": 278,
+      "y": 20,
+      "w": 150,
+      "h": 12,
+      "align": "right",
+      "color": "text",
+      "widest": "28/28",
+      "note": "'N/M' over the list on the search's row, right aligned with the list's last column: the list's lines of its capacity (Buy and Buyback: list.columns x list.rows; Sell: the smaller of that and EconomyRules.BuybackCapacity, the list's slots when it is 0); 34 px clear of the search field; the count in colors.text.warning while N = M (the list is full)"
+    },
+    "grid": {
       "x": 0,
-      "y": 15,
-      "w": 386,
-      "h": 344,
-      "sprite": "panel",
-      "inset": 4,
-      "visibleRows": 8,
+      "y": 33,
+      "w": 248,
+      "h": 274,
+      "columns": 6,
+      "rows": 7,
+      "pitch": 38,
+      "slot": 36,
+      "slotInset": 4,
       "scrollBar": {
-        "x": 370,
+        "x": 232,
         "y": 4,
         "w": 12,
-        "h": 336
+        "h": 266
       },
-      "note": "the active tab's rows from (4, 4) every row.pitch, scrolled by whole rows (a rank header counts as one); the track's place kept when nothing scrolls; empty: 'Nothing sold yet.' (Buyback), 'The stash is empty.' or 'Nothing found.' (Sell) at (4, 4), colors.text.disabled"
-    },
-    "row": {
-      "w": 362,
-      "h": 40,
-      "gap": 2,
-      "pitch": 42,
-      "sprites": [
-        "skill_row",
-        "skill_row_hover"
-      ],
-      "slot": {
-        "x": 2,
-        "y": 2,
-        "note": "the item's slot as the bag's: slot_back tinted by rarity, the icon, the frame; its count top left (Sell: the stash stack's count; Buy: none), slot_lock on a locked item (Sell); the item tooltip on hover, the card on a left click"
-      },
-      "name": {
-        "x": 44,
-        "y": 6,
-        "w": 172,
-        "h": 12,
-        "color": "rarity",
-        "note": "the display name in its rarity's color, +N after it for an enhanced item, cut with an ellipsis (the full name in FullNameTip)"
-      },
-      "kind": {
-        "x": 44,
-        "y": 20,
-        "w": 172,
+      "empty": {
+        "x": 4,
+        "y": 4,
+        "w": 226,
         "h": 12,
         "color": "disabled",
-        "note": "the item card's kind line ('One-handed weapon, rank 1'), cut with an ellipsis"
+        "widest": "Everything is in the list.",
+        "texts": {
+          "buy": [
+            "Nothing for sale."
+          ],
+          "sell": [
+            "The stash is empty.",
+            "Nothing found.",
+            "Everything is in the list."
+          ],
+          "buyback": [
+            "Nothing sold yet.",
+            "Everything is in the list."
+          ]
+        }
       },
-      "price": {
-        "text": {
-          "x": 222,
-          "y": 14,
-          "w": 52,
-          "h": 12,
-          "align": "right",
-          "color": "digits"
-        },
-        "icon": {
-          "x": 278,
-          "y": 16,
-          "sprite": "icon_gold"
-        },
-        "note": "the amount right aligned, the coin right of it: Buy the price of one, CalculateBuyPrice(price, 1) (colors.text.warning while the gold is short), Sell the price of one, CalculateSellPrice(price, 1), Buyback the whole sale's price (its count on the slot; colors.text.warning while the gold is short); grouped with commas ('30,000')"
-      },
-      "button": {
-        "x": 294,
-        "y": 12,
-        "w": 64,
-        "h": 16,
-        "labels": {
-          "buy": "Buy",
-          "sell": "Sell",
-          "buyback": "Buy back"
-        },
-        "sprites": [
-          "button",
-          "button_hover",
-          "button_pressed",
-          "button_disabled"
-        ],
-        "note": "one per row; button_disabled with the reason in its tooltip on Sell ('Locked.', 'The shop doesn't buy this.'); the Shift line in the tooltip ('Shift+click: a whole stack (20)')"
-      },
-      "note": "the same row on Buy, Sell and Buyback"
+      "note": "the left grid (UiConfig.ShopGridColumns and ShopGridRows take columns and rows): the tab's items, columns a row from (slotInset, slotInset) every pitch, rows shown at once, scrolled by whole rows through the shared SlotGrid as stash.grid (scroll_track, scroll_thumb; the track's place kept when nothing scrolls); slots as the bag's (slot_back tinted by rarity, the icon, the frame, the count top left, +N bottom left); Buy: the goods without a count and without rank headers; Sell: what is left of each stash stack after the listed units, a locked item with slot_disabled and slot_lock, one the shop doesn't buy with slot_disabled; Buyback: the sales, newest first, with their counts; on every tab (Yura 2026-12-13) a right click moves one unit into the list, Shift+right click a whole stack (Sell: what is left of it; Buyback: always the whole sale), and a left click shows the item's card (no padlock); a dimmed slot lists nothing; no slot past the tab's items, the body's panel shows there; the tooltip ends with the right-click lines ('Right click: one to the list', 'Shift+right click: a whole stack (20)', a sale's 'Right click: to the list')"
     },
-    "header": {
-      "h": 40,
-      "name": {
-        "x": 2,
-        "y": 18,
+    "arrow": {
+      "x": 253,
+      "y": 162,
+      "w": 16,
+      "h": 16,
+      "sprite": "list_arrow",
+      "note": "centered between the left grid's scroll bar and the list's first column (a 34 px lane) and on the grids' middle row; decoration only, not a raycast target"
+    },
+    "list": {
+      "x": 274,
+      "y": 33,
+      "w": 158,
+      "h": 274,
+      "columns": 4,
+      "rows": 7,
+      "pitch": 38,
+      "slot": 36,
+      "slotInset": 4,
+      "capacity": 28,
+      "count": {
+        "widest": "9999",
+        "note": "a line's count, top left as every slot's (x 4, y 4, colors.text.digits): up to 4 digits, a Buy line's widest (20 px of the icon's 32)"
+      },
+      "note": "the right grid, the tab's list (UiConfig.ShopListColumns and ShopListRows take columns and rows; capacity = columns x rows): every slot shown at once, no scroll bar; lines from the first slot in the order they were listed, each as a slot with the line's count; the slots past the lines empty (slot_back in colors.emptySlot and the frame), so the capacity reads as a grid; on Sell, while its capacity is below the slots (EconomyRules.BuybackCapacity, not raised to them, Yura 2026-12-13), only the capacity's slots are drawn, from the first slot row by row, and the rest of the list's rect is the body's plain panel (no slot there, not a dimmed one), so no slot reads as usable past the capacity; a right click on a line takes one unit back, Shift+right click the whole line (a sale's line goes whole), a left click shows its card; its tooltip ends with 'Right click: one back', 'Shift+right click: the whole line' (a sale's 'Right click: back'); a line kept past a lower capacity is still drawn in its slot until it goes; a waiting list draws as it is (frozen, decision 15)"
+    },
+    "gold": {
+      "x": 4,
+      "y": 311,
+      "w": 240,
+      "h": 14,
+      "sprite": "text_field",
+      "label": {
+        "x": 5,
+        "y": 1,
         "h": 12,
-        "color": "title"
+        "text": "Gold",
+        "color": "text"
       },
-      "line": {
-        "x": 2,
-        "y": 33,
-        "h": 2,
-        "right": 2,
-        "sprite": "category_line"
+      "amount": {
+        "right": 16,
+        "y": 1,
+        "w": 64,
+        "h": 12,
+        "align": "right",
+        "color": "digits",
+        "widest": "99,999,999",
+        "format": "the top bar's: grouped with commas below 100,000,000, whole millions with 'M' from there"
       },
-      "labels": [
-        "Rank 0",
-        "Rank 1",
-        "...",
-        "Other"
+      "icon": {
+        "x": 227,
+        "y": 3,
+        "sprite": "icon_gold"
+      },
+      "note": "under the left grid, as wide as the search: the player's gold, the top bar's number"
+    },
+    "total": {
+      "x": 278,
+      "y": 311,
+      "w": 150,
+      "h": 14,
+      "sprite": "text_field",
+      "label": {
+        "x": 5,
+        "y": 1,
+        "h": 12,
+        "text": "Total",
+        "color": "text"
+      },
+      "amount": {
+        "right": 16,
+        "y": 1,
+        "w": 64,
+        "h": 12,
+        "align": "right",
+        "color": "digits",
+        "widest": "99,999,999",
+        "format": "the top bar's: grouped with commas below 100,000,000, whole millions with 'M' from there"
+      },
+      "icon": {
+        "x": 137,
+        "y": 3,
+        "sprite": "icon_gold"
+      },
+      "note": "under the list, as wide as its slots: the sum of the list's lines' prices (decision 16; 0 for an empty list); the amount in colors.text.warning while it is above the gold (Buy and Buyback)"
+    },
+    "message": {
+      "x": 0,
+      "y": 329,
+      "w": 432,
+      "h": 12,
+      "align": "left",
+      "color": "warning",
+      "widest": "Only the expected item in an unlocked stash slot can be sold.",
+      "note": "the window's line, the whole content's width: the newest reason for UiConfig.RejectionSeconds (decision 18), cut with an ellipsis past its width (the widest reason takes 302 of its 432 px in the game's font)"
+    },
+    "into": {
+      "x": 60,
+      "y": 345,
+      "w": 236,
+      "h": 16,
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
       ],
-      "note": "Buy tab only: a rank's header, one row tall (row.pitch with the gap, so the list scrolls by whole rows), no row sprite: the name at the bottom, the groove under it as the skills window's category header; a header per rank of the main-slot gear from the lowest, then 'Other' for everything else"
+      "text": {
+        "inset": 7,
+        "h": 12,
+        "color": "text",
+        "align": "center"
+      },
+      "widest": "Into: WWWWWWWWWWWWWWWWWWWWWWWW",
+      "note": "Buy tab only, right beside the confirm button: one text button, 'Into: Stash' or 'Into: <name>' (the character selected in the hub); a click toggles between the two; with no character in the hub selected it stays 'Into: Stash' with button_disabled and the tooltip 'Select a character in the village'; wide enough for 'Into: ' and a name of 24 letters (UiConfig.GroupNameMaxLength, the one name field there is until the character editor) at the font's widest letter, cut with an ellipsis past that; hidden on Sell and Buyback, where nothing moves into its place"
+    },
+    "confirm": {
+      "x": 300,
+      "y": 345,
+      "w": 64,
+      "h": 16,
+      "labels": {
+        "buy": "Buy",
+        "sell": "Sell",
+        "buyback": "Buy back"
+      },
+      "widest": "Buy back",
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "sends the shown tab's whole list as one deal; button_disabled with the reason in its tooltip while the list is empty ('The list is empty.'), the total is above the gold on Buy and Buyback ('Not enough gold.') or the tab waits for its answer ('Waiting for the shop's answer.'); at the same place on every tab"
+    },
+    "reset": {
+      "x": 368,
+      "y": 345,
+      "w": 64,
+      "h": 16,
+      "label": "Reset",
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "clears the shown tab's list; button_disabled while that list is empty or waits for its answer; at the same place on every tab, right of the confirm button"
     }
   },
   "confirm": {

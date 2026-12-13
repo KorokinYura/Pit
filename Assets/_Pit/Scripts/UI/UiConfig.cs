@@ -158,6 +158,20 @@ namespace Pit.UI
         [Tooltip("Where the stash window first opens: its top left corner from the canvas's top left, right of the group panel and under the top bar (manifest stash.firstPlace).")]
         public Vector2 StashFirstPlace;
 
+        [Header("Shop window")]
+        [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
+        [Min(1)]
+        public int ShopGridColumns = 6;
+        [Tooltip("The shop's left grid's rows shown at once, scrolled by whole rows (manifest shop.grid.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int ShopGridRows = 7;
+        [Tooltip("The shop list's slots in a row (manifest shop.list.columns); with ShopListRows its capacity.")]
+        [Min(1)]
+        public int ShopListColumns = 4;
+        [Tooltip("The shop list's rows, all shown, never scrolled (manifest shop.list.rows).")]
+        [Min(1)]
+        public int ShopListRows = 7;
+
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]

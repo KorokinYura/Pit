@@ -1,9 +1,12 @@
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
 using Pit.Tests.Support;
 using Pit.UI.Shop;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 
 namespace Pit.Tests.UI.Shop
 {
@@ -46,6 +49,38 @@ namespace Pit.Tests.UI.Shop
             _reader.ReadGoods();
 
             Assert.That(_reader.Snapshot.Version, Is.EqualTo(version));
+        }
+
+        /// <summary>Decision 18: the goods as slots without headers, main-slot gear by rank from the lowest, then the rest; each keeps its rank for the tooltip.</summary>
+        [Test]
+        public void ReadGoods_ByRankThenOther_NoHeaders_RankKept()
+        {
+            var goods = _reader.Snapshot.Value.Goods;
+
+            Assert.That(goods.Select(good => good.Item), Is.EqualTo(new[] { "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet", "rage_potion", "weapon_scroll", "stable_weapon_scroll", "armor_scroll", "rare_spellbook" }.Select(key => new ContentId(key))));
+            Assert.That(goods.Select(good => (good.HasRank, good.Rank)).Take(6), Is.EqualTo(new[] { (true, 0), (true, 0), (true, 0), (true, 1), (true, 1), (false, 0) }));
+            var potion = goods.Single(good => good.Item == new ContentId("rage_potion"));
+            Assert.That((potion.Price, potion.StackSize), Is.EqualTo((50, 20)));
+            Assert.That(_reader.Snapshot.Value.Sells(new ContentId("iron_sword")), Is.True);
+            Assert.That(_reader.Snapshot.Value.Sells(new ContentId("rat_tail")), Is.False, "the shop doesn't sell it");
+        }
+
+        /// <summary>Decision 17: the deals' kept answers, read every frame into the snapshot, with no allocation and no new version.</summary>
+        [Test]
+        public void ReadAnswers_KeptAnswers_EveryFrame_NoAllocation()
+        {
+            Sim.Put(Sim.InventoryOf(Sim.Stash), 0, "rat_tail", 3);
+            ulong deal = Sim.SellDeal((0, "rat_tail", 5));
+            Sim.Tick();
+            uint version = _reader.Snapshot.Version;
+
+            _reader.ReadAnswers();
+
+            var answer = _reader.Snapshot.Value.Answers.Sell;
+            Assert.That((answer.DealId, answer.IsDone), Is.EqualTo((deal, false)));
+            Assert.That(answer.Reason.ToString(), Is.EqualTo("Invalid item count."));
+            Assert.That(_reader.Snapshot.Version, Is.EqualTo(version));
+            Assert.That(() => _reader.ReadAnswers(), Is.Not.AllocatingGCMemory());
         }
 
         /// <summary>Every field of the rules, so a price formula that comes to read one is never drawn with its old value.</summary>

@@ -237,7 +237,7 @@ namespace Pit.Tests.Save
             sim.Give(sim.Stash, "weapon_scroll", 1);
             sim.Gold = 1000;
             var inventory = sim.EntityManager.GetBuffer<InventorySlot>(dead).AsNativeArray().ToArray();
-            sim.Queue(new BuyItemRequest { ShopId = new ContentId("general_store"), ItemId = new ContentId("rusty_sword"), Count = 1, Target = sim.InventoryOf(dead) });
+            sim.Queue(new BuyRequest { ShopId = new ContentId("general_store"), Target = sim.InventoryOf(dead) }, new BuyRequestLine { ItemId = new ContentId("rusty_sword"), Count = 1 });
             sim.Queue(new EnhanceItemRequest
             {
                 Container = sim.EquipmentOf(dead),

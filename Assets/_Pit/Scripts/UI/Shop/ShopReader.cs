@@ -12,7 +12,8 @@ namespace Pit.UI.Shop
     /// <summary>
     /// Reads the hub's shop for its window, read-only and with no allocation once warm. The goods and the items' prices come
     /// from the simulation's content, so the window shows what a buy costs; they are read again only when the content entity
-    /// or its blob changed, the rules when any of their fields did. The recent sales are read only while the Buyback tab asks for them.
+    /// or its blob changed, the rules when any of their fields did. The recent sales are read only while the Buyback tab asks
+    /// for them; the deals' kept answers every frame.
     /// </summary>
     public sealed class ShopReader
     {
@@ -21,8 +22,9 @@ namespace Pit.UI.Shop
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _buyback;
+        private readonly EntityQuery _answers;
         // The goods by rank as they are read, made once.
-        private readonly List<(int Rank, int Order, ShopLine Line)> _sorted = new List<(int Rank, int Order, ShopLine Line)>();
+        private readonly List<(int Rank, int Order, ShopGood Good)> _sorted = new List<(int Rank, int Order, ShopGood Good)>();
         // What the goods were read from: a re-bake replaces the content entity (the query's order version), a blob set
         // in place keeps it.
         private int? _contentVersion;
@@ -36,6 +38,7 @@ namespace Pit.UI.Shop
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
             _economy = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>());
             _buyback = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<BuybackList>(), ComponentType.ReadOnly<BuybackEntry>());
+            _answers = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ShopDealAnswers>());
         }
 
         /// <summary>Its version changes only with what is in it.</summary>
@@ -78,6 +81,15 @@ namespace Pit.UI.Shop
                 && a.CrystalValue == b.CrystalValue && a.BuybackCapacity == b.BuybackCapacity;
         }
 
+        /// <summary>The deals' kept answers into the snapshot, every frame: one read, no new version (a page compares deal ids).</summary>
+        public void ReadAnswers()
+        {
+            if (_answers.TryGetSingleton<ShopDealAnswers>(out var answers))
+            {
+                Snapshot.Value.Answers = answers;
+            }
+        }
+
         /// <summary>The recent sales, newest first; nothing before the list exists.</summary>
         public void ReadSales()
         {
@@ -104,7 +116,7 @@ namespace Pit.UI.Shop
             }
         }
 
-        /// <summary>The hub's shop's goods: the main-slot gear by rank from the lowest, in the shop's order within a rank, then the rest.</summary>
+        /// <summary>The hub's shop's goods: the main-slot gear by rank from the lowest, in the shop's order within a rank, then the rest, without headers.</summary>
         private void Fill(ShopSnapshot snapshot, ref ContentBlob content)
         {
             snapshot.ClearGoods();
@@ -134,20 +146,13 @@ namespace Pit.UI.Shop
 
                 ref var item = ref content.Items[index];
                 bool hasRank = default(EquipmentFit).HasRank(item.Kind, item.Equipment);
-                _sorted.Add((hasRank ? item.Rank : ShopLine.OtherRank, i, new ShopLine(item.Id, item.Price, Math.Max(item.MaxStack, 1))));
+                _sorted.Add((hasRank ? item.Rank : int.MaxValue, i, new ShopGood(item.Id, item.Price, Math.Max(item.MaxStack, 1), hasRank, hasRank ? item.Rank : 0)));
             }
 
             _sorted.Sort((a, b) => a.Rank != b.Rank ? a.Rank.CompareTo(b.Rank) : a.Order.CompareTo(b.Order));
-            int rank = -1;
-            foreach (var (itemRank, _, line) in _sorted)
+            foreach (var (_, _, good) in _sorted)
             {
-                if (itemRank != rank)
-                {
-                    rank = itemRank;
-                    snapshot.AddLine(new ShopLine(rank));
-                }
-
-                snapshot.AddLine(line);
+                snapshot.AddGood(good);
             }
         }
     }

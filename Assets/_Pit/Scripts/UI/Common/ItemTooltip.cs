@@ -4,7 +4,10 @@ using UnityEngine;
 
 namespace Pit.UI.Common
 {
-    /// <summary>The tooltip of a slot with an item, wherever it is: the item's name and stats; its card has the rest.</summary>
+    /// <summary>
+    /// The tooltip of a slot with an item, wherever it is: the item's name and stats, then its grid's own lines when it has
+    /// some (the shop's); its card has the rest.
+    /// </summary>
     public sealed class ItemTooltip
     {
         private readonly Tooltip _tooltip;
@@ -13,6 +16,8 @@ namespace Pit.UI.Common
         private RectTransform? _over;
         private EquipmentSlotKind _kind;
         private ShownItem _item;
+        private IItemTipLines? _lines;
+        private int _view;
 
         public ItemTooltip(Tooltip tooltip, ItemText text)
         {
@@ -25,9 +30,17 @@ namespace Pit.UI.Common
         /// <param name="kind">What goes into the slot, which it says while the slot is empty; None for anything.</param>
         public void Show(RectTransform hovered, RectTransform over, in ShownItem item, EquipmentSlotKind kind = EquipmentSlotKind.None)
         {
+            Show(hovered, over, item, kind, null, 0);
+        }
+
+        /// <param name="lines">The grid's own lines under the stats, written by the slot's view index; null for none.</param>
+        public void Show(RectTransform hovered, RectTransform over, in ShownItem item, EquipmentSlotKind kind, IItemTipLines? lines, int view)
+        {
             _over = over;
             _kind = kind;
             _item = item;
+            _lines = lines;
+            _view = view;
             if (item.IsNone && kind == EquipmentSlotKind.None)
             {
                 _tooltip.ShowNothing(hovered);
@@ -41,15 +54,30 @@ namespace Pit.UI.Common
             }
 
             _text.WriteStats(_body, item);
+            if (lines != null)
+            {
+                int length = _body.Length;
+                lines.Write(view, _body.Append('\n'));
+                if (_body.Length == length + 1)
+                {
+                    _body.Length = length;
+                }
+                else if (length == 0)
+                {
+                    _body.Remove(0, 1);
+                }
+            }
+
             _tooltip.Show(hovered, over, _text.NameOf(item), _text.ColorOf(item), _body);
         }
 
         /// <summary>What a slot holds may have changed: its tooltip, while the pointer rests on it, follows.</summary>
-        public void Refresh(RectTransform slot, in ShownItem item)
+        /// <param name="isForced">Written again even for the same item: what the grid's own lines say may have changed (a count).</param>
+        public void Refresh(RectTransform slot, in ShownItem item, bool isForced = false)
         {
-            if (_over != null && _tooltip.Hovered == slot && !item.Equals(_item))
+            if (_over != null && _tooltip.Hovered == slot && (isForced || !item.Equals(_item)))
             {
-                Show(slot, _over, item, _kind);
+                Show(slot, _over, item, _kind, _lines, _view);
             }
         }
     }

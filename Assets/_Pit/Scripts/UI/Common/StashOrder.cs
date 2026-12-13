@@ -12,7 +12,8 @@ namespace Pit.UI.Common
     /// The order the stash window and the shop's Sell tab show the stash's items in, and which of them a search finds: only
     /// the window's, the stash's slots don't move. One, shared by the two global windows (one is open at a time), each opening
     /// resetting it: <c>WindowStack.Open</c> makes the new window (its factory resets the order) before it closes the old one,
-    /// so a window's Close must leave the order alone. Searched and sorted again only when the stash's snapshot, the sort or the search changed.
+    /// so a window's Close must leave the order alone. Searched and sorted again only when the stash's snapshot, the sort, the
+    /// search or the listed units (the Sell tab's list) changed; an item whose listed units reach its count is left out.
     /// Each shown item gets one number holding its kind, rank, rarity and name's place among the content's names in the
     /// sort's order and then its place in the snapshot (the stash slot's order), so each compare is one compare of
     /// numbers, sorted by Collections' sort (Array.Sort allocates); the keys' list only grows.
@@ -33,8 +34,11 @@ namespace Pit.UI.Common
         private NativeList<ulong> _keys = new NativeList<ulong>(Allocator.Persistent);
         // What the order was made from.
         private uint _snapshotVersion;
+        private bool _isOrdered;
         private StashSort _sortedBy;
         private string _searched = "";
+        private IListedUnits? _listed;
+        private uint _listedVersion;
 
         public StashOrder(ContentAssetIndex assets)
         {
@@ -51,6 +55,9 @@ namespace Pit.UI.Common
 
         /// <summary>How many items the stash has.</summary>
         public int Total { get; private set; }
+
+        /// <summary>How many of the stash's items are left out because the list holds all of them.</summary>
+        public int Listed { get; private set; }
 
         public bool IsSearching => Search.Length > 0;
 
@@ -78,6 +85,7 @@ namespace Pit.UI.Common
         {
             Sort = StashSort.Kind;
             Search = "";
+            _isOrdered = false;
         }
 
         public void Dispose()
@@ -85,26 +93,36 @@ namespace Pit.UI.Common
             _keys.Dispose();
         }
 
-        /// <summary>Searches and sorts the snapshot again if it, the sort or the search changed since the last time.</summary>
+        /// <summary>Searches and sorts the snapshot again if it, the sort or the search changed since the last time; every item shown.</summary>
         public void Update(ObservableData<StashSnapshot> data)
         {
-            if (data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal))
+            Update(data, null);
+        }
+
+        /// <summary>As <see cref="Update(ObservableData{StashSnapshot})"/>, leaving out the items wholly listed; again when the listed units changed too.</summary>
+        public void Update(ObservableData<StashSnapshot> data, IListedUnits? listed)
+        {
+            uint listedVersion = listed?.Version ?? 0;
+            if (_isOrdered && data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal) && listed == _listed && listedVersion == _listedVersion)
             {
                 return;
             }
 
+            _isOrdered = true;
             _snapshotVersion = data.Version;
             _sortedBy = Sort;
             _searched = Search;
+            _listed = listed;
+            _listedVersion = listedVersion;
             using (_sortMarker.Auto())
             {
-                Order(data.Value);
+                Order(data.Value, listed);
             }
 
             Version++;
         }
 
-        private void Order(StashSnapshot snapshot)
+        private void Order(StashSnapshot snapshot, IListedUnits? listed)
         {
             var items = snapshot.Items;
             Total = items.Count;
@@ -119,8 +137,15 @@ namespace Pit.UI.Common
             }
 
             int count = 0;
+            int left = 0;
             for (int i = 0; i < items.Count; i++)
             {
+                if (listed != null && listed.ListedOf(snapshot.Slots[i]) >= items[i].Count)
+                {
+                    left++;
+                    continue;
+                }
+
                 var id = items[i].Id;
                 if (Search.Length == 0 || _assets.ItemName(id).IndexOf(Search, StringComparison.OrdinalIgnoreCase) >= 0)
                 {
@@ -129,6 +154,7 @@ namespace Pit.UI.Common
             }
 
             Count = count;
+            Listed = left;
             _keys.AsArray().GetSubArray(0, count).Sort();
         }
 

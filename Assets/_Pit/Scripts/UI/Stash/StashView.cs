@@ -11,9 +11,9 @@ namespace Pit.UI.Stash
 {
     /// <summary>
     /// The stash window's content, on its prefab: the sort buttons, the search field, the grid of the stash's items in the
-    /// window's order and the line under it. The grid is virtualized: only the shown rows' slots exist (UiConfig
-    /// StashColumns × StashRows, made once), moved and drawn again when it scrolls by a row or the order changes, so a big
-    /// stash costs what a small one does. It tells <see cref="StashController"/> what the player did; it decides nothing.
+    /// window's order and the line under it. The grid is a virtualized <see cref="SlotGrid"/>: only the shown rows' slots
+    /// exist (UiConfig StashColumns × StashRows, made once), moved and drawn again when it scrolls by a row or the order
+    /// changes, so a big stash costs what a small one does. It tells <see cref="StashController"/> what the player did; it decides nothing.
     /// </summary>
     public sealed class StashView : MonoBehaviour, IViewReset
     {
@@ -41,25 +41,20 @@ namespace Pit.UI.Stash
         [Tooltip("The window's line, right of the count.")]
         public TMP_Text Message = null!;
 
-        private readonly List<ItemSlotView> _slots = new List<ItemSlotView>();
         // The stash slot each slot view shows; -1 for none.
         private int[] _shown = Array.Empty<int>();
         private UiConfig _config = null!;
-        private int _columns;
+        private SlotGrid _grid = null!;
         // What was drawn last.
-        private uint _orderVersion;
-        private uint _snapshotVersion;
-        private int _firstRow = -1;
         private int _drawnCount = -1;
         private int _drawnTotal = -1;
         private bool _drawnSearching;
-        private int _rows = -1;
 
         /// <summary>The grid's slots, as many as it shows at once.</summary>
-        public IReadOnlyList<ItemSlotView> Slots => _slots;
+        public IReadOnlyList<ItemSlotView> Slots => _grid.Views;
 
         /// <summary>The first row shown.</summary>
-        public int FirstRow => Math.Max(_firstRow, 0);
+        public int FirstRow => _grid.FirstRow;
 
         public Action<StashSort>? SortClicked { get; set; }
 
@@ -67,18 +62,10 @@ namespace Pit.UI.Stash
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
             _config = config;
-            _columns = config.StashColumns;
-            SlotTemplate.gameObject.SetActive(false);
-            int count = config.StashColumns * config.StashRows;
-            _shown = new int[count];
-            for (int i = 0; i < count; i++)
-            {
-                var slot = Instantiate(SlotTemplate, SlotTemplate.transform.parent, false);
-                slot.name = $"Slot{i}";
-                slot.Attach(config, looks, tooltip, itemTooltip, ItemPlace.Stash);
-                _slots.Add(slot);
-                _shown[i] = -1;
-            }
+            _grid = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
+            _grid.Attach(config.StashColumns, config.StashRows, (slot, _) => slot.Attach(config, looks, tooltip, itemTooltip, ItemPlace.Stash));
+            _shown = new int[_grid.ViewCount];
+            Array.Fill(_shown, -1);
 
             TitleTip.Attach(tooltip);
             Frame.SetTitle(VillageLines.Stash);
@@ -102,22 +89,12 @@ namespace Pit.UI.Stash
         {
             SortClicked = null;
             GridArea.Dropped = null;
-            _orderVersion = 0;
-            _snapshotVersion = 0;
-            _firstRow = -1;
             _drawnCount = -1;
             _drawnTotal = -1;
             _drawnSearching = false;
-            _rows = -1;
-            for (int i = 0; i < _slots.Count; i++)
-            {
-                _slots[i].Forget();
-                _slots[i].gameObject.SetActive(false);
-                _shown[i] = -1;
-            }
-
+            _grid.Forget();
+            Array.Fill(_shown, -1);
             Search.Forget();
-            Scroll.Rewind();
             Message.SetText("");
             ShowSort(StashSort.Kind);
         }
@@ -150,20 +127,9 @@ namespace Pit.UI.Stash
         /// <summary>Draws what changed since the last draw: the order, the stash's items, the rows scrolled to.</summary>
         public void Draw(StashOrder order, ObservableData<StashSnapshot> data)
         {
-            int rows = (order.Count + _columns - 1) / _columns;
-            if (rows != _rows)
+            // Both versions only grow, so their sum changes when either did.
+            if (_grid.Place(order.Count, order.Version + data.Version))
             {
-                _rows = rows;
-                var content = Scroll.content;
-                content.sizeDelta = new Vector2(content.sizeDelta.x, rows * Pitch);
-            }
-
-            int firstRow = Mathf.Clamp(Mathf.RoundToInt(Scroll.content.anchoredPosition.y / Pitch), 0, Math.Max(rows - 1, 0));
-            if (order.Version != _orderVersion || data.Version != _snapshotVersion || firstRow != _firstRow)
-            {
-                _orderVersion = order.Version;
-                _snapshotVersion = data.Version;
-                _firstRow = firstRow;
                 DrawSlots(order, data.Value);
             }
 
@@ -172,36 +138,18 @@ namespace Pit.UI.Stash
 
         private void DrawSlots(StashOrder order, StashSnapshot stash)
         {
-            for (int i = 0; i < _slots.Count; i++)
+            for (int i = 0; i < _grid.ViewCount; i++)
             {
-                int place = _firstRow * _columns + i;
-                var slot = _slots[i];
-                if (place >= order.Count)
+                int place = _grid.PlaceOf(i);
+                if (place < 0)
                 {
                     _shown[i] = -1;
-                    if (slot.gameObject.activeSelf)
-                    {
-                        slot.gameObject.SetActive(false);
-                    }
-
                     continue;
                 }
 
                 int index = order.IndexAt(place);
                 _shown[i] = stash.Slots[index];
-                var rect = slot.Rect;
-                var position = new Vector2(i % _columns * Pitch, -(_firstRow + i / _columns) * Pitch);
-                if (rect.anchoredPosition != position)
-                {
-                    rect.anchoredPosition = position;
-                }
-
-                if (!slot.gameObject.activeSelf)
-                {
-                    slot.gameObject.SetActive(true);
-                }
-
-                slot.Show(stash.Items[index]);
+                _grid.ViewAt(i).Show(stash.Items[index]);
             }
         }
 

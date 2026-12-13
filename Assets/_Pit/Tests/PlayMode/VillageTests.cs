@@ -14,6 +14,7 @@ using Pit.Presentation.Village;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
+using Pit.UI;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Windowing;
@@ -21,6 +22,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.TestTools;
@@ -272,9 +274,10 @@ namespace Pit.Tests.PlayMode
         }
 
         /// <summary>
-        /// The shop window's Sell tab with <see cref="StashItems"/> stash items, its list scrolled a row every frame, while the
-        /// hero fights in the field (Plan 05 Task 19): the list's rows are pooled and its content is a nested canvas, as the
-        /// stash grid's. The steady frames are held to the frame ceiling and the windows' p99 ceiling.
+        /// The shop window's Sell tab with <see cref="StashItems"/> stash items, a few lines listed, its left grid scrolled a
+        /// row every frame, while the hero fights in the field (Plan 05 Tasks 19 and 19c): the grid's slots are pooled through
+        /// SlotGrid and its content is a nested canvas, as the stash grid's. The steady frames are held to the frame ceiling and
+        /// the windows' p99 ceiling.
         /// </summary>
         [UnityTest]
         public IEnumerator Village_ShopSell10000Items_Scrolled_FrameUnderCeiling()
@@ -301,7 +304,7 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(watched.IsHub, Is.True, "the hub view is watched");
             // Another first kind than the stash window's set: that set's opening sorts anew. Enhanced swords among them, so
-            // the rows' names "Iron sword +N" are written as the list scrolls.
+            // the slots' tooltips and levels follow the scroll.
             FillStash(1, hasEnhanced: true);
             var scene = container.Resolve<PresentationScene>();
             _camera = scene.Camera;
@@ -329,22 +332,30 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(view.Tab, Is.EqualTo(ShopTab.Sell));
             Assert.That(openingSortMs, Is.GreaterThan(0.0), "the Sell tab's opening sorted the stash");
-            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.EqualTo(view.Rows.Count), "the Sell tab lists the stash");
+            Assert.That(view.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.EqualTo(view.Goods.ViewCount), "the Sell tab shows the stash");
+            var rightClick = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Right };
+            for (int line = 0; line < 3; line++)
+            {
+                view.Goods.ViewAt(line).Slot.OnPointerClick(rightClick);
+            }
+
             using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
-            int shown = view.Rows.Count;
+            var ui = container.Resolve<UiConfig>();
+            int rows = StashItems / ui.ShopGridColumns - ui.ShopGridRows;
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
-                content.anchoredPosition = new Vector2(0f, frame % (StashItems - shown) * view.Pitch);
+                content.anchoredPosition = new Vector2(0f, frame % rows * view.Pitch);
                 yield return frames.Next(frame >= WarmUpFrames);
             }
 
             Assert.That(windows.IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
+            Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.EqualTo(3), "the lines stayed listed");
             Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then 3 lines listed and the left grid scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
             windows.Close(windows.Open(WindowId.Shop));

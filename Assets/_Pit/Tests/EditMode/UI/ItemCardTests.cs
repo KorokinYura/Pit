@@ -95,6 +95,54 @@ namespace Pit.Tests.UI
             AssertBody("Common", "Consumable", "About the Potion.", "Price 120");
         }
 
+        /// <summary>
+        /// Decision 18: in the shop the card's last lines say what a right click does there, without counts (the tooltip
+        /// has them), the Shift+right click only for an item that stacks; never the inventory's equip or enhance hints. A
+        /// dimmed item has none: its "Locked" line, or why the shop doesn't take it. The shop's slots have no padlock.
+        /// </summary>
+        [Test]
+        public void ShopCard_SaysRightClickActions_NoInventoryHints_NoPadlock()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True);
+            potion.MaxStack = 20;
+            _slot.CanLock = false;
+
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopGood));
+            Assert.That(Card.Lock.gameObject.activeSelf, Is.False, "no padlock");
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopGood));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: a whole stack");
+            Open(new ShownItem(_stage.Scroll, place: ItemPlace.ShopGood));
+            AssertBody("Common", "Scroll", "About the Scroll.", "Price 120", "Right click: one to the list");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSale));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: to the list");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopLine));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one back", "Shift+right click: the whole line");
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopLine));
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one back");
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopSaleLine));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: back");
+            Open(new ShownItem(_stage.Sword, isLocked: true, place: ItemPlace.ShopDimmed));
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "Locked", "About the Fine sword.", "Price 120");
+            Open(new ShownItem(_stage.Ring, place: ItemPlace.ShopDimmed));
+            AssertBody("Common", "Equipment: ring", "Attack +10%", "Basic crit chance +0.5%", "About the Plain ring.", "Price 120", "The shop doesn't buy this.");
+            Assert.That(Card.Lock.gameObject.activeSelf, Is.False);
+        }
+
+        /// <summary>Design review: a stash item on the Sell tab says what its tooltip says, "all of it", not a whole stack.</summary>
+        [Test]
+        public void ShopCard_SellStashItem_ShiftHintSaysAllOfIt()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True);
+            potion.MaxStack = 20;
+            _slot.CanLock = false;
+
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopStashItem));
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+        }
+
         /// <summary>What a consumable gives stands with the stats, before its description.</summary>
         [Test]
         public void Card_RagePotion_WhatItGivesThenDescription()

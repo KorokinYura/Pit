@@ -263,7 +263,7 @@ namespace Pit.Tests.Support
 
         private ShopWindowFactory CreateShopFactory()
         {
-            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, Watched, Selection, Roster, Shops, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
+            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, Watched, Selection, Roster, Shops, Rejections, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

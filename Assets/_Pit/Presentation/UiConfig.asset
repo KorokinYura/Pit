@@ -154,4 +154,8 @@ MonoBehaviour:
   StashColumns: 9
   StashRows: 9
   StashFirstPlace: {x: 136, y: 24}
+  ShopGridColumns: 6
+  ShopGridRows: 7
+  ShopListColumns: 4
+  ShopListRows: 7
   GroupNameMaxLength: 24

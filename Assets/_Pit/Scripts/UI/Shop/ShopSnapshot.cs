@@ -6,26 +6,36 @@ using Pit.Sim.Economy;
 namespace Pit.UI.Shop
 {
     /// <summary>
-    /// What the shop window shows of the hub's shop: its goods as the Buy tab's lines (a header per rank of the main-slot
-    /// gear from the lowest, then "Other"), each item's price facts for the Sell tab, the recent sales newest first and the
-    /// economy's rules. <see cref="ShopReader"/> fills it in place.
+    /// What the shop window shows of the hub's shop: its goods (the main-slot gear by rank from the lowest, then the rest),
+    /// each item's price facts for the Sell tab, the recent sales newest first, the economy's rules and the deals' kept
+    /// answers. <see cref="ShopReader"/> fills it in place.
     /// </summary>
     public sealed class ShopSnapshot
     {
-        private readonly List<ShopLine> _goods = new List<ShopLine>();
+        private readonly List<ShopGood> _goods = new List<ShopGood>();
+        private readonly HashSet<ContentId> _sold = new HashSet<ContentId>();
         private readonly Dictionary<ContentId, ItemPrice> _prices = new Dictionary<ContentId, ItemPrice>();
         private readonly List<Sale> _sales = new List<Sale>();
 
         /// <summary>The shop's id, which a buy names; none while the hub names no shop.</summary>
         public ContentId ShopId { get; internal set; }
 
-        /// <summary>The Buy tab's lines, headers included.</summary>
-        public IReadOnlyList<ShopLine> Goods => _goods;
+        /// <summary>The Buy tab's goods, in its order.</summary>
+        public IReadOnlyList<ShopGood> Goods => _goods;
 
         /// <summary>The recent sales that can be bought back, newest first.</summary>
         public IReadOnlyList<Sale> Sales => _sales;
 
         public EconomyRules Rules { get; internal set; }
+
+        /// <summary>The newest deals' answers, read every frame; they change no version.</summary>
+        public ShopDealAnswers Answers { get; internal set; }
+
+        /// <summary>Whether the shop sells an item now.</summary>
+        public bool Sells(ContentId item)
+        {
+            return _sold.Contains(item);
+        }
 
         /// <summary>An item's base price and whether the shop buys it; false for an item the content doesn't have.</summary>
         public bool TryGetPrice(ContentId item, out ItemPrice price)
@@ -36,12 +46,14 @@ namespace Pit.UI.Shop
         internal void ClearGoods()
         {
             _goods.Clear();
+            _sold.Clear();
             _prices.Clear();
         }
 
-        internal void AddLine(in ShopLine line)
+        internal void AddGood(in ShopGood good)
         {
-            _goods.Add(line);
+            _goods.Add(good);
+            _sold.Add(good.Item);
         }
 
         internal void AddPrice(ContentId item, in ItemPrice price)
