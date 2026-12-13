@@ -58,14 +58,7 @@ namespace Pit.UI.Shop
 
         public override string ConfirmLabel => "Sell";
 
-        uint IListedUnits.Version
-        {
-            get
-            {
-                FindWhole();
-                return _wholeVersion;
-            }
-        }
+        uint IListedUnits.Version => _wholeVersion;
 
         protected override ItemPlace LinePlace => ItemPlace.ShopLine;
 
@@ -80,6 +73,7 @@ namespace Pit.UI.Shop
             int capacity = Rules.BuybackCapacity;
             List.Capacity = capacity > 0 ? Math.Min(_slots, capacity) : _slots;
             bool isDropped = !IsWaiting && DropChanged(_stash.Snapshot.Value);
+            FindWhole();
             _order.Update(_stash.Snapshot, this);
             return isDropped;
         }
@@ -127,7 +121,7 @@ namespace Pit.UI.Shop
                     var item = stash.Items[index];
                     var left = new SlotItem(item.Id, item.Count - ListedOf(stash.Slots[index]), item.Instance, item.Level, item.IsLocked);
                     bool isDimmed = WhyNotSold(item).Length > 0;
-                    View.Goods.ViewAt(i).Show(left, isDimmed ? ItemPlace.ShopDimmed : ItemPlace.ShopGood, isDimmed);
+                    View.Goods.ViewAt(i).Show(left, isDimmed ? ItemPlace.ShopDimmed : ItemPlace.ShopStashItem, isDimmed);
                 }
             }
 

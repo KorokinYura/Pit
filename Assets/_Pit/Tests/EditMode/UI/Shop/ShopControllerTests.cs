@@ -438,6 +438,29 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Reset.interactable, Is.True);
         }
 
+        /// <summary>
+        /// UI review: a refused deal's reason comes back the next frame as a rejection in the same words; it is the same
+        /// message, so its time counts from the answer, not from the read-back.
+        /// </summary>
+        [Test]
+        public void Confirm_Refused_ReasonReadBackAsRejection_TimedFromTheAnswer()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            Sim.Gold = 0;
+
+            Deliver();
+            Assert.That(shop.Message.text, Is.EqualTo("Not enough gold."), "precondition: the answer's reason");
+            for (int i = 0; i < Mathf.CeilToInt(Config.RejectionSeconds); i++)
+            {
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.Message.text, Is.Empty, "gone RejectionSeconds after the answer");
+        }
+
         /// <summary>Review Focus 2 for M4c: the answer is kept state, so a frame that ran several ticks still settles it.</summary>
         [Test]
         public void Confirm_AnswerAfterSeveralTicksInOneFrame_Settled()
@@ -592,6 +615,20 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 7) }));
             Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")), "the whole stack left the grid");
             Assert.That(Sent.Sells, Is.Empty);
+        }
+
+        /// <summary>Design review: a stash item's card on the Sell tab says the Shift+right click as its tooltip does.</summary>
+        [Test]
+        public void Sell_Card_ShiftHintAsTooltip_AllOfIt()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+
+            _stage.Click(GoodOfSlot(shop, 0));
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
         }
 
         /// <summary>Decision 14 [Yura]: the Sell list holds at most BuybackCapacity lines (all of it can be bought back), the list's slots when buyback is off; only its capacity's slots are drawn.</summary>

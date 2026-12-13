@@ -150,17 +150,18 @@ namespace Pit.Sim.Economy
                 var target = request.Target;
                 if (target.Kind != ContainerKind.Inventory || !Containers.Exists(target) || !Containers.TakesHubActions(target, Fallen))
                 {
-                    reason = "Items can only be bought into an inventory in the hub.";
+                    reason = ShopRefusals.NotIntoHubInventory;
                     return false;
                 }
 
                 if (wallet.Gold < total)
                 {
-                    reason = "Not enough gold.";
+                    reason = ShopRefusals.NoGold;
                     return false;
                 }
 
-                // Back up and restore (guidelines 4.2): every line is added, and the slots go back when one didn't fit.
+                // The target is taken for writing only now, so a refused deal leaves its change version as it was. Back up
+                // and restore (guidelines 4.2): every line is added, and the slots go back when one didn't fit.
                 var slots = Inventories[target.Owner];
                 var backup = slots.ToNativeArray(Allocator.Temp);
                 var inventory = Containers.GetInventory(target, Content);
@@ -178,7 +179,7 @@ namespace Pit.Sim.Economy
                 backup.Dispose();
                 if (!fits)
                 {
-                    reason = "Not enough room.";
+                    reason = ShopRefusals.NoRoom;
                     return false;
                 }
 
@@ -193,7 +194,7 @@ namespace Pit.Sim.Economy
                 reason = default;
                 if (lines.Length == 0)
                 {
-                    reason = "The list is empty.";
+                    reason = ShopRefusals.Empty;
                     return false;
                 }
 
@@ -203,7 +204,7 @@ namespace Pit.Sim.Economy
                     var itemId = lines[i].ItemId;
                     if (shopIndex < 0 || Content.Value.FindItem(itemId) < 0 || !Content.Value.Shops[shopIndex].Sells(itemId))
                     {
-                        reason = "The shop doesn't sell this item.";
+                        reason = ShopRefusals.NotSoldHere;
                         return false;
                     }
                 }
@@ -212,7 +213,7 @@ namespace Pit.Sim.Economy
                 {
                     if (lines[i].Count < 1)
                     {
-                        reason = "Invalid item count.";
+                        reason = ShopRefusals.InvalidCount;
                         return false;
                     }
 

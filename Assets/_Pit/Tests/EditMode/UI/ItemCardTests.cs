@@ -129,6 +129,20 @@ namespace Pit.Tests.UI
             Assert.That(Card.Lock.gameObject.activeSelf, Is.False);
         }
 
+        /// <summary>Design review: a stash item on the Sell tab says what its tooltip says, "all of it", not a whole stack.</summary>
+        [Test]
+        public void ShopCard_SellStashItem_ShiftHintSaysAllOfIt()
+        {
+            Assert.That(_stage.Assets.TryGetItem(_stage.Potion, out var potion), Is.True);
+            potion.MaxStack = 20;
+            _slot.CanLock = false;
+
+            Open(new ShownItem(_stage.Potion, place: ItemPlace.ShopStashItem));
+            AssertBody("Common", "Consumable", "About the Potion.", "Price 120", "Right click: one to the list", "Shift+right click: all of it");
+            Open(new ShownItem(_stage.Sword, place: ItemPlace.ShopStashItem));
+            AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
+        }
+
         /// <summary>What a consumable gives stands with the stats, before its description.</summary>
         [Test]
         public void Card_RagePotion_WhatItGivesThenDescription()

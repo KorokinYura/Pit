@@ -353,7 +353,7 @@ namespace Pit.UI.Shop
         /// <summary>The window's line; empty for none.</summary>
         public void DrawMessage(string message)
         {
-            if (ReferenceEquals(message, _message))
+            if (string.Equals(message, _message, StringComparison.Ordinal))
             {
                 return;
             }

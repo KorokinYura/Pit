@@ -46,16 +46,17 @@ namespace Pit.Sim.Economy
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var economy = SystemAPI.GetSingleton<EconomyRules>();
+            var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true);
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
             var shop = new Shop
             {
                 Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 Economy = economy,
-                Containers = new ItemContainers(
-                    SystemAPI.GetBufferLookup<InventorySlot>(),
-                    SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                    SystemAPI.GetComponentLookup<SharedStash>(true),
-                    SystemAPI.GetComponentLookup<GroupMember>(true),
-                    SystemAPI.GetComponentLookup<Group>(true)),
+                // The checks read the stash read-only, so a refused deal leaves its change version as it was.
+                Seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), equipment, stashes, members, groups),
+                Containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), equipment, stashes, members, groups),
                 Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
                 Buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>(),
             };
@@ -151,6 +152,8 @@ namespace Pit.Sim.Economy
         {
             public BlobAssetReference<ContentBlob> Content;
             public EconomyRules Economy;
+            /// <summary>The containers read-only, for the checks.</summary>
+            public ItemContainers Seen;
             public ItemContainers Containers;
             public ItemContainerRef Stash;
             public DynamicBuffer<BuybackEntry> Buyback;
@@ -160,7 +163,7 @@ namespace Pit.Sim.Economy
                 reason = default;
                 if (lines.Length == 0)
                 {
-                    reason = "The list is empty.";
+                    reason = ShopRefusals.Empty;
                     return false;
                 }
 
@@ -170,7 +173,7 @@ namespace Pit.Sim.Economy
                     {
                         if (lines[i].Slot == lines[j].Slot)
                         {
-                            reason = "A stash slot is listed twice.";
+                            reason = ShopRefusals.SlotTwice;
                             return false;
                         }
                     }
@@ -179,10 +182,10 @@ namespace Pit.Sim.Economy
                 for (int i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    var slot = Containers.Get(Stash, line.Slot);
+                    var slot = Seen.Get(Stash, line.Slot);
                     if (slot.IsEmpty || slot.IsLocked || slot.ItemId != line.ItemId || slot.Instance != line.Instance)
                     {
-                        reason = "Only the expected item in an unlocked stash slot can be sold.";
+                        reason = ShopRefusals.SlotChanged;
                         return false;
                     }
                 }
@@ -192,7 +195,7 @@ namespace Pit.Sim.Economy
                     int itemIndex = Content.Value.FindItem(lines[i].ItemId);
                     if (itemIndex < 0 || !Content.Value.Items[itemIndex].IsSellable)
                     {
-                        reason = "This item can't be sold.";
+                        reason = ShopRefusals.NotSellable;
                         return false;
                     }
                 }
@@ -200,9 +203,9 @@ namespace Pit.Sim.Economy
                 for (int i = 0; i < lines.Length; i++)
                 {
                     var line = lines[i];
-                    if (line.Count < 1 || line.Count > Containers.Get(Stash, line.Slot).Count)
+                    if (line.Count < 1 || line.Count > Seen.Get(Stash, line.Slot).Count)
                     {
-                        reason = "Invalid item count.";
+                        reason = ShopRefusals.InvalidCount;
                         return false;
                     }
                 }

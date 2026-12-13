@@ -598,6 +598,69 @@ namespace Pit.Tests.Economy
             Assert.That(sim.Gold, Is.EqualTo(75));
         }
 
+        /// <summary>Performance review: a refused deal doesn't write the stash's slots, so their change version stays (the Sell tab doesn't read and order them again).</summary>
+        [Test]
+        public void SellDeal_Refused_StashChangeVersionKept()
+        {
+            using var sim = StartWithGold(0);
+            sim.Give(sim.Stash, "rat_tail", 3);
+            SettleStash(sim);
+
+            sim.SellDeal((0, "iron_sword", 1));
+            uint version = StashVersion(sim);
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be sold."));
+            Assert.That(StashVersion(sim), Is.EqualTo(version));
+        }
+
+        [Test]
+        public void BuyDeal_Refused_StashChangeVersionKept()
+        {
+            using var sim = StartWithGold(0);
+            sim.Give(sim.Stash, "rat_tail", 3);
+            SettleStash(sim);
+
+            sim.BuyDeal(Shop, sim.InventoryOf(sim.Stash), ("rusty_sword", 1));
+            uint version = StashVersion(sim);
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
+            Assert.That(StashVersion(sim), Is.EqualTo(version));
+        }
+
+        [Test]
+        public void BuybackDeal_Refused_StashChangeVersionKept()
+        {
+            using var sim = TwoSales();
+            sim.Give(sim.Stash, "rat_tail", 3);
+            sim.Gold = 0;
+            SettleStash(sim);
+
+            sim.BuybackDeal(0);
+            uint version = StashVersion(sim);
+            sim.Tick();
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
+            Assert.That(StashVersion(sim), Is.EqualTo(version));
+        }
+
+        /// <summary>Ticks until a tick without deals keeps the stash's slots' change version.</summary>
+        private void SettleStash(SimTestWorld sim)
+        {
+            sim.Tick();
+            uint version = StashVersion(sim);
+            sim.Tick();
+            Assert.That(StashVersion(sim), Is.EqualTo(version), "precondition: a tick without deals doesn't write the stash");
+        }
+
+        /// <summary>The stash's slots' change version; read after the deal is queued (the test world's own reads write).</summary>
+        private uint StashVersion(SimTestWorld sim)
+        {
+            var slots = sim.EntityManager.GetBufferTypeHandle<InventorySlot>(true);
+            return sim.EntityManager.GetChunk(sim.Stash).GetChangeVersion(ref slots);
+        }
+
         /// <summary>A world after its first tick (the stash and wallet exist) with this much gold.</summary>
         private SimTestWorld StartWithGold(long gold)
         {

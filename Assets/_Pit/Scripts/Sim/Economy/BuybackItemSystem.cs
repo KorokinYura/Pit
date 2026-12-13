@@ -42,20 +42,19 @@ namespace Pit.Sim.Economy
         {
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
-            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
-            var containers = new ItemContainers(
-                inventories,
-                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
-            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
             var shop = new Shop
             {
+                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
                 Buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>(),
-                StashSlots = inventories[stash.Owner],
-                Stash = containers.GetInventory(stash, content),
+                Inventories = inventories,
+                Containers = new ItemContainers(
+                    inventories,
+                    SystemAPI.GetBufferLookup<EquipmentSlot>(true),
+                    SystemAPI.GetComponentLookup<SharedStash>(true),
+                    SystemAPI.GetComponentLookup<GroupMember>(true),
+                    SystemAPI.GetComponentLookup<Group>(true)),
+                Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
             };
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
             ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
@@ -110,9 +109,11 @@ namespace Pit.Sim.Economy
         /// <summary>What a buyback deal checks and changes.</summary>
         private struct Shop
         {
+            public BlobAssetReference<ContentBlob> Content;
             public DynamicBuffer<BuybackEntry> Buyback;
-            public DynamicBuffer<InventorySlot> StashSlots;
-            public InventoryEditor Stash;
+            public BufferLookup<InventorySlot> Inventories;
+            public ItemContainers Containers;
+            public ItemContainerRef Stash;
 
             public bool TryBuyBack(NativeArray<BuybackRequestLine> lines, ref PlayerWallet wallet, out FixedString128Bytes reason)
             {
@@ -123,28 +124,31 @@ namespace Pit.Sim.Economy
 
                 if (wallet.Gold < total)
                 {
-                    reason = "Not enough gold.";
+                    reason = ShopRefusals.NoGold;
                     return false;
                 }
 
-                // Back up and restore (guidelines 4.2): every sale is placed, and the stash goes back when one can't be.
-                var backup = StashSlots.ToNativeArray(Allocator.Temp);
+                // The stash is taken for writing only now, so a refused deal leaves its change version as it was. Back up
+                // and restore (guidelines 4.2): every sale is placed, and the stash goes back when one can't be.
+                var slots = Inventories[Stash.Owner];
+                var backup = slots.ToNativeArray(Allocator.Temp);
+                var stash = Containers.GetInventory(Stash, Content);
                 bool placed = true;
                 for (int i = 0; i < lines.Length && placed; i++)
                 {
                     var entry = Buyback[IndexOf(lines[i].SaleId)];
-                    placed = Stash.TryPlace(new ItemStack { ItemId = entry.ItemId, Count = entry.Count, Instance = entry.Instance });
+                    placed = stash.TryPlace(new ItemStack { ItemId = entry.ItemId, Count = entry.Count, Instance = entry.Instance });
                 }
 
                 if (!placed)
                 {
-                    StashSlots.CopyFrom(backup);
+                    slots.CopyFrom(backup);
                 }
 
                 backup.Dispose();
                 if (!placed)
                 {
-                    reason = "This item can't be bought back.";
+                    reason = ShopRefusals.NotBoughtBack;
                     return false;
                 }
 
@@ -164,7 +168,7 @@ namespace Pit.Sim.Economy
                 reason = default;
                 if (lines.Length == 0)
                 {
-                    reason = "The list is empty.";
+                    reason = ShopRefusals.Empty;
                     return false;
                 }
 
@@ -174,7 +178,7 @@ namespace Pit.Sim.Economy
                     {
                         if (lines[i].SaleId == lines[j].SaleId)
                         {
-                            reason = "A sale is listed twice.";
+                            reason = ShopRefusals.SaleTwice;
                             return false;
                         }
                     }
@@ -185,7 +189,7 @@ namespace Pit.Sim.Economy
                     int index = IndexOf(lines[i].SaleId);
                     if (index < 0)
                     {
-                        reason = "This sale is no longer in the buyback list.";
+                        reason = ShopRefusals.SaleGone;
                         return false;
                     }
 

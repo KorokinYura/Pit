@@ -177,7 +177,7 @@ namespace Pit.UI.Common
                 return;
             }
 
-            if (place >= ItemPlace.ShopGood)
+            if (IsShop(place))
             {
                 AddShopHints(text, asset, item);
                 return;
@@ -213,6 +213,14 @@ namespace Pit.UI.Common
                     }
 
                     break;
+                case ItemPlace.ShopStashItem:
+                    AddLine(text, ShopHints.OneToList);
+                    if (asset.MaxStack > 1)
+                    {
+                        AddLine(text, ShopHints.AllOfIt);
+                    }
+
+                    break;
                 case ItemPlace.ShopSale:
                     AddLine(text, ShopHints.SaleToList);
                     break;
@@ -230,6 +238,22 @@ namespace Pit.UI.Common
                 case ItemPlace.ShopDimmed when !item.IsLocked:
                     AddLine(text, ShopHints.NotBought);
                     break;
+            }
+        }
+
+        private bool IsShop(ItemPlace place)
+        {
+            switch (place)
+            {
+                case ItemPlace.ShopGood:
+                case ItemPlace.ShopStashItem:
+                case ItemPlace.ShopSale:
+                case ItemPlace.ShopLine:
+                case ItemPlace.ShopSaleLine:
+                case ItemPlace.ShopDimmed:
+                    return true;
+                default:
+                    return false;
             }
         }
 

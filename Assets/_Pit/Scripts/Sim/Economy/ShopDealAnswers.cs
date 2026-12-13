@@ -4,9 +4,11 @@ using Unity.Entities;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// The newest shop deal's answer per kind (singleton, never saved). Each deal system writes its kind's answer in place
-    /// for every deal it handles, so it holds the kind's last deal until the next one: kept state, not a one-tick event,
-    /// so a frame that runs several ticks still finds it (guidelines 4.5).
+    /// The answer to the last deal its system handled, per kind (singleton, never saved): each deal system writes its
+    /// kind's answer in place for every deal it handles, in content order (the deal id breaking ties), so it holds that
+    /// deal's answer until the next one: kept state, not a one-tick event, so a frame that runs several ticks still finds
+    /// it (guidelines 4.5). One deal per kind per tick is expected (a waiting page can't send another); of two in one
+    /// tick only the answer to the one handled last stays, and the page of the other waits until its window closes.
     /// </summary>
     public struct ShopDealAnswers : IComponentData
     {

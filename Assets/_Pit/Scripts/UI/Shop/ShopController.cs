@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -193,10 +194,13 @@ namespace Pit.UI.Shop
             _view.DrawMessage(_message);
         }
 
-        /// <summary>A reason on the window's line, from now; empty says nothing.</summary>
+        /// <summary>
+        /// A reason on the window's line, from now; empty says nothing, and the words already shown stay as they are (a
+        /// refused deal's reason comes back as a rejection the next frame).
+        /// </summary>
         private void ShowMessage(string reason)
         {
-            if (reason.Length == 0)
+            if (reason.Length == 0 || string.Equals(reason, _message, StringComparison.Ordinal))
             {
                 return;
             }
