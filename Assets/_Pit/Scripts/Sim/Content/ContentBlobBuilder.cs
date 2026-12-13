@@ -496,9 +496,14 @@ namespace Pit.Sim.Content
             {
                 throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' has a negative price.");
             }
+
+            if (definition.Kind == ItemKind.Trophy && (!definition.IsSellable || definition.Price < 1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(definition), $"Item '{definition.Key}' is a trophy, so it is sellable with a price above 0.");
+            }
         }
 
-        /// <summary>A shop sells only priced items: a free one would let a single request fill the unlimited stash without end.</summary>
+        /// <summary>A shop sells only priced items (a free one would let a single request fill the unlimited stash without end), and never a trophy.</summary>
         private void BuildShops(ref BlobBuilder builder, ref ContentBlob root, List<ShopDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = SortById(definitions, shop => shop.Key);
@@ -519,15 +524,21 @@ namespace Pit.Sim.Content
                     }
 
                     var key = definition.Items[item];
-                    if (itemDefinitions.Find(candidate => candidate.Key == key).Price <= 0)
+                    var sold = itemDefinitions.Find(candidate => candidate.Key == key);
+                    if (sold.Price <= 0)
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', which has no price.");
+                    }
+
+                    if (sold.Kind == ItemKind.Trophy)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Shop '{definition.Key}' sells '{key}', a trophy; trophies are only sold to the shop.");
                     }
                 }
             }
         }
 
-        /// <summary>Ingredients are resources or parts (crystals are a resource), each listed once with a positive count.</summary>
+        /// <summary>Ingredients are resources or parts (crystals are a resource), each listed once with a positive count; no recipe makes a trophy.</summary>
         private void BuildRecipes(ref BlobBuilder builder, ref ContentBlob root, List<RecipeDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = SortById(definitions, recipe => recipe.Key);
@@ -542,6 +553,11 @@ namespace Pit.Sim.Content
                 if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");
+                }
+
+                if (itemDefinitions.Find(candidate => candidate.Key == definition.Result).Kind == ItemKind.Trophy)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' makes '{definition.Result}', a trophy; trophies only drop.");
                 }
 
                 var ingredients = builder.Allocate(ref entry.Ingredients, definition.Ingredients.Count);

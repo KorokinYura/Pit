@@ -42,6 +42,8 @@ namespace Pit.Tests.UI
                 Item("amber", "Amber", ItemKind.Resource, EquipmentType.None, 0, ItemRarity.Uncommon),
                 Item("weapon_scroll", "Weapon scroll", ItemKind.Scroll, EquipmentType.None, 1, ItemRarity.Common),
                 Item("rage_potion", "Rage potion", ItemKind.Consumable, EquipmentType.None, 0, ItemRarity.Common),
+                Item("rare_spellbook", "Rare spellbook", ItemKind.SkillBook, EquipmentType.None, 0, ItemRarity.Rare),
+                Item("wolf_tail", "Wolf tail", ItemKind.Trophy, EquipmentType.None, 0, ItemRarity.Common),
             };
             // NUnit runs no TearDown after a SetUp that threw: what was made so far is let go here.
             _order = new StashOrder(new ContentAssetIndex(catalog));
@@ -99,6 +101,15 @@ namespace Pit.Tests.UI
 
             Assert.That(Shown(), Is.EqualTo(new[] { 1, 3, 5, 9, 2, 0, 7, 8, 6, 4 }));
             Assert.That(_order.Sort, Is.EqualTo(StashSort.Kind), "it starts by kind");
+        }
+
+        /// <summary>A trophy's kind key (6) sorts it after the skill books (5), the last kind before it.</summary>
+        [Test]
+        public void Sort_Kind_TrophyAfterSkillBook()
+        {
+            Fill("wolf_tail", "rare_spellbook", "weapon_scroll");
+
+            Assert.That(Shown(), Is.EqualTo(new[] { 2, 1, 0 }));
         }
 
         [Test]

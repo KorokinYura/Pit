@@ -646,7 +646,7 @@ namespace Pit.Tests.UI.Shop
             var shop = _stage.OpenShop();
             ShowTab(shop, ShopTab.Sell);
             _stage.Hover(GoodOfSlot(shop, 0));
-            Assert.That(Lines(), Is.SupersetOf(new[] { "Resource", "Sells for 1", "Right click: one to the list", "Shift+right click: all of it (7)" }));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "Trophy", "Sells for 1", "Right click: one to the list", "Shift+right click: all of it (7)" }));
 
             _stage.RightClick(GoodOfSlot(shop, 0));
             _stage.Refresh();
@@ -893,7 +893,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "rat_tail")), "newest first");
             Assert.That(Goods(shop)[1].Slot.Count.text, Is.EqualTo("7"));
             _stage.Hover(Goods(shop)[1]);
-            Assert.That(Lines(), Is.SupersetOf(new[] { "Resource", $"Buy back for {Grouped(sales[0].Price)}", "Right click: to the list" }));
+            Assert.That(Lines(), Is.SupersetOf(new[] { "Trophy", $"Buy back for {Grouped(sales[0].Price)}", "Right click: to the list" }));
 
             _stage.RightClick(Goods(shop)[1]);
             _stage.Refresh();
@@ -1150,7 +1150,7 @@ namespace Pit.Tests.UI.Shop
 
             Assert.That(_stage.Panel.StashOrder.Sort, Is.EqualTo(StashSort.Kind));
             Assert.That(_stage.Panel.StashOrder.Search, Is.Empty);
-            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rat_tail", "iron_sword", "weapon_scroll")), "every item, in the Kind order");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "weapon_scroll", "rat_tail")), "every item, in the Kind order");
         }
 
         /// <summary>Review Focus 4: the shop belongs to the hub view; leaving it closes the window and clears its lists.</summary>

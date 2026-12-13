@@ -15,8 +15,8 @@ MonoBehaviour:
   DisplayName: Rat tail
   Description: A rat's tail; some quests ask for it.
   Icon: {fileID: 21300000, guid: d354f589a796c1f4790a7275586912e1, type: 3}
-  Kind: 0
-  MaxStack: 99
+  Kind: 60
+  MaxStack: 999
   Price: 4
   IsSellable: 1
   Rarity: 0
@@ -25,6 +25,47 @@ MonoBehaviour:
   Modifiers: []
   MaxEnhancementLevel: 0
   EnhancementModifiers: []
+  Look:
+    Worn:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    OffHand:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Over:
+      Idle:
+        Frames: []
+        FramesPerSecond: 8
+      Walk:
+        Frames: []
+        FramesPerSecond: 8
+      Attack:
+        Frames: []
+        FramesPerSecond: 8
+      Die:
+        Frames: []
+        FramesPerSecond: 8
+    Tint: {r: 1, g: 1, b: 1, a: 1}
   ScrollCategory: 0
   ScrollType: 0
   UseSkill: {fileID: 0}

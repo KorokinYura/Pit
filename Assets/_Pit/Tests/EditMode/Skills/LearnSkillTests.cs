@@ -158,12 +158,12 @@ namespace Pit.Tests.Skills
 
             sim.Learn(hero, "pack_mule");
             // Tops up the old stack, then fills the other 29 slots, the 10 new ones included.
-            sim.Give(hero, "rat_tail", 94 + 29 * 99);
+            sim.Give(hero, "rat_tail", 994 + 29 * 999);
 
             var slots = sim.EntityManager.GetBuffer<InventorySlot>(hero);
             Assert.That(slots.Length, Is.EqualTo(30));
-            Assert.That(slots[19].Count, Is.EqualTo(99));
-            Assert.That(slots[29].Count, Is.EqualTo(99));
+            Assert.That(slots[19].Count, Is.EqualTo(999));
+            Assert.That(slots[29].Count, Is.EqualTo(999));
         }
 
         [Test]

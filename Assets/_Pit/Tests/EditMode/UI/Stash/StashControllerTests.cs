@@ -102,7 +102,7 @@ namespace Pit.Tests.UI.Stash
         public void DragFromStash_ScrolledMeanwhile_StillSendsWhatWasDragged()
         {
             Fill(200, "iron_sword");
-            Sim.Put(_stage.Stash, 0, "rat_tail", 4);
+            Sim.Put(_stage.Stash, 0, "leather", 4);
             var inventory = _stage.Open();
             var stash = _stage.OpenStash();
             var dragged = _stage.StashSlot(stash, 0);
@@ -112,7 +112,7 @@ namespace Pit.Tests.UI.Stash
             Assert.That(stash.SlotOf(stash.Slots.ToList().IndexOf(dragged)), Is.Not.EqualTo(0), "precondition: its view shows another slot");
             _stage.DropOn(dragged, inventory.BagArea);
 
-            AssertMoved(_stage.Move(_stage.Stash, 0, "rat_tail", _stage.Bag, -1));
+            AssertMoved(_stage.Move(_stage.Stash, 0, "leather", _stage.Bag, -1));
         }
 
         [Test]
@@ -154,7 +154,7 @@ namespace Pit.Tests.UI.Stash
             _stage.Click(stash.SortButtons[(int)StashSort.Rarity]);
             _stage.Refresh();
             Assert.That(card.IsOpen, Is.True, "the same order: the same slot under it");
-            Sim.Put(_stage.Stash, 199, "rat_tail", 1);
+            Sim.Put(_stage.Stash, 199, "leather", 1);
             _stage.Tick();
             Assert.That(card.IsOpen, Is.False, "sorted again: its view shows another slot");
         }
@@ -385,9 +385,9 @@ namespace Pit.Tests.UI.Stash
         public void Reopen_ShowsNothingOfLastOpening()
         {
             Fill(200, "iron_sword");
-            Sim.Put(_stage.Stash, 0, "rat_tail", 1);
+            Sim.Put(_stage.Stash, 0, "leather", 1);
             var stash = _stage.OpenStash();
-            stash.Search.Field.text = "TAIL";
+            stash.Search.Field.text = "LEATHER";
             _stage.Refresh();
             Assert.That(stash.Count.text, Is.EqualTo("1 of 200"));
             stash.Search.Field.text = "";
@@ -406,7 +406,7 @@ namespace Pit.Tests.UI.Stash
             Assert.That(stash.SortButtons[(int)StashSort.Name].IsChosen, Is.False);
             Assert.That(stash.FirstRow, Is.EqualTo(0));
             Assert.That(stash.Scroll.content.anchoredPosition.y, Is.EqualTo(0f));
-            Assert.That(_stage.StashSlot(stash, 0).Item.Id, Is.EqualTo(new ContentId("rat_tail")), "by kind: the resource first");
+            Assert.That(_stage.StashSlot(stash, 0).Item.Id, Is.EqualTo(new ContentId("leather")), "by kind: the resource first");
         }
 
         /// <summary>
@@ -436,7 +436,7 @@ namespace Pit.Tests.UI.Stash
             Assert.That(stash.SortButtons[(int)StashSort.Kind].IsChosen, Is.True);
             Assert.That(stash.Count.text, Is.EqualTo("3 items"));
             Assert.That(Enumerable.Range(0, 3).Select(i => _stage.StashSlot(stash, _stage.Panel.StashOrder.IndexAt(i)).Item.Id),
-                Is.EqualTo(new[] { new ContentId("rat_tail"), _sword, new ContentId("weapon_scroll") }), "every item, in the Kind order");
+                Is.EqualTo(new[] { _sword, new ContentId("weapon_scroll"), new ContentId("rat_tail") }), "every item, in the Kind order");
         }
 
         [Test]

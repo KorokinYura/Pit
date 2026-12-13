@@ -67,9 +67,9 @@ namespace Pit.Tests.Items
         public void StackOverflow_SpillsToNextSlot()
         {
             var inv = Inventory(2);
-            inv.TryAdd(Tail, 98);
+            inv.TryAdd(Tail, 998);
             inv.TryAdd(Tail, 5);
-            Assert.That(Slot(0).Count, Is.EqualTo(99));
+            Assert.That(Slot(0).Count, Is.EqualTo(999));
             Assert.That(Slot(1).Count, Is.EqualTo(4));
         }
 
@@ -77,9 +77,9 @@ namespace Pit.Tests.Items
         public void CountOf_SumsStacks()
         {
             var inv = Inventory(2);
-            inv.TryAdd(Tail, 98);
+            inv.TryAdd(Tail, 998);
             inv.TryAdd(Tail, 5);
-            Assert.That(inv.CountOf(Tail), Is.EqualTo(103));
+            Assert.That(inv.CountOf(Tail), Is.EqualTo(1003));
         }
 
         [Test]

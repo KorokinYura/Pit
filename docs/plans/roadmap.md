@@ -128,7 +128,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
   - Enemy spawning: a random spot around a zone cell instead of a point, packs of several enemies in one zone, patrols near the enemy's home cell (design: world).
   - Enemy temperament: aggressive, passive, social, and a leash range (design: combat).
   - Life steal, one stat (design: combat).
-  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies get a much higher `MaxStack` than resources in their content asset and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, comes first, in Plan 05 M4d (Task 19f, Yura 2026-12-13); the wolf pelt stays a resource.
+  - Gold only from humanoid enemies; beasts drop trophies that only sell to the shop. Trophies stack as high as the materials that stack highest (`MaxStack`, Yura 2026-12-14) and are cheap, a low `Price` (design: economy). The trophy item kind itself, the rat tail and the wolf tail, comes first, in Plan 05 M4d (Task 19f, Yura 2026-12-13); the wolf pelt stays a resource.
 - Second layer: item sets, gem sockets, recipe unlocks, special items with their own upgrades, new equipment slots, other ways to raise the active character limit (design: items).
 
 ## Final version (Yura, 2026-12-07)

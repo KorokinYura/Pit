@@ -77,14 +77,14 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             sim.Tick();
-            sim.Give(sim.Stash, "rat_tail", 150);
+            sim.Give(sim.Stash, "rat_tail", 1050);
             var inventory = sim.CreateItemContainers().GetInventory(sim.InventoryOf(sim.Stash), Content(sim));
 
             Assert.That(inventory.TryRemove(Tail, 60), Is.EqualTo(60));
 
             var slots = sim.EntityManager.GetBuffer<InventorySlot>(sim.Stash);
             Assert.That(slots.Length, Is.EqualTo(1));
-            Assert.That(slots[0].Count, Is.EqualTo(90));
+            Assert.That(slots[0].Count, Is.EqualTo(990));
         }
 
         [Test]
@@ -93,9 +93,9 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var owner = CreateInventory(sim, 2);
             var inventory = Inventory(sim, owner);
-            inventory.TryAdd(Tail, 98);
+            inventory.TryAdd(Tail, 998);
 
-            Assert.That(inventory.CalculateCapacity(Tail), Is.EqualTo(100));
+            Assert.That(inventory.CalculateCapacity(Tail), Is.EqualTo(1000));
             Assert.That(inventory.CalculateCapacity(Sword), Is.EqualTo(1));
             Assert.That(inventory.CalculateCapacity(new ContentId("nope")), Is.EqualTo(0));
         }
@@ -106,12 +106,12 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var owner = CreateInventory(sim, 3);
             var inventory = Inventory(sim, owner);
-            inventory.TryAdd(Tail, 103);
+            inventory.TryAdd(Tail, 1003);
 
             Assert.That(inventory.TryRemove(Tail, 10), Is.EqualTo(10));
 
             var slots = sim.EntityManager.GetBuffer<InventorySlot>(owner);
-            Assert.That(slots[0].Count, Is.EqualTo(93));
+            Assert.That(slots[0].Count, Is.EqualTo(993));
             Assert.That(slots[1].IsEmpty, Is.True);
             Assert.That(slots[1].Count, Is.EqualTo(0));
         }
@@ -153,15 +153,15 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var owner = CreateInventory(sim, 2);
             var inventory = Inventory(sim, owner);
-            inventory.TryAdd(Tail, 98);
+            inventory.TryAdd(Tail, 998);
 
-            Assert.That(inventory.TryPlace(new ItemStack { ItemId = Tail, Count = 101 }), Is.False);
-            Assert.That(inventory.CountOf(Tail), Is.EqualTo(98));
+            Assert.That(inventory.TryPlace(new ItemStack { ItemId = Tail, Count = 1001 }), Is.False);
+            Assert.That(inventory.CountOf(Tail), Is.EqualTo(998));
 
-            Assert.That(inventory.TryPlace(new ItemStack { ItemId = Tail, Count = 100, IsLocked = true }), Is.True);
+            Assert.That(inventory.TryPlace(new ItemStack { ItemId = Tail, Count = 1000, IsLocked = true }), Is.True);
             var slots = sim.EntityManager.GetBuffer<InventorySlot>(owner);
-            Assert.That(slots[0].Count, Is.EqualTo(99));
-            Assert.That(slots[1].Count, Is.EqualTo(99));
+            Assert.That(slots[0].Count, Is.EqualTo(999));
+            Assert.That(slots[1].Count, Is.EqualTo(999));
             Assert.That(slots[1].IsLocked, Is.True, "a new slot takes the stack's lock");
         }
 
@@ -204,7 +204,7 @@ namespace Pit.Tests.Items
             var inventory = Inventory(sim, owner);
             Assert.That(inventory.TryPlace(new ItemStack { ItemId = Tail, Count = 5, Instance = marker }), Is.True);
 
-            Assert.That(inventory.CalculateCapacity(Tail), Is.EqualTo(198), "the instanced slot holds no free room");
+            Assert.That(inventory.CalculateCapacity(Tail), Is.EqualTo(1998), "the instanced slot holds no free room");
             Assert.That(inventory.TryAdd(Tail, 3), Is.EqualTo(3));
             Assert.That(inventory.CountOf(Tail), Is.EqualTo(3));
             Assert.That(inventory.TryRemove(Tail, 10), Is.EqualTo(3));

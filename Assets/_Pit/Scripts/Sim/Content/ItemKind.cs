@@ -10,5 +10,7 @@ namespace Pit.Sim.Content
         Part = 40,
         /// <summary>Teaches a learnable skill; one is used up when the skill is learned.</summary>
         SkillBook = 50,
+        /// <summary>A drop good only sold to the shop or brought to a quest that asks for it; no use, no crafting, no equipment.</summary>
+        Trophy = 60,
     }
 }

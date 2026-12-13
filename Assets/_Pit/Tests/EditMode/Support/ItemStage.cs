@@ -14,7 +14,7 @@ namespace Pit.Tests.Support
     /// <summary>
     /// The interface's shared parts with a rare sword (+6 attack, +1 attack and +2 health an upgrade, up to 10), a common
     /// ring (+10% attack, 5 permille of basic crit chance), another (+10 and
-    /// +10% attack speed), a potion and a scroll; and the test content's healing and rage potions, over a world of the test content.
+    /// +10% attack speed), a potion, a scroll and a trophy (the rat tail); and the test content's healing and rage potions, over a world of the test content.
     /// </summary>
     public sealed class ItemStage : IDisposable
     {
@@ -46,6 +46,7 @@ namespace Pit.Tests.Support
                 Create(catalog, "scroll", "Scroll", ItemKind.Scroll);
                 Create(catalog, "heal_potion", "Healing potion", ItemKind.Consumable);
                 Create(catalog, "rage_potion", "Rage potion", ItemKind.Consumable);
+                Create(catalog, "rat_tail", "Rat tail", ItemKind.Trophy);
                 Assets = new ContentAssetIndex(catalog);
                 Parts = new UiParts(Ui, Assets, new Controls());
             }
@@ -69,6 +70,8 @@ namespace Pit.Tests.Support
         public ContentId HealPotion { get; } = new ContentId("heal_potion");
 
         public ContentId RagePotion { get; } = new ContentId("rage_potion");
+
+        public ContentId RatTail { get; } = new ContentId("rat_tail");
 
         public SimTestWorld Sim { get; }
 
