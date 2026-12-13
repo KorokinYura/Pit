@@ -4551,11 +4551,15 @@
         "text": "Search",
         "color": "disabled"
       },
-      "note": "Sell tab only, on its own row under the filter row, over the left grid and as wide as it (its slots and scroll bar); the stash's search (stash.search's rules); the row stays empty on Buy and Buyback",
+      "note": "Buy and Sell (Sell's since M4b; Buy's too since M4d decision 24, Yura 2026-12-14, 00:41), at the same place on both, on its own row under the filter row, over the left grid and as wide as it (its slots and scroll bar); stash.search's rules on both (the item's name contains the text, case ignored): on Buy it searches the shop's goods, on Sell the stash; the search and the filter both apply; each tab keeps its own text while the window is open, both empty at each opening; hidden on Buyback, where its band stays empty (the count stays on the row)",
       "x": 4,
       "y": 43,
       "w": 240,
-      "h": 14
+      "h": 14,
+      "tabs": [
+        "buy",
+        "sell"
+      ]
     },
     "count": {
       "x": 278,
@@ -4642,7 +4646,7 @@
         "buy",
         "sell"
       ],
-      "note": "the category filter (decisions 19 to 23): the categories' tabs side by side from (x, y), one every pitch, left aligned over the left grid on its own row right under the tabs (the search row, Sell's search field and the count, under it), on Buy and Sell (each keeps its own choice while the window is open; All at each opening); hidden on Buyback (SetActive(false)), where its band stays empty, so the grids never move between tabs; the chosen tab filter_tab_active (ChoiceButton.Chosen, the frame recessed), the others filter_tab and filter_tab_hover under the pointer; no disabled or waiting look (the row stays live while a deal waits); a left click chooses, a right click does nothing, no key, navigation None; the row's container is no raycast target (a click between two tabs reaches nothing)"
+      "note": "the category filter (decisions 19 to 23): the categories' tabs side by side from (x, y), one every pitch, left aligned over the left grid on its own row right under the tabs (the search row, the search field on Buy and Sell and the count, under it), on Buy and Sell (each keeps its own choice while the window is open; All at each opening); hidden on Buyback (SetActive(false)), where its band stays empty, so the grids never move between tabs; the chosen tab filter_tab_active (ChoiceButton.Chosen, the frame recessed), the others filter_tab and filter_tab_hover under the pointer; no disabled or waiting look (the row stays live while a deal waits); a left click chooses, a right click does nothing, no key, navigation None; the row's container is no raycast target (a click between two tabs reaches nothing)"
     },
     "grid": {
       "x": 0,
@@ -4670,6 +4674,7 @@
         "texts": {
           "buy": [
             "Nothing for sale.",
+            "Nothing found.",
             "Nothing in this category."
           ],
           "sell": [
