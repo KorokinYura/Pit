@@ -1,0 +1,626 @@
+fileFormatVersion: 2
+guid: 682aab5a2a16a8e4189480c1cd3566d0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 5809739686625708102
+    second: villager_straw_hat_0
+  - first:
+      213: -7908033625581718668
+    second: villager_straw_hat_1
+  - first:
+      213: 3832696486910486131
+    second: villager_straw_hat_2
+  - first:
+      213: 3680765022156336501
+    second: villager_straw_hat_3
+  - first:
+      213: -9061181365953186256
+    second: villager_straw_hat_4
+  - first:
+      213: -1350977019765983645
+    second: villager_straw_hat_5
+  - first:
+      213: -8110140290129594856
+    second: villager_straw_hat_6
+  - first:
+      213: 3884822544234817565
+    second: villager_straw_hat_7
+  - first:
+      213: -824455848801337764
+    second: villager_straw_hat_8
+  - first:
+      213: 3668406709540668895
+    second: villager_straw_hat_9
+  - first:
+      213: -206737553298213810
+    second: villager_straw_hat_10
+  - first:
+      213: -4869463958015329032
+    second: villager_straw_hat_11
+  - first:
+      213: -4106820583221608455
+    second: villager_straw_hat_12
+  - first:
+      213: -6648480914648051469
+    second: villager_straw_hat_13
+  - first:
+      213: 8299711904138290474
+    second: villager_straw_hat_14
+  - first:
+      213: 1069070748190266979
+    second: villager_straw_hat_15
+  - first:
+      213: 2488966722752279954
+    second: villager_straw_hat_16
+  - first:
+      213: -5926967581930843154
+    second: villager_straw_hat_17
+  - first:
+      213: -1018347567267708894
+    second: villager_straw_hat_18
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 128
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: villager_straw_hat_idle_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1dfee94fd52a4cc4594de28199478ce8
+      internalID: -1451471160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_idle_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7032f5581291dd84183c5e64550a3d45
+      internalID: -777275582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_idle_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b626abe3dd063e740a4b18ba724b2d10
+      internalID: -437022459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_idle_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 356
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 55bd8bc2589ecde43b2c00e08a48c0ae
+      internalID: 324596387
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e39ff91f3fe55594fa986f23e40735b4
+      internalID: -104654424
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 7373085a757f0c042a736e4814624dc4
+      internalID: -825341385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 997061ae9b7e0c94abf57e145d9ad45f
+      internalID: 1143069995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0bc752844dd707b4eb040285fd1941e9
+      internalID: -2147096131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b1f4407984222644b573b2de709f269
+      internalID: -1494865117
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_walk_5
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 238
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 37e580de03cd8fb4e87bddd892a4bf24
+      internalID: -1911452648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_attack_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61553bcfb5612fc449087be2fccfda72
+      internalID: 1767014366
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_attack_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c84e04c42d9258d4fbe9c094b13935cf
+      internalID: 1506775982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_attack_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1952de06ed36f244589ac86547e586c9
+      internalID: 1321697742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_attack_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e1bacf98abd488c498164b6bed35512c
+      internalID: -516818529
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_attack_4
+      rect:
+        serializedVersion: 2
+        x: 336
+        y: 120
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 2885a5f8e7e5e3741850f85ab35c0cdc
+      internalID: -1402431318
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_die_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad1e5729cf2413843915d12b52fa020a
+      internalID: 1466827364
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_die_1
+      rect:
+        serializedVersion: 2
+        x: 84
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5384be5a4f1901040af6e50b1eb88ecc
+      internalID: 562642380
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_die_2
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 80348d18a030364409f79706127e5a23
+      internalID: 870783811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: villager_straw_hat_die_3
+      rect:
+        serializedVersion: 2
+        x: 252
+        y: 2
+        width: 82
+        height: 116
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3cfb36b2b5ce4a6479e0dd53288d80fb
+      internalID: 1362067677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: a6312a5600b0b7741b4858f3d2897b02
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      villager_straw_hat_attack_0: 1767014366
+      villager_straw_hat_attack_1: 1506775982
+      villager_straw_hat_attack_2: 1321697742
+      villager_straw_hat_attack_3: -516818529
+      villager_straw_hat_attack_4: -1402431318
+      villager_straw_hat_die_0: 1466827364
+      villager_straw_hat_die_1: 562642380
+      villager_straw_hat_die_2: 870783811
+      villager_straw_hat_die_3: 1362067677
+      villager_straw_hat_idle_0: -1451471160
+      villager_straw_hat_idle_1: -777275582
+      villager_straw_hat_idle_2: -437022459
+      villager_straw_hat_idle_3: 324596387
+      villager_straw_hat_walk_0: -104654424
+      villager_straw_hat_walk_1: -825341385
+      villager_straw_hat_walk_2: 1143069995
+      villager_straw_hat_walk_3: -2147096131
+      villager_straw_hat_walk_4: -1494865117
+      villager_straw_hat_walk_5: -1911452648
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

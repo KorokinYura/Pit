@@ -1,4 +1,6 @@
+using Pit.ContentAssets;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Village;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -12,30 +14,64 @@ namespace Pit.Presentation.Input
     public sealed class PlayerOrders
     {
         private readonly WorldPointer _pointer;
+        private readonly HubPointer _hub;
         private readonly IPointerOverUi _ui;
         private readonly Selection _selection;
         private readonly CharacterOrders _orders;
         private readonly CameraRig _camera;
+        private readonly BuildingOpeners _openers;
+        private readonly HoveredBuilding _hovered;
         private bool _isPanning;
 
-        public PlayerOrders(WorldPointer pointer, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera)
+        public PlayerOrders(WorldPointer pointer, HubPointer hub, IPointerOverUi ui, Selection selection, CharacterOrders orders, CameraRig camera, BuildingOpeners openers, HoveredBuilding hovered)
         {
             _pointer = pointer;
+            _hub = hub;
             _ui = ui;
             _selection = selection;
             _orders = orders;
             _camera = camera;
+            _openers = openers;
+            _hovered = hovered;
         }
 
         /// <summary>
-        /// A left click: an own character is selected (and the camera follows it again), the ground walks the selected
-        /// character there, an enemy is attacked by it, unless it is on autobattle (<see cref="CharacterOrders"/>). Over
-        /// the UI, off the map or with nothing selected: nothing.
+        /// The pointer rests at a screen point this frame, sampled in Update, where "over the UI" is valid: in the hub view the
+        /// building with a window under it becomes the <see cref="HoveredBuilding"/> (none over the UI).
+        /// </summary>
+        public void Hover(Vector2 screenPosition)
+        {
+            // The hub first: outside it nothing is hovered, and the UI isn't asked every frame.
+            var hit = _hub.Pick(screenPosition);
+            var building = hit.Kind == PointerHitKind.Building && !_ui.IsPointerOverUi() ? hit.Building : BuildingKind.None;
+            _hovered.Set(building, screenPosition);
+        }
+
+        /// <summary>
+        /// A left click: in the hub view a walker of the player's character is selected (the camera stays) and a building
+        /// with a window opens what it opens (<see cref="BuildingOpeners"/>); in a location an own character is selected
+        /// (and the camera follows it again), the ground walks the selected character there, an enemy is attacked by it,
+        /// unless it is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or with nothing selected:
+        /// nothing.
         /// </summary>
         public void Click(Vector2 screenPosition)
         {
             if (_ui.IsPointerOverUi())
             {
+                return;
+            }
+
+            var village = _hub.Pick(screenPosition);
+            if (village.Kind == PointerHitKind.Building)
+            {
+                _openers.Open(village.Building);
+                return;
+            }
+
+            if (village.Kind == PointerHitKind.OwnCharacter)
+            {
+                // The camera doesn't follow in the village; a walker whose character just left selects nothing.
+                _selection.TrySelect(village.Unit);
                 return;
             }
 

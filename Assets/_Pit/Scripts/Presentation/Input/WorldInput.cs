@@ -6,7 +6,8 @@ namespace Pit.Presentation.Input
     /// <summary>
     /// Reads the World input actions once per frame in Update and forwards them to <see cref="PlayerOrders"/>; the
     /// requests it leads to are handled on the next tick. Polled, never from action callbacks: whether the pointer is
-    /// over the UI is only known in Update.
+    /// over the UI is only known in Update. The pointer's point is handed over every frame, so the hub view knows the
+    /// building under it.
     /// </summary>
     public sealed class WorldInput : ITickable
     {
@@ -29,6 +30,7 @@ namespace Pit.Presentation.Input
 
             var actions = _controls.Actions.World;
             var point = actions.Point.ReadValue<Vector2>();
+            _orders.Hover(point);
             if (actions.Click.WasPerformedThisFrame())
             {
                 _orders.Click(point);

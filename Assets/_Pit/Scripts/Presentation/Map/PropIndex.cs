@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Pit.ContentAssets;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -12,7 +13,10 @@ namespace Pit.Presentation.Map
     /// bucket its rect overlaps; one flat array of starts and one of items, filled by a counting pass), so finding the props
     /// over a unit visits only the buckets under its body and calls into no tilemap. Props are numbered 0 to Count - 1; a
     /// frame's covering props are marked with the frame's stamp, so a prop over several units or buckets counts once and
-    /// no set is hashed. Its arrays only grow, so a rebuild for a map no bigger than one before allocates nothing.
+    /// no set is hashed. Each prop keeps its tile's <see cref="MapTile.Building"/> kind and <see cref="MapTile.HoverSprite"/>,
+    /// so what a point is over is read here, never from the live tilemap (whose tiles the hover swaps). Its arrays only
+    /// grow, so a rebuild for a map no bigger than one before allocates nothing. One index per drawn map: MapView builds it
+    /// after drawing and clears it when the map goes; PropFade, HubPointer and BuildingHover read it.
     /// </summary>
     public sealed class PropIndex
     {
@@ -44,6 +48,18 @@ namespace Pit.Presentation.Map
         public Vector3Int CellOf(int prop)
         {
             return _props[prop].Cell;
+        }
+
+        /// <summary>The building with a window the prop is a strip of; None for any other prop.</summary>
+        public BuildingKind KindOf(int prop)
+        {
+            return _props[prop].Kind;
+        }
+
+        /// <summary>A building strip's lit copy; null for a prop without one.</summary>
+        public Sprite? HoverSpriteOf(int prop)
+        {
+            return _props[prop].HoverSprite;
         }
 
         /// <summary>Whether the prop was found covering a unit since the last <see cref="BeginFrame"/>.</summary>
@@ -95,7 +111,10 @@ namespace Pit.Presentation.Map
 
                 var rect = RectOf(sprite, toView);
                 rect.position += _space.CenterOf(cell.x, cell.y);
-                _props[_count++] = new Prop(cell, rect, cell.x + cell.y);
+                var tile = _tiles[i] as MapTile;
+                var kind = tile != null ? tile.Building : BuildingKind.None;
+                var hover = tile != null ? tile.HoverSprite : null;
+                _props[_count++] = new Prop(cell, rect, cell.x + cell.y, kind, hover);
             }
 
             // The tiles are assets; no reason to keep them referenced.
@@ -105,6 +124,8 @@ namespace Pit.Presentation.Map
 
         public void Clear()
         {
+            // The hover sprites are assets; no reason to keep them referenced.
+            Array.Clear(_props, 0, _count);
             _count = 0;
             _columns = 0;
             _rows = 0;
@@ -123,8 +144,7 @@ namespace Pit.Presentation.Map
                 return;
             }
 
-            var feetCell = _space.ToCell(feet);
-            float depth = feetCell.x + feetCell.y;
+            float depth = DepthOf(feet);
             int firstColumn = Mathf.Max(ColumnOf(body.xMin), 0);
             int lastColumn = Mathf.Min(ColumnOf(body.xMax), _columns - 1);
             int firstRow = Mathf.Max(RowOf(body.yMin), 0);
@@ -146,6 +166,76 @@ namespace Pit.Presentation.Map
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// The prop drawn in front (the lowest x + y, then the lowest number) whose sprite's rect holds
+        /// <paramref name="viewPoint"/> (the view root's space), only among buildings with a window when
+        /// <paramref name="buildingsOnly"/>; -1 for none. Looks only in the point's bucket.
+        /// </summary>
+        public int FindAt(Vector2 viewPoint, bool buildingsOnly)
+        {
+            int column = ColumnOf(viewPoint.x);
+            int row = RowOf(viewPoint.y);
+            if (_count == 0 || column < 0 || row < 0 || column >= _columns || row >= _rows)
+            {
+                return -1;
+            }
+
+            int bucket = row * _columns + column;
+            int found = -1;
+            for (int item = _bucketStarts[bucket]; item < _bucketStarts[bucket + 1]; item++)
+            {
+                int index = _items[item];
+                ref var prop = ref _props[index];
+                if ((buildingsOnly && prop.Kind == BuildingKind.None) || !prop.Rect.Contains(viewPoint))
+                {
+                    continue;
+                }
+
+                // Items are filed in prop order, so the first of a depth has the lowest number.
+                if (found < 0 || prop.Depth < _props[found].Depth)
+                {
+                    found = index;
+                }
+            }
+
+            return found;
+        }
+
+        /// <summary>
+        /// Whether a prop nearer to the viewer than <paramref name="feet"/> (as <see cref="FindCovering"/> compares them) is
+        /// drawn at <paramref name="viewPoint"/> (its sprite's rect holds it; both in the view root's space): what stands there
+        /// is hidden behind it. Looks only in the point's bucket; allocates nothing.
+        /// </summary>
+        public bool IsDrawnInFront(Vector2 viewPoint, Vector2 feet)
+        {
+            int column = ColumnOf(viewPoint.x);
+            int row = RowOf(viewPoint.y);
+            if (_count == 0 || column < 0 || row < 0 || column >= _columns || row >= _rows)
+            {
+                return false;
+            }
+
+            float depth = DepthOf(feet);
+            int bucket = row * _columns + column;
+            for (int item = _bucketStarts[bucket]; item < _bucketStarts[bucket + 1]; item++)
+            {
+                ref var prop = ref _props[_items[item]];
+                if (prop.Depth < depth && prop.Rect.Contains(viewPoint))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The depth of a point of the view root's space: its x + y in continuous cell coordinates (cell centers at whole numbers), compared with a prop's cell x + y.</summary>
+        private float DepthOf(Vector2 feet)
+        {
+            var feetCell = _space.ToCell(feet);
+            return feetCell.x + feetCell.y;
         }
 
         /// <summary>Puts every prop into each bucket its rect overlaps: count, prefix sums, fill.</summary>
@@ -252,12 +342,16 @@ namespace Pit.Presentation.Map
             public readonly Vector3Int Cell;
             public readonly Rect Rect;
             public readonly int Depth;
+            public readonly BuildingKind Kind;
+            public readonly Sprite? HoverSprite;
 
-            public Prop(Vector3Int cell, Rect rect, int depth)
+            public Prop(Vector3Int cell, Rect rect, int depth, BuildingKind kind, Sprite? hoverSprite)
             {
                 Cell = cell;
                 Rect = rect;
                 Depth = depth;
+                Kind = kind;
+                HoverSprite = hoverSprite;
             }
         }
 

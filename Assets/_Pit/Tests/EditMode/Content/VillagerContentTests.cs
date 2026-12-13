@@ -1,0 +1,210 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Authoring;
+using Pit.ContentAssets;
+using Pit.Sim.Content;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Unity.Mathematics;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.Content
+{
+    /// <summary>The villagers who walk in the shipped village, and the catalog conversion's checks of villagers.</summary>
+    public sealed class VillagerContentTests
+    {
+        private const string ManifestPath = "Assets/_Pit/Art/Units/units.manifest.json";
+
+        private readonly List<Object> _created = new List<Object>();
+        private TestMaps _maps = null!;
+        private AppearanceAsset _appearance = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _maps = new TestMaps();
+            _appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            foreach (var asset in _created)
+            {
+                Object.DestroyImmediate(asset);
+            }
+
+            _created.Clear();
+            _maps.Dispose();
+        }
+
+        /// <summary>
+        /// The shipped hub lists the manifest's ten villagers in its order, each as the manifest draws it (body, hair, beard,
+        /// skin, and each outfit piece's slot, sheet and tint), they pass the conversion's checks with the shipped appearance,
+        /// and no two look alike.
+        /// </summary>
+        [Test]
+        public void ShippedVillagers_KnownKeys_CompleteClips_AllDifferent()
+        {
+            var hub = new ShippedHub().Asset();
+            var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(ManifestPath));
+
+            Assert.That(hub.Villagers.Select(villager => villager != null ? villager.name : "(empty)"), Is.EqualTo(manifest.villagers.Select(entry => entry.key)), "the manifest's villagers, in its order");
+            for (int i = 0; i < manifest.villagers.Length; i++)
+            {
+                var entry = manifest.villagers[i];
+                var villager = hub.Villagers[i];
+                Assert.That(villager.Body.ToString(), Is.EqualTo(entry.body), entry.key);
+                Assert.That(villager.Hair, Is.EqualTo(entry.hair), entry.key);
+                Assert.That(villager.Beard, Is.EqualTo(entry.beard ?? ""), entry.key);
+                Assert.That(villager.Skin, Is.EqualTo(entry.skin), entry.key);
+                Assert.That(villager.Outfit.Count, Is.EqualTo(entry.outfit.Length), entry.key);
+                for (int k = 0; k < entry.outfit.Length; k++)
+                {
+                    var piece = villager.Outfit[k];
+                    var drawn = entry.outfit[k];
+                    string label = $"{entry.key} piece {k}";
+                    Assert.That(piece.Slot.ToString(), Is.EqualTo(drawn.slot), label);
+                    Assert.That(SheetOf(piece.Look), Is.EqualTo(drawn.sheet), label);
+                    var tint = new Color(drawn.tint[0] / 255f, drawn.tint[1] / 255f, drawn.tint[2] / 255f, 1f);
+                    Assert.That((Vector4)piece.Look.Tint, Is.EqualTo((Vector4)tint).Using(new Vector4Comparer(1e-4f)), $"{label}: the manifest's tint");
+                }
+            }
+
+            Assert.That(() => Convert(hub), Throws.Nothing, "the shipped villagers pass the conversion's checks");
+            var looks = hub.Villagers.Select(villager => $"{villager.Body}|{villager.Hair}|{villager.Beard}|{villager.Skin}|" + string.Join("|", villager.Outfit.Select(piece => $"{piece.Slot}:{SheetOf(piece.Look)}:{piece.Look.Tint}")));
+            Assert.That(looks, Is.Unique, "no two villagers look alike");
+        }
+
+        [Test]
+        public void VillagersOnNonHubLocation_Refused()
+        {
+            var shipped = new ShippedHub().Asset().Villagers[0];
+            var field = Location("field", isHub: false);
+            field.Villagers.Add(shipped);
+
+            Assert.That(() => Convert(field), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains("villager"));
+
+            field.IsHub = true;
+            Assert.That(() => Convert(field), Throws.Nothing, "the hub may list villagers");
+
+            field.Villagers.Add(null!);
+            Assert.That(() => Convert(field), Throws.ArgumentException.With.Message.Contains("villager 1"), "an empty entry is refused");
+        }
+
+        /// <summary>
+        /// A hub's villager is refused, named, for an unknown hairstyle, beard or skin tone, a beard on a female body, a piece
+        /// on a slot no layer draws, a second piece on a slot, a piece whose clips don't fit the body, or a catalog without the
+        /// appearance asset.
+        /// </summary>
+        [Test]
+        public void VillagerLooks_Checked_NamingTheVillager()
+        {
+            var smith = new ShippedHub().Asset().Villagers[0];
+            var cases = new (string Wrong, Action<VillagerAsset> Break)[]
+            {
+                ("hair 'no_hair'", villager => villager.Hair = "no_hair"),
+                ("beard 'no_beard'", villager => villager.Beard = "no_beard"),
+                ("skin 'no_skin'", villager => villager.Skin = "no_skin"),
+                ("beard on a Female body", villager => villager.Body = BodyType.Female),
+                ("on Ring", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Ring, Look = villager.Outfit[0].Look })),
+                ("second piece on Armor", villager => villager.Outfit.Add(new VillagerGear { Slot = EquipmentSlotKind.Armor, Look = villager.Outfit[0].Look })),
+                ("don't fit", villager => villager.Outfit[0].Look = new GearLook()),
+            };
+
+            foreach (var (wrong, breakIt) in cases)
+            {
+                var villager = Copy(smith);
+                breakIt(villager);
+                var hub = Location("hub", isHub: true);
+                hub.Villagers.Add(villager);
+
+                Assert.That(() => Convert(hub), Throws.ArgumentException.With.Message.Contains("'broken'").And.Message.Contains(wrong), wrong);
+            }
+
+            var whole = Location("hub", isHub: true);
+            whole.Villagers.Add(Copy(smith));
+            Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { whole }), Throws.ArgumentException.With.Message.Contains("no appearance asset"));
+        }
+
+        private void Convert(LocationAsset location)
+        {
+            new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { location, _appearance });
+        }
+
+        private LocationAsset Location(string name, bool isHub)
+        {
+            var location = ScriptableObject.CreateInstance<LocationAsset>();
+            _created.Add(location);
+            location.name = name;
+            location.IsHub = isHub;
+            location.Map = _maps.Create(new int2(6, 6));
+            return location;
+        }
+
+        /// <summary>A copy of a villager named "broken", its outfit's pieces copied too (their looks shared).</summary>
+        private VillagerAsset Copy(VillagerAsset source)
+        {
+            var copy = ScriptableObject.CreateInstance<VillagerAsset>();
+            _created.Add(copy);
+            copy.name = "broken";
+            copy.Body = source.Body;
+            copy.Hair = source.Hair;
+            copy.Beard = source.Beard;
+            copy.Skin = source.Skin;
+            copy.Outfit = source.Outfit.Select(piece => new VillagerGear { Slot = piece.Slot, Look = piece.Look }).ToList();
+            return copy;
+        }
+
+        /// <summary>The sheet (its PNG's name) the piece's first idle frame is cut from; not the texture, which is the units atlas in a run.</summary>
+        private string SheetOf(GearLook look)
+        {
+            var frames = look.Worn.Idle.Frames;
+            return frames.Length > 0 && frames[0] != null ? Path.GetFileNameWithoutExtension(UnityEditor.AssetDatabase.GetAssetPath(frames[0])) : "";
+        }
+
+        // The manifest's villagers block, as JsonUtility reads it.
+        [Serializable]
+        private sealed class Manifest
+        {
+            public ManifestVillager[] villagers = Array.Empty<ManifestVillager>();
+        }
+
+        [Serializable]
+        private sealed class ManifestVillager
+        {
+            public string key = "";
+            public string body = "";
+            public string hair = "";
+            public string? beard;
+            public string skin = "";
+            public ManifestPiece[] outfit = Array.Empty<ManifestPiece>();
+        }
+
+        [Serializable]
+        private sealed class ManifestPiece
+        {
+            public string slot = "";
+            public string sheet = "";
+            public int[] tint = Array.Empty<int>();
+        }
+
+        private sealed class Vector4Comparer : IEqualityComparer<Vector4>
+        {
+            private readonly float _tolerance;
+
+            public Vector4Comparer(float tolerance)
+            {
+                _tolerance = tolerance;
+            }
+
+            public bool Equals(Vector4 a, Vector4 b) => (a - b).sqrMagnitude <= _tolerance * _tolerance;
+
+            public int GetHashCode(Vector4 value) => 0;
+        }
+    }
+}

@@ -9,9 +9,11 @@ using Object = UnityEngine.Object;
 namespace Pit.Presentation.Map
 {
     /// <summary>
-    /// Draws the watched location's painted map: an instance of its <see cref="LocationAsset.Map"/> prefab under the
-    /// scene's map root, so the map's cells are the scene grid's. Replaced only when the watched location changes; the
-    /// hub view draws nothing, and so does a location without a map asset, with a warning naming it (once per change).
+    /// Draws the watched location's painted map, or in the hub view the hub's (the village): an instance of its
+    /// <see cref="LocationAsset.Map"/> prefab under the scene's map root, so the map's cells are the scene grid's. Replaced
+    /// only when the watched location changes (to or from the hub view included); a location without a map asset draws
+    /// nothing, with a warning naming it (once per change). After drawing, the drawn map's Walls props are read once into
+    /// the shared <see cref="PropIndex"/> (in the view root's space), which the fade, the hover and the pointer read.
     /// The drawn instance's Zones tilemap renderer is disabled, so spawn zones are never drawn in play, and its blending ground
     /// tiles (road, dirt, dark and dry grass) blend into the grass (<see cref="GroundBlend"/>, built once per drawn map, its runtime tiles destroyed with the map).
     /// Without the content singleton the watched location freezes and the map stays as drawn.
@@ -23,15 +25,17 @@ namespace Pit.Presentation.Map
         private readonly ContentAssetIndex _assets;
         private readonly ViewDestroyer _destroyer;
         private readonly GroundBlend _blend;
+        private readonly PropIndex _props;
         private readonly EntityQuery _contentQuery;
 
-        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, GroundBlend blend)
+        public MapView(World world, WatchedLocation watched, PresentationScene scene, ContentAssetIndex assets, ViewDestroyer destroyer, GroundBlend blend, PropIndex props)
         {
             _watched = watched;
             _scene = scene;
             _assets = assets;
             _destroyer = destroyer;
             _blend = blend;
+            _props = props;
             // Owned by the world and disposed with it.
             _contentQuery = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
@@ -47,7 +51,7 @@ namespace Pit.Presentation.Map
             }
 
             Clear();
-            if (!_watched.IsLocation || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content))
+            if ((!_watched.IsLocation && !_watched.IsHub) || !_contentQuery.TryGetSingleton<ContentDatabase>(out var content))
             {
                 return;
             }
@@ -58,6 +62,8 @@ namespace Pit.Presentation.Map
                 Instance = Object.Instantiate(asset.Map, _scene.MapRoot, false);
                 HideZones(Instance);
                 _blend.Draw(Instance);
+                var walls = Instance.Walls;
+                _props.Build(walls, _scene.ViewRoot.worldToLocalMatrix * walls.transform.localToWorldMatrix);
             }
             else
             {
@@ -86,6 +92,7 @@ namespace Pit.Presentation.Map
             _destroyer.Destroy(Instance != null ? Instance.gameObject : null);
             Instance = null;
             _blend.Clear();
+            _props.Clear();
         }
     }
 }

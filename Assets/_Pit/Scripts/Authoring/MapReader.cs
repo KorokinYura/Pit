@@ -12,13 +12,18 @@ namespace Pit.Authoring
     /// its tilemap's layer, and every wall, decor or zone tile must stand on a ground tile; otherwise the map is rejected,
     /// naming the location, the cell, the tile and the tilemap. A zone's cells are the walkable cells painted with its
     /// tile on the Zones tilemap (a zone tile under a wall is skipped); every painted zone tile must be one of the
-    /// location's zone tiles, and each of those needs a walkable cell. Tiles are read with GetTile over each tilemap's
+    /// location's zone tiles, and each of those needs a walkable cell. A walk spot (a Zones tile with
+    /// <see cref="MapTile.IsWalkSpot"/>) is no zone: it is left out of the zones and must stand on a walkable cell. Walk
+    /// spots and tiles of a building with a window (<see cref="MapTile.Building"/>) belong only on the hub's map; plain
+    /// buildings may stand anywhere. A map holds at most one building of each kind (its tiles touching), each of its strips
+    /// (a kind and a sprite) has a lit copy (<see cref="MapTile.HoverSprite"/>), and no tile without a kind has one. Tiles are read with GetTile over each tilemap's
     /// cell bounds, without compressing them, so a prefab asset is never modified. A map without ground tiles is rejected.
     /// </summary>
     public sealed class MapReader
     {
         /// <param name="zoneTiles">The tiles of the location's zones, one per zone: not null and distinct (ContentAssetConverter checks both); the result has their cells.</param>
-        public MapCells Read(LocationMap map, string locationKey, IReadOnlyCollection<MapTile> zoneTiles)
+        /// <param name="isHub">Whether the map is the hub's: only it may hold walk spots and tiles of a building with a window.</param>
+        public MapCells Read(LocationMap map, string locationKey, IReadOnlyCollection<MapTile> zoneTiles, bool isHub)
         {
             if (map.Ground == null || map.Walls == null || map.Decor == null || map.Zones == null)
             {
@@ -50,9 +55,34 @@ namespace Pit.Authoring
             RequireGroundUnder(MapLayer.Decor, decor, isWalkable, size, locationKey);
             RequireGroundUnder(MapLayer.Walls, walls, isWalkable, size, locationKey);
             RequireGroundUnder(MapLayer.Zones, zones, isWalkable, size, locationKey);
+            if (!isHub)
+            {
+                RefuseHubTiles(MapLayer.Walls, walls, locationKey);
+                RefuseHubTiles(MapLayer.Decor, decor, locationKey);
+                RefuseHubTiles(MapLayer.Zones, zones, locationKey);
+            }
+
+            RequireLitCopies(MapLayer.Walls, walls, locationKey);
+            RequireLitCopies(MapLayer.Decor, decor, locationKey);
+            RequireLitCopies(MapLayer.Zones, zones, locationKey);
+            RequireOneBuildingPerKind(walls, locationKey);
+
             foreach (var (cell, _) in walls)
             {
                 isWalkable[cell.y * size.x + cell.x] = false;
+            }
+
+            var spawnZones = new List<(int2 Cell, MapTile Tile)>(zones.Count);
+            foreach (var (cell, tile) in zones)
+            {
+                if (!tile.IsWalkSpot)
+                {
+                    spawnZones.Add((cell, tile));
+                }
+                else if (!isWalkable[cell.y * size.x + cell.x])
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has walk spot '{tile.name}' at cell ({cell.x}, {cell.y}) of its Zones tilemap on a blocked cell; move it onto ground without walls.");
+                }
             }
 
             var blocked = new List<int2>();
@@ -67,7 +97,7 @@ namespace Pit.Authoring
                 }
             }
 
-            return new MapCells(size, blocked, ZoneCells(zones, zoneTiles, isWalkable, size, locationKey));
+            return new MapCells(size, blocked, ZoneCells(spawnZones, zoneTiles, isWalkable, size, locationKey));
         }
 
         /// <summary>The walkable cells of each zone tile, in reading order (y, then x).</summary>
@@ -134,6 +164,86 @@ namespace Pit.Authoring
             }
 
             return cells;
+        }
+
+        /// <summary>Refuses walk spots and tiles of a building with a window: only the hub's map holds them.</summary>
+        private void RefuseHubTiles(MapLayer layer, List<(int2 Cell, MapTile Tile)> cells, string locationKey)
+        {
+            foreach (var (cell, tile) in cells)
+            {
+                if (tile.IsWalkSpot || tile.Building != BuildingKind.None)
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({cell.x}, {cell.y}) of its {layer} tilemap; walk spots and the tiles of a building with a window belong only on the hub's map. Erase it, or use a plain building.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// A strip of a building with a window (a tile with a kind and a sprite) has its lit copy, and only such a strip has
+        /// one: the hover lights every strip of its building, and a lit copy elsewhere would never be drawn.
+        /// </summary>
+        private void RequireLitCopies(MapLayer layer, List<(int2 Cell, MapTile Tile)> cells, string locationKey)
+        {
+            foreach (var (cell, tile) in cells)
+            {
+                bool hasKind = tile.Building != BuildingKind.None;
+                if (hasKind && tile.sprite != null && tile.HoverSprite == null)
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({cell.x}, {cell.y}) of its {layer} tilemap, a strip of the {tile.Building} with no HoverSprite; give it its lit copy.");
+                }
+
+                if (!hasKind && tile.HoverSprite != null)
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has '{tile.name}' at cell ({cell.x}, {cell.y}) of its {layer} tilemap with a HoverSprite but no Building kind; only a building with a window lights up.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// The tiles of one kind (strips and blocks) touch, side by side, as one building: a second building of a kind would
+        /// light up and open with the first.
+        /// </summary>
+        private void RequireOneBuildingPerKind(List<(int2 Cell, MapTile Tile)> walls, string locationKey)
+        {
+            var kinds = new Dictionary<int2, BuildingKind>();
+            foreach (var (cell, tile) in walls)
+            {
+                if (tile.Building != BuildingKind.None)
+                {
+                    kinds[cell] = tile.Building;
+                }
+            }
+
+            var reached = new HashSet<int2>();
+            var built = new HashSet<BuildingKind>();
+            var open = new Stack<int2>();
+            foreach (var (cell, tile) in walls)
+            {
+                if (tile.Building == BuildingKind.None || reached.Contains(cell))
+                {
+                    continue;
+                }
+
+                if (!built.Add(tile.Building))
+                {
+                    throw new ArgumentException($"Location '{locationKey}' has a second {tile.Building} at cell ({cell.x}, {cell.y}) of its Walls tilemap ('{tile.name}'); the hub has one building of each kind with a window. Erase one.");
+                }
+
+                reached.Add(cell);
+                open.Push(cell);
+                while (open.Count > 0)
+                {
+                    var from = open.Pop();
+                    foreach (var step in new[] { new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1) })
+                    {
+                        var next = from + step;
+                        if (kinds.TryGetValue(next, out var kind) && kind == tile.Building && reached.Add(next))
+                        {
+                            open.Push(next);
+                        }
+                    }
+                }
+            }
         }
 
         private void RequireGroundUnder(MapLayer layer, List<(int2 Cell, MapTile Tile)> cells, bool[] hasGround, int2 size, string locationKey)

@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Village;
 using Pit.Tests.Support;
+using Unity.Mathematics;
 using UnityEditor;
 using UnityEditor.Tilemaps;
 using UnityEngine;
@@ -19,6 +22,8 @@ namespace Pit.Tests.Content
     {
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
+        private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
+        private const int LeastWalkSpots = 40;
         private const int ZoneTileCount = 16;
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
@@ -258,7 +263,7 @@ namespace Pit.Tests.Content
         public void EveryShippedTile_IsAMapTileOnItsOwnLayer()
         {
             var paletteTiles = new List<TileBase>();
-            foreach (var path in new[] { PalettePath, ZonePalettePath })
+            foreach (var path in new[] { PalettePath, ZonePalettePath, VillagePalettePath })
             {
                 foreach (var tilemap in AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentsInChildren<Tilemap>())
                 {
@@ -327,7 +332,11 @@ namespace Pit.Tests.Content
                 if (location.IsHub)
                 {
                     Assert.That(location.SpawnZones, Is.Empty, "the hub has no zones");
-                    Assert.That(painted, Is.Empty, "the hub's map has no zone tiles");
+                    foreach (var cell in painted)
+                    {
+                        Assert.That(cell.Value is MapTile { IsWalkSpot: true }, Is.True, $"the hub's map has no zone tiles but walk spots: {cell.Key} {cell.Value.name}");
+                    }
+
                     continue;
                 }
 
@@ -410,6 +419,282 @@ namespace Pit.Tests.Content
             Assert.That(renderer.FindProperty("m_TransparencySortAxis").vector3Value, Is.EqualTo(new Vector3(0f, 1f, 0f)));
             var config = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath);
             Assert.That(config.UnitLayer, Is.EqualTo("Units"), "unit bodies sort with the props");
+        }
+
+        [Test]
+        public void Hub_OneWalkableRegion_NoZones_EntryWalkable()
+        {
+            var hub = HubAsset();
+            var cells = new MapReader().Read(hub.Map!, hub.name, new MapTile[0], isHub: true);
+            var walkable = Walkable(cells);
+
+            Assert.That(cells.Size, Is.EqualTo(new int2(64, 64)), "the village is 64×64 cells");
+            Assert.That(cells.ZoneCells, Is.Empty);
+            var entry = (int2)math.floor(hub.EntryPosition);
+            Assert.That(IsWalkable(walkable, cells.Size, entry), Is.True, $"the entry {hub.EntryPosition} is walkable");
+            var reached = Reach(walkable, cells.Size, entry);
+            for (int y = 0; y < cells.Size.y; y++)
+            {
+                for (int x = 0; x < cells.Size.x; x++)
+                {
+                    Assert.That(reached[y * cells.Size.x + x], Is.EqualTo(walkable[y * cells.Size.x + x]), $"cell ({x}, {y}) is cut off from the entry");
+                }
+            }
+        }
+
+        [Test]
+        public void Hub_EachBuildingKindExactlyOnce_StripsHaveHoverSprites()
+        {
+            var walls = HubAsset().Map!.Walls;
+            foreach (BuildingKind kind in System.Enum.GetValues(typeof(BuildingKind)))
+            {
+                if (kind == BuildingKind.None)
+                {
+                    continue;
+                }
+
+                var strips = new List<MapTile>();
+                foreach (var painted in PaintedTiles(walls))
+                {
+                    var tile = (MapTile)painted.Value;
+                    if (tile.Building == kind && tile.sprite != null)
+                    {
+                        strips.Add(tile);
+                        Assert.That(tile.HoverSprite, Is.Not.Null, $"{kind} strip {tile.name} at {painted.Key} has its lit copy");
+                    }
+                }
+
+                Assert.That(strips, Is.Not.Empty, $"the hub has the {kind}");
+                Assert.That(strips, Is.Unique, $"the hub has one {kind}: each of its strips painted once");
+            }
+
+            foreach (var painted in PaintedTiles(walls))
+            {
+                var tile = (MapTile)painted.Value;
+                if (tile.Building == BuildingKind.None)
+                {
+                    Assert.That(tile.HoverSprite, Is.Null, $"{tile.name} at {painted.Key}: a lit copy only on a building with a window");
+                }
+            }
+        }
+
+        [Test]
+        public void Hub_AtLeast40WalkSpots_AllWalkable_LinkedIntoOneGraph()
+        {
+            var hub = HubAsset();
+            var cells = new MapReader().Read(hub.Map!, hub.name, new MapTile[0], isHub: true);
+            var walkable = Walkable(cells);
+            var village = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath).Village;
+            Assert.That(village, Is.Not.Null, "the shipped presentation config has its village config");
+            // The most cells apart two walk spots are linked at (Plan 05 Task 17).
+            float linkCells = village.LinkCells;
+            var spots = new List<int2>();
+            foreach (var painted in PaintedTiles(hub.Map!.Zones))
+            {
+                spots.Add(new int2(painted.Key.x, painted.Key.y));
+            }
+
+            Assert.That(spots.Count, Is.GreaterThanOrEqualTo(LeastWalkSpots));
+            foreach (var spot in spots)
+            {
+                Assert.That(IsWalkable(walkable, cells.Size, spot), Is.True, $"spot {spot} is walkable");
+            }
+
+            // The links as the walkers read them (WalkSpots: within LinkCells, the straight line over walkable cells only).
+            var links = new WalkSpots();
+            links.Build(hub.Map!.Zones, walkable, cells.Size, linkCells);
+            Assert.That(links.Count, Is.EqualTo(spots.Count), "every painted spot is read");
+            var seen = new HashSet<int> { 0 };
+            var open = new Stack<int>();
+            open.Push(0);
+            while (open.Count > 0)
+            {
+                int spot = open.Pop();
+                for (int link = 0; link < links.LinkCount(spot); link++)
+                {
+                    if (seen.Add(links.LinkOf(spot, link)))
+                    {
+                        open.Push(links.LinkOf(spot, link));
+                    }
+                }
+            }
+
+            for (int i = 0; i < links.Count; i++)
+            {
+                Assert.That(links.LinkCount(i), Is.GreaterThan(0), $"spot {links.CellOf(i)} has a link");
+                Assert.That(seen, Has.Member(i), $"spot {links.CellOf(i)} is linked to the others");
+            }
+        }
+
+        /// <summary>
+        /// Each building of the Village palette, laid out whole (a group of touching Walls cells): a strip on every cell of
+        /// its two front edges (from its lowest cell along x and along y), a sprite-less block on every other cell of its
+        /// footprint, the strips cut from one sheet; a building with a window has its kind on every strip and block and each
+        /// strip a lit copy from the same sheet with the same size and pivot; a plain one has neither.
+        /// </summary>
+        [Test]
+        public void Building_StripsOnFrontEdges_BlocksFillFootprint_OneTexture_HoverSpritesSameRectAndPivot()
+        {
+            var palette = AssetDatabase.LoadAssetAtPath<GameObject>(VillagePalettePath);
+            Assert.That(palette, Is.Not.Null, VillagePalettePath);
+            Assert.That(new List<Object>(AssetDatabase.LoadAllAssetsAtPath(VillagePalettePath)).Find(asset => asset is GridPalette), Is.Not.Null, "the GridPalette sub-asset");
+            var grid = palette.GetComponent<Grid>();
+            Assert.That(grid.cellLayout, Is.EqualTo(GridLayout.CellLayout.Isometric));
+            Assert.That(grid.cellSize, Is.EqualTo(new Vector3(1f, 0.5f, 1f)));
+            var painted = new Dictionary<Vector3Int, MapTile>();
+            foreach (var tilemap in palette.GetComponentsInChildren<Tilemap>())
+            {
+                foreach (var cell in PaintedTiles(tilemap))
+                {
+                    if (cell.Value is MapTile { Layer: MapLayer.Walls } tile)
+                    {
+                        painted[cell.Key] = tile;
+                    }
+                }
+            }
+
+            int buildings = 0;
+            var placed = new HashSet<Vector3Int>();
+            foreach (var start in painted.Keys)
+            {
+                if (placed.Contains(start))
+                {
+                    continue;
+                }
+
+                var group = Touching(painted, start);
+                placed.UnionWith(group);
+                if (group.Count < 2)
+                {
+                    // An object, one cell.
+                    continue;
+                }
+
+                buildings++;
+                AssertBuilding(painted, group);
+            }
+
+            Assert.That(buildings, Is.EqualTo(13), "the five with a window, four houses, the barn, two sheds and the mill");
+        }
+
+        private void AssertBuilding(Dictionary<Vector3Int, MapTile> painted, List<Vector3Int> group)
+        {
+            var min = group[0];
+            var max = group[0];
+            foreach (var cell in group)
+            {
+                min = Vector3Int.Min(min, cell);
+                max = Vector3Int.Max(max, cell);
+            }
+
+            var size = max - min + Vector3Int.one;
+            var name = painted[min].name;
+            Assert.That(group.Count, Is.EqualTo(size.x * size.y), $"{name}: its footprint is filled");
+            var kind = painted[min].Building;
+            Texture2D? sheet = null;
+            int strips = 0;
+            foreach (var cell in group)
+            {
+                var tile = painted[cell];
+                var where = $"{name} footprint cell {cell - min}: {tile.name}";
+                bool isFrontEdge = cell.x == min.x || cell.y == min.y;
+                Assert.That(tile.Building, Is.EqualTo(kind), $"{where}: one kind on every strip and block");
+                if (!isFrontEdge)
+                {
+                    Assert.That(tile.sprite, Is.Null, $"{where}: a block, no sprite");
+                    continue;
+                }
+
+                strips++;
+                Assert.That(tile.sprite, Is.Not.Null, $"{where}: a strip");
+                Assert.That(tile.sprite.pixelsPerUnit, Is.EqualTo(64f), where);
+                sheet ??= tile.sprite.texture;
+                Assert.That(tile.sprite.texture, Is.SameAs(sheet), $"{where}: one sheet per building");
+                if (kind == BuildingKind.None)
+                {
+                    Assert.That(tile.HoverSprite, Is.Null, where);
+                    continue;
+                }
+
+                var lit = tile.HoverSprite;
+                Assert.That(lit, Is.Not.Null, $"{where}: a lit copy");
+                Assert.That(lit!.texture, Is.SameAs(sheet), $"{where}: the lit copy on the same sheet");
+                Assert.That(lit, Is.Not.SameAs(tile.sprite), where);
+                Assert.That(lit.rect.size, Is.EqualTo(tile.sprite.rect.size), $"{where}: the lit copy's size");
+                Assert.That(lit.pivot, Is.EqualTo(tile.sprite.pivot), $"{where}: the lit copy's pivot");
+                Assert.That(lit.pixelsPerUnit, Is.EqualTo(tile.sprite.pixelsPerUnit), where);
+            }
+
+            Assert.That(strips, Is.EqualTo(size.x + size.y - 1), $"{name}: W + H - 1 strips");
+        }
+
+        /// <summary>The Walls cells touching <paramref name="start"/> through their sides, it included.</summary>
+        private List<Vector3Int> Touching(Dictionary<Vector3Int, MapTile> painted, Vector3Int start)
+        {
+            var group = new List<Vector3Int> { start };
+            var seen = new HashSet<Vector3Int> { start };
+            for (int i = 0; i < group.Count; i++)
+            {
+                foreach (var step in new[] { Vector3Int.right, Vector3Int.left, Vector3Int.up, Vector3Int.down })
+                {
+                    var next = group[i] + step;
+                    if (painted.ContainsKey(next) && seen.Add(next))
+                    {
+                        group.Add(next);
+                    }
+                }
+            }
+
+            return group;
+        }
+
+        private LocationAsset HubAsset()
+        {
+            var hub = ShippedLocations().Find(location => location.IsHub);
+            Assert.That(hub, Is.Not.Null, "the shipped hub");
+            return hub!;
+        }
+
+        /// <summary>Each cell of the read map, row by row: walkable or not.</summary>
+        private bool[] Walkable(MapCells cells)
+        {
+            var walkable = new bool[cells.Size.x * cells.Size.y];
+            System.Array.Fill(walkable, true);
+            foreach (var cell in cells.BlockedCells)
+            {
+                walkable[cell.y * cells.Size.x + cell.x] = false;
+            }
+
+            return walkable;
+        }
+
+        private bool IsWalkable(bool[] walkable, int2 size, int2 cell)
+        {
+            return cell.x >= 0 && cell.y >= 0 && cell.x < size.x && cell.y < size.y && walkable[cell.y * size.x + cell.x];
+        }
+
+        /// <summary>The walkable cells reached from <paramref name="start"/> through their sides.</summary>
+        private bool[] Reach(bool[] walkable, int2 size, int2 start)
+        {
+            var reached = new bool[walkable.Length];
+            var open = new Stack<int2>();
+            open.Push(start);
+            reached[start.y * size.x + start.x] = true;
+            while (open.Count > 0)
+            {
+                var cell = open.Pop();
+                foreach (var step in new[] { new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1) })
+                {
+                    var next = cell + step;
+                    if (IsWalkable(walkable, size, next) && !reached[next.y * size.x + next.x])
+                    {
+                        reached[next.y * size.x + next.x] = true;
+                        open.Push(next);
+                    }
+                }
+            }
+
+            return reached;
         }
 
         private Dictionary<Vector3Int, TileBase> PaintedTiles(Tilemap tilemap)

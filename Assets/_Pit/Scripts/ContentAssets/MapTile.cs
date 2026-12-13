@@ -10,6 +10,11 @@ namespace Pit.ContentAssets
     /// A ground tile may blend into its neighbors in play (road, dirt, dark and dry grass): painting shows its own sprite, a full diamond, and
     /// the drawn map puts <see cref="Under"/> in its cells and draws <see cref="Blend"/> on a dual grid over them (the
     /// presentation's GroundBlend). The bake never reads the blend fields.
+    /// A building is drawn in strips, one Walls tile per cell of its two front edges, the rest of its footprint holding a
+    /// sprite-less block tile; a building with a window (the hub's) has its <see cref="Building"/> kind on every strip and
+    /// block and a lit copy of each strip in <see cref="HoverSprite"/>. A walk spot is a Zones tile with
+    /// <see cref="IsWalkSpot"/>: the hub's walkers stand there; it is no spawn zone. Building kinds and walk spots are
+    /// allowed only on the hub's map, one building of each kind there, each strip with its lit copy (MapReader checks them); presentation reads them, the baked blob never holds them.
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Map Tile")]
     public sealed class MapTile : Tile
@@ -24,5 +29,14 @@ namespace Pit.ContentAssets
 
         [Tooltip("Blend tiles draw in this order, low first (ties by name), so a higher one covers a lower one where they meet.")]
         public int BlendOrder;
+
+        [Tooltip("The hub's building with a window this strip or block belongs to; None for a plain building or any other tile. Only the hub's map may hold one.")]
+        public BuildingKind Building;
+
+        [Tooltip("A building strip's lit copy, drawn while the pointer is over its building: the same rect and pivot as the strip's sprite. Only with a Building kind.")]
+        public Sprite? HoverSprite;
+
+        [Tooltip("A walk spot (a Zones tile): the hub's walkers stand and walk between these. Only the hub's map may hold one, on a walkable cell.")]
+        public bool IsWalkSpot;
     }
 }

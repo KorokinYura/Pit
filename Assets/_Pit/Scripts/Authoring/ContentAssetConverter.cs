@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Pit.Sim.Roster;
 using Pit.Sim.Stats;
 using Unity.Mathematics;
 using UnityEngine;
@@ -26,6 +27,9 @@ namespace Pit.Authoring
         public ContentDefinitions Convert(IReadOnlyList<ScriptableObject> assets)
         {
             var content = new ContentDefinitions();
+            // Villagers are checked against the appearance asset, which may come later in the catalog.
+            var villagerLocations = new List<LocationAsset>();
+            AppearanceAsset? appearanceAsset = null;
             for (int i = 0; i < assets.Count; i++)
             {
                 var asset = assets[i];
@@ -51,6 +55,11 @@ namespace Pit.Authoring
                         break;
                     case LocationAsset location:
                         content.Locations.Add(ToDefinition(location));
+                        if (location.Villagers.Count > 0)
+                        {
+                            villagerLocations.Add(location);
+                        }
+
                         break;
                     case ShopAsset shop:
                         content.Shops.Add(new ShopDefinition { Key = shop.name, Items = KeysOf(shop.Items) });
@@ -68,12 +77,18 @@ namespace Pit.Authoring
                         }
 
                         content.Appearance = ToDefinition(appearance);
+                        appearanceAsset = appearance;
                         break;
                     case null:
                         throw new ArgumentException($"Content entry {i} is empty.", nameof(assets));
                     default:
                         throw new ArgumentException($"'{asset.name}' is not a content asset.", nameof(assets));
                 }
+            }
+
+            foreach (var location in villagerLocations)
+            {
+                CheckLooks(location, appearanceAsset);
             }
 
             return content;
@@ -244,8 +259,9 @@ namespace Pit.Authoring
                 throw new ArgumentException($"Location '{asset.name}' has no map: set its Map to its LocationMap prefab.", nameof(asset));
             }
 
+            CheckVillagers(asset);
             var zoneTiles = ZoneTiles(asset);
-            var cells = _mapReader.Read(asset.Map, asset.name, zoneTiles);
+            var cells = _mapReader.Read(asset.Map, asset.name, zoneTiles, asset.IsHub);
             var definition = new LocationDefinition
             {
                 Key = asset.name,
@@ -268,6 +284,110 @@ namespace Pit.Authoring
             }
 
             return definition;
+        }
+
+        /// <summary>
+        /// Villagers walk only in the hub's village (presentation reads them there; they are never baked): a location that
+        /// isn't the hub may list none, and the hub's list has no empty entry.
+        /// </summary>
+        private void CheckVillagers(LocationAsset asset)
+        {
+            if (!asset.IsHub && asset.Villagers.Count > 0)
+            {
+                throw new ArgumentException($"Location '{asset.name}' lists villagers, but only the hub's village has them; clear its Villagers.", nameof(asset));
+            }
+
+            for (int i = 0; i < asset.Villagers.Count; i++)
+            {
+                // Unity's null check: it also catches a reference to a deleted asset.
+                if (asset.Villagers[i] == null)
+                {
+                    throw new ArgumentException($"Location '{asset.name}' villager {i} is empty; set it to a villager asset or remove the entry.", nameof(asset));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Each of the hub's villagers is put together from the appearance asset: a known hairstyle, no beard or a known one (a
+        /// male body only), a known skin tone, and an outfit of pieces on drawn slots (one each) whose worn clips (a cloak's
+        /// over clips too) are complete and fit its body's clip lengths. Names the location, the villager asset and what is wrong.
+        /// </summary>
+        private void CheckLooks(LocationAsset location, AppearanceAsset? appearance)
+        {
+            if (appearance == null)
+            {
+                throw new ArgumentException($"Location '{location.name}' lists villagers, but the catalog has no appearance asset to put them together from.", nameof(location));
+            }
+
+            foreach (var villager in location.Villagers)
+            {
+                string name = $"Villager '{villager.name}' (location '{location.name}')";
+                if (!appearance.Hairstyles.Exists(option => option.Key == villager.Hair))
+                {
+                    throw new ArgumentException($"{name} has hair '{villager.Hair}', not a hairstyle of '{appearance.name}'.", nameof(location));
+                }
+
+                if (!string.IsNullOrEmpty(villager.Beard))
+                {
+                    if (!appearance.Beards.Exists(option => option.Key == villager.Beard))
+                    {
+                        throw new ArgumentException($"{name} has beard '{villager.Beard}', not a beard of '{appearance.name}'.", nameof(location));
+                    }
+
+                    if (villager.Body != BodyType.Male)
+                    {
+                        throw new ArgumentException($"{name} has a beard on a {villager.Body} body; beards are for male bodies.", nameof(location));
+                    }
+                }
+
+                if (!appearance.SkinTones.Exists(tone => tone.Key == villager.Skin))
+                {
+                    throw new ArgumentException($"{name} has skin '{villager.Skin}', not a skin tone of '{appearance.name}'.", nameof(location));
+                }
+
+                CheckOutfit(name, villager, villager.Body == BodyType.Female ? appearance.FemaleBody : appearance.MaleBody, location);
+            }
+        }
+
+        private void CheckOutfit(string name, VillagerAsset villager, BodyLook body, LocationAsset location)
+        {
+            var slots = new HashSet<EquipmentSlotKind>();
+            for (int i = 0; i < villager.Outfit.Count; i++)
+            {
+                var piece = villager.Outfit[i];
+                if (piece == null || piece.Look == null)
+                {
+                    throw new ArgumentException($"{name} outfit piece {i} is empty.", nameof(location));
+                }
+
+                if (!IsDrawnSlot(piece.Slot))
+                {
+                    throw new ArgumentException($"{name} outfit piece {i} is on {piece.Slot}, a slot no layer draws.", nameof(location));
+                }
+
+                if (!slots.Add(piece.Slot))
+                {
+                    throw new ArgumentException($"{name} wears a second piece on {piece.Slot}.", nameof(location));
+                }
+
+                var misfits = piece.Look.Worn.Misfits(body);
+                if (misfits.Count > 0)
+                {
+                    throw new ArgumentException($"{name}'s {piece.Slot} piece has worn clips that don't fit its body: {string.Join(", ", misfits)}.", nameof(location));
+                }
+
+                if (piece.Slot == EquipmentSlotKind.Cloak && piece.Look.Over.Misfits(body).Count > 0)
+                {
+                    throw new ArgumentException($"{name}'s cloak has over clips that don't fit its body: {string.Join(", ", piece.Look.Over.Misfits(body))}.", nameof(location));
+                }
+            }
+        }
+
+        /// <summary>The main slots a character's layers draw gear on.</summary>
+        private bool IsDrawnSlot(EquipmentSlotKind slot)
+        {
+            return slot == EquipmentSlotKind.MainHand || slot == EquipmentSlotKind.OffHand || slot == EquipmentSlotKind.Helmet || slot == EquipmentSlotKind.Armor
+                || slot == EquipmentSlotKind.Gloves || slot == EquipmentSlotKind.Boots || slot == EquipmentSlotKind.Cloak;
         }
 
         /// <summary>The tile of each spawn zone entry, in entry order; every entry needs a tile and an enemy, and no two entries share a tile.</summary>

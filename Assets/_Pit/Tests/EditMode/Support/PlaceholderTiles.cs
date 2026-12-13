@@ -31,7 +31,7 @@ namespace Pit.Tests.Support
             "fern_tile", "branch_tile",
         };
 
-        /// <summary>The tiles of the indoors (the cellar and the hub): every other placeholder is of the outdoors.</summary>
+        /// <summary>The tiles of the indoors (the cellar): every other placeholder is of the outdoors (the field and the hub's village).</summary>
         public IReadOnlyList<string> Indoor { get; } = new[] { "floor_tile", "floor_dark_tile", "floor_light_tile", "wall_tile" };
 
         /// <summary>The tiles of the outdoors: every one is painted on the shipped field.</summary>

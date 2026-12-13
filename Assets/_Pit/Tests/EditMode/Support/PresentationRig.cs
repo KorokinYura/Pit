@@ -4,7 +4,10 @@ using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Map;
+using Pit.Presentation.Input;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.Roster;
 using TMPro;
 using Unity.Cinemachine;
@@ -103,6 +106,12 @@ namespace Pit.Tests.Support
             Config.CritNumberScale = 1.5f;
             Config.NumberRise = 0.6f;
             Config.NumberSeconds = 1f;
+            Config.Village = Track(ScriptableObject.CreateInstance<VillageConfig>());
+            Config.Village.Seed = 1;
+            Config.Village.WalkSpeed = 2f;
+            Config.Village.IdleSecondsMin = 1f;
+            Config.Village.IdleSecondsMax = 2f;
+            Config.Village.LinkCells = 8f;
             Looks = new UnitLooks(Assets, Config);
             Layers = new UnitLayers(Assets, Config);
             Animator = new UnitAnimator(Config, Layers);
@@ -145,6 +154,34 @@ namespace Pit.Tests.Support
             var corpses = new Corpses(sim.World, watched, factory, clock, animator, Config);
             bodies = new Bodies(sim.World, watched, clock, factory, styler, layers, animator, Destroyer);
             return new UnitViews(sim.World, watched, projection, clock, factory, styler, looks, animator, corpses, bodies, Config, Destroyer);
+        }
+
+        /// <summary>
+        /// The hub's walkers on this rig's scene, the one place their constructor is called from in tests, with the rig's
+        /// looks, layers and animator; the caller disposes them (before the rig).
+        /// </summary>
+        public HubWalkers CreateHubWalkers(SimTestWorld sim, WatchedLocation watched, MapView map, RosterReader roster, IsoProjection projection)
+        {
+            var factory = new UnitViewFactory(Scene, Config, projection);
+            var styler = new UnitStyler(Assets, factory, Looks, Layers);
+            return new HubWalkers(sim.World, watched, map, roster, projection, factory, styler, Animator, Assets, Config, Destroyer);
+        }
+
+        /// <summary>The roster's read of a test world, with this rig's content and config.</summary>
+        public RosterReader CreateRoster(SimTestWorld sim, TickClock clock)
+        {
+            return new RosterReader(sim.World, Assets, clock, Config, new CharacterHealth(sim.World));
+        }
+
+        /// <summary>
+        /// A hub pointer for a test whose frames don't sync the village: its own map view and walkers are never synced, so
+        /// they draw nothing (no building, no walker is picked) and need no disposing.
+        /// </summary>
+        public HubPointer CreateHubPointer(SimTestWorld sim, WatchedLocation watched, TickClock clock, IsoProjection projection)
+        {
+            var props = new PropIndex();
+            var map = new MapView(sim.World, watched, Scene, Assets, Destroyer, new GroundBlend(Destroyer), props);
+            return new HubPointer(Scene, watched, props, Looks, CreateHubWalkers(sim, watched, map, CreateRoster(sim, clock), projection));
         }
 
         /// <summary>The shipped appearance's body a character is drawn with (complete, so drawn as it is).</summary>

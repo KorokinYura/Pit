@@ -918,11 +918,12 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void WatchedGroupRecalled_ClearsViewsAndMap()
+        public void WatchedGroupRecalled_ClearsViews_DrawsTheVillage()
         {
             _sim.TickUntilEnemyIn("field");
             DrawAtAlpha(1f);
             Assert.That(ActiveViewCount(), Is.GreaterThan(0), "precondition: views are active");
+            var field = _frame.Map.Instance;
 
             _sim.Recall(_group);
             _sim.Tick();
@@ -930,8 +931,9 @@ namespace Pit.Tests.Presentation
 
             Assert.That(ActiveViewCount(), Is.EqualTo(0));
             Assert.That(_frame.Units.Visible, Is.Empty);
-            Assert.That(_frame.Map.Instance == null, Is.True);
-            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(0));
+            Assert.That(field == null, Is.True, "the field's map is destroyed");
+            Assert.That(_frame.Watched.IsHub, Is.True);
+            Assert.That(_rig.Scene.MapRoot.childCount, Is.EqualTo(1), "the hub view draws the village");
         }
 
         /// <summary>The watched group wiped out stays watched (Yura, 2026-12-08): the hero's unit view is gone, its body lies, the field's units are still drawn.</summary>

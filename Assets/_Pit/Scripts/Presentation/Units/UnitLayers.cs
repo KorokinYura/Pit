@@ -15,7 +15,8 @@ namespace Pit.Presentation.Units
     /// clips are drawn); its appearance's hairstyle and beard on their layers, in their own colors, the hair hidden while
     /// the helmet layer shows an item. An item or option without a look (no frames in those clips) is not drawn; one whose
     /// clips don't match the body's frame counts is not drawn either and logged once. Each item and option is checked once
-    /// per layer and body look and remembered.
+    /// per layer and body look and remembered. A villager's outfit is chosen the same way from its pieces' looks (by
+    /// <see cref="GearLook"/>, beside the choice by item id), each piece on its slot's layer.
     /// Also sorts a view's layers by <see cref="PresentationConfig.LayerOrder"/>, one order whichever way the unit faces
     /// (units are drawn from the front only). The layers play the body's clip and frame (<see cref="UnitAnimator"/>).
     /// </summary>
@@ -25,6 +26,8 @@ namespace Pit.Presentation.Units
         private readonly PresentationConfig _config;
         private readonly WornGear _hidden = new WornGear(null, Color.white);
         private readonly Dictionary<(ContentId Item, UnitLayer Layer, BodyLook Body), WornGear> _gear = new Dictionary<(ContentId, UnitLayer, BodyLook), WornGear>();
+        // Villagers' outfit pieces, by their look's reference.
+        private readonly Dictionary<(GearLook Look, UnitLayer Layer, BodyLook Body), WornGear> _pieces = new Dictionary<(GearLook, UnitLayer, BodyLook), WornGear>();
         // The last choice, by UnitLayer value.
         private readonly WornGear[] _shown;
 
@@ -65,18 +68,33 @@ namespace Pit.Presentation.Units
                 }
             }
 
-            if (appearance != null)
-            {
-                var look = appearance.Value;
-                // A helmet or a hood hides the hair; the beard stays (Yura, 2026-12-08).
-                if (_shown[(int)UnitLayer.Helmet].Clips == null)
-                {
-                    _shown[(int)UnitLayer.Hair] = Resolve(look.Hair, UnitLayer.Hair, body);
-                }
+            ChooseHair(body, appearance);
+            return _shown;
+        }
 
-                _shown[(int)UnitLayer.Beard] = Resolve(look.Beard, UnitLayer.Beard, body);
+        /// <summary>
+        /// The same for a villager: each outfit piece's look on its slot's layer (a cloak's over clips on the second cloak
+        /// layer), then the appearance's hair and beard as for a character. Each piece's look is checked once per layer and
+        /// body look and remembered (by reference: a look is a content asset's object). Valid until the next choice.
+        /// </summary>
+        public ReadOnlySpan<WornGear> Choose(BodyLook body, VillagerAsset villager, Appearance? appearance)
+        {
+            Array.Fill(_shown, _hidden);
+            var outfit = villager.Outfit;
+            for (int i = 0; i < outfit.Count; i++)
+            {
+                var piece = outfit[i];
+                if (piece != null && TryGetLayer(piece.Slot, out var layer))
+                {
+                    _shown[(int)layer] = Resolve(piece.Look, layer, body, villager);
+                    if (layer == UnitLayer.Cloak)
+                    {
+                        _shown[(int)UnitLayer.CloakOver] = Resolve(piece.Look, UnitLayer.CloakOver, body, villager);
+                    }
+                }
             }
 
+            ChooseHair(body, appearance);
             return _shown;
         }
 
@@ -186,6 +204,39 @@ namespace Pit.Presentation.Units
             gear = layer == UnitLayer.Hair || layer == UnitLayer.Beard ? CheckOption(id, layer, body) : Check(id, layer, body);
             _gear.Add(key, gear);
             return gear;
+        }
+
+        /// <summary>A villager's outfit piece on a layer over a body: its worn clips (a cloak's over clips on the second cloak layer), checked once.</summary>
+        private WornGear Resolve(GearLook look, UnitLayer layer, BodyLook body, VillagerAsset villager)
+        {
+            var key = (look, layer, body);
+            if (_pieces.TryGetValue(key, out var gear))
+            {
+                return gear;
+            }
+
+            bool isOver = layer == UnitLayer.CloakOver;
+            gear = Fit(isOver ? look.Over : look.Worn, body, $"Villager '{villager.name}': its {layer} piece has {(isOver ? nameof(GearLook.Over) : nameof(GearLook.Worn))} clips", look.Tint);
+            _pieces.Add(key, gear);
+            return gear;
+        }
+
+        /// <summary>The appearance's hairstyle (unless the helmet layer shows something) and beard over a choice; none without an appearance.</summary>
+        private void ChooseHair(BodyLook body, Appearance? appearance)
+        {
+            if (appearance == null)
+            {
+                return;
+            }
+
+            var look = appearance.Value;
+            // A helmet or a hood hides the hair; the beard stays (Yura, 2026-12-08).
+            if (_shown[(int)UnitLayer.Helmet].Clips == null)
+            {
+                _shown[(int)UnitLayer.Hair] = Resolve(look.Hair, UnitLayer.Hair, body);
+            }
+
+            _shown[(int)UnitLayer.Beard] = Resolve(look.Beard, UnitLayer.Beard, body);
         }
 
         /// <summary>A hairstyle or beard in its own colors (white tint), when it has clips that fit the body.</summary>

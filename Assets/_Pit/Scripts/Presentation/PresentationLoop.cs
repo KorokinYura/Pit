@@ -5,6 +5,7 @@ using Pit.Presentation.Loot;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using UnityEngine;
 using VContainer.Unity;
 
@@ -18,6 +19,7 @@ namespace Pit.Presentation
     {
         private readonly WatchedLocation _watched;
         private readonly MapView _map;
+        private readonly BuildingHover _hover;
         private readonly TickClock _clock;
         private readonly Rejections _rejections;
         private readonly UnitViews _units;
@@ -28,12 +30,14 @@ namespace Pit.Presentation
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly RosterReader _roster;
+        private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _watched = watched;
             _map = map;
+            _hover = hover;
             _clock = clock;
             _rejections = rejections;
             _units = units;
@@ -44,6 +48,7 @@ namespace Pit.Presentation
             _radiusEdits = radiusEdits;
             _selection = selection;
             _roster = roster;
+            _walkers = walkers;
             _camera = camera;
         }
 
@@ -53,6 +58,8 @@ namespace Pit.Presentation
             float now = Time.time;
             _watched.Refresh();
             _map.Sync();
+            // The building under the pointer (sampled in Update) lit on the map just drawn.
+            _hover.Sync();
             _clock.Observe(now);
             _rejections.Sync();
             _units.Sync(now);
@@ -66,6 +73,8 @@ namespace Pit.Presentation
             _selection.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
+            // The hub view's walkers, from the roster just read.
+            _walkers.Sync(now);
             _camera.Sync();
         }
     }

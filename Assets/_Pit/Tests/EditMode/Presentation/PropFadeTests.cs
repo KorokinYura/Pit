@@ -48,7 +48,7 @@ namespace Pit.Tests.Presentation
             _rig.Scene.ViewRoot.position = new Vector3(3f, -2f, 0f);
             _rig.Scene.ViewRoot.localScale = new Vector3(2f, 2f, 1f);
             _frame = new PresentationFrame(_sim, _rig);
-            _fade = new PropFade(_frame.Map, _frame.Units, _frame.Watched, _rig.Scene, _rig.Config);
+            _fade = new PropFade(_frame.Map, _frame.Props, _frame.Units, _frame.Watched, _rig.Config);
             // The shipped round-crowned tree: 144 px wide, wider than its cell.
             _tree = AssetDatabase.LoadAssetAtPath<Tile>(PlaceholderTiles.Folder + "tree_tile.asset");
             _bush = AssetDatabase.LoadAssetAtPath<Tile>(PlaceholderTiles.Folder + "bush_tile.asset");
@@ -332,9 +332,11 @@ namespace Pit.Tests.Presentation
                 map.Decor.ClearAllTiles();
             }
 
-            if (map != null)
+            if (map != null && paint != null)
             {
-                paint?.Invoke(map);
+                paint(map);
+                // MapView reads the props right after drawing, before the test's paint.
+                _frame.IndexProps(_rig);
             }
 
             _frame.Sync(_now + TickSeconds);

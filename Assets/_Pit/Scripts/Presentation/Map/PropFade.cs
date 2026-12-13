@@ -16,18 +16,19 @@ namespace Pit.Presentation.Map
     /// (0: at once); a cell back at its own alpha leaves the faded set. Decor never fades.
     /// Writes only the drawn Walls tilemap's tile colors and flags (a tile loses LockColor when it first fades, so its
     /// color shows), and only for cells in the faded set whose alpha changed: an idle frame writes nothing. The Walls are
-    /// read once per drawn map instance (<see cref="PropIndex"/>, compared in the view root's space, where
-    /// <see cref="VisibleUnit.PickBounds"/> lives); tiles painted on a drawn map afterwards are not seen. A new map (a
-    /// watched-location change) or none forgets the set without touching the old tilemap. A frame allocates nothing.
+    /// the drawn map's shared <see cref="PropIndex"/> (built by <see cref="MapView"/> after drawing, compared in the view
+    /// root's space, where <see cref="VisibleUnit.PickBounds"/> lives), read here but never built or cleared; tiles painted
+    /// on a drawn map afterwards are not seen. A new map (a watched-location change) or none forgets the set without
+    /// touching the old tilemap. The hub's village never fades (an exception to the see-through rule: its walkers are
+    /// scenery). A frame allocates nothing.
     /// </summary>
     public sealed class PropFade : IDisposable
     {
         private readonly MapView _map;
         private readonly UnitViews _units;
         private readonly WatchedLocation _watched;
-        private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
-        private readonly PropIndex _props = new PropIndex();
+        private readonly PropIndex _props;
         // The props found covering a unit this frame, each once.
         private readonly List<int> _found = new List<int>();
         // The faded set, as prop numbers; per prop (by its PropIndex number): in the set, unlocked, its tile's own color and
@@ -39,12 +40,12 @@ namespace Pit.Presentation.Map
         private float[] _alphas = Array.Empty<float>();
         private Tilemap? _walls;
 
-        public PropFade(MapView map, UnitViews units, WatchedLocation watched, PresentationScene scene, PresentationConfig config)
+        public PropFade(MapView map, PropIndex props, UnitViews units, WatchedLocation watched, PresentationConfig config)
         {
             _map = map;
+            _props = props;
             _units = units;
             _watched = watched;
-            _scene = scene;
             _config = config;
         }
 
@@ -63,7 +64,7 @@ namespace Pit.Presentation.Map
                 Read(walls);
             }
 
-            if (_walls == null || _props.Count == 0)
+            if (_walls == null || _props.Count == 0 || _watched.IsHub)
             {
                 return;
             }
@@ -78,7 +79,7 @@ namespace Pit.Presentation.Map
             _walls = null;
         }
 
-        /// <summary>A new map, or none: forgets the old one's faded cells unwritten and reads the new one's props.</summary>
+        /// <summary>A new map, or none: forgets the old one's faded cells unwritten and sizes the state for the new one's props.</summary>
         private void Read(Tilemap? walls)
         {
             Forget();
@@ -88,7 +89,6 @@ namespace Pit.Presentation.Map
                 return;
             }
 
-            _props.Build(walls, _scene.ViewRoot.worldToLocalMatrix * walls.transform.localToWorldMatrix);
             int count = _props.Count;
             if (_isFaded.Length < count)
             {
@@ -171,7 +171,6 @@ namespace Pit.Presentation.Map
         {
             _found.Clear();
             _faded.Clear();
-            _props.Clear();
         }
     }
 }

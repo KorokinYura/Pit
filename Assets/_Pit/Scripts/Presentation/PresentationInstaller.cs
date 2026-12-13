@@ -8,6 +8,7 @@ using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using VContainer;
 using VContainer.Unity;
 
@@ -46,6 +47,8 @@ namespace Pit.Presentation
             builder.Register<IsoProjection>(Lifetime.Singleton);
             builder.Register<WatchedLocation>(Lifetime.Singleton);
             builder.Register<GroundBlend>(Lifetime.Singleton);
+            // The drawn map's props: built by MapView, read by the fade, the hub's pointer and the hover.
+            builder.Register<PropIndex>(Lifetime.Singleton);
             builder.Register<MapView>(Lifetime.Singleton);
             builder.Register<TickClock>(Lifetime.Singleton);
             builder.Register<Rejections>(Lifetime.Singleton);
@@ -72,8 +75,14 @@ namespace Pit.Presentation
             // What the world's input asks before taking the pointer; a later UI adds its own check to it.
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();
             builder.Register<WorldPointer>(Lifetime.Singleton);
+            builder.Register<HubWalkers>(Lifetime.Singleton);
+            builder.Register<HubPointer>(Lifetime.Singleton);
+            // What a click on a building opens; a later UI adds its own opener to it.
+            builder.Register<BuildingOpeners>(Lifetime.Singleton);
+            builder.Register<HoveredBuilding>(Lifetime.Singleton);
             builder.Register<CharacterOrders>(Lifetime.Singleton);
             builder.Register<PlayerOrders>(Lifetime.Singleton);
+            builder.Register<BuildingHover>(Lifetime.Singleton);
             builder.Register<HealThresholdEdits>(Lifetime.Singleton);
             builder.Register<SearchRadiusEdits>(Lifetime.Singleton);
             // The input actions, shared with the UI.

@@ -15,7 +15,7 @@ namespace Pit.Tests.Support
         public PresentationFrame(SimTestWorld sim, PresentationRig rig)
         {
             Watched = new WatchedLocation(sim.World);
-            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer));
+            Map = new MapView(sim.World, Watched, rig.Scene, rig.Assets, rig.Destroyer, new GroundBlend(rig.Destroyer), Props);
             Clock = new TickClock(sim.World);
             Projection = new IsoProjection(rig.Scene);
             Units = rig.CreateUnitViews(sim, Watched, Clock, Projection, out var bodies);
@@ -23,6 +23,9 @@ namespace Pit.Tests.Support
         }
 
         public WatchedLocation Watched { get; }
+
+        /// <summary>The drawn map's props, built by <see cref="Map"/>.</summary>
+        public PropIndex Props { get; } = new PropIndex();
 
         public MapView Map { get; }
 
@@ -41,6 +44,13 @@ namespace Pit.Tests.Support
             Watched.Refresh();
             Map.Sync();
             Clock.Observe(now);
+        }
+
+        /// <summary>Reads the drawn map's props again, as MapView does after drawing: for a test that repainted the drawn Walls.</summary>
+        public void IndexProps(PresentationRig rig)
+        {
+            var walls = Map.Instance!.Walls;
+            Props.Build(walls, rig.Scene.ViewRoot.worldToLocalMatrix * walls.transform.localToWorldMatrix);
         }
 
         public void Sync(float now)

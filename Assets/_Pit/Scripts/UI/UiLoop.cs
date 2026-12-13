@@ -4,6 +4,7 @@ using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.TopBar;
+using Pit.UI.Village;
 using Pit.UI.Windowing;
 using UnityEngine;
 using VContainer.Unity;
@@ -12,7 +13,7 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
-    /// reorders, the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, then what
+    /// reorders, the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
     /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
@@ -30,8 +31,9 @@ namespace Pit.UI
         private readonly ItemCard _card;
         private readonly CharacterWindowKeys _windowKeys;
         private readonly ContentFacts _facts;
+        private readonly BuildingTip _buildingTip;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip)
         {
             _scale = scale;
             _controls = controls;
@@ -45,6 +47,7 @@ namespace Pit.UI
             _card = card;
             _windowKeys = windowKeys;
             _facts = facts;
+            _buildingTip = buildingTip;
         }
 
         public void Start()
@@ -73,6 +76,7 @@ namespace Pit.UI
             _panel.Refresh();
             _top.Refresh();
             _bar.Refresh(now);
+            _buildingTip.Refresh();
             _card.Sync();
             _confirm.Sync();
             _drag.Sync();

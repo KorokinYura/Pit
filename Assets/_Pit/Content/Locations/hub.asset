@@ -16,6 +16,17 @@ MonoBehaviour:
   Map: {fileID: 7212315660538073055, guid: ba12a543b7384cb40885b3b8ca1fba97, type: 3}
   SpawnZones: []
   EntryPosition:
-    x: 1.5
-    y: 1.5
+    x: 6.5
+    y: 7
   IsHub: 1
+  Villagers:
+  - {fileID: 11400000, guid: 5b653eeb98b0a02488256394339044ee, type: 2}
+  - {fileID: 11400000, guid: b653691ab96998b4f8daaa474698c4e2, type: 2}
+  - {fileID: 11400000, guid: be461319f288bdc4da84ea3364a962a1, type: 2}
+  - {fileID: 11400000, guid: ae25454dd4f6c3d4b86bbfedd3d7bc40, type: 2}
+  - {fileID: 11400000, guid: 49532c00f0518e84ebe30ec948f61ae8, type: 2}
+  - {fileID: 11400000, guid: 27bebe63429bec54ca7c7e9485172a6d, type: 2}
+  - {fileID: 11400000, guid: 11f1f285450a26c4cb8b1d3ee9b5b4f5, type: 2}
+  - {fileID: 11400000, guid: 05944b7cc4d7ab04aa15520734715cbe, type: 2}
+  - {fileID: 11400000, guid: 12f5e6c3bb484c4429e741185ff06ec3, type: 2}
+  - {fileID: 11400000, guid: bfa17e76ea306564d9003b99f16abb6a, type: 2}

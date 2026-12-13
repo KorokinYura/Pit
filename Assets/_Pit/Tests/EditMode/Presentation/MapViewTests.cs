@@ -29,6 +29,8 @@ namespace Pit.Tests.Presentation
         private PresentationRig _rig = null!;
         private WatchedLocation _watched = null!;
         private MapView _map = null!;
+        private PropIndex _props = null!;
+        private BlobAssetReference<ContentBlob> _replacement;
 
         [SetUp]
         public void CreateWorld()
@@ -36,13 +38,19 @@ namespace Pit.Tests.Presentation
             _sim = new SimTestWorld();
             _rig = new PresentationRig();
             _watched = new WatchedLocation(_sim.World);
-            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new GroundBlend(_rig.Destroyer));
+            _props = new PropIndex();
+            _map = new MapView(_sim.World, _watched, _rig.Scene, _rig.Assets, _rig.Destroyer, new GroundBlend(_rig.Destroyer), _props);
         }
 
         [TearDown]
         public void DisposeWorld()
         {
             _map.Dispose();
+            if (_replacement.IsCreated)
+            {
+                _replacement.Dispose();
+            }
+
             _rig.Dispose();
             _sim.Dispose();
         }
@@ -58,19 +66,21 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void HubView_NoMap()
+        public void StartInHubView_DrawsHubMap()
         {
             _sim.Tick();
 
             Draw();
 
-            Assert.That(_watched.IsLocation, Is.False);
+            Assert.That(_watched.Changed, Is.True, "the first frame of the hub view draws it");
+            Assert.That(_watched.IsHub, Is.True);
             Assert.That(_watched.Group, Is.EqualTo(Entity.Null));
-            AssertNoMap();
+            AssertDrawn("hub");
+            Assert.That(_props.Count, Is.GreaterThan(0), "the drawn map's props are read after drawing");
         }
 
         [Test]
-        public void WatchedGroupInHub_NoMap()
+        public void WatchedGroupInHub_DrawsHubMap()
         {
             var group = _sim.CreateGroup(_sim.Hire("a", "warrior"));
             _sim.Observe(group);
@@ -79,7 +89,88 @@ namespace Pit.Tests.Presentation
 
             Assert.That(_watched.Group, Is.EqualTo(group));
             Assert.That(_watched.IsLocation, Is.False);
-            AssertNoMap();
+            Assert.That(_watched.IsHub, Is.True);
+            AssertDrawn("hub");
+        }
+
+        [Test]
+        public void HubView_IsHubTrue_IsLocationFalse_IndexMinusOne_SizeOfHub()
+        {
+            _sim.Tick();
+
+            Draw();
+
+            var hub = HubBlobIndex(out var size, out var entry);
+            Assert.That(_watched.IsHub, Is.True);
+            Assert.That(_watched.IsLocation, Is.False, "nothing that acts in a location acts in the hub");
+            Assert.That(_watched.Index, Is.EqualTo(-1));
+            Assert.That(_watched.Origin, Is.EqualTo(float2.zero));
+            Assert.That(_watched.ContentIndex, Is.EqualTo(hub));
+            Assert.That(_watched.Size, Is.EqualTo(size));
+            Assert.That(_watched.Entry, Is.EqualTo(entry));
+
+            SendAndWatch("a", "field");
+            Draw();
+
+            Assert.That(_watched.IsHub, Is.False);
+            Assert.That(_watched.IsLocation, Is.True);
+        }
+
+        [Test]
+        public void HubView_DrawsHubMap_LocationReplacesIt()
+        {
+            _sim.Tick();
+            Draw();
+            var village = _map.Instance;
+
+            SendAndWatch("a", "field");
+            Draw();
+
+            Assert.That(_watched.Changed, Is.True);
+            Assert.That(village == null, Is.True, "the village's map is destroyed");
+            AssertDrawn("field");
+
+            _sim.Observe(Entity.Null);
+            Draw();
+
+            Assert.That(_watched.Changed, Is.True);
+            AssertDrawn("hub");
+        }
+
+        [Test]
+        public void HubView_Rebake_Redraws()
+        {
+            _sim.Tick();
+            Draw();
+            var drawn = _map.Instance;
+
+            // A re-bake of the same content: a new content entity and blob.
+            var content = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _sim.EntityManager.DestroyEntity(content.GetSingletonEntity());
+            _replacement = new ContentBlobBuilder().Build(new TestContent().Create());
+            _sim.EntityManager.AddComponentData(_sim.EntityManager.CreateEntity(), new ContentDatabase { Blob = _replacement });
+            Draw();
+
+            Assert.That(_watched.Changed, Is.True);
+            Assert.That(drawn == null, Is.True, "the old village is destroyed");
+            AssertDrawn("hub");
+        }
+
+        [Test]
+        public void HubView_ContentGap_KeepsDrawnMap()
+        {
+            _sim.Tick();
+            Draw();
+            var drawn = _map.Instance;
+
+            var content = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _sim.EntityManager.DestroyEntity(content.GetSingletonEntity());
+            Draw();
+
+            Assert.That(_watched.Changed, Is.False);
+            Assert.That(_watched.IsHub, Is.True, "the reading freezes");
+            Assert.That(_map.Instance, Is.SameAs(drawn));
+            Assert.That(drawn != null, Is.True, "the drawn village is kept");
         }
 
         [Test]
@@ -169,20 +260,22 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
-        public void SwitchToHub_DestroysMap()
+        public void SwitchToHub_DestroysMap_DrawsHub()
         {
             SendAndWatch("a", "field");
             Draw();
+            var field = _map.Instance;
 
             _sim.Observe(Entity.Null);
             Draw();
 
             Assert.That(_watched.Changed, Is.True);
-            AssertNoMap();
+            Assert.That(field == null, Is.True, "the field's map is destroyed");
+            AssertDrawn("hub");
         }
 
         [Test]
-        public void WatchedGroupRecalled_DestroysMap()
+        public void WatchedGroupRecalled_DrawsHub()
         {
             var group = SendAndWatch("a", "field");
             Draw();
@@ -191,11 +284,11 @@ namespace Pit.Tests.Presentation
             Draw();
 
             Assert.That(_watched.IsLocation, Is.False);
-            AssertNoMap();
+            AssertDrawn("hub");
         }
 
         [Test]
-        public void ObservedGroupDestroyed_DestroysMap()
+        public void ObservedGroupDestroyed_DrawsHub()
         {
             var group = SendAndWatch("a", "field");
             Draw();
@@ -207,7 +300,7 @@ namespace Pit.Tests.Presentation
             Assert.That(_watched.Changed, Is.True);
             Assert.That(_watched.IsLocation, Is.False);
             Assert.That(_watched.Group, Is.EqualTo(Entity.Null));
-            AssertNoMap();
+            AssertDrawn("hub");
         }
 
         [Test]
@@ -276,6 +369,27 @@ namespace Pit.Tests.Presentation
             var drawn = container.Resolve<MapView>().Instance;
             Assert.That(drawn, Is.Not.Null);
             AssertSameMap(drawn!, Asset("field").Map!);
+        }
+
+        /// <summary>The hub's index into the content's locations, with its size and entry.</summary>
+        private int HubBlobIndex(out int2 size, out float2 entry)
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var locations = ref query.GetSingleton<ContentDatabase>().Blob.Value.Locations;
+            for (int i = 0; i < locations.Length; i++)
+            {
+                if (locations[i].IsHub)
+                {
+                    size = locations[i].Size;
+                    entry = locations[i].EntryPosition;
+                    return i;
+                }
+            }
+
+            Assert.Fail("no hub in the content");
+            size = default;
+            entry = default;
+            return -1;
         }
 
         private Entity SendAndWatch(string name, string locationKey)

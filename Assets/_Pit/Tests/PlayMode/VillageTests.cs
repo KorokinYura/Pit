@@ -1,0 +1,358 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.Commands;
+using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
+using Pit.Presentation.Village;
+using Pit.Sim.Content;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.Tilemaps;
+using VContainer;
+
+namespace Pit.Tests.PlayMode
+{
+    /// <summary>
+    /// The village's rendered frame (Plan 05 Task 17): the hub view zoomed out as far as a player can (MaxZoom) and panned
+    /// over the village's square (the middle of its walk spots), with <see cref="HubCharacters"/> of the player's characters
+    /// in the hub and the ten villagers walking, all of them asserted drawn, while Quick start's hero fights in the field
+    /// with the AI on (as in <see cref="BigFieldTests"/>). While it measures, a simulated mouse moves over a building every
+    /// frame, so the building stays lit and its tooltip follows the pointer, and the UI canvases' rebuild and batching
+    /// (Canvas.BuildBatch and the other canvas markers) are printed. It prints the screen's wall and decor tiles, the draw
+    /// calls, SetPass calls and vertices next to <see cref="WallDenseFieldTests"/>' and the walkers' own sync. After the
+    /// warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of them hold a simulation tick and asserts
+    /// on those (their average and p99). Two screen sizes, as the other rendered tests. Run it through
+    /// tools/run-editmode-tests.ps1 -Platform PlayMode (it renders, and keeps the real save untouched). Like the other
+    /// PlayMode tests it starts the game itself whatever ran before; it hires only the characters the hub still lacks (an
+    /// earlier fixture's stay: there is no dismissing), and its tear-down watches the hero's group again.
+    /// </summary>
+    [Category("Performance")]
+    [TestFixture(640, 480)]
+    [TestFixture(1920, 1080)]
+    public sealed class VillageTests
+    {
+        private const string ClassKey = "warrior";
+        private const int HubCharacters = 30;
+        private const int WarmUpFrames = 120;
+        // 60 frames a second, on average over the frames the simulation ticked in.
+        private const double FrameCeilingMs = 1000.0 / 60.0;
+        // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
+        // (8.49 ms at 640x480 in the full PlayMode run of the M4 review fixes, 2026-12-13; measurements.md), rounded up.
+        private const double VillageTickFrameP99CeilingMs = 13.0;
+        private const float HireSeconds = 30f;
+        private const float SettledMove = 0.02f;
+        private const float SettleWindow = 0.25f;
+        private const float SettleSeconds = 10f;
+        // How far (pixels) the simulated pointer sways about the building's middle, so the tooltip moves every frame.
+        private const float SwayPixels = 6f;
+
+        private readonly GameScenes _game = new GameScenes();
+        private readonly int _width;
+        private readonly int _height;
+        private float _timeScale;
+        private Camera? _camera;
+        private Entity _heroGroup;
+        private Mouse? _mouse;
+        private InputSettings.BackgroundBehavior _background;
+        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
+
+        public VillageTests(int width, int height)
+        {
+            _width = width;
+            _height = height;
+        }
+
+        [SetUp]
+        public void SetUp()
+        {
+            _timeScale = Time.timeScale;
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            Time.timeScale = _timeScale;
+            if (_mouse != null)
+            {
+                InputSystem.RemoveDevice(_mouse);
+                InputSystem.settings.backgroundBehavior = _background;
+                InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
+                _mouse = null;
+            }
+
+            if (_heroGroup != Entity.Null)
+            {
+                _game.Container.Resolve<ISimCommandSender>().ObserveGroup(_heroGroup);
+                _heroGroup = Entity.Null;
+            }
+
+            _camera?.ResetAspect();
+            _camera = null;
+        }
+
+        [UnityTest]
+        public IEnumerator Village_40Walkers_FieldFighting_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            int fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            var commands = container.Resolve<ISimCommandSender>();
+            var roster = container.Resolve<RosterReader>();
+            yield return HireUpTo(commands, container.Resolve<IDevCommandSender>(), roster);
+
+            // The hub view, while the hero fights on in the field.
+            commands.ObserveGroup(Entity.Null);
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            var rig = container.Resolve<CameraRig>();
+            var config = container.Resolve<PresentationConfig>();
+            var scene = container.Resolve<PresentationScene>();
+            var projection = container.Resolve<IsoProjection>();
+            var walkers = container.Resolve<HubWalkers>();
+            var map = container.Resolve<MapView>().Instance!;
+            Assert.That(map, Is.Not.Null, "the village is drawn");
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            rig.Zoom((config.MaxZoom - rig.CurrentZoom) / config.ZoomStep);
+            yield return SettleCamera(frames);
+            var square = Square(walkers.Spots);
+            PanTo(rig, scene, config, projection, square);
+            yield return SettleCamera(frames);
+            var screen = OnScreenCells(scene, projection, map.Ground.cellBounds.size);
+            int walls = screen.Count(cell => map.Walls.HasTile(new Vector3Int(cell.x, cell.y, 0)));
+            int decor = screen.Count(cell => map.Decor.HasTile(new Vector3Int(cell.x, cell.y, 0)));
+            var building = BuildingOnScreen(map, scene);
+            yield return UseMouse();
+            var hovered = container.Resolve<HoveredBuilding>();
+            var pointer = container.Resolve<HubPointer>();
+            Assert.That(pointer.Pick(building.Point).Kind, Is.EqualTo(PointerHitKind.Building), "precondition: the building is under the point");
+            int hoveredFrames = 0;
+            int measured = 0;
+            int positionWrites = walkers.PositionWrites;
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                // The pointer sways over the building: the tooltip follows it every frame.
+                var sway = new Vector2(Mathf.Sin(frame * 0.4f), Mathf.Cos(frame * 0.3f)) * SwayPixels;
+                InputSystem.QueueStateEvent(_mouse!, new MouseState { position = building.Point + sway });
+                yield return frames.Next(frame >= WarmUpFrames);
+                if (frame >= WarmUpFrames)
+                {
+                    measured++;
+                    hoveredFrames += hovered.Kind == building.Kind ? 1 : 0;
+                }
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view stayed watched");
+            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            int characters = walkers.Walkers.Count(walker => !walker.IsVillager);
+            int villagers = walkers.Walkers.Count(walker => walker.IsVillager);
+            int drawn = walkers.Walkers.Count(IsDrawn);
+            int onScreen = walkers.Walkers.Count(walker => IsOnScreen(scene, projection, walker.Position));
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] village rendered at {frames.Width}x{frames.Height} pixels, zoomed out to {rig.CurrentZoom} (MaxZoom) over the square {square}: {screen.Count} cells on screen with {walls} wall and {decor} decor tiles; {characters} characters and {villagers} villagers walking ({drawn} drawn, {onScreen} on screen at the end, {walkers.PositionWrites - positionWrites} position writes since the warm-up began, {walkers.Restyles} restyles), the hero fighting in the field; the pointer swaying over {building.Kind} (hovered in {hoveredFrames} of {measured} measured frames, the mouse at {_mouse!.position.ReadValue()}, the pointer action at {Pointer.current?.position.ReadValue()}, over the UI {container.Resolve<EventSystemPointer>().IsPointerOverUi()}: {UiUnder(building.Point)}); {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("canvas markers", name => name.Contains("Canvas"))}; {frames.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}; {frames.MarkerTimes("Pit.BuildingHover", name => name.StartsWith("Pit.BuildingHover"))}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            SaveScreenshot(scene.Camera);
+            Assert.That(characters, Is.EqualTo(HubCharacters), "a walker for every character in the hub");
+            Assert.That(villagers, Is.EqualTo(10), "and for the ten villagers");
+            Assert.That(drawn, Is.EqualTo(HubCharacters + 10), "all 40 drawn");
+            Assert.That(hoveredFrames, Is.GreaterThan(measured / 2), "the swaying pointer kept the building hovered (a walker passing in front takes it for a while)");
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(VillageTickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>No UI graphic (the debug panel's list grows with the hired characters) under the point or its sway.</summary>
+        private bool IsClearOfUi(Vector2 point)
+        {
+            return UiUnder(point) == "none" && UiUnder(point + new Vector2(SwayPixels, SwayPixels)) == "none" && UiUnder(point - new Vector2(SwayPixels, SwayPixels)) == "none"
+                && UiUnder(point + new Vector2(SwayPixels, -SwayPixels)) == "none" && UiUnder(point + new Vector2(-SwayPixels, SwayPixels)) == "none";
+        }
+
+        /// <summary>The UI graphics the event system finds under a screen point, for the printout.</summary>
+        private string UiUnder(Vector2 point)
+        {
+            var results = new List<UnityEngine.EventSystems.RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = point }, results);
+            return results.Count == 0 ? "none" : string.Join(", ", results.Select(result => result.gameObject.name));
+        }
+
+        /// <summary>Hires characters into the hub's pool until it holds <see cref="HubCharacters"/>.</summary>
+        private IEnumerator HireUpTo(ISimCommandSender commands, IDevCommandSender dev, RosterReader roster)
+        {
+            int missing = HubCharacters - roster.Snapshot.Value.Pool.Count;
+            dev.GiveGold(1_000_000);
+            // The gold first: a hire in the same tick as the gift may be refused for its price.
+            float paid = Time.realtimeSinceStartup + 1f;
+            while (Time.realtimeSinceStartup < paid)
+            {
+                yield return null;
+            }
+
+            for (int i = 0; i < missing; i++)
+            {
+                commands.Hire(new FixedString64Bytes($"villager{i}"), new ContentId(ClassKey));
+            }
+
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (roster.Snapshot.Value.Pool.Count < HubCharacters && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(roster.Snapshot.Value.Pool.Count, Is.EqualTo(HubCharacters), $"{HubCharacters} characters in the hub");
+        }
+
+        /// <summary>A walker's view shows its body.</summary>
+        private bool IsDrawn(Walker walker)
+        {
+            var body = walker.View.Renderers[(int)UnitLayer.Body];
+            return walker.View.Root.activeInHierarchy && body.enabled && body.sprite != null;
+        }
+
+        /// <summary>The village's square: the cell under the middle of its walk spots.</summary>
+        private int2 Square(WalkSpots spots)
+        {
+            Assert.That(spots.Count, Is.GreaterThan(0), "the village has walk spots");
+            var sum = float2.zero;
+            for (int i = 0; i < spots.Count; i++)
+            {
+                sum += spots.CenterOf(i);
+            }
+
+            return (int2)math.floor(sum / spots.Count);
+        }
+
+        /// <summary>A screen point on the middle of the strip of a building with a window, the one nearest the screen's middle.</summary>
+        private (BuildingKind Kind, Vector2 Point) BuildingOnScreen(LocationMap map, PresentationScene scene)
+        {
+            var middle = new Vector2(scene.Camera.pixelWidth, scene.Camera.pixelHeight) / 2f;
+            var found = (Kind: BuildingKind.None, Point: Vector2.zero);
+            float best = float.MaxValue;
+            foreach (var cell in map.Walls.cellBounds.allPositionsWithin)
+            {
+                // Unity's null check: a block's missing sprite is no strip.
+                if (map.Walls.GetTile(cell) is MapTile { Building: not BuildingKind.None } tile && tile.sprite != null)
+                {
+                    Vector2 point = scene.Camera.WorldToScreenPoint(map.Walls.GetCellCenterWorld(cell) + tile.sprite.bounds.center);
+                    float distance = (point - middle).sqrMagnitude;
+                    if (distance < best && point.x > SwayPixels && point.y > SwayPixels && point.x < scene.Camera.pixelWidth - SwayPixels && point.y < scene.Camera.pixelHeight - SwayPixels && IsClearOfUi(point))
+                    {
+                        best = distance;
+                        found = (tile.Building, point);
+                    }
+                }
+            }
+
+            Assert.That(found.Kind, Is.Not.EqualTo(BuildingKind.None), "a building with a window on screen");
+            return found;
+        }
+
+        /// <summary>A simulated mouse whose input reaches the game in batchmode, as in <see cref="SliceSmokeTests"/>.</summary>
+        private IEnumerator UseMouse()
+        {
+            var settings = InputSystem.settings;
+            _background = settings.backgroundBehavior;
+            _editorInput = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            _mouse = InputSystem.AddDevice<Mouse>();
+            yield return null;
+        }
+
+        /// <summary>Lets frames pass until the camera stops.</summary>
+        private IEnumerator SettleCamera(RenderedFrames frames)
+        {
+            var camera = _camera!.transform;
+            float deadline = Time.realtimeSinceStartup + SettleSeconds;
+            float moved;
+            do
+            {
+                var start = camera.position;
+                float windowEnd = Time.realtimeSinceStartup + SettleWindow;
+                while (Time.realtimeSinceStartup < windowEnd)
+                {
+                    yield return frames.Next(false);
+                }
+
+                moved = Vector3.Distance(start, camera.position);
+            }
+            while (moved >= SettledMove && Time.realtimeSinceStartup < deadline);
+            Assert.That(moved, Is.LessThan(SettledMove), $"the camera stopped within {SettleSeconds} s");
+        }
+
+        /// <summary>Moves the camera, as a player's drag would (<see cref="CameraRig.Pan"/>), so that it centers on a cell (as <see cref="WallDenseFieldTests"/>).</summary>
+        private void PanTo(CameraRig rig, PresentationScene scene, PresentationConfig config, IsoProjection projection, int2 cell)
+        {
+            var camera = scene.Camera;
+            var offset = scene.ViewRoot.TransformPoint(projection.ToView((float2)cell + 0.5f)) - scene.CameraTarget.position;
+            float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight * config.PanSpeed;
+            var drag = new Vector2(-Vector3.Dot(offset, camera.transform.right), -Vector3.Dot(offset, camera.transform.up)) / worldPerPixel;
+            rig.Pan(drag);
+        }
+
+        /// <summary>The village's cells whose centers are on screen.</summary>
+        private List<int2> OnScreenCells(PresentationScene scene, IsoProjection projection, Vector3Int size)
+        {
+            var cells = new List<int2>();
+            for (int y = 0; y < size.y; y++)
+            {
+                for (int x = 0; x < size.x; x++)
+                {
+                    if (IsOnScreen(scene, projection, new float2(x, y) + 0.5f))
+                    {
+                        cells.Add(new int2(x, y));
+                    }
+                }
+            }
+
+            return cells;
+        }
+
+        private bool IsOnScreen(PresentationScene scene, IsoProjection projection, float2 localPosition)
+        {
+            var viewport = scene.Camera.WorldToViewportPoint(scene.ViewRoot.TransformPoint(projection.ToView(localPosition)));
+            return viewport.x >= 0f && viewport.x <= 1f && viewport.y >= 0f && viewport.y <= 1f;
+        }
+
+        /// <summary>The village with its walkers, written to TestResults (the UI's overlay canvas isn't in a camera render).</summary>
+        private void SaveScreenshot(Camera camera)
+        {
+            var image = _game.Capture(camera);
+            try
+            {
+                _game.Save(image, $"village_{_width}x{_height}.png");
+            }
+            finally
+            {
+                Object.Destroy(image);
+            }
+        }
+    }
+}

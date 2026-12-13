@@ -21,8 +21,9 @@ namespace Pit.Tests.PlayMode
     /// start's hero fights in the rat zone by the entry with the AI on, every zone of the field is full (its enemies stand
     /// across the whole map, most of them off screen), and the camera is zoomed out as far as a player can (MaxZoom). After
     /// the measured frames it recalls the watched group to the hub and sends it back with Quick start, and prints the
-    /// frames of both watched-location switches (the field's map is destroyed and instantiated again); the switch back into
-    /// the field has a ceiling too. After the warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of
+    /// frames of both watched-location switches (the field's map is destroyed and the village drawn, then the village
+    /// destroyed and the field's map instantiated again, with the switch to the hub's split of the village's drawing); both
+    /// switches have a ceiling. After the warm-up it measures frames until <see cref="RenderedFrames.TickFrames"/> of
     /// them hold a simulation tick and asserts on those (their average and p99). It runs at two screen sizes, the
     /// batchmode screen's 640×480 and 1920×1080 (16:9, whose orthographic camera shows more of the field's width): the
     /// camera's aspect is set to the size's for the test and reset in the tear-down. Run it through
@@ -46,6 +47,10 @@ namespace Pit.Tests.PlayMode
         // since the switch recorder sets are made after the measured frames (Review fixes Task 2) both entries measure 75 to
         // 81 ms (measurements.md). Yura confirmed 120 ms on 2026-12-08.
         private const double EntryCeilingMs = 120.0;
+        // The worst frame of the switch to the hub, which draws the village (its map instantiated, its ground blended and its
+        // props indexed; Plan 05 Task 16): 1.5 times the worst measured switch (32.01 ms at 1920x1080 in the full PlayMode run of
+        // the M4 review fixes, 2026-12-13; measurements.md), rounded up.
+        private const double HubEntryCeilingMs = 49.0;
         private const float EntrySeconds = 30f;
         // The most frames a switch set measures (the switch takes a few seconds; the set fails if it were slower than this).
         private const int SwitchCapacity = 3000;
@@ -145,10 +150,11 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (map destroyed): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameSplit()}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] big field rendered ({size.x}x{size.y} cells) at {frames.Width}x{frames.Height} pixels, the hero fighting in the rat zone by the entry with the AI on, {living} living units in the field ({fewestViews}-{mostViews} unit views), zoomed out to {rig.CurrentZoom} (MaxZoom), {frames.FrameMs.Count} frames: {frames.TickSplit()}; of it the camera render {frames.RenderMs.Average():F2} ms (average), worst {frames.RenderMs.Max():F2} ms; {frames.Counters()}; {frames.CanvasTimes()}; switch to the hub (the field's map destroyed, the village drawn): worst of the {switchOut.FrameMs.Count} frames from the recall to {SwitchFrames} frames after it {switchOut.FrameMs.Max():F2} ms ({switchOut.WorstFrameMarkers("Instantiate", "Pit.GroundBlend.Draw", "Pit.PropIndex.Build", "Pit.BuildingHover.Read", "Pit.HubWalkers.Sync", "Pit.WalkSpots.Build")}; {switchOut.WorstFrameSplit()}; over the switch {switchOut.MarkerTimes("Pit.HubWalkers.Sync", name => name == "Pit.HubWalkers.Sync")}, {switchOut.MarkerTimes("Pit.WalkSpots.Build", name => name == "Pit.WalkSpots.Build")}); switch back to the field (map instantiated): worst of the {switchIn.FrameMs.Count} frames from the send to {SwitchFrames} frames after it {switchIn.FrameMs.Max():F2} ms ({switchIn.WorstFrameSplit()}); measured frames' {frames.WorstFrameSplit()}");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(TickFrameP99CeilingMs), "the p99 of the tick frames");
             Assert.That(switchIn.FrameMs.Max(), Is.LessThan(EntryCeilingMs), "the worst frame of the switch back into the field");
+            Assert.That(switchOut.FrameMs.Max(), Is.LessThan(HubEntryCeilingMs), "the worst frame of the switch to the hub");
         }
 
         /// <summary>Measures the frames until <paramref name="isSwitched"/> (or the real-time limit) and <see cref="SwitchFrames"/> more.</summary>
