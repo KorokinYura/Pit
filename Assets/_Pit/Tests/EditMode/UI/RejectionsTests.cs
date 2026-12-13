@@ -63,5 +63,26 @@ namespace Pit.Tests.UI
             stage.Refresh(now: 10f + seconds + 0.1f);
             Assert.That(stage.View.Rejection.activeSelf, Is.False);
         }
+
+        /// <summary>Version grows once in a frame with new reasons, however many, and not in a frame with none.</summary>
+        [Test]
+        public void Version_GrowsOncePerFrameWithNewReasons_NotOnEmptyFrame()
+        {
+            using var stage = new BottomBarStage();
+            stage.Refresh();
+            uint before = stage.Rejections.Version;
+
+            stage.Refresh();
+            Assert.That(stage.Rejections.Version, Is.EqualTo(before), "an empty frame");
+
+            stage.Sim.SetSkillBarSlot(stage.Hero, 99, "battle_cry", null, isLooped: false);
+            stage.Rejections.Say("Select a character in the village");
+            stage.Refresh();
+            Assert.That(stage.Rejections.Reasons, Has.Count.EqualTo(2), "precondition: two new reasons");
+            Assert.That(stage.Rejections.Version, Is.EqualTo(before + 1), "two reasons, one frame");
+
+            stage.Refresh();
+            Assert.That(stage.Rejections.Version, Is.EqualTo(before + 1), "read already");
+        }
     }
 }

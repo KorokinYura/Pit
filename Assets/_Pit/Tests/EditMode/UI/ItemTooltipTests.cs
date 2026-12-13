@@ -1,11 +1,15 @@
 using System.Text;
 using NUnit.Framework;
+using Pit.Presentation.Items;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Pit.UI.Common;
+using Pit.UI.Shop;
 using Unity.Entities;
+using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Pit.Tests.UI
 {
@@ -138,6 +142,39 @@ namespace Pit.Tests.UI
             Assert.That(drawn.Item3, Does.StartWith("Attack +").And.Not.Contain("Price").And.Not.Contain("Click"));
         }
 
+        /// <summary>
+        /// Decision 18: a shop slot's tooltip ends with the shop's lines, the right-click ones and never a left click's,
+        /// written when the pointer comes over it or what the hovered slot shows changed, and only then.
+        /// </summary>
+        [Test]
+        public void ShopLines_UnderStats_WrittenOnlyWhenHoverOrItemChanged()
+        {
+            var lines = new CountedLines(new ShopTips(_stage.Parts.ItemText), _stage.Sword);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Pit/Presentation/UI/ItemSlot.prefab");
+            var slot = Object.Instantiate(prefab, _stage.Ui.Canvas.transform, false).GetComponent<ItemSlotView>();
+            slot.Attach(_stage.Ui.Config, _stage.Parts.Looks, Tooltip, _stage.Parts.ItemTooltip, lines, 3);
+            var sword = new SlotItem(_stage.Sword, 1, Entity.Null, 0, false);
+            slot.Show(sword, ItemPlace.ShopGood, false);
+            Assert.That(lines.Writes, Is.EqualTo(0), "not hovered");
+
+            ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerEnterHandler);
+            Assert.That(lines.Writes, Is.EqualTo(1), "hovered");
+            Assert.That(lines.View, Is.EqualTo(3), "its view's lines");
+            AssertBody("Attack +6", "One-handed weapon, rank 2", "Price 300", "Right click: one to the list");
+            Assert.That(Tooltip.Description.text, Does.Not.Contain("Left click"));
+
+            slot.Show(sword, ItemPlace.ShopGood, false);
+            Assert.That(lines.Writes, Is.EqualTo(1), "drawn again unchanged");
+            slot.Show(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopGood, false);
+            Assert.That(lines.Writes, Is.EqualTo(2), "its count changed");
+            slot.Show(new SlotItem(_stage.Sword, 2, Entity.Null, 0, false), ItemPlace.ShopDimmed, true);
+            Assert.That(lines.Writes, Is.EqualTo(3), "dimmed");
+
+            ExecuteEvents.Execute(slot.Slot.gameObject, new PointerEventData(null), ExecuteEvents.pointerExitHandler);
+            slot.Show(sword, ItemPlace.ShopGood, false);
+            Assert.That(lines.Writes, Is.EqualTo(3), "the pointer left");
+        }
+
         private void Show(in ShownItem item)
         {
             _stage.Parts.ItemTooltip.Show(_slot, _slot, item);
@@ -146,6 +183,30 @@ namespace Pit.Tests.UI
         private void AssertBody(params string[] lines)
         {
             Assert.That(Tooltip.Description.text, Is.EqualTo(string.Join("\n", lines)));
+        }
+    
+        /// <summary>A Buy good's lines for every view, counted.</summary>
+        private sealed class CountedLines : IItemTipLines
+        {
+            private readonly ShopTips _tips;
+            private readonly ContentId _item;
+
+            public CountedLines(ShopTips tips, ContentId item)
+            {
+                _tips = tips;
+                _item = item;
+            }
+
+            public int Writes { get; private set; }
+
+            public int View { get; private set; } = -1;
+
+            public void Write(int view, StringBuilder text)
+            {
+                Writes++;
+                View = view;
+                _tips.Good(text, _item, 300, 1);
+            }
         }
     }
 }

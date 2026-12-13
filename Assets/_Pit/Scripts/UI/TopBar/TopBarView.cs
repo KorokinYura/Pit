@@ -11,9 +11,6 @@ namespace Pit.UI.TopBar
     /// </summary>
     public sealed class TopBarView : MonoBehaviour
     {
-        // From here the gold is written in whole millions, so it fits its place.
-        private const long MillionsFrom = 100_000_000;
-        private const long Million = 1_000_000;
         private const string GoldName = "Gold";
         private const string CharactersName = "Characters";
 
@@ -56,17 +53,7 @@ namespace Pit.UI.TopBar
 
             _drawnGold = gold;
             var number = default(NumberText);
-            _text.Clear();
-            if (gold < MillionsFrom)
-            {
-                number.AppendGrouped(_text, gold);
-            }
-            else
-            {
-                number.AppendGrouped(_text, gold / Million).Append('M');
-            }
-
-            Gold.SetText(_text);
+            Gold.SetText(number.AppendAmount(_text.Clear(), gold));
             GoldTip.Say(GoldName, number.AppendGrouped(_text.Clear(), gold).ToString());
         }
 

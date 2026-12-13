@@ -10,7 +10,10 @@ using Unity.Entities;
 
 namespace Pit.UI.Shop
 {
-    /// <summary>Makes the shop window, a global one: one window at a time, so it shares the stash window's order.</summary>
+    /// <summary>
+    /// Makes the shop window, a global one: one window at a time, so it shares the stash window's order. Each opening gets
+    /// its three tabs' pages, with empty lists.
+    /// </summary>
     public sealed class ShopWindowFactory : IWindowFactory
     {
         private readonly ShopReader _reader;
@@ -20,15 +23,16 @@ namespace Pit.UI.Shop
         private readonly Selection _selection;
         private readonly RosterReader _roster;
         private readonly IShopCommandSender _shop;
+        private readonly Rejections _rejections;
         private readonly UiConfig _config;
         private readonly SlotLooks _looks;
         private readonly Tooltip _tooltip;
         private readonly ItemTooltip _itemTooltip;
-        private readonly ItemText _itemText;
+        private readonly ShopTips _tips;
         private readonly ItemCard _card;
         private readonly Controls _controls;
 
-        public ShopWindowFactory(ShopReader reader, StashReader stash, StashOrder order, WatchedLocation watched, Selection selection, RosterReader roster, IShopCommandSender shop, UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText itemText, ItemCard card, Controls controls)
+        public ShopWindowFactory(ShopReader reader, StashReader stash, StashOrder order, WatchedLocation watched, Selection selection, RosterReader roster, IShopCommandSender shop, Rejections rejections, UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText itemText, ItemCard card, Controls controls)
         {
             _reader = reader;
             _stash = stash;
@@ -37,11 +41,12 @@ namespace Pit.UI.Shop
             _selection = selection;
             _roster = roster;
             _shop = shop;
+            _rejections = rejections;
             _config = config;
             _looks = looks;
             _tooltip = tooltip;
             _itemTooltip = itemTooltip;
-            _itemText = itemText;
+            _tips = new ShopTips(itemText);
             _card = card;
             _controls = controls;
         }
@@ -50,13 +55,21 @@ namespace Pit.UI.Shop
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<ShopView>().Attach(_config, _looks, _tooltip, _itemTooltip, _itemText);
+            view.GetComponent<ShopView>().Attach(_config, _looks, _tooltip, _itemTooltip);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             _order.Reset();
-            return new ShopController(view.GetComponent<ShopView>(), _reader, _stash, _order, _watched, _selection, _roster, _shop, _card, _controls, windows);
+            var shop = view.GetComponent<ShopView>();
+            int slots = _config.ShopListColumns * _config.ShopListRows;
+            var pages = new IShopPage[]
+            {
+                new BuyPage(shop, _reader, _tips, _shop, slots),
+                new SellPage(shop, _reader, _stash, _order, _tips, _shop, slots),
+                new BuybackPage(shop, _reader, _tips, _shop, slots),
+            };
+            return new ShopController(shop, _reader, _stash, _order, _watched, _selection, _roster, _rejections, _config, _card, _controls, windows, pages);
         }
     }
 }

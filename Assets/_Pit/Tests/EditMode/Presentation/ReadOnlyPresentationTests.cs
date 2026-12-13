@@ -183,11 +183,12 @@ namespace Pit.Tests.Presentation
         }
 
         /// <summary>
-        /// The shop window in the hub view, its three tabs shown in turn and scrolled every frame, the Sell tab searched,
-        /// with many stash items and a sale to buy back, while a group fights in the field: nothing changes.
+        /// The shop window in the hub view, its three tabs shown in turn, a line listed on each, scrolled every frame, the
+        /// Sell tab searched, with many stash items and a sale to buy back, while a group fights in the field: nothing
+        /// changes (the lists are only the window's until a confirm).
         /// </summary>
         [Test]
-        public void ShopFrame_LeavesStateHash()
+        public void ShopFrame_WithListsOnEveryTab_LeavesStateHash()
         {
             Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
         }
@@ -486,7 +487,12 @@ namespace Pit.Tests.Presentation
                 sim.Put(stash, i, i % 3 == 0 ? "iron_sword" : i % 3 == 1 ? "rat_tail" : "weapon_scroll", 1 + i % 4);
             }
 
+            // More sales than the Buyback tab's right clicks list over the run (its list stays between its visits).
             sim.Sell(1, "rat_tail");
+            sim.Sell(2, "weapon_scroll");
+            sim.Sell(4, "rat_tail");
+            sim.Sell(5, "weapon_scroll");
+            sim.Sell(7, "rat_tail");
             ShopView? view = null;
             for (int tick = 0; tick < Ticks; tick++)
             {
@@ -514,6 +520,10 @@ namespace Pit.Tests.Presentation
                         view.Tabs[(int)tab].onClick.Invoke();
                         view.Search.Field.text = tab == ShopTab.Sell ? "SWORD" : "";
                     }
+                    else if (tick % 50 == 10)
+                    {
+                        view.Goods.ViewAt(0).Slot.OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Right });
+                    }
 
                     var content = view.Scroll.content;
                     content.anchoredPosition = new Vector2(0f, tick % 7 * view.Pitch);
@@ -524,7 +534,8 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
                 Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
-                Assert.That(view!.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(0), "and drew its rows");
+                Assert.That(view!.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.GreaterThan(0), "and drew its grid");
+                Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.GreaterThan(0), "and its list");
             }
 
             return new SimStateHasher().Hash(sim);

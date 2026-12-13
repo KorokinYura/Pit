@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Pit.UI.Common
 {
-    /// <summary>While the pointer is over it, says in the tooltip what it is and does.</summary>
+    /// <summary>While the pointer is over it, says in the tooltip what it is and does; nothing while its name is empty.</summary>
     public sealed class HoverTip : PointerTip
     {
         private string _name = "";
@@ -36,7 +36,7 @@ namespace Pit.UI.Common
         {
             name = _name;
             body.Append(_description);
-            return true;
+            return name.Length > 0;
         }
     }
 }

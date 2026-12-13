@@ -11,5 +11,15 @@ namespace Pit.UI.Common
         Equipment = 20,
         /// <summary>A slot of the stash window.</summary>
         Stash = 30,
+        /// <summary>A shop's good or a stash item on the shop's left grid: a right click lists one, Shift+right click a stack.</summary>
+        ShopGood = 40,
+        /// <summary>A sale on the Buyback tab's left grid: a right click lists it whole.</summary>
+        ShopSale = 41,
+        /// <summary>A line of a Buy or Sell list: a right click takes one back, Shift+right click the line.</summary>
+        ShopLine = 42,
+        /// <summary>A sale's line of the Buyback list: a right click takes it back.</summary>
+        ShopSaleLine = 43,
+        /// <summary>A stash item the shop doesn't take (locked or unsellable): a right click lists nothing.</summary>
+        ShopDimmed = 44,
     }
 }

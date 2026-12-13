@@ -130,7 +130,7 @@ namespace Pit.UI.Common
             }
 
             AddLine(text, $"Price {asset.Price}");
-            AddHints(text, asset, item.Place);
+            AddHints(text, asset, item);
             if (shiftTarget.Length > 0)
             {
                 AddLine(text, "Shift+click: to ").Append(shiftTarget);
@@ -169,10 +169,17 @@ namespace Pit.UI.Common
             }
         }
 
-        private void AddHints(StringBuilder text, ItemAsset asset, ItemPlace place)
+        private void AddHints(StringBuilder text, ItemAsset asset, in ShownItem item)
         {
+            var place = item.Place;
             if (place == ItemPlace.Elsewhere)
             {
+                return;
+            }
+
+            if (place >= ItemPlace.ShopGood)
+            {
+                AddShopHints(text, asset, item);
                 return;
             }
 
@@ -187,6 +194,42 @@ namespace Pit.UI.Common
             else if (asset.Kind == ItemKind.Scroll)
             {
                 AddLine(text, "Right click: enhance an item");
+            }
+        }
+
+        /// <summary>
+        /// What a right click does in the shop (decision 18), without the counts, which the tooltip has; a dimmed item says
+        /// why the shop doesn't take it (a locked one has its "Locked" line).
+        /// </summary>
+        private void AddShopHints(StringBuilder text, ItemAsset asset, in ShownItem item)
+        {
+            switch (item.Place)
+            {
+                case ItemPlace.ShopGood:
+                    AddLine(text, ShopHints.OneToList);
+                    if (asset.MaxStack > 1)
+                    {
+                        AddLine(text, ShopHints.WholeStack);
+                    }
+
+                    break;
+                case ItemPlace.ShopSale:
+                    AddLine(text, ShopHints.SaleToList);
+                    break;
+                case ItemPlace.ShopLine:
+                    AddLine(text, ShopHints.OneBack);
+                    if (asset.MaxStack > 1)
+                    {
+                        AddLine(text, ShopHints.WholeLine);
+                    }
+
+                    break;
+                case ItemPlace.ShopSaleLine:
+                    AddLine(text, ShopHints.SaleBack);
+                    break;
+                case ItemPlace.ShopDimmed when !item.IsLocked:
+                    AddLine(text, ShopHints.NotBought);
+                    break;
             }
         }
 

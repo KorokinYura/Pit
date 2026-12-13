@@ -32,6 +32,9 @@ namespace Pit.Presentation.Input
         /// <summary>Whether this frame read new <see cref="Reasons"/>.</summary>
         public bool IsNew { get; private set; }
 
+        /// <summary>Grows with every frame that read new <see cref="Reasons"/>: a window tells the ones read since it opened.</summary>
+        public uint Version { get; private set; }
+
         /// <summary>A reason the UI refused an action itself, without sending it: read at the next sync, after the tick's.</summary>
         public void Say(string reason)
         {
@@ -57,6 +60,11 @@ namespace Pit.Presentation.Input
                 _reasons.Add(_said);
                 _said = null;
                 IsNew = true;
+            }
+
+            if (IsNew)
+            {
+                Version++;
             }
         }
 

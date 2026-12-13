@@ -234,14 +234,21 @@ namespace Pit.Tests.UI
             Assert.That((Config().StashColumns, Config().StashRows), Is.EqualTo((9, 9)));
         }
 
-        /// <summary>Decision 13: the tabs in ShopTab's order and every button label whole in the game's pixel font ("Buy back" too); rows a pitch apart.</summary>
+        /// <summary>
+        /// Decisions 14 and 18: the tabs in ShopTab's order, the left grid and the list laid out from the manifest's v13 shop
+        /// block (UiConfig takes their columns and rows), the arrow, and the confirm button, Reset and Into in the game's pixel
+        /// font; the confirm button says why it is off, Reset has no tooltip.
+        /// </summary>
         [Test]
         public void ShopWindow_IsShipped()
         {
-            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Shop).Prefab;
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Shop).Prefab;
             var view = prefab.GetComponent<ShopView>();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["shop"]!;
 
             Assert.That(view, Is.Not.Null);
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
             Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(new[] { "Buy", "Sell", "Buyback" }));
             Assert.That(view.Tabs, Has.Length.EqualTo(3));
             foreach (var label in view.TabLabels)
@@ -250,22 +257,37 @@ namespace Pit.Tests.UI
                 Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), label.text);
             }
 
-            var button = view.RowTemplate.Button.Label;
-            Assert.That(button.font, Is.SameAs(Config().Font));
-            foreach (string text in new[] { "Buy", "Sell", "Buy back" })
+            var grid = manifest["grid"]!;
+            var list = manifest["list"]!;
+            Assert.That((config.ShopGridColumns, config.ShopGridRows), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!)));
+            Assert.That((config.ShopListColumns, config.ShopListRows), Is.EqualTo(((int)list["columns"]!, (int)list["rows"]!)));
+            Assert.That(config.ShopListColumns * config.ShopListRows, Is.EqualTo((int)list["capacity"]!));
+            Assert.That(view.Pitch, Is.EqualTo((float)grid["pitch"]!));
+            Assert.That(view.Pitch, Is.EqualTo((float)list["pitch"]!));
+            Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
+            Assert.That(view.Scroll.viewport.rect.size, Is.EqualTo(new Vector2(config.ShopGridColumns, config.ShopGridRows) * view.Pitch));
+            Assert.That(view.ListContent.rect.size, Is.EqualTo(new Vector2(config.ShopListColumns, config.ShopListRows) * view.Pitch));
+            Assert.That(view.SlotTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(view.ListTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(view.Arrow.sprite.name, Is.EqualTo((string)manifest["arrow"]!["sprite"]!));
+            Assert.That(view.Arrow.raycastTarget, Is.False, "decoration");
+            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
+            Assert.That(view.Reset.Label.text, Is.EqualTo((string)manifest["reset"]!["label"]!));
+            Assert.That(view.ConfirmTip.gameObject, Is.SameAs(view.Confirm.gameObject), "the confirm button says why it is off");
+            Assert.That(view.Reset.GetComponents<PointerTip>(), Is.Empty, "Reset has no tooltip");
+            foreach (var button in new[] { view.Confirm, view.Reset, view.Into })
             {
-                button.SetText(text);
-                button.ForceMeshUpdate();
-                Assert.That(button.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)button.transform.parent).rect.width - 4f), text);
+                Assert.That(button.Label.font, Is.SameAs(config.Font), button.name);
+                Assert.That(button.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), button.name);
             }
 
-            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
-            Assert.That(view.RowTemplate.gameObject.activeSelf, Is.False);
-            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["shop"]!;
-            Assert.That(view.Pitch, Is.EqualTo((float)manifest["row"]!["pitch"]!));
-            Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
-            Assert.That(view.Scroll.viewport.rect.height, Is.EqualTo((int)manifest["list"]!["visibleRows"]! * view.Pitch));
-            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
+            foreach (string text in new[] { "Buy", "Sell", "Buy back" })
+            {
+                var label = view.Confirm.Label;
+                label.SetText(text);
+                label.ForceMeshUpdate();
+                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), text);
+            }
         }
 
         /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>
@@ -434,8 +456,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<ShopView>() != null)
             {
-                // The frame and its title, the list, its gaps too, its scrollbar's track, and a row's name, which has a tooltip.
-                return new[] { "ShopWindow", "TitleBand", "List", "Scrollbar", "Name" };
+                // The frame and its title, the left grid, its gaps too (the wheel scrolls it), and its scrollbar's track.
+                return new[] { "ShopWindow", "TitleBand", "Grid", "Scrollbar" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)
