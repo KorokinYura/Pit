@@ -9,5 +9,7 @@ namespace Pit.UI.Common
         Inventory = 10,
         /// <summary>An equipment slot of an inventory window.</summary>
         Equipment = 20,
+        /// <summary>A slot of the stash window.</summary>
+        Stash = 30,
     }
 }

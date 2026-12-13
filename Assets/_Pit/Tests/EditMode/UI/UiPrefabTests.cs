@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -12,12 +14,16 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
+using Pit.UI.Shop;
+using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
+using Unity.Entities;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Pit.Tests.UI
@@ -202,6 +208,103 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<EnhancementView>(), Is.Not.Null);
         }
 
+        /// <summary>Decision 11: the sort buttons in StashSort's order, their labels whole in the game's pixel font; the search field plain.</summary>
+        [Test]
+        public void StashWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Stash).Prefab;
+            var view = prefab.GetComponent<StashView>();
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.SortLabels.Select(label => label.text), Is.EqualTo(new[] { "Kind", "Rank", "Rarity", "Name" }));
+            Assert.That(view.SortButtons, Has.Length.EqualTo(4));
+            Assert.That(view.SortTips, Has.Length.EqualTo(4));
+            foreach (var label in view.SortLabels)
+            {
+                label.ForceMeshUpdate();
+                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), label.text);
+            }
+
+            Assert.That(view.Search.Field.lineType, Is.EqualTo(TMP_InputField.LineType.SingleLine));
+            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
+            Assert.That(view.SlotTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
+            var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stash"]!["firstPlace"]!;
+            Assert.That(Config().StashFirstPlace, Is.EqualTo(new Vector2((float)place["x"]!, (float)place["y"]!)), "the manifest's stash.firstPlace");
+            Assert.That((Config().StashColumns, Config().StashRows), Is.EqualTo((9, 9)));
+        }
+
+        /// <summary>Decision 13: the tabs in ShopTab's order and every button label whole in the game's pixel font ("Buy back" too); rows a pitch apart.</summary>
+        [Test]
+        public void ShopWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Shop).Prefab;
+            var view = prefab.GetComponent<ShopView>();
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(new[] { "Buy", "Sell", "Buyback" }));
+            Assert.That(view.Tabs, Has.Length.EqualTo(3));
+            foreach (var label in view.TabLabels)
+            {
+                label.ForceMeshUpdate();
+                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), label.text);
+            }
+
+            var button = view.RowTemplate.Button.Label;
+            Assert.That(button.font, Is.SameAs(Config().Font));
+            foreach (string text in new[] { "Buy", "Sell", "Buy back" })
+            {
+                button.SetText(text);
+                button.ForceMeshUpdate();
+                Assert.That(button.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)button.transform.parent).rect.width - 4f), text);
+            }
+
+            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
+            Assert.That(view.RowTemplate.gameObject.activeSelf, Is.False);
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["shop"]!;
+            Assert.That(view.Pitch, Is.EqualTo((float)manifest["row"]!["pitch"]!));
+            Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
+            Assert.That(view.Scroll.viewport.rect.height, Is.EqualTo((int)manifest["list"]!["visibleRows"]! * view.Pitch));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
+        }
+
+        /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>
+        [Test]
+        public void Prefabs_OneTooltipPerObject()
+        {
+            foreach (var prefab in Prefabs())
+            {
+                foreach (var child in prefab.GetComponentsInChildren<Transform>(true))
+                {
+                    Assert.That(child.GetComponents<PointerTip>(), Has.Length.LessThanOrEqualTo(1), $"{prefab.name}/{child.name}");
+                }
+            }
+        }
+
+        /// <summary>Every tooltip of every shipped window, made by its factory, and of the bars and the panel is attached: hovering it throws nothing.</summary>
+        [Test]
+        public void Windows_EveryTipHovered_ThrowsNothing()
+        {
+            using var stage = new InventoryStage(hasEnhancement: true);
+            var windows = new (WindowId, Entity)[]
+            {
+                (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
+                (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null),
+            };
+            Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
+
+            foreach (var (id, character) in windows)
+            {
+                stage.Panel.Windows.Open(id, character);
+                stage.Refresh();
+                foreach (var tip in stage.Panel.Ui.Canvas.GetComponentsInChildren<PointerTip>())
+                {
+                    Assert.DoesNotThrow(() => tip.OnPointerEnter(new PointerEventData(null)), $"{id}: {tip.transform.parent.name}/{tip.name}");
+                    tip.Leave();
+                }
+            }
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()
@@ -321,6 +424,18 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the scrolls' row, its gaps too, and its scrollbar's track.
                 return new[] { "EnhancementWindow", "TitleBand", "Scrolls", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<StashView>() != null)
+            {
+                // The frame and its title, the grid, its gaps too (a drop target), and its scrollbar's track.
+                return new[] { "StashWindow", "TitleBand", "Grid", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<ShopView>() != null)
+            {
+                // The frame and its title, the list, its gaps too, its scrollbar's track, and a row's name, which has a tooltip.
+                return new[] { "ShopWindow", "TitleBand", "List", "Scrollbar", "Name" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

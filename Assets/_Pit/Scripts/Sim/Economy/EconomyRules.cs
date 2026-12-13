@@ -26,6 +26,12 @@ namespace Pit.Sim.Economy
             return hiredCount < FreeHires ? 0 : HireCost;
         }
 
+        /// <summary>What buying <paramref name="count"/> items of the given price costs.</summary>
+        public long CalculateBuyPrice(int price, int count)
+        {
+            return (long)price * count;
+        }
+
         /// <summary>What selling <paramref name="count"/> items of the given price pays, rounded down.</summary>
         public long CalculateSellPrice(int price, int count)
         {

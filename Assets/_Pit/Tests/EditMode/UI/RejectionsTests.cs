@@ -29,6 +29,23 @@ namespace Pit.Tests.UI
             Assert.That(stage.Rejections.Reasons, Is.Empty);
         }
 
+        /// <summary>The UI's own reason in a frame that also read a tick's: both are new, the tick's first.</summary>
+        [Test]
+        public void Say_InFrameThatReadTick_AppendedAfterTheTicks()
+        {
+            using var stage = new BottomBarStage();
+            stage.Refresh();
+            stage.Sim.SetSkillBarSlot(stage.Hero, 99, "battle_cry", null, isLooped: false);
+
+            stage.Rejections.Say("Select a character in the village");
+            stage.Refresh();
+
+            Assert.That(stage.Rejections.IsNew, Is.True);
+            Assert.That(stage.Rejections.Reasons, Has.Count.EqualTo(2));
+            Assert.That(stage.Rejections.Reasons[0], Is.Not.Empty.And.Not.EqualTo("Select a character in the village"), "the tick's");
+            Assert.That(stage.Rejections.Reasons[1], Is.EqualTo("Select a character in the village"));
+        }
+
         [Test]
         public void RefusedCommand_ShownOverTheBar_ForRejectionSeconds()
         {

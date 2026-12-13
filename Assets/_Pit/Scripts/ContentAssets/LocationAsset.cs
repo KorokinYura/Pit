@@ -10,7 +10,7 @@ namespace Pit.ContentAssets
     /// walkable cells and the cells of its spawn zones come only from its painted <see cref="Map"/> prefab; each
     /// <see cref="SpawnZone"/> here names its zone tile (painted on the map's Zones tilemap) with the enemy it holds,
     /// how many at once and its respawn time. The entry stays here. The hub also lists the villagers who walk in its village
-    /// (presentation only).
+    /// and its shop (presentation only).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Location")]
     public sealed class LocationAsset : ScriptableObject
@@ -23,6 +23,8 @@ namespace Pit.ContentAssets
         public bool IsHub;
         [Tooltip("The hub only: the villagers who walk in its village, one walker per entry (a villager listed twice walks twice). Read by presentation only; the converter refuses villagers on any other location.")]
         public List<VillagerAsset> Villagers = new List<VillagerAsset>();
+        [Tooltip("The hub only: the shop its shop building opens. Read by presentation only; the simulation takes any shop id.")]
+        public ShopAsset? Shop;
 
         [Serializable]
         public sealed class SpawnZone

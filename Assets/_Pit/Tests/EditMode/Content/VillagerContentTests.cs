@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 
 namespace Pit.Tests.Content
 {
-    /// <summary>The villagers who walk in the shipped village, and the catalog conversion's checks of villagers.</summary>
+    /// <summary>The villagers who walk in the shipped village, and the catalog conversion's checks of the hub's villagers and shop.</summary>
     public sealed class VillagerContentTests
     {
         private const string ManifestPath = "Assets/_Pit/Art/Units/units.manifest.json";
@@ -75,7 +75,7 @@ namespace Pit.Tests.Content
                 }
             }
 
-            Assert.That(() => Convert(hub), Throws.Nothing, "the shipped villagers pass the conversion's checks");
+            Assert.That(() => Convert(hub, hub.Shop!), Throws.Nothing, "the shipped villagers pass the conversion's checks");
             var looks = hub.Villagers.Select(villager => $"{villager.Body}|{villager.Hair}|{villager.Beard}|{villager.Skin}|" + string.Join("|", villager.Outfit.Select(piece => $"{piece.Slot}:{SheetOf(piece.Look)}:{piece.Look.Tint}")));
             Assert.That(looks, Is.Unique, "no two villagers look alike");
         }
@@ -131,9 +131,26 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { whole }), Throws.ArgumentException.With.Message.Contains("no appearance asset"));
         }
 
-        private void Convert(LocationAsset location)
+        /// <summary>Only the hub names a shop (its shop building opens it), and that shop is one of the catalog's.</summary>
+        [Test]
+        public void ShopOnNonHub_OrHubShopNotInCatalog_Refused()
         {
-            new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { location, _appearance });
+            var shop = ScriptableObject.CreateInstance<ShopAsset>();
+            _created.Add(shop);
+            shop.name = "store";
+            var field = Location("field", isHub: false);
+            field.Shop = shop;
+            var hub = Location("hub", isHub: true);
+            hub.Shop = shop;
+
+            Assert.That(() => Convert(field, shop), Throws.ArgumentException.With.Message.Contains("'field'").And.Message.Contains("shop"));
+            Assert.That(() => Convert(hub), Throws.ArgumentException.With.Message.Contains("'hub'").And.Message.Contains("'store'"));
+            Assert.That(() => Convert(hub, shop), Throws.Nothing);
+        }
+
+        private void Convert(LocationAsset location, params ScriptableObject[] others)
+        {
+            new ContentAssetConverter(new MapReader()).Convert(new ScriptableObject[] { location, _appearance }.Concat(others).ToList());
         }
 
         private LocationAsset Location(string name, bool isHub)

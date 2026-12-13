@@ -12,6 +12,11 @@ using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Pit.Sim.Items;
+using Pit.UI.Shop;
+using Pit.UI.Stash;
+using Pit.UI.Windowing;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -51,6 +56,9 @@ namespace Pit.Tests.PlayMode
         // A loose bound on the p99 of the village's tick frames, at both screen sizes: about 1.5 times the worst measured p99
         // (8.49 ms at 640x480 in the full PlayMode run of the M4 review fixes, 2026-12-13; measurements.md), rounded up.
         private const double VillageTickFrameP99CeilingMs = 13.0;
+        // The character windows' bound on the p99 of tick frames (GroupPanelFieldTests' WindowsTickFrameP99CeilingMs, measurements.md).
+        private const double WindowsTickFrameP99CeilingMs = 56.0;
+        private const int StashItems = 10000;
         private const float HireSeconds = 30f;
         private const float SettledMove = 0.02f;
         private const float SettleWindow = 0.25f;
@@ -186,6 +194,197 @@ namespace Pit.Tests.PlayMode
             Assert.That(hoveredFrames, Is.GreaterThan(measured / 2), "the swaying pointer kept the building hovered (a walker passing in front takes it for a while)");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(VillageTickFrameP99CeilingMs), "the p99 of the tick frames");
+        }
+
+        /// <summary>
+        /// The stash window with <see cref="StashItems"/> items open in the hub view, its grid scrolled a row every frame, while
+        /// the hero fights in the field (Plan 05 Task 18). The opening frame is printed on its own (the stash read and sorted
+        /// once, the Pit.StashOrder.Sort marker); the steady frames after it are held to the frame ceiling and the windows'
+        /// p99 ceiling.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_Stash10000Items_Scrolled_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            int fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            var commands = container.Resolve<ISimCommandSender>();
+            commands.ObserveGroup(Entity.Null);
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            FillStash();
+            var scene = container.Resolve<PresentationScene>();
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
+            var windows = container.Resolve<WindowStack>();
+            double openingMs;
+            double openingSortMs;
+            StashView view;
+            using (var opening = new RenderedFrames(_game, scene.Camera, _width, _height, 8))
+            {
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    yield return opening.Next(false);
+                }
+
+                windows.Open(WindowId.Stash);
+                yield return opening.Next(true);
+                openingMs = opening.FrameMs[0];
+                openingSortMs = opening.MarkerMsAt(0, "Pit.StashOrder.Sort");
+                view = windows.Layer.GetComponentInChildren<StashView>();
+            }
+
+            Assert.That(view, Is.Not.Null, $"the stash window is shown (open: {windows.IsOpen(WindowId.Stash)}, the hub watched: {watched.IsHub})");
+            Assert.That(view.Count.text, Is.EqualTo($"{StashItems} items"), "the stash window shows the stash");
+            Assert.That(openingSortMs, Is.GreaterThan(0.0), "the opening frame sorted the stash (each fixture's stash differs)");
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            int rows = (StashItems + 8) / 9;
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                var content = view.Scroll.content;
+                content.anchoredPosition = new Vector2(0f, frame % (rows - 9) * view.Pitch);
+                yield return frames.Next(frame >= WarmUpFrames);
+            }
+
+            Assert.That(windows.IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
+            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] stash window with {StashItems} items opened in the hub view at {frames.Width}x{frames.Height} pixels: the opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
+            windows.Close(windows.Open(WindowId.Stash));
+        }
+
+        /// <summary>
+        /// The shop window's Sell tab with <see cref="StashItems"/> stash items, its list scrolled a row every frame, while the
+        /// hero fights in the field (Plan 05 Task 19): the list's rows are pooled and its content is a nested canvas, as the
+        /// stash grid's. The steady frames are held to the frame ceiling and the windows' p99 ceiling.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_ShopSell10000Items_Scrolled_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            int fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            var commands = container.Resolve<ISimCommandSender>();
+            commands.ObserveGroup(Entity.Null);
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            // Another first kind than the stash window's set: that set's opening sorts anew. Enhanced swords among them, so
+            // the rows' names "Iron sword +N" are written as the list scrolls.
+            FillStash(1, hasEnhanced: true);
+            var scene = container.Resolve<PresentationScene>();
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
+            var windows = container.Resolve<WindowStack>();
+            ShopView view;
+            double openingMs;
+            double openingSortMs;
+            using (var opening = new RenderedFrames(_game, scene.Camera, _width, _height, 8))
+            {
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    yield return opening.Next(false);
+                }
+
+                windows.Open(WindowId.Shop);
+                yield return opening.Next(false);
+                view = windows.Layer.GetComponentInChildren<ShopView>();
+                // The Sell tab's first frame reads the stash and sorts it anew (each opening resets the shared order).
+                view.Tabs[(int)ShopTab.Sell].onClick.Invoke();
+                yield return opening.Next(true);
+                openingMs = opening.FrameMs[0];
+                openingSortMs = opening.MarkerMsAt(0, "Pit.StashOrder.Sort");
+            }
+
+            Assert.That(view.Tab, Is.EqualTo(ShopTab.Sell));
+            Assert.That(openingSortMs, Is.GreaterThan(0.0), "the Sell tab's opening sorted the stash");
+            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.EqualTo(view.Rows.Count), "the Sell tab lists the stash");
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            int shown = view.Rows.Count;
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                var content = view.Scroll.content;
+                content.anchoredPosition = new Vector2(0f, frame % (StashItems - shown) * view.Pitch);
+                yield return frames.Next(frame >= WarmUpFrames);
+            }
+
+            Assert.That(windows.IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
+            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
+            windows.Close(windows.Open(WindowId.Shop));
+        }
+
+        /// <summary>
+        /// Writes the stash's slots straight into the world, as a setup step: single items and stacks of a few kinds. The
+        /// stash window's read and order outlive a fixture (the game stays loaded), so each screen size's stash starts at
+        /// another kind: its opening reads and sorts anew.
+        /// </summary>
+        /// <param name="shift">Kinds more to start at.</param>
+        /// <param name="hasEnhanced">Every 8th iron sword an enhanced instance (+1 to +5).</param>
+        private void FillStash(int shift = 0, bool hasEnhanced = false)
+        {
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>());
+            var stash = query.GetSingletonEntity();
+            string[] keys = { "iron_sword", "rat_tail", "weapon_scroll", "wolf_pelt", "iron_helmet", "heal_potion", "leather", "copper_ring" };
+            var slots = entityManager.GetBuffer<InventorySlot>(stash);
+            slots.Clear();
+            // 9 at 1080 pixels high, 4 at 480: another first kind at each size.
+            shift += _height / 120;
+            for (int i = 0; i < StashItems; i++)
+            {
+                string key = keys[(i + shift) % keys.Length];
+                var instance = Entity.Null;
+                if (hasEnhanced && key == "iron_sword" && i / keys.Length % 8 == 0)
+                {
+                    instance = entityManager.CreateEntity();
+                    entityManager.AddComponentData(instance, new ItemInstance { ItemId = new ContentId(key) });
+                    // Far above the ids the game hands out.
+                    entityManager.AddComponentData(instance, new PersistentId { Value = ulong.MaxValue - (ulong)i });
+                    entityManager.AddComponentData(instance, new Enhancement { Level = 1 + i % 5 });
+                    // Adding components moved the stash's chunk: its buffer is fetched again.
+                    slots = entityManager.GetBuffer<InventorySlot>(stash);
+                }
+
+                slots.Add(new InventorySlot { ItemId = new ContentId(key), Count = key == "rat_tail" || key == "wolf_pelt" || key == "leather" ? 1 + i % 20 : 1, Instance = instance });
+            }
         }
 
         /// <summary>No UI graphic (the debug panel's list grows with the hired characters) under the point or its sway.</summary>

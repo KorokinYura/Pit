@@ -32,10 +32,16 @@ namespace Pit.UI.Common
         /// <summary>Once, before the first draw: a slot of a bag.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
+            Attach(config, looks, tooltip, itemTooltip, ItemPlace.Inventory);
+        }
+
+        /// <summary>Once, before the first draw: a slot of a bag or of the stash.</summary>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemPlace place)
+        {
             _looks = looks;
             _tooltip = tooltip;
             _itemTooltip = itemTooltip;
-            _place = ItemPlace.Inventory;
+            _place = place;
             Slot.Attach(config);
             Slot.Hovered = OnHovered;
         }

@@ -10,7 +10,7 @@ using Unity.Entities;
 
 namespace Pit.UI.Enhancing
 {
-    /// <summary>Makes the enhancement windows.</summary>
+    /// <summary>Makes the enhancement windows: a character's, or the stash's when it is keyed by the stash's entity (decision 12).</summary>
     public sealed class EnhancementWindowFactory : IWindowFactory
     {
         private readonly World _world;
@@ -26,12 +26,13 @@ namespace Pit.UI.Enhancing
         private readonly ConfirmDialog _confirm;
         private readonly ItemOrders _orders;
         private readonly EnhancementChoice _choice;
+        private readonly StashReader _stash;
         // One for every window, owned by the world and disposed with it.
         private readonly EntityQuery _rules;
         private readonly EntityQuery _results;
         private readonly EntityQuery _content;
 
-        public EnhancementWindowFactory(World world, RosterReader roster, TickClock clock, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText text, UiDrag drag, ConfirmDialog confirm, ItemOrders orders, EnhancementChoice choice)
+        public EnhancementWindowFactory(World world, RosterReader roster, TickClock clock, UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText text, UiDrag drag, ConfirmDialog confirm, ItemOrders orders, EnhancementChoice choice, StashReader stash)
         {
             _world = world;
             _roster = roster;
@@ -46,6 +47,7 @@ namespace Pit.UI.Enhancing
             _confirm = confirm;
             _orders = orders;
             _choice = choice;
+            _stash = stash;
             _rules = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EnhancementRules>());
             _results = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ItemEnhancedEvent>());
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
@@ -61,7 +63,8 @@ namespace Pit.UI.Enhancing
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
             var content = view.GetComponent<EnhancementView>();
-            var reader = new EnhancementReader(_world, new ItemsReader(_world, _roster, _content, character), _rules, _results, _clock, _config, _assets);
+            IEnhancementItems items = _world.EntityManager.HasComponent<SharedStash>(character) ? new StashItems(_stash) : new CharacterItems(new ItemsReader(_world, _roster, _content, character));
+            var reader = new EnhancementReader(_world, items, _rules, _results, _clock, _config, _assets);
             return new EnhancementController(content, character, reader, _clock, _orders, _choice, _assets, _drag, _confirm);
         }
     }

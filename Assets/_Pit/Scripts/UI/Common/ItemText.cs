@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Pit.ContentAssets;
 using Pit.Presentation;
@@ -13,6 +14,8 @@ namespace Pit.UI.Common
         private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
         private readonly ContentFacts _facts;
+        // Each item's kind line, made once.
+        private readonly Dictionary<ContentId, string> _kindLines = new Dictionary<ContentId, string>();
 
         public ItemText(ContentAssetIndex assets, UiConfig config, ContentFacts facts)
         {
@@ -26,6 +29,36 @@ namespace Pit.UI.Common
         {
             string name = _assets.ItemName(item.Id);
             return item.Level > 0 ? $"{name} +{item.Level}" : name;
+        }
+
+        /// <summary>The display name, with +N when enhanced, written with no new string (a list row rebound as it scrolls).</summary>
+        public StringBuilder AppendName(StringBuilder text, in ShownItem item)
+        {
+            text.Append(_assets.ItemName(item.Id));
+            return item.Level > 0 ? default(NumberText).AppendWhole(text.Append(" +"), item.Level) : text;
+        }
+
+        /// <summary>What the item is in one line, as a list row shows it: "One-handed weapon, rank 1", "Consumable"; made once per item.</summary>
+        public string KindLineOf(ContentId id)
+        {
+            if (_kindLines.TryGetValue(id, out string line))
+            {
+                return line;
+            }
+
+            line = "";
+            if (_assets.TryGetItem(id, out var asset))
+            {
+                line = asset.Kind == ItemKind.Equipment ? WordsFor(asset.Equipment) : WordsFor(asset.Kind);
+                line = line.Length > 0 ? char.ToUpperInvariant(line[0]) + line.Substring(1) : line;
+                if (default(EquipmentFit).HasRank(asset.Kind, asset.Equipment))
+                {
+                    line += $", rank {asset.Rank}";
+                }
+            }
+
+            _kindLines.Add(id, line);
+            return line;
         }
 
         public string NameOf(EquipmentSlotKind kind)
@@ -63,7 +96,8 @@ namespace Pit.UI.Common
         /// does. For a text that reads markup: the description, the content's own words, is written as it is, in a color.
         /// </summary>
         /// <param name="descriptionColor">The markup that colors the description, such as "&lt;color=#b3a891ff&gt;".</param>
-        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor)
+        /// <param name="shiftTarget">Where a Shift+click sends it ("the stash"); empty for nowhere.</param>
+        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor, string shiftTarget = "")
         {
             text.Clear();
             if (!_assets.TryGetItem(item.Id, out var asset))
@@ -73,7 +107,7 @@ namespace Pit.UI.Common
 
             AddLine(text, asset.Rarity.ToString());
             AddLine(text, asset.Kind == ItemKind.Equipment ? $"Equipment: {WordsFor(asset.Equipment)}" : WordsFor(asset.Kind));
-            if (default(EquipmentFit).IsMain(asset.Equipment))
+            if (default(EquipmentFit).HasRank(asset.Kind, asset.Equipment))
             {
                 AddLine(text, $"Rank {asset.Rank}");
             }
@@ -97,6 +131,10 @@ namespace Pit.UI.Common
 
             AddLine(text, $"Price {asset.Price}");
             AddHints(text, asset, item.Place);
+            if (shiftTarget.Length > 0)
+            {
+                AddLine(text, "Shift+click: to ").Append(shiftTarget);
+            }
         }
 
         private void AddStats(StringBuilder text, ItemAsset asset, int level)
@@ -142,7 +180,7 @@ namespace Pit.UI.Common
             {
                 AddLine(text, "Right click: take off");
             }
-            else if (asset.Kind == ItemKind.Equipment)
+            else if (asset.Kind == ItemKind.Equipment && place != ItemPlace.Stash)
             {
                 AddLine(text, "Right click: equip");
             }

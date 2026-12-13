@@ -9,8 +9,9 @@ using Unity.Entities;
 namespace Pit.UI.Enhancing
 {
     /// <summary>
-    /// A character's enhancement window: an item and a scroll are dragged into its places, or the scroll is picked from
-    /// the bag's, and Enhance sends one attempt, after a question when it could break the item. Until a tick has handled
+    /// A character's enhancement window, or the stash's (keyed by the stash's entity, its items and scrolls the stash's):
+    /// an item and a scroll are dragged into its places, or the scroll is picked from the bag's (the stash's), and Enhance
+    /// sends one attempt, after a question when it could break the item. Until a tick has handled
     /// it nothing more is sent and the places stay; then the line tells how it ended. An item or a scroll that is no
     /// longer where it was seen leaves its place.
     /// </summary>
@@ -279,7 +280,7 @@ namespace Pit.UI.Enhancing
 
                 if (payload.Character != _window.Character)
                 {
-                    return "Only this character's own items go here.";
+                    return _window._reader.OthersRefusal;
                 }
 
                 var item = _window._assets.TryGetItem(payload.ItemId, out var asset) ? asset : null;

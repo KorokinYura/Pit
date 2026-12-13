@@ -10,7 +10,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
     /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
-    /// each kind has its own lookup; the hub's villagers are listed. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
+    /// each kind has its own lookup; the hub's villagers and shop are listed. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
     /// of their keys.
     /// </summary>
     public sealed class ContentAssetIndex
@@ -67,6 +67,7 @@ namespace Pit.Presentation
                     case LocationAsset location:
                         Add(_locations, location, "location");
                         AddVillagers(location);
+                        AddShop(location);
                         break;
                     case AppearanceAsset appearance:
                         AddAppearance(appearance);
@@ -84,11 +85,20 @@ namespace Pit.Presentation
         /// </summary>
         public IReadOnlyList<VillagerAsset> HubVillagers => _hubVillagers;
 
+        /// <summary>
+        /// The shop the hub's shop building opens (its location asset's <see cref="LocationAsset.Shop"/>); null for content
+        /// without a hub or a hub without one.
+        /// </summary>
+        public ShopAsset? HubShop { get; private set; }
+
         public bool TryGetClass(ContentId id, [MaybeNullWhen(false)] out ClassAsset asset) => _classes.TryGetValue(id, out asset);
 
         public bool TryGetEnemy(ContentId id, [MaybeNullWhen(false)] out EnemyAsset asset) => _enemies.TryGetValue(id, out asset);
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
+
+        /// <summary>Every item's id, in no order.</summary>
+        public IReadOnlyCollection<ContentId> ItemIds => _items.Keys;
 
         public bool TryGetSkill(ContentId id, [MaybeNullWhen(false)] out SkillAsset asset) => _skills.TryGetValue(id, out asset);
 
@@ -201,6 +211,15 @@ namespace Pit.Presentation
                 }
 
                 _hubVillagers.Add(villager);
+            }
+        }
+
+        private void AddShop(LocationAsset location)
+        {
+            // Unity's null check: it also catches a reference to a deleted asset.
+            if (location.IsHub && location.Shop != null)
+            {
+                HubShop = location.Shop;
             }
         }
 

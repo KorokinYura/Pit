@@ -20,7 +20,9 @@ using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Shop;
 using Pit.UI.Skills;
+using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
@@ -75,11 +77,15 @@ namespace Pit.Tests.Support
                 HealEdits = new HealThresholdEdits(CharacterOrders);
                 SearchEdits = new SearchRadiusEdits(CharacterOrders);
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
+                Stash = new StashReader(Sim.World);
+                Rejections = new Rejections(Sim.World, Clock);
+                StashOrder = new StashOrder(Assets);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
                 if (hasWindows)
                 {
                     Ui.UseShippedWindows();
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateEnhancementFactory() };
+                    // The enhancement window last: without it the others are shipped.
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -147,6 +153,8 @@ namespace Pit.Tests.Support
 
         public RecordingItemSender Items { get; } = new RecordingItemSender();
 
+        public RecordingShopSender Shops { get; } = new RecordingShopSender();
+
         public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
 
         public HealThresholdEdits HealEdits { get; } = null!;
@@ -154,6 +162,14 @@ namespace Pit.Tests.Support
         public SearchRadiusEdits SearchEdits { get; } = null!;
 
         public EnhancementChoice Choice { get; } = new EnhancementChoice();
+
+        /// <summary>The stash's one read, which the stash window and the stash's enhancement window share.</summary>
+        public StashReader Stash { get; } = null!;
+
+        public StashOrder StashOrder { get; } = null!;
+
+        /// <summary>Why commands were refused; the inventory says its own refusals there too. Synced by a stage with a bar.</summary>
+        public Rejections Rejections { get; } = null!;
 
         /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
         public ItemOrders ItemOrders { get; private set; } = null!;
@@ -232,12 +248,22 @@ namespace Pit.Tests.Support
         {
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
-            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice);
+            return new InventoryWindowFactory(Sim.World, Roster, new HandOverReach(Sim.World), Clock, styler, _rig.Config, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, ItemOrders, Choice, Stash, Rejections, Controls);
         }
 
         private EnhancementWindowFactory CreateEnhancementFactory()
         {
-            return new EnhancementWindowFactory(Sim.World, Roster, Clock, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Drag, Parts.Confirm, ItemOrders, Choice);
+            return new EnhancementWindowFactory(Sim.World, Roster, Clock, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Drag, Parts.Confirm, ItemOrders, Choice, Stash);
+        }
+
+        private StashWindowFactory CreateStashFactory()
+        {
+            return new StashWindowFactory(Stash, StashOrder, Watched, Selection, Roster, ItemOrders, Assets, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Drag, Parts.Card, Choice, Controls);
+        }
+
+        private ShopWindowFactory CreateShopFactory()
+        {
+            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, Watched, Selection, Roster, Shops, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()
@@ -290,6 +316,7 @@ namespace Pit.Tests.Support
             }
 
             Windows?.Dispose();
+            StashOrder?.Dispose();
             Ui?.Dispose();
             _bodies?.Dispose();
             _rig?.Dispose();

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Pit.Presentation;
+using Pit.Sim.Items;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -12,8 +13,11 @@ namespace Pit.UI.Windowing
     /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
     /// closes one. A global window closes the open global one; a character window opens once per character. Every window
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
-    /// of and below the newest open window of a character; the enhancement window beside its character's inventory; a
-    /// first place keeps the window above the bottom bar when it fits there.
+    /// of and below the newest open window of a character; the enhancement window beside its character's inventory; the
+    /// stash window at its first place (UiConfig.StashFirstPlace); the stash's own windows (keyed by the stash's entity:
+    /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
+    /// open; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
+    /// own windows close with the stash window.
     /// A closed window's view goes back, hidden, to its id's pool, and the next opening of the id takes it: it is made and
     /// prepared once (<see cref="IWindowFactory.Prepare"/>) and forgets each opening before the next (<see cref="IViewReset"/>).
     /// </summary>
@@ -288,10 +292,14 @@ namespace Pit.UI.Windowing
             }
             else
             {
-                int inventory = window.Id == WindowId.Enhancement ? IndexOf(WindowId.Inventory, window.Character) : -1;
-                if (inventory >= 0)
+                int beside = BesideOf(window);
+                if (beside >= 0)
                 {
-                    PutBeside(view.Rect, _open[inventory].View.Rect);
+                    PutBeside(view.Rect, _open[beside].View.Rect);
+                }
+                else if (window.Id == WindowId.Stash)
+                {
+                    PutAt(view.Rect, _config.StashFirstPlace);
                 }
                 else if (window.Kind == WindowKind.Character)
                 {
@@ -304,19 +312,65 @@ namespace Pit.UI.Windowing
             return drag;
         }
 
+        /// <summary>
+        /// The open window a new one opens beside: an enhancement window's character's inventory; the stash window for the
+        /// stash's own window, and for a character's window while no other character's window is open. -1 for none.
+        /// </summary>
+        private int BesideOf(IWindow window)
+        {
+            int inventory = window.Id == WindowId.Enhancement ? IndexOf(WindowId.Inventory, window.Character) : -1;
+            if (inventory >= 0 || window.Kind != WindowKind.Character)
+            {
+                return inventory;
+            }
+
+            int stash = IndexOf(WindowId.Stash, Entity.Null);
+            if (stash < 0 || IsStash(window.Character))
+            {
+                return stash;
+            }
+
+            foreach (var open in _open)
+            {
+                if (open.Window.Kind == WindowKind.Character && !IsStash(open.Window.Character))
+                {
+                    return -1;
+                }
+            }
+
+            return stash;
+        }
+
+        /// <summary>Whether a window's key is the stash's entity: the window belongs to the stash window.</summary>
+        private bool IsStash(Entity owner)
+        {
+            var entityManager = _world.EntityManager;
+            return owner != Entity.Null && entityManager.Exists(owner) && entityManager.HasComponent<SharedStash>(owner);
+        }
+
+        /// <summary>Puts a window's top left corner this far right of and below the screen's top left corner.</summary>
+        private void PutAt(RectTransform window, Vector2 place)
+        {
+            var screen = _layer.rect;
+            window.anchoredPosition += new Vector2(screen.xMin + place.x, screen.yMax - place.y) - TopLeftOf(window);
+        }
+
         /// <summary>The bottom bar's height: the top of the strip along the screen's bottom that a first place keeps clear.</summary>
         private float BarHeight()
         {
             return ((RectTransform)_config.BottomBarPrefab.transform).rect.height;
         }
 
-        /// <summary>Puts a new window a step right of and below the top left corner of the character window opened last, if any is open.</summary>
+        /// <summary>
+        /// Puts a new window a step right of and below the top left corner of the character window opened last, if any is
+        /// open; a window of the stash's is no character's and is skipped.
+        /// </summary>
         private void Cascade(RectTransform window)
         {
             int newest = -1;
             for (int i = 0; i < _open.Count; i++)
             {
-                if (_open[i].Window.Kind == WindowKind.Character && (newest < 0 || _open[i].Order > _open[newest].Order))
+                if (_open[i].Window.Kind == WindowKind.Character && !IsStash(_open[i].Window.Character) && (newest < 0 || _open[i].Order > _open[newest].Order))
                 {
                     newest = i;
                 }
@@ -390,6 +444,23 @@ namespace Pit.UI.Windowing
             if (closed.View != null)
             {
                 _pools[closed.Window.Id].Release(closed.View);
+            }
+
+            if (closed.Window.Id == WindowId.Stash)
+            {
+                CloseStashOwn();
+            }
+        }
+
+        /// <summary>The stash's own windows go with it; out of the list first, so a close from inside a close finds each once.</summary>
+        private void CloseStashOwn()
+        {
+            for (int i = _open.Count - 1; i >= 0; i--)
+            {
+                if (i < _open.Count && IsStash(_open[i].Window.Character))
+                {
+                    CloseAt(i);
+                }
             }
         }
 

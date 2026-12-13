@@ -148,6 +148,16 @@ namespace Pit.UI
         [Min(0)]
         public int TabLift = 1;
 
+        [Header("Stash window")]
+        [Tooltip("The stash grid's slots in a row (manifest stash.columns); the window's prefab is laid out for it.")]
+        [Min(1)]
+        public int StashColumns = 9;
+        [Tooltip("The stash grid's rows shown at once, scrolled by whole rows (manifest stash.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int StashRows = 9;
+        [Tooltip("Where the stash window first opens: its top left corner from the canvas's top left, right of the group panel and under the top bar (manifest stash.firstPlace).")]
+        public Vector2 StashFirstPlace;
+
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]

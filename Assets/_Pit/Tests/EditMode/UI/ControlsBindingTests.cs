@@ -65,6 +65,18 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>Shift is a held button on both keys, which a click asks about (decision 11).</summary>
+        [Test]
+        public void Shift_BoundToBothShiftKeys_AHeldButton()
+        {
+            foreach (var asset in _assets)
+            {
+                var shift = asset.FindAction("Ui/Shift", throwIfNotFound: true);
+                Assert.That(shift.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "Ui/Shift"), Is.EquivalentTo(new[] { "<Keyboard>/leftShift", "<Keyboard>/rightShift" }));
+            }
+        }
+
         private string[] PathsOf(InputActionAsset asset, string action)
         {
             return asset.FindAction(action, throwIfNotFound: true).bindings.Select(binding => binding.path).ToArray();

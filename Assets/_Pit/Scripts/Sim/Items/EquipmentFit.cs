@@ -9,6 +9,12 @@ namespace Pit.Sim.Items
     /// </summary>
     public struct EquipmentFit
     {
+        /// <summary>Whether an item has a rank: main-slot equipment only (see <see cref="IsMain"/>).</summary>
+        public bool HasRank(ItemKind kind, EquipmentType type)
+        {
+            return kind == ItemKind.Equipment && IsMain(type);
+        }
+
         /// <summary>
         /// Main slots are the ones drawn on the character: weapons, shields, armor pieces and the cloak. Only they have
         /// ranks and scroll enhancement; jewelry only adds stats.
