@@ -1,3 +1,4 @@
+using Pit.Presentation.Map;
 using Pit.Presentation.Units;
 using Unity.Entities;
 using UnityEngine;
@@ -7,7 +8,9 @@ namespace Pit.Presentation.Follow
     /// <summary>
     /// Points the follow camera: moves <see cref="PresentationScene.CameraTarget"/> to the selected character's drawn view
     /// (with nothing selected it stays where it is) and sets the zoom, the follow camera's orthographic size. A pan
-    /// frees the camera from the selection until <see cref="Follow"/> or another character is selected.
+    /// frees the camera from the selection until <see cref="Follow"/> or another character is selected. Entering the hub
+    /// view moves the target to the hub's entry (the village gate) and frees it: in the hub it never follows (a selection
+    /// change or Follow does nothing) and only pans; leaving the hub view for a location follows again.
     /// </summary>
     public sealed class CameraRig
     {
@@ -15,14 +18,19 @@ namespace Pit.Presentation.Follow
         private readonly PresentationConfig _config;
         private readonly Selection _selection;
         private readonly UnitViews _units;
+        private readonly WatchedLocation _watched;
+        private readonly IsoProjection _projection;
         private Entity _followed;
+        private bool _isInHub;
 
-        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units)
+        public CameraRig(PresentationScene scene, PresentationConfig config, Selection selection, UnitViews units, WatchedLocation watched, IsoProjection projection)
         {
             _scene = scene;
             _config = config;
             _selection = selection;
             _units = units;
+            _watched = watched;
+            _projection = projection;
             SetZoom(config.DefaultZoom);
         }
 
@@ -41,6 +49,25 @@ namespace Pit.Presentation.Follow
         /// </summary>
         public void Sync()
         {
+            if (_watched.Changed && _watched.IsHub && !_isInHub)
+            {
+                MoveTo(_scene.ViewRoot.TransformPoint(_projection.ToView(_watched.Entry)));
+                IsFollowing = false;
+            }
+            else if (!_watched.IsHub && _isInHub)
+            {
+                // Back from the hub view: the selection is followed again.
+                IsFollowing = true;
+            }
+
+            _isInHub = _watched.IsHub;
+            if (_isInHub)
+            {
+                // Nothing is followed in the village; a selection made there isn't a change once it is left.
+                _followed = _selection.Selected;
+                return;
+            }
+
             if (_selection.Selected != _followed)
             {
                 _followed = _selection.Selected;
@@ -72,17 +99,18 @@ namespace Pit.Presentation.Follow
             float worldPerPixel = 2f * camera.orthographicSize / camera.pixelHeight;
             var view = camera.transform;
             var worldDelta = (view.right * screenDelta.x + view.up * screenDelta.y) * worldPerPixel;
-            var targetDelta = -worldDelta * _config.PanSpeed;
-            var target = _scene.CameraTarget;
-            target.position += targetDelta;
-            // Moves the follow camera with the target at once, so the composer's damping doesn't trail the drag.
-            _scene.FollowCamera.OnTargetObjectWarped(target, targetDelta);
+            MoveTo(_scene.CameraTarget.position - worldDelta * _config.PanSpeed);
             IsFollowing = false;
         }
 
-        /// <summary>Follows the selected character again.</summary>
+        /// <summary>Follows the selected character again; nothing in the hub view.</summary>
         public void Follow()
         {
+            if (_watched.IsHub)
+            {
+                return;
+            }
+
             IsFollowing = true;
         }
 
@@ -90,6 +118,15 @@ namespace Pit.Presentation.Follow
         public void Zoom(float steps)
         {
             SetZoom(CurrentZoom + steps * _config.ZoomStep);
+        }
+
+        /// <summary>Moves the target, and the follow camera with it at once, so the composer's damping doesn't trail it.</summary>
+        private void MoveTo(Vector3 position)
+        {
+            var target = _scene.CameraTarget;
+            var delta = position - target.position;
+            target.position = position;
+            _scene.FollowCamera.OnTargetObjectWarped(target, delta);
         }
 
         private void SetZoom(float size)

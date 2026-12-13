@@ -10,6 +10,7 @@ using Pit.UI.Inventory;
 using Pit.UI.Skills;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
+using Pit.UI.Village;
 using Pit.UI.Windowing;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,7 +23,8 @@ namespace Pit.UI
     /// <summary>
     /// Registers the UI: its config, the scene's canvas, the window layer, the bottom bar, the group panel and the top bar, driven by
     /// <see cref="UiLoop"/>. Install it after PresentationInstaller: late tickables run in registration order, and the UI
-    /// reads what the presentation of the same frame settled. A window's <see cref="IWindowFactory"/> is registered here.
+    /// reads what the presentation of the same frame settled. A window's <see cref="IWindowFactory"/> is registered here, and
+    /// the village's buildings open their windows through <see cref="BuildingWindows"/>, added to presentation's openers.
     /// </summary>
     public sealed class UiInstaller : IInstaller
     {
@@ -77,6 +79,10 @@ namespace Pit.UI
             builder.Register<GroupPanelController>(Lifetime.Singleton);
             builder.Register(CreateTopBar, Lifetime.Singleton);
             builder.Register<TopBarController>(Lifetime.Singleton);
+            builder.Register<BuildingWindows>(Lifetime.Singleton);
+            builder.Register(CreateBuildingTip, Lifetime.Singleton);
+            // Presentation is built without the UI too (the DevTools scene, its tests), so the UI adds its opener to it.
+            builder.RegisterBuildCallback(resolver => resolver.Resolve<BuildingOpeners>().Add(resolver.Resolve<BuildingWindows>()));
             builder.RegisterEntryPoint<UiLoop>();
         }
 
@@ -125,6 +131,15 @@ namespace Pit.UI
             panel.transform.SetAsFirstSibling();
             panel.Attach(_config, resolver.Resolve<ContentAssetIndex>(), resolver.Resolve<ContentFacts>(), resolver.Resolve<Tooltip>(), ((RectTransform)bar.transform).rect.height);
             return panel;
+        }
+
+        /// <summary>The building's name at the pointer, owned by an empty rect of its own on the canvas (it takes no pointer).</summary>
+        private BuildingTip CreateBuildingTip(IObjectResolver resolver)
+        {
+            var owner = new GameObject("BuildingTip", typeof(RectTransform));
+            owner.layer = _canvas.gameObject.layer;
+            owner.transform.SetParent(_canvas.transform, false);
+            return new BuildingTip(resolver.Resolve<HoveredBuilding>(), resolver.Resolve<Tooltip>(), _config, (RectTransform)owner.transform);
         }
 
         private TopBarView CreateTopBar(IObjectResolver resolver)

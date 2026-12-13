@@ -261,6 +261,17 @@ namespace Pit.Tests.PlayMode
             return FrameSplit("worst frame", FrameMs.IndexOf(FrameMs.Max()));
         }
 
+        /// <summary>The named markers' times in the slowest measured frame, as "name ms" ("none" for a marker not recorded).</summary>
+        public string WorstFrameMarkers(params string[] names)
+        {
+            int worst = FrameMs.IndexOf(FrameMs.Max());
+            return string.Join(", ", names.Select(name =>
+            {
+                int marker = _markers.FindIndex(recorded => recorded.Name == name);
+                return marker < 0 ? $"{name} none" : $"{name} {MarkerMs(worst, marker):F2}";
+            }));
+        }
+
         /// <summary>The same for the slowest measured frame the simulation ticked in.</summary>
         public string SlowestTickFrameSplit()
         {

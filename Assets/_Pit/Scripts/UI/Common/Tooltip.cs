@@ -27,6 +27,8 @@ namespace Pit.UI.Common
         private bool _hasText;
         private bool _isSilent;
         private RectTransform? _quiet;
+        // The canvas it is drawn on, found at the first tooltip at the pointer.
+        private Canvas? _canvas;
 
         /// <summary>What the pointer rests on, by the last who showed something about it; also while it shows nothing.</summary>
         public RectTransform? Hovered { get; private set; }
@@ -124,6 +126,37 @@ namespace Pit.UI.Common
             bool isRight = right + width <= ((RectTransform)transform.parent).rect.width;
             PlaceBelowTop(about, isRight ? right : CornerOf(about, TopLeft).x - _config.TooltipGap - width);
             Appear();
+        }
+
+        /// <summary>
+        /// Shows a name at the pointer, for something that is no rect of the canvas (a building of the village): its top left
+        /// <see cref="UiConfig.PointerTipOffset"/> right of and below the screen point, whole on the canvas.
+        /// <paramref name="owner"/> stands for what is hovered, so another's tooltip is never taken for this one's.
+        /// </summary>
+        public void ShowAt(RectTransform owner, Vector2 screenPoint, string name)
+        {
+            Write(owner, name, _config.DigitColor, _text.Clear());
+            MoveTo(owner, screenPoint);
+            Appear();
+        }
+
+        /// <summary>Moves the tooltip shown at the pointer to a new screen point, only while <paramref name="owner"/> shows it (else nothing).</summary>
+        public void MoveTo(RectTransform owner, Vector2 screenPoint)
+        {
+            if (Hovered != owner)
+            {
+                return;
+            }
+
+            if (_canvas == null)
+            {
+                _canvas = GetComponentInParent<Canvas>();
+            }
+
+            // Screen pixels to canvas units, from the canvas's bottom left (the canvas is scaled by a whole number).
+            var pointer = screenPoint / _canvas.scaleFactor;
+            float height = ((RectTransform)transform).rect.height;
+            Place(new Vector2(pointer.x + _config.PointerTipOffset.x, pointer.y - _config.PointerTipOffset.y - height));
         }
 
         /// <summary>The pointer rests on something with nothing to say for now.</summary>

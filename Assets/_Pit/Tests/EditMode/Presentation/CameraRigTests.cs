@@ -2,6 +2,7 @@ using NUnit.Framework;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Units;
+using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -15,6 +16,7 @@ namespace Pit.Tests.Presentation
         private PresentationRig _rig = null!;
         private WatchedLocation _watched = null!;
         private TickClock _clock = null!;
+        private IsoProjection _projection = null!;
         private UnitViews _units = null!;
         private Bodies _bodies = null!;
         private Selection _selection = null!;
@@ -33,10 +35,10 @@ namespace Pit.Tests.Presentation
             _rig.Scene.ViewRoot.localScale = new Vector3(2f, 2f, 1f);
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
-            var projection = new IsoProjection(_rig.Scene);
-            _units = _rig.CreateUnitViews(_sim, _watched, _clock, projection, out _bodies);
+            _projection = new IsoProjection(_rig.Scene);
+            _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched);
-            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
+            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
             _hero = _sim.Hire("hero", "warrior");
             var group = _sim.CreateGroup(_hero);
             _sim.SendGroup(group, "field");
@@ -75,12 +77,52 @@ namespace Pit.Tests.Presentation
             var followed = _rig.Scene.CameraTarget.position;
             Assert.That(_selection.Selected, Is.EqualTo(_hero), "precondition: the hero is selected");
 
-            _sim.Observe(Entity.Null);
+            // The lone hero dies in the field: the watch stays on it, with nobody to select.
+            _sim.RequestDamage(_hero, 100000);
             _sim.Tick();
             Draw(alpha: 1f);
 
             Assert.That(_selection.Selected, Is.EqualTo(Entity.Null));
             Assert.That(_rig.Scene.CameraTarget.position, Is.EqualTo(followed));
+        }
+
+        [Test]
+        public void EnterHubView_CameraAtEntry_NotFollowing()
+        {
+            _sim.Tick();
+            Draw(alpha: 1f);
+            Assert.That(_camera.IsFollowing, Is.True, "precondition: following the hero in the field");
+
+            _sim.Observe(Entity.Null);
+            _sim.Tick();
+            Draw(alpha: 1f);
+
+            Assert.That(_watched.IsHub, Is.True, "precondition: the hub view");
+            AssertTargetAtHubEntry();
+            Assert.That(_camera.IsFollowing, Is.False, "the camera is free in the village");
+
+            _camera.Follow();
+            Draw(alpha: 1f);
+
+            Assert.That(_camera.IsFollowing, Is.False, "Follow does nothing in the village");
+            AssertTargetAtHubEntry();
+        }
+
+        [Test]
+        public void HubView_SelectionChange_DoesNotFollow()
+        {
+            var resting = _sim.Hire("resting", "warrior");
+            _sim.Observe(Entity.Null);
+            _sim.Tick();
+            Draw(alpha: 1f);
+            _camera.Pan(new Vector2(40f, -20f));
+            var panned = _rig.Scene.CameraTarget.position;
+
+            Assert.That(_selection.TrySelect(resting), Is.True, "precondition: a character in the hub is selected");
+            Draw(alpha: 1f);
+
+            Assert.That(_camera.IsFollowing, Is.False);
+            Assert.That(_rig.Scene.CameraTarget.position, Is.EqualTo(panned), "the camera stays where the player put it");
         }
 
         [Test]
@@ -185,6 +227,24 @@ namespace Pit.Tests.Presentation
             Assert.That(_units.TryGetViewPosition(unit, out var viewPosition), Is.True);
             var expected = _rig.Scene.ViewRoot.TransformPoint(viewPosition);
             Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, view at {expected}");
+        }
+
+        /// <summary>The hub's entry, where a group stands when it comes back, under the camera.</summary>
+        private void AssertTargetAtHubEntry()
+        {
+            using var query = _sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            ref var locations = ref query.GetSingleton<ContentDatabase>().Blob.Value.Locations;
+            var entry = float2.zero;
+            for (int i = 0; i < locations.Length; i++)
+            {
+                if (locations[i].IsHub)
+                {
+                    entry = locations[i].EntryPosition;
+                }
+            }
+
+            var expected = _rig.Scene.ViewRoot.TransformPoint(_projection.ToView(entry));
+            Assert.That(Vector3.Distance(_rig.Scene.CameraTarget.position, expected), Is.LessThan(1e-4f), $"target at {_rig.Scene.CameraTarget.position}, the hub's entry at {expected}");
         }
 
         /// <summary>One frame in the loop's order, at a fixed alpha of the newest tick.</summary>

@@ -2,12 +2,16 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using Pit.Sim.AI;
 using Pit.Sim.Combat;
 using Pit.Sim.Content;
@@ -149,6 +153,16 @@ namespace Pit.Tests.Presentation
             Assert.That(RunWatchedField(withReads: true, readsSettings: true, hasHubGroup: true), Is.EqualTo(RunWatchedField(withReads: false, hasHubGroup: true)));
         }
 
+        /// <summary>
+        /// The hub view draws the village, the pointer rests on the tavern every frame (it lights up and is named) and clicks
+        /// it once, while a group fights in the field: nothing changes.
+        /// </summary>
+        [Test]
+        public void HubViewFrame_LeavesStateHash()
+        {
+            Assert.That(RunHubView(withReads: true), Is.EqualTo(RunHubView(withReads: false)));
+        }
+
         [Test]
         public void RosterRead_BumpsNoChangeVersion()
         {
@@ -238,6 +252,78 @@ namespace Pit.Tests.Presentation
         /// A warrior on autobattle in the watched field; with reads, the whole presentation loop, the UI loop and the debug panel's
         /// reads run after every tick. The state hash at the end.
         /// </summary>
+        private ulong RunHubView(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var orders = container.Resolve<PlayerOrders>();
+            var hero = sim.Hire("hero", "warrior");
+            var group = sim.CreateGroup(hero);
+            sim.SendGroup(group, "field");
+            sim.CreateGroup(sim.Hire("resting", "warrior"));
+            sim.Observe(Entity.Null);
+            var tavern = Vector2.zero;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                if (tick > 0)
+                {
+                    // Sampled in Update, before the frame's loops.
+                    orders.Hover(tavern);
+                }
+
+                if (tick == 2)
+                {
+                    orders.Click(tavern);
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    tavern = TavernOnScreen(container.Resolve<MapView>().Instance!, rig);
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
+                Assert.That(container.Resolve<HoveredBuilding>().Kind, Is.EqualTo(BuildingKind.Tavern), "the tavern was hovered");
+                Assert.That(container.Resolve<BuildingHover>().Writes, Is.GreaterThan(0), "and lit");
+                Assert.That(container.Resolve<Tooltip>().gameObject.activeSelf, Is.True, "and named");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>The screen point of the middle of a tavern strip on the drawn village.</summary>
+        private Vector2 TavernOnScreen(LocationMap map, PresentationRig rig)
+        {
+            foreach (var cell in map.Walls.cellBounds.allPositionsWithin)
+            {
+                // Unity's null check: a block's missing sprite is no strip.
+                if (map.Walls.GetTile(cell) is MapTile { Building: BuildingKind.Tavern } tile && tile.sprite != null)
+                {
+                    return rig.Scene.Camera.WorldToScreenPoint(map.Walls.GetCellCenterWorld(cell) + tile.sprite.bounds.center);
+                }
+            }
+
+            Assert.Fail("no tavern drawn");
+            return default;
+        }
+
         private ulong RunWatchedField(bool withReads, bool killsMember = false, bool isManual = false, bool readsLocations = false, bool readsPanel = false, bool readsWindow = false, bool readsSettings = false, bool hasHubGroup = false, bool hasEffect = false, bool readsInventory = false, bool readsSkillsAndStats = false, bool readsEnhancement = false, bool readsHandOver = false)
         {
             using var sim = new SimTestWorld(seed: 3);

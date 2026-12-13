@@ -31,7 +31,7 @@ namespace Pit.Tests.Authoring
         {
             var map = _maps.Create(new int2(5, 3));
 
-            var cells = new MapReader().Read(map, "field", _noZones);
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.Size, Is.EqualTo(new int2(5, 3)));
             Assert.That(cells.BlockedCells, Is.Empty);
@@ -42,7 +42,7 @@ namespace Pit.Tests.Authoring
         {
             var map = _maps.Create(new int2(6, 4), new int2(3, 2), new int2(1, 2), new int2(5, 0));
 
-            var cells = new MapReader().Read(map, "field", _noZones);
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.Size, Is.EqualTo(new int2(6, 4)));
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(5, 0), new int2(1, 2), new int2(3, 2) }), "row by row, y then x, whatever the paint order");
@@ -54,7 +54,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(6, 4));
             _maps.Paint(map.Walls, new int2(0, 0), _maps.CreateTile("tree_tile", MapLayer.Walls, 144));
 
-            var cells = new MapReader().Read(map, "field", _noZones);
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(0, 0) }), "a prop wider than a cell, at the map's edge so its crown hangs outside the map, blocks its own cell only: the bake never reads sprite bounds");
         }
@@ -66,7 +66,7 @@ namespace Pit.Tests.Authoring
             _maps.PaintDecor(map, new int2(1, 1));
             _maps.PaintDecor(map, new int2(3, 2));
 
-            var cells = new MapReader().Read(map, "field", _noZones);
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.Size, Is.EqualTo(new int2(4, 3)));
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(3, 2) }), "a bush is drawn, never blocks; the wall under decor still blocks");
@@ -78,7 +78,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(4, 4));
             map.Ground.SetTile(new UnityEngine.Vector3Int(2, 1, 0), null);
 
-            var cells = new MapReader().Read(map, "field", _noZones);
+            var cells = new MapReader().Read(map, "field", _noZones, isHub: false);
 
             Assert.That(cells.Size, Is.EqualTo(new int2(4, 4)));
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(2, 1) }));
@@ -92,8 +92,8 @@ namespace Pit.Tests.Authoring
             var wallMap = _maps.Create(new int2(4, 4));
             _maps.PaintWall(wallMap, new int2(1, -1));
 
-            Assert.That(() => new MapReader().Read(groundMap, "field", _noZones), Throws.TypeOf<ArgumentException>().With.Message.Contains("field"));
-            Assert.That(() => new MapReader().Read(wallMap, "cellar", _noZones), Throws.TypeOf<ArgumentException>().With.Message.Contains("cellar"));
+            Assert.That(() => new MapReader().Read(groundMap, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>().With.Message.Contains("field"));
+            Assert.That(() => new MapReader().Read(wallMap, "cellar", _noZones, isHub: false), Throws.TypeOf<ArgumentException>().With.Message.Contains("cellar"));
         }
 
         [Test]
@@ -101,7 +101,7 @@ namespace Pit.Tests.Authoring
         {
             var map = _maps.CreateEmpty();
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>().With.Message.Contains("'field'"));
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>().With.Message.Contains("'field'"));
         }
 
         [Test]
@@ -112,8 +112,8 @@ namespace Pit.Tests.Authoring
             var zonesUnset = _maps.Create(new int2(4, 4));
             zonesUnset.Zones = null!;
 
-            Assert.That(() => new MapReader().Read(wallsUnset, "field", _noZones), Throws.TypeOf<ArgumentException>().With.Message.Contains("field"));
-            Assert.That(() => new MapReader().Read(zonesUnset, "cellar", _noZones), Throws.TypeOf<ArgumentException>().With.Message.Contains("cellar").And.Message.Contains("Zones"));
+            Assert.That(() => new MapReader().Read(wallsUnset, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>().With.Message.Contains("field"));
+            Assert.That(() => new MapReader().Read(zonesUnset, "cellar", _noZones, isHub: false), Throws.TypeOf<ArgumentException>().With.Message.Contains("cellar").And.Message.Contains("Zones"));
         }
 
         [Test]
@@ -121,7 +121,7 @@ namespace Pit.Tests.Authoring
         {
             var map = _maps.Create(new int2(4, 4), new int2(4, 1));
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(4, 1)").And.Message.Contains("wall_tile").And.Message.Contains("Walls"));
         }
 
@@ -131,7 +131,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(4, 3));
             _maps.PaintDecor(map, new int2(6, 5));
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(6, 5)").And.Message.Contains("bush_tile").And.Message.Contains("Decor"));
         }
 
@@ -141,7 +141,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(12, 12));
             _maps.Paint(map.Ground, new int2(9, 3), _maps.CreateTile("tree_tile", MapLayer.Walls));
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(9, 3)").And.Message.Contains("tree_tile").And.Message.Contains("Ground"));
         }
 
@@ -151,7 +151,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(6, 6));
             _maps.Paint(map.Walls, new int2(2, 4), _maps.CreateTile("road_tile", MapLayer.Ground));
 
-            Assert.That(() => new MapReader().Read(map, "cellar", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "cellar", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'cellar'").And.Message.Contains("(2, 4)").And.Message.Contains("road_tile").And.Message.Contains("Walls"));
         }
 
@@ -164,7 +164,7 @@ namespace Pit.Tests.Authoring
                 var map = _maps.Create(new int2(6, 6));
                 _maps.Paint(tilemap(map), new int2(1, 2), plain);
 
-                Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+                Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                     .With.Message.Contains("'field'").And.Message.Contains("(1, 2)").And.Message.Contains("sprite_tile"), tilemap(map).name);
             }
         }
@@ -175,7 +175,7 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(6, 6), new int2(3, 3));
             map.Ground.SetTile(new UnityEngine.Vector3Int(3, 3, 0), null);
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(3, 3)").And.Message.Contains("wall_tile").And.Message.Contains("Walls"));
         }
 
@@ -186,7 +186,7 @@ namespace Pit.Tests.Authoring
             map.Ground.SetTile(new UnityEngine.Vector3Int(2, 1, 0), null);
             _maps.PaintDecor(map, new int2(2, 1));
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(2, 1)").And.Message.Contains("bush_tile").And.Message.Contains("Decor"));
         }
 
@@ -199,7 +199,7 @@ namespace Pit.Tests.Authoring
             _maps.PaintZone(map, rats, new int2(2, 1), new int2(1, 2), new int2(1, 1));
             _maps.PaintZone(map, wolves, new int2(5, 4));
 
-            var cells = new MapReader().Read(map, "field", new[] { rats, wolves });
+            var cells = new MapReader().Read(map, "field", new[] { rats, wolves }, isHub: false);
 
             Assert.That(cells.ZoneCells.Keys, Is.EquivalentTo(new[] { rats, wolves }));
             Assert.That(cells.ZoneCells[rats], Is.EqualTo(new[] { new int2(1, 1), new int2(2, 1), new int2(1, 2) }), "row by row, y then x, whatever the paint order");
@@ -215,7 +215,7 @@ namespace Pit.Tests.Authoring
             var rats = _maps.CreateZoneTile("zone_01_tile");
             _maps.PaintZone(map, rats, new int2(2, 2), new int2(3, 2));
 
-            var cells = new MapReader().Read(map, "field", new[] { rats });
+            var cells = new MapReader().Read(map, "field", new[] { rats }, isHub: false);
 
             Assert.That(cells.ZoneCells[rats], Is.EqualTo(new[] { new int2(3, 2) }), "a zone painted over a wall keeps only its walkable cells");
             Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(2, 2) }));
@@ -233,9 +233,9 @@ namespace Pit.Tests.Authoring
             var map = _maps.Create(new int2(6, 6));
             _maps.PaintZone(map, rats, new int2(3, 3));
 
-            Assert.That(() => new MapReader().Read(underWallMap, "field", new[] { rats, wolves }), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(underWallMap, "field", new[] { rats, wolves }, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("zone_02_tile"), "painted only under walls");
-            Assert.That(() => new MapReader().Read(map, "field", new[] { rats, unpainted }), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", new[] { rats, unpainted }, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("zone_03_tile"), "not painted at all");
         }
 
@@ -248,7 +248,7 @@ namespace Pit.Tests.Authoring
             _maps.PaintZone(map, rats, new int2(1, 1));
             _maps.PaintZone(map, stray, new int2(4, 1));
 
-            Assert.That(() => new MapReader().Read(map, "field", new[] { rats }), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", new[] { rats }, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(4, 1)").And.Message.Contains("zone_07_tile").And.Message.Contains("Zones"));
         }
 
@@ -261,7 +261,7 @@ namespace Pit.Tests.Authoring
                 var map = _maps.Create(new int2(6, 6));
                 _maps.Paint(tilemap(map), new int2(2, 3), rats);
 
-                Assert.That(() => new MapReader().Read(map, "field", new[] { rats }), Throws.TypeOf<ArgumentException>()
+                Assert.That(() => new MapReader().Read(map, "field", new[] { rats }, isHub: false), Throws.TypeOf<ArgumentException>()
                     .With.Message.Contains("'field'").And.Message.Contains("(2, 3)").And.Message.Contains("zone_01_tile").And.Message.Contains(tilemap(map).name), tilemap(map).name);
             }
         }
@@ -274,9 +274,9 @@ namespace Pit.Tests.Authoring
             var plainMap = _maps.Create(new int2(6, 6));
             _maps.Paint(plainMap.Zones, new int2(3, 1), _maps.CreatePlainTile("sprite_tile"));
 
-            Assert.That(() => new MapReader().Read(map, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(map, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(3, 1)").And.Message.Contains("floor_tile").And.Message.Contains("Zones"));
-            Assert.That(() => new MapReader().Read(plainMap, "field", _noZones), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(plainMap, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(3, 1)").And.Message.Contains("sprite_tile"));
         }
 
@@ -290,10 +290,129 @@ namespace Pit.Tests.Authoring
             var outsideMap = _maps.Create(new int2(6, 6));
             _maps.PaintZone(outsideMap, rats, new int2(1, 1), new int2(7, 2));
 
-            Assert.That(() => new MapReader().Read(holeMap, "field", new[] { rats }), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(holeMap, "field", new[] { rats }, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(3, 3)").And.Message.Contains("zone_01_tile").And.Message.Contains("Zones"));
-            Assert.That(() => new MapReader().Read(outsideMap, "field", new[] { rats }), Throws.TypeOf<ArgumentException>()
+            Assert.That(() => new MapReader().Read(outsideMap, "field", new[] { rats }, isHub: false), Throws.TypeOf<ArgumentException>()
                 .With.Message.Contains("'field'").And.Message.Contains("(7, 2)").And.Message.Contains("zone_01_tile").And.Message.Contains("Zones"));
+        }
+
+        [Test]
+        public void Read_WalkSpot_NotAZone()
+        {
+            var map = _maps.Create(new int2(6, 6), new int2(4, 4));
+            var spot = WalkSpotTile();
+            _maps.Paint(map.Zones, new int2(1, 2), spot);
+            _maps.Paint(map.Zones, new int2(3, 3), spot);
+
+            var cells = new MapReader().Read(map, "hub", _noZones, isHub: true);
+
+            Assert.That(cells.ZoneCells, Is.Empty, "a walk spot is no spawn zone, and the hub names none");
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(4, 4) }), "a spot blocks nothing");
+        }
+
+        [Test]
+        public void Read_WalkSpotOnBlockedCell_Throws()
+        {
+            var spot = WalkSpotTile();
+            var wallMap = _maps.Create(new int2(6, 6), new int2(2, 1));
+            _maps.Paint(wallMap.Zones, new int2(2, 1), spot);
+
+            Assert.That(() => new MapReader().Read(wallMap, "hub", _noZones, isHub: true), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'hub'").And.Message.Contains("(2, 1)").And.Message.Contains("walk_spot_tile").And.Message.Contains("blocked"));
+        }
+
+        [Test]
+        public void Read_WalkSpotOrBuildingTileOutsideHub_Throws()
+        {
+            var spotMap = _maps.Create(new int2(6, 6));
+            _maps.Paint(spotMap.Zones, new int2(3, 2), WalkSpotTile());
+            var stripMap = _maps.Create(new int2(6, 6));
+            var strip = Strip("tavern_s03_tile", BuildingKind.Tavern);
+            _maps.Paint(stripMap.Walls, new int2(4, 1), strip);
+            var plainMap = _maps.Create(new int2(6, 6));
+            var house = _maps.CreateTile("house_a_s02_tile", MapLayer.Walls, 32);
+            _maps.Paint(plainMap.Walls, new int2(4, 1), house);
+
+            Assert.That(() => new MapReader().Read(spotMap, "field", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'field'").And.Message.Contains("(3, 2)").And.Message.Contains("walk_spot_tile").And.Message.Contains("only on the hub's map"));
+            Assert.That(() => new MapReader().Read(stripMap, "cellar", _noZones, isHub: false), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'cellar'").And.Message.Contains("(4, 1)").And.Message.Contains("tavern_s03_tile"));
+            Assert.That(new MapReader().Read(plainMap, "field", _noZones, isHub: false).BlockedCells, Is.EqualTo(new[] { new int2(4, 1) }), "a plain building may stand anywhere");
+            Assert.That(new MapReader().Read(stripMap, "hub", _noZones, isHub: true).BlockedCells, Is.EqualTo(new[] { new int2(4, 1) }), "the hub takes it");
+        }
+
+        [Test]
+        public void Read_BuildingBlockWithoutSprite_Blocks()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            var block = _maps.CreateTile("building_block_tavern_tile", MapLayer.Walls);
+            block.Building = BuildingKind.Tavern;
+            _maps.Paint(map.Walls, new int2(2, 3), block);
+            _maps.Paint(map.Walls, new int2(3, 3), block);
+
+            var cells = new MapReader().Read(map, "hub", _noZones, isHub: true);
+
+            Assert.That(block.sprite, Is.Null, "precondition: a block has no sprite");
+            Assert.That(cells.BlockedCells, Is.EqualTo(new[] { new int2(2, 3), new int2(3, 3) }));
+        }
+
+        [Test]
+        public void Read_HubSecondBuildingOfAKind_Throws()
+        {
+            var map = _maps.Create(new int2(8, 8));
+            var strip = Strip("shop_s00_tile", BuildingKind.Shop);
+            var block = _maps.CreateTile("building_block_shop_tile", MapLayer.Walls);
+            block.Building = BuildingKind.Shop;
+            var tavern = Strip("tavern_s00_tile", BuildingKind.Tavern);
+            // One shop of a strip and a block, the tavern touching it: one building of each.
+            _maps.Paint(map.Walls, new int2(1, 1), strip);
+            _maps.Paint(map.Walls, new int2(2, 1), block);
+            _maps.Paint(map.Walls, new int2(3, 1), tavern);
+            Assert.That(new MapReader().Read(map, "hub", _noZones, isHub: true).BlockedCells, Has.Count.EqualTo(3), "precondition: one of each");
+
+            _maps.Paint(map.Walls, new int2(5, 4), strip);
+
+            Assert.That(() => new MapReader().Read(map, "hub", _noZones, isHub: true), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'hub'").And.Message.Contains("(5, 4)").And.Message.Contains("shop_s00_tile").And.Message.Contains("second Shop"));
+        }
+
+        [Test]
+        public void Read_HubStripWithKindWithoutHoverSprite_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            var strip = _maps.CreateTile("forge_s01_tile", MapLayer.Walls, 32);
+            strip.Building = BuildingKind.Forge;
+            _maps.Paint(map.Walls, new int2(2, 2), strip);
+
+            Assert.That(() => new MapReader().Read(map, "hub", _noZones, isHub: true), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'hub'").And.Message.Contains("(2, 2)").And.Message.Contains("forge_s01_tile").And.Message.Contains("HoverSprite"));
+        }
+
+        [Test]
+        public void Read_HoverSpriteWithoutKind_Throws()
+        {
+            var map = _maps.Create(new int2(6, 6));
+            var house = Strip("house_a_s00_tile", BuildingKind.None);
+            _maps.Paint(map.Walls, new int2(3, 1), house);
+
+            Assert.That(() => new MapReader().Read(map, "hub", _noZones, isHub: true), Throws.TypeOf<ArgumentException>()
+                .With.Message.Contains("'hub'").And.Message.Contains("(3, 1)").And.Message.Contains("house_a_s00_tile").And.Message.Contains("no Building kind"));
+        }
+
+        /// <summary>A building strip of this kind with a lit copy (any sprite).</summary>
+        private MapTile Strip(string name, BuildingKind kind)
+        {
+            var strip = _maps.CreateTile(name, MapLayer.Walls, 32);
+            strip.Building = kind;
+            strip.HoverSprite = _maps.CreateTile(name + "_lit", MapLayer.Walls, 32).sprite;
+            return strip;
+        }
+
+        private MapTile WalkSpotTile()
+        {
+            var spot = _maps.CreateZoneTile("walk_spot_tile");
+            spot.IsWalkSpot = true;
+            return spot;
         }
     }
 }

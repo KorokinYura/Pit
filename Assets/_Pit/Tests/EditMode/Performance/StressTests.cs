@@ -411,7 +411,7 @@ namespace Pit.Tests.Performance
             sim.Observe(group);
             sim.Tick();
             using var frame = new PresentationFrame(sim, rig);
-            using var fade = new PropFade(frame.Map, frame.Units, frame.Watched, rig.Scene, rig.Config);
+            using var fade = new PropFade(frame.Map, frame.Props, frame.Units, frame.Watched, rig.Config);
             float frameSeconds = 1f / FramesPerSecond;
             int framesPerTick = FramesPerSecond / sim.GetSingleton<SimConfig>().TicksPerSecond;
             float now = 0f;

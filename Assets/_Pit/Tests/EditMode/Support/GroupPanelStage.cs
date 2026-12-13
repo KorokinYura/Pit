@@ -22,6 +22,7 @@ using Pit.UI.Inventory;
 using Pit.UI.Skills;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
+using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -60,8 +61,9 @@ namespace Pit.Tests.Support
                 Clock = new TickClock(Sim.World);
                 Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
                 _rig = new PresentationRig();
-                var units = _rig.CreateUnitViews(Sim, Watched, Clock, new IsoProjection(_rig.Scene), out _bodies);
-                Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units);
+                var projection = new IsoProjection(_rig.Scene);
+                var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
+                Camera = new CameraRig(_rig.Scene, _rig.Config, Selection, units, Watched, projection);
                 Parts = new UiParts(Ui, Assets, Controls);
                 View = Object.Instantiate(Ui.Config.GroupPanelPrefab, Ui.Canvas.transform, false);
                 View.Attach(Ui.Config, Assets, Parts.Facts, Tooltip, BarHeight);
@@ -208,7 +210,15 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts);
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip());
+        }
+
+        /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
+        private BuildingTip CreateBuildingTip()
+        {
+            var owner = new GameObject("BuildingTip", typeof(RectTransform));
+            owner.transform.SetParent(Ui.Canvas.transform, false);
+            return new BuildingTip(new HoveredBuilding(), Parts.Tooltip, Ui.Config, (RectTransform)owner.transform);
         }
 
         /// <summary>The groups window's factory over this world, for a UI's windows.</summary>

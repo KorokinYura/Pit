@@ -1,8 +1,10 @@
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.TopBar;
+using Pit.UI.Village;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -126,6 +128,12 @@ namespace Pit.UI
         public float TooltipTextWidth;
         [Tooltip("The distance to what it stands over.")]
         public float TooltipGap;
+        [Tooltip("A tooltip at the pointer (a building's name in the village): its top left this far right of and below the pointer.")]
+        public Vector2 PointerTipOffset;
+
+        [Header("Village")]
+        [Tooltip("What the interface calls each building with a window, as its tooltip names it.")]
+        public BuildingName[] BuildingNames = new BuildingName[0];
 
         [Header("Windows")]
         [Tooltip("One prefab per window id.")]
@@ -144,6 +152,20 @@ namespace Pit.UI
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]
         public int GroupNameMaxLength;
+
+        /// <summary>A building's name; empty for one without (a test checks every kind has one).</summary>
+        public string NameOf(BuildingKind building)
+        {
+            foreach (var entry in BuildingNames)
+            {
+                if (entry.Building == building)
+                {
+                    return entry.Name;
+                }
+            }
+
+            return "";
+        }
 
         /// <summary>An item slot's background by its rarity.</summary>
         public Color ColorOf(ItemRarity rarity)

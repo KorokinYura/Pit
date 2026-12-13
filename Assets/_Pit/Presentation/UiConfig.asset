@@ -121,6 +121,18 @@ MonoBehaviour:
   TopBarPrefab: {fileID: 9178644146643724659, guid: fa70bafae0e0dbc48a756fa49b26e6e8, type: 3}
   TooltipTextWidth: 148
   TooltipGap: 2
+  PointerTipOffset: {x: 8, y: 12}
+  BuildingNames:
+  - Building: 10
+    Name: Storehouse
+  - Building: 20
+    Name: Shop
+  - Building: 30
+    Name: Tavern
+  - Building: 40
+    Name: Quest board
+  - Building: 50
+    Name: Forge
   WindowPrefabs:
   - Id: 10
     Prefab: {fileID: 1296860187097167699, guid: 5c4e0b4db49b66d449cf51763b7017c8, type: 3}

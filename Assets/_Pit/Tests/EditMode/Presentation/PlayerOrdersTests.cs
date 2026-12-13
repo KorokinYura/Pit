@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
 using Pit.Presentation.Map;
@@ -17,7 +18,7 @@ namespace Pit.Tests.Presentation
         private SimTestWorld _sim = null!;
         private PresentationRig _rig = null!;
         private RecordingCommandSender _commands = null!;
-        private FakePointerOverUi _ui = null!;
+        private TestPointerOverUi _ui = null!;
         private WatchedLocation _watched = null!;
         private TickClock _clock = null!;
         private IsoProjection _projection = null!;
@@ -37,16 +38,16 @@ namespace Pit.Tests.Presentation
             _sim.DisableDecisions();
             _rig = new PresentationRig();
             _commands = new RecordingCommandSender();
-            _ui = new FakePointerOverUi();
+            _ui = new TestPointerOverUi();
             _watched = new WatchedLocation(_sim.World);
             _clock = new TickClock(_sim.World);
             _projection = new IsoProjection(_rig.Scene);
             _units = _rig.CreateUnitViews(_sim, _watched, _clock, _projection, out _bodies);
             _selection = new Selection(_sim.World, _watched);
-            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units);
+            _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            _orders = new PlayerOrders(pointer, _ui, _selection, characterOrders, _camera);
+            _orders = new PlayerOrders(pointer, new HubPointer(_rig.Scene, _watched, new PropIndex()), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding());
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -145,10 +146,10 @@ namespace Pit.Tests.Presentation
             var blockers = new PointerBlockers(new EventSystemPointer());
             Assert.That(blockers.IsPointerOverUi(), Is.False, "no blockers");
 
-            blockers.Add(new FakePointerOverUi());
+            blockers.Add(new TestPointerOverUi());
             Assert.That(blockers.IsPointerOverUi(), Is.False, "a blocker that is not under the pointer");
 
-            blockers.Add(new FakePointerOverUi { IsOver = true });
+            blockers.Add(new TestPointerOverUi { IsOver = true });
             Assert.That(blockers.IsPointerOverUi(), Is.True);
         }
 
@@ -309,14 +310,57 @@ namespace Pit.Tests.Presentation
             Assert.That(_camera.IsFollowing, Is.False, "the next drag, started off the UI, pans");
         }
 
+        [Test]
+        public void HubClick_Building_OpensThroughOpeners()
+        {
+            using var village = new VillageStage();
+            village.ShowHub();
+            var opener = new TestBuildingOpener();
+            village.Openers.Add(opener);
+
+            village.Orders.Click(village.PointOn(BuildingKind.Storehouse));
+            village.Orders.Click(village.PointOn(BuildingKind.QuestBoard));
+            village.Orders.Click(village.PointOn(BuildingKind.None));
+            village.Orders.Click(village.PointOnObject("well_tile"));
+
+            Assert.That(opener.Opened, Is.EqualTo(new[] { BuildingKind.Storehouse, BuildingKind.QuestBoard }), "a plain house or an object opens nothing");
+            Assert.That(village.Commands.Sent, Is.Empty, "a click in the village orders nobody");
+        }
+
+        [Test]
+        public void HubClick_NoOpenerAdded_DoesNothing()
+        {
+            using var village = new VillageStage();
+            village.ShowHub();
+
+            Assert.DoesNotThrow(() => village.Orders.Click(village.PointOn(BuildingKind.Tavern)));
+
+            Assert.That(village.Commands.Sent, Is.Empty);
+            Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null));
+        }
+
+        [Test]
+        public void HubClick_OverUi_DoesNothing()
+        {
+            using var village = new VillageStage();
+            village.ShowHub();
+            var opener = new TestBuildingOpener();
+            village.Openers.Add(opener);
+            village.Ui.IsOver = true;
+
+            village.Orders.Click(village.PointOn(BuildingKind.Tavern));
+
+            Assert.That(opener.Opened, Is.Empty);
+        }
+
         private PlayerOrders CreateOrders(Selection selection)
         {
             Assert.That(_watched.IsLocation, Is.True, "precondition: a location is watched");
             Assert.That(selection.Selected, Is.EqualTo(Entity.Null), "precondition: nothing is selected");
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units);
-            return new PlayerOrders(pointer, _ui, selection, characterOrders, camera);
+            var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection);
+            return new PlayerOrders(pointer, new HubPointer(_rig.Scene, _watched, new PropIndex()), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding());
         }
 
         /// <summary>One frame of the loop's order.</summary>
@@ -356,16 +400,6 @@ namespace Pit.Tests.Presentation
             }
 
             throw new AssertionException($"{unit} is not visible.");
-        }
-
-        private sealed class FakePointerOverUi : IPointerOverUi
-        {
-            public bool IsOver { get; set; }
-
-            public bool IsPointerOverUi()
-            {
-                return IsOver;
-            }
         }
     }
 }

@@ -245,7 +245,7 @@ namespace Pit.Authoring
             }
 
             var zoneTiles = ZoneTiles(asset);
-            var cells = _mapReader.Read(asset.Map, asset.name, zoneTiles);
+            var cells = _mapReader.Read(asset.Map, asset.name, zoneTiles, asset.IsHub);
             var definition = new LocationDefinition
             {
                 Key = asset.name,

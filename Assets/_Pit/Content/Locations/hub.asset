@@ -16,6 +16,6 @@ MonoBehaviour:
   Map: {fileID: 7212315660538073055, guid: ba12a543b7384cb40885b3b8ca1fba97, type: 3}
   SpawnZones: []
   EntryPosition:
-    x: 1.5
-    y: 1.5
+    x: 6.5
+    y: 7
   IsHub: 1
