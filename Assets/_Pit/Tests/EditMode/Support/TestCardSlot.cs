@@ -17,6 +17,8 @@ namespace Pit.Tests.Support
 
         public bool CanLock { get; set; } = true;
 
+        public string ShiftTarget { get; set; } = "";
+
         /// <summary>How many times its lock was clicked.</summary>
         public int Toggles { get; private set; }
 

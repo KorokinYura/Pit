@@ -42,6 +42,12 @@ namespace Pit.UI.Common
 
         public Action<PointerEventData.InputButton>? Clicked { get; set; }
 
+        /// <summary>A left click with Shift held, its own gesture: it is not a <see cref="Clicked"/>. Without it such a click is an ordinary one.</summary>
+        public Action? ShiftClicked { get; set; }
+
+        /// <summary>Whether Shift is held now; set with <see cref="ShiftClicked"/>.</summary>
+        public Func<bool>? IsShiftHeld { get; set; }
+
         /// <summary>The pointer came over the slot (true) or left it (false).</summary>
         public Action<bool>? Hovered { get; set; }
 
@@ -132,6 +138,12 @@ namespace Pit.UI.Common
 
         public void OnPointerClick(PointerEventData pointer)
         {
+            if (pointer.button == PointerEventData.InputButton.Left && ShiftClicked != null && IsShiftHeld != null && IsShiftHeld())
+            {
+                ShiftClicked();
+                return;
+            }
+
             Clicked?.Invoke(pointer.button);
         }
 

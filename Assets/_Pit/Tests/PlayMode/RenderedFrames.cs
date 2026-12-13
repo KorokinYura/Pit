@@ -239,6 +239,13 @@ namespace Pit.Tests.PlayMode
             return $"{label} average {perFrame.Average():F2} ms, worst {perFrame.Max():F2} ms";
         }
 
+        /// <summary>A measured frame's time of a marker, in milliseconds; 0 when the profiler has no such marker.</summary>
+        public double MarkerMsAt(int frame, string name)
+        {
+            int marker = _markers.FindIndex(recorded => recorded.Name == name);
+            return marker < 0 ? 0.0 : MarkerMs(frame, marker);
+        }
+
         /// <summary>
         /// The UI canvases' main thread time per frame, rebuilding and batching what changed; the drawing isn't
         /// in it. The canvas follows the screen, not this set's texture, unless the test gave it to the camera, so it

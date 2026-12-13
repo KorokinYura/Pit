@@ -21,6 +21,8 @@ namespace Pit.UI.Common
         private ItemText _text = null!;
         private ICardSlot? _slot;
         private ShownItem _item;
+        // The Shift+click line drawn, which follows a selection or a character leaving the hub.
+        private string _shiftTarget = "";
         // The markup that colors the description.
         private string _descriptionColor = "";
         // The canvas it was placed on, and the slot's place there.
@@ -115,7 +117,7 @@ namespace Pit.UI.Common
             {
                 TryClose();
             }
-            else if (!_slot.Item.Equals(_item))
+            else if (!_slot.Item.Equals(_item) || _slot.ShiftTarget != _shiftTarget)
             {
                 Draw(_slot.Item);
             }
@@ -124,8 +126,9 @@ namespace Pit.UI.Common
         private void Draw(in ShownItem item)
         {
             _item = item;
+            _shiftTarget = _slot!.ShiftTarget;
             Lock.Show(item.IsLocked);
-            _text.WriteBody(_body, item, _descriptionColor);
+            _text.WriteBody(_body, item, _descriptionColor, _shiftTarget);
             Box.ShowAside(_slot!.Rect, _text.NameOf(item), _text.ColorOf(item), _body);
         }
 

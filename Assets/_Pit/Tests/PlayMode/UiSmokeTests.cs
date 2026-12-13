@@ -985,6 +985,8 @@ namespace Pit.Tests.PlayMode
 
             public bool CanLock => false;
 
+            public string ShiftTarget => "";
+
             public void ToggleLock()
             {
             }

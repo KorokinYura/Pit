@@ -53,6 +53,9 @@ namespace Pit.Presentation.Input
             return key.WasPerformedThisFrame() && !IsTyping && !IsModal;
         }
 
+        /// <summary>Whether Shift is held now (either key), which changes what a click does; never before the start.</summary>
+        public bool IsShiftHeld => Actions != null && Actions.Ui.Shift.IsPressed();
+
         /// <summary>Takes the keyboard from the text field, as Esc does; false when none had it this frame.</summary>
         public bool TryLeaveField()
         {

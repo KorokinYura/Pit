@@ -9,6 +9,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
+using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
@@ -72,6 +73,8 @@ namespace Pit.UI
             builder.Register<SkillsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<StatsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<EnhancementWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<StashOrder>(Lifetime.Singleton);
+            builder.Register<StashWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

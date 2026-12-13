@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+using Pit.Presentation;
+using Pit.Presentation.Items;
+using Pit.Sim.Content;
+using Unity.Collections;
+using Unity.Profiling;
+
+namespace Pit.UI.Stash
+{
+    /// <summary>
+    /// The order the stash window shows the stash's items in, and which of them its search finds: only the window's, the
+    /// stash's slots don't move. Searched and sorted again only when the stash's snapshot, the sort or the search changed.
+    /// Each shown item gets one number holding its kind, rank, rarity and name's place among the content's names in the
+    /// sort's order and then its place in the snapshot (the stash slot's order), so each compare is one compare of
+    /// numbers, sorted by Collections' sort (Array.Sort allocates); the keys' list only grows.
+    /// </summary>
+    public sealed class StashOrder : IDisposable
+    {
+        private const int KindBits = 8;
+        private const int RankBits = 8;
+        private const int RarityBits = 8;
+        private const int NameBits = 16;
+        private const int IndexBits = 24;
+        private const ulong IndexMask = (1UL << IndexBits) - 1;
+
+        private readonly ContentAssetIndex _assets;
+        private readonly ProfilerMarker _sortMarker = new ProfilerMarker("Pit.StashOrder.Sort");
+        // Each item's place among the content's names, case ignored; made once, at the first order made (every sort's key holds the name).
+        private readonly Dictionary<ContentId, int> _nameRanks = new Dictionary<ContentId, int>();
+        private NativeList<ulong> _keys = new NativeList<ulong>(Allocator.Persistent);
+        // What the order was made from.
+        private uint _snapshotVersion;
+        private StashSort _sortedBy;
+        private string _searched = "";
+
+        public StashOrder(ContentAssetIndex assets)
+        {
+            _assets = assets;
+        }
+
+        public StashSort Sort { get; private set; }
+
+        /// <summary>The text a display name must contain, case ignored; empty finds everything.</summary>
+        public string Search { get; private set; } = "";
+
+        /// <summary>How many items it shows.</summary>
+        public int Count { get; private set; }
+
+        /// <summary>How many items the stash has.</summary>
+        public int Total { get; private set; }
+
+        public bool IsSearching => Search.Length > 0;
+
+        /// <summary>Changes with the order: a view draws again when it differs from the one it drew.</summary>
+        public uint Version { get; private set; } = 1;
+
+        /// <summary>The index in the snapshot's items of the item shown at a place.</summary>
+        public int IndexAt(int place)
+        {
+            return (int)(_keys[place] & IndexMask);
+        }
+
+        public void SortBy(StashSort sort)
+        {
+            Sort = sort;
+        }
+
+        public void Find(string text)
+        {
+            Search = text;
+        }
+
+        /// <summary>The order a window opens with: by kind, no search.</summary>
+        public void Reset()
+        {
+            Sort = StashSort.Kind;
+            Search = "";
+        }
+
+        public void Dispose()
+        {
+            _keys.Dispose();
+        }
+
+        /// <summary>Searches and sorts the snapshot again if it, the sort or the search changed since the last time.</summary>
+        public void Update(ObservableData<StashSnapshot> data)
+        {
+            if (data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            _snapshotVersion = data.Version;
+            _sortedBy = Sort;
+            _searched = Search;
+            using (_sortMarker.Auto())
+            {
+                Order(data.Value);
+            }
+
+            Version++;
+        }
+
+        private void Order(StashSnapshot snapshot)
+        {
+            var items = snapshot.Items;
+            Total = items.Count;
+            if (_keys.Length < items.Count)
+            {
+                _keys.Resize(items.Count, NativeArrayOptions.UninitializedMemory);
+            }
+
+            if (_nameRanks.Count == 0)
+            {
+                RankNames();
+            }
+
+            int count = 0;
+            for (int i = 0; i < items.Count; i++)
+            {
+                var id = items[i].Id;
+                if (Search.Length == 0 || _assets.ItemName(id).IndexOf(Search, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    _keys[count++] = KeyOf(id, i);
+                }
+            }
+
+            Count = count;
+            _keys.AsArray().GetSubArray(0, count).Sort();
+        }
+
+        /// <summary>The fields in the sort's order, the chosen one first and then the others as the enum orders them, then the index.</summary>
+        private ulong KeyOf(ContentId id, int index)
+        {
+            ulong kind = 0;
+            ulong rank = 0;
+            ulong rarity = 0;
+            if (_assets.TryGetItem(id, out var item))
+            {
+                // Each field kept to its bits (StashOrderTests.SortKeyFields_FitTheirBits checks the enums fit them).
+                kind = (ulong)(((int)item.Kind / 10 & 0xF) << 4 | (int)item.Equipment / 10 & 0xF);
+                rank = (ulong)Math.Clamp(item.Rank, 0, (1 << RankBits) - 1);
+                rarity = (ulong)((int)item.Rarity / 10) & ((1UL << RarityBits) - 1);
+            }
+
+            ulong name = _nameRanks.TryGetValue(id, out int found) ? (ulong)found & ((1UL << NameBits) - 1) : 0;
+            ulong key = Field(Sort, kind, rank, rarity, name);
+            for (var field = StashSort.Kind; field <= StashSort.Name; field++)
+            {
+                if (field != Sort)
+                {
+                    key = key << BitsOf(field) | Field(field, kind, rank, rarity, name);
+                }
+            }
+
+            return key << IndexBits | (ulong)index & IndexMask;
+        }
+
+        private ulong Field(StashSort field, ulong kind, ulong rank, ulong rarity, ulong name)
+        {
+            return field switch
+            {
+                StashSort.Kind => kind,
+                StashSort.Rank => rank,
+                StashSort.Rarity => rarity,
+                _ => name,
+            };
+        }
+
+        private int BitsOf(StashSort field)
+        {
+            return field switch
+            {
+                StashSort.Kind => KindBits,
+                StashSort.Rank => RankBits,
+                StashSort.Rarity => RarityBits,
+                _ => NameBits,
+            };
+        }
+
+        /// <summary>Each item's place among the display names, case ignored; equal names share one.</summary>
+        private void RankNames()
+        {
+            var ids = new List<ContentId>(_assets.ItemIds);
+            ids.Sort((a, b) => string.Compare(_assets.ItemName(a), _assets.ItemName(b), StringComparison.OrdinalIgnoreCase));
+            int rank = 0;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (i > 0 && string.Compare(_assets.ItemName(ids[i - 1]), _assets.ItemName(ids[i]), StringComparison.OrdinalIgnoreCase) != 0)
+                {
+                    rank++;
+                }
+
+                _nameRanks[ids[i]] = Math.Min(rank, (1 << NameBits) - 1);
+            }
+        }
+    }
+}

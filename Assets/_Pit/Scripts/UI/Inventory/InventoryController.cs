@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Presentation;
+using Pit.Presentation.Input;
 using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Presentation.Units;
@@ -18,12 +19,16 @@ namespace Pit.UI.Inventory
     /// item's card, a right click puts gear on or takes it off and opens the enhancement window for a scroll. An action on
     /// anything that changed since it was drawn does nothing. Only the targets the simulation would take a drag on are lit
     /// (out in a location another character's bag only while HandOverReach allows it now, the off hand for a one-handed
-    /// weapon only while the character may dual wield); a drop on another is sent too, so that the refusal says why.
+    /// weapon only while the character may dual wield; a stash item lights the bag in the hub and never the equipment); a
+    /// drop on another is sent too, so that the refusal says why. A Shift+click sends an item's whole stack to the stash, a
+    /// worn one taken off into it, whether or not the stash window is open, while the character is in the hub.
     /// </summary>
     public sealed class InventoryController : IWindow, IDragSource
     {
         /// <summary>A target slot the simulation picks.</summary>
         private const int AnySlot = -1;
+        /// <summary>Why a Shift+click out of the hub sends nothing.</summary>
+        private const string OutOfVillage = "Items go to the stash this way only in the village.";
 
         private readonly InventoryView _view;
         private readonly HandOverReach _handOvers;
@@ -36,6 +41,9 @@ namespace Pit.UI.Inventory
         private readonly ItemCard _card;
         private readonly EnhancementChoice _choice;
         private readonly IWindowOpener _windows;
+        private readonly StashReader _stash;
+        private readonly Rejections _rejections;
+        private readonly Controls _controls;
         private readonly ItemContainerRef _bag;
         private readonly ItemContainerRef _equipment;
         private readonly List<Place> _places = new List<Place>();
@@ -50,7 +58,7 @@ namespace Pit.UI.Inventory
         private HandOver _handOver;
         private bool _isClosed;
 
-        public InventoryController(InventoryView view, Entity character, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, IWindowOpener windows)
+        public InventoryController(InventoryView view, Entity character, HandOverReach handOvers, TickClock clock, ItemsReader items, PortraitLook portrait, ItemOrders orders, ContentAssetIndex assets, UiDrag drag, ItemCard card, EnhancementChoice choice, StashReader stash, Rejections rejections, Controls controls, IWindowOpener windows)
         {
             _view = view;
             Character = character;
@@ -64,6 +72,9 @@ namespace Pit.UI.Inventory
             _card = card;
             _choice = choice;
             _windows = windows;
+            _stash = stash;
+            _rejections = rejections;
+            _controls = controls;
             _bag = new ItemContainerRef { Owner = character, Kind = ContainerKind.Inventory };
             _equipment = new ItemContainerRef { Owner = character, Kind = ContainerKind.Equipment };
             var bagArea = new BagTarget(this);
@@ -165,6 +176,27 @@ namespace Pit.UI.Inventory
                 _card.TryClose();
                 _drag.Start(this, place.Origin, place.Seen, _assets.ItemIcon(place.Item.Id));
             }
+        }
+
+        /// <summary>
+        /// The Shift+click: in the hub, the whole stack to the stash, into any slot (a worn item is taken off into it); out of
+        /// it nothing is sent and the line over the bar says why.
+        /// </summary>
+        private void ToStash(Place place)
+        {
+            if (place.Item.IsNone)
+            {
+                return;
+            }
+
+            _card.TryClose();
+            if (!_items.Snapshot.Value.IsInHub)
+            {
+                _rejections.Say(OutOfVillage);
+                return;
+            }
+
+            _orders.Move(place.Seen, _stash.FindStash(), AnySlot);
         }
 
         /// <summary>The right click: what is most often done with the item.</summary>
@@ -295,6 +327,8 @@ namespace Pit.UI.Inventory
                 Rect = view.Rect;
                 var slot = view.Slot;
                 slot.Clicked = OnClicked;
+                slot.ShiftClicked = () => window.ToStash(this);
+                slot.IsShiftHeld = () => window._controls.IsShiftHeld;
                 slot.DragStarted = () => window.StartDrag(this);
                 slot.DragMoved = window._drag.MoveTo;
                 slot.DragEnded = window._drag.Release;
@@ -309,6 +343,9 @@ namespace Pit.UI.Inventory
 
             /// <summary>A worn item locks as a bag item does (Yura, 2026-12-12).</summary>
             public bool CanLock => true;
+
+            /// <summary>A Shift+click sends it to the stash; the card says so in the hub, where the stash is at hand.</summary>
+            public string ShiftTarget => _window._items.Snapshot.Value.IsInHub ? "the stash" : "";
 
             /// <summary>The object a drag starts from.</summary>
             public GameObject Origin => _view.Slot.gameObject;

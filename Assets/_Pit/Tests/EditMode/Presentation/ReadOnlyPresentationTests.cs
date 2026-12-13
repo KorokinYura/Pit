@@ -31,6 +31,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
+using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.Windowing;
 using Unity.Entities;
@@ -168,6 +169,16 @@ namespace Pit.Tests.Presentation
         public void VillageFrame_LeavesStateHash()
         {
             Assert.That(RunVillage(withReads: true), Is.EqualTo(RunVillage(withReads: false)));
+        }
+
+        /// <summary>
+        /// The stash window in the hub view with many items, searched, sorted and scrolled every frame, and the stash's
+        /// enhancement window with a stash sword in it, while a group fights in the field: nothing changes.
+        /// </summary>
+        [Test]
+        public void StashFrame_LeavesStateHash()
+        {
+            Assert.That(RunStash(withReads: true), Is.EqualTo(RunStash(withReads: false)));
         }
 
         [Test]
@@ -359,6 +370,84 @@ namespace Pit.Tests.Presentation
                 Assert.That(walkers.Walkers.Count(walker => !walker.IsVillager), Is.EqualTo(resting.Length), "the resting characters walked");
                 Assert.That(walkers.PositionWrites, Is.GreaterThan(0), "and moved");
                 Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(resting[0]), "the clicked walker was selected");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunStash(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            sim.CreateGroup(sim.Hire("resting", "warrior"));
+            sim.Observe(Entity.Null);
+            var stash = sim.InventoryOf(sim.Stash);
+            for (int i = 0; i < 500; i++)
+            {
+                sim.Put(stash, i, i % 3 == 0 ? "iron_sword" : i % 3 == 1 ? "rat_tail" : "weapon_scroll", 1 + i % 4);
+            }
+
+            StashView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    container.Resolve<WindowStack>().Open(WindowId.Stash);
+                }
+                else if (tick == 1)
+                {
+                    view = stage.Canvas.GetComponentInChildren<StashView>();
+                    view.Search.Field.text = "scroll";
+                    view.SortButtons[(int)StashSort.Rarity].onClick.Invoke();
+                }
+                else if (tick == 2)
+                {
+                    var scroll = view!.Slots.First(slot => slot.gameObject.activeSelf && slot.Item.Id == new ContentId("weapon_scroll")).Slot.gameObject;
+                    ExecuteEvents.Execute(scroll, new PointerEventData(null) { button = PointerEventData.InputButton.Right }, ExecuteEvents.pointerClickHandler);
+                    view.Search.Field.text = "SWORD";
+                }
+                else if (tick == 3)
+                {
+                    var from = view!.Slots.First(slot => slot.gameObject.activeSelf && slot.Item.Id == new ContentId("iron_sword")).Slot.gameObject;
+                    var to = stage.Canvas.GetComponentInChildren<EnhancementView>().ItemSlot.Slot.gameObject;
+                    ExecuteEvents.Execute(from, new PointerEventData(null), ExecuteEvents.beginDragHandler);
+                    ExecuteEvents.Execute(to, new PointerEventData(null), ExecuteEvents.dropHandler);
+                    ExecuteEvents.Execute(from, new PointerEventData(null) { pointerCurrentRaycast = new RaycastResult { gameObject = to } }, ExecuteEvents.endDragHandler);
+                    view.Search.Field.text = "";
+                }
+                else if (view != null)
+                {
+                    var content = view.Scroll.content;
+                    content.anchoredPosition = new Vector2(0f, tick % 40 * view.Pitch);
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
+                Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Stash), Is.True, "the stash window stayed open");
+                Assert.That(view!.Count.text, Is.EqualTo("500 items"), "and drew the stash");
+                var enhancement = stage.Canvas.GetComponentInChildren<EnhancementView>();
+                Assert.That(enhancement.Frame.Title.text, Is.EqualTo("Enhance: Stash"));
+                Assert.That(enhancement.ItemSlot.Item.Id, Is.EqualTo(new ContentId("iron_sword")), "a stash sword in its place");
             }
 
             return new SimStateHasher().Hash(sim);

@@ -838,6 +838,114 @@ namespace Pit.Tests.UI
             return _stage.Panel.Windows.Layer.GetComponentsInChildren<WindowView>().Last().Title.text;
         }
 
+        [Test]
+        public void ShiftClick_BagItem_InHub_ToStash_WholeStack_StashWindowClosedToo()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            Sim.Put(_stage.Bag, 2, "rat_tail", 6);
+            var window = _stage.Open();
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Stash), Is.False, "precondition");
+
+            input.Press(Key.LeftShift);
+            _stage.Click(window.Bag[2]);
+            input.Release();
+
+            var move = _stage.Move(_stage.Bag, 2, "rat_tail", _stage.Stash, -1);
+            AssertMoved(move);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False, "its own gesture: no card");
+            _stage.Handle(move);
+            Assert.That(Sim.EntityManager.GetBuffer<InventorySlot>(Sim.Stash)[0].Count, Is.EqualTo(6), "the whole stack");
+            _stage.Click(window.Bag[2]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False, "the slot is empty now");
+        }
+
+        [Test]
+        public void ShiftClick_WornItem_InHub_TakenOffIntoStash()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            Sim.Equip(_stage.Hero, "iron_helmet", Helmet);
+            var window = _stage.Open();
+
+            input.Press(Key.RightShift);
+            _stage.Click(window.Equipment[Helmet]);
+            input.Release();
+
+            var move = _stage.Move(_stage.Worn, Helmet, "iron_helmet", _stage.Stash, -1);
+            AssertMoved(move);
+            _stage.Handle(move);
+            Assert.That(window.Equipment[Helmet].Item.IsNone, Is.True);
+            Assert.That(Sim.EntityManager.GetBuffer<InventorySlot>(Sim.Stash)[0].ItemId, Is.EqualTo(new ContentId("iron_helmet")));
+        }
+
+        /// <summary>Out of the hub a Shift+click sends nothing and the line over the bar says why; the card has no hint.</summary>
+        [Test]
+        public void ShiftClick_OutOfHub_SendsNothing_LineSaysWhy()
+        {
+            using var input = new EditModeInput();
+            _stage.Panel.Controls.Start();
+            Sim.Put(_stage.Bag, 0, "rat_tail", 3);
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            var window = _stage.Open();
+            _stage.Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Not.Contain("Shift+click"), "out of the hub");
+            _stage.Click(window.Bag[0]);
+
+            input.Press(Key.LeftShift);
+            _stage.Click(window.Bag[0]);
+            input.Release();
+            _stage.Refresh();
+
+            AssertMoved();
+            Assert.That(_stage.BarView.Rejection.activeSelf, Is.True);
+            Assert.That(_stage.BarView.RejectionText.text, Is.EqualTo("Items go to the stash this way only in the village."));
+        }
+
+        /// <summary>The stash's enhancement window says where a broken stash item's crystals go.</summary>
+        [Test]
+        public void Stash_FailureLineSaysStash()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1, instance: _stage.CreateInstance(4));
+            Sim.Put(_stage.Stash, 1, "weapon_scroll", 1);
+            var stash = _stage.OpenStash();
+            _stage.RightClick(_stage.StashSlot(stash, 1));
+            _stage.Refresh();
+            var view = _stage.Panel.Ui.Canvas.GetComponentsInChildren<EnhancementView>().Single();
+
+            _stage.Drag(_stage.StashSlot(stash, 0), view.ItemSlot.Slot);
+            _stage.Refresh();
+
+            Assert.That(view.Failure.text, Is.EqualTo("If it fails, the item breaks; its crystals go to the stash."));
+        }
+
+        [Test]
+        public void ShiftClick_CardLine_InHubOnly()
+        {
+            Sim.Put(_stage.Bag, 0, "rat_tail", 3);
+            var window = _stage.Open();
+
+            _stage.Click(window.Bag[0]);
+
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+click: to the stash"));
+        }
+
+        /// <summary>An open card's Shift+click line goes when the character leaves the hub (review M5/M6).</summary>
+        [Test]
+        public void ShiftClick_CardLine_FollowsLeavingHub()
+        {
+            Sim.Put(_stage.Bag, 0, "rat_tail", 3);
+            var window = _stage.Open();
+            _stage.Click(window.Bag[0]);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+click: to the stash"), "precondition");
+
+            Sim.SendGroup(Sim.CreateGroup(_stage.Hero), "arena");
+            _stage.Refresh();
+
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True);
+            Assert.That(_stage.Parts.Card.Box.Description.text, Does.Not.Contain("Shift+click"));
+        }
+
         private void AssertMoved(params SentItemMove[] moves)
         {
             Assert.That(_stage.Sent.Moves, Is.EqualTo(moves));

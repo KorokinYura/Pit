@@ -10,6 +10,7 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Inventory;
+using Pit.UI.Stash;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
@@ -32,7 +33,6 @@ namespace Pit.Tests.Support
             try
             {
                 Hero = Sim.Hire("Bran", "warrior");
-                Rejections = new Rejections(Sim.World, Panel.Clock);
                 BarView = Object.Instantiate(Panel.Ui.Config.BottomBarPrefab, Panel.Ui.Canvas.transform, false);
                 var parts = Panel.Parts;
                 BarView.Attach(Panel.Ui.Config, parts.Looks, parts.Tooltip, parts.ItemTooltip, parts.SkillTooltip, parts.Drag);
@@ -57,7 +57,7 @@ namespace Pit.Tests.Support
 
         public RecordingCharacterSender BarOrders => Panel.CharacterOrders;
 
-        public Rejections Rejections { get; } = null!;
+        public Rejections Rejections => Panel.Rejections;
 
         public BottomBarView BarView { get; } = null!;
 
@@ -71,6 +71,32 @@ namespace Pit.Tests.Support
         public ItemContainerRef Bag => Sim.InventoryOf(Hero);
 
         public ItemContainerRef Worn => Sim.EquipmentOf(Hero);
+
+        /// <summary>The stash's own container.</summary>
+        public ItemContainerRef Stash => Sim.InventoryOf(Sim.Stash);
+
+        /// <summary>The stash window, opened if it isn't, and the frame that fills it.</summary>
+        public StashView OpenStash()
+        {
+            Panel.Refresh();
+            Panel.Windows.Open(WindowId.Stash);
+            Refresh();
+            return Panel.Ui.Canvas.GetComponentsInChildren<StashView>().Single();
+        }
+
+        /// <summary>The grid's slot that shows a stash slot now.</summary>
+        public ItemSlotView StashSlot(StashView view, int stashSlot)
+        {
+            for (int i = 0; i < view.Slots.Count; i++)
+            {
+                if (view.SlotOf(i) == stashSlot)
+                {
+                    return view.Slots[i];
+                }
+            }
+
+            throw new InvalidOperationException($"No slot of the grid shows stash slot {stashSlot}.");
+        }
 
         /// <summary>The window of the hero, opened if it isn't, and the frame that fills it.</summary>
         public InventoryView Open()

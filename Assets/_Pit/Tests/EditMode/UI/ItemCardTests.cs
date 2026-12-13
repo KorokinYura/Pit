@@ -33,6 +33,20 @@ namespace Pit.Tests.UI
             _stage.Dispose();
         }
 
+        /// <summary>Decision 11: a card says where a Shift+click sends the item, as its slot names it, on the last line.</summary>
+        [Test]
+        public void Card_ShiftTarget_LastLine()
+        {
+            Card.Open(_slot);
+            Assert.That(Card.Box.Description.text, Does.Not.Contain("Shift+click"), "nowhere");
+            Card.TryClose();
+
+            _slot.ShiftTarget = "Aldric's bag";
+            Card.Open(_slot);
+
+            Assert.That(Card.Box.Description.text, Does.EndWith("Shift+click: to Aldric's bag"));
+        }
+
         [Test]
         public void Card_ShowsItemText_OnScreen_OneAtATime()
         {

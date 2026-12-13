@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
@@ -12,6 +14,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
+using Pit.UI.Stash;
 using Pit.UI.Stats;
 using Pit.UI.TopBar;
 using Pit.UI.Windowing;
@@ -202,6 +205,32 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponent<EnhancementView>(), Is.Not.Null);
         }
 
+        /// <summary>Decision 11: the sort buttons in StashSort's order, their labels whole in the game's pixel font; the search field plain.</summary>
+        [Test]
+        public void StashWindow_IsShipped()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Stash).Prefab;
+            var view = prefab.GetComponent<StashView>();
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.SortLabels.Select(label => label.text), Is.EqualTo(new[] { "Kind", "Rank", "Rarity", "Name" }));
+            Assert.That(view.SortButtons, Has.Length.EqualTo(4));
+            Assert.That(view.SortTips, Has.Length.EqualTo(4));
+            foreach (var label in view.SortLabels)
+            {
+                label.ForceMeshUpdate();
+                Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), label.text);
+            }
+
+            Assert.That(view.Search.Field.lineType, Is.EqualTo(TMP_InputField.LineType.SingleLine));
+            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
+            Assert.That(view.SlotTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
+            var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["stash"]!["firstPlace"]!;
+            Assert.That(Config().StashFirstPlace, Is.EqualTo(new Vector2((float)place["x"]!, (float)place["y"]!)), "the manifest's stash.firstPlace");
+            Assert.That((Config().StashColumns, Config().StashRows), Is.EqualTo((9, 9)));
+        }
+
         /// <summary>The title moves the window, and the close button doesn't.</summary>
         [Test]
         public void Windows_AreMovedByTheirTitle()
@@ -321,6 +350,12 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the scrolls' row, its gaps too, and its scrollbar's track.
                 return new[] { "EnhancementWindow", "TitleBand", "Scrolls", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<StashView>() != null)
+            {
+                // The frame and its title, the grid, its gaps too (a drop target), and its scrollbar's track.
+                return new[] { "StashWindow", "TitleBand", "Grid", "Scrollbar" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

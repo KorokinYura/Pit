@@ -63,7 +63,8 @@ namespace Pit.UI.Common
         /// does. For a text that reads markup: the description, the content's own words, is written as it is, in a color.
         /// </summary>
         /// <param name="descriptionColor">The markup that colors the description, such as "&lt;color=#b3a891ff&gt;".</param>
-        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor)
+        /// <param name="shiftTarget">Where a Shift+click sends it ("the stash"); empty for nowhere.</param>
+        public void WriteBody(StringBuilder text, in ShownItem item, string descriptionColor, string shiftTarget = "")
         {
             text.Clear();
             if (!_assets.TryGetItem(item.Id, out var asset))
@@ -97,6 +98,10 @@ namespace Pit.UI.Common
 
             AddLine(text, $"Price {asset.Price}");
             AddHints(text, asset, item.Place);
+            if (shiftTarget.Length > 0)
+            {
+                AddLine(text, "Shift+click: to ").Append(shiftTarget);
+            }
         }
 
         private void AddStats(StringBuilder text, ItemAsset asset, int level)
@@ -142,7 +147,7 @@ namespace Pit.UI.Common
             {
                 AddLine(text, "Right click: take off");
             }
-            else if (asset.Kind == ItemKind.Equipment)
+            else if (asset.Kind == ItemKind.Equipment && place != ItemPlace.Stash)
             {
                 AddLine(text, "Right click: equip");
             }

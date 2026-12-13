@@ -90,6 +90,9 @@ namespace Pit.Presentation
 
         public bool TryGetItem(ContentId id, [MaybeNullWhen(false)] out ItemAsset asset) => _items.TryGetValue(id, out asset);
 
+        /// <summary>Every item's id, in no order.</summary>
+        public IReadOnlyCollection<ContentId> ItemIds => _items.Keys;
+
         public bool TryGetSkill(ContentId id, [MaybeNullWhen(false)] out SkillAsset asset) => _skills.TryGetValue(id, out asset);
 
         public bool TryGetLocation(ContentId id, [MaybeNullWhen(false)] out LocationAsset asset) => _locations.TryGetValue(id, out asset);

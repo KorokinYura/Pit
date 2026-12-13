@@ -734,6 +734,43 @@ namespace Pit.Tests.UI
             return (stage ?? _stage).Panel.Ui.Canvas.GetComponentsInChildren<EnhancementView>();
         }
 
+        /// <summary>Decision 12: the stash's own window, keyed by the stash; its item and its scrolls are the stash's.</summary>
+        [Test]
+        public void Stash_TitleEnhanceStash_ItemFromStashOnly_ScrollsFromStash()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 1, "rat_tail", 2);
+            Sim.Put(_stage.Stash, 2, "weapon_scroll", 3);
+            Sim.Put(_stage.Stash, 3, "armor_scroll", 1);
+            Sim.Put(_stage.Bag, 0, "iron_sword", 1);
+            Sim.Put(_stage.Bag, 1, "stable_weapon_scroll", 1);
+            var inventory = _stage.Open();
+            var stash = _stage.OpenStash();
+
+            _stage.RightClick(_stage.StashSlot(stash, 2));
+            _stage.Refresh();
+            var view = Views(_stage).Single();
+
+            Assert.That(view.Frame.Title.text, Is.EqualTo("Enhance: Stash"));
+            Assert.That(view.ScrollSlot.Item.Id, Is.EqualTo(_scroll));
+            _stage.BeginDrag(inventory.Bag[0]);
+            Assert.That(view.ItemSlot.Slot.Lit.enabled, Is.False, "a character's item");
+            _stage.DropOn(inventory.Bag[0], view.ItemSlot.Slot);
+            Assert.That(view.Result.text, Is.EqualTo("Only the stash's own items go here."));
+            Assert.That(view.ItemSlot.Item.IsNone, Is.True);
+            _stage.Drag(inventory.Bag[1], view.ScrollSlot.Slot);
+            Assert.That(view.ScrollSlot.Item.Id, Is.EqualTo(_scroll), "a character's scroll stays out too");
+
+            _stage.BeginDrag(_stage.StashSlot(stash, 0));
+            Assert.That(view.ItemSlot.Slot.Lit.enabled, Is.True);
+            _stage.DropOn(_stage.StashSlot(stash, 0), view.ItemSlot.Slot);
+            _stage.Refresh();
+            Assert.That(view.ItemSlot.Item.Id, Is.EqualTo(_sword));
+            Assert.That(Offered(view).Select(scroll => scroll.Slot.Item.Id), Is.EqualTo(new[] { _scroll }), "the stash's fitting scrolls, not the bag's");
+            _stage.Click(view.EnhanceButton);
+            Assert.That(_stage.Sent.Enhancements, Is.EqualTo(new[] { new SentEnhancement(_stage.Stash, 0, _sword, Entity.Null, _stage.Stash, 2, _scroll) }));
+        }
+
         private BonusRowView[] Shown(EnhancementView view)
         {
             return view.Bonuses.Where(row => row.gameObject.activeSelf).ToArray();

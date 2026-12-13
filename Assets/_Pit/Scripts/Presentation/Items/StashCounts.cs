@@ -13,7 +13,7 @@ namespace Pit.Presentation.Items
     public sealed class StashCounts
     {
         private readonly EntityManager _entityManager;
-        private readonly EntityQuery _stash;
+        private readonly StashSlotsVersion _slots;
         private readonly EntityQuery _content;
         // What the counts were made from.
         private readonly Dictionary<ContentId, int> _counts = new Dictionary<ContentId, int>();
@@ -25,24 +25,20 @@ namespace Pit.Presentation.Items
         {
             _entityManager = world.EntityManager;
             // Owned by the world and disposed with it.
-            _stash = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SharedStash>(), ComponentType.ReadOnly<InventorySlot>());
+            _slots = new StashSlotsVersion(_entityManager);
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
         /// <summary>Counts as the rules that take an item do; 0 before there is a stash.</summary>
         public int Of(ContentId item)
         {
-            if (!_stash.TryGetSingletonEntity<SharedStash>(out var stash) || !_content.TryGetSingleton<ContentDatabase>(out var content))
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !_slots.TryRead(out var stash, out uint version))
             {
                 return 0;
             }
 
-            // A job's write moves the version when the job has run.
-            _entityManager.CompleteDependencyBeforeRO<InventorySlot>();
-            var slots = _entityManager.GetBufferTypeHandle<InventorySlot>(true);
-            uint version = _entityManager.GetChunk(stash).GetChangeVersion(ref slots);
             // A later write in the world's current version keeps that version, so a count made at it is never kept.
-            if (stash != _countedStash || content.Blob != _countedContent || version != _countedVersion || version == _entityManager.GlobalSystemVersion)
+            if (stash != _countedStash || content.Blob != _countedContent || version != _countedVersion || _slots.IsCurrent(version))
             {
                 _counts.Clear();
                 _countedStash = stash;

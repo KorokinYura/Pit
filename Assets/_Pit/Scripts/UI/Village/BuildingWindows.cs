@@ -6,8 +6,9 @@ namespace Pit.UI.Village
 {
     /// <summary>
     /// Opens the window of a building with a window the player clicked in the hub view (added to presentation's
-    /// <see cref="BuildingOpeners"/> by <see cref="UiInstaller"/>). An open one comes to the front, never closes. No building
-    /// has its window yet (the stash and the shop come in M4b, the rest in M5): a click opens nothing.
+    /// <see cref="BuildingOpeners"/> by <see cref="UiInstaller"/>). An open one comes to the front, never closes. The
+    /// storehouse opens the stash window; the others have no window yet (the shop comes in M4b, the rest in M5): a click on
+    /// one opens nothing.
     /// </summary>
     public sealed class BuildingWindows : IBuildingOpener
     {
@@ -31,6 +32,8 @@ namespace Pit.UI.Village
         {
             switch (building)
             {
+                case BuildingKind.Storehouse:
+                    return WindowId.Stash;
                 default:
                     return WindowId.None;
             }

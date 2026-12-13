@@ -11,22 +11,26 @@ using Unity.Entities;
 namespace Pit.UI.Enhancing
 {
     /// <summary>
-    /// Reads what one character's enhancement window shows, as long as that is open: its items, what enhancing the item
-    /// would do, the scrolls for it, and how an attempt ended. Read-only, with no allocation once warm.
+    /// Reads what one enhancement window shows, as long as that is open: its character's items (or the stash's), what
+    /// enhancing the item would do, the scrolls for it (looked for again only when the items or the item changed), and how
+    /// an attempt ended. Read-only, with no allocation once warm.
     /// </summary>
     public sealed class EnhancementReader
     {
         private readonly EntityManager _entityManager;
-        private readonly ItemsReader _items;
+        private readonly IEnhancementItems _items;
         private readonly TickClock _clock;
         private readonly UiConfig _config;
         private readonly ContentAssetIndex _assets;
         private readonly EntityQuery _rules;
         private readonly EntityQuery _results;
+        // What the offered scrolls were looked for with.
+        private uint _scrollsVersion;
+        private ItemAsset? _scrollsItem;
 
         /// <param name="rules">Of <see cref="EnhancementRules"/>.</param>
         /// <param name="results">Of <see cref="ItemEnhancedEvent"/>.</param>
-        public EnhancementReader(World world, ItemsReader items, EntityQuery rules, EntityQuery results, TickClock clock, UiConfig config, ContentAssetIndex assets)
+        public EnhancementReader(World world, IEnhancementItems items, EntityQuery rules, EntityQuery results, TickClock clock, UiConfig config, ContentAssetIndex assets)
         {
             _entityManager = world.EntityManager;
             _items = items;
@@ -40,7 +44,10 @@ namespace Pit.UI.Enhancing
         /// <summary>Its version changes only with what is in it.</summary>
         public ObservableData<EnhancementSnapshot> Snapshot { get; } = new ObservableData<EnhancementSnapshot>(new EnhancementSnapshot());
 
-        /// <summary>Reads the character's items. Call after the roster's read of the same frame.</summary>
+        /// <summary>Why an item of elsewhere can't go into the window's places.</summary>
+        public string OthersRefusal => _items.OthersRefusal;
+
+        /// <summary>Reads the window's items. Call after the roster's read of the same frame.</summary>
         public void ReadItems()
         {
             _items.Read();
@@ -51,7 +58,6 @@ namespace Pit.UI.Enhancing
         /// <param name="scroll">The chosen scroll; the default value for none.</param>
         public void Read(in DragPayload item, in DragPayload scroll)
         {
-            var items = _items.Snapshot.Value;
             var shown = Snapshot.Value;
             var placed = Find(item);
             var chosen = Find(scroll);
@@ -61,12 +67,12 @@ namespace Pit.UI.Enhancing
             int maxLevel = asset != null ? asset.MaxEnhancementLevel : 0;
             int chance = placed.Level < maxLevel ? rules.CalculateSuccessChancePermille(placed.Level) : 0;
             // No short circuit: each is set.
-            bool isChanged = shown.SetName(items.Name)
+            bool isChanged = shown.SetName(_items.Name)
                 | shown.SetItem(placed, IsStash(item.Container), maxLevel, chance)
                 | shown.SetChosen(new OfferedScroll(scroll.Slot, chosen), scrollAsset != null && scrollAsset.ScrollType == ScrollType.Stable)
-                | shown.SetRefusal(FindRefusal(items.IsDead, placed.Level, chance, asset, scrollAsset))
+                | shown.SetRefusal(FindRefusal(_items.IsDead, placed.Level, chance, asset, scrollAsset))
                 | ReadBonuses(shown, asset, placed.Level)
-                | ReadScrolls(shown, items, asset);
+                | ReadScrolls(shown, asset);
             if (isChanged)
             {
                 Snapshot.Set(shown);
@@ -86,9 +92,7 @@ namespace Pit.UI.Enhancing
                 return default;
             }
 
-            var items = _items.Snapshot.Value;
-            var slots = seen.Container.Kind == ContainerKind.Equipment ? items.Equipment : items.Bag;
-            return seen.Slot < slots.Count ? slots[seen.Slot] : default;
+            return _items.Find(seen.Container.Kind, seen.Slot);
         }
 
         /// <summary>How the newest tick's attempt on an item ended; only in the frame that saw that tick first.</summary>
@@ -168,16 +172,24 @@ namespace Pit.UI.Enhancing
             return shown.EndBonusesAt(count) || isChanged;
         }
 
-        private bool ReadScrolls(EnhancementSnapshot shown, ItemsSnapshot items, ItemAsset? item)
+        private bool ReadScrolls(EnhancementSnapshot shown, ItemAsset? item)
         {
+            if (_items.Version == _scrollsVersion && item == _scrollsItem)
+            {
+                return false;
+            }
+
+            _scrollsVersion = _items.Version;
+            _scrollsItem = item;
             int count = 0;
             bool isChanged = false;
-            for (int i = 0; i < items.Bag.Count; i++)
+            for (int i = 0; i < _items.ScrollPlaces; i++)
             {
-                var scroll = AssetOf(items.Bag[i]);
+                int slot = _items.SlotAt(i, out var found);
+                var scroll = AssetOf(found);
                 if (scroll != null && scroll.Kind == ItemKind.Scroll && (item == null || Fits(scroll, item)))
                 {
-                    isChanged |= shown.SetScroll(count++, new OfferedScroll(i, items.Bag[i]));
+                    isChanged |= shown.SetScroll(count++, new OfferedScroll(slot, found));
                 }
             }
 

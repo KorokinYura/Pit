@@ -398,6 +398,16 @@ namespace Pit.Presentation.Input
                     ""interactions"": """",
                     ""initialStateCheck"": false,
                     ""priority"": 0
+                },
+                {
+                    ""name"": ""Shift"",
+                    ""type"": ""Button"",
+                    ""id"": ""5d0f2a8e-3c41-4b7a-9e62-0b8d1f4c7a35"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
                 }
             ],
             ""bindings"": [
@@ -631,6 +641,28 @@ namespace Pit.Presentation.Input
                     ""action"": ""Slot10"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""a61c7e09-2f5b-4d83-b1e4-7c9a0d2e5f18"",
+                    ""path"": ""<Keyboard>/leftShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Shift"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
+                    ""id"": ""e3b8d4f2-6a17-4c95-8d0b-2f61a7c4e930"",
+                    ""path"": ""<Keyboard>/rightShift"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""Shift"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
                 }
             ]
         }
@@ -663,6 +695,7 @@ namespace Pit.Presentation.Input
             m_Ui_Slot8 = m_Ui.FindAction("Slot8", throwIfNotFound: true);
             m_Ui_Slot9 = m_Ui.FindAction("Slot9", throwIfNotFound: true);
             m_Ui_Slot10 = m_Ui.FindAction("Slot10", throwIfNotFound: true);
+            m_Ui_Shift = m_Ui.FindAction("Shift", throwIfNotFound: true);
         }
 
         ~@PitControls()
@@ -911,6 +944,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_Ui_Slot8;
         private readonly InputAction m_Ui_Slot9;
         private readonly InputAction m_Ui_Slot10;
+        private readonly InputAction m_Ui_Shift;
         /// <summary>
         /// Provides access to input actions defined in input action map "Ui".
         /// </summary>
@@ -987,6 +1021,10 @@ namespace Pit.Presentation.Input
             /// </summary>
             public InputAction @Slot10 => m_Wrapper.m_Ui_Slot10;
             /// <summary>
+            /// Provides access to the underlying input action "Ui/Shift".
+            /// </summary>
+            public InputAction @Shift => m_Wrapper.m_Ui_Shift;
+            /// <summary>
             /// Provides access to the underlying input action map instance.
             /// </summary>
             public InputActionMap Get() { return m_Wrapper.m_Ui; }
@@ -1060,6 +1098,9 @@ namespace Pit.Presentation.Input
                 @Slot10.started += instance.OnSlot10;
                 @Slot10.performed += instance.OnSlot10;
                 @Slot10.canceled += instance.OnSlot10;
+                @Shift.started += instance.OnShift;
+                @Shift.performed += instance.OnShift;
+                @Shift.canceled += instance.OnShift;
             }
 
             /// <summary>
@@ -1119,6 +1160,9 @@ namespace Pit.Presentation.Input
                 @Slot10.started -= instance.OnSlot10;
                 @Slot10.performed -= instance.OnSlot10;
                 @Slot10.canceled -= instance.OnSlot10;
+                @Shift.started -= instance.OnShift;
+                @Shift.performed -= instance.OnShift;
+                @Shift.canceled -= instance.OnShift;
             }
 
             /// <summary>
@@ -1321,6 +1365,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnSlot10(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "Shift" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnShift(InputAction.CallbackContext context);
         }
     }
 }

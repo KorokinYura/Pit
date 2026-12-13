@@ -1,0 +1,209 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation;
+using Pit.Presentation.Items;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Tests.Support;
+using Pit.UI.Stash;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.UI.Stash
+{
+    /// <summary>The stash window's order: its sort keys and its search, made again only when the stash, the sort or the search changed.</summary>
+    public sealed class StashOrderTests
+    {
+        private readonly List<Object> _created = new List<Object>();
+        private SimTestWorld _sim = null!;
+        private StashReader _reader = null!;
+        private StashOrder _order = null!;
+
+        private ItemContainerRef Stash => _sim.InventoryOf(_sim.Stash);
+
+        [SetUp]
+        public void SetUp()
+        {
+            var catalog = ScriptableObject.CreateInstance<ContentCatalog>();
+            _created.Add(catalog);
+            catalog.Assets = new List<ScriptableObject>
+            {
+                Item("iron_sword", "Iron sword", ItemKind.Equipment, EquipmentType.OneHandedWeapon, 1, ItemRarity.Common),
+                Item("rusty_sword", "Rusty sword", ItemKind.Equipment, EquipmentType.OneHandedWeapon, 0, ItemRarity.Common),
+                Item("fine_sword", "Fine sword", ItemKind.Equipment, EquipmentType.OneHandedWeapon, 1, ItemRarity.Rare),
+                Item("wooden_shield", "Wooden shield", ItemKind.Equipment, EquipmentType.Shield, 0, ItemRarity.Common),
+                Item("rat_tail", "Rat tail", ItemKind.Resource, EquipmentType.None, 0, ItemRarity.Common),
+                Item("wolf_pelt", "wolf pelt", ItemKind.Resource, EquipmentType.None, 0, ItemRarity.Common),
+                Item("amber", "Amber", ItemKind.Resource, EquipmentType.None, 0, ItemRarity.Uncommon),
+                Item("weapon_scroll", "Weapon scroll", ItemKind.Scroll, EquipmentType.None, 1, ItemRarity.Common),
+                Item("rage_potion", "Rage potion", ItemKind.Consumable, EquipmentType.None, 0, ItemRarity.Common),
+            };
+            // NUnit runs no TearDown after a SetUp that threw: what was made so far is let go here.
+            _order = new StashOrder(new ContentAssetIndex(catalog));
+            try
+            {
+                _sim = new SimTestWorld();
+                _sim.Tick();
+                _reader = new StashReader(_sim.World);
+            }
+            catch
+            {
+                TearDown();
+                throw;
+            }
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _order.Dispose();
+            _sim?.Dispose();
+            foreach (var created in _created)
+            {
+                Object.DestroyImmediate(created);
+            }
+
+            _created.Clear();
+        }
+
+        /// <summary>Every kind, equipment type and rarity fits the bits StashOrder packs it in (4, 4 and 8, by tens).</summary>
+        [Test]
+        public void SortKeyFields_FitTheirBits()
+        {
+            foreach (int kind in System.Enum.GetValues(typeof(ItemKind)))
+            {
+                Assert.That(kind / 10, Is.InRange(0, 15), $"ItemKind {kind}");
+            }
+
+            foreach (int type in System.Enum.GetValues(typeof(EquipmentType)))
+            {
+                Assert.That(type / 10, Is.InRange(0, 15), $"EquipmentType {type}");
+            }
+
+            foreach (int rarity in System.Enum.GetValues(typeof(ItemRarity)))
+            {
+                Assert.That(rarity / 10, Is.InRange(0, 255), $"ItemRarity {rarity}");
+            }
+        }
+
+        /// <summary>Kind first (the item's kind, then its equipment type), then rank, rarity, name, then the stash slot.</summary>
+        [Test]
+        public void Sort_Kind_TiesByRankRarityNameSlot()
+        {
+            Fill("iron_sword", "rat_tail", "rusty_sword", "rat_tail", "weapon_scroll", "wolf_pelt", "rage_potion", "fine_sword", "wooden_shield", "amber");
+
+            Assert.That(Shown(), Is.EqualTo(new[] { 1, 3, 5, 9, 2, 0, 7, 8, 6, 4 }));
+            Assert.That(_order.Sort, Is.EqualTo(StashSort.Kind), "it starts by kind");
+        }
+
+        [Test]
+        public void Sort_Name_CaseIgnored()
+        {
+            Fill("wolf_pelt", "amber", "rusty_sword", "iron_sword", "rat_tail", "rat_tail");
+
+            _order.SortBy(StashSort.Name);
+
+            // "Amber", "Iron sword", "Rat tail" (slots 4 and 5), "Rusty sword", "wolf pelt".
+            Assert.That(Shown(), Is.EqualTo(new[] { 1, 3, 4, 5, 2, 0 }));
+        }
+
+        [Test]
+        public void Search_DisplayNameContains_CaseIgnored_EmptyShowsAll_CountNofM()
+        {
+            Fill("iron_sword", "rat_tail", "rusty_sword", "weapon_scroll", "wolf_pelt");
+
+            _order.Find("SWORD");
+            Assert.That(Shown(), Is.EqualTo(new[] { 2, 0 }), "the swords, in the sort's order");
+            Assert.That((_order.Count, _order.Total, _order.IsSearching), Is.EqualTo((2, 5, true)));
+
+            _order.Find("tail");
+            Assert.That(Shown(), Is.EqualTo(new[] { 1 }));
+            _order.Find("rat tail ");
+            Assert.That(Shown(), Is.Empty, "the name doesn't contain it");
+            Assert.That((_order.Count, _order.Total), Is.EqualTo((0, 5)));
+
+            _order.Find("");
+            Assert.That(Shown(), Has.Length.EqualTo(5));
+            Assert.That(_order.IsSearching, Is.False);
+        }
+
+        /// <summary>Review Focus 3: a frame with nothing changed sorts nothing and allocates nothing.</summary>
+        [Test]
+        public void Unchanged_NoResort_NoAllocation()
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                _sim.Put(Stash, i, i % 3 == 0 ? "iron_sword" : i % 3 == 1 ? "rat_tail" : "weapon_scroll", 1);
+            }
+
+            _reader.Read();
+            _order.Update(_reader.Snapshot);
+            uint version = _order.Version;
+            _order.SortBy(StashSort.Name);
+            _order.Update(_reader.Snapshot);
+            _order.SortBy(StashSort.Kind);
+            _order.Find("o");
+            _order.Update(_reader.Snapshot);
+            Assert.That(_order.Version, Is.EqualTo(version + 2), "a change sorts again");
+            version = _order.Version;
+
+            Assert.That(() =>
+            {
+                _reader.Read();
+                _order.Update(_reader.Snapshot);
+            }, Is.Not.AllocatingGCMemory(), "unchanged");
+            Assert.That(_order.Version, Is.EqualTo(version), "nothing changed: no sort");
+
+            // A sort and a search of a warm order allocate nothing either.
+            TestDelegate sortAndSearch = () =>
+            {
+                _order.SortBy(StashSort.Rarity);
+                _order.Update(_reader.Snapshot);
+                _order.Find("O");
+                _order.Update(_reader.Snapshot);
+                _order.SortBy(StashSort.Kind);
+                _order.Update(_reader.Snapshot);
+                _order.Find("o");
+                _order.Update(_reader.Snapshot);
+            };
+            sortAndSearch();
+            Assert.That(sortAndSearch, Is.Not.AllocatingGCMemory(), "sorted and searched");
+            Assert.That(_order.Version, Is.EqualTo(version + 8));
+        }
+
+        private void Fill(params string[] keys)
+        {
+            for (int i = 0; i < keys.Length; i++)
+            {
+                _sim.Put(Stash, i, keys[i], 1);
+            }
+        }
+
+        /// <summary>The stash slots the window shows, in its order.</summary>
+        private int[] Shown()
+        {
+            _reader.Read();
+            _order.Update(_reader.Snapshot);
+            var stash = _reader.Snapshot.Value;
+            return Enumerable.Range(0, _order.Count).Select(place => stash.Slots[_order.IndexAt(place)]).ToArray();
+        }
+
+        private ItemAsset Item(string key, string name, ItemKind kind, EquipmentType equipment, int rank, ItemRarity rarity)
+        {
+            var item = ScriptableObject.CreateInstance<ItemAsset>();
+            item.name = key;
+            item.DisplayName = name;
+            item.Kind = kind;
+            item.Equipment = equipment;
+            item.Rank = rank;
+            item.Rarity = rarity;
+            _created.Add(item);
+            return item;
+        }
+    }
+}

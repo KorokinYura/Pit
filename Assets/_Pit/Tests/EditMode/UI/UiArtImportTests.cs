@@ -127,12 +127,36 @@ namespace Pit.Tests.UI
             Assert.That(alphas, Is.EquivalentTo(new byte[] { 0, 255 }), "drawn, and without antialiasing");
         }
 
+        /// <summary>
+        /// Version 12 (M4b): the stash and shop blocks this milestone reads, as the windows are laid out from them, and the
+        /// sprites they name are imported; version 11's top bar and skills tabs stay.
+        /// </summary>
+        [Test]
+        public void Manifest_V12_StashAndShop()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(12));
+            var stash = manifest["stash"]!;
+            Assert.That(new[] { (int)stash["w"]!, (int)stash["h"]!, (int)stash["columns"]!, (int)stash["rows"]! }, Is.EqualTo(new[] { 376, 411, 9, 9 }));
+            Assert.That(new[] { (float)stash["firstPlace"]!["x"]!, (float)stash["firstPlace"]!["y"]! }, Is.EqualTo(new[] { 136f, 24f }));
+            Assert.That(stash["sort"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Kind", "Rank", "Rarity", "Name" }));
+            Assert.That((float)stash["grid"]!["pitch"]!, Is.EqualTo(38f));
+            Assert.That((string)stash["enhancement"]!["title"]!, Is.EqualTo("Enhance: Stash"));
+            var shop = manifest["shop"]!;
+            Assert.That(new[] { (int)shop["w"]!, (int)shop["h"]! }, Is.EqualTo(new[] { 400, 391 }));
+            Assert.That(shop["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Buy", "Sell", "Buyback" }));
+            Assert.That((float)shop["row"]!["pitch"]!, Is.EqualTo(42f));
+            var named = new[] { stash["search"]!["icon"]!["sprite"]!, shop["search"]!["icon"]!["sprite"]!, stash["grid"]!["sprite"]!, shop["header"]!["line"]!["sprite"]!, shop["row"]!["price"]!["icon"]!["sprite"]! }.Select(name => (string)name!);
+            named = named.Concat(new[] { stash["sort"]!["sprites"]!, stash["search"]!["sprites"]!, shop["tabs"]!["sprites"]!, shop["into"]!["sprites"]!, shop["row"]!["sprites"]!, shop["row"]!["button"]!["sprites"]! }.SelectMany(list => list.Select(name => (string)name!)));
+            AssertImported(manifest, named);
+        }
+
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>
         [Test]
         public void Manifest_V11_TopBarAndSkillsTabs()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(11));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(11));
             var top = manifest["topBar"]!;
             Assert.That((string)top["anchor"]!, Is.EqualTo("top center"));
             Assert.That(new[] { (float)top["w"]!, (float)top["h"]! }, Is.EqualTo(new[] { 132f, 20f }));
@@ -142,14 +166,19 @@ namespace Pit.Tests.UI
             Assert.That(manifest["skills"]!["grid"], Is.Not.Null);
             var named = new[] { top["sprite"]!, top["gold"]!["icon"]!["sprite"]!, top["characters"]!["icon"]!["sprite"]!, manifest["skills"]!["grid"]!["header"]!["line"]!["sprite"]! }.Select(name => (string)name!);
             named = named.Concat(manifest["skills"]!["tabs"]!["sprites"]!.Select(name => (string)name!));
+            AssertImported(manifest, named);
+            Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/{manifest["icons"]!["skills"]!["dual_wield"]!["file"]}"), Is.Not.Null, "Dual wield's icon");
+        }
+
+        /// <summary>Every named sprite is in the manifest's list and imported as a sprite.</summary>
+        private void AssertImported(JObject manifest, IEnumerable<string> named)
+        {
             var sprites = manifest["sprites"]!.ToDictionary(sprite => (string)sprite["name"]!, PathOf);
             foreach (string name in named)
             {
                 Assert.That(sprites.ContainsKey(name), Is.True, name);
                 Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>(sprites[name]), Is.Not.Null, name);
             }
-
-            Assert.That(AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/{manifest["icons"]!["skills"]!["dual_wield"]!["file"]}"), Is.Not.Null, "Dual wield's icon");
         }
 
         private List<JToken> Entries()

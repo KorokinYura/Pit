@@ -9,5 +9,6 @@ namespace Pit.UI.Windowing
         Stats = 30,
         Groups = 40,
         Enhancement = 50,
+        Stash = 60,
     }
 }
