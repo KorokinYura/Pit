@@ -55,9 +55,6 @@ namespace Pit.UI.Shop
         private string _message = "";
         private float _messageAt;
         private uint _rejectionsSeen;
-        // The rejections' version at which the window's own newest reason is read back: shown at once, so neither it nor
-        // anything older is shown again.
-        private uint _toldAt;
         private float _now;
         private bool _isClosed;
 
@@ -167,7 +164,7 @@ namespace Pit.UI.Shop
             {
                 _rejectionsSeen = _rejections.Version;
                 var reasons = _rejections.Reasons;
-                if (_rejectionsSeen > _toldAt && reasons.Count > 0)
+                if (reasons.Count > 0)
                 {
                     ShowMessage(reasons[reasons.Count - 1]);
                 }
@@ -196,7 +193,7 @@ namespace Pit.UI.Shop
 
         /// <summary>
         /// A reason on the window's line, from now; empty says nothing, and the words already shown stay as they are (a
-        /// refused deal's reason comes back as a rejection the next frame).
+        /// refused deal's reason comes back as the simulation's rejection the next frame).
         /// </summary>
         private void ShowMessage(string reason)
         {
@@ -209,18 +206,12 @@ namespace Pit.UI.Shop
             _messageAt = _now;
         }
 
-        /// <summary>The window's own reason: on its line at once, and said as a rejection.</summary>
+        /// <summary>
+        /// The window's own reason: on its line at once and only there, never on the shared line above the bottom bar, which
+        /// would cover the window's lower band (decision 18).
+        /// </summary>
         private void Tell(string reason)
         {
-            if (reason.Length == 0)
-            {
-                return;
-            }
-
-            // Said now, read at the next sync, which grows the version once, the reason last of that frame's.
-            _rejections.Say(reason);
-            _toldAt = _rejections.Version + 1;
-
             ShowMessage(reason);
             _view.DrawMessage(_message);
         }

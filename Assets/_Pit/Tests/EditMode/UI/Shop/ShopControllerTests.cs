@@ -716,7 +716,7 @@ namespace Pit.Tests.UI.Shop
         }
 
         [Test]
-        public void LineDropsOut_SaidOnceOnWindowLine()
+        public void LineDropsOut_SaidOnlyOnWindowLine()
         {
             Sim.Put(_stage.Stash, 0, "rat_tail", 7);
             Sim.Put(_stage.Stash, 1, "iron_ore", 2);
@@ -733,9 +733,7 @@ namespace Pit.Tests.UI.Shop
 
             Assert.That(Listed(shop), Is.Empty);
             Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
-            Assert.That(_stage.Rejections.Reasons, Is.EqualTo(new[] { ListChanged }), "one read dropped both, said once");
-            _stage.Refresh();
-            Assert.That(_stage.Rejections.IsNew, Is.False, "not said again");
+            Assert.That(_stage.Rejections.Reasons, Has.No.Member(ListChanged), "the window's own: not on the shared line");
         }
 
         /// <summary>Decision 16: a sale is priced by its base price, so +N changes nothing.</summary>
@@ -918,9 +916,41 @@ namespace Pit.Tests.UI.Shop
         }
 
         /// <summary>
-        /// The window doesn't show again what it said itself; another source saying the same words later is shown, as any
-        /// other reason is.
+        /// Decision 18 (coordinator, 2026-12-13, Yura's question 4): the window's own reasons stay on its line and never go
+        /// to the shared line above the bottom bar, which would cover the window's lower band.
         /// </summary>
+        [Test]
+        public void WindowOwnReason_NotOnSharedLine()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1, isLocked: true);
+            for (int i = 1; i <= SellCapacity + 1; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", 2);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.Refresh();
+            uint version = _stage.Rejections.Version;
+
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("Locked."));
+            Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a locked item: not on the shared line");
+
+            for (int i = 1; i <= SellCapacity; i++)
+            {
+                _stage.RightClick(GoodOfSlot(shop, i));
+            }
+
+            _stage.RightClick(GoodOfSlot(shop, SellCapacity + 1));
+            _stage.Refresh();
+            Assert.That(Listed(shop), Has.Length.EqualTo(SellCapacity), "precondition: full");
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a full list: not on the shared line");
+        }
+
+        /// <summary>Another source's reason read since the opening is shown on the window's line, in the window's own words too.</summary>
         [Test]
         public void WindowLine_SameWordsFromAnotherSource_Shown()
         {
