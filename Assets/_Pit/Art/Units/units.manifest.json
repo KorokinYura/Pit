@@ -116,6 +116,350 @@
    ]
   }
  },
+ "villagers": [
+  {
+   "key": "smith",
+   "body": "Male",
+   "hair": "hair_cropped",
+   "beard": "beard_full",
+   "skin": "skin_tan",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_smith_apron",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "shopkeeper",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": "beard_mustache",
+   "skin": "skin_fair",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_shirt_apron",
+     "tint": [
+      255,
+      246,
+      226
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_cap",
+     "tint": [
+      170,
+      134,
+      102
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "innkeeper",
+   "body": "Female",
+   "hair": "hair_tail",
+   "beard": null,
+   "skin": "skin_light",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_shirt_apron",
+     "tint": [
+      222,
+      182,
+      112
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "farmer_a",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": "beard_short",
+   "skin": "skin_tan",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_short",
+     "tint": [
+      164,
+      176,
+      120
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_straw_hat",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "farmer_b",
+   "body": "Male",
+   "hair": "hair_cropped",
+   "beard": null,
+   "skin": "skin_dark",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_long",
+     "tint": [
+      170,
+      134,
+      102
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_straw_hat",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "farmer_c",
+   "body": "Female",
+   "hair": "hair_long",
+   "beard": null,
+   "skin": "skin_fair",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_long",
+     "tint": [
+      164,
+      176,
+      120
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_straw_hat",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "woman_headscarf",
+   "body": "Female",
+   "hair": "hair_long",
+   "beard": null,
+   "skin": "skin_light",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_long",
+     "tint": [
+      138,
+      162,
+      190
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_headscarf",
+     "tint": [
+      206,
+      128,
+      104
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "old_man",
+   "body": "Male",
+   "hair": "hair_long",
+   "beard": "beard_full",
+   "skin": "skin_light",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_long",
+     "tint": [
+      186,
+      186,
+      180
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_cap",
+     "tint": [
+      186,
+      186,
+      180
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "milkmaid",
+   "body": "Female",
+   "hair": "hair_tail",
+   "beard": null,
+   "skin": "skin_tan",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_shirt_apron",
+     "tint": [
+      138,
+      162,
+      190
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_headscarf",
+     "tint": [
+      255,
+      246,
+      226
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  },
+  {
+   "key": "woodcutter",
+   "body": "Male",
+   "hair": "hair_short",
+   "beard": null,
+   "skin": "skin_dark",
+   "outfit": [
+    {
+     "slot": "Armor",
+     "sheet": "villager_tunic_short",
+     "tint": [
+      206,
+      128,
+      104
+     ]
+    },
+    {
+     "slot": "Helmet",
+     "sheet": "villager_cap",
+     "tint": [
+      138,
+      162,
+      190
+     ]
+    },
+    {
+     "slot": "Boots",
+     "sheet": "villager_shoes",
+     "tint": [
+      255,
+      255,
+      255
+     ]
+    }
+   ]
+  }
+ ],
  "sheets": {
   "body_male": {
    "layer": "Body",
@@ -4508,6 +4852,1414 @@
     },
     {
      "name": "wooden_shield_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_tunic_long": {
+   "layer": "Armor",
+   "frames": [
+    {
+     "name": "villager_tunic_long_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_long_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_tunic_short": {
+   "layer": "Armor",
+   "frames": [
+    {
+     "name": "villager_tunic_short_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_tunic_short_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_shirt_apron": {
+   "layer": "Armor",
+   "frames": [
+    {
+     "name": "villager_shirt_apron_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shirt_apron_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_smith_apron": {
+   "layer": "Armor",
+   "frames": [
+    {
+     "name": "villager_smith_apron_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_smith_apron_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_straw_hat": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "villager_straw_hat_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_straw_hat_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_cap": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "villager_cap_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_cap_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_headscarf": {
+   "layer": "Helmet",
+   "frames": [
+    {
+     "name": "villager_headscarf_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_headscarf_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "villager_shoes": {
+   "layer": "Boots",
+   "frames": [
+    {
+     "name": "villager_shoes_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "villager_shoes_die_3",
      "clip": "die",
      "index": 3,
      "x": 252,
