@@ -32,7 +32,6 @@ namespace Pit.Tests.UI.Shop
     {
         private const string SelectFirst = "Select a character in the village";
         private const string ListChanged = "A listed item changed; it left the list.";
-        private const int SellCapacity = 10;
         private const int ListSlots = 28;
 
         private readonly ContentId _shop = new ContentId("general_store");
@@ -163,25 +162,25 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void List_Full_NewLineNotAdded_LineSaysFull_CountNofM()
         {
-            for (int i = 0; i <= SellCapacity; i++)
+            for (int i = 0; i <= ListSlots; i++)
             {
                 Sim.Put(_stage.Stash, i, "rat_tail", 2);
             }
 
             var shop = _stage.OpenShop();
             ShowTab(shop, ShopTab.Sell);
-            for (int i = 0; i < SellCapacity; i++)
+            for (int i = 0; i < ListSlots; i++)
             {
                 _stage.RightClick(GoodOfSlot(shop, i));
             }
 
             _stage.Refresh();
-            Assert.That(shop.ListCount.text, Is.EqualTo($"{SellCapacity}/{SellCapacity}"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{ListSlots}/{ListSlots}"));
             Assert.That(shop.ListCount.color, Is.EqualTo(Config.WarningColor), "full");
 
-            _stage.RightClick(GoodOfSlot(shop, SellCapacity));
+            _stage.RightClick(GoodOfSlot(shop, ListSlots));
             _stage.Refresh();
-            Assert.That(Listed(shop), Has.Length.EqualTo(SellCapacity), "not added");
+            Assert.That(Listed(shop), Has.Length.EqualTo(ListSlots), "not added");
             Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
 
             _stage.RightClick(GoodOfSlot(shop, 0));
@@ -189,7 +188,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Listed(shop)[0].Count, Is.EqualTo(2), "a listed line grows");
             _stage.Click(shop.Reset);
             _stage.Refresh();
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{SellCapacity}"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
             Assert.That(shop.ListCount.color, Is.EqualTo(Config.TextColor));
         }
 
@@ -631,29 +630,55 @@ namespace Pit.Tests.UI.Shop
             Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
         }
 
-        /// <summary>Decision 14 [Yura]: the Sell list holds at most BuybackCapacity lines (all of it can be bought back), the list's slots when buyback is off; only its capacity's slots are drawn.</summary>
+        /// <summary>Decision 14 [Yura, 2026-12-13]: every tab's list holds its grid's slots, the Sell list too, whatever BuybackCapacity is.</summary>
         [Test]
-        public void Sell_ListCapacity_IsAtMostBuybackCapacity_UnlessBuybackOff()
+        public void Sell_ListCapacity_IsTheListSlots()
         {
             var shop = _stage.OpenShop();
             Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "Buy");
             Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
 
             ShowTab(shop, ShopTab.Sell);
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{SellCapacity}"));
-            Assert.That(DrawnListSlots(shop), Is.EqualTo(SellCapacity), "only the capacity's slots");
-
-            SetBuybackCapacity(3);
-            Assert.That(shop.ListCount.text, Is.EqualTo("0/3"));
-            Assert.That(DrawnListSlots(shop), Is.EqualTo(3));
-            SetBuybackCapacity(0);
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "buyback off");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
             Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
-            SetBuybackCapacity(100);
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "no more than the list's slots");
+            SetBuybackCapacity(3);
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "not the buyback capacity");
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
 
             ShowTab(shop, ShopTab.Buyback);
             Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+        }
+
+        /// <summary>
+        /// Decision 14 [Yura, 2026-12-13]: a confirmed Sell of more lines than BuybackCapacity leaves the newest BuybackCapacity
+        /// sales in Buyback, newest first: the list's last lines; the earlier ones can't be bought back.
+        /// </summary>
+        [Test]
+        public void Sell_MoreLinesThanBuybackCapacity_BuybackShowsTheLastLines_NewestFirst()
+        {
+            int capacity = Sim.GetSingleton<EconomyRules>().BuybackCapacity;
+            int lines = capacity + 2;
+            for (int i = 0; i < lines; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", i + 2);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 0; i < lines; i++)
+            {
+                ShiftRightClick(GoodOfSlot(shop, i));
+                _stage.Refresh();
+            }
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(lines), "precondition: all listed");
+            _stage.Click(shop.Confirm);
+            Deliver();
+            ShowTab(shop, ShopTab.Buyback);
+
+            var counts = Goods(shop).Select(slot => int.Parse(slot.Slot.Count.text)).ToArray();
+            var newest = Enumerable.Range(0, capacity).Select(i => lines + 1 - i).ToArray();
+            Assert.That(counts, Is.EqualTo(newest), "the list's last lines, the last one first");
         }
 
         /// <summary>A sale names the slot, the item and the upgraded instance the line saw (decision 17).</summary>
@@ -923,7 +948,7 @@ namespace Pit.Tests.UI.Shop
         public void WindowOwnReason_NotOnSharedLine()
         {
             Sim.Put(_stage.Stash, 0, "iron_sword", 1, isLocked: true);
-            for (int i = 1; i <= SellCapacity + 1; i++)
+            for (int i = 1; i <= ListSlots + 1; i++)
             {
                 Sim.Put(_stage.Stash, i, "rat_tail", 2);
             }
@@ -938,14 +963,14 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Message.text, Is.EqualTo("Locked."));
             Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a locked item: not on the shared line");
 
-            for (int i = 1; i <= SellCapacity; i++)
+            for (int i = 1; i <= ListSlots; i++)
             {
                 _stage.RightClick(GoodOfSlot(shop, i));
             }
 
-            _stage.RightClick(GoodOfSlot(shop, SellCapacity + 1));
+            _stage.RightClick(GoodOfSlot(shop, ListSlots + 1));
             _stage.Refresh();
-            Assert.That(Listed(shop), Has.Length.EqualTo(SellCapacity), "precondition: full");
+            Assert.That(Listed(shop), Has.Length.EqualTo(ListSlots), "precondition: full");
             Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
             Assert.That(_stage.Rejections.Version, Is.EqualTo(version), "a full list: not on the shared line");
         }

@@ -5,8 +5,8 @@ namespace Pit.UI.Shop
 {
     /// <summary>
     /// A shop tab's list (decision 14): only the window's until its confirm. Lines in the order they were listed, one per key
-    /// (an item listed again grows its line); a new line only while below its capacity, which may go down under the lines
-    /// listed (they stay). Its version changes with every edit. No allocation once its lines' room is made.
+    /// (an item listed again grows its line); a new line only while below its capacity. Its version changes with every
+    /// edit. No allocation once its lines' room is made.
     /// </summary>
     public sealed class ShopList
     {
@@ -20,8 +20,8 @@ namespace Pit.UI.Shop
             _lineOf = new Dictionary<ulong, int>(capacity);
         }
 
-        /// <summary>How many lines it takes; lowered under its lines, it keeps them and takes no new one.</summary>
-        public int Capacity { get; set; }
+        /// <summary>How many lines it takes.</summary>
+        public int Capacity { get; }
 
         public IReadOnlyList<ListLine> Lines => _lines;
 

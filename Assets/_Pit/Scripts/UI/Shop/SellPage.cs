@@ -13,8 +13,8 @@ namespace Pit.UI.Shop
     /// The Sell tab: the stash's items in the shared order, searched, each with what is left of its stack after the listed
     /// units (a stack wholly listed leaves the grid); a locked item or one the shop doesn't buy is dimmed and lists nothing.
     /// A line is a stash slot as it was seen: a slot sold, moved, locked or holding fewer leaves the list (one that only
-    /// grew keeps it). The list holds at most the rules' buyback capacity, so all of a sale can be bought back (decision
-    /// 14). It reads the stash only while shown.
+    /// grew keeps it). The list holds its grid's slots; a sale longer than the buyback capacity leaves only its last lines in
+    /// buyback (decision 14). It reads the stash only while shown.
     /// </summary>
     public sealed class SellPage : ShopPage, IListedUnits
     {
@@ -23,7 +23,6 @@ namespace Pit.UI.Shop
 
         private readonly StashReader _stash;
         private readonly StashOrder _order;
-        private readonly int _slots;
         private readonly List<SellRequestLine> _lines = new List<SellRequestLine>();
         // The stash slots wholly listed, in the list's order, as last seen and now: the order changes only with them.
         private List<ulong> _whole = new List<ulong>();
@@ -37,7 +36,6 @@ namespace Pit.UI.Shop
         {
             _stash = stash;
             _order = order;
-            _slots = slots;
         }
 
         public override long Total
@@ -70,8 +68,6 @@ namespace Pit.UI.Shop
         public override bool Read()
         {
             _stash.Read();
-            int capacity = Rules.BuybackCapacity;
-            List.Capacity = capacity > 0 ? Math.Min(_slots, capacity) : _slots;
             bool isDropped = !IsWaiting && DropChanged(_stash.Snapshot.Value);
             FindWhole();
             _order.Update(_stash.Snapshot, this);

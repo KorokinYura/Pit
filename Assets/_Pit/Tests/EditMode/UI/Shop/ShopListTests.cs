@@ -42,25 +42,6 @@ namespace Pit.Tests.UI.Shop
             Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (1UL, 3), (2UL, 1) }));
         }
 
-        /// <summary>The Sell list's capacity follows the rules at each read: a lower one keeps the lines listed.</summary>
-        [Test]
-        public void Capacity_Lowered_KeepsLines_RefusesNewOnes()
-        {
-            var list = new ShopList(3);
-            list.Add(1, _tail, 1, 4);
-            list.Add(2, _sword, 1, 1500);
-
-            list.Capacity = 1;
-
-            Assert.That(list.Lines, Has.Count.EqualTo(2), "kept");
-            Assert.That(list.Add(3, _sword, 1, 1500), Is.EqualTo(ListAdd.Full));
-            Assert.That(list.Add(2, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), "a listed line still grows");
-            list.Drop(1);
-            list.Drop(0);
-            Assert.That(list.Add(3, _sword, 1, 1500), Is.EqualTo(ListAdd.Added));
-            Assert.That(list.Capacity, Is.EqualTo(1));
-        }
-
         [Test]
         public void Take_One_ThenAll_LineGoes()
         {

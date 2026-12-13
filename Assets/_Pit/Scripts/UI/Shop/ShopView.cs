@@ -214,13 +214,11 @@ namespace Pit.UI.Shop
         }
 
         /// <summary>
-        /// The list's slots: its lines from the first slot, then empty slots up to its capacity, the rest not drawn (a Sell list
-        /// below the slots, decision 14); a line kept past a lowered capacity still drawn.
+        /// The list's slots: its lines from the first slot, then empty slots up to its capacity.
         /// </summary>
         public void DrawList(ShopList list, ItemPlace place)
         {
-            int drawn = Math.Min(Math.Max(list.Capacity, list.Lines.Count), List.ViewCount);
-            if (!List.Place(drawn, list.Version))
+            if (!List.Place(Math.Min(list.Capacity, List.ViewCount), list.Version))
             {
                 return;
             }

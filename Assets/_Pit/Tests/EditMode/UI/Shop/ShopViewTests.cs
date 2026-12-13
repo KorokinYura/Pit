@@ -17,7 +17,6 @@ namespace Pit.Tests.UI.Shop
     public sealed class ShopViewTests
     {
         private const int Many = 10000;
-        private const int SellCapacity = 10;
 
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
         private readonly PointerEventData _rightClick = new PointerEventData(null) { button = PointerEventData.InputButton.Right };
@@ -133,7 +132,7 @@ namespace Pit.Tests.UI.Shop
                     Swap(shop, window);
                 }
             }, Is.Not.AllocatingGCMemory());
-            Assert.That(shop.ListCount.text, Is.EqualTo($"1/{SellCapacity}"), "one line all along");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"1/{shop.List.ViewCount}"), "one line all along");
             Assert.That(shop.Goods.Views.Count(view => view.gameObject.activeSelf), Is.EqualTo(Columns * Rows));
         }
 
@@ -203,9 +202,9 @@ namespace Pit.Tests.UI.Shop
             }
         }
 
-        /// <summary>Decision 14: the Sell list's slots past its capacity aren't drawn (the panel shows there); the other tabs' lists draw every slot.</summary>
+        /// <summary>Decision 14 [Yura, 2026-12-13]: every tab's list, Sell's too, draws all its slots, row by row from the top left.</summary>
         [Test]
-        public void SellList_SlotsPastCapacity_NotDrawn_OtherTabsDrawAll()
+        public void EveryTabList_DrawsAllItsSlots()
         {
             var shop = _stage.OpenShop();
             var window = _stage.Panel.Windows.Open(WindowId.Shop);
@@ -217,8 +216,7 @@ namespace Pit.Tests.UI.Shop
                 _stage.Click(shop.Tabs[(int)tab]);
                 Frames(window, 1);
                 var drawn = Enumerable.Range(0, slots).Where(view => shop.List.ViewAt(view).gameObject.activeSelf).Select(shop.List.PlaceOf).OrderBy(place => place);
-                int count = tab == ShopTab.Sell ? SellCapacity : slots;
-                Assert.That(drawn, Is.EqualTo(Enumerable.Range(0, count)), $"{tab}: row by row from the top left");
+                Assert.That(drawn, Is.EqualTo(Enumerable.Range(0, slots)), $"{tab}: row by row from the top left");
                 Assert.That(shop.List.Views.Where(view => view.gameObject.activeSelf).Select(view => view.Item.IsNone), Has.All.True, $"{tab}: empty slots");
             }
         }
