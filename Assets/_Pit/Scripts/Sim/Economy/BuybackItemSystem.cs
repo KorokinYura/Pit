@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -12,10 +12,12 @@ using Unity.Entities;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// Buys recent sales back into the shared stash for the gold they paid, instance and all, and removes them from the
-    /// buyback list. A request names its entry by sale id, so earlier sales and buybacks that shift the list never redirect
-    /// it; a sale no longer in the list (bought back or pushed out), an item missing from content or too little gold is
-    /// rejected. Requests are applied in sale id order.
+    /// Buys a deal's recent sales back into the shared stash, all lines or none, for the sum of the gold they paid, taken
+    /// once, instance and all, and removes them from the buyback list. A line names its entry by sale id, so earlier sales
+    /// and buybacks that shift the list never redirect it. Refused with one reason, the first that fails: an empty list, a
+    /// sale listed twice, a sale no longer in the list (bought back or pushed out), too little gold, a sale that can't be
+    /// placed (an item missing from content; the stash is restored). Each deal's answer goes to ShopDealAnswers.Buyback.
+    /// Deals are applied in the order of their lines' sale ids, each seeing what the earlier ones of the tick took.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LearnSkillSystem))]
@@ -26,12 +28,13 @@ namespace Pit.Sim.Economy
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            _requests = SystemAPI.QueryBuilder().WithAll<BuybackItemRequest>().Build();
+            _requests = SystemAPI.QueryBuilder().WithAll<BuybackRequest, BuybackRequestLine>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<PlayerWallet>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<BuybackList>();
+            state.RequireForUpdate<ShopDealAnswers>();
         }
 
         [BurstCompile]
@@ -40,87 +43,169 @@ namespace Pit.Sim.Economy
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
-            var buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>();
+            var inventories = SystemAPI.GetBufferLookup<InventorySlot>();
             var containers = new ItemContainers(
-                SystemAPI.GetBufferLookup<InventorySlot>(),
+                inventories,
                 SystemAPI.GetBufferLookup<EquipmentSlot>(true),
                 SystemAPI.GetComponentLookup<SharedStash>(true),
                 SystemAPI.GetComponentLookup<GroupMember>(true),
                 SystemAPI.GetComponentLookup<Group>(true));
-            var stash = containers.GetInventory(new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory }, content);
+            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var shop = new Shop
+            {
+                Buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>(),
+                StashSlots = inventories[stash.Owner],
+                Stash = containers.GetInventory(stash, content),
+            };
+            ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
+            ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            var requests = OrderRequests();
-            for (int i = 0; i < requests.Length; i++)
+            // In an order that depends only on their content, never on entity indices (guidelines 4.2).
+            var deals = new DealLines<BuybackRequest, BuybackRequestLine>(_requests, SystemAPI.GetBufferLookup<BuybackRequestLine>(true), Allocator.Temp);
+            deals.Sort(new DealOrder { Lines = deals.Lines.AsArray() });
+            for (int i = 0; i < deals.Deals.Length; i++)
             {
-                var request = requests[i].Request;
-                int index = IndexOf(buyback, request.SaleId);
-                if (index < 0)
+                var deal = deals.Deals[i];
+                if (shop.TryBuyBack(deals.LinesOf(deal), ref wallet, out var reason))
                 {
-                    rejections.Reject("This sale is no longer in the buyback list.");
-                    continue;
+                    answers.Buyback.Done(deal.Request.DealId);
                 }
-
-                var entry = buyback[index];
-                if (wallet.Gold < entry.Price)
+                else
                 {
-                    rejections.Reject("Not enough gold.");
-                    continue;
+                    answers.Buyback.Refuse(deal.Request.DealId, reason);
+                    rejections.Reject(reason);
                 }
-
-                if (!stash.TryPlace(new ItemStack { ItemId = entry.ItemId, Count = entry.Count, Instance = entry.Instance }))
-                {
-                    rejections.Reject("This item can't be bought back.");
-                    continue;
-                }
-
-                wallet.Gold -= entry.Price;
-                buyback.RemoveAt(index);
             }
 
-            requests.Dispose();
+            deals.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
 
-        private int IndexOf(DynamicBuffer<BuybackEntry> buyback, ulong saleId)
+        /// <summary>By the lines' sale ids in turn (a list that is the start of another first), the deal id last.</summary>
+        private struct DealOrder : IComparer<Deal<BuybackRequest>>
         {
-            for (int i = 0; i < buyback.Length; i++)
+            public NativeArray<BuybackRequestLine> Lines;
+
+            public int Compare(Deal<BuybackRequest> x, Deal<BuybackRequest> y)
             {
-                if (buyback[i].SaleId == saleId)
+                int order = 0;
+                for (int i = 0; order == 0 && i < x.Length && i < y.Length; i++)
                 {
-                    return i;
+                    order = Lines[x.Start + i].SaleId.CompareTo(Lines[y.Start + i].SaleId);
                 }
-            }
 
-            return -1;
+                if (order == 0)
+                {
+                    order = x.Length.CompareTo(y.Length);
+                }
+
+                return order != 0 ? order : x.Request.DealId.CompareTo(y.Request.DealId);
+            }
         }
 
-        /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
-        private NativeArray<OrderedRequest> OrderRequests()
+        /// <summary>What a buyback deal checks and changes.</summary>
+        private struct Shop
         {
-            var requests = _requests.ToComponentDataArray<BuybackItemRequest>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
-            for (int i = 0; i < requests.Length; i++)
+            public DynamicBuffer<BuybackEntry> Buyback;
+            public DynamicBuffer<InventorySlot> StashSlots;
+            public InventoryEditor Stash;
+
+            public bool TryBuyBack(NativeArray<BuybackRequestLine> lines, ref PlayerWallet wallet, out FixedString128Bytes reason)
             {
-                ordered[i] = new OrderedRequest { Request = requests[i] };
+                if (!TryPrice(lines, out long total, out reason))
+                {
+                    return false;
+                }
+
+                if (wallet.Gold < total)
+                {
+                    reason = "Not enough gold.";
+                    return false;
+                }
+
+                // Back up and restore (guidelines 4.2): every sale is placed, and the stash goes back when one can't be.
+                var backup = StashSlots.ToNativeArray(Allocator.Temp);
+                bool placed = true;
+                for (int i = 0; i < lines.Length && placed; i++)
+                {
+                    var entry = Buyback[IndexOf(lines[i].SaleId)];
+                    placed = Stash.TryPlace(new ItemStack { ItemId = entry.ItemId, Count = entry.Count, Instance = entry.Instance });
+                }
+
+                if (!placed)
+                {
+                    StashSlots.CopyFrom(backup);
+                }
+
+                backup.Dispose();
+                if (!placed)
+                {
+                    reason = "This item can't be bought back.";
+                    return false;
+                }
+
+                wallet.Gold -= total;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    Buyback.RemoveAt(IndexOf(lines[i].SaleId));
+                }
+
+                return true;
             }
 
-            requests.Dispose();
-            ordered.Sort();
-            return ordered;
-        }
-
-        private struct OrderedRequest : IComparable<OrderedRequest>
-        {
-            public BuybackItemRequest Request;
-
-            public int CompareTo(OrderedRequest other)
+            /// <summary>The deal's total, the sum of its sales' prices, once every line names a sale still listed, once.</summary>
+            private bool TryPrice(NativeArray<BuybackRequestLine> lines, out long total, out FixedString128Bytes reason)
             {
-                return Request.SaleId.CompareTo(other.Request.SaleId);
+                total = 0;
+                reason = default;
+                if (lines.Length == 0)
+                {
+                    reason = "The list is empty.";
+                    return false;
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    for (int j = i + 1; j < lines.Length; j++)
+                    {
+                        if (lines[i].SaleId == lines[j].SaleId)
+                        {
+                            reason = "A sale is listed twice.";
+                            return false;
+                        }
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    int index = IndexOf(lines[i].SaleId);
+                    if (index < 0)
+                    {
+                        reason = "This sale is no longer in the buyback list.";
+                        return false;
+                    }
+
+                    total += Buyback[index].Price;
+                }
+
+                return true;
+            }
+
+            private int IndexOf(ulong saleId)
+            {
+                for (int i = 0; i < Buyback.Length; i++)
+                {
+                    if (Buyback[i].SaleId == saleId)
+                    {
+                        return i;
+                    }
+                }
+
+                return -1;
             }
         }
     }

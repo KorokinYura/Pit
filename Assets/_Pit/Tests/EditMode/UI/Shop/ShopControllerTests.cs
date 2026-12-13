@@ -37,6 +37,12 @@ namespace Pit.Tests.UI.Shop
 
         private RecordingShopSender Sent => _stage.Panel.Shops;
 
+        /// <summary>The sent buys, each a one-line deal in this task: (shop, item, count, target).</summary>
+        private (ContentId ShopId, ContentId ItemId, int Count, ItemContainerRef Target)[] Bought => Sent.Buys.Select(buy => (buy.ShopId, buy.Lines.Single().ItemId, buy.Lines.Single().Count, buy.Target)).ToArray();
+
+        /// <summary>The sent sales, each a one-line deal in this task: (slot, item, count).</summary>
+        private (int Slot, ContentId ItemId, int Count)[] Sold => Sent.Sells.Select(sell => (sell.Lines.Single().Slot, sell.Lines.Single().ItemId, sell.Lines.Single().Count)).ToArray();
+
         [SetUp]
         public void SetUp()
         {
@@ -86,7 +92,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
             _stage.Click(RowOf(shop, "rusty_sword").Button);
 
-            Assert.That(Sent.Buys, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
+            Assert.That(Bought, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
         }
 
         [Test]
@@ -113,7 +119,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"), "toggled back");
             _stage.Click(RowOf(shop, "rusty_sword").Button);
 
-            Assert.That(Sent.Buys, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Bag), (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
+            Assert.That(Bought, Is.EqualTo(new[] { (_shop, Item("rusty_sword"), 1, _stage.Bag), (_shop, Item("rusty_sword"), 1, _stage.Stash) }));
         }
 
         [Test]
@@ -152,7 +158,7 @@ namespace Pit.Tests.UI.Shop
             _stage.Click(RowOf(shop, "rusty_sword").Button);
             input.Release();
 
-            Assert.That(Sent.Buys.Select(buy => (buy.ItemId, buy.Count)), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rusty_sword"), 1) }));
+            Assert.That(Bought.Select(buy => (buy.ItemId, buy.Count)), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rusty_sword"), 1) }));
             Assert.That(RowOf(shop, "rage_potion").ButtonTip, Does.Contain("Shift+click: a whole stack (20)"));
             Assert.That(RowOf(shop, "rusty_sword").ButtonTip, Does.Contain("Shift+click: a whole stack (1)"));
         }
@@ -214,7 +220,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Sent.Buys, Has.Count.EqualTo(2));
             foreach (var buy in Sent.Buys)
             {
-                Sim.Queue(new BuyItemRequest { ShopId = buy.ShopId, ItemId = buy.ItemId, Count = buy.Count, Target = buy.Target });
+                Sim.Queue(new BuyRequest { DealId = buy.DealId, ShopId = buy.ShopId, Target = buy.Target }, buy.Lines);
             }
 
             Sim.Tick();
@@ -250,6 +256,20 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Sent.Sells, Is.Empty);
         }
 
+        /// <summary>A sell line names the upgraded item the row showed, so a slot refilled by another one is refused.</summary>
+        [Test]
+        public void Sell_EnhancedItem_LineNamesItsInstance()
+        {
+            var instance = _stage.CreateInstance(3);
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1, instance: instance);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+
+            _stage.Click(RowOf(shop, "iron_sword").Button);
+
+            Assert.That(Sent.Sells.Single().Lines.Single().Instance, Is.EqualTo(instance));
+        }
+
         [Test]
         public void Sell_EnhancedItem_BasePrice()
         {
@@ -280,7 +300,7 @@ namespace Pit.Tests.UI.Shop
             _stage.Click(RowOf(shop, "rat_tail").Button);
             input.Release();
 
-            Assert.That(Sent.Sells, Is.EqualTo(new[] { (1, Item("rat_tail"), 1), (1, Item("rat_tail"), 0) }));
+            Assert.That(Sold, Is.EqualTo(new[] { (1, Item("rat_tail"), 1), (1, Item("rat_tail"), 7) }), "Shift sends the stack's count");
             Assert.That(RowOf(shop, "rat_tail").ButtonTip, Does.Contain("Shift+click: the whole stack (7)"));
         }
 
@@ -323,9 +343,9 @@ namespace Pit.Tests.UI.Shop
             Sim.Tick();
 
             Assert.DoesNotThrow(() => _stage.Click(row.Button));
-            Assert.That(Sent.Sells, Is.EqualTo(new[] { (0, Item("rat_tail"), 1) }));
+            Assert.That(Sold, Is.EqualTo(new[] { (0, Item("rat_tail"), 1) }));
             long gold = Sim.Gold;
-            Sim.Queue(new SellItemRequest { Slot = 0, ItemId = Item("rat_tail"), Count = 1 });
+            Sim.Queue(new SellRequest { DealId = Sent.Sells[0].DealId }, Sent.Sells[0].Lines);
             Sim.Tick();
             Assert.DoesNotThrow(() => _stage.Refresh());
 
@@ -354,7 +374,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(rows[1].Button.Label.text, Is.EqualTo("Buy back"));
             _stage.Click(rows[1].Button);
 
-            Assert.That(Sent.Buybacks, Is.EqualTo(new[] { sales[0].SaleId }));
+            Assert.That(Sent.Buybacks.Select(deal => deal.Lines.Single().SaleId), Is.EqualTo(new[] { sales[0].SaleId }));
         }
 
         [Test]
@@ -580,9 +600,9 @@ namespace Pit.Tests.UI.Shop
             _stage.Refresh();
         }
 
-        private void Handle((ContentId ShopId, ContentId ItemId, int Count, ItemContainerRef Target) buy)
+        private void Handle((ulong DealId, ContentId ShopId, ItemContainerRef Target, BuyRequestLine[] Lines) buy)
         {
-            Sim.Queue(new BuyItemRequest { ShopId = buy.ShopId, ItemId = buy.ItemId, Count = buy.Count, Target = buy.Target });
+            Sim.Queue(new BuyRequest { DealId = buy.DealId, ShopId = buy.ShopId, Target = buy.Target }, buy.Lines);
             Sim.Tick();
             _stage.Refresh();
         }

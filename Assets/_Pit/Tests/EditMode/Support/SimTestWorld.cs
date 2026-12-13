@@ -44,6 +44,8 @@ namespace Pit.Tests.Support
         private readonly Action _updateFixedStep;
         private readonly SimConfig _config;
         private double _elapsedTime;
+        // The shop deals' ids, numbered as ShopCommandSender numbers them.
+        private ulong _lastDealId;
 
         public SimTestWorld(ContentDefinitions? content = null, uint seed = 1, ISimSettings? settings = null, bool decisions = true, int ticks = 0)
         {
@@ -362,23 +364,63 @@ namespace Pit.Tests.Support
             Request(new CraftItemRequest { RecipeId = new ContentId(recipeKey), Times = times });
         }
 
-        /// <summary>Requests a purchase from a shop and runs one tick.</summary>
+        /// <summary>Requests a purchase from a shop as a one-line deal and runs one tick.</summary>
         public void Buy(string shopKey, string itemKey, int count, ItemContainerRef target)
         {
-            Request(new BuyItemRequest { ShopId = new ContentId(shopKey), ItemId = new ContentId(itemKey), Count = count, Target = target });
+            BuyDeal(shopKey, target, (itemKey, count));
+            Tick();
         }
 
-        /// <summary>Requests a sale of the item in a stash slot (Count 0 = the whole stack) and runs one tick.</summary>
+        /// <summary>
+        /// Requests a sale of the item in a stash slot as a one-line deal and runs one tick; count 0 sells the stack the slot
+        /// holds now. The line names the slot's instance, as the window's does.
+        /// </summary>
         public void Sell(int slot, string itemKey, int count = 0)
         {
-            Request(new SellItemRequest { Slot = slot, ItemId = new ContentId(itemKey), Count = count });
+            SellDeal((slot, itemKey, count == 0 ? SeenStack(InventoryOf(Stash), slot).Count : count));
+            Tick();
         }
 
         /// <summary>Requests buying back the recent sale at an index of the buyback list (oldest first) and runs one tick.</summary>
         public void Buyback(int index)
         {
-            Request(new BuybackItemRequest { SaleId = BuybackList[index].SaleId });
+            BuybackDeal(index);
+            Tick();
         }
+
+        /// <summary>A buy deal for the next tick, without ticking, so several can share one; returns its id.</summary>
+        public ulong BuyDeal(string shopKey, ItemContainerRef target, params (string Item, int Count)[] lines)
+        {
+            ulong dealId = ++_lastDealId;
+            var request = new BuyRequest { DealId = dealId, ShopId = new ContentId(shopKey), Target = target };
+            Queue(request, lines.Select(line => new BuyRequestLine { ItemId = new ContentId(line.Item), Count = line.Count }).ToArray());
+            return dealId;
+        }
+
+        /// <summary>
+        /// A sell deal for the next tick, without ticking; each line names the instance its stash slot holds now, as the
+        /// window's does. Returns its id.
+        /// </summary>
+        public ulong SellDeal(params (int Slot, string Item, int Count)[] lines)
+        {
+            ulong dealId = ++_lastDealId;
+            var stash = InventoryOf(Stash);
+            var requestLines = lines.Select(line => new SellRequestLine { Slot = line.Slot, ItemId = new ContentId(line.Item), Instance = SeenStack(stash, line.Slot).Instance, Count = line.Count });
+            Queue(new SellRequest { DealId = dealId }, requestLines.ToArray());
+            return dealId;
+        }
+
+        /// <summary>A buyback deal of the sales at these indices of the buyback list for the next tick, without ticking; returns its id.</summary>
+        public ulong BuybackDeal(params int[] indices)
+        {
+            ulong dealId = ++_lastDealId;
+            var sales = BuybackList;
+            Queue(new BuybackRequest { DealId = dealId }, indices.Select(index => new BuybackRequestLine { SaleId = sales[index].SaleId }).ToArray());
+            return dealId;
+        }
+
+        /// <summary>The kept answers of the newest shop deals.</summary>
+        public ShopDealAnswers Answers => GetSingleton<ShopDealAnswers>();
 
         /// <summary>The recent sales that can be bought back, oldest first; exists after the first tick.</summary>
         public BuybackEntry[] BuybackList
@@ -738,6 +780,20 @@ namespace Pit.Tests.Support
         public void Queue<T>(T request) where T : unmanaged, IComponentData
         {
             EntityManager.AddComponentData(EntityManager.CreateEntity(), request);
+        }
+
+        /// <summary>A request with a buffer of lines for the next tick, without ticking, as SimRequestWriter writes one.</summary>
+        public void Queue<T, TElement>(T request, params TElement[] lines)
+            where T : unmanaged, IComponentData
+            where TElement : unmanaged, IBufferElementData
+        {
+            var entity = EntityManager.CreateEntity();
+            EntityManager.AddComponentData(entity, request);
+            var buffer = EntityManager.AddBuffer<TElement>(entity);
+            foreach (var line in lines)
+            {
+                buffer.Add(line);
+            }
         }
 
         /// <summary>Every FallenBody entity, in every location.</summary>

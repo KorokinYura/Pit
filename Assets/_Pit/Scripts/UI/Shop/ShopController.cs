@@ -5,6 +5,7 @@ using Pit.Presentation.Input;
 using Pit.Presentation.Items;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
+using Pit.Sim.Economy;
 using Pit.Sim.Items;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
@@ -19,9 +20,10 @@ namespace Pit.UI.Shop
     /// The shop window (decision 13), opened by the shop building. Buy lists the hub's shop's goods and buys one, or a whole
     /// stack with Shift, into the stash or, with Into toggled, into the bag of the character selected in the village. Sell
     /// lists the stash's items (the stash window's order, searched) and sells one, or the whole stack with Shift. Buyback
-    /// lists the recent sales, newest first, and buys one back. A click sends at once and holds nothing: the simulation
-    /// refuses what the gold or the stash can't do, and its refusal shows in the rejection line. Only the shown tab reads
-    /// the world. The window belongs to its building: it closes itself when the view leaves the hub view.
+    /// lists the recent sales, newest first, and buys one back. A click sends a one-line deal at once and holds nothing (its
+    /// answer unused): the simulation refuses what the gold or the stash can't do, and its refusal shows in the rejection
+    /// line. Only the shown tab reads the world. The window belongs to its building: it closes itself when the view leaves
+    /// the hub view.
     /// </summary>
     public sealed class ShopController : IWindow
     {
@@ -39,6 +41,10 @@ namespace Pit.UI.Shop
         private readonly Controls _controls;
         private readonly IWindowOpener _windows;
         private readonly List<Place> _places = new List<Place>();
+        // A row's one-line deal, refilled for each click (the sender copies the lines).
+        private readonly List<BuyRequestLine> _buyLines = new List<BuyRequestLine>(1);
+        private readonly List<SellRequestLine> _sellLines = new List<SellRequestLine>(1);
+        private readonly List<BuybackRequestLine> _buybackLines = new List<BuybackRequestLine>(1);
         // Whose bag a buy goes to; none for the stash.
         private Entity _into;
         // The Into line, made again only when the character changes.
@@ -194,18 +200,24 @@ namespace Pit.UI.Shop
                     if (!good.IsHeader)
                     {
                         var target = _into == Entity.Null ? _stash.FindStash() : new ItemContainerRef { Owner = _into, Kind = ContainerKind.Inventory };
-                        _sender.Buy(shop.ShopId, good.Item, isWhole ? good.StackSize : 1, target);
+                        _buyLines.Clear();
+                        _buyLines.Add(new BuyRequestLine { ItemId = good.Item, Count = isWhole ? good.StackSize : 1 });
+                        _sender.Buy(shop.ShopId, target, _buyLines);
                     }
 
                     break;
                 case ShopTab.Sell:
                     var stash = _stash.Snapshot.Value;
                     int index = _order.IndexAt(line);
-                    // Count 0 sells the whole stack.
-                    _sender.Sell(stash.Slots[index], stash.Items[index].Id, isWhole ? 0 : 1);
+                    var item = stash.Items[index];
+                    _sellLines.Clear();
+                    _sellLines.Add(new SellRequestLine { Slot = stash.Slots[index], ItemId = item.Id, Instance = item.Instance, Count = isWhole ? item.Count : 1 });
+                    _sender.Sell(_sellLines);
                     break;
                 default:
-                    _sender.Buyback(shop.Sales[line].SaleId);
+                    _buybackLines.Clear();
+                    _buybackLines.Add(new BuybackRequestLine { SaleId = shop.Sales[line].SaleId });
+                    _sender.Buyback(_buybackLines);
                     break;
             }
         }

@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
@@ -12,12 +12,14 @@ using Unity.Mathematics;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// Sells items from a slot of the shared stash (Yura: items are sold only from the stash, never from a character's
-    /// inventory or equipment) for EconomyRules.CalculateSellPrice. An empty or locked slot, an item that can't be sold or
-    /// a count above the stack is rejected, and so is a slot that no longer holds the item the request names. Each sale is
-    /// appended to the buyback list with a new sale id, the gold it paid and, when the whole stack goes, its instance; entries beyond
-    /// EconomyRules.BuybackCapacity drop out oldest first and take their instances with them. Requests are applied in slot
-    /// order, then item, then count (a whole-stack sale first).
+    /// Sells a deal's stash slots (Yura: items are sold only from the stash, never from a character's inventory or
+    /// equipment), all lines or none, each for EconomyRules.CalculateSellPrice of its count. Refused with one reason, the
+    /// first that fails: an empty list, a slot listed twice, a slot that no longer holds the line's item and instance or
+    /// is locked, an item that can't be sold, a count below 1 or above the slot's. Each line becomes one buyback entry, in
+    /// the list's order, with a new sale id, the gold it paid and, when the whole stack goes, its instance; after all deals
+    /// of the tick, entries beyond EconomyRules.BuybackCapacity drop out oldest first and take their instances with them.
+    /// Each deal's answer goes to ShopDealAnswers.Sell. Deals are applied in an order derived from their lines (slot, item,
+    /// count), each seeing what the earlier ones of the tick left in the stash.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(SwapSkillBarSlotsSystem))]
@@ -28,13 +30,14 @@ namespace Pit.Sim.Economy
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            _requests = SystemAPI.QueryBuilder().WithAll<SellItemRequest>().Build();
+            _requests = SystemAPI.QueryBuilder().WithAll<SellRequest, SellRequestLine>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<PlayerWallet>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<BuybackList>();
+            state.RequireForUpdate<ShopDealAnswers>();
         }
 
         [BurstCompile]
@@ -42,56 +45,48 @@ namespace Pit.Sim.Economy
         {
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
-            var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var economy = SystemAPI.GetSingleton<EconomyRules>();
+            var shop = new Shop
+            {
+                Content = SystemAPI.GetSingleton<ContentDatabase>().Blob,
+                Economy = economy,
+                Containers = new ItemContainers(
+                    SystemAPI.GetBufferLookup<InventorySlot>(),
+                    SystemAPI.GetBufferLookup<EquipmentSlot>(true),
+                    SystemAPI.GetComponentLookup<SharedStash>(true),
+                    SystemAPI.GetComponentLookup<GroupMember>(true),
+                    SystemAPI.GetComponentLookup<Group>(true)),
+                Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
+                Buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>(),
+            };
             ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
-            var containers = new ItemContainers(
-                SystemAPI.GetBufferLookup<InventorySlot>(),
-                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
-            var buyback = SystemAPI.GetSingletonBuffer<BuybackEntry>();
             ref var buybackList = ref SystemAPI.GetSingletonRW<BuybackList>().ValueRW;
-            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            var requests = OrderRequests();
-            for (int i = 0; i < requests.Length; i++)
+            // In an order that depends only on their content, never on entity indices (guidelines 4.2).
+            var deals = new DealLines<SellRequest, SellRequestLine>(_requests, SystemAPI.GetBufferLookup<SellRequestLine>(true), Allocator.Temp);
+            deals.Sort(new DealOrder { Lines = deals.Lines.AsArray() });
+            for (int i = 0; i < deals.Deals.Length; i++)
             {
-                var request = requests[i].Request;
-                var slot = containers.Get(stash, request.Slot);
-                if (slot.IsEmpty || slot.IsLocked || slot.ItemId != request.ItemId)
+                var deal = deals.Deals[i];
+                var dealLines = deals.LinesOf(deal);
+                if (shop.CanSell(dealLines, out var reason))
                 {
-                    rejections.Reject("Only the expected item in an unlocked stash slot can be sold.");
-                    continue;
+                    shop.Sell(dealLines, ref wallet, ref buybackList);
+                    answers.Sell.Done(deal.Request.DealId);
                 }
-
-                int itemIndex = content.Value.FindItem(slot.ItemId);
-                if (itemIndex < 0 || !content.Value.Items[itemIndex].IsSellable)
+                else
                 {
-                    rejections.Reject("This item can't be sold.");
-                    continue;
+                    answers.Sell.Refuse(deal.Request.DealId, reason);
+                    rejections.Reject(reason);
                 }
-
-                int count = request.Count == 0 ? slot.Count : request.Count;
-                if (count < 1 || count > slot.Count)
-                {
-                    rejections.Reject("Invalid item count.");
-                    continue;
-                }
-
-                slot.Count -= count;
-                containers.Set(stash, request.Slot, slot.Count > 0 ? slot : default);
-                long price = economy.CalculateSellPrice(content.Value.Items[itemIndex].Price, count);
-                wallet.Gold += price;
-                buyback.Add(new BuybackEntry { SaleId = ++buybackList.LastSaleId, ItemId = request.ItemId, Count = count, Instance = slot.Count == 0 ? slot.Instance : Entity.Null, Price = price });
             }
 
-            DropOldest(buyback, economy.BuybackCapacity, commands);
+            DropOldest(shop.Buyback, economy.BuybackCapacity, commands);
 
-            requests.Dispose();
+            deals.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
@@ -118,34 +113,116 @@ namespace Pit.Sim.Economy
             }
         }
 
-        /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
-        private NativeArray<OrderedRequest> OrderRequests()
+        /// <summary>By the lines in turn (slot, item, count; a list that is the start of another first), the deal id last.</summary>
+        private struct DealOrder : IComparer<Deal<SellRequest>>
         {
-            var requests = _requests.ToComponentDataArray<SellItemRequest>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
-            for (int i = 0; i < requests.Length; i++)
+            public NativeArray<SellRequestLine> Lines;
+
+            public int Compare(Deal<SellRequest> x, Deal<SellRequest> y)
             {
-                ordered[i] = new OrderedRequest { Request = requests[i] };
-            }
-
-            requests.Dispose();
-            ordered.Sort();
-            return ordered;
-        }
-
-        private struct OrderedRequest : IComparable<OrderedRequest>
-        {
-            public SellItemRequest Request;
-
-            public int CompareTo(OrderedRequest other)
-            {
-                int order = Request.Slot.CompareTo(other.Request.Slot);
-                if (order == 0)
+                int order = 0;
+                for (int i = 0; order == 0 && i < x.Length && i < y.Length; i++)
                 {
-                    order = Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                    var a = Lines[x.Start + i];
+                    var b = Lines[y.Start + i];
+                    order = a.Slot.CompareTo(b.Slot);
+                    if (order == 0)
+                    {
+                        order = a.ItemId.Value.CompareTo(b.ItemId.Value);
+                    }
+
+                    if (order == 0)
+                    {
+                        order = a.Count.CompareTo(b.Count);
+                    }
                 }
 
-                return order != 0 ? order : Request.Count.CompareTo(other.Request.Count);
+                if (order == 0)
+                {
+                    order = x.Length.CompareTo(y.Length);
+                }
+
+                return order != 0 ? order : x.Request.DealId.CompareTo(y.Request.DealId);
+            }
+        }
+
+        /// <summary>What a sell deal checks and changes.</summary>
+        private struct Shop
+        {
+            public BlobAssetReference<ContentBlob> Content;
+            public EconomyRules Economy;
+            public ItemContainers Containers;
+            public ItemContainerRef Stash;
+            public DynamicBuffer<BuybackEntry> Buyback;
+
+            public bool CanSell(NativeArray<SellRequestLine> lines, out FixedString128Bytes reason)
+            {
+                reason = default;
+                if (lines.Length == 0)
+                {
+                    reason = "The list is empty.";
+                    return false;
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    for (int j = i + 1; j < lines.Length; j++)
+                    {
+                        if (lines[i].Slot == lines[j].Slot)
+                        {
+                            reason = "A stash slot is listed twice.";
+                            return false;
+                        }
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    var slot = Containers.Get(Stash, line.Slot);
+                    if (slot.IsEmpty || slot.IsLocked || slot.ItemId != line.ItemId || slot.Instance != line.Instance)
+                    {
+                        reason = "Only the expected item in an unlocked stash slot can be sold.";
+                        return false;
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    int itemIndex = Content.Value.FindItem(lines[i].ItemId);
+                    if (itemIndex < 0 || !Content.Value.Items[itemIndex].IsSellable)
+                    {
+                        reason = "This item can't be sold.";
+                        return false;
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    if (line.Count < 1 || line.Count > Containers.Get(Stash, line.Slot).Count)
+                    {
+                        reason = "Invalid item count.";
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            /// <summary>Takes every line, in the list's order, after <see cref="CanSell"/> passed.</summary>
+            public void Sell(NativeArray<SellRequestLine> lines, ref PlayerWallet wallet, ref BuybackList buybackList)
+            {
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    var slot = Containers.Get(Stash, line.Slot);
+                    slot.Count -= line.Count;
+                    Containers.Set(Stash, line.Slot, slot.Count > 0 ? slot : default);
+                    long price = Economy.CalculateSellPrice(Content.Value.Items[Content.Value.FindItem(line.ItemId)].Price, line.Count);
+                    wallet.Gold += price;
+                    Buyback.Add(new BuybackEntry { SaleId = ++buybackList.LastSaleId, ItemId = line.ItemId, Count = line.Count, Instance = slot.Count == 0 ? slot.Instance : Entity.Null, Price = price });
+                }
             }
         }
     }

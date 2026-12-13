@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
@@ -80,23 +82,34 @@ namespace Pit.Tests.App
         }
 
         [Test]
-        public void ShopSender_WritesRequests()
+        public void ShopDeals_WriteOneRequestEachWithTheirLines()
         {
             using var world = new World("Shop");
             var entityManager = world.EntityManager;
             var sender = new ShopCommandSender(new SimRequestWriter(world));
             var target = new ItemContainerRef { Owner = entityManager.CreateEntity(), Kind = ContainerKind.Inventory };
+            var instance = entityManager.CreateEntity();
+            var buyLines = new List<BuyRequestLine> { new BuyRequestLine { ItemId = new ContentId("rage_potion"), Count = 2 }, new BuyRequestLine { ItemId = new ContentId("rusty_sword"), Count = 1 } };
+            var sellLines = new List<SellRequestLine> { new SellRequestLine { Slot = 3, ItemId = new ContentId("iron_sword"), Instance = instance, Count = 1 } };
+            var buybackLines = new List<BuybackRequestLine> { new BuybackRequestLine { SaleId = 5 }, new BuybackRequestLine { SaleId = 7 } };
 
-            sender.Buy(new ContentId("general_store"), new ContentId("rage_potion"), 2, target);
-            sender.Sell(3, new ContentId("rat_tail"), 4);
-            sender.Buyback(5);
+            ulong buyId = sender.Buy(new ContentId("general_store"), target, buyLines);
+            // The caller may reuse its list at once: the lines were copied during the call.
+            buyLines.Clear();
+            ulong sellId = sender.Sell(sellLines);
+            sellLines.Clear();
+            ulong buybackId = sender.Buyback(buybackLines);
+            buybackLines.Clear();
 
-            var buy = Request<BuyItemRequest>(entityManager);
-            Assert.That((buy.ShopId, buy.ItemId, buy.Count, buy.Target), Is.EqualTo((new ContentId("general_store"), new ContentId("rage_potion"), 2, target)));
-            var sell = Request<SellItemRequest>(entityManager);
-            Assert.That((sell.Slot, sell.ItemId, sell.Count), Is.EqualTo((3, new ContentId("rat_tail"), 4)));
-            var buyback = Request<BuybackItemRequest>(entityManager);
-            Assert.That(buyback.SaleId, Is.EqualTo(5UL));
+            Assert.That(new[] { buyId, sellId, buybackId }, Is.EqualTo(new ulong[] { 1, 2, 3 }), "numbered from the sender's own counter");
+            var buy = Request<BuyRequest>(entityManager);
+            Assert.That((buy.DealId, buy.ShopId, buy.Target), Is.EqualTo((buyId, new ContentId("general_store"), target)));
+            Assert.That(Lines<BuyRequest, BuyRequestLine>(entityManager).Select(line => (line.ItemId, line.Count)), Is.EqualTo(new[] { (new ContentId("rage_potion"), 2), (new ContentId("rusty_sword"), 1) }));
+            Assert.That(Request<SellRequest>(entityManager).DealId, Is.EqualTo(sellId));
+            var sold = Lines<SellRequest, SellRequestLine>(entityManager).Single();
+            Assert.That((sold.Slot, sold.ItemId, sold.Instance, sold.Count), Is.EqualTo((3, new ContentId("iron_sword"), instance, 1)));
+            Assert.That(Request<BuybackRequest>(entityManager).DealId, Is.EqualTo(buybackId));
+            Assert.That(Lines<BuybackRequest, BuybackRequestLine>(entityManager).Select(line => line.SaleId), Is.EqualTo(new ulong[] { 5, 7 }));
         }
 
         [Test]
@@ -162,7 +175,8 @@ namespace Pit.Tests.App
             sim.Tick();
             sim.Gold = 100;
 
-            new ShopCommandSender(new SimRequestWriter(sim.World)).Buy(new ContentId("general_store"), new ContentId("rage_potion"), 1, sim.InventoryOf(sim.Stash));
+            var lines = new[] { new BuyRequestLine { ItemId = new ContentId("rage_potion"), Count = 1 } };
+            new ShopCommandSender(new SimRequestWriter(sim.World)).Buy(new ContentId("general_store"), sim.InventoryOf(sim.Stash), lines);
             sim.Tick();
 
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
@@ -176,6 +190,15 @@ namespace Pit.Tests.App
         {
             using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
             return query.GetSingleton<T>();
+        }
+
+        /// <summary>The lines of the only request of a type.</summary>
+        private TElement[] Lines<T, TElement>(EntityManager entityManager)
+            where T : unmanaged, IComponentData
+            where TElement : unmanaged, IBufferElementData
+        {
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<T>());
+            return entityManager.GetBuffer<TElement>(query.GetSingletonEntity()).AsNativeArray().ToArray();
         }
     }
 }

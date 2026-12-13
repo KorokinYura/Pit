@@ -185,7 +185,7 @@ namespace Pit.Tests.Quests
             Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(3));
 
             // The tails are sold earlier in the same tick as the claim, so the stored progress is stale.
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = 0, ItemId = new ContentId("rat_tail"), Count = 3 });
+            sim.Queue(new SellRequest(), new SellRequestLine { Slot = 0, ItemId = new ContentId("rat_tail"), Count = 3 });
             sim.TurnInQuest("tail_collector");
 
             Assert.That(RejectionReason(sim), Is.EqualTo("The quest is not finished."));

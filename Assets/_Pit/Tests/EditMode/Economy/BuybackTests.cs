@@ -104,7 +104,7 @@ namespace Pit.Tests.Economy
             sim.Sell(0, "rat_tail", 2);
             ulong picked = sim.BuybackList[1].SaleId;
 
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = 0, ItemId = new ContentId("rat_tail"), Count = 3 });
+            sim.SellDeal((0, "rat_tail", 3));
             RequestBuyback(sim, picked);
             sim.Tick();
 
@@ -125,7 +125,7 @@ namespace Pit.Tests.Economy
 
             foreach (int count in new[] { 2, 3 })
             {
-                sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new SellItemRequest { Slot = tails, ItemId = new ContentId("rat_tail"), Count = count });
+                sim.SellDeal((tails, "rat_tail", count));
             }
 
             sim.Tick();
@@ -283,10 +283,10 @@ namespace Pit.Tests.Economy
             return sim;
         }
 
-        /// <summary>Queues a buyback request without ticking, so several can land in one tick.</summary>
+        /// <summary>Queues a one-line buyback deal of a sale id (also one no longer listed) without ticking, so several can land in one tick.</summary>
         private void RequestBuyback(SimTestWorld sim, ulong saleId)
         {
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new BuybackItemRequest { SaleId = saleId });
+            sim.Queue(new BuybackRequest(), new BuybackRequestLine { SaleId = saleId });
         }
 
         private void SetCapacity(SimTestWorld sim, int capacity)
