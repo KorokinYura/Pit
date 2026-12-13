@@ -7,7 +7,10 @@ using Unity.Entities;
 
 namespace Pit.Tests.UI.Shop
 {
-    /// <summary>A shop tab's list (decision 14): lines merged by key, a capacity, and a version that changes with every edit.</summary>
+    /// <summary>
+    /// A shop tab's list (decision 14): lines merged by key, or split by a stack size as the slots they will take (the Buy
+    /// list, [Yura, 2026-12-13]), a capacity in lines, and a version that changes with every edit.
+    /// </summary>
     public sealed class ShopListTests
     {
         private readonly SlotItem _tail = new SlotItem(new ContentId("rat_tail"), 7, Entity.Null, 0, false);
@@ -104,6 +107,75 @@ namespace Pit.Tests.UI.Shop
             Assert.That(list.CountOf(1), Is.EqualTo(0));
             Assert.That(list.Add(2, _sword, 1, 1500), Is.EqualTo(ListAdd.Added));
             Assert.That(list.Lines.Single().Count, Is.EqualTo(1), "a new line, not the old one grown");
+        }
+
+        /// <summary>[Yura, 2026-12-13]: an item that doesn't stack takes a line per unit.</summary>
+        [Test]
+        public void BuyList_UnstackableTakesASlotPerUnit()
+        {
+            var list = new ShopList(4);
+
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Added));
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Added));
+
+            Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (3UL, 1), (3UL, 1) }));
+            Assert.That(list.CountOf(3), Is.EqualTo(2), "the sum over the key's lines");
+            Assert.That(list.Lines.Select(line => line.Seen), Has.All.EqualTo(_sword));
+        }
+
+        /// <summary>[Yura, 2026-12-13]: a stackable item fills its last line up to its stack size, then starts a new one.</summary>
+        [Test]
+        public void BuyList_StackableSplitsAtMaxStack()
+        {
+            var list = new ShopList(5);
+
+            list.Add(5, _tail, 25, 4, 20);
+            Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 20, 5 }));
+            list.Add(5, _tail, 20, 4, 20);
+            Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 20, 20, 5 }), "the last line filled, the rest spilled");
+            Assert.That(list.CountOf(5), Is.EqualTo(45));
+        }
+
+        [Test]
+        public void BuyList_TakeFromOneLine_NextUnitGoesToTheKeysLastLine()
+        {
+            var list = new ShopList(5);
+            list.Add(5, _tail, 20, 4, 20);
+            list.Add(3, _sword, 1, 1500, 1);
+            list.Add(5, _tail, 3, 4, 20);
+
+            list.Take(0, 1);
+            Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (5UL, 19), (3UL, 1), (5UL, 3) }), "only that line");
+            list.Add(5, _tail, 1, 4, 20);
+            Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (5UL, 19), (3UL, 1), (5UL, 4) }));
+
+            list.Drop(2);
+            Assert.That(list.CountOf(5), Is.EqualTo(19));
+            list.Add(5, _tail, 2, 4, 20);
+            Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (5UL, 20), (3UL, 1), (5UL, 1) }), "the key's last line is the first again");
+            list.Drop(0);
+            list.Drop(1);
+            Assert.That(list.CountOf(5), Is.EqualTo(0));
+            Assert.That(list.Lines.Select(line => line.Key), Is.EqualTo(new[] { 3UL }));
+        }
+
+        /// <summary>The capacity counts lines; a pick needing a line past it is refused whole.</summary>
+        [Test]
+        public void Full_WhenSlotsRunOut()
+        {
+            var list = new ShopList(3);
+            list.Add(3, _sword, 1, 1500, 1);
+            list.Add(5, _tail, 25, 4, 20);
+            uint version = list.Version;
+
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Full), "a new line for an unstackable");
+            Assert.That(list.Add(5, _tail, 20, 4, 20), Is.EqualTo(ListAdd.Full), "15 fit, 5 would need a line");
+            Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 1, 20, 5 }), "nothing half-added");
+            Assert.That(list.Version, Is.EqualTo(version));
+
+            Assert.That(list.Add(5, _tail, 15, 4, 20), Is.EqualTo(ListAdd.Added), "the last line still fills");
+            Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 1, 20, 20 }));
+            Assert.That(list.IsFull, Is.True);
         }
     }
 }

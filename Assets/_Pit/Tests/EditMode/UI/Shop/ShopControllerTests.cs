@@ -108,15 +108,16 @@ namespace Pit.Tests.UI.Shop
             ShiftRightClick(GoodOf(shop, "rusty_sword"));
             _stage.Refresh();
 
-            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 21), (Item("rusty_sword"), 1) }), "a line may hold more than a stack");
-            Assert.That(ListSlotsShown(shop)[0].Slot.Count.text, Is.EqualTo("21"));
-            Assert.That(shop.ListCount.text, Is.EqualTo($"2/{ListSlots}"));
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 20), (Item("rage_potion"), 1), (Item("rusty_sword"), 1) }), "the stack fills its line, then spills");
+            Assert.That(ListSlotsShown(shop)[0].Slot.Count.text, Is.EqualTo("20"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"3/{ListSlots}"));
             Assert.That(Ids(Goods(shop)), Has.Length.EqualTo(10), "the goods stay");
             Assert.That(Sent.Buys, Is.Empty);
         }
 
+        /// <summary>[Yura, 2026-12-13]: the Buy list shows the goods as the slots they will take; the deal sends those lines.</summary>
         [Test]
-        public void Buy_RightClickSameGoodAgain_SameLineGrows()
+        public void Buy_UnstackableTwice_TwoLines_BoughtIntoTwoSlots()
         {
             var shop = _stage.OpenShop();
 
@@ -124,10 +125,54 @@ namespace Pit.Tests.UI.Shop
             _stage.RightClick(GoodOf(shop, "iron_sword"));
             _stage.Refresh();
 
-            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 2) }));
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1), (Item("iron_sword"), 1) }));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"2/{ListSlots}"));
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buys.Single().Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(new[] { (Item("iron_sword"), 1), (Item("iron_sword"), 1) }));
+            Deliver();
+            Assert.That(Sim.SeenStack(_stage.Stash, 0).ItemId, Is.EqualTo(Item("iron_sword")));
+            Assert.That(Sim.SeenStack(_stage.Stash, 1).ItemId, Is.EqualTo(Item("iron_sword")));
+            Assert.That(Listed(shop), Is.Empty);
+        }
+
+        [Test]
+        public void Buy_RightClickStackableAgain_SameLineGrows()
+        {
+            var shop = _stage.OpenShop();
+            var rules = Sim.GetSingleton<EconomyRules>();
+
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 2) }));
             Assert.That(shop.ListCount.text, Is.EqualTo($"1/{ListSlots}"));
             _stage.Hover(ListSlotsShown(shop)[0]);
-            Assert.That(Lines(), Is.SupersetOf(new[] { "2 for 3,000", "Right click: one back", "Shift+right click: the whole line" }));
+            Assert.That(Lines(), Is.SupersetOf(new[] { $"2 for {Grouped(rules.CalculateBuyPrice(50, 2))}", "Right click: one back", "Shift+right click: the whole line" }));
+        }
+
+        /// <summary>The Buy list's capacity counts its slots: a pick that needs a line past it is refused whole.</summary>
+        [Test]
+        public void Buy_Full_WhenSlotsRunOut()
+        {
+            var shop = _stage.OpenShop();
+            for (int i = 0; i < ListSlots - 1; i++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{ListSlots}/{ListSlots}"));
+
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That(Listed(shop).Last(), Is.EqualTo((Item("rage_potion"), 1)), "nothing half-added");
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(Listed(shop).Last(), Is.EqualTo((Item("rage_potion"), 2)), "its last line still fills");
         }
 
         /// <summary>Review Focus 1 for M4c: a good the shop no longer sells (a content re-bake) leaves the list at the next read, said once.</summary>

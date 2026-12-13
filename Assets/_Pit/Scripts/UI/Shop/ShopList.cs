@@ -1,23 +1,29 @@
+using System;
 using System.Collections.Generic;
 using Pit.Presentation.Items;
 
 namespace Pit.UI.Shop
 {
     /// <summary>
-    /// A shop tab's list (decision 14): only the window's until its confirm. Lines in the order they were listed, one per key
-    /// (an item listed again grows its line); a new line only while below its capacity. Its version changes with every
-    /// edit. No allocation once its lines' room is made.
+    /// A shop tab's list (decision 14): only the window's until its confirm. Lines in the order they were listed. Without a
+    /// stack size a key has one line (an item listed again grows it); with one, the lines are the slots the units will take
+    /// (the Buy list, [Yura, 2026-12-13]): the key's last line fills up to the stack size, the rest spills into new lines.
+    /// New lines only up to its capacity. Its version changes with every edit. No allocation once its lines' room is made.
     /// </summary>
     public sealed class ShopList
     {
         private readonly List<ListLine> _lines;
+
+        // A key's last line, and the units listed under it over all its lines.
         private readonly Dictionary<ulong, int> _lineOf;
+        private readonly Dictionary<ulong, int> _countOf;
 
         public ShopList(int capacity)
         {
             Capacity = capacity;
             _lines = new List<ListLine>(capacity);
             _lineOf = new Dictionary<ulong, int>(capacity);
+            _countOf = new Dictionary<ulong, int>(capacity);
         }
 
         /// <summary>How many lines it takes.</summary>
@@ -30,28 +36,42 @@ namespace Pit.UI.Shop
 
         public bool IsFull => _lines.Count >= Capacity;
 
-        /// <summary>Units into the key's line, a new one at the end when it has none and the list has room.</summary>
-        public ListAdd Add(ulong key, in SlotItem seen, int count, long price)
+        /// <summary>
+        /// Units under a key. A stack size of 0 merges them into the key's one line; a stack size above 0 fills the key's
+        /// last line up to it and spills the rest into new lines of at most a stack. New lines go at the end; when they
+        /// don't all fit the capacity, nothing is added.
+        /// </summary>
+        public ListAdd Add(ulong key, in SlotItem seen, int count, long price, int stackSize = 0)
         {
             if (count <= 0)
             {
                 return ListAdd.Nothing;
             }
 
-            if (_lineOf.TryGetValue(key, out int line))
-            {
-                _lines[line] = _lines[line].WithCount(_lines[line].Count + count);
-            }
-            else if (IsFull)
+            bool isListed = _lineOf.TryGetValue(key, out int last);
+            int room = !isListed ? 0 : stackSize <= 0 ? count : Math.Max(0, stackSize - _lines[last].Count);
+            int intoLast = Math.Min(room, count);
+            int spill = count - intoLast;
+            int newLines = spill == 0 ? 0 : stackSize <= 0 ? 1 : (spill + stackSize - 1) / stackSize;
+            if (_lines.Count + newLines > Capacity)
             {
                 return ListAdd.Full;
             }
-            else
+
+            if (intoLast > 0)
             {
-                _lineOf.Add(key, _lines.Count);
-                _lines.Add(new ListLine(key, seen, count, price));
+                _lines[last] = _lines[last].WithCount(_lines[last].Count + intoLast);
             }
 
+            while (spill > 0)
+            {
+                int units = stackSize <= 0 ? spill : Math.Min(spill, stackSize);
+                _lineOf[key] = _lines.Count;
+                _lines.Add(new ListLine(key, seen, units, price));
+                spill -= units;
+            }
+
+            _countOf[key] = CountOf(key) + count;
             Version++;
             return ListAdd.Added;
         }
@@ -66,6 +86,8 @@ namespace Pit.UI.Shop
                 return;
             }
 
+            ulong key = _lines[line].Key;
+            _countOf[key] -= count;
             _lines[line] = _lines[line].WithCount(left);
             Version++;
         }
@@ -73,9 +95,21 @@ namespace Pit.UI.Shop
         /// <summary>A whole line out; the lines after it move up.</summary>
         public void Drop(int line)
         {
-            _lineOf.Remove(_lines[line].Key);
+            ulong key = _lines[line].Key;
+            int left = _countOf[key] - _lines[line].Count;
             _lines.RemoveAt(line);
-            for (int i = line; i < _lines.Count; i++)
+            if (left > 0)
+            {
+                _countOf[key] = left;
+            }
+            else
+            {
+                _countOf.Remove(key);
+            }
+
+            // Every key's last line again, the dropped key's only if it still has one.
+            _lineOf.Remove(key);
+            for (int i = 0; i < _lines.Count; i++)
             {
                 _lineOf[_lines[i].Key] = i;
             }
@@ -87,13 +121,14 @@ namespace Pit.UI.Shop
         {
             _lines.Clear();
             _lineOf.Clear();
+            _countOf.Clear();
             Version++;
         }
 
-        /// <summary>The units listed under a key; 0 for none.</summary>
+        /// <summary>The units listed under a key, over all its lines; 0 for none.</summary>
         public int CountOf(ulong key)
         {
-            return _lineOf.TryGetValue(key, out int line) ? _lines[line].Count : 0;
+            return _countOf.TryGetValue(key, out int count) ? count : 0;
         }
     }
 }

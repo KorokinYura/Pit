@@ -11,7 +11,9 @@ namespace Pit.UI.Shop
 {
     /// <summary>
     /// The Buy tab: the hub's shop's goods, a right click lists one, Shift+right click a whole stack (one of an item that
-    /// doesn't stack); a line is a good, its price the base price of one. A good the shop no longer sells leaves the list.
+    /// doesn't stack). Its lines are the slots the goods will take ([Yura, 2026-12-13]): one per unit of an item that
+    /// doesn't stack, a stackable's split at its stack size; a line's price is the base price of one. A good the shop no
+    /// longer sells leaves the list.
     /// </summary>
     public sealed class BuyPage : ShopPage
     {
@@ -72,7 +74,7 @@ namespace Pit.UI.Shop
 
             var good = goods[place];
             var item = new SlotItem(good.Item, 1, Entity.Null, 0, false);
-            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price) == ListAdd.Full ? ShopReasons.Full : "";
+            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price, good.StackSize) == ListAdd.Full ? ShopReasons.Full : "";
         }
 
         protected override bool CostsGold => true;
