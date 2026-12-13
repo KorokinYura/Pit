@@ -3512,7 +3512,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16 glyph, a scroll: Scrolls and books (enhancement scrolls, skill books); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+      "note": "16x16 glyph, a scroll: Scrolls, books (enhancement scrolls, skill books); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
     },
     {
       "name": "filter_materials",
@@ -3532,7 +3532,27 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16 glyph, an ore chunk: Materials (resources, parts); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+      "note": "16x16 glyph, an ingot: Materials (resources, parts); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_other",
+      "file": "UI/filter_other.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a drawstring pouch: Other (trophies, sold or brought to quests); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
     },
     {
       "name": "filter_tab",
@@ -4508,7 +4528,7 @@
       "w": 432,
       "h": 316,
       "sprite": "panel",
-      "note": "one recessed panel under the tabs holding the search row, the filter row, both grids and the arrow; the grids are drawn on it (no panel of their own), so nothing moves between the tabs"
+      "note": "one recessed panel under the tabs holding the filter row, the search row, both grids and the arrow; the grids are drawn on it (no panel of their own), so nothing moves between the tabs"
     },
     "search": {
       "sprites": [
@@ -4531,25 +4551,25 @@
         "text": "Search",
         "color": "disabled"
       },
-      "note": "Sell tab only, on its own row over the left grid and as wide as it (its slots and scroll bar); the stash's search (stash.search's rules); the row stays empty on Buy and Buyback",
+      "note": "Sell tab only, on its own row under the filter row, over the left grid and as wide as it (its slots and scroll bar); the stash's search (stash.search's rules); the row stays empty on Buy and Buyback",
       "x": 4,
-      "y": 19,
+      "y": 43,
       "w": 240,
       "h": 14
     },
     "count": {
       "x": 278,
-      "y": 20,
+      "y": 44,
       "w": 150,
       "h": 12,
       "align": "right",
       "color": "text",
       "widest": "28/28",
-      "note": "'N/M' over the list on the search's row, right aligned with the list's last column: the list's lines of its capacity (list.capacity, list.columns x list.rows, on every tab: the Sell list's too, Yura 2026-12-13, 21:22); 34 px clear of the search field; the count in colors.text.warning while N = M (the list is full); it stays on the search's row, above the filter row's label"
+      "note": "'N/M' over the list on the search's row, right aligned with the list's last column: the list's lines of its capacity (list.capacity, list.columns x list.rows, on every tab: the Sell list's too, Yura 2026-12-13, 21:22); 34 px clear of the search field; the count in colors.text.warning while N = M (the list is full); it moves with the search's row, under the filter row and its label"
     },
     "filter": {
       "x": 4,
-      "y": 35,
+      "y": 19,
       "w": 22,
       "h": 22,
       "pitch": 24,
@@ -4575,12 +4595,16 @@
           "sprite": "filter_consumables"
         },
         {
-          "name": "Scrolls and books",
+          "name": "Scrolls, books",
           "sprite": "filter_scrolls"
         },
         {
           "name": "Materials",
           "sprite": "filter_materials"
+        },
+        {
+          "name": "Other",
+          "sprite": "filter_other"
         }
       ],
       "sprites": [
@@ -4600,14 +4624,14 @@
         "note": "the category's sprite on its tab at the same place in all three looks, so choosing never shifts it; Image.color colors.text.text on the plain and the hovered tab, colors.text.digits (lit) on the chosen one"
       },
       "label": {
-        "x": 174,
-        "y": 40,
-        "w": 96,
+        "x": 198,
+        "y": 24,
+        "w": 72,
         "h": 12,
         "align": "left",
         "color": "title",
-        "widest": "Scrolls and books",
-        "note": "the chosen category's name in the band right of the row, vertically centered on the tabs; 'All' at each opening; the widest name takes 83 of its 96 px in the game's font, ending 4 px short of the list's column; empty on Buyback"
+        "widest": "Scrolls, books",
+        "note": "the chosen category's name in the band right of the row, vertically centered on the tabs; 'All' at each opening; the widest name takes 67 of its 72 px in the game's font, ending 4 px short of the list's column (over the empty arrow lane at the row's height); hidden with the row on Buyback"
       },
       "tooltip": {
         "side": "below",
@@ -4618,7 +4642,7 @@
         "buy",
         "sell"
       ],
-      "note": "the category filter (decisions 19 to 22): the categories' tabs side by side from (x, y), one every pitch, left aligned over the left grid on its own row under the search row, on Buy and Sell (each keeps its own choice while the window is open; All at each opening); hidden on Buyback (SetActive(false)), where its band stays empty, so the grids never move between tabs; the chosen tab filter_tab_active (ChoiceButton.Chosen, the frame recessed), the others filter_tab and filter_tab_hover under the pointer; no disabled or waiting look (the row stays live while a deal waits); a left click chooses, a right click does nothing, no key, navigation None; the row's container is no raycast target (a click between two tabs reaches nothing)"
+      "note": "the category filter (decisions 19 to 23): the categories' tabs side by side from (x, y), one every pitch, left aligned over the left grid on its own row right under the tabs (the search row, Sell's search field and the count, under it), on Buy and Sell (each keeps its own choice while the window is open; All at each opening); hidden on Buyback (SetActive(false)), where its band stays empty, so the grids never move between tabs; the chosen tab filter_tab_active (ChoiceButton.Chosen, the frame recessed), the others filter_tab and filter_tab_hover under the pointer; no disabled or waiting look (the row stays live while a deal waits); a left click chooses, a right click does nothing, no key, navigation None; the row's container is no raycast target (a click between two tabs reaches nothing)"
     },
     "grid": {
       "x": 0,
@@ -5016,6 +5040,17 @@
       },
       "rat_tail": {
         "file": "Icons/Items/rat_tail.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "wolf_tail": {
+        "file": "Icons/Items/wolf_tail.png",
         "size": [
           32,
           32
