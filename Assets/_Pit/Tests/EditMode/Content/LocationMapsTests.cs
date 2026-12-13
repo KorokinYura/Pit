@@ -4,6 +4,7 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
 using Pit.Presentation;
+using Pit.Presentation.Village;
 using Pit.Tests.Support;
 using Unity.Mathematics;
 using UnityEditor;
@@ -22,11 +23,7 @@ namespace Pit.Tests.Content
         private const string PalettePath = "Assets/_Pit/Art/Palettes/Placeholders.prefab";
         private const string ZonePalettePath = "Assets/_Pit/Art/Palettes/Zones.prefab";
         private const string VillagePalettePath = "Assets/_Pit/Art/Palettes/Village.prefab";
-        // The most cells apart two walk spots are linked at (VillageConfig.LinkCells, Task 17; the layout's link_cells).
-        private const float WalkSpotLinkCells = 8f;
         private const int LeastWalkSpots = 40;
-        // A link's line between two spots' centers is checked at every quarter cell.
-        private const float LinkSampleCells = 0.25f;
         private const int ZoneTileCount = 16;
         private const string TilesFolder = PlaceholderTiles.Folder;
         private const string GrassMixPath = "Assets/_Pit/Art/Palettes/GrassMix.asset";
@@ -487,6 +484,10 @@ namespace Pit.Tests.Content
             var hub = HubAsset();
             var cells = new MapReader().Read(hub.Map!, hub.name, new MapTile[0], isHub: true);
             var walkable = Walkable(cells);
+            var village = AssetDatabase.LoadAssetAtPath<PresentationConfig>(PresentationConfigPath).Village;
+            Assert.That(village, Is.Not.Null, "the shipped presentation config has its village config");
+            // The most cells apart two walk spots are linked at (Plan 05 Task 17).
+            float linkCells = village.LinkCells;
             var spots = new List<int2>();
             foreach (var painted in PaintedTiles(hub.Map!.Zones))
             {
@@ -499,42 +500,29 @@ namespace Pit.Tests.Content
                 Assert.That(IsWalkable(walkable, cells.Size, spot), Is.True, $"spot {spot} is walkable");
             }
 
-            var linked = new List<int>[spots.Count];
-            for (int i = 0; i < spots.Count; i++)
-            {
-                linked[i] = new List<int>();
-            }
-
-            for (int i = 0; i < spots.Count; i++)
-            {
-                for (int j = i + 1; j < spots.Count; j++)
-                {
-                    if (math.distance(spots[i], spots[j]) <= WalkSpotLinkCells && IsClear(walkable, cells.Size, spots[i], spots[j]))
-                    {
-                        linked[i].Add(j);
-                        linked[j].Add(i);
-                    }
-                }
-            }
-
+            // The links as the walkers read them (WalkSpots: within LinkCells, the straight line over walkable cells only).
+            var links = new WalkSpots();
+            links.Build(hub.Map!.Zones, walkable, cells.Size, linkCells);
+            Assert.That(links.Count, Is.EqualTo(spots.Count), "every painted spot is read");
             var seen = new HashSet<int> { 0 };
             var open = new Stack<int>();
             open.Push(0);
             while (open.Count > 0)
             {
-                foreach (int next in linked[open.Pop()])
+                int spot = open.Pop();
+                for (int link = 0; link < links.LinkCount(spot); link++)
                 {
-                    if (seen.Add(next))
+                    if (seen.Add(links.LinkOf(spot, link)))
                     {
-                        open.Push(next);
+                        open.Push(links.LinkOf(spot, link));
                     }
                 }
             }
 
-            for (int i = 0; i < spots.Count; i++)
+            for (int i = 0; i < links.Count; i++)
             {
-                Assert.That(linked[i], Is.Not.Empty, $"spot {spots[i]} has a link");
-                Assert.That(seen, Has.Member(i), $"spot {spots[i]} is linked to the others");
+                Assert.That(links.LinkCount(i), Is.GreaterThan(0), $"spot {links.CellOf(i)} has a link");
+                Assert.That(seen, Has.Member(i), $"spot {links.CellOf(i)} is linked to the others");
             }
         }
 
@@ -707,24 +695,6 @@ namespace Pit.Tests.Content
             }
 
             return reached;
-        }
-
-        /// <summary>The straight line between two cells' centers crosses only walkable cells, sampled every quarter cell.</summary>
-        private bool IsClear(bool[] walkable, int2 size, int2 from, int2 to)
-        {
-            var a = new float2(from) + 0.5f;
-            var b = new float2(to) + 0.5f;
-            int steps = (int)math.ceil(math.distance(a, b) / LinkSampleCells);
-            for (int step = 0; step <= steps; step++)
-            {
-                var point = math.lerp(a, b, steps == 0 ? 0f : (float)step / steps);
-                if (!IsWalkable(walkable, size, (int2)math.floor(point)))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         private Dictionary<Vector3Int, TileBase> PaintedTiles(Tilemap tilemap)

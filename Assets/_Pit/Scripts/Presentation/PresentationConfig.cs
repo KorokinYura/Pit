@@ -1,5 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation.Units;
+using Pit.Presentation.Village;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -45,6 +46,10 @@ namespace Pit.Presentation
         [Tooltip("How long a full fade takes, from opaque to PropFadeAlpha and back the same way (seconds of unscaled time, so a fade finishes while the game is paused or sped up); 0 fades and returns at once.")]
         [Min(0f)]
         public float PropFadeSeconds;
+
+        [Header("Village")]
+        [Tooltip("How the hub's walkers walk: their seed, speed, idle times and the walk spots' link distance.")]
+        public VillageConfig Village = null!;
 
         [Header("Health bars")]
         [Tooltip("White, pivot at its left middle; stretched to the bar size.")]

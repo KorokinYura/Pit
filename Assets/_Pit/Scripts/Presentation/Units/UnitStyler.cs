@@ -9,8 +9,9 @@ namespace Pit.Presentation.Units
 {
     /// <summary>
     /// Styles a unit view for what it draws, the one place living units' views (<see cref="UnitViews"/>) and fallen
-    /// characters' bodies (<see cref="Bodies"/>) are styled: a character's body (its appearance's, or its class look
-    /// without an appearance) tinted with its skin tone, its gear, hair and beard; an enemy's look with no layers. Writes
+    /// characters' bodies (<see cref="Bodies"/>) are styled, and the hub's walkers: a character's body (its appearance's, or
+    /// its class look without an appearance) tinted with its skin tone, its gear, hair and beard; a villager's put together
+    /// the same way from its own keys and outfit; an enemy's look with no layers. Writes
     /// only what changed (<see cref="UnitViewFactory.Apply"/>, <see cref="UnitLayers.Apply"/>), so it is called again
     /// whenever the equipment or the appearance may have changed.
     /// </summary>
@@ -61,6 +62,32 @@ namespace Pit.Presentation.Units
             return new CharacterLook(body, _looks.TintOf(body, drawn), _layers.Choose(body, equipment, drawn));
         }
 
+        /// <summary>
+        /// A villager of the hub's village: put together from the character art, its body, skin tone, hair and beard (by
+        /// their keys in the appearance asset; no beard key is no beard) and its outfit's pieces on their slots' layers, a
+        /// headwear hiding the hair as a helmet does. Content without an appearance asset draws the fallback look bare.
+        /// </summary>
+        public void StyleVillager(UnitView view, VillagerAsset villager)
+        {
+            if (_assets.Appearance == null)
+            {
+                StyleBare(view, _looks.Fallback);
+                return;
+            }
+
+            var appearance = new Appearance
+            {
+                Body = villager.Body,
+                Hair = IdOf(villager.Hair),
+                Beard = IdOf(villager.Beard),
+                Skin = IdOf(villager.Skin),
+            };
+            view.Appearance = appearance;
+            var body = _looks.ForCharacter(default, appearance);
+            _factory.Apply(view, body, _looks.TintOf(body, appearance));
+            _layers.Apply(view, _layers.Choose(body, villager, appearance));
+        }
+
         /// <summary>An enemy: its look and tint, no layers (a pooled view may have shown a character's).</summary>
         public void StyleEnemy(UnitView view, ContentId definitionId)
         {
@@ -71,6 +98,12 @@ namespace Pit.Presentation.Units
         public void StyleFallback(UnitView view)
         {
             StyleBare(view, _looks.Fallback);
+        }
+
+        /// <summary>An appearance option's id from its key; none for an empty key.</summary>
+        private ContentId IdOf(string key)
+        {
+            return string.IsNullOrEmpty(key) ? default : new ContentId(key);
         }
 
         private void StyleBare(UnitView view, BodyLook look)

@@ -9,7 +9,8 @@ namespace Pit.ContentAssets
     /// A location definition; its key is the asset name. Positions are local to the location, one unit per tile. Its
     /// walkable cells and the cells of its spawn zones come only from its painted <see cref="Map"/> prefab; each
     /// <see cref="SpawnZone"/> here names its zone tile (painted on the map's Zones tilemap) with the enemy it holds,
-    /// how many at once and its respawn time. The entry stays here.
+    /// how many at once and its respawn time. The entry stays here. The hub also lists the villagers who walk in its village
+    /// (presentation only).
     /// </summary>
     [CreateAssetMenu(menuName = "Pit/Content/Location")]
     public sealed class LocationAsset : ScriptableObject
@@ -20,6 +21,8 @@ namespace Pit.ContentAssets
         public List<SpawnZone> SpawnZones = new List<SpawnZone>();
         public float2 EntryPosition = new float2(1.5f, 1.5f);
         public bool IsHub;
+        [Tooltip("The hub only: the villagers who walk in its village, one walker per entry (a villager listed twice walks twice). Read by presentation only; the converter refuses villagers on any other location.")]
+        public List<VillagerAsset> Villagers = new List<VillagerAsset>();
 
         [Serializable]
         public sealed class SpawnZone

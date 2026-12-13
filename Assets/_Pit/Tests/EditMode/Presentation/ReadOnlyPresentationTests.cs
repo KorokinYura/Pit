@@ -163,6 +163,13 @@ namespace Pit.Tests.Presentation
             Assert.That(RunHubView(withReads: true), Is.EqualTo(RunHubView(withReads: false)));
         }
 
+        /// <summary>The village's walkers drawn every frame, one of them clicked, while a group fights in the field.</summary>
+        [Test]
+        public void VillageFrame_LeavesStateHash()
+        {
+            Assert.That(RunVillage(withReads: true), Is.EqualTo(RunVillage(withReads: false)));
+        }
+
         [Test]
         public void RosterRead_BumpsNoChangeVersion()
         {
@@ -303,6 +310,58 @@ namespace Pit.Tests.Presentation
                 Assert.That(container.Resolve<HoveredBuilding>().Kind, Is.EqualTo(BuildingKind.Tavern), "the tavern was hovered");
                 Assert.That(container.Resolve<BuildingHover>().Writes, Is.GreaterThan(0), "and lit");
                 Assert.That(container.Resolve<Tooltip>().gameObject.activeSelf, Is.True, "and named");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        /// <summary>
+        /// The shipped village (its baked hub) with three of the player's characters and the villagers walking for many
+        /// frames, while a group fights in the field; one walker is clicked (selected): nothing changes.
+        /// </summary>
+        private ulong RunVillage(bool withReads)
+        {
+            using var sim = new SimTestWorld(new ShippedHub().CreateContent(), seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var orders = container.Resolve<PlayerOrders>();
+            var walkers = container.Resolve<HubWalkers>();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            var resting = new[] { sim.Hire("a", "warrior"), sim.Hire("b", "warrior"), sim.Hire("c", "warrior") };
+            sim.CreateGroup(resting[1], resting[2]);
+            sim.Observe(Entity.Null);
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                if (tick == 5)
+                {
+                    var walker = walkers.Walkers.First(drawn => drawn.Character == resting[0]);
+                    var look = rig.Looks.PickBoundsOf(walker.View.Look!);
+                    orders.Click(rig.ToScreen(walker.View.Position + (Vector3)look.center));
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+            }
+
+            if (withReads)
+            {
+                Assert.That(container.Resolve<WatchedLocation>().IsHub, Is.True, "the hub view was watched");
+                Assert.That(walkers.Walkers.Count(walker => !walker.IsVillager), Is.EqualTo(resting.Length), "the resting characters walked");
+                Assert.That(walkers.PositionWrites, Is.GreaterThan(0), "and moved");
+                Assert.That(container.Resolve<Selection>().Selected, Is.EqualTo(resting[0]), "the clicked walker was selected");
             }
 
             return new SimStateHasher().Hash(sim);

@@ -6,7 +6,7 @@ namespace Pit.Presentation.Input
         None = 0,
         /// <summary>The map's floor or walls, or a character of another group (a click there walks).</summary>
         Ground = 10,
-        /// <summary>A character of the watched group.</summary>
+        /// <summary>A character of the watched group, or a walker of the player's character in the hub view.</summary>
         OwnCharacter = 20,
         Enemy = 30,
         /// <summary>In the hub view, a building with a window (<see cref="PointerHit.Building"/>): a click opens it.</summary>

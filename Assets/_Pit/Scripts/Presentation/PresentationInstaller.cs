@@ -75,6 +75,7 @@ namespace Pit.Presentation
             // What the world's input asks before taking the pointer; a later UI adds its own check to it.
             builder.Register<PointerBlockers>(Lifetime.Singleton).AsSelf().As<IPointerOverUi>();
             builder.Register<WorldPointer>(Lifetime.Singleton);
+            builder.Register<HubWalkers>(Lifetime.Singleton);
             builder.Register<HubPointer>(Lifetime.Singleton);
             // What a click on a building opens; a later UI adds its own opener to it.
             builder.Register<BuildingOpeners>(Lifetime.Singleton);

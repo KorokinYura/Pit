@@ -10,7 +10,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
     /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
-    /// each kind has its own lookup. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
+    /// each kind has its own lookup; the hub's villagers are listed. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
     /// of their keys.
     /// </summary>
     public sealed class ContentAssetIndex
@@ -24,6 +24,7 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
+        private readonly List<VillagerAsset> _hubVillagers = new List<VillagerAsset>();
         // What is shown for each nameless item, skill, effect, location and class, once warned about; kept because reading an asset's name allocates.
         private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
@@ -65,6 +66,7 @@ namespace Pit.Presentation
                         break;
                     case LocationAsset location:
                         Add(_locations, location, "location");
+                        AddVillagers(location);
                         break;
                     case AppearanceAsset appearance:
                         AddAppearance(appearance);
@@ -75,6 +77,12 @@ namespace Pit.Presentation
 
         /// <summary>The catalog's appearance asset; null for content without one (its characters draw their class look).</summary>
         public AppearanceAsset? Appearance { get; private set; }
+
+        /// <summary>
+        /// The villagers who walk in the hub's village (its location asset's <see cref="LocationAsset.Villagers"/>, empty
+        /// entries left out with a warning); empty for content without a hub.
+        /// </summary>
+        public IReadOnlyList<VillagerAsset> HubVillagers => _hubVillagers;
 
         public bool TryGetClass(ContentId id, [MaybeNullWhen(false)] out ClassAsset asset) => _classes.TryGetValue(id, out asset);
 
@@ -172,6 +180,28 @@ namespace Pit.Presentation
             }
 
             return fallback;
+        }
+
+        /// <summary>The hub's villagers; another location's list is refused when the catalog is baked, so it is not read.</summary>
+        private void AddVillagers(LocationAsset location)
+        {
+            if (!location.IsHub)
+            {
+                return;
+            }
+
+            for (int i = 0; i < location.Villagers.Count; i++)
+            {
+                var villager = location.Villagers[i];
+                // Unity's null check: it also catches a reference to a deleted asset.
+                if (villager == null)
+                {
+                    Debug.LogWarning($"Location '{location.name}' villager {i} is empty; it doesn't walk.");
+                    continue;
+                }
+
+                _hubVillagers.Add(villager);
+            }
         }
 
         private void AddAppearance(AppearanceAsset appearance)

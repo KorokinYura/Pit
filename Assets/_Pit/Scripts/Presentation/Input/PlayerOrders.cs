@@ -47,7 +47,8 @@ namespace Pit.Presentation.Input
         }
 
         /// <summary>
-        /// A left click: in the hub view a building with a window opens what it opens (<see cref="BuildingOpeners"/>); an
+        /// A left click: in the hub view a walker of the player's character is selected (the camera stays) and a building
+        /// with a window opens what it opens (<see cref="BuildingOpeners"/>); an
         /// own character is selected (and the camera follows it again), the ground walks the selected character there, an
         /// enemy is attacked by it, unless it is on autobattle (<see cref="CharacterOrders"/>). Over the UI, off the map or
         /// with nothing selected: nothing.
@@ -59,10 +60,17 @@ namespace Pit.Presentation.Input
                 return;
             }
 
-            var building = _hub.Pick(screenPosition);
-            if (building.Kind == PointerHitKind.Building)
+            var village = _hub.Pick(screenPosition);
+            if (village.Kind == PointerHitKind.Building)
             {
-                _openers.Open(building.Building);
+                _openers.Open(village.Building);
+                return;
+            }
+
+            if (village.Kind == PointerHitKind.OwnCharacter)
+            {
+                // The camera doesn't follow in the village; a walker whose character just left selects nothing.
+                _selection.TrySelect(village.Unit);
                 return;
             }
 

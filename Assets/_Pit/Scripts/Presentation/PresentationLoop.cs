@@ -30,9 +30,10 @@ namespace Pit.Presentation
         private readonly SearchRadiusEdits _radiusEdits;
         private readonly Selection _selection;
         private readonly RosterReader _roster;
+        private readonly HubWalkers _walkers;
         private readonly CameraRig _camera;
 
-        public PresentationLoop(WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, CameraRig camera)
+        public PresentationLoop(WatchedLocation watched, MapView map, BuildingHover hover, TickClock clock, Rejections rejections, UnitViews units, PropFade fade, HitNumbers numbers, LootViews loot, HealThresholdEdits healEdits, SearchRadiusEdits radiusEdits, Selection selection, RosterReader roster, HubWalkers walkers, CameraRig camera)
         {
             _watched = watched;
             _map = map;
@@ -47,6 +48,7 @@ namespace Pit.Presentation
             _radiusEdits = radiusEdits;
             _selection = selection;
             _roster = roster;
+            _walkers = walkers;
             _camera = camera;
         }
 
@@ -71,6 +73,8 @@ namespace Pit.Presentation
             _selection.Sync();
             // What the UI's windows show, read once for all of them.
             _roster.Read();
+            // The hub view's walkers, from the roster just read.
+            _walkers.Sync(now);
             _camera.Sync();
         }
     }

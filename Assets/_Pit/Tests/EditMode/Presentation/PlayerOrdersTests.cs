@@ -47,7 +47,7 @@ namespace Pit.Tests.Presentation
             _camera = new CameraRig(_rig.Scene, _rig.Config, _selection, _units, _watched, _projection);
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
-            _orders = new PlayerOrders(pointer, new HubPointer(_rig.Scene, _watched, new PropIndex()), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding());
+            _orders = new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, _selection, characterOrders, _camera, new BuildingOpeners(), new HoveredBuilding());
 
             _a = _sim.Hire("a", "warrior");
             _b = _sim.Hire("b", "warrior");
@@ -328,6 +328,115 @@ namespace Pit.Tests.Presentation
         }
 
         [Test]
+        public void Click_OwnWalker_SelectsIt_CameraStays()
+        {
+            using var village = new VillageStage();
+            var a = village.Sim.Hire("a", "warrior");
+            village.ShowHub();
+            var walker = village.WalkerOf(a);
+            village.PlaceInSight(walker);
+            var target = village.Rig.Scene.CameraTarget.position;
+
+            village.Orders.Click(village.PointOn(walker));
+            village.Draw(0f);
+
+            Assert.That(village.Selection.Selected, Is.EqualTo(a), "the walker's character is selected");
+            Assert.That(village.Rig.Scene.CameraTarget.position, Is.EqualTo(target), "the camera stays");
+            Assert.That(village.Camera.IsFollowing, Is.False, "and doesn't follow in the village");
+            Assert.That(village.Commands.Sent, Is.Empty, "selecting orders nobody");
+        }
+
+        [Test]
+        public void Click_Villager_SelectsNothing()
+        {
+            using var village = new VillageStage();
+            village.ShowHub();
+            var villager = village.Walkers.Walkers.First(walker => walker.IsVillager);
+            village.PlaceInSight(villager);
+
+            Assert.That(village.Pointer.Pick(village.PointOn(villager)).Kind, Is.Not.EqualTo(PointerHitKind.OwnCharacter), "a villager is scenery");
+            Assert.DoesNotThrow(() => village.Orders.Click(village.PointOn(villager)));
+
+            Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null));
+            Assert.That(village.Commands.Sent, Is.Empty);
+        }
+
+        [Test]
+        public void Click_WalkerInFrontOfBuilding_WalkerWins()
+        {
+            using var village = new VillageStage();
+            var a = village.Sim.Hire("a", "warrior");
+            village.ShowHub();
+            var opener = new TestBuildingOpener();
+            village.Openers.Add(opener);
+            var walker = village.WalkerOf(a);
+            var pivot = village.FrontStripPivot(BuildingKind.Tavern);
+            var body = village.Rig.Looks.PickBoundsOf(walker.View.Look!);
+
+            // Feet just in front of the tavern's front strip (lower on screen), body over it.
+            village.PlaceInView(walker, pivot + new Vector3(0f, -0.05f, 0f));
+            var point = village.PointOn(walker);
+            var viewPoint = pivot + new Vector3(0f, -0.05f, 0f) + (Vector3)body.center;
+            int strip = village.Frame.Props.FindAt(viewPoint, buildingsOnly: true);
+            Assert.That(strip >= 0 && village.Frame.Props.KindOf(strip) == BuildingKind.Tavern, Is.True, "precondition: the tavern's strip is under the walker's body");
+            village.Orders.Click(point);
+
+            Assert.That(village.Selection.Selected, Is.EqualTo(a), "the walker in front wins");
+            Assert.That(opener.Opened, Is.Empty, "the tavern doesn't open");
+            village.Orders.Hover(point);
+            Assert.That(village.Hovered.Kind, Is.EqualTo(BuildingKind.None), "nor does it light up under the walker");
+        }
+
+        [Test]
+        public void Click_WalkerBehindBuilding_BuildingWins()
+        {
+            using var village = new VillageStage();
+            var a = village.Sim.Hire("a", "warrior");
+            village.ShowHub();
+            var opener = new TestBuildingOpener();
+            village.Openers.Add(opener);
+            var walker = village.WalkerOf(a);
+            var pivot = village.FrontStripPivot(BuildingKind.Tavern);
+            var body = village.Rig.Looks.PickBoundsOf(walker.View.Look!);
+
+            // Feet behind the tavern's front strip (higher on screen, farther from the viewer), body under its wall.
+            var feet = pivot + new Vector3(0f, 0.3f, 0f);
+            village.PlaceInView(walker, feet);
+            var point = village.PointOn(walker);
+            int strip = village.Frame.Props.FindAt(feet + (Vector3)body.center, buildingsOnly: true);
+            Assert.That(strip >= 0 && village.Frame.Props.KindOf(strip) == BuildingKind.Tavern, Is.True, "precondition: the tavern's strip is under the walker's body");
+            Assert.That(village.Frame.Props.IsDrawnInFront(feet + (Vector3)body.center, feet), Is.True, "precondition: the strip is drawn in front of the walker");
+
+            village.Orders.Hover(point);
+            Assert.That(village.Hovered.Kind, Is.EqualTo(BuildingKind.Tavern), "the tavern lights up: the walker is hidden behind it");
+            village.Orders.Click(point);
+
+            Assert.That(opener.Opened, Is.EqualTo(new[] { BuildingKind.Tavern }), "the tavern opens");
+            Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null), "the hidden walker isn't selected");
+        }
+
+
+        [Test]
+        public void Click_WalkerWhoseCharacterLeft_NothingSelected_NoException()
+        {
+            using var village = new VillageStage();
+            var a = village.Sim.Hire("a", "warrior");
+            var group = village.Sim.CreateGroup(a);
+            village.ShowHub();
+            var walker = village.WalkerOf(a);
+            village.PlaceInSight(walker);
+            var point = village.PointOn(walker);
+
+            // Sent out after the frame was drawn: the walker is still on the screen.
+            village.Sim.SendGroup(group, "field");
+            Assert.That(village.Pointer.Pick(point).Unit, Is.EqualTo(a), "precondition: the walker drawn last frame is under the pointer");
+
+            Assert.DoesNotThrow(() => village.Orders.Click(point));
+            Assert.That(village.Selection.Selected, Is.EqualTo(Entity.Null));
+            Assert.That(village.Commands.Sent, Is.Empty);
+        }
+
+        [Test]
         public void HubClick_NoOpenerAdded_DoesNothing()
         {
             using var village = new VillageStage();
@@ -360,7 +469,7 @@ namespace Pit.Tests.Presentation
             var pointer = new WorldPointer(_rig.Scene, _projection, _watched, _units);
             var characterOrders = new CharacterOrders(_sim.World, _commands, _watched);
             var camera = new CameraRig(_rig.Scene, _rig.Config, selection, _units, _watched, _projection);
-            return new PlayerOrders(pointer, new HubPointer(_rig.Scene, _watched, new PropIndex()), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding());
+            return new PlayerOrders(pointer, _rig.CreateHubPointer(_sim, _watched, _clock, _projection), _ui, selection, characterOrders, camera, new BuildingOpeners(), new HoveredBuilding());
         }
 
         /// <summary>One frame of the loop's order.</summary>

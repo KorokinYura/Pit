@@ -144,8 +144,7 @@ namespace Pit.Presentation.Map
                 return;
             }
 
-            var feetCell = _space.ToCell(feet);
-            float depth = feetCell.x + feetCell.y;
+            float depth = DepthOf(feet);
             int firstColumn = Mathf.Max(ColumnOf(body.xMin), 0);
             int lastColumn = Mathf.Min(ColumnOf(body.xMax), _columns - 1);
             int firstRow = Mathf.Max(RowOf(body.yMin), 0);
@@ -202,6 +201,41 @@ namespace Pit.Presentation.Map
             }
 
             return found;
+        }
+
+        /// <summary>
+        /// Whether a prop nearer to the viewer than <paramref name="feet"/> (as <see cref="FindCovering"/> compares them) is
+        /// drawn at <paramref name="viewPoint"/> (its sprite's rect holds it; both in the view root's space): what stands there
+        /// is hidden behind it. Looks only in the point's bucket; allocates nothing.
+        /// </summary>
+        public bool IsDrawnInFront(Vector2 viewPoint, Vector2 feet)
+        {
+            int column = ColumnOf(viewPoint.x);
+            int row = RowOf(viewPoint.y);
+            if (_count == 0 || column < 0 || row < 0 || column >= _columns || row >= _rows)
+            {
+                return false;
+            }
+
+            float depth = DepthOf(feet);
+            int bucket = row * _columns + column;
+            for (int item = _bucketStarts[bucket]; item < _bucketStarts[bucket + 1]; item++)
+            {
+                ref var prop = ref _props[_items[item]];
+                if (prop.Depth < depth && prop.Rect.Contains(viewPoint))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>The depth of a point of the view root's space: its x + y in continuous cell coordinates (cell centers at whole numbers), compared with a prop's cell x + y.</summary>
+        private float DepthOf(Vector2 feet)
+        {
+            var feetCell = _space.ToCell(feet);
+            return feetCell.x + feetCell.y;
         }
 
         /// <summary>Puts every prop into each bucket its rect overlaps: count, prefix sums, fill.</summary>
