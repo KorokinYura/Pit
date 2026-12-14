@@ -134,8 +134,8 @@ namespace Pit.Authoring
         public ItemAsset? Crystal;
         [Min(1)]
         public int CrystalValue = 500;
-        [Tooltip("How many recent sales the shop keeps for buyback; 0 turns buyback off.")]
-        [Min(0)]
+        [Tooltip("How many recent sales the shop keeps for buyback; 0 turns buyback off. At most 999: the shop's count box fits \"999/999\".")]
+        [Range(0, 999)]
         public int BuybackCapacity = 10;
 
         [Header("Enhancement")]

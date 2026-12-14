@@ -44,6 +44,12 @@ namespace Pit.UI.Shop
         /// <summary>Its version changes only with what is in it.</summary>
         public ObservableData<ShopSnapshot> Snapshot { get; } = new ObservableData<ShopSnapshot>(new ShopSnapshot());
 
+        /// <summary>The rules' buyback capacity now (0 without the rules), read once when the window is made.</summary>
+        public int ReadBuybackCapacity()
+        {
+            return _economy.TryGetSingleton<EconomyRules>(out var rules) ? rules.BuybackCapacity : 0;
+        }
+
         /// <summary>The goods, the prices and the rules, read again when the content or the rules changed.</summary>
         public void ReadGoods()
         {

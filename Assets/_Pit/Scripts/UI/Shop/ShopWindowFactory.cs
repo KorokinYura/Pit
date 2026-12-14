@@ -1,3 +1,4 @@
+using System;
 using Pit.Commands;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Input;
@@ -64,12 +65,15 @@ namespace Pit.UI.Shop
         {
             _order.Reset();
             var shop = view.GetComponent<ShopView>();
-            int slots = _config.ShopListColumns * _config.ShopListRows;
+            // Buy and Sell hold ShopListCapacity lines; Buyback's room is the larger of it and BuybackCapacity, so its
+            // SetCapacity(BuybackCapacity) is never cut by ShopListCapacity (decision 25, question (b)).
+            int capacity = _config.ShopListCapacity;
+            int buybackRoom = Math.Max(capacity, _reader.ReadBuybackCapacity());
             var pages = new IShopPage[]
             {
-                new BuyPage(shop, _reader, _tips, _shop, slots, _categories),
-                new SellPage(shop, _reader, _stash, _order, _tips, _shop, slots),
-                new BuybackPage(shop, _reader, _tips, _shop, slots),
+                new BuyPage(shop, _reader, _tips, _shop, capacity, _categories),
+                new SellPage(shop, _reader, _stash, _order, _tips, _shop, capacity),
+                new BuybackPage(shop, _reader, _tips, _shop, buybackRoom),
             };
             return new ShopController(shop, _reader, _stash, _watched, _selection, _roster, _rejections, _config, _card, _controls, windows, pages);
         }

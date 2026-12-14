@@ -177,5 +177,75 @@ namespace Pit.Tests.UI.Shop
             Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 1, 20, 20 }));
             Assert.That(list.IsFull, Is.True);
         }
+
+        /// <summary>Decision 27: the line a pick changed, the key's last; a Buy spill's last new line; none after a return or a clear.</summary>
+        [Test]
+        public void Touched_IsTheKeysLastLine_AfterAdd_MinusOneAfterTakeDropClear()
+        {
+            var list = new ShopList(10);
+            Assert.That(list.Touched, Is.EqualTo(-1), "nothing yet");
+
+            list.Add(3, _sword, 1, 1500);
+            list.Add(5, _tail, 1, 4);
+            Assert.That(list.Touched, Is.EqualTo(1), "a new line");
+            list.Add(3, _sword, 1, 1500);
+            Assert.That(list.Touched, Is.EqualTo(0), "a unit joined a listed line");
+            list.Add(7, _tail, 45, 4, 20);
+            Assert.That(list.Touched, Is.EqualTo(4), "a stack spilled into three lines: the last");
+            list.Add(7, _tail, 10, 4, 20);
+            Assert.That(list.Touched, Is.EqualTo(4), "the key's last line filled up");
+            Assert.That(list.Add(7, _tail, 200, 4, 20), Is.EqualTo(ListAdd.Full));
+            Assert.That(list.Touched, Is.EqualTo(4), "a refused add changes nothing");
+
+            list.Take(4, 1);
+            Assert.That(list.Touched, Is.EqualTo(-1), "taken back");
+            list.Add(3, _sword, 1, 1500);
+            list.Drop(0);
+            Assert.That(list.Touched, Is.EqualTo(-1), "dropped");
+            list.Add(3, _sword, 1, 1500);
+            list.Clear();
+            Assert.That(list.Touched, Is.EqualTo(-1), "cleared");
+        }
+
+        /// <summary>Decision 25: a list of the shipped capacity takes 100 lines, then says full.</summary>
+        [Test]
+        public void Add_UpToCapacity100_ThenFull()
+        {
+            var list = new ShopList(100);
+            for (int i = 0; i < 100; i++)
+            {
+                Assert.That(list.Add((ulong)i + 1, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), $"line {i}");
+            }
+
+            Assert.That(list.IsFull, Is.True);
+            Assert.That(list.Add(500, _sword, 1, 1500), Is.EqualTo(ListAdd.Full));
+            Assert.That(list.Add(100, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), "a listed line still grows");
+            Assert.That(list.Lines, Has.Count.EqualTo(100));
+            Assert.That(list.Touched, Is.EqualTo(99));
+        }
+
+        /// <summary>Decision 25 (question (b)): Buyback's list takes BuybackCapacity, at most the room it was made with; a smaller one cuts lines from the end.</summary>
+        [Test]
+        public void SetCapacity_ClampedToItsRoom_CutsLinesFromTheEnd_SameCapacityChangesNothing()
+        {
+            var list = new ShopList(5);
+            list.SetCapacity(9);
+            Assert.That(list.Capacity, Is.EqualTo(5), "clamped to its room");
+            for (int i = 0; i < 5; i++)
+            {
+                list.Add((ulong)i + 1, _sword, 1, 1500);
+            }
+
+            list.SetCapacity(3);
+            Assert.That(list.Capacity, Is.EqualTo(3));
+            Assert.That(list.Lines.Select(line => line.Key), Is.EqualTo(new[] { 1UL, 2UL, 3UL }), "cut from the end");
+            Assert.That(list.CountOf(5), Is.EqualTo(0));
+            Assert.That(list.IsFull, Is.True);
+            uint version = list.Version;
+            list.SetCapacity(3);
+            Assert.That(list.Version, Is.EqualTo(version), "the same capacity again changes nothing");
+            list.SetCapacity(5);
+            Assert.That(list.Add(9, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), "room again");
+        }
     }
 }

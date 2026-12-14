@@ -23,8 +23,9 @@ namespace Pit.UI.Shop
     /// settles each frame, shown or not: done clears the list, refused keeps it with its reason on the window's line.
     /// Buy goes into the stash or, with Into toggled, into the bag of the character selected in the village. Only the shown
     /// tab reads its part of the world. Buy and Sell each have their own category filter and search over the left grid
-    /// (decisions 20 to 24): a new filter or search shows the grid from its top and leaves the list alone. The window
-    /// belongs to its building: it closes itself when the view leaves the hub view, and its lists go with it.
+    /// (decisions 20 to 24): a new filter or search shows the grid from its top and leaves the list alone. A pick that
+    /// changed the list scrolls it to the line it changed (decision 27). The window belongs to its building: it closes
+    /// itself when the view leaves the hub view, and its lists go with it.
     /// </summary>
     public sealed class ShopController : IWindow
     {
@@ -82,7 +83,7 @@ namespace Pit.UI.Shop
             {
                 if (!_isClosed)
                 {
-                    Tell(Shown.Pick(index, true));
+                    Pick(index, true);
                 }
             };
             view.LineClicked = OnLineClicked;
@@ -300,7 +301,19 @@ namespace Pit.UI.Shop
             }
             else if (button == PointerEventData.InputButton.Right)
             {
-                Tell(Shown.Pick(view, false));
+                Pick(view, false);
+            }
+        }
+
+        /// <summary>A unit or a stack of a left grid's view into the shown list; a pick that changed it shows the line it changed.</summary>
+        private void Pick(int view, bool isWhole)
+        {
+            var page = Shown;
+            uint version = page.List.Version;
+            Tell(page.Pick(view, isWhole));
+            if (page.List.Version != version && page.List.Touched >= 0)
+            {
+                _view.ShowLine(page.List, page.List.Touched);
             }
         }
 

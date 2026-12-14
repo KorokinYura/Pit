@@ -10,7 +10,7 @@ namespace Pit.UI.Shop
     /// <summary>
     /// The Buyback tab: the recent sales, newest first; a right click lists a whole sale, which leaves the grid while
     /// listed, and a line goes back whole. A line is a sale, its price what the sale paid; a sale gone from the buyback list
-    /// leaves the list.
+    /// leaves the list. Its list holds BuybackCapacity lines, the sales there can be (decision 25, question (b)).
     /// </summary>
     public sealed class BuybackPage : ShopPage
     {
@@ -52,9 +52,17 @@ namespace Pit.UI.Shop
         public override bool Read()
         {
             Reader.ReadSales();
+            if (IsWaiting)
+            {
+                // A waiting list is frozen (decision 15).
+                return false;
+            }
+
+            int count = List.Lines.Count;
+            List.SetCapacity(Rules.BuybackCapacity);
+            bool isDropped = List.Lines.Count < count;
             var sales = Reader.Snapshot.Value.Sales;
-            bool isDropped = false;
-            for (int i = List.Lines.Count - 1; i >= 0 && !IsWaiting; i--)
+            for (int i = List.Lines.Count - 1; i >= 0; i--)
             {
                 if (IndexOf(sales, List.Lines[i].Key) < 0)
                 {

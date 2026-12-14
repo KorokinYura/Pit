@@ -127,7 +127,7 @@ namespace Pit.Tests.UI
             Assert.That(alphas, Is.EquivalentTo(new byte[] { 0, 255 }), "drawn, and without antialiasing");
         }
 
-        /// <summary>Version 13 (M4c), as v14 keeps it: the stash block as v12 and the shop with lists; the sprites they name are imported, list_arrow with them.</summary>
+        /// <summary>Version 13 (M4c), as v15 keeps it: the stash block as v12 and the shop with lists; the sprites they name are imported, list_arrow with them.</summary>
         [Test]
         public void Manifest_V13_StashAndShopWithLists()
         {
@@ -140,12 +140,12 @@ namespace Pit.Tests.UI
             Assert.That((float)stash["grid"]!["pitch"]!, Is.EqualTo(38f));
             Assert.That((string)stash["enhancement"]!["title"]!, Is.EqualTo("Enhance: Stash"));
             var shop = manifest["shop"]!;
-            Assert.That(new[] { (int)shop["w"]!, (int)shop["h"]! }, Is.EqualTo(new[] { 446, 417 }), "v14: a row taller");
+            Assert.That(new[] { (int)shop["w"]!, (int)shop["h"]! }, Is.EqualTo(new[] { 460, 417 }), "v14: a row taller; v15: wider by the list's bar");
             Assert.That(shop["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Buy", "Sell", "Buyback" }));
             var grid = shop["grid"]!;
             var list = shop["list"]!;
             Assert.That(new[] { (int)grid["columns"]!, (int)grid["rows"]!, (int)grid["pitch"]! }, Is.EqualTo(new[] { 6, 7, 38 }));
-            Assert.That(new[] { (int)list["columns"]!, (int)list["rows"]!, (int)list["pitch"]!, (int)list["capacity"]! }, Is.EqualTo(new[] { 4, 7, 38, 28 }));
+            Assert.That(new[] { (int)list["columns"]!, (int)list["rows"]!, (int)list["pitch"]! }, Is.EqualTo(new[] { 4, 7, 38 }));
             Assert.That(shop["row"], Is.Null, "no rows any more");
             Assert.That(shop["header"], Is.Null, "no rank headers");
             var named = new[] { stash["search"]!["icon"]!["sprite"]!, shop["search"]!["icon"]!["sprite"]!, stash["grid"]!["sprite"]!, shop["arrow"]!["sprite"]!, shop["body"]!["sprite"]!, shop["gold"]!["sprite"]!, shop["gold"]!["icon"]!["sprite"]!, shop["total"]!["icon"]!["sprite"]! }.Select(name => (string)name!);
@@ -162,7 +162,7 @@ namespace Pit.Tests.UI
         public void Manifest_V14_ShopFilter()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(14));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(14));
             var shop = manifest["shop"]!;
             var filter = shop["filter"]!;
             var search = shop["search"]!;
@@ -193,6 +193,32 @@ namespace Pit.Tests.UI
             var named = categories.Select(category => (string)category["sprite"]!).Concat(filter["sprites"]!.Select(name => (string)name!)).ToList();
             Assert.That(named, Has.Count.EqualTo(11));
             AssertImported(manifest, named);
+        }
+
+        /// <summary>
+        /// Version 15 (M4e): the shop's list gets the left grid's scroll bar from the kit's own sprites, the window wider by it;
+        /// the list's capacity is config now (UiConfig.ShopListCapacity), so the manifest has none; the count's widest is the
+        /// largest the config allows.
+        /// </summary>
+        [Test]
+        public void Manifest_V15_ShopListScroll()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(15));
+            var shop = manifest["shop"]!;
+            var list = shop["list"]!;
+            var grid = shop["grid"]!;
+            Assert.That((int)shop["w"]!, Is.EqualTo(460));
+            Assert.That(list["capacity"], Is.Null, "the capacity is config");
+            var bar = list["scrollBar"]!;
+            Assert.That(new[] { (int)bar["x"]!, (int)bar["y"]!, (int)bar["w"]!, (int)bar["h"]! }, Is.EqualTo(new[] { 156, 4, 12, 266 }));
+            var gridBar = grid["scrollBar"]!;
+            Assert.That(((int)bar["w"]!, (int)bar["h"]!), Is.EqualTo(((int)gridBar["w"]!, (int)gridBar["h"]!)), "the left grid's bar");
+            Assert.That((int)bar["x"]! - (int)list["columns"]! * (int)list["pitch"]! - (int)list["slotInset"]!, Is.EqualTo((int)gridBar["x"]! - (int)grid["columns"]! * (int)grid["pitch"]! - (int)grid["slotInset"]!), "as far right of its last column");
+            Assert.That((int)list["w"]!, Is.EqualTo((int)bar["x"]! + (int)bar["w"]! + (int)list["slotInset"]!));
+            Assert.That((string)shop["count"]!["widest"]!, Is.EqualTo("999/999"));
+            Assert.That((int)shop["count"]!["x"]! + (int)shop["count"]!["w"]!, Is.EqualTo((int)list["x"]! + (int)bar["x"]! + (int)bar["w"]!), "the count's right edge on the bar's");
+            AssertImported(manifest, new[] { "scroll_track", "scroll_thumb" });
         }
 
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>

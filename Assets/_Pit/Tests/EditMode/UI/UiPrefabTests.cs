@@ -235,9 +235,10 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// Decisions 14 and 18: the tabs in ShopTab's order, the left grid and the list laid out from the manifest's v13 shop
+        /// Decisions 14 and 18: the tabs in ShopTab's order, the left grid and the list laid out from the manifest's shop
         /// block (UiConfig takes their columns and rows), the arrow, and the confirm button, Reset and Into in the game's pixel
-        /// font; the confirm button says why it is off, Reset has no tooltip.
+        /// font; the confirm button says why it is off, Reset has no tooltip. Decision 26: the list a scroll view as the left
+        /// grid's, with the manifest's bar.
         /// </summary>
         [Test]
         public void ShopWindow_IsShipped()
@@ -261,12 +262,31 @@ namespace Pit.Tests.UI
             var list = manifest["list"]!;
             Assert.That((config.ShopGridColumns, config.ShopGridRows), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!)));
             Assert.That((config.ShopListColumns, config.ShopListRows), Is.EqualTo(((int)list["columns"]!, (int)list["rows"]!)));
-            Assert.That(config.ShopListColumns * config.ShopListRows, Is.EqualTo((int)list["capacity"]!));
             Assert.That(view.Pitch, Is.EqualTo((float)grid["pitch"]!));
             Assert.That(view.Pitch, Is.EqualTo((float)list["pitch"]!));
             Assert.That(view.Scroll.Step, Is.EqualTo(view.Pitch));
             Assert.That(view.Scroll.viewport.rect.size, Is.EqualTo(new Vector2(config.ShopGridColumns, config.ShopGridRows) * view.Pitch));
-            Assert.That(view.ListContent.rect.size, Is.EqualTo(new Vector2(config.ShopListColumns, config.ShopListRows) * view.Pitch));
+            Assert.That(view.ListScroll.viewport.rect.size, Is.EqualTo(new Vector2(config.ShopListColumns, config.ShopListRows) * view.Pitch));
+            Assert.That(view.ListScroll.content, Is.SameAs(view.ListContent));
+            Assert.That(view.ListScroll.Step, Is.EqualTo(view.Pitch));
+            Assert.That((view.ListScroll.vertical, view.ListScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(view.ListScroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "the thumb fills the track when nothing scrolls");
+            Assert.That((view.ListScroll.movementType, view.ListScroll.inertia, view.ListScroll.scrollSensitivity), Is.EqualTo((view.Scroll.movementType, view.Scroll.inertia, view.Scroll.scrollSensitivity)), "as the left grid's");
+            Assert.That(view.ListTemplate.transform.parent, Is.SameAs(view.ListContent));
+            var listCanvas = view.ListContent.GetComponent<Canvas>();
+            Assert.That(listCanvas != null && listCanvas.overridePixelPerfect && !listCanvas.pixelPerfect, Is.True, "a nested canvas with Pixel Perfect off");
+            Assert.That(view.ListContent.GetComponent<GraphicRaycaster>(), Is.Not.Null);
+            var listBar = view.ListScroll.verticalScrollbar;
+            var barBlock = list["scrollBar"]!;
+            var barRect = (RectTransform)listBar.transform;
+            Assert.That(barRect.parent, Is.SameAs(view.ListScroll.transform));
+            Assert.That(new Rect(barRect.anchoredPosition.x, -barRect.anchoredPosition.y, barRect.rect.width, barRect.rect.height), Is.EqualTo(new Rect((float)barBlock["x"]!, (float)barBlock["y"]!, (float)barBlock["w"]!, (float)barBlock["h"]!)));
+            Assert.That((listBar.GetComponent<Image>().sprite.name, listBar.handleRect.GetComponent<Image>().sprite.name), Is.EqualTo(("scroll_track", "scroll_thumb")));
+            Assert.That(listBar.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), "the bar takes no selection");
+            Assert.That(listBar.direction, Is.EqualTo(view.Scroll.verticalScrollbar.direction));
+            var viewport = view.ListScroll.viewport;
+            Assert.That(viewport.anchoredPosition, Is.EqualTo(new Vector2((float)list["slotInset"]!, -(float)list["slotInset"]!)));
+            Assert.That(viewport.GetComponent<RectMask2D>(), Is.Not.Null, "the viewport's mask");
             Assert.That(view.SlotTemplate.gameObject.activeSelf, Is.False);
             Assert.That(view.ListTemplate.gameObject.activeSelf, Is.False);
             Assert.That(view.Arrow.sprite.name, Is.EqualTo((string)manifest["arrow"]!["sprite"]!));
@@ -323,7 +343,7 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// Every part of the shop's content sits where the manifest's v14 shop block puts it (x, y, w, h in the content
+        /// Every part of the shop's content sits where the manifest's v15 shop block puts it (x, y, w, h in the content
         /// rect), so a part a layout change missed fails; the named exceptions are the deliberate differences. No two
         /// parts overlap but the tabs, which join the body's panel.
         /// </summary>
@@ -334,7 +354,6 @@ namespace Pit.Tests.UI
             var shop = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["shop"]!;
             var content = (RectTransform)prefab.transform.Find("Content");
             var filter = shop["filter"]!;
-            var list = shop["list"]!;
             var expected = new Dictionary<string, Rect>
             {
                 ["Body"] = Block(shop["body"]!),
@@ -350,10 +369,7 @@ namespace Pit.Tests.UI
                 ["Tabs"] = Row(shop["tabs"]!, shop["tabs"]!["labels"]!.Count(), (float)shop["tabs"]!["w"]!),
                 // Exception: the manifest's filter w is one tab's; the row holds the tabs one pitch apart.
                 ["FilterRow"] = Row(filter, filter["categories"]!.Count(), (float)filter["pitch"]!),
-                // Exception: the list's slots start at its slotInset and fill its columns and rows by the pitch.
-                ["List"] = new Rect(
-                    (float)list["x"]! + (float)list["slotInset"]!, (float)list["y"]! + (float)list["slotInset"]!,
-                    (int)list["columns"]! * (float)list["pitch"]!, (int)list["rows"]! * (float)list["pitch"]!),
+                ["List"] = Block(shop["list"]!),
                 // Exception: a line of pixel text is a 16 px rect 2 px above the manifest's 12 px line.
                 ["Count"] = TextLine(shop["count"]!),
                 ["Message"] = TextLine(shop["message"]!),
@@ -372,11 +388,14 @@ namespace Pit.Tests.UI
             var row = Place((RectTransform)label.parent);
             Assert.That(Place(label), Is.EqualTo(new Rect(TextLine(filter["label"]!).position - row.position, TextLine(filter["label"]!).size)));
 
+            // A text line's overlap is checked on the manifest's 12 px line, not its 16 px rect (the count's lies right over the list, v15).
+            var lines = new Dictionary<string, Rect> { ["Count"] = Block(shop["count"]!), ["Message"] = Block(shop["message"]!) };
+            Rect Box(RectTransform part) => lines.TryGetValue(part.name, out var line) ? line : Place(part);
             foreach (var part in parts.Where(part => part.name != "Body"))
             {
                 foreach (var other in parts.Where(other => other.name != "Body" && other != part))
                 {
-                    Assert.That(Place(part).Overlaps(Place(other)), Is.False, $"{part.name} over {other.name}");
+                    Assert.That(Box(part).Overlaps(Box(other)), Is.False, $"{part.name} over {other.name}");
                 }
             }
         }
@@ -547,8 +566,8 @@ namespace Pit.Tests.UI
 
             if (prefab.GetComponent<ShopView>() != null)
             {
-                // The frame and its title, the left grid, its gaps too (the wheel scrolls it), and its scrollbar's track.
-                return new[] { "ShopWindow", "TitleBand", "Grid", "Scrollbar" };
+                // The frame and its title, the left grid and the list, their gaps too (the wheel scrolls them), and their scrollbars' tracks.
+                return new[] { "ShopWindow", "TitleBand", "Grid", "Scrollbar", "List", "Scrollbar" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

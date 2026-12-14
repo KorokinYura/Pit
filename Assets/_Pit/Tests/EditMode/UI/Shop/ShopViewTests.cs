@@ -1,5 +1,6 @@
 using System.Linq;
 using NUnit.Framework;
+using Pit.Presentation.Items;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Shop;
@@ -132,7 +133,7 @@ namespace Pit.Tests.UI.Shop
                     Swap(shop, window);
                 }
             }, Is.Not.AllocatingGCMemory());
-            Assert.That(shop.ListCount.text, Is.EqualTo($"1/{shop.List.ViewCount}"), "one line all along");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"1/{_stage.Panel.Ui.Config.ShopListCapacity}"), "one line all along");
             Assert.That(shop.Goods.Views.Count(view => view.gameObject.activeSelf), Is.EqualTo(Columns * Rows));
         }
 
@@ -193,7 +194,7 @@ namespace Pit.Tests.UI.Shop
             var confirm = Local(shop.Confirm);
             var reset = Local(shop.Reset);
             var grid = Local(shop.Scroll);
-            var list = Local(shop.ListContent);
+            var list = Local(shop.ListScroll);
             Assert.That(shop.Into.gameObject.activeInHierarchy, Is.True, "Buy");
 
             foreach (var tab in new[] { ShopTab.Sell, ShopTab.Buyback, ShopTab.Buy })
@@ -202,28 +203,143 @@ namespace Pit.Tests.UI.Shop
                 Frames(window, 1);
                 LayOut();
                 Assert.That((Local(shop.Confirm), Local(shop.Reset)), Is.EqualTo((confirm, reset)), tab.ToString());
-                Assert.That((Local(shop.Scroll), Local(shop.ListContent)), Is.EqualTo((grid, list)), $"{tab}: the grids don't move");
+                Assert.That((Local(shop.Scroll), Local(shop.ListScroll)), Is.EqualTo((grid, list)), $"{tab}: the grids don't move");
                 Assert.That(shop.Into.gameObject.activeInHierarchy, Is.EqualTo(tab == ShopTab.Buy), tab.ToString());
                 Assert.That(shop.Search.gameObject.activeInHierarchy, Is.EqualTo(tab != ShopTab.Buyback), $"{tab}: Buy and Sell (decision 24)");
             }
         }
 
-        /// <summary>Decision 14 [Yura, 2026-12-13]: every tab's list, Sell's too, draws all its slots, row by row from the top left.</summary>
+        /// <summary>
+        /// Decision 26: a list draws its lines, then empty slots to the end of the row holding the next line's place, at least
+        /// the slots shown at once, at most its capacity; the content covers those places' rows. Replaces M4c's "every tab
+        /// draws all its slots".
+        /// </summary>
         [Test]
-        public void EveryTabList_DrawsAllItsSlots()
+        public void List_DrawsLinesPlusRoomForTheNext_AtLeastShownSlots_AtMostCapacity()
         {
             var shop = _stage.OpenShop();
-            var window = _stage.Panel.Windows.Open(WindowId.Shop);
-            int slots = shop.List.ViewCount;
-            Assert.That(slots, Is.EqualTo(_stage.Panel.Ui.Config.ShopListColumns * _stage.Panel.Ui.Config.ShopListRows));
+            int shown = shop.List.ViewCount;
+            int columns = _stage.Panel.Ui.Config.ShopListColumns;
+            Assert.That(shown, Is.EqualTo(columns * _stage.Panel.Ui.Config.ShopListRows));
 
-            foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell, ShopTab.Buyback })
+            foreach (var (lines, places) in new[] { (0, 28), (27, 28), (28, 32), (31, 32), (96, 100), (100, 100) })
             {
-                _stage.Click(shop.Tabs[(int)tab]);
+                var list = ListOf(100, lines);
+                shop.DrawList(list, ItemPlace.ShopLine);
+                Assert.That(shop.ListContent.sizeDelta.y, Is.EqualTo(places / columns * shop.Pitch), $"{lines} lines: {places} places");
+                var drawn = shop.List.Views.Where(view => view.gameObject.activeSelf).ToList();
+                Assert.That(drawn, Has.Count.EqualTo(shown), $"{lines} lines: a screenful of views");
+                Assert.That(drawn.Count(view => !view.Item.IsNone), Is.EqualTo(Mathf.Min(lines, shown)), $"{lines} lines: from the first slot");
+            }
+
+            var small = ListOf(3, 2);
+            shop.DrawList(small, ItemPlace.ShopLine);
+            Assert.That(shop.List.Views.Count(view => view.gameObject.activeSelf), Is.EqualTo(3), "a capacity below the shown slots draws only its slots");
+            Assert.That(shop.ListContent.sizeDelta.y, Is.EqualTo(shop.Pitch), "one row: nothing to scroll");
+        }
+
+        /// <summary>Review Focus 3 for M4e: 100 lines cost a screenful; scrolling the list and editing it allocate nothing once warm.</summary>
+        [Test]
+        public void List_HundredLines_OnlyShownSlotsHaveViews_ScrollAndEdits_NoAllocation()
+        {
+            int capacity = _stage.Panel.Ui.Config.ShopListCapacity;
+            Assert.That(capacity, Is.EqualTo(100), "the shipped capacity");
+            for (int i = 0; i < 300; i++)
+            {
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
+            var shop = _stage.OpenShop();
+            var window = _stage.Panel.Windows.Open(WindowId.Shop);
+            _stage.Click(shop.Tabs[(int)ShopTab.Sell]);
+            Frames(window, 1);
+            for (int i = 0; i < capacity; i++)
+            {
+                RightClick(shop.Goods.ViewAt(0));
                 Frames(window, 1);
-                var drawn = Enumerable.Range(0, slots).Where(view => shop.List.ViewAt(view).gameObject.activeSelf).Select(shop.List.PlaceOf).OrderBy(place => place);
-                Assert.That(drawn, Is.EqualTo(Enumerable.Range(0, slots)), $"{tab}: row by row from the top left");
-                Assert.That(shop.List.Views.Where(view => view.gameObject.activeSelf).Select(view => view.Item.IsNone), Has.All.True, $"{tab}: empty slots");
+            }
+
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{capacity}/{capacity}"), "precondition: full");
+            int shown = shop.List.ViewCount;
+            Assert.That(shown, Is.EqualTo(_stage.Panel.Ui.Config.ShopListColumns * _stage.Panel.Ui.Config.ShopListRows));
+            Assert.That(shop.ListContent.GetComponentsInChildren<ItemSlotView>(true), Has.Length.EqualTo(shown + 1), "and the template");
+            Assert.That(shop.ListContent.sizeDelta.y, Is.EqualTo(capacity / _stage.Panel.Ui.Config.ShopListColumns * shop.Pitch), "the scroll covers every line");
+            Assert.That(shop.List.Views.Where(view => view.gameObject.activeSelf).Select(view => view.Item.IsNone), Has.All.False, "a full list shows lines only");
+            for (int row = 0; row < 18; row++)
+            {
+                ScrollListTo(shop, window, row);
+            }
+
+            Assert.That(() =>
+            {
+                for (int row = 0; row < 40; row++)
+                {
+                    ScrollListTo(shop, window, row % 19);
+                }
+            }, Is.Not.AllocatingGCMemory(), "scrolled");
+            for (int i = 0; i < 3; i++)
+            {
+                Swap(shop, window);
+            }
+
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 20; i++)
+                {
+                    Swap(shop, window);
+                }
+            }, Is.Not.AllocatingGCMemory(), "edited");
+            Assert.That(() => Frames(window, 30), Is.Not.AllocatingGCMemory(), "still");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{capacity}/{capacity}"));
+            Assert.That(shop.List.Views.Count(view => view.gameObject.activeSelf), Is.EqualTo(shown));
+        }
+
+        /// <summary>Decision 26: the list's bar is the left grid's: a pixel scroll by whole rows, vertical only, its wheel a row a step.</summary>
+        [Test]
+        public void List_ScrollBar_StepIsPitch_WheelScrollsWholeRows()
+        {
+            var shop = _stage.OpenShop();
+            Assert.That(shop.ListScroll.Step, Is.EqualTo(shop.Pitch));
+            Assert.That((shop.ListScroll.vertical, shop.ListScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(shop.ListScroll.content, Is.SameAs(shop.ListContent));
+            Assert.That(shop.ListScroll.verticalScrollbar, Is.Not.Null);
+            Assert.That(shop.ListScroll.verticalScrollbarVisibility, Is.EqualTo(shop.Scroll.verticalScrollbarVisibility), "the track's place kept as the left grid's");
+            Assert.That(shop.ListScroll.scrollSensitivity, Is.EqualTo(shop.Scroll.scrollSensitivity));
+            var list = ListOf(100, 60);
+            shop.DrawList(list, ItemPlace.ShopLine);
+            LayOut();
+
+            float row = shop.Pitch / shop.ListScroll.scrollSensitivity;
+            Turn(shop, -row);
+            Turn(shop, -row);
+            Turn(shop, -row * 0.4f);
+            shop.DrawList(list, ItemPlace.ShopLine);
+            Assert.That(shop.ListContent.anchoredPosition.y % shop.Pitch, Is.EqualTo(0f), "whole rows");
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2));
+            Turn(shop, row);
+            shop.DrawList(list, ItemPlace.ShopLine);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(1), "and back up");
+        }
+
+        /// <summary>Decision 26: the bar takes no selection (navigation None), so Space and Enter never go to it.</summary>
+        [Test]
+        public void List_ClickOnThumbOrTrack_LeavesNothingSelected()
+        {
+            using var input = new EditModeInput();
+            var shop = _stage.OpenShop();
+            shop.DrawList(ListOf(100, 60), ItemPlace.ShopLine);
+            LayOut();
+            var events = EventSystem.current;
+            var bar = shop.ListScroll.verticalScrollbar;
+            Assert.That(bar.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+            events.SetSelectedGameObject(null);
+
+            foreach (var target in new[] { bar.gameObject, bar.handleRect.gameObject })
+            {
+                var pointer = new PointerEventData(events) { button = PointerEventData.InputButton.Left, position = RectTransformUtility.WorldToScreenPoint(null, target.transform.position) };
+                ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerDownHandler);
+                ExecuteEvents.ExecuteHierarchy(target, pointer, ExecuteEvents.pointerUpHandler);
+                Assert.That(events.currentSelectedGameObject == null, Is.True, target.name);
             }
         }
 
@@ -247,7 +363,8 @@ namespace Pit.Tests.UI.Shop
             var parts = shop.Tabs.Cast<Component>().Concat(new Component[]
             {
                 shop.Into, shop.Search, shop.Scroll, shop.Scroll.verticalScrollbar, shop.ListContent, shop.Arrow, shop.ListCount, shop.Gold, shop.Total,
-                shop.Message, shop.Confirm, shop.Reset, shop.Frame.Title, shop.Frame.CloseButton, shop.FilterRow, shop.FilterLabel,
+                shop.Message, shop.Confirm, shop.Reset, shop.Frame.Title, shop.Frame.CloseButton, shop.FilterRow, shop.FilterLabel, shop.ListScroll,
+                shop.ListScroll.verticalScrollbar,
             }).Concat(shop.Filters);
             foreach (var part in parts)
             {
@@ -256,10 +373,18 @@ namespace Pit.Tests.UI.Shop
 
             foreach (var view in shop.List.Views)
             {
-                Assert.That(Holds(Local(shop.ListContent), Local(view)), Is.True, view.name);
+                Assert.That(Holds(Local(shop.ListScroll.viewport), Local(view)), Is.True, view.name);
             }
 
             Assert.That(Local(shop.Scroll.viewport).Overlaps(Local(shop.Scroll.verticalScrollbar)), Is.False);
+            var listBar = Local(shop.ListScroll.verticalScrollbar);
+            Assert.That(Holds(Local(shop.ListScroll), listBar), Is.True, "the list's bar in its scroll");
+            Assert.That(Holds(Local(shop.ListScroll), Local(shop.ListScroll.viewport)), Is.True);
+            Assert.That(Local(shop.ListScroll.viewport).Overlaps(listBar), Is.False, "the list's bar clear of its slots");
+            Assert.That(listBar.xMax, Is.LessThanOrEqualTo(Local(shop.Frame).xMax), "the list's bar in the body");
+            Assert.That(Local(shop.ListCount).xMax, Is.EqualTo(listBar.xMax).Within(0.01f), "the count's right edge on the bar's");
+            Assert.That(frame.width, Is.EqualTo(460f), "the window 460 wide (manifest v15)");
+            Assert.That((frame.center.x - screen.center.x), Is.EqualTo(0f).Within(0.5f), "centered");
             Assert.That(Local(shop.Arrow).Overlaps(Local(shop.Scroll)), Is.False);
             Assert.That(Local(shop.Arrow).Overlaps(Local(shop.ListContent)), Is.False);
             Assert.That(Local(shop.Into).Overlaps(Local(shop.Confirm)), Is.False);
@@ -314,8 +439,11 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Fits(shop.Total), Is.True, "the widest total");
             shop.Message.SetText("Only the expected item in an unlocked stash slot can be sold.");
             Assert.That(Fits(shop.Message), Is.True, "the longest reason");
-            shop.ListCount.SetText("28/28");
-            Assert.That(Fits(shop.ListCount), Is.True, "the count at M/M");
+            foreach (string countText in new[] { "28/28", "100/100", "999/999" })
+            {
+                shop.ListCount.SetText(countText);
+                Assert.That(Fits(shop.ListCount), Is.True, $"the count at {countText}");
+            }
             foreach (string label in new[] { "Buy", "Sell", "Buy back" })
             {
                 shop.Confirm.Label.SetText(label);
@@ -384,7 +512,7 @@ namespace Pit.Tests.UI.Shop
             var window = _stage.Panel.Windows.Open(WindowId.Shop);
             LayOut();
             var grid = Local(shop.Scroll);
-            var list = Local(shop.ListContent);
+            var list = Local(shop.ListScroll);
             var count = Local(shop.ListCount);
 
             foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell, ShopTab.Buyback, ShopTab.Buy })
@@ -397,7 +525,7 @@ namespace Pit.Tests.UI.Shop
                 Assert.That(shop.FilterLabel.gameObject.activeInHierarchy, Is.EqualTo(isShown), tab.ToString());
                 Assert.That(shop.Search.gameObject.activeInHierarchy, Is.EqualTo(isShown), tab.ToString());
                 Assert.That(shop.ListCount.gameObject.activeInHierarchy, Is.True, $"{tab}: the count stays");
-                Assert.That((Local(shop.Scroll), Local(shop.ListContent), Local(shop.ListCount)), Is.EqualTo((grid, list, count)), $"{tab}: nothing moves");
+                Assert.That((Local(shop.Scroll), Local(shop.ListScroll), Local(shop.ListCount)), Is.EqualTo((grid, list, count)), $"{tab}: nothing moves");
             }
         }
 
@@ -478,6 +606,31 @@ namespace Pit.Tests.UI.Shop
             }
 
             throw new AssertionException($"No tab for {category}.");
+        }
+
+        /// <summary>A list of this capacity holding lines of single swords, each its own key.</summary>
+        private ShopList ListOf(int capacity, int lines)
+        {
+            var list = new ShopList(capacity);
+            var sword = new SlotItem(new Pit.Sim.Content.ContentId("iron_sword"), 1, Unity.Entities.Entity.Null, 0, false);
+            for (int i = 0; i < lines; i++)
+            {
+                list.Add((ulong)i + 1, sword, 1, 1500);
+            }
+
+            return list;
+        }
+
+        private void ScrollListTo(ShopView shop, IWindow window, int row)
+        {
+            shop.ListContent.anchoredPosition = new Vector2(0f, row * shop.Pitch);
+            Frames(window, 1);
+        }
+
+        /// <summary>The wheel turned over the list.</summary>
+        private void Turn(ShopView shop, float turn)
+        {
+            ExecuteEvents.Execute(shop.ListScroll.gameObject, new PointerEventData(null) { scrollDelta = new Vector2(0f, turn) }, ExecuteEvents.scrollHandler);
         }
 
         /// <summary>One frame of list edits: the line taken back, the grid's first sword listed.</summary>

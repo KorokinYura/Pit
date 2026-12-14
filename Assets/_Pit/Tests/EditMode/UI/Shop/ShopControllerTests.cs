@@ -15,6 +15,7 @@ using Pit.UI.Stash;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Entities;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -29,13 +30,17 @@ namespace Pit.Tests.UI.Shop
     /// What the player does in the shipped shop window with lists (decisions 14 to 18), and what it sends for it. The
     /// simulation's shop is the test content's general_store: rank 0 rusty_sword, wooden_shield, leather_cap; rank 1
     /// iron_sword, iron_helmet; then rage_potion, the three scrolls and rare_spellbook. Its rules sell for 25 % and keep 10
-    /// sales, so the Sell list holds 10 lines.
+    /// sales. The stage's lists hold <see cref="ListSlots"/> lines, the shown slots, so a full list stays fast to fill; the
+    /// long-list tests (M4e) take the shipped <see cref="UiConfig.ShopListCapacity"/>.
     /// </summary>
     public sealed class ShopControllerTests
     {
         private const string SelectFirst = "Select a character in the village";
         private const string ListChanged = "A listed item changed; it left the list.";
+        // The stage's ShopListCapacity: the shown slots, so these lists never scroll.
         private const int ListSlots = 28;
+        // Unstackable goods, each a line, cycled to tell lines apart.
+        private static readonly string[] Cycle = { "rusty_sword", "wooden_shield", "leather_cap", "iron_sword", "iron_helmet" };
 
         private readonly ContentId _shop = new ContentId("general_store");
         private InventoryStage _stage = null!;
@@ -64,6 +69,7 @@ namespace Pit.Tests.UI.Shop
                 // The wallet, the buyback list and the deals' answers exist from the first tick.
                 _stage.Tick();
                 Sim.Gold = 100000;
+                Config.ShopListCapacity = ListSlots;
             }
             catch
             {
@@ -678,23 +684,138 @@ namespace Pit.Tests.UI.Shop
             Assert.That(_stage.Parts.Card.Box.Description.text, Does.Contain("Shift+right click: all of it").And.Not.Contain("a whole stack"));
         }
 
-        /// <summary>Decision 14 [Yura, 2026-12-13]: every tab's list holds its grid's slots, the Sell list too, whatever BuybackCapacity is.</summary>
+        /// <summary>
+        /// Decisions 25 and 28 (coordinator ruling on question (b)): Buy and Sell count of ShopListCapacity, whatever
+        /// BuybackCapacity is; Buyback of BuybackCapacity, its real limit, drawing only those slots; the warning color at the limit.
+        /// </summary>
         [Test]
-        public void Sell_ListCapacity_IsTheListSlots()
+        public void Count_BuyAndSell_ShopListCapacity_Buyback_BuybackCapacity_WarningAtTheLimit()
         {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 3);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 2, "iron_ore", 2);
+            Sim.Sell(0, "rat_tail");
+            Sim.Sell(1, "iron_sword");
+            Sim.Sell(2, "iron_ore");
             var shop = _stage.OpenShop();
             Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "Buy");
             Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
 
             ShowTab(shop, ShopTab.Sell);
             Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
-            Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
             SetBuybackCapacity(3);
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "not the buyback capacity");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"), "Sell holds ShopListCapacity, not the buyback capacity");
             Assert.That(DrawnListSlots(shop), Is.EqualTo(ListSlots));
 
             ShowTab(shop, ShopTab.Buyback);
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(shop.ListCount.text, Is.EqualTo("0/3"), "Buyback: BuybackCapacity");
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(3), "only its slots");
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.TextColor));
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.ListCount.text, Is.EqualTo("3/3"));
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.WarningColor), "at the limit");
+        }
+
+        /// <summary>Decision 25 (question (b)): Buyback's list holds BuybackCapacity lines even when ShopListCapacity is smaller.</summary>
+        [Test]
+        public void Buyback_CapacityAboveShopListCapacity_ListHoldsBuybackCapacity()
+        {
+            Config.ShopListCapacity = 5;
+            int capacity = Sim.GetSingleton<EconomyRules>().BuybackCapacity;
+            Assert.That(capacity, Is.GreaterThan(7), "precondition: the rules keep more sales than the test lists");
+            for (int i = 0; i < 7; i++)
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            for (int i = 0; i < 7; i++)
+                Sim.Sell(i, "iron_sword");
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Buyback);
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{capacity}"));
+            for (int i = 0; i < 7; i++)
+            {
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.ListCount.text, Is.EqualTo($"7/{capacity}"), "more lines than ShopListCapacity");
+            Assert.That(shop.Message.text, Is.Empty, "never said full");
+        }
+
+        /// <summary>BuybackCapacity 0 turns buyback off: the Buyback tab says "0/0" in the plain color and draws no list slot.</summary>
+        [Test]
+        public void Buyback_CapacityZero_CountPlain_NoSlots()
+        {
+            SetBuybackCapacity(0);
+            var shop = _stage.OpenShop();
+
+            ShowTab(shop, ShopTab.Buyback);
+
+            Assert.That(shop.ListCount.text, Is.EqualTo("0/0"));
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.TextColor), "nothing to warn of");
+            Assert.That(DrawnListSlots(shop), Is.EqualTo(0));
+            Assert.That(shop.Empty.text, Is.EqualTo("Nothing sold yet."));
+        }
+
+        /// <summary>A smaller BuybackCapacity cuts the list's last lines and says so on the window's line.</summary>
+        [Test]
+        public void Buyback_CapacityShrinks_LinesCut_ReasonShown()
+        {
+            ListThreeSales(out var shop);
+
+            SetBuybackCapacity(2);
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(2));
+            Assert.That(shop.ListCount.text, Is.EqualTo("2/2"));
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+        }
+
+        /// <summary>Decision 15: a waiting list is frozen, so a smaller BuybackCapacity cuts nothing while it waits.</summary>
+        [Test]
+        public void Buyback_CapacityShrinks_WhileWaiting_NothingCut()
+        {
+            ListThreeSales(out var shop);
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+            Assert.That(Sent.Buybacks, Has.Count.EqualTo(1), "precondition: waiting");
+
+            SetBuybackCapacity(2);
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(3), "frozen");
+            Assert.That(shop.Message.text, Is.Not.EqualTo(ListChanged));
+        }
+
+        /// <summary>Decision 25: the Sell list holds more lines than its shown slots, up to ShopListCapacity, then says full.</summary>
+        [Test]
+        public void Sell_ListsMoreThanShownSlots_UpToCapacity_ThenFull_LineSaysFull()
+        {
+            int capacity = UseShippedCapacity();
+            for (int i = 0; i <= capacity; i++)
+            {
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 0; i < capacity; i++)
+            {
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{capacity}/{capacity}"));
+            Assert.That(shop.ListCount.color, Is.EqualTo(Config.WarningColor), "full");
+            Assert.That(shop.List.FirstRow, Is.EqualTo(capacity / Config.ShopListColumns - Config.ShopListRows), "scrolled to the last line");
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{capacity}/{capacity}"), "not added");
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Sells.Single().Lines, Has.Length.EqualTo(capacity), "one deal of every line");
         }
 
         /// <summary>
@@ -705,7 +826,7 @@ namespace Pit.Tests.UI.Shop
         public void Sell_MoreLinesThanBuybackCapacity_BuybackShowsTheLastLines_NewestFirst()
         {
             int capacity = Sim.GetSingleton<EconomyRules>().BuybackCapacity;
-            int lines = capacity + 2;
+            int lines = UseShippedCapacity();
             for (int i = 0; i < lines; i++)
             {
                 Sim.Put(_stage.Stash, i, "rat_tail", i + 2);
@@ -715,18 +836,20 @@ namespace Pit.Tests.UI.Shop
             ShowTab(shop, ShopTab.Sell);
             for (int i = 0; i < lines; i++)
             {
-                ShiftRightClick(GoodOfSlot(shop, i));
+                ShiftRightClick(Goods(shop)[0]);
                 _stage.Refresh();
             }
 
-            Assert.That(Listed(shop), Has.Length.EqualTo(lines), "precondition: all listed");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{lines}/{lines}"), "precondition: all listed");
             _stage.Click(shop.Confirm);
+            var sold = Sent.Sells.Single().Lines.Select(line => line.Count).ToArray();
+            Assert.That(sold, Has.Length.EqualTo(lines), "one deal of every line");
             Deliver();
             ShowTab(shop, ShopTab.Buyback);
 
             var counts = Goods(shop).Select(slot => int.Parse(slot.Slot.Count.text)).ToArray();
-            var newest = Enumerable.Range(0, capacity).Select(i => lines + 1 - i).ToArray();
-            Assert.That(counts, Is.EqualTo(newest), "the list's last lines, the last one first");
+            Assert.That(counts, Is.EqualTo(sold.Reverse().Take(capacity)), "the list's last lines, the last one first");
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{capacity}"));
         }
 
         /// <summary>A sale names the slot, the item and the upgraded instance the line saw (decision 17).</summary>
@@ -1184,12 +1307,20 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Reopen_BuyTab_IntoStash_ListsEmpty_SearchEmpty_GridsAtTop()
         {
+            int capacity = UseShippedCapacity();
             for (int i = 0; i < 60; i++)
             {
                 Sim.Put(_stage.Stash, i, i == 0 ? "rat_tail" : "iron_sword", 1);
             }
 
             var shop = _stage.OpenShop();
+            for (int i = 0; i < 32; i++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.GreaterThan(0), "precondition: the list scrolled");
             Select(_stage.Hero);
             _stage.Click(shop.Into);
             _stage.RightClick(GoodOf(shop, "iron_sword"));
@@ -1213,12 +1344,14 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Tabs[(int)ShopTab.Buy].IsChosen, Is.True);
             Assert.That(shop.Into.Label.text, Is.EqualTo("Into: Stash"));
             Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "the list at its top");
+            Assert.That(shop.ListContent.anchoredPosition.y, Is.EqualTo(0f));
             Assert.That(Listed(shop), Is.Empty);
             Assert.That(shop.Message.text, Is.Empty);
             Assert.That(_stage.Parts.Card.IsOpen, Is.False, "no card");
             Assert.That(shop.Confirm.interactable, Is.False);
             Assert.That(shop.Total.text, Is.EqualTo("0"));
-            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(shop.ListCount.text, Is.EqualTo($"0/{capacity}"));
             Assert.That(FilterTab(shop, ItemCategory.All).IsChosen, Is.True, "Buy on All");
             Assert.That(shop.FilterLabel.text, Is.EqualTo("All"));
             Assert.That(shop.Search.Text, Is.Empty, "Buy's search empty");
@@ -1771,6 +1904,340 @@ namespace Pit.Tests.UI.Shop
             }
         }
 
+        /// <summary>Decision 27: a new line below the shown rows scrolls the list by the fewest rows; a Buy stack's spill shows its last new line.</summary>
+        [Test]
+        public void Pick_NewLineBelowShownRows_ListScrollsToShowIt()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            for (int line = 1; line < 28; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "28 lines fit the shown rows");
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(1), "the 29th line's row brought in");
+            Assert.That(LineView(shop, 28).Item.Id, Is.EqualTo(Item("rusty_sword")));
+            for (int line = 29; line < 35; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2));
+            ScrollList(shop, 0);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "precondition: back at the top");
+
+            // 19 potions fill the first line, the 20th spills into a new last line.
+            ShiftRightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "the spill's last new line shown");
+            Assert.That((LineView(shop, 35).Item.Id, LineView(shop, 35).Slot.Count.enabled), Is.EqualTo((Item("rage_potion"), false)), "one potion there");
+        }
+
+        /// <summary>Decision 27: a unit joining a listed line above the shown rows scrolls up to it.</summary>
+        [Test]
+        public void Pick_UnitOntoListedLineAboveShownRows_ScrollsUpToIt()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            for (int line = 1; line < 35; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "precondition: scrolled to the last line");
+
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0));
+            Assert.That(LineView(shop, 0).Slot.Count.text, Is.EqualTo("2"));
+        }
+
+        /// <summary>Review Focus 5 for M4e: a pick that changed nothing ("The list is full.", a dimmed item) and a return don't move the list.</summary>
+        [Test]
+        public void Pick_Refused_OrReturn_DoesNotScroll()
+        {
+            Config.ShopListCapacity = 40;
+            Sim.Put(_stage.Stash, 0, "rat_tail", 2, isLocked: true);
+            for (int i = 1; i <= 33; i++)
+            {
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
+            var shop = _stage.OpenShop();
+            for (int line = 0; line < 40; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(3), "precondition: full, scrolled to its end");
+            ScrollList(shop, 0);
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.EqualTo("The list is full."));
+            Assert.That((shop.List.FirstRow, shop.ListContent.anchoredPosition.y), Is.EqualTo((0, 0f)), "full: not moved");
+            _stage.RightClick(LineView(shop, 1));
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo("39/40"), "precondition: one taken back");
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "a return: not moved");
+
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 1; i <= 33; i++)
+            {
+                _stage.RightClick(GoodOfSlot(shop, i));
+                _stage.Refresh();
+            }
+
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "precondition: scrolled to the last line");
+            ScrollList(shop, 0);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo("33/40"), "the locked tail listed nothing");
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "a dimmed item: not moved");
+        }
+
+        /// <summary>Review Focus 1 for M4e: on a scrolled list a right click returns the line under the pointer, Shift the whole line.</summary>
+        [Test]
+        public void List_Scrolled_RightClickReturnsTheLineUnderThePointer_ShiftRightWholeLine()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            ListCycle(shop, 34);
+            for (int i = 0; i < 5; i++)
+            {
+                _stage.RightClick(GoodOf(shop, "rage_potion"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "precondition: scrolled");
+
+            _stage.RightClick(LineView(shop, 34));
+            _stage.Refresh();
+            ShiftRightClick(LineView(shop, 30));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+
+            var expected = Enumerable.Range(0, 34).Where(line => line != 30).Select(line => (Item(Cycle[line % Cycle.Length]), 1)).Append((Item("rage_potion"), 4));
+            Assert.That(Sent.Buys.Single().Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(expected));
+        }
+
+        /// <summary>
+        /// Review Focus 1 for M4e: the tooltip and the card of a scrolled list's slot are its line's; the wheel under a still
+        /// pointer rebinds the tooltip to the new line, and the card closes when its slot shows another line.
+        /// </summary>
+        [Test]
+        public void List_Scrolled_TooltipAndCardAreTheLineUnderThePointer_CardClosesWhenItsSlotShowsAnotherLine()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            ListCycle(shop, 35);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "precondition: scrolled");
+            var view = LineView(shop, 31);
+
+            _stage.Hover(view);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Wooden shield"), "line 31");
+            TurnList(shop, 1);
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(1), "precondition: a row up");
+            Assert.That(Tooltip.gameObject.activeSelf, Is.True);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Leather cap"), "line 27, now under the pointer");
+
+            _stage.Click(view);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
+            Assert.That(_stage.Parts.Card.Box.Name.text, Is.EqualTo("Leather cap"));
+            TurnList(shop, -1);
+            _stage.Refresh();
+            Assert.That(shop.List.PlaceOf(shop.List.Views.ToList().IndexOf(view)), Is.EqualTo(31), "precondition: the slot shows line 31 again");
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+        }
+
+        /// <summary>Decisions 15 and 27: while the tab waits for its deal's answer the wheel and the thumb still scroll; right clicks and the buttons stay frozen.</summary>
+        [Test]
+        public void List_WaitingForTheAnswer_WheelAndThumbStillScroll_RightClicksAndButtonsFrozen()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            ListCycle(shop, 35);
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+            Assert.That(Sent.Buys, Has.Count.EqualTo(1), "precondition: waiting");
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2));
+
+            TurnList(shop, 1);
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(1), "the wheel");
+            var bar = shop.ListScroll.verticalScrollbar;
+            bar.value = 0.5f;
+            bar.value = 1f;
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(0), "the thumb to the top");
+            bar.value = 0f;
+            _stage.Refresh();
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "and to the end");
+
+            _stage.RightClick(LineView(shop, 30));
+            ShiftRightClick(LineView(shop, 31));
+            _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo("35/100"), "frozen");
+            Assert.That((shop.Confirm.interactable, shop.Reset.interactable), Is.EqualTo((false, false)));
+        }
+
+        /// <summary>Review Focus 2 for M4e: a list that shrinks while scrolled (a dropped line, a return, Reset, a done deal) shows its last full screen.</summary>
+        [Test]
+        public void List_ShrinksWhileScrolled_LastFullScreen()
+        {
+            UseShippedCapacity();
+            for (int i = 0; i < 40; i++)
+            {
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            for (int i = 0; i < 40; i++)
+            {
+                _stage.RightClick(GoodOfSlot(shop, i));
+                _stage.Refresh();
+            }
+
+            // 40 lines and the next one's row: 44 places, 11 rows, the last screen from row 4.
+            ScrollList(shop, 20);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(4), "precondition: the last screen");
+            for (int i = 36; i < 40; i++)
+            {
+                Sim.Put(_stage.Stash, i, "rat_tail", 1);
+            }
+
+            _stage.Tick();
+            Assert.That(shop.ListCount.text, Is.EqualTo("36/100"), "precondition: four dropped");
+            AssertLastFullScreen(shop, 40, "dropped");
+            _stage.Click(shop.Reset);
+            _stage.Refresh();
+            AssertLastFullScreen(shop, 28, "Reset");
+
+            ShowTab(shop, ShopTab.Buy);
+            for (int line = 0; line < 40; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            ScrollList(shop, 20);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(4), "precondition: the last screen");
+            _stage.RightClick(LineView(shop, 39));
+            _stage.Refresh();
+            AssertLastFullScreen(shop, 40, "a return");
+            _stage.Click(shop.Confirm);
+            Deliver();
+            AssertLastFullScreen(shop, 28, "a done deal");
+            Assert.That(shop.ListContent.anchoredPosition.y, Is.EqualTo(0f));
+        }
+
+        /// <summary>Decision 27 (question (d)): a tab switch shows the list from its top; the tab keeps its lines.</summary>
+        [Test]
+        public void TabSwitch_ListFromItsTop_KeepsItsLines()
+        {
+            UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            ListCycle(shop, 35);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(2), "precondition: scrolled");
+
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That((shop.List.FirstRow, shop.ListContent.anchoredPosition.y), Is.EqualTo((0, 0f)), "Sell from its top");
+            ShowTab(shop, ShopTab.Buy);
+
+            Assert.That((shop.List.FirstRow, shop.ListContent.anchoredPosition.y), Is.EqualTo((0, 0f)), "Buy from its top");
+            Assert.That(shop.ListCount.text, Is.EqualTo("35/100"), "its lines kept");
+            Assert.That(LineView(shop, 0).Item.Id, Is.EqualTo(Item(Cycle[0])));
+        }
+
+        /// <summary>Decisions 25 and 29: a list of ShopListCapacity lines confirmed is one deal with every line.</summary>
+        [Test]
+        public void Buy_HundredLines_Confirm_OneDealWithEveryLine()
+        {
+            int capacity = UseShippedCapacity();
+            var shop = _stage.OpenShop();
+            for (int line = 0; line < capacity; line++)
+            {
+                _stage.RightClick(GoodOf(shop, "rusty_sword"));
+            }
+
+            _stage.Refresh();
+            Assert.That(shop.ListCount.text, Is.EqualTo($"{capacity}/{capacity}"));
+
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buys.Single().Lines.Select(line => (line.ItemId, line.Count)), Is.EqualTo(Enumerable.Repeat((Item("rusty_sword"), 1), capacity)));
+            Deliver();
+            Assert.That(Listed(shop), Is.Empty, "done: cleared");
+            Assert.That(Enumerable.Range(0, capacity).Count(slot => Sim.SeenStack(_stage.Stash, slot).ItemId == Item("rusty_sword")), Is.EqualTo(capacity));
+        }
+
+        /// <summary>The shipped list capacity for a long-list test, from the asset; the stage's is ListSlots.</summary>
+        private int UseShippedCapacity()
+        {
+            Config.ShopListCapacity = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).ShopListCapacity;
+            return Config.ShopListCapacity;
+        }
+
+        /// <summary>Lines of the Buy tab, one good each, in <see cref="Cycle"/>'s order, and a frame.</summary>
+        private void ListCycle(ShopView shop, int lines)
+        {
+            for (int line = 0; line < lines; line++)
+            {
+                _stage.RightClick(GoodOf(shop, Cycle[line % Cycle.Length]));
+            }
+
+            _stage.Refresh();
+        }
+
+        /// <summary>The list's slot showing a line now.</summary>
+        private ItemSlotView LineView(ShopView shop, int line)
+        {
+            for (int view = 0; view < shop.List.ViewCount; view++)
+            {
+                if (shop.List.PlaceOf(view) == line)
+                {
+                    return shop.List.ViewAt(view);
+                }
+            }
+
+            throw new AssertionException($"No slot shows line {line}.");
+        }
+
+        private void ScrollList(ShopView shop, int rows)
+        {
+            shop.ListContent.anchoredPosition = new Vector2(0f, rows * shop.Pitch);
+            _stage.Refresh();
+        }
+
+        /// <summary>The wheel turned over the list by whole rows; up for a positive count.</summary>
+        private void TurnList(ShopView shop, int rows)
+        {
+            float turn = rows * shop.Pitch / shop.ListScroll.scrollSensitivity;
+            ExecuteEvents.Execute(shop.ListScroll.gameObject, new PointerEventData(null) { scrollDelta = new Vector2(0f, turn) }, ExecuteEvents.scrollHandler);
+        }
+
+        /// <summary>The list's last full screen for its places: no empty row under its last, every shown slot a place.</summary>
+        private void AssertLastFullScreen(ShopView shop, int places, string message)
+        {
+            int rows = places / Config.ShopListColumns;
+            int first = System.Math.Max(rows - Config.ShopListRows, 0);
+            Assert.That(shop.List.FirstRow, Is.EqualTo(first), message);
+            Assert.That(shop.ListContent.anchoredPosition.y, Is.EqualTo(first * shop.Pitch), $"{message}: the content there");
+            var shown = Enumerable.Range(0, shop.List.ViewCount).Select(shop.List.PlaceOf).Where(place => place >= 0).ToList();
+            Assert.That(shown, Is.EquivalentTo(Enumerable.Range(first * Config.ShopListColumns, System.Math.Min(places, shop.List.ViewCount))), $"{message}: every slot a place");
+        }
+
         private ContentId Item(string key)
         {
             return new ContentId(key);
@@ -1919,6 +2386,25 @@ namespace Pit.Tests.UI.Shop
             var content = shop.Scroll.content;
             content.anchoredPosition = new Vector2(content.anchoredPosition.x, rows * shop.Pitch);
             _stage.Refresh();
+        }
+
+        /// <summary>Three sales sold and all three listed on the Buyback tab.</summary>
+        private void ListThreeSales(out ShopView shop)
+        {
+            for (int i = 0; i < 3; i++)
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            for (int i = 0; i < 3; i++)
+                Sim.Sell(i, "iron_sword");
+
+            shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Buyback);
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+            }
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(3), "precondition");
         }
 
         private void SetBuybackCapacity(int capacity)

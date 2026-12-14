@@ -165,12 +165,15 @@ namespace Pit.UI
         [Tooltip("The shop's left grid's rows shown at once, scrolled by whole rows (manifest shop.grid.rows); only these rows have slot views.")]
         [Min(1)]
         public int ShopGridRows = 7;
-        [Tooltip("The shop list's slots in a row (manifest shop.list.columns); with ShopListRows its capacity.")]
+        [Tooltip("The shop list's slots in a row (manifest shop.list.columns).")]
         [Min(1)]
         public int ShopListColumns = 4;
-        [Tooltip("The shop list's rows, all shown, never scrolled (manifest shop.list.rows).")]
+        [Tooltip("The shop list's rows shown at once, scrolled by whole rows (manifest shop.list.rows); only these rows have slot views.")]
         [Min(1)]
         public int ShopListRows = 7;
+        [Tooltip("A shop tab's list's lines at most, on Buy and Sell (Buyback holds BuybackCapacity); scrolled (decision 25).")]
+        [Range(1, 999)]
+        public int ShopListCapacity = 100;
 
         [Header("Groups window")]
         [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
