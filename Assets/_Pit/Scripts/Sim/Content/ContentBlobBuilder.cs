@@ -77,7 +77,7 @@ namespace Pit.Sim.Content
                 BuildRecipes(ref builder, ref root, definitions.Recipes, definitions.Items, ids);
                 RejectBadCrystals(definitions, economy, ids);
                 RejectLongEnemyReach(definitions, decisions);
-                BuildQuests(ref builder, ref root, definitions.Quests, ids);
+                BuildQuests(ref builder, ref root, definitions.Quests, definitions.Items, ids);
                 BuildAppearance(ref builder, ref root.Appearance, definitions.Appearance);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
@@ -672,7 +672,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        private void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, KnownIds ids)
+        private void BuildQuests(ref BlobBuilder builder, ref ContentBlob root, List<QuestDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             RejectChainLoops(definitions);
             var sorted = SortById(definitions, quest => quest.Key);
@@ -713,6 +713,11 @@ namespace Pit.Sim.Content
                     if (reward.Count < 1)
                     {
                         throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' rewards '{reward.Item}' with Count < 1.");
+                    }
+
+                    if (itemDefinitions.Find(candidate => candidate.Key == reward.Item).Kind == ItemKind.Trophy)
+                    {
+                        throw new ArgumentOutOfRangeException(nameof(definitions), $"Quest '{definition.Key}' rewards '{reward.Item}', a trophy; no quest gives a trophy.");
                     }
 
                     rewards[r] = new QuestRewardBlob { ItemId = itemId, Count = reward.Count };

@@ -306,6 +306,16 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("tail_maker").And.Message.Contains("rat_tail"));
         }
 
+        /// <summary>Yura 2026-12-14: a quest may ask for a trophy but never gives one.</summary>
+        [Test]
+        public void Build_QuestRewardsTrophy_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Quests.Find(quest => quest.Key == "rat_hunt").RewardItems.Add(new QuestRewardDefinition { Item = "rat_tail", Count = 1 });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_hunt").And.Message.Contains("rat_tail"));
+        }
+
         /// <summary>The existing bake checks refuse for a trophy what they refuse for a resource.</summary>
         [Test]
         public void Build_TrophyWithEquipmentModifiersRankEnhancementOrUseSkill_Throws()
