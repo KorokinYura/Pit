@@ -36,7 +36,9 @@ namespace Pit.App
             var world = World.DefaultGameObjectInjectionWorld
                 ?? throw new InvalidOperationException("The default ECS world does not exist; Entities bootstrap must run before the scene loads.");
             var location = new SaveLocation();
-            var saveDirectory = location.ChooseDirectory(Environment.GetCommandLineArgs(), Application.persistentDataPath);
+            var defaultDirectory = location.DefaultDirectory(Application.isEditor, Application.dataPath, Application.persistentDataPath);
+            // AtomicFile creates the directory on the first write, so a fresh EditorSave/ needs nothing here.
+            var saveDirectory = location.ChooseDirectory(Environment.GetCommandLineArgs(), defaultDirectory);
             // One writer of whole files for the save and the settings.
             var file = new AtomicFile();
             // Loaded here, before the container exists, so the first presentation frame already sees the player's choice.

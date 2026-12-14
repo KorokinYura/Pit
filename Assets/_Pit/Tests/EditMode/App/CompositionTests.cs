@@ -1,3 +1,4 @@
+using System.IO;
 using NUnit.Framework;
 using Pit.App;
 using Pit.Commands;
@@ -42,6 +43,33 @@ namespace Pit.Tests.App
             Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir" }, "default"), Is.EqualTo("default"));
             Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "" }, "default"), Is.EqualTo("default"));
             Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "  " }, "default"), Is.EqualTo("default"));
+        }
+
+        [Test]
+        public void SaveLocation_Editor_EditorSaveInTheProject()
+        {
+            // Application.dataPath is the project's Assets folder, with forward slashes on every platform.
+            string directory = new SaveLocation().DefaultDirectory(true, "X:/Pit/Assets", "X:/LocalLow/Pit");
+
+            Assert.That(Path.GetFullPath(directory), Is.EqualTo(Path.GetFullPath("X:/Pit/EditorSave")), "next to Assets, not inside it");
+        }
+
+        [Test]
+        public void SaveLocation_Build_PersistentDataPath()
+        {
+            string directory = new SaveLocation().DefaultDirectory(false, "X:/Pit/Assets", "X:/LocalLow/Pit");
+
+            Assert.That(directory, Is.EqualTo("X:/LocalLow/Pit"));
+        }
+
+        [Test]
+        public void SaveLocation_CommandLineOverride_WinsOverEditorSave()
+        {
+            var location = new SaveLocation();
+            string editorDefault = location.DefaultDirectory(true, "X:/Pit/Assets", "X:/LocalLow/Pit");
+
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe", "-pitSaveDir", "X:/tmp" }, editorDefault), Is.EqualTo("X:/tmp"));
+            Assert.That(location.ChooseDirectory(new[] { "Unity.exe" }, editorDefault), Is.EqualTo(editorDefault));
         }
 
         [Test]
