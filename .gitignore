@@ -146,3 +146,6 @@ crashlytics-build.properties
 # Obsidian (Yura's local vault settings and trash; not project content)
 docs/.obsidian/
 docs/.trash/
+
+# Local scratch of the superpowers skills (plan ledgers, briefs, reports, review diffs, brainstorm sessions); never committed
+.superpowers/
