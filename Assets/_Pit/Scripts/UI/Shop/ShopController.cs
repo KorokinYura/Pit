@@ -23,7 +23,7 @@ namespace Pit.UI.Shop
     /// settles each frame, shown or not: done clears the list, refused keeps it with its reason on the window's line.
     /// Buy goes into the stash or, with Into toggled, into the bag of the character selected in the village. Only the shown
     /// tab reads its part of the world. Buy and Sell each have their own category filter and search over the left grid
-    /// (decisions 20 to 24): a filter click or a search shows the grid from its top and leaves the list alone. The window
+    /// (decisions 20 to 24): a new filter or search shows the grid from its top and leaves the list alone. The window
     /// belongs to its building: it closes itself when the view leaves the hub view, and its lists go with it.
     /// </summary>
     public sealed class ShopController : IWindow
@@ -245,7 +245,10 @@ namespace Pit.UI.Shop
             Frame();
         }
 
-        /// <summary>A filter tab clicked: the search field released, its text kept, and the grid from its top (decisions 20 and 21).</summary>
+        /// <summary>
+        /// A filter tab clicked: the search field released, its text kept, and a new category's grid from its top (decisions
+        /// 20 and 21); the chosen one clicked again keeps the scroll.
+        /// </summary>
         private void Filter(ItemCategory category)
         {
             if (_isClosed)
@@ -254,8 +257,12 @@ namespace Pit.UI.Shop
             }
 
             _view.Search.Release();
-            Shown.Filter(category);
-            _view.Goods.Rewind();
+            if (category != Shown.Category)
+            {
+                Shown.Filter(category);
+                _view.Goods.Rewind();
+            }
+
             Frame();
         }
 

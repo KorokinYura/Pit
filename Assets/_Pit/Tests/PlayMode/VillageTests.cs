@@ -346,6 +346,7 @@ namespace Pit.Tests.PlayMode
             int materials = categories.Row.ToList().IndexOf(ItemCategory.Materials);
             double filterMs;
             double filterSortMs;
+            string filterSplit;
             using (var filtering = new RenderedFrames(_game, scene.Camera, _width, _height, 8))
             {
                 yield return filtering.Next(false);
@@ -353,6 +354,7 @@ namespace Pit.Tests.PlayMode
                 yield return filtering.Next(true);
                 filterMs = filtering.FrameMs[0];
                 filterSortMs = filtering.MarkerMsAt(0, "Pit.StashOrder.Sort");
+                filterSplit = filtering.FrameSplit("the filter's frame", 0);
             }
 
             Assert.That(filterSortMs, Is.GreaterThan(0.0), "the filter's click ordered the stash");
@@ -377,7 +379,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then 3 lines listed; the Materials filter's frame {filterMs:F2} ms, of it Pit.StashOrder.Sort {filterSortMs:F2} ms; then the filtered left grid scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then 3 lines listed; the Materials filter's frame {filterMs:F2} ms, of it Pit.StashOrder.Sort {filterSortMs:F2} ms ({filterSplit}); then the filtered left grid scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             Assert.That(Enumerable.Range(0, frames.FrameMs.Count).Max(frame => frames.MarkerMsAt(frame, "Pit.StashOrder.Sort")), Is.EqualTo(0.0), "no order of the stash while the filtered grid only scrolls");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");

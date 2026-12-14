@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -178,6 +179,25 @@ namespace Pit.Tests.UI
                 _categories.Of(tail);
                 _categories.Of(unknown);
             }, Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>Decision 22: the map is filled once, even when the content has no items; later lookups allocate nothing.</summary>
+        [Test]
+        public void Of_EmptyContent_FilledOnce_NoAllocationAfter()
+        {
+            var empty = UnityEngine.ScriptableObject.CreateInstance<ContentCatalog>();
+            try
+            {
+                var categories = new ItemCategories(new ContentAssetIndex(empty));
+                var sword = new ContentId("iron_sword");
+                Assert.That(categories.Of(sword), Is.EqualTo(ItemCategory.All));
+
+                Assert.That(() => { categories.Of(sword); }, Is.Not.AllocatingGCMemory(), "no second fill");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(empty);
+            }
         }
 
         [Test]

@@ -198,12 +198,13 @@ namespace Pit.Tests.Content
             Assert.That(ratTail, Is.GreaterThanOrEqualTo(0), "rat_tail ships");
             Assert.That(wolfTail, Is.GreaterThanOrEqualTo(0), "wolf_tail ships");
 
-            int resourceStack = 0;
+            int materialStack = 0;
             for (int i = 0; i < content.Items.Length; i++)
             {
-                if (content.Items[i].Kind == ItemKind.Resource)
+                // Materials are resources and parts (decision 19).
+                if (content.Items[i].Kind is ItemKind.Resource or ItemKind.Part)
                 {
-                    resourceStack = Math.Max(resourceStack, content.Items[i].MaxStack);
+                    materialStack = Math.Max(materialStack, content.Items[i].MaxStack);
                 }
             }
 
@@ -214,7 +215,7 @@ namespace Pit.Tests.Content
                 Assert.That(item.Kind, Is.EqualTo(ItemKind.Trophy), key);
                 Assert.That(item.IsSellable, Is.True, key);
                 Assert.That(item.Price, Is.GreaterThan(0), key);
-                Assert.That(item.MaxStack, Is.EqualTo(resourceStack), $"{key}: trophies stack as high as the highest-stacking resource");
+                Assert.That(item.MaxStack, Is.EqualTo(materialStack), $"{key}: trophies stack as high as the highest-stacking material");
             }
 
             Assert.That(content.Items[wolfTail].MaxStack, Is.EqualTo(content.Items[ratTail].MaxStack), "wolf_tail stacks as rat_tail");

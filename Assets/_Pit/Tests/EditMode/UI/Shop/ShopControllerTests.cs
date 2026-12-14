@@ -1334,6 +1334,27 @@ namespace Pit.Tests.UI.Shop
             Assert.That(Sent.Sells.Single().Lines.Select(line => line.Slot), Is.EqualTo(new[] { 80 }));
         }
 
+        /// <summary>Decision 21: only a new category shows the grid from its top; the chosen one clicked again keeps the scroll.</summary>
+        [Test]
+        public void Filter_SameCategoryAgain_KeepsTheScroll()
+        {
+            for (int i = 0; i < 80; i++)
+            {
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            }
+
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            Filter(shop, ItemCategory.Weapons);
+            ScrollRows(shop, 3);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(3), "precondition");
+
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(3), "the same category again");
+            Filter(shop, ItemCategory.All);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0), "a new one from the top");
+        }
+
         /// <summary>M4d Review Focus 1: the goods' tooltip names the item under the pointer, on Buy and on Sell.</summary>
         [Test]
         public void Filter_GoodsTooltip_NamesTheItemUnderThePointer_BuyAndSell()

@@ -15,6 +15,7 @@ namespace Pit.UI.Common
     {
         private readonly ContentAssetIndex _assets;
         private readonly Dictionary<ContentId, ItemCategory> _byItem = new Dictionary<ContentId, ItemCategory>();
+        private bool _isFilled;
         private readonly ItemCategory[] _row =
         {
             ItemCategory.All, ItemCategory.Weapons, ItemCategory.Armor, ItemCategory.Jewelry, ItemCategory.Consumables,
@@ -60,7 +61,7 @@ namespace Pit.UI.Common
         /// <summary>An item's category; All for an item the content doesn't have.</summary>
         public ItemCategory Of(ContentId item)
         {
-            if (_byItem.Count == 0)
+            if (!_isFilled)
             {
                 Fill();
             }
@@ -88,6 +89,7 @@ namespace Pit.UI.Common
 
         private void Fill()
         {
+            _isFilled = true;
             foreach (var id in _assets.ItemIds)
             {
                 if (_assets.TryGetItem(id, out var item))
