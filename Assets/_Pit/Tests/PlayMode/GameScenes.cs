@@ -52,12 +52,12 @@ namespace Pit.Tests.PlayMode
 
         /// <summary>
         /// Whether the game was started with a scratch save directory (tools/run-editmode-tests.ps1 passes -pitSaveDir).
-        /// Without it the game would load and then overwrite the player's own save: check before anything is loaded.
+        /// Without it the game would load and then overwrite the user's own play save (in the editor the project's
+        /// EditorSave/ folder, in a build persistentDataPath): check before anything is loaded.
         /// </summary>
         public bool UsesScratchSave()
         {
-            string defaultDirectory = Application.persistentDataPath;
-            return new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), defaultDirectory) != defaultDirectory;
+            return new SaveLocation().ChooseDirectory(Environment.GetCommandLineArgs(), string.Empty).Length > 0;
         }
 
         /// <summary>
