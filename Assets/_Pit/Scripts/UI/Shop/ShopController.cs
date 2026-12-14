@@ -22,8 +22,9 @@ namespace Pit.UI.Shop
     /// confirm sends the shown tab's list as one deal and the tab waits, frozen, for its answer, which every waiting tab
     /// settles each frame, shown or not: done clears the list, refused keeps it with its reason on the window's line.
     /// Buy goes into the stash or, with Into toggled, into the bag of the character selected in the village. Only the shown
-    /// tab reads its part of the world. The window belongs to its building: it closes itself when the view leaves the hub
-    /// view, and its lists go with it.
+    /// tab reads its part of the world. Buy and Sell each have their own category filter and search over the left grid
+    /// (decisions 20 to 24): a new filter or search shows the grid from its top and leaves the list alone. The window
+    /// belongs to its building: it closes itself when the view leaves the hub view, and its lists go with it.
     /// </summary>
     public sealed class ShopController : IWindow
     {
@@ -32,7 +33,6 @@ namespace Pit.UI.Shop
         private readonly ShopView _view;
         private readonly ShopReader _reader;
         private readonly StashReader _stash;
-        private readonly StashOrder _order;
         private readonly WatchedLocation _watched;
         private readonly Selection _selection;
         private readonly RosterReader _roster;
@@ -58,12 +58,11 @@ namespace Pit.UI.Shop
         private float _now;
         private bool _isClosed;
 
-        public ShopController(ShopView view, ShopReader reader, StashReader stash, StashOrder order, WatchedLocation watched, Selection selection, RosterReader roster, Rejections rejections, UiConfig config, ItemCard card, Controls controls, IWindowOpener windows, IShopPage[] pages)
+        public ShopController(ShopView view, ShopReader reader, StashReader stash, WatchedLocation watched, Selection selection, RosterReader roster, Rejections rejections, UiConfig config, ItemCard card, Controls controls, IWindowOpener windows, IShopPage[] pages)
         {
             _view = view;
             _reader = reader;
             _stash = stash;
-            _order = order;
             _watched = watched;
             _selection = selection;
             _roster = roster;
@@ -96,6 +95,7 @@ namespace Pit.UI.Shop
             };
             view.IsShiftHeld = () => _controls.IsShiftHeld;
             view.Search.Changed = Find;
+            view.FilterClicked = Filter;
             foreach (var slot in view.Goods.Views)
             {
                 _goodsSlots.Add(new CardSlot(this, slot));
@@ -155,6 +155,7 @@ namespace Pit.UI.Shop
             ShowMessage(_pages[(int)ShopTab.Sell].Settle(answers.Sell));
             ShowMessage(_pages[(int)ShopTab.Buyback].Settle(answers.Buyback));
             var page = Shown;
+            // Before the draw: Buy makes its shown goods again here when the goods, the filter or the search changed.
             if (page.Read())
             {
                 Tell(ShopReasons.Dropped);
@@ -176,6 +177,7 @@ namespace Pit.UI.Shop
             }
 
             long gold = _roster.Snapshot.Value.Gold;
+            _view.DrawFilter(page.HasFilter, page.Category);
             page.Draw();
             long total = page.Total;
             _view.DrawGold(gold);
@@ -224,11 +226,13 @@ namespace Pit.UI.Shop
             }
 
             _view.ShowTab(tab);
+            // The tab's own text, its owner not told: the switch runs no search (decision 24).
+            _view.Search.Show(Shown.Search);
             _view.ShowTips(Shown.GoodsTips, Shown.ListTips);
             Frame();
         }
 
-        /// <summary>A new search shows the grid from its top.</summary>
+        /// <summary>A new search of the shown tab shows the grid from its top.</summary>
         private void Find(string text)
         {
             if (_isClosed)
@@ -236,8 +240,29 @@ namespace Pit.UI.Shop
                 return;
             }
 
-            _order.Find(text);
+            Shown.Find(text);
             _view.Goods.Rewind();
+            Frame();
+        }
+
+        /// <summary>
+        /// A filter tab clicked: the search field released, its text kept, and a new category's grid from its top (decisions
+        /// 20 and 21); the chosen one clicked again keeps the scroll.
+        /// </summary>
+        private void Filter(ItemCategory category)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            _view.Search.Release();
+            if (category != Shown.Category)
+            {
+                Shown.Filter(category);
+                _view.Goods.Rewind();
+            }
+
             Frame();
         }
 

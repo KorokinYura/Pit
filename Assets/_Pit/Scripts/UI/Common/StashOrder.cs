@@ -13,7 +13,9 @@ namespace Pit.UI.Common
     /// the window's, the stash's slots don't move. One, shared by the two global windows (one is open at a time), each opening
     /// resetting it: <c>WindowStack.Open</c> makes the new window (its factory resets the order) before it closes the old one,
     /// so a window's Close must leave the order alone. Searched and sorted again only when the stash's snapshot, the sort, the
-    /// search or the listed units (the Sell tab's list) changed; an item whose listed units reach its count is left out.
+    /// search, the listed units (the Sell tab's list) or the category (the Sell tab's filter) changed; an item outside the
+    /// category is left out first (no category is looked up while it is All), then an item whose listed units reach its
+    /// count, then one the search doesn't find.
     /// Each shown item gets one number holding its kind, rank, rarity and name's place among the content's names in the
     /// sort's order and then its place in the snapshot (the stash slot's order), so each compare is one compare of
     /// numbers, sorted by Collections' sort (Array.Sort allocates); the keys' list only grows.
@@ -28,6 +30,7 @@ namespace Pit.UI.Common
         private const ulong IndexMask = (1UL << IndexBits) - 1;
 
         private readonly ContentAssetIndex _assets;
+        private readonly ItemCategories _categories;
         private readonly ProfilerMarker _sortMarker = new ProfilerMarker("Pit.StashOrder.Sort");
         // Each item's place among the content's names, case ignored; made once, at the first order made (every sort's key holds the name).
         private readonly Dictionary<ContentId, int> _nameRanks = new Dictionary<ContentId, int>();
@@ -39,10 +42,12 @@ namespace Pit.UI.Common
         private string _searched = "";
         private IListedUnits? _listed;
         private uint _listedVersion;
+        private ItemCategory _category;
 
-        public StashOrder(ContentAssetIndex assets)
+        public StashOrder(ContentAssetIndex assets, ItemCategories categories)
         {
             _assets = assets;
+            _categories = categories;
         }
 
         public StashSort Sort { get; private set; }
@@ -56,7 +61,7 @@ namespace Pit.UI.Common
         /// <summary>How many items the stash has.</summary>
         public int Total { get; private set; }
 
-        /// <summary>How many of the stash's items are left out because the list holds all of them.</summary>
+        /// <summary>How many of the category's items are left out because the list holds all of them (before the search).</summary>
         public int Listed { get; private set; }
 
         public bool IsSearching => Search.Length > 0;
@@ -102,8 +107,14 @@ namespace Pit.UI.Common
         /// <summary>As <see cref="Update(ObservableData{StashSnapshot})"/>, leaving out the items wholly listed; again when the listed units changed too.</summary>
         public void Update(ObservableData<StashSnapshot> data, IListedUnits? listed)
         {
+            Update(data, listed, ItemCategory.All);
+        }
+
+        /// <summary>As <see cref="Update(ObservableData{StashSnapshot}, IListedUnits)"/>, showing only a category's items; again when the category changed too.</summary>
+        public void Update(ObservableData<StashSnapshot> data, IListedUnits? listed, ItemCategory category)
+        {
             uint listedVersion = listed?.Version ?? 0;
-            if (_isOrdered && data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal) && listed == _listed && listedVersion == _listedVersion)
+            if (_isOrdered && data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal) && listed == _listed && listedVersion == _listedVersion && category == _category)
             {
                 return;
             }
@@ -114,15 +125,16 @@ namespace Pit.UI.Common
             _searched = Search;
             _listed = listed;
             _listedVersion = listedVersion;
+            _category = category;
             using (_sortMarker.Auto())
             {
-                Order(data.Value, listed);
+                Order(data.Value, listed, category);
             }
 
             Version++;
         }
 
-        private void Order(StashSnapshot snapshot, IListedUnits? listed)
+        private void Order(StashSnapshot snapshot, IListedUnits? listed, ItemCategory category)
         {
             var items = snapshot.Items;
             Total = items.Count;
@@ -140,6 +152,11 @@ namespace Pit.UI.Common
             int left = 0;
             for (int i = 0; i < items.Count; i++)
             {
+                if (!_categories.Shows(category, items[i].Id))
+                {
+                    continue;
+                }
+
                 if (listed != null && listed.ListedOf(snapshot.Slots[i]) >= items[i].Count)
                 {
                     left++;
@@ -147,7 +164,7 @@ namespace Pit.UI.Common
                 }
 
                 var id = items[i].Id;
-                if (Search.Length == 0 || _assets.ItemName(id).IndexOf(Search, StringComparison.OrdinalIgnoreCase) >= 0)
+                if (_categories.IsFound(id, Search))
                 {
                     _keys[count++] = KeyOf(id, i);
                 }

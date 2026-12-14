@@ -143,6 +143,17 @@ namespace Pit.Tests.UI
             AssertBody("Rare", "Equipment: one-handed weapon", "Rank 2", "Attack +6", "Enhancement 0 / 10", "About the Fine sword.", "Price 120", "Right click: one to the list");
         }
 
+        /// <summary>A trophy has no use: its kind line says "Trophy" and no right click is offered.</summary>
+        [Test]
+        public void Card_Trophy_KindLineTrophy_NoRightClickHint()
+        {
+            Open(new ShownItem(_stage.RatTail, place: ItemPlace.Inventory));
+
+            AssertBody("Common", "Trophy", "About the Rat tail.", "Price 120");
+            Assert.That(Parsed(), Does.Not.Contain("Right click:"));
+            Assert.That(_stage.Parts.ItemText.KindLineOf(_stage.RatTail), Is.EqualTo("Trophy"));
+        }
+
         /// <summary>What a consumable gives stands with the stats, before its description.</summary>
         [Test]
         public void Card_RagePotion_WhatItGivesThenDescription()

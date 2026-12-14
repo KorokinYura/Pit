@@ -42,9 +42,12 @@ namespace Pit.Tests.UI
                 Item("amber", "Amber", ItemKind.Resource, EquipmentType.None, 0, ItemRarity.Uncommon),
                 Item("weapon_scroll", "Weapon scroll", ItemKind.Scroll, EquipmentType.None, 1, ItemRarity.Common),
                 Item("rage_potion", "Rage potion", ItemKind.Consumable, EquipmentType.None, 0, ItemRarity.Common),
+                Item("rare_spellbook", "Rare spellbook", ItemKind.SkillBook, EquipmentType.None, 0, ItemRarity.Rare),
+                Item("wolf_tail", "Wolf tail", ItemKind.Trophy, EquipmentType.None, 0, ItemRarity.Common),
             };
             // NUnit runs no TearDown after a SetUp that threw: what was made so far is let go here.
-            _order = new StashOrder(new ContentAssetIndex(catalog));
+            var assets = new ContentAssetIndex(catalog);
+            _order = new StashOrder(assets, new ItemCategories(assets));
             try
             {
                 _sim = new SimTestWorld();
@@ -99,6 +102,15 @@ namespace Pit.Tests.UI
 
             Assert.That(Shown(), Is.EqualTo(new[] { 1, 3, 5, 9, 2, 0, 7, 8, 6, 4 }));
             Assert.That(_order.Sort, Is.EqualTo(StashSort.Kind), "it starts by kind");
+        }
+
+        /// <summary>A trophy's kind key (6) sorts it after the skill books (5), the last kind before it.</summary>
+        [Test]
+        public void Sort_Kind_TrophyAfterSkillBook()
+        {
+            Fill("wolf_tail", "rare_spellbook", "weapon_scroll");
+
+            Assert.That(Shown(), Is.EqualTo(new[] { 2, 1, 0 }));
         }
 
         [Test]
@@ -246,6 +258,86 @@ namespace Pit.Tests.UI
             Assert.That(_order.Version, Is.Not.EqualTo(version), "a reset orders afresh");
         }
 
+        /// <summary>Decision 21: only the category's items; Listed counts the category's wholly listed items alone.</summary>
+        [Test]
+        public void Update_Category_OnlyItsItems_ListedCountsTheCategorysOnly()
+        {
+            Fill("iron_sword", "rat_tail", "rusty_sword", "weapon_scroll", "wolf_tail", "fine_sword");
+            var listed = new Listed();
+            listed.Set(2, 1);
+            listed.Set(1, 1);
+
+            Assert.That(Shown(listed, ItemCategory.Weapons), Is.EqualTo(new[] { 0, 5 }), "the swords left unlisted, in the sort's order");
+            Assert.That((_order.Count, _order.Total, _order.Listed), Is.EqualTo((2, 6, 1)), "the rat tail listed is no weapon");
+
+            Assert.That(Shown(listed, ItemCategory.Other), Is.EqualTo(new[] { 4 }), "the trophy alone");
+            Assert.That(_order.Listed, Is.EqualTo(0));
+            Assert.That(Shown(listed, ItemCategory.Jewelry), Is.Empty);
+            Assert.That((_order.Count, _order.Total, _order.Listed), Is.EqualTo((0, 6, 0)));
+        }
+
+        /// <summary>Decision 21: an item shows when it is in the category and its name contains the text; Listed is before the search.</summary>
+        [Test]
+        public void Update_CategoryAndSearch_BothApply()
+        {
+            Fill("iron_sword", "weapon_scroll", "rusty_sword", "wooden_shield", "fine_sword");
+            var listed = new Listed();
+            listed.Set(4, 1);
+            _order.Find("s");
+
+            Assert.That(Shown(listed, ItemCategory.Weapons), Is.EqualTo(new[] { 2, 0 }), "weapons named with an s; the fine sword listed");
+            _order.Find("rusty");
+            Assert.That(Shown(listed, ItemCategory.Weapons), Is.EqualTo(new[] { 2 }));
+            Assert.That(_order.Listed, Is.EqualTo(1), "counted before the search");
+            _order.Find("scroll");
+            Assert.That(Shown(listed, ItemCategory.Weapons), Is.Empty, "the scroll is no weapon");
+            Assert.That(_order.IsSearching, Is.True);
+        }
+
+        /// <summary>Review Focus 3: a category change orders once; the same one doesn't; neither allocates once warm.</summary>
+        [Test]
+        public void Update_CategoryChanged_Reorders_UnchangedDoesNot_NoAllocation()
+        {
+            for (int i = 0; i < 1000; i++)
+            {
+                _sim.Put(Stash, i, i % 3 == 0 ? "iron_sword" : i % 3 == 1 ? "rat_tail" : "weapon_scroll", 1);
+            }
+
+            var listed = new Listed();
+            _reader.Read();
+            _order.Update(_reader.Snapshot, listed, ItemCategory.All);
+            uint version = _order.Version;
+            _order.Update(_reader.Snapshot, listed, ItemCategory.All);
+            Assert.That(_order.Version, Is.EqualTo(version), "unchanged");
+            _order.Update(_reader.Snapshot, listed, ItemCategory.Weapons);
+            Assert.That(_order.Version, Is.EqualTo(version + 1), "a new category orders again");
+            Assert.That(_order.Count, Is.EqualTo(334));
+            _order.Update(_reader.Snapshot, listed, ItemCategory.Weapons);
+            Assert.That(_order.Version, Is.EqualTo(version + 1), "the same one doesn't");
+
+            TestDelegate switchFilter = () =>
+            {
+                _order.Update(_reader.Snapshot, listed, ItemCategory.ScrollsAndBooks);
+                _order.Update(_reader.Snapshot, listed, ItemCategory.ScrollsAndBooks);
+                _order.Update(_reader.Snapshot, listed, ItemCategory.Weapons);
+            };
+            switchFilter();
+            Assert.That(switchFilter, Is.Not.AllocatingGCMemory());
+            Assert.That(_order.Version, Is.EqualTo(version + 5));
+        }
+
+        /// <summary>Review Focus 4: the stash window after a filtered Sell tab shows every item.</summary>
+        [Test]
+        public void Update_WithoutCategory_AfterFilteredOrder_ShowsEverything()
+        {
+            Fill("iron_sword", "rat_tail", "wolf_tail");
+            var listed = new Listed();
+            Assert.That(Shown(listed, ItemCategory.Other), Is.EqualTo(new[] { 2 }), "precondition");
+
+            Assert.That(Shown(), Is.EqualTo(new[] { 1, 0, 2 }), "the stash window: everything");
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 1, 0, 2 }), "the listed overload: everything too");
+        }
+
         private void Fill(params string[] keys)
         {
             for (int i = 0; i < keys.Length; i++)
@@ -255,6 +347,14 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>The stash slots the window shows, in its order.</summary>
+        private int[] Shown(IListedUnits? listed, ItemCategory category)
+        {
+            _reader.Read();
+            _order.Update(_reader.Snapshot, listed, category);
+            var stash = _reader.Snapshot.Value;
+            return Enumerable.Range(0, _order.Count).Select(place => stash.Slots[_order.IndexAt(place)]).ToArray();
+        }
+
         private int[] Shown(IListedUnits? listed = null)
         {
             _reader.Read();

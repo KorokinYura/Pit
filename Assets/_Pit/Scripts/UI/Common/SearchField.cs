@@ -37,20 +37,36 @@ namespace Pit.UI.Common
             Field.onValueChanged.AddListener(text => Changed?.Invoke(text));
             Field.onSelect.AddListener(_ => Frame.sprite = Focused);
             Field.onDeselect.AddListener(_ => Frame.sprite = Plain);
-            Field.onEndEdit.AddListener(_ => Leave());
+            Field.onEndEdit.AddListener(_ => Release());
         }
 
         /// <summary>For a pooled window's next opening: empty, not typed in, the plain frame; nobody hears of it.</summary>
         public void Forget()
         {
             Changed = null;
-            Leave();
+            Release();
             Field.SetTextWithoutNotify("");
             Frame.sprite = Plain;
         }
 
-        /// <summary>The typing ended: a field still selected would start it again at the next Enter.</summary>
-        private void Leave()
+        /// <summary>
+        /// Shows a text, its owner not told (a tab switched to shows its own search, decision 24): released first, so the
+        /// hint follows the text.
+        /// </summary>
+        public void Show(string text)
+        {
+            Release();
+            if (!string.Equals(text, Field.text, StringComparison.Ordinal))
+            {
+                Field.SetTextWithoutNotify(text);
+            }
+        }
+
+        /// <summary>
+        /// The typing ended, its text kept (the end of typing, or a click elsewhere in the window such as a filter tab): a
+        /// field still selected would start it again at the next Enter.
+        /// </summary>
+        public void Release()
         {
             var eventSystem = EventSystem.current;
             if (eventSystem != null && !eventSystem.alreadySelecting && eventSystem.currentSelectedGameObject == Field.gameObject)

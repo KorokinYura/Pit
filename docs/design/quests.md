@@ -8,7 +8,7 @@
 - Only kills credited to the player count, by the same rule as kill rewards (a character in a group; see characters).
 - Progress is visible live per objective. The reward is given only when the player claims it.
 - A quest may require another quest to be completed first (chains).
-- A reward is gold, items (into the stash) and/or more active character slots. **[Yura]**
+- A reward is gold, items (into the stash) and/or more active character slots. **[Yura]** A quest may ask for a trophy but never gives one as its reward **[Yura, 2026-12-14]** (the content build refuses it; see economy).
 - A repeatable quest can't raise the active character limit (it may not give character slots), and a quest has a fixed maximum number of objectives (`ActiveQuest.MaxObjectives`; content that exceeds it fails the build). **[builder]**
 - Claiming takes the brought items from the stash's non-upgraded stacks (instanced, upgraded items are skipped) without looking at their locks (a lock guards only selling, dismantling and unloading, see items and enhancement, Locks). **[builder]** (Yura agreed, 2026-12-12)
 - The number of quests in progress at once is limited (`MaxActiveQuests`, config). **[builder]**

@@ -14,5 +14,7 @@ namespace Pit.UI.Shop
         public const string Waiting = "Waiting for the shop's answer.";
         public const string Dropped = "A listed item changed; it left the list.";
         public const string Listed = "Everything is in the list.";
+        public const string NoneInCategory = "Nothing in this category.";
+        public const string NothingFound = "Nothing found.";
     }
 }

@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a)",
+  "version": 14,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3393,6 +3393,226 @@
       },
       "imageType": "Simple",
       "note": "16x16, the shop window's arrow between a tab's left grid and its list (shop.arrow), Simple; the same on every tab, never pressed"
+    },
+    {
+      "name": "filter_all",
+      "file": "UI/filter_all.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a grid of four squares: every category; on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_weapons",
+      "file": "UI/filter_weapons.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a sword: Weapons (one- and two-handed weapons); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_armor",
+      "file": "UI/filter_armor.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a cuirass: Armor (shields, helmets, armor, gloves, boots, cloaks); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_jewelry",
+      "file": "UI/filter_jewelry.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a ring with a stone: Jewelry (rings, earrings, necklaces); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_consumables",
+      "file": "UI/filter_consumables.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a flask: Consumables (potions, bandages); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_scrolls",
+      "file": "UI/filter_scrolls.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a scroll: Scrolls, books (enhancement scrolls, skill books); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_materials",
+      "file": "UI/filter_materials.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, an ingot: Materials (resources, parts); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_other",
+      "file": "UI/filter_other.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16 glyph, a drawstring pouch: Other (trophies, sold or brought to quests); on a filter tab at (3, 3) in every look, tinted by shop.filter.glyph.tint (plain or chosen)"
+    },
+    {
+      "name": "filter_tab",
+      "file": "UI/filter_tab.png",
+      "size": [
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "22x22, Simple (fixed, not 9-sliced): the filter tab, not chosen: raised as the text button; the glyph at (3, 3) in every look"
+    },
+    {
+      "name": "filter_tab_hover",
+      "file": "UI/filter_tab_hover.png",
+      "size": [
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "22x22, Simple (fixed, not 9-sliced): the filter tab under the pointer, not chosen: the hovered button's gold bevel; the glyph at (3, 3) in every look"
+    },
+    {
+      "name": "filter_tab_active",
+      "file": "UI/filter_tab_active.png",
+      "size": [
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "22x22, Simple (fixed, not 9-sliced): the chosen filter tab: recessed into the panel (the bevel inverted, a darker fill), the same whatever the pointer does (ChoiceButton.Chosen); the glyph at (3, 3) in every look"
     }
   ],
   "slot": {
@@ -4278,12 +4498,12 @@
   },
   "shop": {
     "w": 446,
-    "h": 393,
+    "h": 417,
     "coords": "x and y in the content rect (window.content), w and h of the whole window; a grid's slots, scroll bar and empty text in the grid's rect",
     "title": "Shop",
     "firstPlace": {
       "anchor": "center",
-      "note": "centered as every global window; on a 960x540 canvas at x 257..703 (clear of the group panel, which ends at x 132) and, lifted by the bottom bar's clearance, y 69..462 (under the top bar, which ends at y 20, so its gold stays visible)"
+      "note": "centered as every global window; on a 960x540 canvas at x 257..703 (clear of the group panel, which ends at x 132) and, lifted by the bottom bar's clearance from y 61..478, y 45..462 (under the top bar, which ends at y 20, so its gold stays visible; 417 of the 442 px between the top bar and the bottom bar's top)"
     },
     "tabs": {
       "x": 0,
@@ -4306,9 +4526,9 @@
       "x": 0,
       "y": 15,
       "w": 432,
-      "h": 292,
+      "h": 316,
       "sprite": "panel",
-      "note": "one recessed panel under the tabs holding the search row, both grids and the arrow; the grids are drawn on it (no panel of their own), so nothing moves between the tabs"
+      "note": "one recessed panel under the tabs holding the filter row, the search row, both grids and the arrow; the grids are drawn on it (no panel of their own), so nothing moves between the tabs"
     },
     "search": {
       "sprites": [
@@ -4331,25 +4551,106 @@
         "text": "Search",
         "color": "disabled"
       },
-      "note": "Sell tab only, on its own row over the left grid and as wide as it (its slots and scroll bar); the stash's search (stash.search's rules); the row stays empty on Buy and Buyback",
+      "note": "Buy and Sell (Sell's since M4b; Buy's too since M4d decision 24, Yura 2026-12-14, 00:41), at the same place on both, on its own row under the filter row, over the left grid and as wide as it (its slots and scroll bar); stash.search's rules on both (the item's name contains the text, case ignored): on Buy it searches the shop's goods, on Sell the stash; the search and the filter both apply; each tab keeps its own text while the window is open, both empty at each opening; hidden on Buyback, where its band stays empty (the count stays on the row)",
       "x": 4,
-      "y": 19,
+      "y": 43,
       "w": 240,
-      "h": 14
+      "h": 14,
+      "tabs": [
+        "buy",
+        "sell"
+      ]
     },
     "count": {
       "x": 278,
-      "y": 20,
+      "y": 44,
       "w": 150,
       "h": 12,
       "align": "right",
       "color": "text",
       "widest": "28/28",
-      "note": "'N/M' over the list on the search's row, right aligned with the list's last column: the list's lines of its capacity (Buy and Buyback: list.columns x list.rows; Sell: the smaller of that and EconomyRules.BuybackCapacity, the list's slots when it is 0); 34 px clear of the search field; the count in colors.text.warning while N = M (the list is full)"
+      "note": "'N/M' over the list on the search's row, right aligned with the list's last column: the list's lines of its capacity (list.capacity, list.columns x list.rows, on every tab: the Sell list's too, Yura 2026-12-13, 21:22); 34 px clear of the search field; the count in colors.text.warning while N = M (the list is full); it moves with the search's row, under the filter row and its label"
+    },
+    "filter": {
+      "x": 4,
+      "y": 19,
+      "w": 22,
+      "h": 22,
+      "pitch": 24,
+      "categories": [
+        {
+          "name": "All",
+          "sprite": "filter_all"
+        },
+        {
+          "name": "Weapons",
+          "sprite": "filter_weapons"
+        },
+        {
+          "name": "Armor",
+          "sprite": "filter_armor"
+        },
+        {
+          "name": "Jewelry",
+          "sprite": "filter_jewelry"
+        },
+        {
+          "name": "Consumables",
+          "sprite": "filter_consumables"
+        },
+        {
+          "name": "Scrolls, books",
+          "sprite": "filter_scrolls"
+        },
+        {
+          "name": "Materials",
+          "sprite": "filter_materials"
+        },
+        {
+          "name": "Other",
+          "sprite": "filter_other"
+        }
+      ],
+      "sprites": [
+        "filter_tab",
+        "filter_tab_hover",
+        "filter_tab_active"
+      ],
+      "glyph": {
+        "x": 3,
+        "y": 3,
+        "w": 16,
+        "h": 16,
+        "tint": {
+          "plain": "text",
+          "chosen": "digits"
+        },
+        "note": "the category's sprite on its tab at the same place in all three looks, so choosing never shifts it; Image.color colors.text.text on the plain and the hovered tab, colors.text.digits (lit) on the chosen one"
+      },
+      "label": {
+        "x": 198,
+        "y": 24,
+        "w": 72,
+        "h": 12,
+        "align": "left",
+        "color": "title",
+        "widest": "Scrolls, books",
+        "note": "the chosen category's name in the band right of the row, vertically centered on the tabs; 'All' at each opening; the widest name takes 67 of its 72 px in the game's font, ending 4 px short of the list's column (over the empty arrow lane at the row's height); hidden with the row on Buyback"
+      },
+      "tooltip": {
+        "side": "below",
+        "text": "the category's name alone",
+        "note": "a HoverTip with the shop's other tips' timing, hung below the hovered tab (TipSide.Below) and kept whole on the canvas by Tooltip; one line, so it covers at most the top of the first row's slots under the pointer"
+      },
+      "tabs": [
+        "buy",
+        "sell"
+      ],
+      "note": "the category filter (decisions 19 to 23): the categories' tabs side by side from (x, y), one every pitch, left aligned over the left grid on its own row right under the tabs (the search row, the search field on Buy and Sell and the count, under it), on Buy and Sell (each keeps its own choice while the window is open; All at each opening); hidden on Buyback (SetActive(false)), where its band stays empty, so the grids never move between tabs; the chosen tab filter_tab_active (ChoiceButton.Chosen, the frame recessed), the others filter_tab and filter_tab_hover under the pointer; no disabled or waiting look (the row stays live while a deal waits); a left click chooses, a right click does nothing, no key, navigation None; the row's container is no raycast target (a click between two tabs reaches nothing)"
     },
     "grid": {
       "x": 0,
-      "y": 33,
+      "y": 57,
       "w": 248,
       "h": 274,
       "columns": 6,
@@ -4372,12 +4673,15 @@
         "widest": "Everything is in the list.",
         "texts": {
           "buy": [
-            "Nothing for sale."
+            "Nothing for sale.",
+            "Nothing found.",
+            "Nothing in this category."
           ],
           "sell": [
             "The stash is empty.",
             "Nothing found.",
-            "Everything is in the list."
+            "Everything is in the list.",
+            "Nothing in this category."
           ],
           "buyback": [
             "Nothing sold yet.",
@@ -4389,7 +4693,7 @@
     },
     "arrow": {
       "x": 253,
-      "y": 162,
+      "y": 186,
       "w": 16,
       "h": 16,
       "sprite": "list_arrow",
@@ -4397,7 +4701,7 @@
     },
     "list": {
       "x": 274,
-      "y": 33,
+      "y": 57,
       "w": 158,
       "h": 274,
       "columns": 4,
@@ -4410,11 +4714,11 @@
         "widest": "9999",
         "note": "a line's count, top left as every slot's (x 4, y 4, colors.text.digits): up to 4 digits, a Buy line's widest (20 px of the icon's 32)"
       },
-      "note": "the right grid, the tab's list (UiConfig.ShopListColumns and ShopListRows take columns and rows; capacity = columns x rows): every slot shown at once, no scroll bar; lines from the first slot in the order they were listed, each as a slot with the line's count; the slots past the lines empty (slot_back in colors.emptySlot and the frame), so the capacity reads as a grid; on Sell, while its capacity is below the slots (EconomyRules.BuybackCapacity, not raised to them, Yura 2026-12-13), only the capacity's slots are drawn, from the first slot row by row, and the rest of the list's rect is the body's plain panel (no slot there, not a dimmed one), so no slot reads as usable past the capacity; a right click on a line takes one unit back, Shift+right click the whole line (a sale's line goes whole), a left click shows its card; its tooltip ends with 'Right click: one back', 'Shift+right click: the whole line' (a sale's 'Right click: back'); a line kept past a lower capacity is still drawn in its slot until it goes; a waiting list draws as it is (frozen, decision 15)"
+      "note": "the right grid, the tab's list (UiConfig.ShopListColumns and ShopListRows take columns and rows; capacity = columns x rows): every slot shown at once, no scroll bar; lines from the first slot in the order they were listed, each as a slot with the line's count; the slots past the lines empty (slot_back in colors.emptySlot and the frame), so the capacity reads as a grid; every tab's list holds its slots and draws them all, Sell's too (decision 14, Yura 2026-12-13, 21:22: a confirmed sale longer than EconomyRules.BuybackCapacity keeps only its last BuybackCapacity lines in buyback); a right click on a line takes one unit back, Shift+right click the whole line (a sale's line goes whole), a left click shows its card; its tooltip ends with 'Right click: one back', 'Shift+right click: the whole line' (a sale's 'Right click: back'); the filter never touches the list (decision 21): a line outside the chosen category stays listed and drawn; a waiting list draws as it is (frozen, decision 15)"
     },
     "gold": {
       "x": 4,
-      "y": 311,
+      "y": 335,
       "w": 240,
       "h": 14,
       "sprite": "text_field",
@@ -4444,7 +4748,7 @@
     },
     "total": {
       "x": 278,
-      "y": 311,
+      "y": 335,
       "w": 150,
       "h": 14,
       "sprite": "text_field",
@@ -4474,7 +4778,7 @@
     },
     "message": {
       "x": 0,
-      "y": 329,
+      "y": 353,
       "w": 432,
       "h": 12,
       "align": "left",
@@ -4484,7 +4788,7 @@
     },
     "into": {
       "x": 60,
-      "y": 345,
+      "y": 369,
       "w": 236,
       "h": 16,
       "sprites": [
@@ -4504,7 +4808,7 @@
     },
     "confirm": {
       "x": 300,
-      "y": 345,
+      "y": 369,
       "w": 64,
       "h": 16,
       "labels": {
@@ -4523,7 +4827,7 @@
     },
     "reset": {
       "x": 368,
-      "y": 345,
+      "y": 369,
       "w": 64,
       "h": 16,
       "label": "Reset",
@@ -4741,6 +5045,17 @@
       },
       "rat_tail": {
         "file": "Icons/Items/rat_tail.png",
+        "size": [
+          32,
+          32
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ]
+      },
+      "wolf_tail": {
+        "file": "Icons/Items/wolf_tail.png",
         "size": [
           32,
           32

@@ -1,3 +1,4 @@
+using System;
 using System.Text;
 using Pit.Commands;
 using Pit.Sim.Economy;
@@ -8,8 +9,8 @@ namespace Pit.UI.Shop
 {
     /// <summary>
     /// What the three tabs share: the list, taking units back, the wait for the one deal sent (decision 15) and the list's
-    /// tooltip lines. A tab says what its left grid shows, what a right click lists, what its lines cost and how its deal
-    /// is sent.
+    /// tooltip lines, and a tab's category filter and search (decisions 21 and 24), which only the tabs that have them use.
+    /// A tab says what its left grid shows, what a right click lists, what its lines cost and how its deal is sent.
     /// </summary>
     public abstract class ShopPage : IShopPage
     {
@@ -32,6 +33,33 @@ namespace Pit.UI.Shop
         public abstract long Total { get; }
 
         public bool IsWaiting => _dealId != 0;
+
+        public virtual bool HasFilter => false;
+
+        public ItemCategory Category { get; private set; }
+
+        public string Search => SearchText;
+
+        /// <summary>Grows with each change of the filter or the search, so the left grid draws again.</summary>
+        protected uint FilterVersion { get; private set; }
+
+        public void Filter(ItemCategory category)
+        {
+            if (HasFilter && category != Category)
+            {
+                Category = category;
+                FilterVersion++;
+            }
+        }
+
+        public void Find(string text)
+        {
+            if (HasFilter && !string.Equals(text, Search, StringComparison.Ordinal))
+            {
+                SearchText = text;
+                FilterVersion++;
+            }
+        }
 
         public bool MayReset => List.Lines.Count > 0 && !IsWaiting;
 
@@ -113,6 +141,9 @@ namespace Pit.UI.Shop
             List.Clear();
             _dealId = 0;
         }
+
+        /// <summary>Where the tab keeps its search text, read and written as one (set only through Find).</summary>
+        protected abstract string SearchText { get; set; }
 
         /// <summary>Its left grid: placed, and its shown views drawn when what they show changed; the empty text.</summary>
         protected abstract void DrawGoods();

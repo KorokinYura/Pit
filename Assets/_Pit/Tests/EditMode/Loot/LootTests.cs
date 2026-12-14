@@ -111,13 +111,13 @@ namespace Pit.Tests.Loot
             var hero = Solo(sim);
             var inventory = Inventory(sim, hero);
             inventory.TryAdd(new ContentId(Sword), 19);
-            inventory.TryAdd(new ContentId(Tail), 90);
+            inventory.TryAdd(new ContentId(Tail), 990);
             var tails = sim.DropItem(Tail, 20, "arena", sim.LocalPosition(hero));
             uint despawnTick = sim.EntityManager.GetComponentData<GroundItem>(tails).DespawnTick;
 
             sim.Tick();
 
-            Assert.That(Inventory(sim, hero).CountOf(new ContentId(Tail)), Is.EqualTo(99));
+            Assert.That(Inventory(sim, hero).CountOf(new ContentId(Tail)), Is.EqualTo(999));
             var remainder = sim.EntityManager.GetComponentData<GroundItem>(tails);
             Assert.That(remainder.Count, Is.EqualTo(11));
             Assert.That(remainder.DespawnTick, Is.EqualTo(despawnTick));

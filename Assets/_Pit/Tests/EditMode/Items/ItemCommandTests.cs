@@ -45,12 +45,12 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 98);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 998);
             sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 5, isLocked: true);
 
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
 
-            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 999);
             AssertSlot(sim, sim.InventoryOf(hero), 1, "rat_tail", 4);
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsLocked, Is.False, "the target keeps its own lock");
         }
@@ -468,13 +468,13 @@ namespace Pit.Tests.Items
             sim.Tick();
             var hero = sim.Hire("a", "warrior");
             sim.Give(hero, "leather_cap", 19);
-            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 95);
+            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 995);
             sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
 
             sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), -1);
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 999);
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 6);
         }
 
@@ -486,13 +486,13 @@ namespace Pit.Tests.Items
             sim.Tick();
             var hero = sim.Hire("a", "warrior");
             sim.Give(hero, "leather_cap", 19);
-            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 99);
+            sim.Put(sim.InventoryOf(hero), 19, "rat_tail", 999);
             sim.Put(sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
 
             sim.MoveItem(sim.InventoryOf(sim.Stash), 0, sim.InventoryOf(hero), 19);
 
             Assert.That(Rejections(sim), Is.EqualTo(1));
-            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(hero), 19, "rat_tail", 999);
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 10);
         }
 
@@ -517,12 +517,12 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 10);
-            sim.Give(sim.Stash, "rat_tail", 95);
+            sim.Give(sim.Stash, "rat_tail", 995);
 
             sim.MoveItem(sim.InventoryOf(hero), 0, sim.InventoryOf(sim.Stash), 0);
 
             Assert.That(Get(sim, sim.InventoryOf(hero), 0).IsEmpty, Is.True);
-            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(sim.Stash), 0, "rat_tail", 999);
             AssertSlot(sim, sim.InventoryOf(sim.Stash), 1, "rat_tail", 6);
         }
 
@@ -592,13 +592,13 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 99);
+            sim.Put(sim.InventoryOf(hero), 0, "rat_tail", 999);
             sim.Put(sim.InventoryOf(hero), 1, "rat_tail", 5);
 
             sim.MoveItem(sim.InventoryOf(hero), 1, sim.InventoryOf(hero), 0);
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
-            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 99);
+            AssertSlot(sim, sim.InventoryOf(hero), 0, "rat_tail", 999);
             AssertSlot(sim, sim.InventoryOf(hero), 1, "rat_tail", 5);
         }
 

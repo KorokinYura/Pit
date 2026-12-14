@@ -79,7 +79,8 @@ namespace Pit.Tests.Support
                 Reorders = new GroupReorders(GroupOrders, Roster, Clock);
                 Stash = new StashReader(Sim.World);
                 Rejections = new Rejections(Sim.World, Clock);
-                StashOrder = new StashOrder(Assets);
+                ItemCategories = new ItemCategories(Assets);
+                StashOrder = new StashOrder(Assets, ItemCategories);
                 ItemOrders = new ItemOrders(Sim.World, Clock, Items);
                 if (hasWindows)
                 {
@@ -167,6 +168,9 @@ namespace Pit.Tests.Support
         public StashReader Stash { get; } = null!;
 
         public StashOrder StashOrder { get; } = null!;
+
+        /// <summary>The shop filter's categories, which the stash order and the shop window share.</summary>
+        public ItemCategories ItemCategories { get; } = null!;
 
         /// <summary>Why commands were refused; the inventory says its own refusals there too. Synced by a stage with a bar.</summary>
         public Rejections Rejections { get; } = null!;
@@ -263,7 +267,7 @@ namespace Pit.Tests.Support
 
         private ShopWindowFactory CreateShopFactory()
         {
-            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, Watched, Selection, Roster, Shops, Rejections, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
+            return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, ItemCategories, Watched, Selection, Roster, Shops, Rejections, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

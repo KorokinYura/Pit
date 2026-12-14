@@ -57,6 +57,21 @@ namespace Pit.UI.Shop
         /// </summary>
         string Settle(in ShopDealAnswer answer);
 
+        /// <summary>Whether its left grid has the category filter and the search field (Buy and Sell, decisions 20 and 24).</summary>
+        bool HasFilter { get; }
+
+        /// <summary>The category its left grid shows; All at each opening.</summary>
+        ItemCategory Category { get; }
+
+        /// <summary>The text its left grid's names must contain, case ignored; empty at each opening.</summary>
+        string Search { get; }
+
+        /// <summary>Shows only a category in its left grid (decision 21); its list untouched. Nothing without a filter or for the same category.</summary>
+        void Filter(ItemCategory category);
+
+        /// <summary>Searches its left grid by name (decision 24); its list untouched. Nothing without a filter or for the same text.</summary>
+        void Find(string text);
+
         /// <summary>The window closed: the list empty, no wait.</summary>
         void Forget();
     }

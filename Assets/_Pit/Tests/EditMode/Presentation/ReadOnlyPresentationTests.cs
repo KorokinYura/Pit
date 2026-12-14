@@ -518,7 +518,12 @@ namespace Pit.Tests.Presentation
                     if (view.Tab != tab)
                     {
                         view.Tabs[(int)tab].onClick.Invoke();
-                        view.Search.Field.text = tab == ShopTab.Sell ? "SWORD" : "";
+                        if (tab != ShopTab.Buyback)
+                        {
+                            // A filter chosen and a search typed on Buy and on Sell (M4d): the weapons' tab, second in the row.
+                            view.Filters[1].onClick.Invoke();
+                            view.Search.Field.text = tab == ShopTab.Sell ? "SWORD" : "sword";
+                        }
                     }
                     else if (tick % 50 == 10)
                     {

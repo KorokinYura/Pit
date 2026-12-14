@@ -286,7 +286,8 @@ namespace Pit.Tests.PlayMode
             return FrameSplit($"slowest tick frame ({FrameMs[slowest]:F2} ms)", slowest);
         }
 
-        private string FrameSplit(string label, int frame)
+        /// <summary>The same for one measured frame (its index among the measured frames), under a label.</summary>
+        public string FrameSplit(string label, int frame)
         {
             const int shown = 12;
             var split = _markers.Select((marker, i) => (marker.Name, Ms: (double)MarkerMs(frame, i), Average: Enumerable.Range(0, _recorded).Average(measured => (double)MarkerMs(measured, i))))

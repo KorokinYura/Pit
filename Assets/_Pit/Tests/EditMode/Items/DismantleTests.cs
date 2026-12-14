@@ -92,6 +92,29 @@ namespace Pit.Tests.Items
             AssertSlot(sim, 2, "rat_tail", 5);
         }
 
+        /// <summary>
+        /// A trophy priced above a crystal's worth is still refused: it has no MaxEnhancementLevel, so it yields nothing
+        /// (no kind check needed).
+        /// </summary>
+        [Test]
+        public void Dismantle_Trophy_Refused()
+        {
+            var content = new TestContent().Create();
+            var tail = content.Items.Find(item => item.Key == "rat_tail");
+            Assert.That(tail.Kind, Is.EqualTo(ItemKind.Trophy));
+            tail.Price = 5000;
+            using var sim = new SimTestWorld(content);
+            sim.Tick();
+            Assert.That(tail.Price, Is.GreaterThanOrEqualTo(sim.GetSingleton<EconomyRules>().CrystalValue), "priced at a crystal's worth or more");
+            sim.Give(sim.Stash, "rat_tail", 5);
+
+            sim.Dismantle(0, "rat_tail");
+
+            Assert.That(RejectionReason(sim), Is.EqualTo("This item can't be dismantled."));
+            AssertSlot(sim, 0, "rat_tail", 5);
+            Assert.That(StashLength(sim), Is.EqualTo(1), "no crystal");
+        }
+
         [Test]
         public void Dismantle_CheapItem_Rejected()
         {

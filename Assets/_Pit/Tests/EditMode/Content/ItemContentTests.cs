@@ -3,8 +3,10 @@ using NUnit.Framework;
 using Pit.Authoring;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
+using Pit.Sim.Quests;
 using Pit.Sim.Stats;
 using Pit.Tests.Support;
+using Unity.Entities;
 
 namespace Pit.Tests.Content
 {
@@ -185,12 +187,165 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<System.Collections.Generic.KeyNotFoundException>().With.Message.Contains("no_such_item"));
         }
 
-        /// <summary>The wolf drops its pelt: a stackable, sellable resource, the wolf's own trophy.</summary>
+        /// <summary>The shipped trophies: sellable and priced, stacking alike and as high as the highest-stacking materials (Yura, 2026-12-14).</summary>
+        [Test]
+        public void ShippedTrophies_RatTailAndWolfTail_SellablePricedTrophies()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int ratTail = content.FindItem(new ContentId("rat_tail"));
+            int wolfTail = content.FindItem(new ContentId("wolf_tail"));
+            Assert.That(ratTail, Is.GreaterThanOrEqualTo(0), "rat_tail ships");
+            Assert.That(wolfTail, Is.GreaterThanOrEqualTo(0), "wolf_tail ships");
+
+            int materialStack = 0;
+            for (int i = 0; i < content.Items.Length; i++)
+            {
+                // Materials are resources and parts (decision 19).
+                if (content.Items[i].Kind is ItemKind.Resource or ItemKind.Part)
+                {
+                    materialStack = Math.Max(materialStack, content.Items[i].MaxStack);
+                }
+            }
+
+            foreach (int index in new[] { ratTail, wolfTail })
+            {
+                ref var item = ref content.Items[index];
+                string key = item.Key.ToString();
+                Assert.That(item.Kind, Is.EqualTo(ItemKind.Trophy), key);
+                Assert.That(item.IsSellable, Is.True, key);
+                Assert.That(item.Price, Is.GreaterThan(0), key);
+                Assert.That(item.MaxStack, Is.EqualTo(materialStack), $"{key}: trophies stack as high as the highest-stacking material");
+            }
+
+            Assert.That(content.Items[wolfTail].MaxStack, Is.EqualTo(content.Items[ratTail].MaxStack), "wolf_tail stacks as rat_tail");
+            Assert.That(content.Items[wolfTail].Rarity, Is.EqualTo(content.Items[ratTail].Rarity), "wolf_tail's rarity is rat_tail's");
+        }
+
+        [Test]
+        public void ShippedWolfTail_InTheWolfLoot_BesideThePelt()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            var tail = new ContentId("wolf_tail");
+            var pelt = new ContentId("wolf_pelt");
+            var wolfLoot = content.Enemies[content.FindEnemy(new ContentId("wolf"))].LootTableId;
+
+            for (int t = 0; t < content.LootTables.Length; t++)
+            {
+                ref var table = ref content.LootTables[t];
+                bool dropsTail = false;
+                bool dropsPelt = false;
+                for (int i = 0; i < table.Entries.Length; i++)
+                {
+                    dropsTail |= table.Entries[i].ItemId == tail && table.Entries[i].ChancePermille > 0;
+                    dropsPelt |= table.Entries[i].ItemId == pelt && table.Entries[i].ChancePermille > 0;
+                }
+
+                if (table.Id == wolfLoot)
+                {
+                    Assert.That((dropsTail, dropsPelt), Is.EqualTo((true, true)), "the wolf drops its tail beside its pelt");
+                }
+                else
+                {
+                    Assert.That(dropsTail, Is.False, $"only the wolf drops wolf_tail, not {table.Id}");
+                }
+            }
+        }
+
+        [Test]
+        public void ShippedTailCollector_BringsATrophy()
+        {
+            using var blob = BuildShipped();
+            ref var content = ref blob.Value;
+            int quest = content.FindQuest(new ContentId("tail_collector"));
+            Assert.That(quest, Is.GreaterThanOrEqualTo(0), "tail_collector ships");
+
+            ref var objectives = ref content.Quests[quest].Objectives;
+            bool bringsTrophy = false;
+            for (int i = 0; i < objectives.Length; i++)
+            {
+                if (objectives[i].Kind == QuestObjectiveKind.BringItems)
+                {
+                    Assert.That(objectives[i].ItemId, Is.EqualTo(new ContentId("rat_tail")));
+                    bringsTrophy |= content.Items[content.FindItem(objectives[i].ItemId)].Kind == ItemKind.Trophy;
+                }
+            }
+
+            Assert.That(bringsTrophy, Is.True, "tail_collector brings rat tails, a trophy");
+        }
+
+        [Test]
+        public void Build_TrophyNotSellableOrFree_Throws()
+        {
+            var unsellable = new TestContent().Create();
+            Item(unsellable, "rat_tail").IsSellable = false;
+            AssertBuildThrows(unsellable, "rat_tail");
+
+            var free = new TestContent().Create();
+            Item(free, "rat_tail").Price = 0;
+            AssertBuildThrows(free, "rat_tail");
+        }
+
+        [Test]
+        public void Build_TrophyAsIngredient_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Recipes.Find(recipe => recipe.Key == "treated_leather").Ingredients.Add(new RecipeIngredientDefinition { Item = "rat_tail", Count = 1 });
+            AssertBuildThrows(definitions, "rat_tail");
+        }
+
+        [Test]
+        public void Build_RecipeMakingATrophy_Throws()
+        {
+            var definitions = new TestContent().Create();
+            var recipe = new RecipeDefinition { Key = "tail_maker", Result = "rat_tail", ResultCount = 1 };
+            recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = "leather", Count = 1 });
+            definitions.Recipes.Add(recipe);
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("tail_maker").And.Message.Contains("rat_tail"));
+        }
+
+        /// <summary>Yura 2026-12-14: a quest may ask for a trophy but never gives one.</summary>
+        [Test]
+        public void Build_QuestRewardsTrophy_Throws()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Quests.Find(quest => quest.Key == "rat_hunt").RewardItems.Add(new QuestRewardDefinition { Item = "rat_tail", Count = 1 });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_hunt").And.Message.Contains("rat_tail"));
+        }
+
+        /// <summary>The existing bake checks refuse for a trophy what they refuse for a resource.</summary>
+        [Test]
+        public void Build_TrophyWithEquipmentModifiersRankEnhancementOrUseSkill_Throws()
+        {
+            var cases = new (string Name, Action<ItemDefinition> Change)[]
+            {
+                ("an equipment type", trophy => trophy.Equipment = EquipmentType.Ring),
+                ("modifiers", trophy => trophy.Modifiers.Add(new StatModifier { Stat = StatType.Attack, Flat = 1 })),
+                ("rank 1", trophy => trophy.Rank = 1),
+                ("enhancement", trophy =>
+                {
+                    trophy.MaxEnhancementLevel = 5;
+                    trophy.EnhancementModifiers.Add(new StatModifier { Stat = StatType.Attack, Flat = 1 });
+                }),
+                ("a use skill", trophy => trophy.UseSkill = "drink_heal"),
+            };
+
+            foreach (var (name, change) in cases)
+            {
+                var definitions = new TestContent().Create();
+                change(Item(definitions, "rat_tail"));
+                Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_tail"), name);
+            }
+        }
+
+        /// <summary>The wolf drops its pelt: a stackable, sellable resource.</summary>
         [Test]
         public void ShippedWolfPelt_SellableResourceInTheWolfLoot()
         {
-            var catalog = new ShippedContent().LoadCatalog().Assets;
-            using var blob = new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog));
+            using var blob = BuildShipped();
             ref var content = ref blob.Value;
             int pelt = content.FindItem(new ContentId("wolf_pelt"));
             int wolf = content.FindEnemy(new ContentId("wolf"));
@@ -228,6 +383,12 @@ namespace Pit.Tests.Content
             Assert.That(fit.IsMain(EquipmentType.Earring), Is.False);
             Assert.That(fit.IsMain(EquipmentType.Necklace), Is.False);
             Assert.That(fit.IsMain(EquipmentType.None), Is.False);
+        }
+
+        private BlobAssetReference<ContentBlob> BuildShipped()
+        {
+            var catalog = new ShippedContent().LoadCatalog().Assets;
+            return new ContentBlobBuilder().Build(new ContentAssetConverter(new MapReader()).Convert(catalog));
         }
 
         private ClassDefinition Class(ContentDefinitions definitions, string key)

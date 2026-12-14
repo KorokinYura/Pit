@@ -154,7 +154,7 @@ namespace Pit.Tests.Support
 
         private void AddItems(ContentDefinitions content)
         {
-            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Resource, MaxStack = 99, Price = 4 });
+            content.Items.Add(new ItemDefinition { Key = "rat_tail", Kind = ItemKind.Trophy, MaxStack = 999, Price = 4 });
             content.Items.Add(new ItemDefinition { Key = "rage_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 50, UseSkill = "drink_rage", UseTrigger = ConsumableTrigger.EffectMissing });
             content.Items.Add(new ItemDefinition { Key = "heal_potion", Kind = ItemKind.Consumable, MaxStack = 20, Price = 40, UseSkill = "drink_heal", UseTrigger = ConsumableTrigger.LowHealth });
             content.Items.Add(new ItemDefinition { Key = "bandage", Kind = ItemKind.Consumable, MaxStack = 20, Price = 15, UseSkill = "drink_bandage", UseTrigger = ConsumableTrigger.LowHealth });

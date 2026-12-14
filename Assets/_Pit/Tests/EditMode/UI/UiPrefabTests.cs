@@ -288,6 +288,97 @@ namespace Pit.Tests.UI
                 label.ForceMeshUpdate();
                 Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), text);
             }
+
+            // The category filter (M4d): eight tabs in ItemCategories.Row's order, from the manifest's shop.filter.
+            var filter = manifest["filter"]!;
+            var categories = filter["categories"]!.ToList();
+            var frames = filter["sprites"]!.Select(name => (string)name!).ToArray();
+            var glyph = filter["glyph"]!;
+            Assert.That(view.FilterRow.GetComponent<Graphic>(), Is.Null, "a click between two tabs reaches nothing");
+            Assert.That(view.FilterRow.anchoredPosition, Is.EqualTo(new Vector2((float)filter["x"]!, -(float)filter["y"]!)));
+            Assert.That(view.FilterNames, Is.EqualTo(categories.Select(category => (string)category["name"]!)));
+            Assert.That((view.Filters.Length, view.FilterGlyphs.Length, view.FilterTips.Length), Is.EqualTo((categories.Count, categories.Count, categories.Count)));
+            for (int i = 0; i < view.Filters.Length; i++)
+            {
+                var tab = view.Filters[i];
+                var rect = (RectTransform)tab.transform;
+                Assert.That(rect.parent, Is.SameAs(view.FilterRow), tab.name);
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(i * (float)filter["pitch"]!, 0f)), tab.name);
+                Assert.That(rect.rect.size, Is.EqualTo(new Vector2((float)filter["w"]!, (float)filter["h"]!)), tab.name);
+                Assert.That((tab.Plain.name, tab.spriteState.highlightedSprite.name, tab.Chosen.name), Is.EqualTo((frames[0], frames[1], frames[2])), tab.name);
+                Assert.That(tab.image.sprite.name, Is.EqualTo(frames[0]), tab.name);
+                Assert.That(tab.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), tab.name);
+                Assert.That(view.FilterTips[i].gameObject, Is.SameAs(tab.gameObject), tab.name);
+                var image = view.FilterGlyphs[i];
+                Assert.That(image.sprite.name, Is.EqualTo((string)categories[i]["sprite"]!), tab.name);
+                Assert.That(image.raycastTarget, Is.False, tab.name);
+                Assert.That(image.transform.parent, Is.SameAs(tab.transform), tab.name);
+                Assert.That(image.rectTransform.anchoredPosition, Is.EqualTo(new Vector2((float)glyph["x"]!, -(float)glyph["y"]!)), tab.name);
+                Assert.That(image.rectTransform.rect.size, Is.EqualTo(new Vector2((float)glyph["w"]!, (float)glyph["h"]!)), tab.name);
+            }
+
+            Assert.That(view.FilterLabel.transform.parent, Is.SameAs(view.FilterRow), "hidden with the row");
+            Assert.That(view.FilterLabel.font, Is.SameAs(config.Font));
+            Assert.That(view.FilterLabel.raycastTarget, Is.False);
+        }
+
+        /// <summary>
+        /// Every part of the shop's content sits where the manifest's v14 shop block puts it (x, y, w, h in the content
+        /// rect), so a part a layout change missed fails; the named exceptions are the deliberate differences. No two
+        /// parts overlap but the tabs, which join the body's panel.
+        /// </summary>
+        [Test]
+        public void ShopWindow_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Shop).Prefab;
+            var shop = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["shop"]!;
+            var content = (RectTransform)prefab.transform.Find("Content");
+            var filter = shop["filter"]!;
+            var list = shop["list"]!;
+            var expected = new Dictionary<string, Rect>
+            {
+                ["Body"] = Block(shop["body"]!),
+                ["Search"] = Block(shop["search"]!),
+                ["Grid"] = Block(shop["grid"]!),
+                ["Arrow"] = Block(shop["arrow"]!),
+                ["GoldField"] = Block(shop["gold"]!),
+                ["TotalField"] = Block(shop["total"]!),
+                ["Into"] = Block(shop["into"]!),
+                ["Confirm"] = Block(shop["confirm"]!),
+                ["Reset"] = Block(shop["reset"]!),
+                // Exception: the manifest's tabs w is one tab's; the container holds them side by side.
+                ["Tabs"] = Row(shop["tabs"]!, shop["tabs"]!["labels"]!.Count(), (float)shop["tabs"]!["w"]!),
+                // Exception: the manifest's filter w is one tab's; the row holds the tabs one pitch apart.
+                ["FilterRow"] = Row(filter, filter["categories"]!.Count(), (float)filter["pitch"]!),
+                // Exception: the list's slots start at its slotInset and fill its columns and rows by the pitch.
+                ["List"] = new Rect(
+                    (float)list["x"]! + (float)list["slotInset"]!, (float)list["y"]! + (float)list["slotInset"]!,
+                    (int)list["columns"]! * (float)list["pitch"]!, (int)list["rows"]! * (float)list["pitch"]!),
+                // Exception: a line of pixel text is a 16 px rect 2 px above the manifest's 12 px line.
+                ["Count"] = TextLine(shop["count"]!),
+                ["Message"] = TextLine(shop["message"]!),
+            };
+
+            var parts = content.Cast<RectTransform>().ToList();
+            Assert.That(parts.Select(part => part.name), Is.EquivalentTo(expected.Keys), "every part has its manifest block");
+            foreach (var part in parts)
+            {
+                Assert.That((part.anchorMin, part.anchorMax, part.pivot), Is.EqualTo((new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f))), part.name);
+                Assert.That(Place(part), Is.EqualTo(expected[part.name]), part.name);
+            }
+
+            // Exception: the filter label is a pixel text line too, in the row, so placed from the row's corner.
+            var label = (RectTransform)prefab.GetComponent<ShopView>().FilterLabel.transform;
+            var row = Place((RectTransform)label.parent);
+            Assert.That(Place(label), Is.EqualTo(new Rect(TextLine(filter["label"]!).position - row.position, TextLine(filter["label"]!).size)));
+
+            foreach (var part in parts.Where(part => part.name != "Body"))
+            {
+                foreach (var other in parts.Where(other => other.name != "Body" && other != part))
+                {
+                    Assert.That(Place(part).Overlaps(Place(other)), Is.False, $"{part.name} over {other.name}");
+                }
+            }
         }
 
         /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>
@@ -474,6 +565,27 @@ namespace Pit.Tests.UI
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
             return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
+        }
+
+        /// <summary>A part's rect in its parent's top-left space, y down, as the manifest writes it.</summary>
+        private Rect Place(RectTransform part)
+        {
+            return new Rect(part.anchoredPosition.x, -part.anchoredPosition.y, part.rect.width, part.rect.height);
+        }
+
+        private Rect Block(JToken block)
+        {
+            return new Rect((float)block["x"]!, (float)block["y"]!, (float)block["w"]!, (float)block["h"]!);
+        }
+
+        private Rect Row(JToken block, int count, float pitch)
+        {
+            return new Rect((float)block["x"]!, (float)block["y"]!, (count - 1) * pitch + (float)block["w"]!, (float)block["h"]!);
+        }
+
+        private Rect TextLine(JToken block)
+        {
+            return new Rect((float)block["x"]!, (float)block["y"]! - 2f, (float)block["w"]!, (float)block["h"]! + 4f);
         }
 
         private UiConfig Config()

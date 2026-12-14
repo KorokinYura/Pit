@@ -20,12 +20,12 @@ namespace Pit.Tests.Items
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
-            sim.Put(sim.InventoryOf(hero), 3, "rat_tail", 90);
+            sim.Put(sim.InventoryOf(hero), 3, "rat_tail", 990);
 
             Give(sim, hero, "rat_tail", 20);
 
             Assert.That(Reasons(sim), Is.Empty);
-            AssertSlot(sim, hero, 3, "rat_tail", 99);
+            AssertSlot(sim, hero, 3, "rat_tail", 999);
             AssertSlot(sim, hero, 0, "rat_tail", 11);
         }
 
@@ -56,12 +56,12 @@ namespace Pit.Tests.Items
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior");
             Fill(sim, hero, "rusty_sword");
-            sim.Put(sim.InventoryOf(hero), 5, "rat_tail", 95);
+            sim.Put(sim.InventoryOf(hero), 5, "rat_tail", 995);
 
             Give(sim, hero, "rat_tail", 10);
 
             Assert.That(Reasons(sim), Is.EqualTo(new[] { "The inventory is full: 4 of 10 added." }));
-            AssertSlot(sim, hero, 5, "rat_tail", 99);
+            AssertSlot(sim, hero, 5, "rat_tail", 999);
         }
 
         [Test]
@@ -158,8 +158,8 @@ namespace Pit.Tests.Items
         [Test]
         public void TwoGivesOneTick_OrderedByContent_NotCreationOrder()
         {
-            Assert.That(GiveTwoInOneTick(60, 50), Is.EqualTo(new[] { "The inventory is full: 49 of 60 added." }), "sent bigger first");
-            Assert.That(GiveTwoInOneTick(50, 60), Is.EqualTo(new[] { "The inventory is full: 49 of 60 added." }), "sent smaller first");
+            Assert.That(GiveTwoInOneTick(960, 950), Is.EqualTo(new[] { "The inventory is full: 49 of 960 added." }), "sent bigger first");
+            Assert.That(GiveTwoInOneTick(950, 960), Is.EqualTo(new[] { "The inventory is full: 49 of 960 added." }), "sent smaller first");
         }
 
         private string[] GiveTwoInOneTick(int first, int second)
@@ -173,7 +173,7 @@ namespace Pit.Tests.Items
             sim.Queue(new GiveItemRequest { Character = hero, ItemId = new ContentId("rat_tail"), Count = second });
             sim.Tick();
 
-            AssertSlot(sim, hero, BagSize - 1, "rat_tail", 99);
+            AssertSlot(sim, hero, BagSize - 1, "rat_tail", 999);
             return Reasons(sim);
         }
 
