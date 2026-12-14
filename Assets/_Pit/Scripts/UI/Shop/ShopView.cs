@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using Pit.Presentation.Items;
 using Pit.UI.Common;
@@ -11,8 +12,10 @@ using UnityEngine.UI;
 namespace Pit.UI.Shop
 {
     /// <summary>
-    /// The shop window's content, on its prefab (decision 18): the tabs Buy, Sell and Buyback over one panel holding the
-    /// Sell tab's search, the tab's left grid, the arrow and the tab's list; under them the gold and the list's total, the
+    /// The shop window's content, on its prefab (decision 18): the tabs Buy, Sell and Buyback over one panel holding, on Buy
+    /// and Sell, the category filter row with the chosen category's name and the search field under it (decisions 20 and
+    /// 24; the count "N/M" on the search's row on every tab), the tab's left grid, the arrow and the tab's list; under them
+    /// the gold and the list's total, the
     /// window's line, and the buttons Into (Buy only), the confirm and Reset, at the same places on every tab. The left grid
     /// is a virtualized <see cref="SlotGrid"/>, so the stash's 10 000 items cost what a screenful does; the list is one that
     /// never scrolls. It writes a text only when its value changed, tells <see cref="ShopController"/> what the player did,
@@ -30,8 +33,20 @@ namespace Pit.UI.Shop
         [Tooltip("Buy, Sell and Buyback, in ShopTab's order; no navigation, so a click leaves none selected.")]
         public ChoiceButton[] Tabs = Array.Empty<ChoiceButton>();
         public TMP_Text[] TabLabels = Array.Empty<TMP_Text>();
-        [Tooltip("The Sell tab's search, over the left grid.")]
+        [Tooltip("The Buy and Sell tabs' search, over the left grid under the filter row; each tab keeps its own text.")]
         public SearchField Search = null!;
+        [Tooltip("The category filter's row, right under the tabs on Buy and Sell; no Graphic, so a click between two tabs reaches nothing.")]
+        public RectTransform FilterRow = null!;
+        [Tooltip("The filter's tabs, in ItemCategories.Row's order; no navigation.")]
+        public ChoiceButton[] Filters = Array.Empty<ChoiceButton>();
+        [Tooltip("Each tab's glyph, in the same order; tinted plain or chosen.")]
+        public Image[] FilterGlyphs = Array.Empty<Image>();
+        [Tooltip("Each tab's tooltip, its category's name, below the tab.")]
+        public HoverTip[] FilterTips = Array.Empty<HoverTip>();
+        [Tooltip("The categories' names, from the manifest's shop.filter.categories, in the same order.")]
+        public string[] FilterNames = Array.Empty<string>();
+        [Tooltip("The chosen category's name, right of the row (a child of it).")]
+        public TMP_Text FilterLabel = null!;
         [Tooltip("The left grid; it scrolls by whole rows (its step is the slots' pitch).")]
         public PixelScroll Scroll = null!;
         [Tooltip("An inactive slot; the left grid makes its slots from it.")]
@@ -83,6 +98,11 @@ namespace Pit.UI.Shop
         private bool _isTotalShort;
         private int _lines = -1;
         private int _capacity = -1;
+        private IReadOnlyList<ItemCategory> _categories = Array.Empty<ItemCategory>();
+        // The filter row as last drawn: shown or hidden, and the chosen tab; null and -1 for not drawn since the view was
+        // made or forgotten.
+        private bool? _wasFilterShown;
+        private int _chosenFilter = -1;
 
         /// <summary>The tab's left grid: goods, stash items or sales.</summary>
         public SlotGrid Goods { get; private set; } = null!;
@@ -113,11 +133,15 @@ namespace Pit.UI.Shop
         /// <summary>Whether Shift is held now, which turns a right click into a Shift+right click.</summary>
         public Func<bool>? IsShiftHeld { get; set; }
 
-        /// <summary>Once, when the view is made: the slots of both grids.</summary>
-        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
+        /// <summary>A filter tab was clicked: its category.</summary>
+        public Action<ItemCategory>? FilterClicked { get; set; }
+
+        /// <summary>Once, when the view is made: the slots of both grids, the filter's tabs.</summary>
+        public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _config = config;
             _tooltip = tooltip;
+            _categories = categories.Row;
             Goods = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
             Goods.Attach(config.ShopGridColumns, config.ShopGridRows, (slot, view) =>
             {
@@ -156,6 +180,15 @@ namespace Pit.UI.Shop
                 Tabs[i].onClick.AddListener(() => TabClicked?.Invoke(tab));
             }
 
+            FilterLabel.color = config.TitleColor;
+            for (int i = 0; i < Filters.Length; i++)
+            {
+                var category = _categories[i];
+                Filters[i].onClick.AddListener(() => FilterClicked?.Invoke(category));
+                FilterTips[i].Attach(tooltip, FilterNames[i], "", TipSide.Below, (RectTransform)Filters[i].transform);
+                FilterGlyphs[i].color = config.TextColor;
+            }
+
             Present(ShopTab.Buy);
         }
 
@@ -171,6 +204,9 @@ namespace Pit.UI.Shop
             LineClicked = null;
             LineShiftRightClicked = null;
             IsShiftHeld = null;
+            FilterClicked = null;
+            _wasFilterShown = null;
+            _chosenFilter = -1;
             ShowTips(null, null);
             Goods.Forget();
             List.Forget();
@@ -348,6 +384,39 @@ namespace Pit.UI.Shop
             }
         }
 
+        /// <summary>
+        /// The filter row: shown on a tab with a filter; the chosen tab's look, each glyph's plain or chosen tint and the
+        /// label's name, each written only when it changed.
+        /// </summary>
+        public void DrawFilter(bool isShown, ItemCategory chosen)
+        {
+            if (isShown != _wasFilterShown)
+            {
+                _wasFilterShown = isShown;
+                FilterRow.gameObject.SetActive(isShown);
+            }
+
+            int index = IndexOf(chosen);
+            if (!isShown || index == _chosenFilter)
+            {
+                return;
+            }
+
+            _chosenFilter = index;
+            for (int i = 0; i < Filters.Length; i++)
+            {
+                bool isChosen = i == index;
+                Filters[i].Choose(isChosen);
+                var tint = isChosen ? _config.DigitColor : _config.TextColor;
+                if (FilterGlyphs[i].color != tint)
+                {
+                    FilterGlyphs[i].color = tint;
+                }
+            }
+
+            FilterLabel.SetText(index >= 0 ? FilterNames[index] : "");
+        }
+
         /// <summary>The window's line; empty for none.</summary>
         public void DrawMessage(string message)
         {
@@ -360,6 +429,19 @@ namespace Pit.UI.Shop
             Message.SetText(message);
         }
 
+        private int IndexOf(ItemCategory category)
+        {
+            for (int i = 0; i < _categories.Count; i++)
+            {
+                if (_categories[i] == category)
+                {
+                    return i;
+                }
+            }
+
+            return -1;
+        }
+
         private bool ShiftHeld()
         {
             return IsShiftHeld != null && IsShiftHeld();
@@ -369,7 +451,7 @@ namespace Pit.UI.Shop
         {
             Tab = tab;
             Into.gameObject.SetActive(tab == ShopTab.Buy);
-            Search.gameObject.SetActive(tab == ShopTab.Sell);
+            Search.gameObject.SetActive(tab != ShopTab.Buyback);
             for (int i = 0; i < Tabs.Length; i++)
             {
                 bool isChosen = i == (int)tab;

@@ -288,6 +288,38 @@ namespace Pit.Tests.UI
                 label.ForceMeshUpdate();
                 Assert.That(label.preferredWidth, Is.LessThanOrEqualTo(((RectTransform)label.transform.parent).rect.width - 4f), text);
             }
+
+            // The category filter (M4d): eight tabs in ItemCategories.Row's order, from the manifest's shop.filter.
+            var filter = manifest["filter"]!;
+            var categories = filter["categories"]!.ToList();
+            var frames = filter["sprites"]!.Select(name => (string)name!).ToArray();
+            var glyph = filter["glyph"]!;
+            Assert.That(view.FilterRow.GetComponent<Graphic>(), Is.Null, "a click between two tabs reaches nothing");
+            Assert.That(view.FilterRow.anchoredPosition, Is.EqualTo(new Vector2((float)filter["x"]!, -(float)filter["y"]!)));
+            Assert.That(view.FilterNames, Is.EqualTo(categories.Select(category => (string)category["name"]!)));
+            Assert.That((view.Filters.Length, view.FilterGlyphs.Length, view.FilterTips.Length), Is.EqualTo((categories.Count, categories.Count, categories.Count)));
+            for (int i = 0; i < view.Filters.Length; i++)
+            {
+                var tab = view.Filters[i];
+                var rect = (RectTransform)tab.transform;
+                Assert.That(rect.parent, Is.SameAs(view.FilterRow), tab.name);
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2(i * (float)filter["pitch"]!, 0f)), tab.name);
+                Assert.That(rect.rect.size, Is.EqualTo(new Vector2((float)filter["w"]!, (float)filter["h"]!)), tab.name);
+                Assert.That((tab.Plain.name, tab.spriteState.highlightedSprite.name, tab.Chosen.name), Is.EqualTo((frames[0], frames[1], frames[2])), tab.name);
+                Assert.That(tab.image.sprite.name, Is.EqualTo(frames[0]), tab.name);
+                Assert.That(tab.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), tab.name);
+                Assert.That(view.FilterTips[i].gameObject, Is.SameAs(tab.gameObject), tab.name);
+                var image = view.FilterGlyphs[i];
+                Assert.That(image.sprite.name, Is.EqualTo((string)categories[i]["sprite"]!), tab.name);
+                Assert.That(image.raycastTarget, Is.False, tab.name);
+                Assert.That(image.transform.parent, Is.SameAs(tab.transform), tab.name);
+                Assert.That(image.rectTransform.anchoredPosition, Is.EqualTo(new Vector2((float)glyph["x"]!, -(float)glyph["y"]!)), tab.name);
+                Assert.That(image.rectTransform.rect.size, Is.EqualTo(new Vector2((float)glyph["w"]!, (float)glyph["h"]!)), tab.name);
+            }
+
+            Assert.That(view.FilterLabel.transform.parent, Is.SameAs(view.FilterRow), "hidden with the row");
+            Assert.That(view.FilterLabel.font, Is.SameAs(config.Font));
+            Assert.That(view.FilterLabel.raycastTarget, Is.False);
         }
 
         /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>

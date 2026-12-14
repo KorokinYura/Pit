@@ -12,13 +12,14 @@ namespace Pit.UI.Shop
 {
     /// <summary>
     /// Makes the shop window, a global one: one window at a time, so it shares the stash window's order. Each opening gets
-    /// its three tabs' pages, with empty lists.
+    /// its three tabs' pages, with empty lists, on All with no search.
     /// </summary>
     public sealed class ShopWindowFactory : IWindowFactory
     {
         private readonly ShopReader _reader;
         private readonly StashReader _stash;
         private readonly StashOrder _order;
+        private readonly ItemCategories _categories;
         private readonly WatchedLocation _watched;
         private readonly Selection _selection;
         private readonly RosterReader _roster;
@@ -32,11 +33,12 @@ namespace Pit.UI.Shop
         private readonly ItemCard _card;
         private readonly Controls _controls;
 
-        public ShopWindowFactory(ShopReader reader, StashReader stash, StashOrder order, WatchedLocation watched, Selection selection, RosterReader roster, IShopCommandSender shop, Rejections rejections, UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText itemText, ItemCard card, Controls controls)
+        public ShopWindowFactory(ShopReader reader, StashReader stash, StashOrder order, ItemCategories categories, WatchedLocation watched, Selection selection, RosterReader roster, IShopCommandSender shop, Rejections rejections, UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemText itemText, ItemCard card, Controls controls)
         {
             _reader = reader;
             _stash = stash;
             _order = order;
+            _categories = categories;
             _watched = watched;
             _selection = selection;
             _roster = roster;
@@ -55,7 +57,7 @@ namespace Pit.UI.Shop
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<ShopView>().Attach(_config, _looks, _tooltip, _itemTooltip);
+            view.GetComponent<ShopView>().Attach(_config, _looks, _tooltip, _itemTooltip, _categories);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
@@ -65,11 +67,11 @@ namespace Pit.UI.Shop
             int slots = _config.ShopListColumns * _config.ShopListRows;
             var pages = new IShopPage[]
             {
-                new BuyPage(shop, _reader, _tips, _shop, slots),
+                new BuyPage(shop, _reader, _tips, _shop, slots, _categories),
                 new SellPage(shop, _reader, _stash, _order, _tips, _shop, slots),
                 new BuybackPage(shop, _reader, _tips, _shop, slots),
             };
-            return new ShopController(shop, _reader, _stash, _order, _watched, _selection, _roster, _rejections, _config, _card, _controls, windows, pages);
+            return new ShopController(shop, _reader, _stash, _watched, _selection, _roster, _rejections, _config, _card, _controls, windows, pages);
         }
     }
 }

@@ -14,12 +14,12 @@ namespace Pit.UI.Shop
     /// units (a stack wholly listed leaves the grid); a locked item or one the shop doesn't buy is dimmed and lists nothing.
     /// A line is a stash slot as it was seen: a slot sold, moved, locked or holding fewer leaves the list (one that only
     /// grew keeps it). The list holds its grid's slots; a sale longer than the buyback capacity leaves only its last lines in
-    /// buyback (decision 14). It reads the stash only while shown.
+    /// buyback (decision 14). Its filter goes into the shared order with the category, its search is the order's own
+    /// (decisions 21 and 24); neither touches the list. It reads the stash only while shown.
     /// </summary>
     public sealed class SellPage : ShopPage, IListedUnits
     {
         private const string StashEmpty = "The stash is empty.";
-        private const string NothingFound = "Nothing found.";
 
         private readonly StashReader _stash;
         private readonly StashOrder _order;
@@ -56,6 +56,18 @@ namespace Pit.UI.Shop
 
         public override string ConfirmLabel => "Sell";
 
+        public override bool HasFilter => true;
+
+        /// <summary>
+        /// The shared order's: one global window is open at a time, and each opening's reset empties it; a new text orders
+        /// again at the next read.
+        /// </summary>
+        protected override string SearchText
+        {
+            get => _order.Search;
+            set => _order.Find(value);
+        }
+
         uint IListedUnits.Version => _wholeVersion;
 
         protected override ItemPlace LinePlace => ItemPlace.ShopLine;
@@ -70,7 +82,7 @@ namespace Pit.UI.Shop
             _stash.Read();
             bool isDropped = !IsWaiting && DropChanged(_stash.Snapshot.Value);
             FindWhole();
-            _order.Update(_stash.Snapshot, this);
+            _order.Update(_stash.Snapshot, this, Category);
             return isDropped;
         }
 
@@ -102,7 +114,7 @@ namespace Pit.UI.Shop
             var data = _stash.Snapshot;
             var shop = Reader.Snapshot;
             // Each version only grows, so their sum changes when any did.
-            if (View.Goods.Place(_order.Count, _order.Version + shop.Version + List.Version))
+            if (View.Goods.Place(_order.Count, _order.Version + shop.Version + List.Version + FilterVersion))
             {
                 var stash = data.Value;
                 for (int i = 0; i < View.Goods.ViewCount; i++)
@@ -121,7 +133,7 @@ namespace Pit.UI.Shop
                 }
             }
 
-            View.DrawEmpty(_order.Count > 0 ? "" : _order.Total == 0 ? StashEmpty : _order.IsSearching ? NothingFound : ShopReasons.Listed);
+            View.DrawEmpty(_order.Count > 0 ? "" : _order.Total == 0 ? StashEmpty : _order.IsSearching ? ShopReasons.NothingFound : _order.Listed > 0 ? ShopReasons.Listed : ShopReasons.NoneInCategory);
         }
 
         protected override ulong Send(ItemContainerRef target)

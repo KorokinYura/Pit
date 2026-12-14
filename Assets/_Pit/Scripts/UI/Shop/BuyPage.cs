@@ -13,7 +13,9 @@ namespace Pit.UI.Shop
     /// The Buy tab: the hub's shop's goods, a right click lists one, Shift+right click a whole stack (one of an item that
     /// doesn't stack). Its lines are the slots the goods will take ([Yura, 2026-12-13]): one per unit of an item that
     /// doesn't stack, a stackable's split at its stack size; a line's price is the base price of one. A good the shop no
-    /// longer sells leaves the list.
+    /// longer sells leaves the list. Its left grid shows the goods of the chosen category whose names contain the search
+    /// (decisions 21 and 24), in the goods' order: an index list made again only when the goods, the filter or the search
+    /// changed, through which every place of the grid is mapped.
     /// </summary>
     public sealed class BuyPage : ShopPage
     {
@@ -21,11 +23,22 @@ namespace Pit.UI.Shop
 
         // The deal's lines, refilled for each confirm (the sender copies them).
         private readonly List<BuyRequestLine> _lines = new List<BuyRequestLine>();
+        private readonly ItemCategories _categories;
+        // The goods shown, as indices into the goods, and what they were made from.
+        private readonly List<int> _shown = new List<int>();
+        private bool _isShownMade;
+        private uint _shownGoodsVersion;
+        private uint _shownFilterVersion;
 
-        public BuyPage(ShopView view, ShopReader reader, ShopTips tips, IShopCommandSender sender, int capacity)
+        public BuyPage(ShopView view, ShopReader reader, ShopTips tips, IShopCommandSender sender, int capacity, ItemCategories categories)
             : base(view, reader, tips, sender, capacity)
         {
+            _categories = categories;
         }
+
+        public override bool HasFilter => true;
+
+        protected override string SearchText { get; set; } = "";
 
         public override long Total
         {
@@ -60,6 +73,7 @@ namespace Pit.UI.Shop
                 }
             }
 
+            FindShown();
             return isDropped;
         }
 
@@ -67,12 +81,12 @@ namespace Pit.UI.Shop
         {
             var goods = Reader.Snapshot.Value.Goods;
             int place = View.Goods.PlaceOf(view);
-            if (IsWaiting || place < 0 || place >= goods.Count)
+            if (IsWaiting || place < 0 || place >= _shown.Count || _shown[place] >= goods.Count)
             {
                 return "";
             }
 
-            var good = goods[place];
+            var good = goods[_shown[place]];
             var item = new SlotItem(good.Item, 1, Entity.Null, 0, false);
             return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price, good.StackSize) == ListAdd.Full ? ShopReasons.Full : "";
         }
@@ -83,19 +97,20 @@ namespace Pit.UI.Shop
         {
             var data = Reader.Snapshot;
             var goods = data.Value.Goods;
-            if (View.Goods.Place(goods.Count, data.Version + List.Version))
+            // Each version only grows, so their sum changes when any did.
+            if (View.Goods.Place(_shown.Count, data.Version + List.Version + FilterVersion))
             {
                 for (int i = 0; i < View.Goods.ViewCount; i++)
                 {
                     int place = View.Goods.PlaceOf(i);
                     if (place >= 0)
                     {
-                        View.Goods.ViewAt(i).Show(new SlotItem(goods[place].Item, 1, Entity.Null, 0, false), ItemPlace.ShopGood, false);
+                        View.Goods.ViewAt(i).Show(new SlotItem(goods[_shown[place]].Item, 1, Entity.Null, 0, false), ItemPlace.ShopGood, false);
                     }
                 }
             }
 
-            View.DrawEmpty(goods.Count == 0 ? NothingForSale : "");
+            View.DrawEmpty(goods.Count == 0 ? NothingForSale : _shown.Count > 0 ? "" : Search.Length > 0 ? ShopReasons.NothingFound : ShopReasons.NoneInCategory);
         }
 
         protected override ulong Send(ItemContainerRef target)
@@ -114,9 +129,9 @@ namespace Pit.UI.Shop
         protected override void WriteGood(int place, StringBuilder text)
         {
             var goods = Reader.Snapshot.Value.Goods;
-            if (place < goods.Count)
+            if (place < _shown.Count && _shown[place] < goods.Count)
             {
-                var good = goods[place];
+                var good = goods[_shown[place]];
                 Tips.Good(text, good.Item, Rules.CalculateBuyPrice(good.Price, 1), good.StackSize);
             }
         }
@@ -124,6 +139,35 @@ namespace Pit.UI.Shop
         protected override void WriteLine(in ListLine line, StringBuilder text)
         {
             Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Price, line.Count));
+        }
+
+        /// <summary>
+        /// The goods shown, made again when the goods, the filter or the search changed: on All with no search every good
+        /// without a lookup, a category looked up only off All, a name only while searching.
+        /// </summary>
+        private void FindShown()
+        {
+            var data = Reader.Snapshot;
+            if (_isShownMade && data.Version == _shownGoodsVersion && FilterVersion == _shownFilterVersion)
+            {
+                return;
+            }
+
+            _isShownMade = true;
+            _shownGoodsVersion = data.Version;
+            _shownFilterVersion = FilterVersion;
+            _shown.Clear();
+            var goods = data.Value.Goods;
+            var category = Category;
+            string search = Search;
+            for (int i = 0; i < goods.Count; i++)
+            {
+                var item = goods[i].Item;
+                if (_categories.Shows(category, item) && _categories.IsFound(item, search))
+                {
+                    _shown.Add(i);
+                }
+            }
         }
 
         /// <summary>A good's line key: its content id.</summary>

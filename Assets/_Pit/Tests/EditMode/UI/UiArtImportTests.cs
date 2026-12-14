@@ -127,12 +127,12 @@ namespace Pit.Tests.UI
             Assert.That(alphas, Is.EquivalentTo(new byte[] { 0, 255 }), "drawn, and without antialiasing");
         }
 
-        /// <summary>Version 13 (M4c): the stash block as v12 and the shop with lists; the sprites they name are imported, list_arrow with them.</summary>
+        /// <summary>Version 13 (M4c), as v14 keeps it: the stash block as v12 and the shop with lists; the sprites they name are imported, list_arrow with them.</summary>
         [Test]
         public void Manifest_V13_StashAndShopWithLists()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(13));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(13));
             var stash = manifest["stash"]!;
             Assert.That(new[] { (int)stash["w"]!, (int)stash["h"]!, (int)stash["columns"]!, (int)stash["rows"]! }, Is.EqualTo(new[] { 376, 411, 9, 9 }));
             Assert.That(new[] { (float)stash["firstPlace"]!["x"]!, (float)stash["firstPlace"]!["y"]! }, Is.EqualTo(new[] { 136f, 24f }));
@@ -140,7 +140,7 @@ namespace Pit.Tests.UI
             Assert.That((float)stash["grid"]!["pitch"]!, Is.EqualTo(38f));
             Assert.That((string)stash["enhancement"]!["title"]!, Is.EqualTo("Enhance: Stash"));
             var shop = manifest["shop"]!;
-            Assert.That(new[] { (int)shop["w"]!, (int)shop["h"]! }, Is.EqualTo(new[] { 446, 393 }));
+            Assert.That(new[] { (int)shop["w"]!, (int)shop["h"]! }, Is.EqualTo(new[] { 446, 417 }), "v14: a row taller");
             Assert.That(shop["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Buy", "Sell", "Buyback" }));
             var grid = shop["grid"]!;
             var list = shop["list"]!;
@@ -152,6 +152,47 @@ namespace Pit.Tests.UI
             named = named.Concat(new[] { stash["sort"]!["sprites"]!, stash["search"]!["sprites"]!, shop["tabs"]!["sprites"]!, shop["into"]!["sprites"]!, shop["confirm"]!["sprites"]!, shop["reset"]!["sprites"]! }.SelectMany(names => names.Select(name => (string)name!)));
             AssertImported(manifest, named);
             Assert.That((string)shop["arrow"]!["sprite"]!, Is.EqualTo("list_arrow"));
+        }
+
+        /// <summary>
+        /// Version 14 (M4d): the shop's filter row right under the tabs, the search row under it on Buy and Sell, the
+        /// categories in ItemCategories.Row's order with their names, the filter's sprites imported.
+        /// </summary>
+        [Test]
+        public void Manifest_V14_ShopFilter()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(14));
+            var shop = manifest["shop"]!;
+            var filter = shop["filter"]!;
+            var search = shop["search"]!;
+            Assert.That(new[] { (int)filter["x"]!, (int)filter["y"]!, (int)filter["w"]!, (int)filter["h"]!, (int)filter["pitch"]! }, Is.EqualTo(new[] { 4, 19, 22, 22, 24 }));
+            Assert.That((int)filter["y"]!, Is.EqualTo((int)shop["tabs"]!["h"]! + 3), "right under the tabs");
+            Assert.That((int)search["y"]!, Is.EqualTo(43), "the search row under the filter row");
+            Assert.That((int)search["y"]!, Is.EqualTo((int)filter["y"]! + (int)filter["h"]! + 2));
+            Assert.That(search["tabs"]!.Select(tab => (string)tab!), Is.EqualTo(new[] { "buy", "sell" }), "v3: Buy has the search too");
+            Assert.That(filter["tabs"]!.Select(tab => (string)tab!), Is.EqualTo(new[] { "buy", "sell" }));
+            var categories = filter["categories"]!.ToList();
+            var row = new Pit.UI.Common.ItemCategories(new Pit.Presentation.ContentAssetIndex(new Pit.Tests.Support.ShippedContent().LoadCatalog())).Row;
+            Assert.That(categories, Has.Count.EqualTo(row.Count));
+            Assert.That(categories.Select(category => (string)category["name"]!), Is.EqualTo(new[] { "All", "Weapons", "Armor", "Jewelry", "Consumables", "Scrolls, books", "Materials", "Other" }));
+            Assert.That((string)categories.Last()["name"]!, Is.EqualTo("Other"), "Other last");
+            Assert.That(row.Last(), Is.EqualTo(Pit.UI.Common.ItemCategory.Other));
+            var glyph = filter["glyph"]!;
+            Assert.That(new[] { (int)glyph["x"]!, (int)glyph["y"]!, (int)glyph["w"]!, (int)glyph["h"]! }, Is.EqualTo(new[] { 3, 3, 16, 16 }));
+            Assert.That(new[] { (string)glyph["tint"]!["plain"]!, (string)glyph["tint"]!["chosen"]! }, Is.EqualTo(new[] { "text", "digits" }));
+            var label = filter["label"]!;
+            Assert.That(new[] { (int)label["x"]!, (int)label["y"]!, (int)label["w"]! }, Is.EqualTo(new[] { 198, 24, 72 }));
+            string widest = (string)label["widest"]!;
+            Assert.That(widest, Is.EqualTo("Scrolls, books"));
+            Assert.That(widest.Length, Is.EqualTo(categories.Max(category => ((string)category["name"]!).Length)), "the widest of the names");
+            var empty = shop["grid"]!["empty"]!;
+            var texts = empty["texts"]!.Children<JProperty>().SelectMany(tab => tab.Value.Select(text => (string)text!)).ToList();
+            Assert.That(texts, Has.Member("Nothing in this category."));
+            Assert.That(((string)empty["widest"]!).Length, Is.EqualTo(texts.Max(text => text.Length)), "grid.empty.widest the widest of its texts");
+            var named = categories.Select(category => (string)category["sprite"]!).Concat(filter["sprites"]!.Select(name => (string)name!)).ToList();
+            Assert.That(named, Has.Count.EqualTo(11));
+            AssertImported(manifest, named);
         }
 
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>

@@ -44,6 +44,9 @@ namespace Pit.UI.Shop
 
         public override string ConfirmLabel => "Buy back";
 
+        /// <summary>Never set: Buyback has no search field.</summary>
+        protected override string SearchText { get; set; } = "";
+
         protected override ItemPlace LinePlace => ItemPlace.ShopSaleLine;
 
         public override bool Read()

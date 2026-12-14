@@ -74,6 +74,7 @@ namespace Pit.UI
             builder.Register<SkillsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<StatsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<EnhancementWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<ItemCategories>(Lifetime.Singleton);
             builder.Register<StashOrder>(Lifetime.Singleton);
             builder.Register<StashWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ShopReader>(Lifetime.Singleton);

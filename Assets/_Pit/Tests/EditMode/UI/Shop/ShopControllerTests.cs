@@ -16,8 +16,11 @@ using Pit.UI.Village;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.TestTools;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI.Shop
@@ -1190,7 +1193,10 @@ namespace Pit.Tests.UI.Shop
             Select(_stage.Hero);
             _stage.Click(shop.Into);
             _stage.RightClick(GoodOf(shop, "iron_sword"));
+            Filter(shop, ItemCategory.Weapons);
+            Find(shop, "iron");
             ShowTab(shop, ShopTab.Sell);
+            Filter(shop, ItemCategory.Weapons);
             shop.Search.Field.text = "sword";
             _stage.Refresh();
             _stage.RightClick(Goods(shop)[0]);
@@ -1213,7 +1219,14 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Confirm.interactable, Is.False);
             Assert.That(shop.Total.text, Is.EqualTo("0"));
             Assert.That(shop.ListCount.text, Is.EqualTo($"0/{ListSlots}"));
+            Assert.That(FilterTab(shop, ItemCategory.All).IsChosen, Is.True, "Buy on All");
+            Assert.That(shop.FilterLabel.text, Is.EqualTo("All"));
+            Assert.That(shop.Search.Text, Is.Empty, "Buy's search empty");
+            Assert.That(Goods(shop), Has.Length.EqualTo(10), "every good");
             ShowTab(shop, ShopTab.Sell);
+            Assert.That(FilterTab(shop, ItemCategory.All).IsChosen, Is.True, "Sell on All");
+            Assert.That(FilterTab(shop, ItemCategory.Weapons).IsChosen, Is.False);
+            Assert.That(shop.FilterLabel.text, Is.EqualTo("All"));
             Assert.That(shop.Search.Text, Is.Empty);
             Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
             Assert.That(Listed(shop), Is.Empty, "the Sell list too, and none waits");
@@ -1248,6 +1261,492 @@ namespace Pit.Tests.UI.Shop
             {
                 Object.DestroyImmediate(hub);
                 Object.DestroyImmediate(catalog);
+            }
+        }
+
+        /// <summary>Decision 21: only the chosen category's goods, in the goods' order, from the top; the list, its count and the total stay.</summary>
+        [Test]
+        public void Filter_Buy_ShowsOnlyTheCategory_InOrder_FromTheTop_ListCountAndTotalUntouched()
+        {
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            string total = shop.Total.text;
+            string count = shop.ListCount.text;
+
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")));
+            Filter(shop, ItemCategory.Armor);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("wooden_shield", "leather_cap", "iron_helmet")));
+            Filter(shop, ItemCategory.ScrollsAndBooks);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("weapon_scroll", "stable_weapon_scroll", "armor_scroll", "rare_spellbook")));
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
+
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 1) }), "the consumable stays listed");
+            Assert.That((shop.Total.text, shop.ListCount.text), Is.EqualTo((total, count)));
+            Assert.That(Sent.Buys, Is.Empty);
+            Filter(shop, ItemCategory.All);
+            Assert.That(Goods(shop), Has.Length.EqualTo(10));
+        }
+
+        /// <summary>M4d Review Focus 1: a right click under a filter or a search lists the good drawn under the pointer.</summary>
+        [Test]
+        public void Filter_Buy_RightClickListsTheGoodUnderThePointer()
+        {
+            var shop = _stage.OpenShop();
+            Filter(shop, ItemCategory.Armor);
+
+            _stage.RightClick(Goods(shop)[1]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("leather_cap"), 1) }));
+
+            Find(shop, "helm");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_helmet")));
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("leather_cap"), 1), (Item("iron_helmet"), 1) }));
+        }
+
+        /// <summary>M4d Review Focus 1: through StashOrder.IndexAt, a right click lists the stash item drawn under the pointer; a new filter starts at the top.</summary>
+        [Test]
+        public void Filter_Sell_RightClickListsTheItemUnderThePointer()
+        {
+            for (int i = 0; i < 80; i++)
+            {
+                Sim.Put(_stage.Stash, i, i % 2 == 0 ? "rat_tail" : "iron_sword", 1);
+            }
+
+            Sim.Put(_stage.Stash, 80, "rusty_sword", 1);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            ScrollRows(shop, 3);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(3), "precondition");
+
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0), "from its top");
+            Assert.That(Ids(Goods(shop)).Distinct(), Is.EquivalentTo(Items("rusty_sword", "iron_sword")), "weapons only");
+            Assert.That(Goods(shop)[0].Item.Id, Is.EqualTo(Item("rusty_sword")), "rank 0 first");
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rusty_sword"), 1) }));
+
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Sells.Single().Lines.Select(line => line.Slot), Is.EqualTo(new[] { 80 }));
+        }
+
+        /// <summary>M4d Review Focus 1: the goods' tooltip names the item under the pointer, on Buy and on Sell.</summary>
+        [Test]
+        public void Filter_GoodsTooltip_NamesTheItemUnderThePointer_BuyAndSell()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 3);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 2, "iron_ore", 2);
+            var shop = _stage.OpenShop();
+
+            Filter(shop, ItemCategory.Armor);
+            _stage.Hover(Goods(shop)[0]);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Wooden shield"));
+            Find(shop, "cap");
+            _stage.Hover(Goods(shop)[0]);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Leather cap"));
+
+            ShowTab(shop, ShopTab.Sell);
+            Filter(shop, ItemCategory.Other);
+            _stage.Hover(Goods(shop)[0]);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Rat tail"));
+            Filter(shop, ItemCategory.Materials);
+            _stage.Hover(Goods(shop)[0]);
+            Assert.That(Tooltip.Name.text, Is.EqualTo("Iron ore"));
+        }
+
+        /// <summary>M4d Review Focus 1: a goods change under a filter makes the shown goods again.</summary>
+        [Test]
+        public void Filter_Buy_GoodsChanged_ShownListMadeAgain()
+        {
+            var shop = _stage.OpenShop();
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")), "precondition");
+            var definitions = new TestContent().Create();
+            definitions.Shops.Single(store => store.Key == "general_store").Items.Remove("rusty_sword");
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                _stage.Refresh();
+
+                Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+                Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }));
+            }
+            finally
+            {
+                Sim.SetSingleton(old);
+            }
+        }
+
+        [Test]
+        public void Filter_Sell_AndSearch_BothApply()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 1, "rusty_sword", 1);
+            Sim.Put(_stage.Stash, 2, "rat_tail", 2);
+            Sim.Put(_stage.Stash, 3, "iron_ore", 2);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+
+            Find(shop, "iron");
+            Assert.That(Ids(Goods(shop)), Is.EquivalentTo(Items("iron_sword", "iron_ore")));
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+            Filter(shop, ItemCategory.Materials);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_ore")));
+            Filter(shop, ItemCategory.Other);
+            Assert.That(Goods(shop), Is.Empty);
+            Find(shop, "");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rat_tail")));
+        }
+
+        /// <summary>Decision 24: on Buy too, an item shows when it is in the category and its name contains the text.</summary>
+        [Test]
+        public void Filter_Buy_AndSearch_BothApply()
+        {
+            var shop = _stage.OpenShop();
+
+            Filter(shop, ItemCategory.Weapons);
+            Find(shop, "iron");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+            Filter(shop, ItemCategory.Armor);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_helmet")));
+            Filter(shop, ItemCategory.All);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "iron_helmet")));
+        }
+
+        /// <summary>Decision 24: the shop's goods searched by name, case ignored, a substring, in the goods' order, from the top; the list untouched.</summary>
+        [Test]
+        public void Search_Buy_FiltersGoodsByName()
+        {
+            var shop = _stage.OpenShop();
+            Assert.That(shop.Search.gameObject.activeInHierarchy, Is.True, "Buy has the field");
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            _stage.Refresh();
+            string total = shop.Total.text;
+
+            Find(shop, "SWORD");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")));
+            Assert.That(shop.Goods.FirstRow, Is.EqualTo(0));
+            Find(shop, "sword");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")), "case ignored");
+            Find(shop, "ust");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword")), "a substring");
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 1) }));
+            Assert.That((shop.Total.text, shop.ListCount.text), Is.EqualTo((total, $"1/{ListSlots}")));
+
+            Find(shop, "");
+            Assert.That(Goods(shop), Has.Length.EqualTo(10), "cleared: every good");
+        }
+
+        /// <summary>Decision 24: each tab keeps its own search text; a switch shows it in the field and runs no search.</summary>
+        [Test]
+        public void Search_PerTab_KeepsOwnText()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_ore", 2);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 2, "rat_tail", 2);
+            Sim.Sell(2, "rat_tail");
+            var shop = _stage.OpenShop();
+            var order = _stage.Panel.StashOrder;
+
+            Find(shop, "sword");
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(shop.Search.Text, Is.Empty, "Sell's own, empty");
+            Assert.That(Goods(shop), Has.Length.EqualTo(2));
+            Find(shop, "ore");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_ore")));
+
+            ShowTab(shop, ShopTab.Buy);
+            Assert.That(shop.Search.Text, Is.EqualTo("sword"));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")));
+            Assert.That(order.Search, Is.EqualTo("ore"), "Sell's search untouched");
+            uint version = order.Version;
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(shop.Search.Text, Is.EqualTo("ore"));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_ore")));
+            Assert.That(order.Version, Is.EqualTo(version), "the switch ran no search");
+
+            ShowTab(shop, ShopTab.Buyback);
+            Assert.That(shop.Search.gameObject.activeInHierarchy, Is.False, "Buyback has none");
+            Assert.That(Goods(shop), Has.Length.EqualTo(1));
+        }
+
+        /// <summary>
+        /// Decision 24's cost: a text change remakes the shown goods once; steady frames redraw nothing (a view emptied by
+        /// hand stays empty) and allocate nothing once warm.
+        /// </summary>
+        [Test]
+        public void Search_Buy_SteadyFrames_RemakeNothing_NoAllocation()
+        {
+            var shop = _stage.OpenShop();
+            var window = _stage.Panel.Windows.Open(WindowId.Shop);
+            float now = 1000f;
+            TestDelegate type = () =>
+            {
+                shop.Search.Changed!("sword");
+                window.Refresh(now += 0.05f);
+                shop.Search.Changed!("iron");
+                window.Refresh(now += 0.05f);
+            };
+            type();
+            type();
+
+            Assert.That(type, Is.Not.AllocatingGCMemory(), "a search change, warm");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword", "iron_helmet")));
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 30; i++)
+                {
+                    window.Refresh(now += 0.05f);
+                }
+            }, Is.Not.AllocatingGCMemory(), "steady");
+            shop.Goods.ViewAt(0).Forget();
+            window.Refresh(now += 0.05f);
+            Assert.That(shop.Goods.ViewAt(0).Item.IsNone, Is.True, "a steady frame draws nothing again");
+            shop.Search.Changed!("helm");
+            window.Refresh(now += 0.05f);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_helmet")), "a change draws");
+        }
+
+        /// <summary>M4d Review Focus 2: a listed item the filter or the search hides stays listed and goes with the deal.</summary>
+        [Test]
+        public void Filter_ListedItemOutsideCategory_StaysListed_SentWithTheDeal()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 3);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "rage_potion"));
+            Filter(shop, ItemCategory.Weapons);
+            _stage.RightClick(Goods(shop)[0]);
+            Find(shop, "iron");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")), "the rusty sword hidden by the search");
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rage_potion"), 1), (Item("rusty_sword"), 1) }));
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Buys.Single().Lines.Select(line => line.ItemId), Is.EqualTo(Items("rage_potion", "rusty_sword")));
+
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 1) }));
+            _stage.Click(shop.Confirm);
+            Assert.That(Sent.Sells.Single().Lines.Select(line => line.Slot), Is.EqualTo(new[] { 0 }));
+        }
+
+        /// <summary>M4d Review Focus 2: a listed item the filter hides still drops out when its slot changes, said once on the window's line.</summary>
+        [Test]
+        public void Filter_ListedItemOutsideCategory_SlotChanged_LineDrops_SaidOnce()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 7);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            Filter(shop, ItemCategory.Weapons);
+
+            Sim.Put(_stage.Stash, 0, "iron_ore", 1);
+            _stage.Tick();
+
+            Assert.That(Listed(shop), Is.Empty);
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+            Assert.That(_stage.Rejections.Reasons, Has.No.Member(ListChanged), "the window's own");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+        }
+
+        /// <summary>M4d Review Focus 4: each tab keeps its own filter; a switch redraws the shared grid with it.</summary>
+        [Test]
+        public void Filter_SwitchTabAndBack_KeepsOwnFilter_GridRedrawn()
+        {
+            Sim.Put(_stage.Stash, 0, "copper_ring", 1);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 2, "rat_tail", 2);
+            var shop = _stage.OpenShop();
+
+            Filter(shop, ItemCategory.Weapons);
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(FilterTab(shop, ItemCategory.All).IsChosen, Is.True, "Sell on All");
+            Assert.That(shop.FilterLabel.text, Is.EqualTo("All"));
+            Assert.That(Goods(shop), Has.Length.EqualTo(3));
+            Filter(shop, ItemCategory.Jewelry);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("copper_ring")));
+
+            ShowTab(shop, ShopTab.Buy);
+            Assert.That(FilterTab(shop, ItemCategory.Weapons).IsChosen, Is.True);
+            Assert.That(FilterTab(shop, ItemCategory.Jewelry).IsChosen, Is.False);
+            Assert.That(shop.FilterLabel.text, Is.EqualTo("Weapons"));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("rusty_sword", "iron_sword")));
+            ShowTab(shop, ShopTab.Sell);
+            Assert.That(FilterTab(shop, ItemCategory.Jewelry).IsChosen, Is.True);
+            Assert.That(shop.FilterLabel.text, Is.EqualTo("Jewelry"));
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("copper_ring")));
+        }
+
+        [Test]
+        public void Filter_Buyback_RowHidden_NoTabTakesAClick()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_ore", 2);
+            Sim.Sell(0, "iron_ore");
+            var shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Buyback);
+
+            Assert.That(shop.FilterRow.gameObject.activeInHierarchy, Is.False);
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_ore")));
+            ShowTab(shop, ShopTab.Buy);
+            Assert.That(FilterTab(shop, ItemCategory.All).IsChosen, Is.True, "Buy's filter untouched");
+            Assert.That(Goods(shop), Has.Length.EqualTo(10));
+        }
+
+        /// <summary>Decision 21: the filter and the search work while a tab waits; its list stays frozen.</summary>
+        [Test]
+        public void Filter_WhileWaiting_Changes_ListStaysFrozen()
+        {
+            Sim.Put(_stage.Stash, 0, "rat_tail", 3);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            _stage.RightClick(GoodOf(shop, "iron_sword"));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+
+            Filter(shop, ItemCategory.Armor);
+            Find(shop, "cap");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("leather_cap")));
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("iron_sword"), 1) }), "Buy frozen");
+            Assert.That(shop.Confirm.interactable, Is.False);
+
+            ShowTab(shop, ShopTab.Sell);
+            _stage.RightClick(GoodOfSlot(shop, 0));
+            _stage.Refresh();
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+            Filter(shop, ItemCategory.Weapons);
+            Find(shop, "iron");
+            Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")));
+            _stage.RightClick(Goods(shop)[0]);
+            _stage.Refresh();
+            Assert.That(Listed(shop), Is.EqualTo(new[] { (Item("rat_tail"), 1) }), "Sell frozen");
+            Assert.That((Sent.Buys.Count, Sent.Sells.Count), Is.EqualTo((1, 1)));
+        }
+
+        /// <summary>Decision 20: a filter click while the search is typed in releases the field, its text kept, on Buy and Sell.</summary>
+        [Test]
+        public void Filter_ClickWhileSearchFocused_ReleasesTheField_KeepsItsText()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            var shop = _stage.OpenShop();
+            var input = Input();
+            foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell })
+            {
+                ShowTab(shop, tab);
+                input.Focus(shop.Search.Field);
+                shop.Search.Field.text = "s";
+                Assert.That(EventSystem.current.currentSelectedGameObject, Is.SameAs(shop.Search.Field.gameObject), $"{tab}: precondition");
+
+                Filter(shop, ItemCategory.Weapons);
+
+                Assert.That(EventSystem.current.currentSelectedGameObject == shop.Search.Field.gameObject, Is.False, $"{tab}: released");
+                Assert.That(shop.Search.Text, Is.EqualTo("s"), tab.ToString());
+                Assert.That(FilterTab(shop, ItemCategory.Weapons).IsChosen, Is.True, tab.ToString());
+            }
+        }
+
+        /// <summary>Decision 21's order of the empty texts, the first that holds, on Buy and Sell.</summary>
+        [Test]
+        public void Filter_EmptyTexts_FirstThatHolds()
+        {
+            var shop = _stage.OpenShop();
+            Filter(shop, ItemCategory.Jewelry);
+            Assert.That(Shown(shop), Is.EqualTo("Nothing in this category."));
+            Find(shop, "zzz");
+            Assert.That(Shown(shop), Is.EqualTo("Nothing found."), "the category empty too");
+            Filter(shop, ItemCategory.All);
+            Assert.That(Shown(shop), Is.EqualTo("Nothing found."));
+            Find(shop, "");
+            Assert.That(Shown(shop), Is.Empty);
+
+            ShowTab(shop, ShopTab.Sell);
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Shown(shop), Is.EqualTo("The stash is empty."));
+            Sim.Put(_stage.Stash, 0, "rat_tail", 2);
+            Sim.Put(_stage.Stash, 1, "iron_sword", 1);
+            _stage.Tick();
+            ShiftRightClick(GoodOfSlot(shop, 1));
+            _stage.Refresh();
+            Assert.That(Shown(shop), Is.EqualTo("Everything is in the list."));
+            Filter(shop, ItemCategory.Jewelry);
+            Assert.That(Shown(shop), Is.EqualTo("Nothing in this category."), "the sword listed is no jewel");
+            Find(shop, "zzz");
+            Assert.That(Shown(shop), Is.EqualTo("Nothing found."));
+            Filter(shop, ItemCategory.Weapons);
+            Assert.That(Shown(shop), Is.EqualTo("Nothing found."), "a search first");
+
+            ShowTab(shop, ShopTab.Buy);
+            var definitions = new TestContent().Create();
+            definitions.Shops.Single(store => store.Key == "general_store").Items.Clear();
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                Find(shop, "zzz");
+                Filter(shop, ItemCategory.Jewelry);
+                Assert.That(Shown(shop), Is.EqualTo("Nothing for sale."), "no goods at all first");
+            }
+            finally
+            {
+                Sim.SetSingleton(old);
+            }
+        }
+
+        /// <summary>Decision 21: a card open on the left grid closes when its slot then shows another item.</summary>
+        [Test]
+        public void Filter_CardClosesWhenItsSlotShowsAnotherItem()
+        {
+            var shop = _stage.OpenShop();
+            _stage.Click(Goods(shop)[0]);
+            Assert.That(_stage.Parts.Card.IsOpen, Is.True, "precondition");
+
+            Filter(shop, ItemCategory.Armor);
+
+            Assert.That(Goods(shop)[0].Item.Id, Is.EqualTo(Item("wooden_shield")));
+            Assert.That(_stage.Parts.Card.IsOpen, Is.False);
+        }
+
+        /// <summary>Decision 21: Reset clears only the list; the filter and the search stay, on Buy and Sell.</summary>
+        [Test]
+        public void Reset_KeepsFilterAndSearch()
+        {
+            Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            Sim.Put(_stage.Stash, 1, "rat_tail", 2);
+            var shop = _stage.OpenShop();
+            foreach (var tab in new[] { ShopTab.Buy, ShopTab.Sell })
+            {
+                ShowTab(shop, tab);
+                Filter(shop, ItemCategory.Weapons);
+                Find(shop, "iron");
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+                Assert.That(Listed(shop), Has.Length.EqualTo(1), $"{tab}: precondition");
+
+                _stage.Click(shop.Reset);
+                _stage.Refresh();
+
+                Assert.That(Listed(shop), Is.Empty, tab.ToString());
+                Assert.That(FilterTab(shop, ItemCategory.Weapons).IsChosen, Is.True, tab.ToString());
+                Assert.That(shop.Search.Text, Is.EqualTo("iron"), tab.ToString());
+                Assert.That(Ids(Goods(shop)), Is.EqualTo(Items("iron_sword")), tab.ToString());
             }
         }
 
@@ -1358,6 +1857,40 @@ namespace Pit.Tests.UI.Shop
         {
             _stage.Click(shop.Tabs[(int)tab]);
             _stage.Refresh();
+        }
+
+        /// <summary>A click on the category's filter tab, and a frame.</summary>
+        private void Filter(ShopView shop, ItemCategory category)
+        {
+            _stage.Click(FilterTab(shop, category));
+            _stage.Refresh();
+        }
+
+        private ChoiceButton FilterTab(ShopView shop, ItemCategory category)
+        {
+            var row = _stage.Panel.ItemCategories.Row;
+            for (int i = 0; i < row.Count; i++)
+            {
+                if (row[i] == category)
+                {
+                    return shop.Filters[i];
+                }
+            }
+
+            throw new AssertionException($"No tab for {category}.");
+        }
+
+        /// <summary>Typed into the shown tab's search field, and a frame.</summary>
+        private void Find(ShopView shop, string text)
+        {
+            shop.Search.Field.text = text;
+            _stage.Refresh();
+        }
+
+        /// <summary>The left grid's empty text while shown; empty while hidden.</summary>
+        private string Shown(ShopView shop)
+        {
+            return shop.Empty.gameObject.activeSelf ? shop.Empty.text : "";
         }
 
         private void ScrollRows(ShopView shop, int rows)
