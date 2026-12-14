@@ -115,7 +115,7 @@ namespace Pit.Tests.PlayMode
         [UnityTest]
         public IEnumerator QuickStart_FieldDrawnHeroFightsNoErrors()
         {
-            // Before anything is loaded: without -pitSaveDir the game would load and then overwrite the player's own save.
+            // Before anything is loaded: without -pitSaveDir the game would load and then overwrite the user's own play save.
             if (!_game.UsesScratchSave())
             {
                 Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");

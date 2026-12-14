@@ -140,6 +140,9 @@ crashlytics-build.properties
 # Test runner output
 /[Tt]est[Rr]esults/
 
+# Save and settings of play in the editor (SaveLocation); kept apart from a build's save
+/EditorSave/
+
 # Headless balance reports (tools/run-balance-report.ps1)
 /BalanceReports/
 

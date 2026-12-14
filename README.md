@@ -11,7 +11,9 @@ An isometric 2D party RPG on Unity DOTS. Game rules: `docs/design/` (start with 
    location and watches it; otherwise it puts the first pool character in a new group, or hires a hero first when the
    pool is empty, then sends and watches that group. While the watched group is already in a location it does
    nothing. Characters start on autobattle and fight the rats by themselves.
-3. The game saves when play mode ends and loads that save the next time.
+3. The game saves when play mode ends and loads that save the next time. The editor's save (and settings) live in
+   `EditorSave/` in the project folder, never in a build's save; delete `save.json` and `save.json.bak` there for a
+   new game (deleting the whole folder also resets the settings).
 
 ### Controls
 
