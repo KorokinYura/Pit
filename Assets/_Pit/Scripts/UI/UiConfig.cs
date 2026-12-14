@@ -171,7 +171,7 @@ namespace Pit.UI
         [Tooltip("The shop list's rows shown at once, scrolled by whole rows (manifest shop.list.rows); only these rows have slot views.")]
         [Min(1)]
         public int ShopListRows = 7;
-        [Tooltip("A shop tab's list's lines at most, on every tab; scrolled (decision 25).")]
+        [Tooltip("A shop tab's list's lines at most, on Buy and Sell (Buyback holds BuybackCapacity); scrolled (decision 25).")]
         [Range(1, 999)]
         public int ShopListCapacity = 100;
 

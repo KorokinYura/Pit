@@ -14,8 +14,8 @@ namespace Pit.UI.Shop
     /// units (a stack wholly listed leaves the grid); a locked item or one the shop doesn't buy is dimmed and lists nothing.
     /// A line is a stash slot as it was seen: a slot sold, moved, locked or holding fewer leaves the list (one that only
     /// grew keeps it). The list holds ShopListCapacity lines (decision 25); a sale longer than the buyback capacity leaves
-    /// only its last lines in buyback (decision 14). Its filter goes into the shared order with the category, its search is the order's own
-    /// (decisions 21 and 24); neither touches the list. It reads the stash only while shown.
+    /// only its last lines in buyback (decision 14). Its filter goes into the shared order with the category, its search
+    /// is the order's own (decisions 21 and 24); neither touches the list. It reads the stash only while shown.
     /// </summary>
     public sealed class SellPage : ShopPage, IListedUnits
     {

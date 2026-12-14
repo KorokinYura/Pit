@@ -52,10 +52,17 @@ namespace Pit.UI.Shop
         public override bool Read()
         {
             Reader.ReadSales();
+            if (IsWaiting)
+            {
+                // A waiting list is frozen (decision 15).
+                return false;
+            }
+
+            int count = List.Lines.Count;
             List.SetCapacity(Rules.BuybackCapacity);
+            bool isDropped = List.Lines.Count < count;
             var sales = Reader.Snapshot.Value.Sales;
-            bool isDropped = false;
-            for (int i = List.Lines.Count - 1; i >= 0 && !IsWaiting; i--)
+            for (int i = List.Lines.Count - 1; i >= 0; i--)
             {
                 if (IndexOf(sales, List.Lines[i].Key) < 0)
                 {

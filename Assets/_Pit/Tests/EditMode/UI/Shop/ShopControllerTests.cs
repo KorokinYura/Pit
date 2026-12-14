@@ -761,6 +761,34 @@ namespace Pit.Tests.UI.Shop
             Assert.That(shop.Empty.text, Is.EqualTo("Nothing sold yet."));
         }
 
+        /// <summary>A smaller BuybackCapacity cuts the list's last lines and says so on the window's line.</summary>
+        [Test]
+        public void Buyback_CapacityShrinks_LinesCut_ReasonShown()
+        {
+            ListThreeSales(out var shop);
+
+            SetBuybackCapacity(2);
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(2));
+            Assert.That(shop.ListCount.text, Is.EqualTo("2/2"));
+            Assert.That(shop.Message.text, Is.EqualTo(ListChanged));
+        }
+
+        /// <summary>Decision 15: a waiting list is frozen, so a smaller BuybackCapacity cuts nothing while it waits.</summary>
+        [Test]
+        public void Buyback_CapacityShrinks_WhileWaiting_NothingCut()
+        {
+            ListThreeSales(out var shop);
+            _stage.Click(shop.Confirm);
+            _stage.Refresh();
+            Assert.That(Sent.Buybacks, Has.Count.EqualTo(1), "precondition: waiting");
+
+            SetBuybackCapacity(2);
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(3), "frozen");
+            Assert.That(shop.Message.text, Is.Not.EqualTo(ListChanged));
+        }
+
         /// <summary>Decision 25: the Sell list holds more lines than its shown slots, up to ShopListCapacity, then says full.</summary>
         [Test]
         public void Sell_ListsMoreThanShownSlots_UpToCapacity_ThenFull_LineSaysFull()
@@ -2358,6 +2386,25 @@ namespace Pit.Tests.UI.Shop
             var content = shop.Scroll.content;
             content.anchoredPosition = new Vector2(content.anchoredPosition.x, rows * shop.Pitch);
             _stage.Refresh();
+        }
+
+        /// <summary>Three sales sold and all three listed on the Buyback tab.</summary>
+        private void ListThreeSales(out ShopView shop)
+        {
+            for (int i = 0; i < 3; i++)
+                Sim.Put(_stage.Stash, i, "iron_sword", 1);
+            for (int i = 0; i < 3; i++)
+                Sim.Sell(i, "iron_sword");
+
+            shop = _stage.OpenShop();
+            ShowTab(shop, ShopTab.Buyback);
+            for (int i = 0; i < 3; i++)
+            {
+                _stage.RightClick(Goods(shop)[0]);
+                _stage.Refresh();
+            }
+
+            Assert.That(Listed(shop), Has.Length.EqualTo(3), "precondition");
         }
 
         private void SetBuybackCapacity(int capacity)
