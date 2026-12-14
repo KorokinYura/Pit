@@ -158,4 +158,5 @@ MonoBehaviour:
   ShopGridRows: 7
   ShopListColumns: 4
   ShopListRows: 7
+  ShopListCapacity: 100
   GroupNameMaxLength: 24

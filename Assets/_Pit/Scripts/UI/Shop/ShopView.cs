@@ -16,10 +16,10 @@ namespace Pit.UI.Shop
     /// and Sell, the category filter row with the chosen category's name and the search field under it (decisions 20 and
     /// 24; the count "N/M" on the search's row on every tab), the tab's left grid, the arrow and the tab's list; under them
     /// the gold and the list's total, the
-    /// window's line, and the buttons Into (Buy only), the confirm and Reset, at the same places on every tab. The left grid
-    /// is a virtualized <see cref="SlotGrid"/>, so the stash's 10 000 items cost what a screenful does; the list is one that
-    /// never scrolls. It writes a text only when its value changed, tells <see cref="ShopController"/> what the player did,
-    /// and decides nothing.
+    /// window's line, and the buttons Into (Buy only), the confirm and Reset, at the same places on every tab. Both grids
+    /// are virtualized <see cref="SlotGrid"/>s scrolled by whole rows, so the stash's 10 000 items and a list's
+    /// ShopListCapacity lines cost what a screenful does (decisions 25 and 26). It writes a text only when its value changed,
+    /// tells <see cref="ShopController"/> what the player did, and decides nothing.
     /// </summary>
     public sealed class ShopView : MonoBehaviour, IViewReset
     {
@@ -55,8 +55,10 @@ namespace Pit.UI.Shop
         public float Pitch;
         [Tooltip("In the left grid while it shows nothing: why.")]
         public TMP_Text Empty = null!;
-        [Tooltip("The list's slots' parent; it never scrolls.")]
+        [Tooltip("The list's slots' parent: its scroll's content.")]
         public RectTransform ListContent = null!;
+        [Tooltip("The list; it scrolls by whole rows (its step is the slots' pitch).")]
+        public PixelScroll ListScroll = null!;
         [Tooltip("An inactive slot; the list makes its slots from it.")]
         public ItemSlotView ListTemplate = null!;
         [Tooltip("Between the grids; decoration only.")]
@@ -150,7 +152,7 @@ namespace Pit.UI.Shop
                 slot.Slot.ShiftRightClicked = () => GoodShiftRightClicked?.Invoke(view);
                 slot.Slot.IsShiftHeld = ShiftHeld;
             });
-            List = new SlotGrid(ListContent, ListTemplate, Pitch, null);
+            List = new SlotGrid(ListContent, ListTemplate, Pitch, ListScroll);
             List.Attach(config.ShopListColumns, config.ShopListRows, (slot, view) =>
             {
                 slot.Attach(config, looks, tooltip, itemTooltip, _listTips, view);
@@ -249,12 +251,10 @@ namespace Pit.UI.Shop
             _listTips.Target = list;
         }
 
-        /// <summary>
-        /// The list's slots: its lines from the first slot, then empty slots up to its capacity.
-        /// </summary>
+        /// <summary>The list's slots: its lines from the first slot, then empty slots up to its places' end (decision 26).</summary>
         public void DrawList(ShopList list, ItemPlace place)
         {
-            if (!List.Place(Math.Min(list.Capacity, List.ViewCount), list.Version))
+            if (!List.Place(ListPlaces(list), list.Version))
             {
                 return;
             }
@@ -280,6 +280,12 @@ namespace Pit.UI.Shop
             }
         }
 
+        /// <summary>Scrolls the list by the fewest whole rows that show a line (decision 27).</summary>
+        public void ShowLine(ShopList list, int line)
+        {
+            List.Reveal(line, ListPlaces(list));
+        }
+
         /// <summary>In the left grid while it shows nothing: why; empty hides it.</summary>
         public void DrawEmpty(string text)
         {
@@ -293,7 +299,7 @@ namespace Pit.UI.Shop
             Empty.SetText(text);
         }
 
-        /// <summary>The list's lines of its capacity, in the warning color while full.</summary>
+        /// <summary>The list's lines of its capacity, in the warning color while full (never at capacity 0: nothing to warn of).</summary>
         public void DrawCount(int lines, int capacity)
         {
             if (lines == _lines && capacity == _capacity)
@@ -304,7 +310,7 @@ namespace Pit.UI.Shop
             _lines = lines;
             _capacity = capacity;
             ListCount.SetText("{0}/{1}", (float)lines, (float)capacity);
-            ListCount.color = lines >= capacity ? _config.WarningColor : _config.TextColor;
+            ListCount.color = capacity > 0 && lines >= capacity ? _config.WarningColor : _config.TextColor;
         }
 
         /// <summary>The gold, as the top bar writes it.</summary>
@@ -429,6 +435,17 @@ namespace Pit.UI.Shop
             Message.SetText(message);
         }
 
+        /// <summary>
+        /// Decision 26: the list's lines, then empty slots to the end of the row holding the next line's place, at least the
+        /// slots shown at once, at most its capacity; so the bar scrolls only over lines and the room for one more.
+        /// </summary>
+        private int ListPlaces(ShopList list)
+        {
+            int columns = _config.ShopListColumns;
+            int room = (list.Lines.Count + columns) / columns * columns;
+            return Math.Min(list.Capacity, Math.Max(List.ViewCount, room));
+        }
+
         private int IndexOf(ItemCategory category)
         {
             for (int i = 0; i < _categories.Count; i++)
@@ -465,7 +482,7 @@ namespace Pit.UI.Shop
             Goods.Rewind();
             List.Rewind();
             // The tooltip may be gone before this, with the scene.
-            if (_tooltip != null && _tooltip.Hovered != null && (_tooltip.Hovered.IsChildOf(Scroll.transform) || _tooltip.Hovered.IsChildOf(ListContent)))
+            if (_tooltip != null && _tooltip.Hovered != null && (_tooltip.Hovered.IsChildOf(Scroll.transform) || _tooltip.Hovered.IsChildOf(ListScroll.transform)))
             {
                 _tooltip.Hide();
             }

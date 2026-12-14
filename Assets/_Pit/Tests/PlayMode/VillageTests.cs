@@ -359,19 +359,44 @@ namespace Pit.Tests.PlayMode
 
             Assert.That(filterSortMs, Is.GreaterThan(0.0), "the filter's click ordered the stash");
             Assert.That(view.Filters[materials].IsChosen, Is.True);
-            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            // M4e: the list filled to its capacity, a unit of each shown stack a pass, the left grid a screen down between
+            // passes; the materials' stacks of more than one unit stay on the grid, so no order of the stash runs.
             var ui = container.Resolve<UiConfig>();
+            int capacity = ui.ShopListCapacity;
+            string full = $"{capacity}/{capacity}";
+            for (int pass = 0; pass < 50 && view.ListCount.text != full; pass++)
+            {
+                foreach (var slot in view.Goods.Views.Where(slot => slot.gameObject.activeSelf && !slot.Item.IsNone))
+                {
+                    slot.Slot.OnPointerClick(rightClick);
+                }
+
+                yield return null;
+                view.Scroll.content.anchoredPosition = new Vector2(0f, (pass + 1) * ui.ShopGridRows * view.Pitch);
+                yield return null;
+            }
+
+            Assert.That(view.ListCount.text, Is.EqualTo(full), "the list filled to its capacity");
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
             int rows = Mathf.RoundToInt(view.Scroll.content.sizeDelta.y / view.Pitch) - ui.ShopGridRows;
+            int listRows = Mathf.RoundToInt(view.ListContent.sizeDelta.y / view.Pitch) - ui.ShopListRows;
             Assert.That(rows, Is.GreaterThan(0), "the filtered grid scrolls");
+            Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
             for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
             {
                 var content = view.Scroll.content;
                 content.anchoredPosition = new Vector2(0f, frame % rows * view.Pitch);
+                // The list a row a frame, down to its end and back.
+                int listRow = frame % (2 * listRows);
+                view.ListContent.anchoredPosition = new Vector2(0f, (listRow <= listRows ? listRow : 2 * listRows - listRow) * view.Pitch);
                 yield return frames.Next(frame >= WarmUpFrames);
             }
 
             Assert.That(windows.IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
-            Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.EqualTo(3), "the lines stayed listed");
+            Assert.That(view.ListCount.text, Is.EqualTo(full), "the lines stayed listed");
+            var listed = view.List.Views.Where(slot => slot.gameObject.activeSelf).ToList();
+            Assert.That(listed, Has.Count.EqualTo(view.List.ViewCount));
+            Assert.That(listed.Select(slot => slot.Item.IsNone), Has.All.False, "every shown list slot a listed line");
             var shown = view.Goods.Views.Where(slot => slot.gameObject.activeSelf).ToList();
             Assert.That(shown, Is.Not.Empty);
             Assert.That(shown.Select(slot => categories.Of(slot.Item.Id)), Has.All.EqualTo(ItemCategory.Materials), "every shown slot a material");
@@ -379,7 +404,7 @@ namespace Pit.Tests.PlayMode
             var tickMs = frames.TickFrameMs();
             double tickAverage = tickMs.Average();
             double tickP99 = frames.P99Ms(tickMs);
-            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then 3 lines listed; the Materials filter's frame {filterMs:F2} ms, of it Pit.StashOrder.Sort {filterSortMs:F2} ms ({filterSplit}); then the filtered left grid scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            TestContext.WriteLine($"[Perf] shop window's Sell tab with {StashItems} stash items (every 8th sword enhanced) in the hub view at {frames.Width}x{frames.Height} pixels: the Sell tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then 3 lines listed; the Materials filter's frame {filterMs:F2} ms, of it Pit.StashOrder.Sort {filterSortMs:F2} ms ({filterSplit}); then the list filled to {capacity} lines; then the filtered left grid and the list each scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
             Assert.That(Enumerable.Range(0, frames.FrameMs.Count).Max(frame => frames.MarkerMsAt(frame, "Pit.StashOrder.Sort")), Is.EqualTo(0.0), "no order of the stash while the filtered grid only scrolls");
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");

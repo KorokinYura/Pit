@@ -8,7 +8,9 @@ namespace Pit.UI.Shop
     /// A shop tab's list (decision 14): only the window's until its confirm. Lines in the order they were listed. Without a
     /// stack size a key has one line (an item listed again grows it); with one, the lines are the slots the units will take
     /// (the Buy list, [Yura, 2026-12-13]): the key's last line fills up to the stack size, the rest spills into new lines.
-    /// New lines only up to its capacity. Its version changes with every edit. No allocation once its lines' room is made.
+    /// New lines only up to its capacity, at most the room it was made with (Buyback's is set from BuybackCapacity, decision
+    /// 25 of M4e). Its version changes with every edit; it names the line the last add changed, so the window can show it
+    /// (decision 27). No allocation once its lines' room is made.
     /// </summary>
     public sealed class ShopList
     {
@@ -17,17 +19,23 @@ namespace Pit.UI.Shop
         // A key's last line, and the units listed under it over all its lines.
         private readonly Dictionary<ulong, int> _lineOf;
         private readonly Dictionary<ulong, int> _countOf;
+        // The lines it was made with room for; the capacity never goes past it.
+        private readonly int _room;
 
         public ShopList(int capacity)
         {
             Capacity = capacity;
+            _room = capacity;
             _lines = new List<ListLine>(capacity);
             _lineOf = new Dictionary<ulong, int>(capacity);
             _countOf = new Dictionary<ulong, int>(capacity);
         }
 
         /// <summary>How many lines it takes.</summary>
-        public int Capacity { get; }
+        public int Capacity { get; private set; }
+
+        /// <summary>The line the last add changed: the key's last line; -1 after a take, a drop or a clear.</summary>
+        public int Touched { get; private set; } = -1;
 
         public IReadOnlyList<ListLine> Lines => _lines;
 
@@ -72,8 +80,22 @@ namespace Pit.UI.Shop
             }
 
             _countOf[key] = CountOf(key) + count;
+            Touched = _lineOf[key];
             Version++;
             return ListAdd.Added;
+        }
+
+        /// <summary>
+        /// Its capacity from now, at most the room it was made with; lines past a smaller one are cut from the end. The same
+        /// capacity again changes nothing, so it can be set every frame.
+        /// </summary>
+        public void SetCapacity(int capacity)
+        {
+            Capacity = Math.Min(capacity, _room);
+            while (_lines.Count > Capacity)
+            {
+                Drop(_lines.Count - 1);
+            }
         }
 
         /// <summary>Units out of a line; the line goes at its count.</summary>
@@ -89,6 +111,7 @@ namespace Pit.UI.Shop
             ulong key = _lines[line].Key;
             _countOf[key] -= count;
             _lines[line] = _lines[line].WithCount(left);
+            Touched = -1;
             Version++;
         }
 
@@ -114,6 +137,7 @@ namespace Pit.UI.Shop
                 _lineOf[_lines[i].Key] = i;
             }
 
+            Touched = -1;
             Version++;
         }
 
@@ -122,6 +146,7 @@ namespace Pit.UI.Shop
             _lines.Clear();
             _lineOf.Clear();
             _countOf.Clear();
+            Touched = -1;
             Version++;
         }
 

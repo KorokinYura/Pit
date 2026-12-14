@@ -494,6 +494,7 @@ namespace Pit.Tests.Presentation
             sim.Sell(5, "weapon_scroll");
             sim.Sell(7, "rat_tail");
             ShopView? view = null;
+            bool isListScrolled = false;
             for (int tick = 0; tick < Ticks; tick++)
             {
                 sim.Tick();
@@ -525,13 +526,21 @@ namespace Pit.Tests.Presentation
                             view.Search.Field.text = tab == ShopTab.Sell ? "SWORD" : "sword";
                         }
                     }
-                    else if (tick % 50 == 10)
+                    else if (tick % 50 == 10 || (tab != ShopTab.Buyback && tick % 50 > 10 && tick % 50 < 45))
                     {
+                        // A list past the shown slots on Buy and Sell (M4e): a line a tick, the list scrolled to show it;
+                        // one sale on Buyback, so its grid keeps the rest.
                         view.Goods.ViewAt(0).Slot.OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Right });
                     }
 
                     var content = view.Scroll.content;
                     content.anchoredPosition = new Vector2(0f, tick % 7 * view.Pitch);
+                    if (tick % 50 >= 45)
+                    {
+                        view.ListContent.anchoredPosition = new Vector2(0f, tick % 5 * view.Pitch);
+                    }
+
+                    isListScrolled |= view.List.FirstRow > 0;
                 }
             }
 
@@ -541,6 +550,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Shop), Is.True, "the shop window stayed open");
                 Assert.That(view!.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.GreaterThan(0), "and drew its grid");
                 Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.GreaterThan(0), "and its list");
+                Assert.That(isListScrolled, Is.True, "a list longer than its shown slots, scrolled");
             }
 
             return new SimStateHasher().Hash(sim);

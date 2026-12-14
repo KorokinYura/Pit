@@ -463,6 +463,62 @@ namespace Pit.Tests.Economy
             Assert.That(sim.BuybackList.Select(entry => entry.ItemId), Is.EqualTo(new[] { new ContentId("iron_sword"), new ContentId("leather_cap") }));
         }
 
+        /// <summary>M4e decision 29: a deal of the window's 100 lines is bought whole, the gold taken once.</summary>
+        [Test]
+        public void BuyDeal_HundredLinesIntoStash_AllBought_GoldTakenOnce()
+        {
+            using var sim = StartWithGold(40000);
+            var lines = Enumerable.Repeat(("rusty_sword", 1), 100).ToArray();
+
+            sim.BuyDeal(Shop, sim.InventoryOf(sim.Stash), lines);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Answers.Buy.IsDone, Is.True);
+            Assert.That(sim.Gold, Is.EqualTo(40000 - 100 * 300));
+            Assert.That(CountOf(sim, sim.Stash, "rusty_sword"), Is.EqualTo(100));
+        }
+
+        /// <summary>M4e Review Focus 4: 100 lines into a bag short of room are refused whole.</summary>
+        [Test]
+        public void BuyDeal_HundredLinesIntoBag_NotEnoughRoom_NothingChanges()
+        {
+            using var sim = StartWithGold(40000);
+            var hero = sim.Hire("a", "warrior");
+            Assert.That(sim.EntityManager.GetBuffer<InventorySlot>(hero).Length, Is.LessThan(100), "precondition: a bag smaller than the deal");
+            sim.Give(hero, "rage_potion", 1);
+            var before = new Holdings(sim, hero);
+
+            ulong deal = sim.BuyDeal(Shop, sim.InventoryOf(hero), Enumerable.Repeat(("rusty_sword", 1), 100).ToArray());
+            sim.Tick();
+
+            AssertRefused(sim, sim.Answers.Buy, deal, "Not enough room.", before);
+        }
+
+        /// <summary>M4e decision 29 and Review Focus 4: a sale of 100 lines is sold whole; buyback keeps only the newest BuybackCapacity lines.</summary>
+        [Test]
+        public void SellDeal_HundredLines_AllSold_BuybackKeepsTheNewestCapacity()
+        {
+            using var sim = StartWithGold(0);
+            int capacity = sim.GetSingleton<EconomyRules>().BuybackCapacity;
+            var stash = sim.InventoryOf(sim.Stash);
+            var lines = new (int Slot, string Item, int Count)[100];
+            for (int i = 0; i < lines.Length; i++)
+            {
+                sim.Put(stash, i, "rat_tail", i + 1);
+                lines[i] = (i, "rat_tail", i + 1);
+            }
+
+            sim.SellDeal(lines);
+            sim.Tick();
+
+            Assert.That(Rejections(sim), Is.EqualTo(0));
+            Assert.That(sim.Answers.Sell.IsDone, Is.True);
+            Assert.That(sim.Gold, Is.EqualTo(Enumerable.Range(1, 100).Sum()), "a rat tail sells for 1");
+            Assert.That(CountOf(sim, sim.Stash, "rat_tail"), Is.EqualTo(0));
+            Assert.That(sim.BuybackList.Select(entry => entry.Count), Is.EqualTo(Enumerable.Range(101 - capacity, capacity)), "the newest lines, in the list's order");
+        }
+
         [Test]
         public void BuybackDeal_AllSales_GoldTakenOnce_AllInStash_EntriesGone()
         {
