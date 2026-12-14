@@ -2,7 +2,7 @@
 
 Which plan builds what, in order. The rules themselves are in `docs/design/`; this file only says where they get built. It replaces the "Roadmap" sections at the end of Plans 01 and 02 (kept there as history); the list of later plans is unchanged, apart from the playable slice inserted before them.
 
-Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `CLAUDE.md` names; once per plan an independent review of the whole codebase on `main`. Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md`).
+Process (see `docs/process.md`): plans are executed in milestones of 3–6 tasks, one PR each; every task by a fresh implementer agent and reviewed by the specialist reviewer agents that the review table in `docs/process.md` names; once per plan an independent review of the whole codebase on `main`. Each step uses the superpowers and Unity skills that fit it, with Pit's overrides of their defaults (see the Skills section of `CLAUDE.md` and the overrides in `docs/process.md`).
 
 | Plan | State |
 |---|---|
@@ -22,7 +22,7 @@ Process (see `CLAUDE.md`): plans are executed in milestones of 3–6 tasks, one 
 | Second layer | later |
 | Final version (Yura's ideas of 2026-12-07) | ideas, not planned yet |
 
-Process, docs and fix plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13), `2026-12-06-docs-review-fixes.md` (done, PR #14), `2026-12-07-reviewer-agents.md` (done, PR #16) and `2026-12-07-kill-credit-and-performance.md` (done, PR #18).
+Process, docs and fix plans (not numbered gameplay plans): `2026-12-06-skills-in-process.md` (done, PR #13), `2026-12-06-docs-review-fixes.md` (done, PR #14), `2026-12-07-reviewer-agents.md` (done, PR #16), `2026-12-07-kill-credit-and-performance.md` (done, PR #18) and `2026-12-14-agent-docs-split.md` (done, PR #48: the guidelines split into a core and topic files, the main session's process moved to `docs/process.md`).
 
 ## Plan 03 — playable slice
 
@@ -72,7 +72,7 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 - Pool the windows' views (Plan 05 M3 review): opening a window costs a 31 to 44 ms frame and is paid again on every reopen, since a closed window's view is destroyed (`measurements.md`). Done in Plan 05 Task 14f (Yura, 2026-12-12): a pool per window id, views prepared once and prewarmed, the reopening frames in `measurements.md`.
 - A groups window (Yura, 2026-12-05; done, Plan 05 M2): the existing groups as tiles at the top with a "+" that opens a detailed create-group window; the characters without a group as a grid below; a click on a group opens its settings (likely the same window).
 - Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
-- Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, uGUI since Yura's choice of 2026-12-09) and add `ui` to the review table in `CLAUDE.md`. Done (Plan 05 Task 1).
+- Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, uGUI since Yura's choice of 2026-12-09) and add `ui` to the review table in `CLAUDE.md` (now in `docs/process.md`). Done (Plan 05 Task 1).
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
 - Saving: autosave when the player returns to the hub view and on pause; the UI tells the player about a broken or partly loaded save (the rename to `.broken` and the `.bak` backup are built, in `Save/`).
 - Moving a character between groups: the design promises it (characters and progression), but there was no command for it (Yura, 2026-12-06). Done (Plan 05 M2).
@@ -107,7 +107,7 @@ Found by the whole-`main` review after Death and the new look (`2026-12-09-main-
 - Every unit view builds all its layer renderers, though enemies use one.
 - The `Bodies` pool is not prewarmed.
 - `BigFieldTests` should place its own hero by the entry, so it does not depend on fixture order (the smoke test leaves the hero at its lone spot; putting it back raised `WallDenseFieldTests`' tick p99 about 4 ms, mechanism not found).
-- `dots-guidelines.md` section 4.4's body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
+- `guidelines/locations-and-groups.md`'s body mechanism bullet and `measurements.md`'s superseded runs could move out to their own documents.
 
 ## Class and skill content
 
