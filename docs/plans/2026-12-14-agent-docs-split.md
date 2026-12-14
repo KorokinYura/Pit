@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Status lives in the Status line below and in `docs/plans/roadmap.md`; step checkboxes (`- [ ]`) are not ticked.
 
-**Status:** approved by Yura (2026-12-14: "do it with the documents too"); plan reviewed (design reviewer, 2026-12-14) and fixed; in progress on branch `agent-docs-split`.
+**Status:** approved by Yura (2026-12-14: "do it with the documents too"); plan reviewed (design reviewer, 2026-12-14) and fixed; Tasks 1 and 2 done on branch `agent-docs-split` (2026-12-14), PR #48 (merged after PR #47).
 
 **Goal:** every implementer and reviewer reads a short core of the coding rules plus only the topics its work touches, and `CLAUDE.md` (loaded into every session and subagent) holds only what every agent needs.
 
@@ -52,7 +52,7 @@
 | `guidelines/views-and-maps.md` | 5: projection, map, painting, tile art, blends, village, prop fade, unit views, interpolation, sizes and picking, looks, frame player, swings and deaths, layers, loot, damage numbers |
 | `guidelines/testing.md` | 6 without the timed tests |
 | `guidelines/performance-tests.md` | 6: rendered frame time, "Timed tests" and their list |
-| `docs/process.md` | `CLAUDE.md` "Process" bullets milestones, per task, reviewers + the review table, per plan, plan status, art flow; the Skills "Visibility" bullet; the coordinator rows of the skill table (brainstorming, writing plans, executing, review, milestone PR, dispatching); the Overrides list |
+| `docs/process.md` | `CLAUDE.md` "Process" bullets milestones, per task, reviewers + the review table, per plan, plan status, art flow; the coordinator rows of the skill table (brainstorming, writing plans, executing, milestone PR, dispatching); the Overrides list except "No git worktrees" (every agent needs it; it stays in `CLAUDE.md`, the list points at it). The "Visibility" bullet and the review row stay in `CLAUDE.md` (subagents list their skills and use the review skills; Task 2 review) |
 | `CLAUDE.md` | intro; rules 1–13 (the read line and rule 12 point at the core and its index); one line pointing the main session at `docs/process.md`; "Where work runs"; "Test runner"; the disagree line; the skills rule with the implementer rows of the table (TDD, debugging, verification, `unity-cli`, `unity-pipeline`, `ui`/`ui-ugui`, maps/sprites, packages), "Not for Pit" and the line that subagents list the skills they used; `unity docs`; the "Unity editor" block word for word; code quality; language |
 
 Each topic file starts with `# <Topic>` and one line: "Part of Pit's coding rules: read [the core](../dots-guidelines.md) first; a rule lives in one file only." Moved paragraphs keep their order.
@@ -100,7 +100,7 @@ Each topic file starts with `# <Topic>` and one line: "Part of Pit's coding rule
 - Create: `docs/process.md`
 - Modify: `CLAUDE.md`; `.claude/agents/pit-design-reviewer.md` (its "Plan status", "Rulings" and "Visibility" references); `docs/plans/roadmap.md` (its "the review table in `CLAUDE.md`"); `README.md` if it names a moved part.
 
-- [ ] **Step 1:** Move verbatim to `docs/process.md` what the table lists for it. Header line: "For the main (coordinating) session. Implementers and reviewers need only `CLAUDE.md` and the guidelines."
+- [ ] **Step 1:** Move verbatim to `docs/process.md` what the table lists for it. Header line: "For the main (coordinating) session. Implementers and reviewers need only `CLAUDE.md`, the guidelines and the files their task or agent file names."
 - [ ] **Step 2:** In the per-task bullet, the implementer's reading becomes "the task, `docs/design/README.md` and the `docs/design/` files the task names, the guidelines core and the topic files the task names (both as a minimum: it opens more where its work leads)", tagged with Yura's decision of 2026-12-14; the writing-plans override adds: each task gets a `**Read:**` line naming its `docs/design/` files and guidelines topics, e.g. `**Read:** design combat.md, items-and-enhancement.md; guidelines systems, requests, items, testing`.
 - [ ] **Step 3:** `CLAUDE.md` keeps what the table lists for it. Expected `wc -c CLAUDE.md` about 8 KB.
 - [ ] **Step 4:** Repoint references: `grep -rn "CLAUDE.md" .claude docs/architecture docs/design README.md docs/plans/roadmap.md` — each hit names a part still in `CLAUDE.md` or now names `docs/process.md`.
