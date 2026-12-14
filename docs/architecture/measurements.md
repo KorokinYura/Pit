@@ -1,6 +1,6 @@
 # Pit: measured performance numbers
 
-The numbers the performance tests measured, and each test's setup and printout, moved here from `dots-guidelines.md` (section 6), which keeps the testing rules and names each test and its ceilings. Newest first per test. Only same-day runs on one machine are compared: the day-to-day noise is larger than the differences between most changes. Earlier runs of a test that are not listed here are in git history. A new measurement is added at the top of its test's heading, with its date, run label and command, never to the guidelines.
+The numbers the performance tests measured, and each test's setup and printout, moved here from the guidelines, whose `guidelines/performance-tests.md` keeps the testing rules and names each test and its ceilings. Newest first per test. Only same-day runs on one machine are compared: the day-to-day noise is larger than the differences between most changes. Earlier runs of a test that are not listed here are in git history. A new measurement is added at the top of its test's heading, with its date, run label and command, never to the guidelines.
 
 Run commands: `tools/run-editmode-tests.ps1 -Filter Pit.Tests.Performance` (EditMode stress tests) and `tools/run-editmode-tests.ps1 -Platform PlayMode` (rendered tests), editor closed.
 

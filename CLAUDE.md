@@ -4,7 +4,7 @@ Pit is an isometric 2D party RPG in Unity. Code foundation: **Unity DOTS (Entiti
 
 Game rules: `docs/design/` (start with its `README.md`). Order of plans: `docs/plans/roadmap.md`.
 
-Before any code work, read `docs/architecture/dots-guidelines.md` (and, when touching their area, `presentation.md`, `maps.md` or `balance-report.md` next to it). Short version:
+Before any code work, read `docs/architecture/dots-guidelines.md` (the core) and the topic files under `docs/architecture/guidelines/` that its "How to read" index names for the work (and, when touching their area, `presentation.md`, `maps.md` or `balance-report.md` next to it). Short version:
 
 1. **Don't write what DOTS already provides.** Entities, systems, update order, queries, fixed tick, transforms, physics (collisions, spatial queries), random, math, containers and multithreading come from DOTS. We write only: the navigation grid, A* and path smoothing, steering (setting velocities), AI, game rules, saving, 2D presentation, UI.
 2. **Components are data** (unmanaged `struct`), **systems are logic** (`partial struct : ISystem` + `[BurstCompile]`). No "module" classes with logic.
@@ -17,7 +17,7 @@ Before any code work, read `docs/architecture/dots-guidelines.md` (and, when tou
 9. **Assemblies:** `Pit.Sim` knows nothing about `MonoBehaviour`, `GameObject` or UI.
 10. **Tests:** EditMode, Unity Test Framework, a test `World`. Every rules system has a test. PlayMode has the slice smoke test and the rendered performance test, both run through `tools/run-editmode-tests.ps1`.
 11. Follow the active plan in `docs/plans/` task by task; one task = one commit with its tests green.
-12. Found a new pattern or an exception → update `docs/architecture/dots-guidelines.md` in the same PR.
+12. Found a new pattern or an exception → update the guidelines file that holds the rule (`docs/architecture/dots-guidelines.md` or a topic file under `docs/architecture/guidelines/`) in the same PR.
 13. Changed a game rule (or Yura decided one) → update `docs/design/` in the same PR. Numbers stay in content assets and the config; the design doc names the field instead of copying the value.
 
 ## Process (required)

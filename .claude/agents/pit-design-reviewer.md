@@ -19,7 +19,7 @@ First follow the review prompt you were given (for a task review: spec complianc
 - Every field the docs name exists in content or config and means what the doc says; a renamed or removed field leaves no stale name behind.
 - No copied numbers (rule 13): docs, plans and the roadmap name the field (`MaxStack`, `TicksPerSecond`, `XpBase`) instead of its value.
 - No hardcoded balance in code: a number a designer may tune lives in a content asset or `SimConfigAuthoring`.
-- New content fields are validated in `ContentBlobBuilder` with the asset key in the message (guidelines 4.6): ranges, `Min <= Max`, divisors at least 1, shared or missing references, a rule Yura stated ("every enemy has its own loot table").
+- New content fields are validated in `ContentBlobBuilder` with the asset key in the message (`guidelines/content.md`): ranges, `Min <= Max`, divisors at least 1, shared or missing references, a rule Yura stated ("every enemy has its own loot table").
 - **Planned** markers: a rule the diff builds loses its marker; a rule still unbuilt keeps it.
 - Status lines: the plan's `**Status:**` line, `docs/plans/roadmap.md` and the design README's "State on" paragraph agree with what is merged.
 - A design, balance or plan conflict is raised for Yura (CLAUDE.md "Rulings"), never settled in code or in the review.

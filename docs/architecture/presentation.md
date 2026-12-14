@@ -1,6 +1,6 @@
 # Presentation: how it works
 
-On a conflict, `dots-guidelines.md` wins: change a rule there first, then here. Read before work on presentation, views, the camera, input, display settings, the debug panel or the PlayMode tests. The rules stay in `dots-guidelines.md` section 5 (presentation) and section 6 (testing); this file describes how each part works now, moved there verbatim on 2026-12-08 (Review fixes Task 6). Maps (painting, the bake, drawing, ground blends): `maps.md`.
+On a conflict, the guidelines win: change a rule there first, then here. Read before work on presentation, views, the camera, input, display settings, the debug panel or the PlayMode tests. The rules stay in the guidelines, `guidelines/presentation-rules.md`, `guidelines/views-and-maps.md`, `guidelines/testing.md` and `guidelines/performance-tests.md`; this file describes how each part works now, moved there verbatim on 2026-12-08 (Review fixes Task 6). Maps (painting, the bake, drawing, ground blends): `maps.md`.
 
 ## Units on screen
 
@@ -132,7 +132,7 @@ Add a window:
 
 ### The enhancement window
 
-`UI/Enhancing/`, prefab `EnhancementWindow.prefab`, laid out by the art manifest's `enhancement` block; a character window made by `EnhancementWindowFactory`. The folder is not `Enhancement/`: that namespace would hide the component `Pit.Sim.Items.Enhancement` (`dots-guidelines.md`, section 2).
+`UI/Enhancing/`, prefab `EnhancementWindow.prefab`, laid out by the art manifest's `enhancement` block; a character window made by `EnhancementWindowFactory`. The folder is not `Enhancement/`: that namespace would hide the component `Pit.Sim.Items.Enhancement` (`guidelines/structure.md`).
 
 - **Read:** `EnhancementReader` (one per open window) has its own `ItemsReader` for the character's bag and gear, and fills an `EnhancementSnapshot` in place from the item and the scroll the controller holds: the name, the level and its maximum, the chance (`EnhancementRules.CalculateSuccessChancePermille`, the rules singleton's one formula), the bonuses now and after the next level (`ItemModifiers.SumOf`, shared with the item tooltip, with `EnhancementGain.CalculateEnhancedModifier` for the enhanced part), the reason an attempt would be refused, as the simulation would refuse it, and the scrolls of the bag on offer. The result comes from the tick's `ItemEnhancedEvent` for the window's item, read only on a new tick; when a frame ran two ticks and missed it, the item tells: a higher level is a success, a gone instance a break.
 - **Draw:** `EnhancementView` draws when the version changed and writes only what differs; the scroll row's choices (`ScrollChoiceView`) are made on demand. A bonus row past `BonusRoom` grows the window downwards, its title kept in place.
