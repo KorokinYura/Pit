@@ -50,7 +50,7 @@ namespace Pit.UI.Common
         /// last line up to it and spills the rest into new lines of at most a stack. New lines go at the end; when they
         /// don't all fit the capacity, nothing is added.
         /// </summary>
-        public PickAdd Add(ulong key, in SlotItem seen, int count, long price, int stackSize = 0)
+        public PickAdd Add(ulong key, in SlotItem seen, int count, long worth, int stackSize = 0)
         {
             if (count <= 0)
             {
@@ -76,7 +76,7 @@ namespace Pit.UI.Common
             {
                 int units = stackSize <= 0 ? spill : Math.Min(spill, stackSize);
                 _lineOf[key] = _lines.Count;
-                _lines.Add(new PickLine(key, seen, units, price));
+                _lines.Add(new PickLine(key, seen, units, worth));
                 spill -= units;
             }
 

@@ -492,11 +492,11 @@ namespace Pit.Tests.UI.Shop
         }
 
         /// <summary>
-        /// UI review: a refused deal's reason comes back the next frame as a rejection in the same words; it is the same
-        /// message, so its time counts from the answer, not from the read-back.
+        /// A refused deal's reason comes back the next frame as a rejection in the same words; the village windows' one rule
+        /// for the same words said again (milestone review, M5: <see cref="WindowLine"/>) counts its time from the read-back.
         /// </summary>
         [Test]
-        public void Confirm_Refused_ReasonReadBackAsRejection_TimedFromTheAnswer()
+        public void Confirm_Refused_ReasonReadBackAsRejection_TimedFromTheReadBack()
         {
             var shop = _stage.OpenShop();
             _stage.RightClick(GoodOf(shop, "iron_sword"));
@@ -511,7 +511,9 @@ namespace Pit.Tests.UI.Shop
                 _stage.Refresh();
             }
 
-            Assert.That(shop.Message.text, Is.Empty, "gone RejectionSeconds after the answer");
+            Assert.That(shop.Message.text, Is.EqualTo("Not enough gold."), "the read-back a frame later said it again");
+            _stage.Refresh();
+            Assert.That(shop.Message.text, Is.Empty, "gone RejectionSeconds after the read-back");
         }
 
         /// <summary>Review Focus 2 for M4c: the answer is kept state, so a frame that ran several ticks still settles it.</summary>

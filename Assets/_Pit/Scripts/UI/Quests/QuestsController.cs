@@ -10,7 +10,6 @@ using Pit.Sim.Quests;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
-using UnityEngine;
 
 namespace Pit.UI.Quests
 {
@@ -36,20 +35,17 @@ namespace Pit.UI.Quests
         private readonly IQuestCommandSender _sender;
         private readonly Rejections _rejections;
         private readonly ContentAssetIndex _assets;
-        private readonly UiConfig _config;
         private readonly ConfirmDialog _confirm;
         private readonly ItemCard _card;
         private readonly TickHold<ContentId> _hold;
+        private readonly WindowLine _line;
+        private readonly OwnReasons _own = new OwnReasons(QuestRefusals.Unknown, QuestRefusals.Taken, QuestRefusals.Completed, QuestRefusals.NeedsQuest,
+            QuestRefusals.LogFull, QuestRefusals.NotTaken, QuestRefusals.NotFinished);
         // The orders whose tick has not been decided yet.
         private readonly List<(ContentId Quest, bool IsClaim)> _waiting = new List<(ContentId Quest, bool IsClaim)>();
         // In QuestsTab's order: the quest chosen on each tab; none for the first row.
-        private readonly ContentId[] _chosen = new ContentId[3];
+        private readonly ContentId[] _chosen = new ContentId[Enum.GetValues(typeof(QuestsTab)).Length];
         private readonly List<CardSlot> _rewardSlots = new List<CardSlot>();
-        // The window's line, when it was said and whether it is a claim's.
-        private string _message = "";
-        private float _messageAt;
-        private bool _isMessageSuccess;
-        private float _now;
         private bool _isClosed;
 
         public QuestsController(QuestsView view, QuestsReader reader, TickClock clock, IQuestCommandSender sender, Rejections rejections, ContentAssetIndex assets, UiConfig config, ConfirmDialog confirm, ItemCard card)
@@ -59,10 +55,10 @@ namespace Pit.UI.Quests
             _sender = sender;
             _rejections = rejections;
             _assets = assets;
-            _config = config;
             _confirm = confirm;
             _card = card;
             _hold = new TickHold<ContentId>(clock);
+            _line = new WindowLine(config);
             view.TabClicked = ShowTab;
             view.RowClicked = Choose;
             view.TakeClicked = TakeChosen;
@@ -81,7 +77,7 @@ namespace Pit.UI.Quests
 
         public void Refresh(float now)
         {
-            _now = now;
+            _line.Advance(now);
             Frame();
         }
 
@@ -112,11 +108,6 @@ namespace Pit.UI.Quests
         {
             var read = _reader.Snapshot.Value;
             Decide(read);
-            if (_message.Length > 0 && _now - _messageAt >= _config.RejectionSeconds)
-            {
-                _message = "";
-            }
-
             var rows = RowsOf(read, _view.Tab);
             int chosen = IndexOfChosen(read, rows);
             var row = chosen >= 0 ? rows[chosen] : default;
@@ -127,7 +118,7 @@ namespace Pit.UI.Quests
             _view.DrawList(rows, read.Quests, id, version);
             _view.DrawDetails(read.Quests, chosen >= 0 ? row.Quest : -1, row, version);
             DrawButtons(chosen >= 0, id, row.State);
-            _view.DrawMessage(_message, _isMessageSuccess);
+            _view.DrawMessage(_line.Text, _line.IsSuccess);
         }
 
         private void DrawButtons(bool hasQuest, ContentId id, QuestState state)
@@ -159,42 +150,14 @@ namespace Pit.UI.Quests
                 bool isTaken = IndexOf(read.Taken, read, quest) >= 0;
                 if (isClaim && !isTaken)
                 {
-                    Say($"Claimed: {_assets.QuestName(quest)}.", true);
+                    _line.Say($"Claimed: {_assets.QuestName(quest)}.", true);
                 }
                 else if (isClaim == isTaken)
                 {
                     // A take still not taken, a claim still taken.
-                    Say(OwnReason() ?? (isClaim ? NotClaimed : NotTaken), false);
+                    _line.Say(_own.NewestIn(_rejections.Reasons) ?? (isClaim ? NotClaimed : NotTaken), false);
                 }
             }
-        }
-
-        /// <summary>The newest of the quest systems' words among the tick's rejections; null for none (another order's only).</summary>
-        private string? OwnReason()
-        {
-            var reasons = _rejections.Reasons;
-            for (int i = reasons.Count - 1; i >= 0; i--)
-            {
-                if (IsQuestRefusal(reasons[i]))
-                {
-                    return reasons[i];
-                }
-            }
-
-            return null;
-        }
-
-        private bool IsQuestRefusal(string reason)
-        {
-            return reason == QuestRefusals.Unknown || reason == QuestRefusals.Taken || reason == QuestRefusals.Completed || reason == QuestRefusals.NeedsQuest
-                || reason == QuestRefusals.LogFull || reason == QuestRefusals.NotTaken || reason == QuestRefusals.NotFinished;
-        }
-
-        private void Say(string message, bool isSuccess)
-        {
-            _message = message;
-            _messageAt = _now;
-            _isMessageSuccess = isSuccess;
         }
 
         private void Choose(ContentId quest)
@@ -271,7 +234,7 @@ namespace Pit.UI.Quests
 
             while (_rewardSlots.Count < _view.Rewards.Count)
             {
-                _rewardSlots.Add(new CardSlot(this, _view.Rewards[_rewardSlots.Count].Slot));
+                _rewardSlots.Add(new CardSlot(_view.Rewards[_rewardSlots.Count].Slot, _card, () => _isClosed));
             }
 
             _rewardSlots[reward].ToggleCard();
@@ -336,39 +299,6 @@ namespace Pit.UI.Quests
             }
 
             return -1;
-        }
-
-        /// <summary>A reward row's slot as the card sees it: whatever item it shows now, with no padlock.</summary>
-        private sealed class CardSlot : ICardSlot
-        {
-            private readonly QuestsController _window;
-            private readonly ItemSlotView _view;
-
-            public CardSlot(QuestsController window, ItemSlotView view)
-            {
-                _window = window;
-                _view = view;
-            }
-
-            public RectTransform Rect => _view.Rect;
-
-            public ShownItem Item => _window._isClosed ? default : _view.Item;
-
-            public bool CanLock => false;
-
-            public string ShiftTarget => "";
-
-            public void ToggleLock()
-            {
-            }
-
-            public void ToggleCard()
-            {
-                if (!_view.Item.IsNone)
-                {
-                    _window._card.Toggle(this);
-                }
-            }
         }
     }
 }

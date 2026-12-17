@@ -10,7 +10,6 @@ using Pit.Sim.Crafting;
 using Pit.UI.Common;
 using Pit.UI.Windowing;
 using Unity.Entities;
-using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace Pit.UI.Forge
@@ -46,6 +45,8 @@ namespace Pit.UI.Forge
         private readonly DismantlePage _dismantle;
         private readonly ConfirmDialog _confirm;
         private readonly TickHold<ContentId> _hold;
+        private readonly WindowLine _line;
+        private readonly OwnReasons _own = new OwnReasons(CraftRefusals.Unknown, CraftRefusals.InvalidCount, CraftRefusals.NotEnough);
         private readonly List<CardSlot> _goodSlots = new List<CardSlot>();
         private readonly List<CardSlot> _lineSlots = new List<CardSlot>();
         // The shown recipes' indices in the read's recipes, and what they were made from.
@@ -67,11 +68,6 @@ namespace Pit.UI.Forge
         private ContentId _sent;
         private bool _isWaiting;
         private bool _isMadeNow;
-        // The window's line, when it was said and whether it is a made item's.
-        private string _message = "";
-        private float _messageAt;
-        private bool _isMessageSuccess;
-        private float _now;
         private bool _isClosed;
 
         public ForgeController(ForgeView view, ForgeReader reader, TickClock clock, ICraftCommandSender sender, Rejections rejections, ContentAssetIndex assets, ItemCategories categories, WatchedLocation watched, UiConfig config, ItemCard card, IWindowOpener windows, DismantlePage dismantle, ConfirmDialog confirm)
@@ -89,11 +85,12 @@ namespace Pit.UI.Forge
             _dismantle = dismantle;
             _confirm = confirm;
             _hold = new TickHold<ContentId>(clock);
-            _resultSlot = new CardSlot(this, view.Result);
+            _line = new WindowLine(config);
+            _resultSlot = new CardSlot(view.Result, card, IsClosed);
             _boxSlots = new CardSlot[view.Boxes.Length];
             for (int i = 0; i < _boxSlots.Length; i++)
             {
-                _boxSlots[i] = new CardSlot(this, view.Boxes[i].Slot);
+                _boxSlots[i] = new CardSlot(view.Boxes[i].Slot, card, IsClosed);
             }
 
             view.TabClicked = ShowTab;
@@ -115,12 +112,12 @@ namespace Pit.UI.Forge
             view.ShowTips(dismantle.GridTips, dismantle.ListTips);
             foreach (var slot in view.DismantleGrid.Views)
             {
-                _goodSlots.Add(new CardSlot(this, slot));
+                _goodSlots.Add(new CardSlot(slot, card, IsClosed));
             }
 
             foreach (var slot in view.DismantleList.Views)
             {
-                _lineSlots.Add(new CardSlot(this, slot));
+                _lineSlots.Add(new CardSlot(slot, card, IsClosed));
             }
 
             Frame();
@@ -143,7 +140,7 @@ namespace Pit.UI.Forge
                 return;
             }
 
-            _now = now;
+            _line.Advance(now);
             Frame();
         }
 
@@ -178,30 +175,21 @@ namespace Pit.UI.Forge
         {
             _reader.Read();
             _reader.ReadDismantle();
-            string refusal = _dismantle.Settle(_reader.DismantleAnswer);
-            if (refusal.Length > 0)
-            {
-                Say(refusal, false);
-            }
+            _line.Say(_dismantle.Settle(_reader.DismantleAnswer), false);
 
             bool isDismantle = _view.Tab == ForgeTab.Dismantle;
             if (isDismantle && _dismantle.Read())
             {
-                Say(ListTexts.Dropped, false);
+                _line.Say(ListTexts.Dropped, false);
             }
 
             _isMadeNow = _reader.TryFindCrafted(out var made);
             if (_isMadeNow)
             {
-                Say($"Made: {made.Count} x {_assets.ItemName(made.ItemId)}.", true);
+                _line.Say($"Made: {made.Count} x {_assets.ItemName(made.ItemId)}.", true);
             }
 
             Decide();
-            if (_message.Length > 0 && _now - _messageAt >= _config.RejectionSeconds)
-            {
-                _message = "";
-            }
-
             var read = _reader.Snapshot.Value;
             uint version = _reader.Snapshot.Version;
             if (version != _shownRead || _category != _shownCategory || !ReferenceEquals(_search, _shownSearch))
@@ -236,7 +224,7 @@ namespace Pit.UI.Forge
                 _dismantle.Draw();
             }
 
-            _view.DrawMessage(_message, _isMessageSuccess);
+            _view.DrawMessage(_line.Text, _line.IsSuccess);
         }
 
         /// <summary>The recipes the category and the search show, in the catalog's order.</summary>
@@ -295,38 +283,7 @@ namespace Pit.UI.Forge
                 return;
             }
 
-            string? reason = OwnReason();
-            if (reason != null)
-            {
-                Say(reason, false);
-            }
-        }
-
-        /// <summary>The newest of the craft system's words among the tick's rejections; null for none.</summary>
-        private string? OwnReason()
-        {
-            var reasons = _rejections.Reasons;
-            for (int i = reasons.Count - 1; i >= 0; i--)
-            {
-                if (IsCraftRefusal(reasons[i]))
-                {
-                    return reasons[i];
-                }
-            }
-
-            return null;
-        }
-
-        private bool IsCraftRefusal(string reason)
-        {
-            return reason == CraftRefusals.Unknown || reason == CraftRefusals.InvalidCount || reason == CraftRefusals.NotEnough;
-        }
-
-        private void Say(string message, bool isSuccess)
-        {
-            _message = message;
-            _messageAt = _now;
-            _isMessageSuccess = isSuccess;
+            _line.Say(_own.NewestIn(_rejections.Reasons) ?? "", false);
         }
 
         /// <summary>The chosen recipe's index; the first shown when it is not shown or none was chosen; -1 for none shown.</summary>
@@ -471,8 +428,8 @@ namespace Pit.UI.Forge
             string why = _dismantle.Pick(view);
             if (why.Length > 0)
             {
-                Say(why, false);
-                _view.DrawMessage(_message, _isMessageSuccess);
+                _line.Say(why, false);
+                _view.DrawMessage(_line.Text, _line.IsSuccess);
             }
 
             if (list.Version != version && list.Touched >= 0)
@@ -539,37 +496,9 @@ namespace Pit.UI.Forge
             }
         }
 
-        /// <summary>A slot of the details as the card sees it: whatever item it shows now, with no padlock.</summary>
-        private sealed class CardSlot : ICardSlot
+        private bool IsClosed()
         {
-            private readonly ForgeController _window;
-            private readonly ItemSlotView _view;
-
-            public CardSlot(ForgeController window, ItemSlotView view)
-            {
-                _window = window;
-                _view = view;
-            }
-
-            public RectTransform Rect => _view.Rect;
-
-            public ShownItem Item => _window._isClosed ? default : _view.Item;
-
-            public bool CanLock => false;
-
-            public string ShiftTarget => "";
-
-            public void ToggleLock()
-            {
-            }
-
-            public void ToggleCard()
-            {
-                if (!_view.Item.IsNone)
-                {
-                    _window._card.Toggle(this);
-                }
-            }
+            return _isClosed;
         }
     }
 }

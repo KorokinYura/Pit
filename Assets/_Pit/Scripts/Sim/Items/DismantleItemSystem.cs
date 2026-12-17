@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
@@ -23,6 +24,7 @@ namespace Pit.Sim.Items
     public partial struct DismantleItemSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityArchetype _eventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
@@ -33,6 +35,11 @@ namespace Pit.Sim.Items
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<SharedStash>();
             state.RequireForUpdate<ShopDealAnswers>();
+            // An event entity is created with its whole archetype: one structural change instead of three.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[0] = ComponentType.ReadWrite<ItemDismantledEvent>();
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            _eventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -55,6 +62,7 @@ namespace Pit.Sim.Items
                 Seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), equipment, stashes, members, groups),
                 Containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), equipment, stashes, members, groups),
                 Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
+                EventArchetype = _eventArchetype,
             };
             ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -126,6 +134,7 @@ namespace Pit.Sim.Items
             public ItemContainers Seen;
             public ItemContainers Containers;
             public ItemContainerRef Stash;
+            public EntityArchetype EventArchetype;
 
             public bool CanDismantle(NativeArray<DismantleRequestLine> lines, out FixedString128Bytes reason)
             {
@@ -196,9 +205,8 @@ namespace Pit.Sim.Items
                         commands.DestroyEntity(line.Instance);
                     }
 
-                    var message = commands.CreateEntity();
-                    commands.AddComponent(message, new ItemDismantledEvent { ItemId = line.ItemId, CrystalItemId = CrystalItemId, CrystalCount = crystals });
-                    commands.AddComponent<SimEvent>(message);
+                    var message = commands.CreateEntity(EventArchetype);
+                    commands.SetComponent(message, new ItemDismantledEvent { ItemId = line.ItemId, CrystalItemId = CrystalItemId, CrystalCount = crystals });
                 }
 
                 Containers.GetInventory(Stash, Content).TryAdd(CrystalItemId, total);

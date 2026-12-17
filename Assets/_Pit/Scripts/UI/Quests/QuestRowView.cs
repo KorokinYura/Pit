@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.UI.Common;
+using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Pit.UI.Quests
     /// in its tooltip, in the ready color while the quest can be claimed, else the chosen row's or the text color; the mark
     /// at its right while ready. It draws only what changed.
     /// </summary>
-    public sealed class QuestRowView : MonoBehaviour
+    public sealed class QuestRowView : MonoBehaviour, IViewReset
     {
         [Tooltip("The row's background; Plain row, Chosen row_selected, highlighted row_hover; no navigation.")]
         public ChoiceButton Button = null!;

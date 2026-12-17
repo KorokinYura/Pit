@@ -1,5 +1,6 @@
 using Pit.Sim.Content;
 using Pit.UI.Common;
+using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -11,7 +12,7 @@ namespace Pit.UI.Forge
     /// tooltip), in the chosen row's color when chosen, dimmed while the stash can't make it once. It draws only what
     /// changed.
     /// </summary>
-    public sealed class RecipeRowView : MonoBehaviour
+    public sealed class RecipeRowView : MonoBehaviour, IViewReset
     {
         [Tooltip("The row's background; Plain row, Chosen row_selected, highlighted row_hover; no navigation.")]
         public ChoiceButton Button = null!;

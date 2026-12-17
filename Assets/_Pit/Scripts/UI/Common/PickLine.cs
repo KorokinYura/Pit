@@ -2,15 +2,15 @@ using Pit.Presentation.Items;
 
 namespace Pit.UI.Common
 {
-    /// <summary>One line of a pick list: what was listed, as it was seen then, how many, and the price of one.</summary>
+    /// <summary>One line of a pick list: what was listed, as it was seen then, how many, and what one is worth to its page.</summary>
     public readonly struct PickLine
     {
-        public PickLine(ulong key, in SlotItem seen, int count, long price)
+        public PickLine(ulong key, in SlotItem seen, int count, long worth)
         {
             Key = key;
             Seen = seen;
             Count = count;
-            Price = price;
+            Worth = worth;
         }
 
         /// <summary>The shop's Buy: the good's ContentId value; Sell and Dismantle: the stash slot; Buyback: the sale's id.</summary>
@@ -26,11 +26,11 @@ namespace Pit.UI.Common
         /// back for <c>EconomyRules</c>'s formulas); Buyback the sale's whole price, a long; Dismantle the crystals one
         /// gives. One field for the list's one line type.
         /// </summary>
-        public long Price { get; }
+        public long Worth { get; }
 
         public PickLine WithCount(int count)
         {
-            return new PickLine(Key, Seen, count, Price);
+            return new PickLine(Key, Seen, count, Worth);
         }
     }
 }

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 using Pit.Presentation;
 using Pit.Presentation.Items;
@@ -119,21 +118,18 @@ namespace Pit.UI.Forge
         [Tooltip("Clears the list.")]
         public TextButton DismantleReset = null!;
 
-        private readonly List<RecipeRowView> _rows = new List<RecipeRowView>();
         private readonly StringBuilder _text = new StringBuilder(48);
         private readonly TipForward _gridTips = new TipForward();
         private readonly TipForward _listTips = new TipForward();
         private PickListView _list = null!;
+        private RowList<RecipeRowView> _recipes = null!;
+        private TabStrip _tabs = null!;
         private ItemCategory[] _categories = Array.Empty<ItemCategory>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
         private Tooltip _tooltip = null!;
         // What was drawn last; -1, nulls and 0 for nothing since the view was made or forgotten.
         private int _chosenFilter = -1;
-        private uint _listVersion;
-        private int _listCount = -1;
-        private int _firstRow = -1;
-        private ContentId _listChosen;
         private RecipeFacts? _detailsRecipe;
         private bool? _isDetailsShown;
         private int _detailsCount = -1;
@@ -158,7 +154,7 @@ namespace Pit.UI.Forge
         public ContentId Chosen => _detailsRecipe?.Id ?? default;
 
         /// <summary>The list's row views, made once; those past the shown recipes are hidden.</summary>
-        public IReadOnlyList<RecipeRowView> Rows => _rows;
+        public IReadOnlyList<RecipeRowView> Rows => _recipes.Rows;
 
         /// <summary>The category tabs' categories, in their order.</summary>
         public IReadOnlyList<ItemCategory> Categories => _categories;
@@ -202,22 +198,28 @@ namespace Pit.UI.Forge
         public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _config = config;
+            _tabs = new TabStrip(Tabs, TabLabels, config);
             _assets = assets;
             _tooltip = tooltip;
             // No recipe makes a trophy, so the forge has no Other tab.
-            _categories = categories.Row.Where(category => category != ItemCategory.Other).ToArray();
+            var shown = new List<ItemCategory>();
+            foreach (var category in categories.Row)
+            {
+                if (category != ItemCategory.Other)
+                {
+                    shown.Add(category);
+                }
+            }
+
+            _categories = shown.ToArray();
             TitleTip.Attach(tooltip);
             Frame.SetTitle(Title);
-            RowTemplate.gameObject.SetActive(false);
-            for (int i = 0; i < config.RecipeRows; i++)
+            _recipes = new RowList<RecipeRowView>(ListScroll, RowTemplate, Pitch);
+            _recipes.Attach(config.RecipeRows, row =>
             {
-                var row = Instantiate(RowTemplate, RowTemplate.transform.parent, false);
-                row.name = $"Row{i}";
                 row.Attach(config, tooltip);
                 row.Button.onClick.AddListener(() => RowClicked?.Invoke(row.Recipe));
-                row.gameObject.SetActive(false);
-                _rows.Add(row);
-            }
+            });
 
             for (int i = 0; i < Tabs.Length; i++)
             {
@@ -300,12 +302,7 @@ namespace Pit.UI.Forge
             MaxClicked = null;
             ResetClicked = null;
             MakeClicked = null;
-            foreach (var row in _rows)
-            {
-                row.Forget();
-                row.gameObject.SetActive(false);
-            }
-
+            _recipes.Forget();
             Search.Forget();
             Count.Forget();
             Result.Forget();
@@ -316,10 +313,6 @@ namespace Pit.UI.Forge
             }
 
             _chosenFilter = -1;
-            _listVersion = 0;
-            _listCount = -1;
-            _firstRow = -1;
-            _listChosen = default;
             _detailsRecipe = null;
             _isDetailsShown = null;
             _detailsCount = -1;
@@ -449,8 +442,7 @@ namespace Pit.UI.Forge
         /// <summary>The list from its top, as a new category or search shows it.</summary>
         public void RewindList()
         {
-            ListScroll.Rewind();
-            _firstRow = -1;
+            _recipes.Rewind();
         }
 
         /// <summary>The chosen category's tab chosen, each glyph's plain or chosen tint; written only when it changed.</summary>
@@ -480,60 +472,22 @@ namespace Pit.UI.Forge
         /// <param name="version">Moves whenever the shown rows or their runs changed.</param>
         public void DrawList(IReadOnlyList<int> shown, ForgeSnapshot read, ContentId chosen, uint version)
         {
-            int count = shown.Count;
-            var content = ListScroll.content;
-            if (!Mathf.Approximately(content.sizeDelta.y, count * Pitch))
-            {
-                content.sizeDelta = new Vector2(content.sizeDelta.x, count * Pitch);
-            }
-
-            int lastFirst = Math.Max(count - _rows.Count, 0);
-            int firstRow = Mathf.RoundToInt(content.anchoredPosition.y / Pitch);
-            if (firstRow > lastFirst || firstRow < 0)
-            {
-                firstRow = Math.Clamp(firstRow, 0, lastFirst);
-                ListScroll.StopMovement();
-                content.anchoredPosition = new Vector2(content.anchoredPosition.x, firstRow * Pitch);
-            }
-
-            if (count == _listCount && version == _listVersion && firstRow == _firstRow && chosen == _listChosen)
+            if (!_recipes.Place(shown.Count, version, chosen))
             {
                 return;
             }
 
-            _listCount = count;
-            _listVersion = version;
-            _firstRow = firstRow;
-            _listChosen = chosen;
-            for (int i = 0; i < _rows.Count; i++)
+            for (int i = 0; i < _recipes.Rows.Count; i++)
             {
-                int place = firstRow + i;
-                var view = _rows[i];
-                if (place >= count)
+                int place = _recipes.PlaceOf(i);
+                if (place < 0)
                 {
-                    if (view.gameObject.activeSelf)
-                    {
-                        view.gameObject.SetActive(false);
-                    }
-
                     continue;
-                }
-
-                var rect = (RectTransform)view.transform;
-                var position = new Vector2(rect.anchoredPosition.x, -place * Pitch);
-                if (rect.anchoredPosition != position)
-                {
-                    rect.anchoredPosition = position;
-                }
-
-                if (!view.gameObject.activeSelf)
-                {
-                    view.gameObject.SetActive(true);
                 }
 
                 int index = shown[place];
                 var recipe = read.Recipes[index];
-                view.Show(recipe.Id, _assets.ItemIcon(recipe.Result), _assets.ItemName(recipe.Result), read.Runs[index] < 1, recipe.Id == chosen);
+                _recipes.Rows[i].Show(recipe.Id, _assets.ItemIcon(recipe.Result), _assets.ItemName(recipe.Result), read.Runs[index] < 1, recipe.Id == chosen);
             }
         }
 
@@ -662,16 +616,7 @@ namespace Pit.UI.Forge
             Tab = tab;
             CraftPage.SetActive(tab == ForgeTab.Craft);
             DismantlePage.SetActive(tab == ForgeTab.Dismantle);
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                bool isChosen = i == (int)tab;
-                Tabs[i].Choose(isChosen);
-                TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the panel under it; the others stand on its edge, higher.
-                var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
-
+            _tabs.Choose((int)tab);
             RewindList();
             DismantleGrid.Rewind();
             DismantleList.Rewind();

@@ -49,7 +49,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += Rules.CalculateBuyPrice((int)line.Price, line.Count);
+                    total += Rules.CalculateBuyPrice((int)line.Worth, line.Count);
                 }
 
                 return total;
@@ -138,7 +138,7 @@ namespace Pit.UI.Shop
 
         protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Price, line.Count));
+            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Worth, line.Count));
         }
 
         /// <summary>

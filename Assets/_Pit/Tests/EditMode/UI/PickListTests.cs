@@ -27,7 +27,7 @@ namespace Pit.Tests.UI
             Assert.That(list.Lines, Has.Count.EqualTo(1));
             Assert.That(list.Lines[0].Key, Is.EqualTo(3UL));
             Assert.That(list.Lines[0].Count, Is.EqualTo(6));
-            Assert.That(list.Lines[0].Price, Is.EqualTo(4L));
+            Assert.That(list.Lines[0].Worth, Is.EqualTo(4L));
             Assert.That(list.Lines[0].Seen, Is.EqualTo(_tail));
         }
 

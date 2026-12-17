@@ -35,7 +35,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += line.Price;
+                    total += line.Worth;
                 }
 
                 return total;
@@ -158,7 +158,7 @@ namespace Pit.UI.Shop
 
         protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.SaleLine(text, line.Seen.Id, line.Count, line.Price);
+            Tips.SaleLine(text, line.Seen.Id, line.Count, line.Worth);
         }
 
         private int IndexOf(IReadOnlyList<Sale> sales, ulong saleId)

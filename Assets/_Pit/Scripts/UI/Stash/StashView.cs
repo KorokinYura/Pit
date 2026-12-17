@@ -43,7 +43,7 @@ namespace Pit.UI.Stash
 
         // The stash slot each slot view shows; -1 for none.
         private int[] _shown = Array.Empty<int>();
-        private UiConfig _config = null!;
+        private TabStrip _sorts = null!;
         private SlotGrid _grid = null!;
         // What was drawn last.
         private int _drawnCount = -1;
@@ -61,7 +61,7 @@ namespace Pit.UI.Stash
         /// <summary>Once, when the view is made: the slots of the rows it shows.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
-            _config = config;
+            _sorts = new TabStrip(SortButtons, SortLabels, config);
             _grid = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
             _grid.Attach(config.StashColumns, config.StashRows, (slot, _) => slot.Attach(config, looks, tooltip, itemTooltip, ItemPlace.Stash));
             _shown = new int[_grid.ViewCount];
@@ -108,14 +108,7 @@ namespace Pit.UI.Stash
         /// <summary>Shows a sort as the chosen one.</summary>
         public void ShowSort(StashSort sort)
         {
-            for (int i = 0; i < SortButtons.Length; i++)
-            {
-                bool isChosen = i == (int)sort;
-                SortButtons[i].Choose(isChosen);
-                SortLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                var rect = (RectTransform)SortButtons[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
+            _sorts.Choose((int)sort);
         }
 
         /// <summary>The window's line; empty for none.</summary>

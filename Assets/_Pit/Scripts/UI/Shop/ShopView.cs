@@ -86,6 +86,7 @@ namespace Pit.UI.Shop
         private readonly TipForward _listTips = new TipForward();
         private PickListView _list = null!;
         private UiConfig _config = null!;
+        private TabStrip _tabs = null!;
         private Tooltip _tooltip = null!;
         // What was written last; a reference compare for the strings, which are kept ones.
         private string _empty = "";
@@ -141,6 +142,7 @@ namespace Pit.UI.Shop
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _config = config;
+            _tabs = new TabStrip(Tabs, TabLabels, config);
             _tooltip = tooltip;
             _categories = categories.Row;
             Goods = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
@@ -424,15 +426,7 @@ namespace Pit.UI.Shop
             Tab = tab;
             Into.gameObject.SetActive(tab == ShopTab.Buy);
             Search.gameObject.SetActive(tab != ShopTab.Buyback);
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                bool isChosen = i == (int)tab;
-                Tabs[i].Choose(isChosen);
-                TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the panel under it; the others stand on its edge, higher.
-                var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
+            _tabs.Choose((int)tab);
 
             Goods.Rewind();
             List.Rewind();

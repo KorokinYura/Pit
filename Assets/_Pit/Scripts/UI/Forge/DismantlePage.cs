@@ -23,7 +23,6 @@ namespace Pit.UI.Forge
         /// <summary>The Dismantle button's tooltip while the list waits for its deal's answer.</summary>
         public const string Waiting = "Waiting for the forge's answer.";
         private const string NothingToDismantle = "Nothing to dismantle.";
-        private const string Enhanced = "Enhanced items lose their levels.";
 
         private readonly ForgeView _view;
         private readonly ForgeReader _reader;
@@ -32,7 +31,9 @@ namespace Pit.UI.Forge
         private readonly DismantleTips _tips;
         private readonly IItemCommandSender _sender;
         private readonly List<DismantleRequestLine> _lines = new List<DismantleRequestLine>();
-        private readonly StringBuilder _question = new StringBuilder(96);
+        private readonly DismantleQuestion _question = new DismantleQuestion();
+        // The words the dismantle deal system refuses with.
+        private readonly OwnReasons _own = new OwnReasons(ShopRefusals.Empty, ShopRefusals.SlotTwice, ItemRefusals.SlotChanged, ItemRefusals.NotDismantlable, ItemRefusals.Locked);
         // The deal it waits for; 0, which no sent deal has, for none.
         private ulong _dealId;
 
@@ -78,7 +79,7 @@ namespace Pit.UI.Forge
                 var lines = List.Lines;
                 for (int i = 0; i < lines.Count; i++)
                 {
-                    total += lines[i].Price;
+                    total += lines[i].Worth;
                 }
 
                 return total;
@@ -180,18 +181,7 @@ namespace Pit.UI.Forge
         /// <summary>"Dismantle 3 items into 12 crystals?", and that enhanced items lose their levels when one is listed.</summary>
         public string Question()
         {
-            int count = List.Lines.Count;
-            long crystals = Crystals;
-            var number = default(NumberText);
-            _question.Clear().Append("Dismantle ");
-            number.AppendGrouped(_question, count).Append(count == 1 ? " item into " : " items into ");
-            number.AppendGrouped(_question, crystals).Append(crystals == 1 ? " crystal?" : " crystals?");
-            if (HasEnhanced())
-            {
-                _question.Append('\n').Append(Enhanced);
-            }
-
-            return _question.ToString();
+            return _question.Of(List.Lines.Count, Crystals, HasEnhanced());
         }
 
         /// <summary>Sends the list as one deal, each line naming its slot, its item and its instance, and waits for the answer.</summary>
@@ -233,7 +223,7 @@ namespace Pit.UI.Forge
 
             // A refusal's reason: the one string an answer makes.
             string reason = answer.Reason.ToString();
-            return IsDismantleRefusal(reason) ? reason : "";
+            return _own.Has(reason) ? reason : "";
         }
 
         /// <summary>The window closed: the list empty, no wait.</summary>
@@ -241,13 +231,6 @@ namespace Pit.UI.Forge
         {
             List.Clear();
             _dealId = 0;
-        }
-
-        /// <summary>The words the dismantle deal system refuses with (decision 38's pattern: a window says its own system's).</summary>
-        private bool IsDismantleRefusal(string reason)
-        {
-            return reason == ShopRefusals.Empty || reason == ShopRefusals.SlotTwice || reason == ItemRefusals.SlotChanged
-                || reason == ItemRefusals.NotDismantlable || reason == ItemRefusals.Locked;
         }
 
         private bool HasEnhanced()
@@ -347,7 +330,7 @@ namespace Pit.UI.Forge
             if (line >= 0 && line < List.Lines.Count)
             {
                 var listed = List.Lines[line];
-                _tips.Line(text, listed.Seen.Id, (int)listed.Price);
+                _tips.Line(text, listed.Seen.Id, (int)listed.Worth);
             }
         }
     }

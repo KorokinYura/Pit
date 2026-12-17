@@ -18,7 +18,7 @@ namespace Pit.UI.Forge
     /// when the stash's counts were (<see cref="StashCounts.Version"/>), so a steady frame costs a few version reads and
     /// allocates nothing. A made item is read once per tick, from the newest tick's <see cref="ItemCraftedEvent"/>s. For the
     /// Dismantle tab it keeps the simulation's own <see cref="DismantleRule"/>, made again when the content or the economy's
-    /// crystal fields changed, and the dismantle deal's kept answer, read every frame (decision 42).
+    /// rules changed, and the dismantle deal's kept answer, read every frame (decision 42).
     /// </summary>
     public sealed class ForgeReader
     {
@@ -93,8 +93,8 @@ namespace Pit.UI.Forge
         }
 
         /// <summary>
-        /// Every frame, whichever tab is shown: the dismantle deal's answer, and the rule made again when the content or the
-        /// economy's crystal fields changed. Without either, the rule stays as it was.
+        /// Every frame, whichever tab is shown: the dismantle deal's answer, and the rule made again when the content or any
+        /// field of the economy's rules changed (the rule keeps the whole value). Without either, the rule stays as it was.
         /// </summary>
         public void ReadDismantle()
         {
@@ -108,7 +108,7 @@ namespace Pit.UI.Forge
                 return;
             }
 
-            if (_hasDismantle && content.Blob == _dismantleContent && economy.CrystalItemId == _dismantleEconomy.CrystalItemId && economy.CrystalValue == _dismantleEconomy.CrystalValue)
+            if (_hasDismantle && content.Blob == _dismantleContent && economy.Equals(_dismantleEconomy))
             {
                 return;
             }

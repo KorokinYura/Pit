@@ -50,11 +50,11 @@ namespace Pit.UI.Quests
         [Tooltip("The details' column; it scrolls by whole lines (its step is LineHeight).")]
         public PixelScroll DetailsScroll = null!;
         [Tooltip("A line of the details' column, in canvas units (manifest quests.details.scroll.step).")]
-        public float LineHeight = 12f;
+        public float LineHeight;
         [Tooltip("A text's rect starts this far above its line and ends this far below it, as a pixel text's (16 px over a 12 px line).")]
-        public float TextLift = 2f;
+        public float TextLift;
         [Tooltip("Between the cut name and 'Repeatable' on line 0 (manifest quests.details.column's name).")]
-        public float RepeatableGap = 8f;
+        public float RepeatableGap;
         [Tooltip("Line 0: the quest's name, cut with an ellipsis before 'Repeatable'.")]
         public TMP_Text QuestName = null!;
         [Tooltip("Line 0, right aligned: only a repeatable quest.")]
@@ -81,11 +81,12 @@ namespace Pit.UI.Quests
 
         // In QuestsTab's order.
         private readonly string[] _emptyTexts = { "No quests taken.", "No quests to take.", "No quests completed yet." };
-        private readonly List<QuestRowView> _rows = new List<QuestRowView>();
         private readonly List<ObjectiveLineView> _lines = new List<ObjectiveLineView>();
         private readonly List<RewardRowView> _rewards = new List<RewardRowView>();
         private readonly StringBuilder _text = new StringBuilder(64);
         private UiConfig _config = null!;
+        private TabStrip _tabs = null!;
+        private RowList<QuestRowView> _list = null!;
         private ContentAssetIndex _assets = null!;
         private QuestLines _questLines = null!;
         private SlotLooks _looks = null!;
@@ -96,10 +97,6 @@ namespace Pit.UI.Quests
         // What was drawn last; -1 and nulls for nothing since the view was made or forgotten.
         private int _taken = -1;
         private int _max = -1;
-        private uint _listVersion;
-        private int _listCount = -1;
-        private int _firstRow = -1;
-        private ContentId _listChosen;
         private uint _detailsVersion;
         private int _detailsQuest = -1;
         private QuestsTab _detailsTab;
@@ -121,7 +118,7 @@ namespace Pit.UI.Quests
         public ContentId Chosen { get; private set; }
 
         /// <summary>The list's row views, made once; those past the tab's quests are hidden.</summary>
-        public IReadOnlyList<QuestRowView> Rows => _rows;
+        public IReadOnlyList<QuestRowView> Rows => _list.Rows;
 
         /// <summary>Every objective line made so far; those past the quest's objectives are hidden.</summary>
         public IReadOnlyList<ObjectiveLineView> Lines => _lines;
@@ -146,6 +143,7 @@ namespace Pit.UI.Quests
         public void Attach(UiConfig config, ContentAssetIndex assets, QuestLines questLines, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip)
         {
             _config = config;
+            _tabs = new TabStrip(Tabs, TabLabels, config);
             _assets = assets;
             _questLines = questLines;
             _looks = looks;
@@ -153,18 +151,14 @@ namespace Pit.UI.Quests
             _itemTooltip = itemTooltip;
             TitleTip.Attach(tooltip);
             Frame.SetTitle(Title);
-            RowTemplate.gameObject.SetActive(false);
             LineTemplate.gameObject.SetActive(false);
             RewardTemplate.gameObject.SetActive(false);
-            for (int i = 0; i < config.QuestRows; i++)
+            _list = new RowList<QuestRowView>(ListScroll, RowTemplate, Pitch);
+            _list.Attach(config.QuestRows, row =>
             {
-                var row = Instantiate(RowTemplate, RowTemplate.transform.parent, false);
-                row.name = $"Row{i}";
                 row.Attach(config, tooltip);
                 row.Button.onClick.AddListener(() => RowClicked?.Invoke(row.Quest));
-                row.gameObject.SetActive(false);
-                _rows.Add(row);
-            }
+            });
 
             for (int i = 0; i < Tabs.Length; i++)
             {
@@ -207,12 +201,7 @@ namespace Pit.UI.Quests
             AbandonClicked = null;
             TakeClicked = null;
             RewardClicked = null;
-            foreach (var row in _rows)
-            {
-                row.Forget();
-                row.gameObject.SetActive(false);
-            }
-
+            _list.Forget();
             foreach (var reward in _rewards)
             {
                 reward.Slot.Forget();
@@ -220,10 +209,6 @@ namespace Pit.UI.Quests
 
             _taken = -1;
             _max = -1;
-            _listVersion = 0;
-            _listCount = -1;
-            _firstRow = -1;
-            _listChosen = default;
             _detailsVersion = 0;
             _detailsQuest = -1;
             _isDetailsShown = null;
@@ -277,61 +262,23 @@ namespace Pit.UI.Quests
         /// </summary>
         public void DrawList(IReadOnlyList<QuestRow> rows, IReadOnlyList<QuestFacts> quests, ContentId chosen, uint version)
         {
-            int count = rows.Count;
-            var content = ListScroll.content;
-            if (!Mathf.Approximately(content.sizeDelta.y, count * Pitch))
-            {
-                content.sizeDelta = new Vector2(content.sizeDelta.x, count * Pitch);
-            }
-
-            int lastFirst = Math.Max(count - _rows.Count, 0);
-            int firstRow = Mathf.RoundToInt(content.anchoredPosition.y / Pitch);
-            if (firstRow > lastFirst || firstRow < 0)
-            {
-                firstRow = Math.Clamp(firstRow, 0, lastFirst);
-                ListScroll.StopMovement();
-                content.anchoredPosition = new Vector2(content.anchoredPosition.x, firstRow * Pitch);
-            }
-
-            DrawEmpty(count == 0 ? _emptyTexts[(int)Tab] : "");
-            if (count == _listCount && version == _listVersion && firstRow == _firstRow && chosen == _listChosen)
+            DrawEmpty(rows.Count == 0 ? _emptyTexts[(int)Tab] : "");
+            if (!_list.Place(rows.Count, version, chosen))
             {
                 return;
             }
 
-            _listCount = count;
-            _listVersion = version;
-            _firstRow = firstRow;
-            _listChosen = chosen;
-            for (int i = 0; i < _rows.Count; i++)
+            for (int i = 0; i < _list.Rows.Count; i++)
             {
-                int place = firstRow + i;
-                var view = _rows[i];
-                if (place >= count)
+                int place = _list.PlaceOf(i);
+                if (place < 0)
                 {
-                    if (view.gameObject.activeSelf)
-                    {
-                        view.gameObject.SetActive(false);
-                    }
-
                     continue;
-                }
-
-                var rect = (RectTransform)view.transform;
-                var position = new Vector2(rect.anchoredPosition.x, -place * Pitch);
-                if (rect.anchoredPosition != position)
-                {
-                    rect.anchoredPosition = position;
-                }
-
-                if (!view.gameObject.activeSelf)
-                {
-                    view.gameObject.SetActive(true);
                 }
 
                 var row = rows[place];
                 var id = quests[row.Quest].Id;
-                view.Show(id, _assets.QuestName(id), row.State == QuestState.Ready, id == chosen);
+                _list.Rows[i].Show(id, _assets.QuestName(id), row.State == QuestState.Ready, id == chosen);
             }
         }
 
@@ -608,19 +555,8 @@ namespace Pit.UI.Quests
         private void Present(QuestsTab tab)
         {
             Tab = tab;
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                bool isChosen = i == (int)tab;
-                Tabs[i].Choose(isChosen);
-                TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the panel under it; the others stand on its edge, higher.
-                var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
-
-            ListScroll.Rewind();
-            _firstRow = -1;
-            _listCount = -1;
+            _tabs.Choose((int)tab);
+            _list.Rewind();
             // The tooltip may be gone before this, with the scene.
             if (_tooltip != null && _tooltip.Hovered != null && (_tooltip.Hovered.IsChildOf(ListScroll.transform) || _tooltip.Hovered.IsChildOf(DetailsScroll.transform)))
             {

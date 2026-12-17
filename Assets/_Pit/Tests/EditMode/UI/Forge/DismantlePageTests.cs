@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
@@ -546,6 +547,29 @@ namespace Pit.Tests.UI.Forge
             }, Is.Not.AllocatingGCMemory(), "still");
         }
 
+        /// <summary>Milestone review (M5): the rule is made again when any field of the economy's rules changed, not only the crystal's.</summary>
+        [Test]
+        public void Rule_AnyEconomyFieldChanged_MadeAgain()
+        {
+            Open();
+            var reader = ((ForgeController)Windows.Open(WindowId.Forge)).Reader;
+            foreach (var field in typeof(EconomyRules).GetFields(BindingFlags.Public | BindingFlags.Instance))
+            {
+                uint version = reader.DismantleVersion;
+                object rules = Sim.GetSingleton<EconomyRules>();
+                field.SetValue(rules, Changed(field.GetValue(rules)));
+                Sim.SetSingleton((EconomyRules)rules);
+
+                Frame();
+
+                Assert.That(reader.DismantleVersion, Is.Not.EqualTo(version), field.Name);
+            }
+
+            uint steady = reader.DismantleVersion;
+            Frame();
+            Assert.That(reader.DismantleVersion, Is.EqualTo(steady), "unchanged rules: not made again");
+        }
+
         private ForgeView Open()
         {
             Frame();
@@ -668,6 +692,22 @@ namespace Pit.Tests.UI.Forge
         private ContentId[] Ids(params string[] keys)
         {
             return keys.Select(Id).ToArray();
+        }
+
+        private object Changed(object value)
+        {
+            switch (value)
+            {
+                case int number:
+                    return number + 1;
+                case long number:
+                    return number + 1;
+                case ContentId id:
+                    return new ContentId(id.Value + 1);
+                default:
+                    Assert.Fail($"A rules field of type {value.GetType().Name}: teach this test to change it.");
+                    return value;
+            }
         }
     }
 }

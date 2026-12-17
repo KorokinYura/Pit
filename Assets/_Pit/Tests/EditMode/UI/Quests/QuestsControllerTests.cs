@@ -17,6 +17,8 @@ using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI.Quests
@@ -539,6 +541,38 @@ namespace Pit.Tests.UI.Quests
             _stage.Click(again.Tabs[(int)QuestsTab.Available]);
             Frame();
             Assert.That(ChosenQuest(again), Is.EqualTo(ShownRows(again)[0].Quest), "no tab keeps a choice of the last opening");
+        }
+
+        /// <summary>
+        /// Milestone review (M5): with a quest taken, a steady frame of the open window (its read, the controller and the view)
+        /// allocates nothing, over frames and ticks.
+        /// </summary>
+        [Test]
+        public void Unchanged_NoAllocation()
+        {
+            Sim.TakeQuest("rat_hunt");
+            var view = OpenByButton();
+            Assert.That(ChosenQuest(view), Is.EqualTo(Id("rat_hunt")), "precondition: the taken quest shown");
+            Tick();
+            Tick();
+            var window = Windows.Open(WindowId.Quests);
+            var reader = _stage.Panel.Quests;
+            float now = 1000f;
+            window.Refresh(now += 0.05f);
+            window.Refresh(now += 0.05f);
+
+            for (int tick = 0; tick < 3; tick++)
+            {
+                Sim.Tick();
+                Assert.That(() =>
+                {
+                    for (int i = 0; i < 10; i++)
+                    {
+                        reader.Read();
+                        window.Refresh(now += 0.05f);
+                    }
+                }, Is.Not.AllocatingGCMemory(), $"steady after tick {tick}");
+            }
         }
 
         private QuestsView OpenOnBoard()

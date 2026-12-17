@@ -1,10 +1,11 @@
+using System;
 using Pit.Sim.Content;
 using Unity.Entities;
 
 namespace Pit.Sim.Economy
 {
     /// <summary>Gold and crystal balance: starting gold, hiring cost, sell price and crystal value (singleton).</summary>
-    public struct EconomyRules : IComponentData
+    public struct EconomyRules : IComponentData, IEquatable<EconomyRules>
     {
         public long StartingGold;
         public int HireCost;
@@ -51,6 +52,27 @@ namespace Pit.Sim.Economy
         public int CalculateDismantleYield(int price, int maxEnhancementLevel)
         {
             return maxEnhancementLevel > 0 ? CalculateCrystalYield(price) : 0;
+        }
+
+        /// <summary>
+        /// Every field, so a reader that keeps what it made from the rules (the shop's prices, the forge's dismantle rule)
+        /// makes it again whenever any changed; no boxing, which the struct's default Equals would do.
+        /// </summary>
+        public bool Equals(EconomyRules other)
+        {
+            return StartingGold == other.StartingGold && HireCost == other.HireCost && FreeHires == other.FreeHires
+                && SellPricePercent == other.SellPricePercent && CrystalItemId == other.CrystalItemId
+                && CrystalValue == other.CrystalValue && BuybackCapacity == other.BuybackCapacity;
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is EconomyRules other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(StartingGold, HireCost, FreeHires, SellPricePercent, CrystalItemId, CrystalValue, BuybackCapacity);
         }
     }
 }
