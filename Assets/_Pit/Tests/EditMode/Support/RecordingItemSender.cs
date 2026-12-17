@@ -1,5 +1,5 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Sim.Content;
@@ -18,6 +18,9 @@ namespace Pit.Tests.Support
         public List<Entity> Unloads { get; } = new List<Entity>();
 
         public List<SentEnhancement> Enhancements { get; } = new List<SentEnhancement>();
+
+        /// <summary>The lines of each dismantle deal sent, in order.</summary>
+        public List<DismantleRequestLine[]> Dismantles { get; } = new List<DismantleRequestLine[]>();
 
         public void MoveItem(ItemContainerRef from, int fromSlot, ContentId itemId, ItemContainerRef to, int toSlot, int count)
         {
@@ -40,9 +43,11 @@ namespace Pit.Tests.Support
             Enhancements.Add(new SentEnhancement(container, slot, itemId, instance, scrollContainer, scrollSlot, scrollItemId));
         }
 
-        public void DismantleItem(int stashSlot, ContentId itemId)
+        /// <summary>Returns the deal's number, counted from 1.</summary>
+        public ulong Dismantle(IReadOnlyList<DismantleRequestLine> lines)
         {
-            throw new NotSupportedException();
+            Dismantles.Add(lines.ToArray());
+            return (ulong)Dismantles.Count;
         }
     }
 }

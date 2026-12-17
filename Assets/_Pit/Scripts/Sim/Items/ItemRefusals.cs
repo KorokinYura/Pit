@@ -16,5 +16,11 @@ namespace Pit.Sim.Items
         public const string OffHandWeapon = "A weapon in the off hand needs the Dual wield skill.";
         /// <summary>HandOver.NotHere, and anything from the stash to a character out in a location.</summary>
         public const string NotHere = "Items reach a character out in a location only from a character close to it there.";
+        /// <summary>A dismantle line whose stash slot no longer holds the listed item and instance (the page drops such a line itself).</summary>
+        public const string SlotChanged = "Only the expected item in an unlocked stash slot can be dismantled.";
+        /// <summary>DismantleCheck.Locked.</summary>
+        public const string Locked = "Locked items can't be dismantled.";
+        /// <summary>DismantleCheck.NotDismantlable.</summary>
+        public const string NotDismantlable = "This item can't be dismantled.";
     }
 }

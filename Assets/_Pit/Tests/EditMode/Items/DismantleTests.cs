@@ -65,7 +65,7 @@ namespace Pit.Tests.Items
 
             sim.Dismantle(0, "iron_sword");
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be dismantled."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged));
             AssertItem(sim, sim.InventoryOf(hero), 0, "iron_sword", 1);
             AssertItem(sim, sim.EquipmentOf(hero), MainHand, "iron_sword", 1);
             Assert.That(StashLength(sim), Is.EqualTo(0));
@@ -167,11 +167,11 @@ namespace Pit.Tests.Items
             sim.Put(Stash(sim), 1, "great_axe", 1);
 
             sim.Dismantle(0, "iron_sword");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be dismantled."), "locked");
+            Assert.That(RejectionReason(sim), Is.EqualTo("Locked items can't be dismantled."), "locked");
             sim.Dismantle(2, "iron_sword");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be dismantled."), "empty");
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged), "empty");
             sim.Dismantle(1, "iron_sword");
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be dismantled."), "other item");
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged), "other item");
 
             AssertSlot(sim, 0, "iron_sword", 1);
             AssertSlot(sim, 1, "great_axe", 1);
@@ -183,8 +183,8 @@ namespace Pit.Tests.Items
             using var sim = StashWith("iron_sword");
             sim.Give(sim.Stash, "great_axe", 1);
 
-            RequestDismantle(sim, 1, "great_axe");
-            RequestDismantle(sim, 0, "iron_sword");
+            sim.DismantleDeal((1, "great_axe"));
+            sim.DismantleDeal((0, "iron_sword"));
             sim.Tick();
 
             Assert.That(Rejections(sim), Is.EqualTo(0));
@@ -197,29 +197,35 @@ namespace Pit.Tests.Items
         {
             using var sim = StashWith("iron_sword");
 
-            RequestDismantle(sim, 0, "iron_sword");
-            RequestDismantle(sim, 0, "iron_sword");
+            sim.DismantleDeal((0, "iron_sword"));
+            sim.DismantleDeal((0, "iron_sword"));
             sim.Tick();
 
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only the expected item in an unlocked stash slot can be dismantled."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged));
             Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(1));
             AssertSlot(sim, 0, "crystal", 3);
         }
 
+        /// <summary>
+        /// The line names the fresh item the player listed; the enhancement earlier in the tick made it another copy, so the
+        /// deal is refused and the new instance stays linked to its slot (no orphan).
+        /// </summary>
         [Test]
-        public void Dismantle_EnhancedThisTick_NoOrphanInstance()
+        public void Dismantle_EnhancedThisTick_Refused_NoOrphanInstance()
         {
             using var sim = StashWith("iron_sword");
             sim.Give(sim.Stash, "weapon_scroll", 1);
 
             sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new EnhanceItemRequest { Container = Stash(sim), Slot = 0, ItemId = new ContentId("iron_sword"), ScrollContainer = Stash(sim), ScrollSlot = 1, ScrollItemId = new ContentId("weapon_scroll") });
-            RequestDismantle(sim, 0, "iron_sword");
+            sim.DismantleDeal((0, "iron_sword"));
             sim.Tick();
 
             Assert.That(sim.GetSingleton<ItemEnhancedEvent>().Outcome, Is.EqualTo(EnhanceOutcome.Succeeded));
-            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(1));
-            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(0));
-            AssertSlot(sim, 0, "crystal", 3);
+            Assert.That(RejectionReason(sim), Is.EqualTo(ItemRefusals.SlotChanged));
+            Assert.That(sim.CountEntitiesWith<ItemDismantledEvent>(), Is.EqualTo(0));
+            Assert.That(sim.CountEntitiesWith<ItemInstance>(), Is.EqualTo(1));
+            Assert.That(sim.SeenStack(Stash(sim), 0).Instance, Is.Not.EqualTo(Entity.Null), "the new instance is in its slot");
+            AssertSlot(sim, 0, "iron_sword", 1);
         }
 
         /// <summary>A world after its first tick with one item in stash slot 0.</summary>
@@ -237,11 +243,6 @@ namespace Pit.Tests.Items
             }
 
             return sim;
-        }
-
-        private void RequestDismantle(SimTestWorld sim, int slot, string itemKey)
-        {
-            sim.EntityManager.AddComponentData(sim.EntityManager.CreateEntity(), new DismantleItemRequest { Slot = slot, ItemId = new ContentId(itemKey) });
         }
 
         private ItemContainerRef Stash(SimTestWorld sim)

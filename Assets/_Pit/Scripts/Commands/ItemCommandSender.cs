@@ -1,12 +1,15 @@
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Unity.Entities;
 
 namespace Pit.Commands
 {
+    /// <summary>Writes each command as one request entity; a dismantle deal with its lines, numbered from its own counter (never reused while the game runs).</summary>
     public sealed class ItemCommandSender : IItemCommandSender
     {
         private readonly SimRequestWriter _writer;
+        private ulong _lastDealId;
 
         public ItemCommandSender(SimRequestWriter writer)
         {
@@ -33,9 +36,10 @@ namespace Pit.Commands
             _writer.Write(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = itemId, Instance = instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = scrollItemId });
         }
 
-        public void DismantleItem(int stashSlot, ContentId itemId)
+        public ulong Dismantle(IReadOnlyList<DismantleRequestLine> lines)
         {
-            _writer.Write(new DismantleItemRequest { Slot = stashSlot, ItemId = itemId });
+            _writer.Write(new DismantleRequest { DealId = ++_lastDealId }, lines);
+            return _lastDealId;
         }
     }
 }

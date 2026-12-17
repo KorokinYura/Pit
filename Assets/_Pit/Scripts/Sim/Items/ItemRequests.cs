@@ -53,12 +53,25 @@ namespace Pit.Sim.Items
     }
 
     /// <summary>
-    /// Breaks the item in a stash slot into crystals for the stash (only the stash: Yura). ItemId is the item the player
-    /// saw there, so a slot refilled earlier in the same tick isn't dismantled by mistake.
+    /// Breaks the DismantleRequestLine buffer's stash slots into crystals for the stash (only the stash: Yura), all lines
+    /// or none: a confirmed dismantle list is one deal (the shop's deals' rules, ShopRequests). DealId is the sender's
+    /// number for it, the key of ShopDealAnswers.Dismantle.
     /// </summary>
-    public struct DismantleItemRequest : IComponentData
+    public struct DismantleRequest : IComponentData
+    {
+        public ulong DealId;
+    }
+
+    /// <summary>
+    /// One stash slot of a dismantle deal. ItemId and Instance are what the player listed there (Instance is Entity.Null
+    /// for a fresh item): the list lives longer than a click, the slot may be refilled by another enhanced copy of the same
+    /// item, and dismantling can't be undone. Equipment doesn't stack, so a line is the whole slot.
+    /// </summary>
+    [InternalBufferCapacity(0)]
+    public struct DismantleRequestLine : IBufferElementData
     {
         public int Slot;
         public ContentId ItemId;
+        public Entity Instance;
     }
 }

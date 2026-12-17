@@ -301,10 +301,27 @@ namespace Pit.Tests.Support
             Request(new EnhanceItemRequest { Container = container, Slot = slot, ItemId = SeenItem(container, slot), Instance = SeenStack(container, slot).Instance, ScrollContainer = scrollContainer, ScrollSlot = scrollSlot, ScrollItemId = SeenItem(scrollContainer, scrollSlot) });
         }
 
-        /// <summary>Requests dismantling the item in a stash slot into crystals and runs one tick.</summary>
+        /// <summary>
+        /// Requests dismantling the item in a stash slot into crystals as a one-line deal and runs one tick. The line names
+        /// the slot's instance, as the window's does.
+        /// </summary>
         public void Dismantle(int slot, string itemKey)
         {
-            Request(new DismantleItemRequest { Slot = slot, ItemId = new ContentId(itemKey) });
+            DismantleDeal((slot, itemKey));
+            Tick();
+        }
+
+        /// <summary>
+        /// A dismantle deal for the next tick, without ticking; each line names the instance its stash slot holds now, as
+        /// the window's does. Returns its id.
+        /// </summary>
+        public ulong DismantleDeal(params (int Slot, string Item)[] lines)
+        {
+            ulong dealId = ++_lastDealId;
+            var stash = InventoryOf(Stash);
+            var requestLines = lines.Select(line => new DismantleRequestLine { Slot = line.Slot, ItemId = new ContentId(line.Item), Instance = SeenStack(stash, line.Slot).Instance });
+            Queue(new DismantleRequest { DealId = dealId }, requestLines.ToArray());
+            return dealId;
         }
 
         /// <summary>Requests a skill-bar slot change (a skill or an item; both null clear it) and runs one tick.</summary>
