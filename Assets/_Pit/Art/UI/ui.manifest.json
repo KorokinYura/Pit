@@ -3818,7 +3818,7 @@
       "name": "count_up",
       "file": "UI/count_up.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3832,13 +3832,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's +1, right of the field (normal)"
+      "note": "15x16, Simple: the count's +1 button, right of the field (normal); a pointed triangle"
     },
     {
       "name": "count_up_hover",
       "file": "UI/count_up_hover.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3852,13 +3852,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's +1, right of the field (hover)"
+      "note": "15x16, Simple: the count's +1 button, right of the field (hover); a pointed triangle"
     },
     {
       "name": "count_up_pressed",
       "file": "UI/count_up_pressed.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3872,13 +3872,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's +1, right of the field (pressed)"
+      "note": "15x16, Simple: the count's +1 button, right of the field (pressed); a pointed triangle"
     },
     {
       "name": "count_up_disabled",
       "file": "UI/count_up_disabled.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3892,13 +3892,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's +1, right of the field (disabled)"
+      "note": "15x16, Simple: the count's +1 button, right of the field (disabled); a pointed triangle"
     },
     {
       "name": "count_down",
       "file": "UI/count_down.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3912,13 +3912,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's -1, left of the field (normal)"
+      "note": "15x16, Simple: the count's -1 button, right of the field (normal); a pointed triangle"
     },
     {
       "name": "count_down_hover",
       "file": "UI/count_down_hover.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3932,13 +3932,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's -1, left of the field (hover)"
+      "note": "15x16, Simple: the count's -1 button, right of the field (hover); a pointed triangle"
     },
     {
       "name": "count_down_pressed",
       "file": "UI/count_down_pressed.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3952,13 +3952,13 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's -1, left of the field (pressed)"
+      "note": "15x16, Simple: the count's -1 button, right of the field (pressed); a pointed triangle"
     },
     {
       "name": "count_down_disabled",
       "file": "UI/count_down_disabled.png",
       "size": [
-        16,
+        15,
         16
       ],
       "pivot": [
@@ -3972,7 +3972,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "16x16, Simple: the count's -1, left of the field (disabled)"
+      "note": "15x16, Simple: the count's -1 button, right of the field (disabled); a pointed triangle"
     }
   ],
   "slot": {
@@ -5679,16 +5679,8 @@
           "text": "Count",
           "color": "text"
         },
-        "down": {
-          "x": 228,
-          "y": 315,
-          "w": 16,
-          "h": 16,
-          "sprite": "count_down",
-          "note": "-1; left of the field"
-        },
         "field": {
-          "x": 246,
+          "x": 228,
           "y": 315,
           "w": 44,
           "h": 16,
@@ -5700,13 +5692,21 @@
           "color": "digits",
           "widest": "999"
         },
-        "up": {
-          "x": 292,
+        "down": {
+          "x": 274,
           "y": 315,
-          "w": 16,
+          "w": 15,
+          "h": 16,
+          "sprite": "count_down",
+          "note": "-1; right of the field, then +1 (Yura 2026-12-17, 11:52: [1] down up)"
+        },
+        "up": {
+          "x": 291,
+          "y": 315,
+          "w": 15,
           "h": 16,
           "sprite": "count_up",
-          "note": "+1; right of the field"
+          "note": "+1"
         },
         "max": {
           "x": 312,
