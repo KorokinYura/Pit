@@ -7,11 +7,12 @@
   - **reach a level** with any hired character.
 - Only kills credited to the player count, by the same rule as kill rewards (a character in a group; see characters).
 - Progress is visible live per objective. The reward is given only when the player claims it.
-- A quest may require another quest to be completed first (chains).
+- A quest may require another quest to be completed first (chains). **Planned (Plan 05 M5):** a quest waiting for another one is not shown in the quests window until it can be taken **[Yura, 2026-12-17]**.
 - A reward is gold, items (into the stash) and/or more active character slots. **[Yura]** A quest may ask for a trophy but never gives one as its reward **[Yura, 2026-12-14]** (the content build refuses it; see economy).
 - A repeatable quest can't raise the active character limit (it may not give character slots), and a quest has a fixed maximum number of objectives (`ActiveQuest.MaxObjectives`; content that exceeds it fails the build). **[builder]**
 - Claiming takes the brought items from the stash's non-upgraded stacks (instanced, upgraded items are skipped) without looking at their locks (a lock guards only selling, dismantling and unloading, see items and enhancement, Locks). **[builder]** (Yura agreed, 2026-12-12)
 - The number of quests in progress at once is limited (`MaxActiveQuests`, config). **[builder]**
+- **Planned (Plan 05 M5): the quests window [Yura, 2026-12-17].** It opens anywhere (the quest board, a key, a button on the group panel), not only at the board, and stays open beside another global window (the stash, the shop, the forge, the groups window) **[Yura, 2026-12-17, 11:11]**. Its tabs are the quests taken, the quests that can be taken now, and the **completed** quests (completed at least once) **[Yura, 2026-12-17]**; see interface and graphics.
 
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**
 

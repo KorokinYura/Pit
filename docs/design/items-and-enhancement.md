@@ -56,13 +56,14 @@
 ## Dismantling and crystals **[Yura]**
 
 - Crystals are a required, but not the only, crafting ingredient. One crystal is worth `CrystalValue` gold (config).
-- Only equipment above the starting rank (the items that can be enhanced) can be dismantled (a trophy never is: it is only sold), and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]** (**Planned (Plan 05, Task 22)**: no window dismantles yet). It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same, into its character's inventory first and the rest into the stash (see Enhancement) **[Yura, 2026-12-12]**.
+- Only equipment above the starting rank (the items that can be enhanced) can be dismantled (a trophy never is: it is only sold), and only from the stash, at the village's forge (the blacksmith) **[Yura, 2026-12-12]** (**Planned (Plan 05 M5)**: no window dismantles yet; the forge's Dismantle tab takes the stash's items **as a list**, confirmed at once **[Yura, 2026-12-17]**). It yields its base price / `CrystalValue` crystals, rounded down. An item broken by a normal scroll yields the same, into its character's inventory first and the rest into the stash (see Enhancement) **[Yura, 2026-12-12]**.
 - **[builder]** Enhancement levels add no crystals; otherwise safe enhancement followed by dismantling would turn scrolls into cheap crystals.
 
 ## Crafting **[Yura]**
 
 - A recipe takes resources (for example iron ore, coal, leather), parts of a specific item and crystals from the stash, and puts the result into the stash. Refining resources into better ones (5 leather → treated leather) is the same mechanism.
 - Crafting works only with the stash, so it works anytime. Content: `Assets/_Pit/Content/Recipes/`.
+- **Planned (Plan 05 M5):** the forge window crafts, laid out after Yura's reference (a recipe list with category tabs and a search, the chosen result large, its ingredients with what the stash has, a count with Max) **[Yura, 2026-12-17]**.
 - **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
 ## Planned: alchemy and cooking **[Yura, 2026-12-08]**
