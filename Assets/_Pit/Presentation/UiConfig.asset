@@ -171,6 +171,7 @@ MonoBehaviour:
   DismantleListRows: 6
   DismantleListCapacity: 100
   ClassRows: 3
+  TavernRows: 5
   ShopGridColumns: 6
   ShopGridRows: 7
   ShopListColumns: 4

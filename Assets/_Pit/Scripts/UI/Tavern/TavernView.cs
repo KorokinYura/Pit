@@ -14,13 +14,15 @@ using UnityEngine.UI;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The tavern window's content, on its prefab (manifest tavern, decisions 45 to 52): the tabs Hire and Looks over one
+    /// The tavern window's content, on its prefab (manifest tavern, decisions 45 to 53): the tabs Hire and Looks over one
     /// panel. Hire has the class list on the left (virtualized: only UiConfig.ClassRows row views exist, scrolled by whole
     /// rows), the chosen class's level 1 numbers and what it starts wearing under it, the name with its die, the price and
-    /// Hire; the drawing (the new character twice the inventory's size over the tavern's wall, its name on a plate) and the
-    /// editor's rows (body, hairstyle, beard, skin tone, Random look) are shared with Looks (Task 21c), whose own parts are
-    /// inactive until then. The window's line runs along the bottom, left of the buttons, cut with "…" and whole in its
-    /// tooltip. It writes only what changed, tells <see cref="TavernController"/> what the player did, and decides nothing.
+    /// Hire. Looks has the hub's characters on the left (virtualized the same way, UiConfig.TavernRows rows), Reset and
+    /// Apply. The drawing (the character twice the inventory's size over the tavern's wall, its name on a plate) and the
+    /// editor's rows (body, hairstyle, beard, skin tone, Random look) are shared, the rows a row higher on Looks, which has
+    /// no name row; an empty Looks list hides them and the drawing. Each tab's line runs along the bottom, left of its
+    /// buttons, cut with "…" and whole in its tooltip. It writes only what changed, tells <see cref="TavernController"/>
+    /// what the player did, and decides nothing.
     /// </summary>
     public sealed class TavernView : MonoBehaviour, IViewReset
     {
@@ -103,6 +105,27 @@ namespace Pit.UI.Tavern
         [Tooltip("'Free hires left: N', while N > 0.")]
         public TMP_Text FreeLeft = null!;
 
+        [Header("Looks")]
+        [Tooltip("'In the hub'.")]
+        public TMP_Text HubHeader = null!;
+        [Tooltip("The hub's characters; it scrolls by whole rows (its step is the rows' pitch).")]
+        public PixelScroll HubScroll = null!;
+        [Tooltip("An inactive row in the list's content; the list makes its rows from it.")]
+        public HubRowView HubRowTemplate = null!;
+        [Tooltip("From one row to the next, down.")]
+        public float HubPitch;
+        [Tooltip("'No one is in the hub.', shown over an empty list.")]
+        public TMP_Text HubEmpty = null!;
+        [Tooltip("The editor's rows (shared by the tabs), moved up by LooksEditorShift on Looks, which has no name row.")]
+        public GameObject EditorRoot = null!;
+        [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire minus rowsLooks).")]
+        public float LooksEditorShift;
+        [Tooltip("Looks' line: a refusal, or 'Look changed: <name>.'.")]
+        public TMP_Text LooksMessage = null!;
+        public FullNameTip LooksMessageTip = null!;
+        public TextButton Reset = null!;
+        public TextButton Apply = null!;
+
         [Header("Bottom")]
         [Tooltip("The window's line: a refusal, or 'Hired: <name>.'.")]
         public TMP_Text Message = null!;
@@ -114,6 +137,7 @@ namespace Pit.UI.Tavern
         private readonly StringBuilder _text = new StringBuilder(32);
         private readonly List<SwatchView> _swatches = new List<SwatchView>();
         private RowList<ClassRowView> _classes = null!;
+        private RowList<HubRowView> _hub = null!;
         private TabStrip _tabs = null!;
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
@@ -132,11 +156,19 @@ namespace Pit.UI.Tavern
         private string _whyNot = "";
         private string _message = "";
         private bool _isMessageSuccess;
+        private string _looksMessage = "";
+        private bool _isLooksMessageSuccess;
+        private bool? _isBlank;
+        private bool? _canReset;
+        private bool? _canApply;
 
         public TavernTab Tab { get; private set; }
 
         /// <summary>The list's row views, made once; those past the classes are hidden.</summary>
         public IReadOnlyList<ClassRowView> ClassRows => _classes.Rows;
+
+        /// <summary>The Looks list's row views, made once; those past the characters are hidden.</summary>
+        public IReadOnlyList<HubRowView> HubRows => _hub.Rows;
 
         /// <summary>The swatches made so far, one per skin tone the content has; those past them hidden.</summary>
         public IReadOnlyList<SwatchView> Swatches => _swatches;
@@ -164,13 +196,21 @@ namespace Pit.UI.Tavern
 
         public Action? HireClicked { get; set; }
 
+        /// <summary>A Looks row: its character.</summary>
+        public Action<Unity.Entities.Entity>? CharacterClicked { get; set; }
+
+        public Action? ResetClicked { get; set; }
+
+        public Action? ApplyClicked { get; set; }
+
         /// <summary>Once, when the view is made: the list's rows, the buttons, the texts' colors.</summary>
-        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, PortraitLook look)
+        /// <param name="looks">Makes what a portrait draws: the drawing's and each Looks row's head.</param>
+        public void Attach(UiConfig config, ContentAssetIndex assets, Tooltip tooltip, Func<CharacterPortrait, PortraitLook> looks)
         {
             _config = config;
             _assets = assets;
             _tooltip = tooltip;
-            Look = look;
+            Look = looks(Portrait);
             _tabs = new TabStrip(Tabs, TabLabels, config);
             TitleTip.Attach(tooltip);
             Frame.SetTitle(Title);
@@ -179,6 +219,13 @@ namespace Pit.UI.Tavern
             {
                 row.Attach(config, tooltip);
                 row.Button.onClick.AddListener(() => ClassClicked?.Invoke(row.Class));
+            });
+
+            _hub = new RowList<HubRowView>(HubScroll, HubRowTemplate, HubPitch);
+            _hub.Attach(config.TavernRows, row =>
+            {
+                row.Attach(config, tooltip, looks(row.Head));
+                row.Button.onClick.AddListener(() => CharacterClicked?.Invoke(row.Character));
             });
 
             for (int i = 0; i < Tabs.Length; i++)
@@ -209,6 +256,13 @@ namespace Pit.UI.Tavern
             Hire.onClick.AddListener(() => HireClicked?.Invoke());
             HireTip.Attach(tooltip, "", "");
             MessageTip.Attach(tooltip);
+            LooksMessageTip.Attach(tooltip);
+            Reset.Attach(config);
+            Reset.onClick.AddListener(() => ResetClicked?.Invoke());
+            Apply.Attach(config);
+            Apply.onClick.AddListener(() => ApplyClicked?.Invoke());
+            HubHeader.color = config.HotkeyColor;
+            HubEmpty.color = config.DisabledTextColor;
             foreach (var header in Headers)
             {
                 header.color = config.HotkeyColor;
@@ -256,7 +310,11 @@ namespace Pit.UI.Tavern
             SkinClicked = null;
             RandomClicked = null;
             HireClicked = null;
+            CharacterClicked = null;
+            ResetClicked = null;
+            ApplyClicked = null;
             _classes.Forget();
+            _hub.Forget();
             Name.Forget();
             Name.ShowHint(NameHint);
             Look?.Forget();
@@ -282,6 +340,11 @@ namespace Pit.UI.Tavern
             _whyNot = "";
             HireTip.Say("", "");
             DrawMessage("", false);
+            DrawLooksMessage("", false);
+            _isBlank = null;
+            _canReset = null;
+            _canApply = null;
+            DrawLooksButtons(false, false);
             Present(TavernTab.Hire);
         }
 
@@ -315,6 +378,81 @@ namespace Pit.UI.Tavern
                     _classes.Rows[i].Show(facts, facts.Id == chosen, reasonOf(facts));
                 }
             }
+        }
+
+        /// <summary>
+        /// The hub's characters by whole rows from the list's scroll, the chosen one chosen. Drawn again only when the version,
+        /// the scroll's first row or the count changed; a row draws only what changed in its character.
+        /// </summary>
+        /// <param name="version">Grows when the list, a character in it or the chosen one changed.</param>
+        public void DrawHub(IReadOnlyList<HubCharacter> characters, Unity.Entities.Entity chosen, uint version)
+        {
+            if (!_hub.Place(characters.Count, version, default))
+            {
+                return;
+            }
+
+            for (int i = 0; i < _hub.Rows.Count; i++)
+            {
+                int place = _hub.PlaceOf(i);
+                if (place >= 0)
+                {
+                    var character = characters[place];
+                    _hub.Rows[i].Show(character, character.Character == chosen);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Whether Looks is blank (no one in the hub): "No one is in the hub." over the list, no drawing, no plate, no editor's
+        /// rows. Hire is never blank. Written when it changed.
+        /// </summary>
+        public void DrawLooksBlank(bool isBlank)
+        {
+            if (isBlank == _isBlank)
+            {
+                return;
+            }
+
+            _isBlank = isBlank;
+            HubEmpty.gameObject.SetActive(isBlank);
+            EditorRoot.SetActive(!isBlank);
+            Portrait.gameObject.SetActive(!isBlank);
+            Plate.transform.parent.gameObject.SetActive(!isBlank);
+            if (isBlank)
+            {
+                DrawPlate("");
+            }
+        }
+
+        /// <summary>Reset and Apply: whether each can be clicked. Written when it changed.</summary>
+        public void DrawLooksButtons(bool canReset, bool canApply)
+        {
+            if (canReset != _canReset)
+            {
+                _canReset = canReset;
+                Reset.interactable = canReset;
+            }
+
+            if (canApply != _canApply)
+            {
+                _canApply = canApply;
+                Apply.interactable = canApply;
+            }
+        }
+
+        /// <summary>Looks' line: a refusal in the warning color, a done look change in the success color; empty for none.</summary>
+        public void DrawLooksMessage(string message, bool isSuccess)
+        {
+            if (string.Equals(message, _looksMessage, StringComparison.Ordinal) && isSuccess == _isLooksMessageSuccess)
+            {
+                return;
+            }
+
+            _looksMessage = message;
+            _isLooksMessageSuccess = isSuccess;
+            LooksMessage.SetText(message);
+            LooksMessage.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
         }
 
         /// <summary>The chosen class's header, its numbers and what it starts wearing; blank for none. Written when the class changed.</summary>
@@ -502,6 +640,13 @@ namespace Pit.UI.Tavern
             LooksPage.SetActive(tab == TavernTab.Looks);
             _tabs.Choose((int)tab);
             _classes.Rewind();
+            _hub.Rewind();
+            ((RectTransform)EditorRoot.transform).anchoredPosition = new Vector2(0f, tab == TavernTab.Looks ? LooksEditorShift : 0f);
+            if (tab == TavernTab.Hire)
+            {
+                DrawLooksBlank(false);
+            }
+
             // The tooltip may be gone before this, with the scene.
             if (_tooltip != null && _tooltip.Hovered != null && _tooltip.Hovered.IsChildOf(transform))
             {

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Pit.Commands;
 using Pit.Sim.Content;
@@ -19,6 +18,8 @@ namespace Pit.Tests.Support
         public List<(Entity Character, float Radius)> SearchRadii { get; } = new List<(Entity Character, float Radius)>();
 
         public List<(Entity Character, ContentId Skill)> Learned { get; } = new List<(Entity Character, ContentId Skill)>();
+
+        public List<(Entity Character, Appearance Look)> Looks { get; } = new List<(Entity Character, Appearance Look)>();
 
         public void SetSkillBarSlot(Entity character, int slot, ContentId skillId, ContentId itemId, bool isLooped)
         {
@@ -47,7 +48,7 @@ namespace Pit.Tests.Support
 
         public void SetAppearance(Entity character, Appearance appearance)
         {
-            throw new NotSupportedException();
+            Looks.Add((character, appearance));
         }
     }
 }

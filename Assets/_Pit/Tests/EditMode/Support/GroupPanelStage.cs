@@ -274,7 +274,7 @@ namespace Pit.Tests.Support
         {
             var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
             var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
-            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()

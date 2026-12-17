@@ -14,7 +14,7 @@ using Random = Unity.Mathematics.Random;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The tavern window (decisions 45 to 52), a global building window opened by the tavern and by a new game, on Hire.
+    /// The tavern window (decisions 45 to 53), a global building window opened by the tavern and by a new game, on Hire.
     /// Each opening starts on Hire with a new random name (from the body's list of names) and look, the first class that can
     /// be the first character chosen while no one is hired, else the first class. The editor (<see cref="LookEditor"/>)
     /// changes the body, the hairstyle, the beard and the skin tone; Random look rolls a new valid look; the die draws
@@ -24,7 +24,9 @@ namespace Pit.UI.Tavern
     /// When the hold lets go, a character hired since with the sent name says "Hired: &lt;name&gt;." and a new name and
     /// look are rolled; otherwise the newest of the hire's own refusals the window sees is said, and the editor keeps what
     /// it had. The window's randomness is its own (a seed from its factory), never the simulation's. It closes itself when
-    /// the view leaves the hub view. Looks (decision 53) is Task 21c's.
+    /// the view leaves the hub view. Looks (decision 53) is its <see cref="LooksPage"/>, with an editor of its own; a frame
+    /// reads and draws only the tab shown, and each tab decides its own sent command whichever is shown. The editor's
+    /// controls change the shown tab's look.
     /// </summary>
     public sealed class TavernController : IWindow, IOpensOnTab
     {
@@ -59,7 +61,7 @@ namespace Pit.UI.Tavern
         private bool _isClosed;
 
         /// <param name="seed">The window's own randomness: its names and looks.</param>
-        public TavernController(TavernView view, TavernReader reader, TavernNames names, TickClock clock, ISimCommandSender sender, Rejections rejections, WatchedLocation watched, UiConfig config, IWindowOpener windows, uint seed)
+        public TavernController(TavernView view, TavernReader reader, TavernNames names, TickClock clock, ISimCommandSender sender, ICharacterCommandSender characters, Rejections rejections, WatchedLocation watched, UiConfig config, IWindowOpener windows, uint seed)
         {
             _view = view;
             _reader = reader;
@@ -70,6 +72,7 @@ namespace Pit.UI.Tavern
             _windows = windows;
             _portrait = view.Look;
             _editor = new LookEditor(reader.Options);
+            Looks = new LooksPage(view, reader, characters, clock, rejections, config);
             _hold = new TickHold<ContentId>(clock);
             _line = new WindowLine(config);
             // CreateFromIndex hashes the index and takes any value but uint.MaxValue.
@@ -79,12 +82,15 @@ namespace Pit.UI.Tavern
             view.TabClicked = ShowTab;
             view.ClassClicked = Choose;
             view.DieClicked = DrawName;
-            view.BodyClicked = SetBody;
-            view.HairClicked = step => Edit(() => _editor.StepHair(step));
-            view.BeardClicked = step => Edit(() => _editor.StepBeard(step));
-            view.SkinClicked = tone => Edit(() => _editor.ChooseSkin(tone));
-            view.RandomClicked = RandomLook;
+            view.BodyClicked = body => Edit(editor => editor.SetBody(body));
+            view.HairClicked = step => Edit(editor => editor.StepHair(step));
+            view.BeardClicked = step => Edit(editor => editor.StepBeard(step));
+            view.SkinClicked = tone => Edit(editor => editor.ChooseSkin(tone));
+            view.RandomClicked = () => Edit(editor => editor.Show(_reader.Roll(_random.NextUInt())));
             view.HireClicked = Hire;
+            view.CharacterClicked = character => Act(() => Looks.Choose(character));
+            view.ResetClicked = () => Act(Looks.Reset);
+            view.ApplyClicked = () => Act(Looks.Apply);
             Frame();
         }
 
@@ -93,6 +99,9 @@ namespace Pit.UI.Tavern
         public WindowKind Kind => WindowKind.Global;
 
         public Entity Character => Entity.Null;
+
+        /// <summary>The Looks tab's own state.</summary>
+        public LooksPage Looks { get; }
 
         /// <summary>The look the editor shows.</summary>
         public Appearance Look => _editor.Look;
@@ -110,6 +119,7 @@ namespace Pit.UI.Tavern
 
             _now = now;
             _line.Advance(now);
+            Looks.Advance(now);
             Frame();
         }
 
@@ -132,15 +142,19 @@ namespace Pit.UI.Tavern
                 return;
             }
 
+            if (tab == TavernTab.Looks && _view.Tab != tab)
+            {
+                Looks.Enter();
+            }
+
             _view.ShowTab(tab);
             Frame();
         }
 
-        /// <summary>One frame: the read, the first roll and choice, the sent hire decided, the line, then everything drawn that changed.</summary>
+        /// <summary>One frame: the read, the first roll, both tabs' sent commands decided, then the shown tab's frame.</summary>
         private void Frame()
         {
             _reader.Read();
-            var read = _reader.Snapshot.Value;
             if (!_isRolled && _reader.HasContent)
             {
                 _isRolled = true;
@@ -148,9 +162,23 @@ namespace Pit.UI.Tavern
                 DrawName();
             }
 
+            Decide();
+            Looks.Decide();
+            if (_view.Tab == TavernTab.Looks)
+            {
+                Looks.Frame(_now);
+                return;
+            }
+
+            FrameHire();
+        }
+
+        /// <summary>Hire's frame: the class chosen, then everything drawn that changed.</summary>
+        private void FrameHire()
+        {
+            var read = _reader.Snapshot.Value;
             var chosen = ChosenOf(read.Classes, read.HiredCount);
             _chosen = chosen?.Id ?? default;
-            Decide();
             _view.DrawClasses(read.Classes, _chosen, _reader.Snapshot.Version, _reasonOf);
             _view.DrawClass(chosen);
             _view.DrawEditor(_editor.Look, _reader.Options);
@@ -317,31 +345,47 @@ namespace Pit.UI.Tavern
             _view.Name.Show(name);
         }
 
-        private void SetBody(BodyType body)
-        {
-            Edit(() => _editor.SetBody(body));
-        }
-
-        private void RandomLook()
-        {
-            Edit(() => _editor.Show(_reader.Roll(_random.NextUInt())));
-        }
-
-        /// <summary>A change of the look; a new body redraws a drawn name from its own list and keeps a typed one.</summary>
-        private void Edit(System.Action change)
+        /// <summary>
+        /// A change of the shown tab's look; on Hire a new body redraws a drawn name from its own list and keeps a typed one;
+        /// on Looks nothing changes while no one is chosen.
+        /// </summary>
+        private void Edit(System.Action<LookEditor> change)
         {
             if (_isClosed || !_reader.HasContent)
             {
                 return;
             }
 
+            if (_view.Tab == TavernTab.Looks)
+            {
+                if (Looks.Chosen != Entity.Null)
+                {
+                    change(Looks.Editor);
+                }
+
+                Frame();
+                return;
+            }
+
             var body = _editor.Look.Body;
-            change();
+            change(_editor);
             if (_editor.Look.Body != body && string.Equals(_view.Name.Text, _drawnName, System.StringComparison.Ordinal))
             {
                 DrawName();
             }
 
+            Frame();
+        }
+
+        /// <summary>A Looks action, while the window is open on Looks, then the frame that shows it.</summary>
+        private void Act(System.Action action)
+        {
+            if (_isClosed || _view.Tab != TavernTab.Looks)
+            {
+                return;
+            }
+
+            action();
             Frame();
         }
 

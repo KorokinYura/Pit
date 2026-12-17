@@ -1,0 +1,536 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using Pit.ContentAssets;
+using Pit.Presentation.Units;
+using Pit.Sim.Content;
+using Pit.Sim.Items;
+using Pit.Sim.Roster;
+using Pit.Tests.Support;
+using Pit.UI;
+using Pit.UI.Tavern;
+using Pit.UI.Village;
+using Pit.UI.Windowing;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.TestTools.Constraints;
+using Is = UnityEngine.TestTools.Constraints.Is;
+using Object = UnityEngine.Object;
+
+namespace Pit.Tests.UI.Tavern
+{
+    /// <summary>
+    /// What the player does on the shipped tavern window's Looks tab (decision 53) and what it sends. A frame here syncs the
+    /// rejections before the windows, as the presentation loop does; what Apply sends is delivered to the simulation by hand.
+    /// </summary>
+    public sealed class TavernLooksTests
+    {
+        private readonly List<Object> _copies = new List<Object>();
+        private GroupPanelStage _stage = null!;
+
+        private SimTestWorld Sim => _stage.Sim;
+
+        private RecordingCharacterSender Sent => _stage.CharacterOrders;
+
+        private UiConfig Config => _stage.Ui.Config;
+
+        private WindowStack Windows => _stage.Windows;
+
+        [SetUp]
+        public void SetUp()
+        {
+            var (catalog, content) = new TavernContent().Create(_copies);
+            _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
+            Frame();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            _stage?.Dispose();
+            _copies.ForEach(Object.DestroyImmediate);
+            _copies.Clear();
+        }
+
+        [Test]
+        public void List_LivingHubCharacters_PoolAndHubGroups_RosterOrder_DeadAfterLoadLeftOut()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            Sim.Hire("Bo", "warrior");
+            var cy = Sim.Hire("Cy", "warrior");
+            var di = Sim.Hire("Di", "warrior");
+            var ed = Sim.Hire("Ed", "warrior");
+            Sim.CreateGroup(cy, di);
+            Sim.SendGroup(Sim.CreateGroup(ed), "arena");
+            // As a loaded group brings its dead back to the hub.
+            Sim.EntityManager.SetComponentEnabled<Fallen>(di, true);
+
+            var view = OpenLooks();
+
+            Assert.That(view.LooksPage.activeSelf, Is.True);
+            Assert.That(view.HirePage.activeSelf, Is.False);
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Cy", "Ada", "Bo" }), "the hub's groups' living members, then the pool");
+            Assert.That(Shown(view).Select(row => row.Class.text), Has.All.EqualTo("Warrior, level 1"), "as the groups window writes it");
+            Assert.That(Looks().Chosen, Is.EqualTo(cy), "the first row chosen");
+            Assert.That(Shown(view)[0].Button.IsChosen, Is.True);
+            Assert.That(Shown(view)[0].Name.color, Is.EqualTo(Config.TitleColor));
+            Assert.That(Shown(view)[1].Name.color, Is.EqualTo(Config.TextColor));
+            Assert.That(view.HubEmpty.gameObject.activeSelf, Is.False);
+            Assert.That(view.Plate.text, Is.EqualTo("Cy"));
+
+            _stage.Click(Row(view, ada).Button);
+            Frame();
+            Assert.That(Looks().Chosen, Is.EqualTo(ada));
+            Assert.That(view.Plate.text, Is.EqualTo("Ada"));
+            Assert.That(Row(view, ada).Button.IsChosen, Is.True);
+            Assert.That(Shown(view)[0].Button.IsChosen, Is.False);
+        }
+
+        [Test]
+        public void Choose_LoadsLook_ApplyOffUntilChanged_ResetPutsBack()
+        {
+            var (first, second) = TwoLooks();
+            Sim.Hire("Ada", "warrior", first);
+            var bo = Sim.Hire("Bo", "warrior", second);
+            var view = OpenLooks();
+            Assert.That(Looks().Look, Is.EqualTo(first), "precondition: Ada chosen, her look loaded");
+            Assert.That(view.Apply.interactable, Is.False);
+            Assert.That(view.Reset.interactable, Is.False);
+
+            _stage.Click(Row(view, bo).Button);
+            Frame();
+            Assert.That(Looks().Look, Is.EqualTo(second), "Bo's look loaded");
+            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
+            Assert.That(view.Apply.interactable, Is.False, "nothing changed");
+
+            _stage.Click(view.HairRight);
+            Frame();
+            Assert.That(Looks().Look, Is.Not.EqualTo(second));
+            Assert.That(view.Apply.interactable, Is.True);
+            Assert.That(view.Reset.interactable, Is.True);
+
+            _stage.Click(view.Reset);
+            Frame();
+            Assert.That(Looks().Look, Is.EqualTo(second), "put back");
+            Assert.That(view.Apply.interactable, Is.False);
+            Assert.That(view.Reset.interactable, Is.False);
+            Assert.That(Sent.Looks, Is.Empty);
+        }
+
+        [Test]
+        public void Apply_SendsOnce_HeldOneTick_SaysLookChanged()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            var view = OpenLooks();
+            _stage.Click(view.HairRight);
+            Frame();
+            var look = Looks().Look;
+
+            _stage.Click(view.Apply);
+            Assert.That(Sent.Looks, Is.EqualTo(new[] { (ada, look) }));
+            Assert.That(view.Apply.interactable, Is.False, "held");
+            _stage.Click(view.Apply);
+            Frame();
+            Assert.That(view.Apply.interactable, Is.False, "held until a tick has run");
+            Assert.That(Sent.Looks, Has.Count.EqualTo(1));
+
+            Deliver();
+            Tick();
+            Assert.That(Sim.EntityManager.GetComponentData<Appearance>(ada), Is.EqualTo(look), "precondition: changed");
+            Assert.That(view.LooksMessage.text, Is.EqualTo("Look changed: Ada."));
+            Assert.That(view.LooksMessage.color, Is.EqualTo(Config.SuccessColor));
+            Assert.That(Looks().Look, Is.EqualTo(look), "the editor shows the look applied");
+            Assert.That(view.Apply.interactable, Is.False, "the character's look is the editor's");
+            Assert.That(Sent.Looks, Is.Empty, "sent once");
+        }
+
+        /// <summary>Review Focus 1: a refused look change says why and keeps the change in the editor; nothing is said for the Hire tab.</summary>
+        [Test]
+        public void Apply_Refused_SaysWhy_KeepsChange()
+        {
+            Sim.Hire("Ada", "warrior");
+            var view = OpenLooks();
+            _stage.Click(view.HairRight);
+            Frame();
+            var look = Looks().Look;
+
+            _stage.Click(view.Apply);
+            Sent.Looks.Clear();
+            _stage.Rejections.Say(RosterRefusals.LookTwice);
+            Tick();
+
+            Assert.That(view.LooksMessage.text, Is.EqualTo(RosterRefusals.LookTwice));
+            Assert.That(view.LooksMessage.color, Is.EqualTo(Config.WarningColor));
+            Assert.That(Looks().Look, Is.EqualTo(look), "the change kept");
+            Assert.That(view.Apply.interactable, Is.True);
+            Assert.That(view.Message.text, Is.Empty, "Hire's line says nothing");
+        }
+
+        /// <summary>A look change's refusals are Looks' own; the hire's gold words are not.</summary>
+        [Test]
+        public void OwnReasons_LookWords_OthersNot()
+        {
+            Sim.Hire("Ada", "warrior");
+            var view = OpenLooks();
+            foreach (string word in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter })
+            {
+                _stage.Click(view.HairRight);
+                Frame();
+                _stage.Click(view.Apply);
+                Sent.Looks.Clear();
+                _stage.Rejections.Say(word);
+                Tick();
+                Assert.That(view.LooksMessage.text, Is.EqualTo(word), word);
+                for (int i = 0; i <= Config.RejectionSeconds + 1f; i++)
+                {
+                    Frame();
+                }
+
+                Assert.That(view.LooksMessage.text, Is.Empty, "the line went");
+            }
+
+            _stage.Click(view.Apply);
+            Sent.Looks.Clear();
+            _stage.Rejections.Say(RosterRefusals.NoGold);
+            Tick();
+            Assert.That(_stage.Rejections.Reasons, Has.Member(RosterRefusals.NoGold), "precondition: another order's reason this tick");
+            Assert.That(view.LooksMessage.text, Is.Empty, "not a look change's");
+        }
+
+        /// <summary>Review Focus 2.</summary>
+        [Test]
+        public void Apply_TwoFramesBeforeTick_SendsOnce()
+        {
+            Sim.Hire("Ada", "warrior");
+            var view = OpenLooks();
+            _stage.Click(view.HairRight);
+            Frame();
+
+            _stage.Click(view.Apply);
+            Frame();
+            _stage.Click(view.Apply);
+            Frame();
+
+            Assert.That(Sent.Looks, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void ChooseAnotherOrTab_DropsUnappliedChange()
+        {
+            var (first, second) = TwoLooks();
+            var ada = Sim.Hire("Ada", "warrior", first);
+            var bo = Sim.Hire("Bo", "warrior", second);
+            var view = OpenLooks();
+
+            _stage.Click(view.HairRight);
+            _stage.Click(Row(view, bo).Button);
+            Frame();
+            _stage.Click(Row(view, ada).Button);
+            Frame();
+            Assert.That(Looks().Look, Is.EqualTo(first), "another character chosen: dropped");
+
+            _stage.Click(view.HairRight);
+            Frame();
+            _stage.Click(view.Tabs[(int)TavernTab.Hire]);
+            Frame();
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            Assert.That(Looks().Chosen, Is.EqualTo(ada), "the chosen one kept");
+            Assert.That(Looks().Look, Is.EqualTo(first), "another tab: dropped");
+
+            _stage.Click(view.HairRight);
+            Frame();
+            new BuildingWindows(Windows, _stage.Assets).Open(BuildingKind.Tavern);
+            Frame();
+            Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire), "precondition: the tavern shows Hire");
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            Assert.That(Looks().Look, Is.EqualTo(first), "the tavern clicked: dropped");
+            Assert.That(Sent.Looks, Is.Empty, "silently");
+            Assert.That(view.LooksMessage.text, Is.Empty);
+        }
+
+        /// <summary>Hire's rolled look and Looks' character look never leak into each other.</summary>
+        [Test]
+        public void HireAndLooks_OwnLooks()
+        {
+            var (first, _) = TwoLooks();
+            Sim.Hire("Ada", "warrior", first);
+            var view = Open();
+            var window = Controller();
+            string name = view.Name.Text;
+            var rolled = window.Look;
+
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            _stage.Click(view.HairRight);
+            Frame();
+            Assert.That(Looks().Look.Hair, Is.Not.EqualTo(first.Hair), "precondition: Looks changed");
+            Assert.That(window.Look, Is.EqualTo(rolled), "Hire's look untouched");
+
+            _stage.Click(view.Tabs[(int)TavernTab.Hire]);
+            Frame();
+            Assert.That(window.Look, Is.EqualTo(rolled));
+            Assert.That(view.Name.Text, Is.EqualTo(name));
+            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(rolled.Hair)), "the editor shows Hire's look");
+            Assert.That(view.Plate.text, Is.EqualTo(name));
+            Assert.That(view.EditorRoot.activeSelf, Is.True);
+        }
+
+        [Test]
+        public void ChosenLeavesHub_FirstRowChosen_EmptyListSaysSo_EditorBlank()
+        {
+            var (first, _) = TwoLooks();
+            var ada = Sim.Hire("Ada", "warrior", first);
+            var bo = Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+            _stage.Click(Row(view, bo).Button);
+            Frame();
+            _stage.Click(view.HairRight);
+            Frame();
+
+            Sim.SendGroup(Sim.CreateGroup(bo), "arena");
+            Frame();
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(new[] { "Ada" }));
+            Assert.That(Looks().Chosen, Is.EqualTo(ada), "the first row chosen");
+            Assert.That(Looks().Look, Is.EqualTo(first), "its look loaded");
+            Assert.That(view.Plate.text, Is.EqualTo("Ada"));
+
+            Sim.SendGroup(Sim.CreateGroup(ada), "arena");
+            Frame();
+            Assert.That(_stage.Watched.IsHub, Is.True, "precondition: the hub watched");
+            Assert.That(Shown(view), Is.Empty);
+            Assert.That(Looks().Chosen, Is.EqualTo(Entity.Null));
+            Assert.That(view.HubEmpty.gameObject.activeSelf, Is.True);
+            Assert.That(view.HubEmpty.text, Is.EqualTo("No one is in the hub."));
+            Assert.That(view.EditorRoot.activeSelf, Is.False, "the editor's rows hidden");
+            Assert.That(view.Portrait.gameObject.activeSelf, Is.False, "no drawing");
+            Assert.That(view.Plate.transform.parent.gameObject.activeSelf, Is.False, "no plate");
+            Assert.That(view.Reset.interactable, Is.False);
+            Assert.That(view.Apply.interactable, Is.False);
+            _stage.Click(view.Apply);
+            Assert.That(Sent.Looks, Is.Empty);
+
+            _stage.Click(view.Tabs[(int)TavernTab.Hire]);
+            Frame();
+            Assert.That(view.EditorRoot.activeSelf, Is.True, "Hire's editor");
+            Assert.That(view.Portrait.gameObject.activeSelf, Is.True);
+            Assert.That(view.Plate.transform.parent.gameObject.activeSelf, Is.True);
+        }
+
+        [Test]
+        public void EmptyHub_OnOpening_SaysSo()
+        {
+            var view = OpenLooks();
+
+            Assert.That(view.HubEmpty.gameObject.activeSelf, Is.True);
+            Assert.That(view.EditorRoot.activeSelf, Is.False);
+            Assert.That(view.Apply.interactable, Is.False);
+        }
+
+        /// <summary>The editor's rows sit at Looks' rows on Looks (the name row is Hire's), at Hire's on Hire.</summary>
+        [Test]
+        public void EditorRows_MoveUpOnLooks()
+        {
+            Sim.Hire("Ada", "warrior");
+            var view = Open();
+            var rows = (RectTransform)view.EditorRoot.transform;
+            Assert.That(rows.anchoredPosition, Is.EqualTo(Vector2.zero), "Hire's rows");
+
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            Assert.That(rows.anchoredPosition, Is.EqualTo(new Vector2(0f, view.LooksEditorShift)));
+            Assert.That(view.LooksEditorShift, Is.EqualTo(24f), "the manifest's rowsHire.body - rowsLooks.body");
+
+            _stage.Click(view.Tabs[(int)TavernTab.Hire]);
+            Frame();
+            Assert.That(rows.anchoredPosition, Is.EqualTo(Vector2.zero));
+        }
+
+        [Test]
+        public void Drawing_OwnEquipment_NoHelmetSlot()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            int offHand = default(EquipmentLayout).SlotOf(EquipmentSlotKind.OffHand);
+            Sim.Equip(ada, "wooden_shield", offHand);
+            Sim.Tick();
+            var view = OpenLooks();
+            var portrait = view.Portrait;
+            var head = Row(view, ada).Head;
+
+            Assert.That(portrait.Layers[(int)UnitLayer.MainHand].enabled, Is.True, "its sword");
+            Assert.That(portrait.Layers[(int)UnitLayer.OffHand].enabled, Is.True, "its own shield, not in the warrior's starting gear");
+            Assert.That(portrait.Layers[(int)UnitLayer.Helmet].enabled, Is.False, "its leather cap left off");
+            Assert.That(portrait.Layers[(int)UnitLayer.Hair].enabled, Is.True, "so the hair shows");
+            Assert.That(portrait.DeadMark.enabled, Is.False, "never dimmed");
+            Assert.That(head.Layers[(int)UnitLayer.Helmet].enabled, Is.True, "the row's head wears what it wears");
+            Assert.That(head.Layers[(int)UnitLayer.OffHand].enabled, Is.True);
+
+            // Written after a tick, as a system's write comes after the window's last read.
+            Sim.Tick();
+            var worn = Sim.EntityManager.GetBuffer<EquipmentSlot>(ada);
+            worn[offHand] = new EquipmentSlot { Kind = worn[offHand].Kind };
+            Frame();
+            Assert.That(portrait.Layers[(int)UnitLayer.OffHand].enabled, Is.False, "the shield taken off");
+            Assert.That(head.Layers[(int)UnitLayer.OffHand].enabled, Is.False, "on the row too");
+        }
+
+        [Test]
+        public void LongList_ScrollsByWholeRows_OnlyShownRowsHaveViews()
+        {
+            int count = Config.TavernRows + 3;
+            var names = Enumerable.Range(0, count).Select(i => $"Hero{i:00}").ToArray();
+            foreach (string name in names)
+            {
+                Sim.Hire(name, "warrior");
+            }
+
+            var view = OpenLooks();
+            Assert.That(Config.TavernRows, Is.EqualTo(5), "the manifest's rows");
+            Assert.That(view.HubRows, Has.Count.EqualTo(Config.TavernRows), "only the shown rows have views");
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(names.Take(Config.TavernRows)));
+            Assert.That(view.HubScroll.Step, Is.EqualTo(view.HubPitch));
+            Assert.That(view.HubScroll.content.sizeDelta.y, Is.EqualTo(count * view.HubPitch));
+
+            view.HubScroll.content.anchoredPosition = new Vector2(0f, 2 * view.HubPitch);
+            Frame();
+            Assert.That(Shown(view).Select(row => row.Name.text), Is.EqualTo(names.Skip(2).Take(Config.TavernRows)));
+            Assert.That(Shown(view).Select(row => ((RectTransform)row.transform).anchoredPosition.y), Is.EqualTo(Enumerable.Range(2, Config.TavernRows).Select(i => -i * view.HubPitch)));
+        }
+
+        /// <summary>Review Focus 3: the rows' heads stand at the idle's first frame; a steady frame draws no row again and allocates nothing.</summary>
+        [Test]
+        public void RowHeads_FirstIdleFrame_SteadyFrameRedrawsNothing()
+        {
+            var ada = Sim.Hire("Ada", "warrior");
+            Sim.Hire("Bo", "warrior");
+            var view = OpenLooks();
+            var window = Windows.Open(WindowId.Tavern);
+            var head = Row(view, ada).Head;
+            var bodies = new HashSet<Sprite>();
+            var heads = new HashSet<Sprite>();
+            float now = 0f;
+            for (int i = 0; i < 40; i++)
+            {
+                window.Refresh(now);
+                if (i == 0)
+                {
+                    Assert.That(head.Layers[(int)UnitLayer.Body].sprite, Is.SameAs(view.Portrait.Layers[(int)UnitLayer.Body].sprite), "the idle's first frame, as the drawing's at time 0");
+                }
+
+                bodies.Add(view.Portrait.Layers[(int)UnitLayer.Body].sprite);
+                heads.Add(head.Layers[(int)UnitLayer.Body].sprite);
+                now += 0.05f;
+            }
+
+            Assert.That(bodies, Has.Count.GreaterThan(1), "precondition: the drawing is animated");
+            Assert.That(heads, Has.Count.EqualTo(1), "the heads are not");
+
+            Assert.That(() =>
+            {
+                for (int i = 0; i < 30; i++)
+                {
+                    window.Refresh(now += 0.05f);
+                }
+            }, Is.Not.AllocatingGCMemory(), "steady");
+
+            Row(view, ada).Name.SetText("");
+            head.Layers[(int)UnitLayer.Body].sprite = null;
+            window.Refresh(now += 0.05f);
+            Assert.That(Row(view, ada).Name.text, Is.Empty, "no name written again");
+            Assert.That(head.Layers[(int)UnitLayer.Body].sprite, Is.Null, "no head drawn again");
+
+            var look = Sim.EntityManager.GetComponentData<Appearance>(ada);
+            Sim.Queue(new SetAppearanceRequest { Character = ada, Value = Other(look) });
+            Tick();
+            Assert.That(head.Layers[(int)UnitLayer.Body].sprite, Is.Not.Null, "a new look draws the head again");
+        }
+
+        private TavernView Open()
+        {
+            Frame();
+            new BuildingWindows(Windows, _stage.Assets).Open(BuildingKind.Tavern);
+            Frame();
+            return _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+        }
+
+        private TavernView OpenLooks()
+        {
+            var view = Open();
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            return view;
+        }
+
+        private TavernController Controller()
+        {
+            return (TavernController)Windows.Open(WindowId.Tavern);
+        }
+
+        private LooksPage Looks()
+        {
+            return Controller().Looks;
+        }
+
+        private HubRowView[] Shown(TavernView view)
+        {
+            return view.HubRows.Where(row => row.gameObject.activeSelf).OrderBy(row => -((RectTransform)row.transform).anchoredPosition.y).ToArray();
+        }
+
+        private HubRowView Row(TavernView view, Entity character)
+        {
+            return view.HubRows.Single(row => row.gameObject.activeSelf && row.Character == character);
+        }
+
+        /// <summary>Two different valid looks of the content.</summary>
+        private (Appearance First, Appearance Second) TwoLooks()
+        {
+            var blob = Sim.GetSingleton<ContentDatabase>().Blob;
+            var first = blob.Value.Appearance.Roll(1);
+            return (first, Other(first));
+        }
+
+        /// <summary>A valid look with another hairstyle.</summary>
+        private Appearance Other(Appearance look)
+        {
+            var blob = Sim.GetSingleton<ContentDatabase>().Blob;
+            ref var options = ref blob.Value.Appearance;
+            for (int i = 0; i < options.Hairstyles.Length; i++)
+            {
+                if (options.Hairstyles[i].Id != look.Hair)
+                {
+                    var other = look;
+                    other.Hair = options.Hairstyles[i].Id;
+                    return other;
+                }
+            }
+
+            throw new AssertionException("Setup: one hairstyle only.");
+        }
+
+        /// <summary>What was sent, queued for the next tick as the real sender does.</summary>
+        private void Deliver()
+        {
+            foreach (var (character, look) in Sent.Looks)
+            {
+                Sim.Queue(new SetAppearanceRequest { Character = character, Value = look });
+            }
+
+            Sent.Looks.Clear();
+        }
+
+        /// <summary>A frame as the game's: the tick clock and the rejections first, then the UI's.</summary>
+        private void Frame()
+        {
+            _stage.Clock.Observe(0f);
+            _stage.Rejections.Sync();
+            _stage.Refresh();
+        }
+
+        private void Tick()
+        {
+            Sim.Tick();
+            Frame();
+        }
+    }
+}

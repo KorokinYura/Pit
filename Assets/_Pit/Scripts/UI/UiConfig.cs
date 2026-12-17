@@ -194,6 +194,9 @@ namespace Pit.UI
         [Tooltip("The tavern's class list's rows shown at once, scrolled by whole rows (manifest tavern.classes.list.rows); only these rows have views.")]
         [Min(1)]
         public int ClassRows = 3;
+        [Tooltip("The tavern's Looks list's rows shown at once, scrolled by whole rows (manifest tavern.hub.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int TavernRows = 5;
 
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]

@@ -70,7 +70,7 @@ namespace Pit.Tests.UI.Tavern
 
             Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire));
             Assert.That(view.HirePage.activeSelf, Is.True);
-            Assert.That(view.LooksPage.activeSelf, Is.False, "Looks is Task 21c's");
+            Assert.That(view.LooksPage.activeSelf, Is.False, "Looks shown when chosen");
             Assert.That(window.Chosen, Is.EqualTo(Warrior), "the first class that can be the first character");
             Assert.That(IsValid(window.Look), Is.True, window.Look.ToString());
             Assert.That(NamesOf(window.Look.Body), Has.Member(view.Name.Text), "a name from the body's list");
@@ -609,13 +609,15 @@ namespace Pit.Tests.UI.Tavern
         {
             var names = new TavernNames(_stage.Assets, Config);
             var reader = new TavernReader(
+                Sim.World,
                 _stage.Roster,
                 _stage.Assets,
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>()),
                 Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<EconomyRules>()),
-                Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>()));
+                Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<LevelingRules>()),
+                Sim.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<Appearance>(), ComponentType.ReadOnly<EquipmentSlot>()));
             view.Forget();
-            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.Rejections, _stage.Watched, Config, Windows, seed);
+            var window = new TavernController(view, reader, names, _stage.Clock, Sent, _stage.CharacterOrders, _stage.Rejections, _stage.Watched, Config, Windows, seed);
             return (view.Name.Text, window.Look);
         }
 

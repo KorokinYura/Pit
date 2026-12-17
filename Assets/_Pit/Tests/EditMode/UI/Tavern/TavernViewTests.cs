@@ -116,6 +116,69 @@ namespace Pit.Tests.UI.Tavern
             }
         }
 
+        /// <summary>
+        /// Review Focus 5: Looks at 960x540 with a full list, every part inside the window, the rows inside the list's
+        /// viewport and the widest texts: the longest name and class line, "Look changed: …" with the longest name, the look
+        /// change's refusals and the empty list's words.
+        /// </summary>
+        [Test]
+        public void FitsAtSmallestCanvas_Looks()
+        {
+            Canvas.sizeDelta = _smallestCanvas;
+            var assets = _stage.Assets;
+            string longestName = assets.MaleNames.Concat(assets.FemaleNames).OrderByDescending(name => name.Length).First();
+            for (int i = 0; i < _stage.Ui.Config.TavernRows + 1; i++)
+            {
+                _stage.Sim.Hire(i == 0 ? longestName : $"Hero{i}", TavernContent.Warrior);
+            }
+
+            _stage.Refresh();
+            new BuildingWindows(_stage.Windows, assets).Open(BuildingKind.Tavern);
+            _stage.Refresh();
+            var view = _stage.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+            view.Tabs[(int)TavernTab.Looks].onClick.Invoke();
+            _stage.Refresh();
+            LayOut();
+
+            var frame = Bounds(view.Frame);
+            Assert.That(Holds(Bounds(Canvas), frame), Is.True, "on the screen");
+            var parts = new Component[]
+            {
+                view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.HairLeft, view.HairRight,
+                view.HairBox, view.BeardLeft, view.BeardRight, view.BeardBox, view.RandomLook, view.LooksMessage, view.Reset, view.Apply,
+            };
+            foreach (var part in parts.Concat(view.EditorLabels.Skip(1)).Concat(view.Bodies).Concat(view.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
+            {
+                Assert.That(Holds(frame, Bounds(part)), Is.True, part.name);
+            }
+
+            var rows = view.HubRows.Where(row => row.gameObject.activeSelf).ToArray();
+            Assert.That(rows, Has.Length.EqualTo(_stage.Ui.Config.TavernRows), "a full list");
+            foreach (var row in rows)
+            {
+                Assert.That(Holds(Bounds(view.HubScroll.viewport), Bounds(row)), Is.True, row.Name.text);
+                Assert.That(Holds(Bounds(row), Bounds(row.Head.transform.parent)), Is.True, "the head's mask in its row");
+            }
+
+            Assert.That(Bounds(view.LooksMessage).xMax, Is.LessThanOrEqualTo(Bounds(view.Reset).xMin), "the line left of the buttons");
+            AssertFits(rows[0].Name, longestName);
+            string longestClass = assets.ClassIds.Select(assets.ClassName).OrderByDescending(name => name.Length).First();
+            AssertFits(rows[0].Class, $"{longestClass}, level 99");
+            AssertFits(view.Plate, longestName);
+            AssertFits(view.LooksMessage, $"Look changed: {longestName}.");
+            foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter })
+            {
+                AssertFits(view.LooksMessage, refusal);
+            }
+
+            AssertFits(view.HubEmpty, "No one is in the hub.");
+            AssertFits(view.HubHeader, view.HubHeader.text);
+            foreach (var button in new[] { view.Reset, view.Apply })
+            {
+                AssertFits(button.Label, button.Label.text);
+            }
+        }
+
         private void AssertFits(TMP_Text text, string value)
         {
             string shown = text.text;

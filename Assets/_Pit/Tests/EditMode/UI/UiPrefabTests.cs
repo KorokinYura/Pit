@@ -749,11 +749,11 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The tavern window (decisions 45 to 52): the manifest's size and both tabs, Looks' page inactive until chosen (Task
-        /// 21c fills it); the class list of rows scrolled by whole rows; the stats, "Starts wearing:" and its lines; the
+        /// The tavern window (decisions 45 to 53): the manifest's size and both tabs, Looks' page inactive until chosen; the
+        /// class list of rows scrolled by whole rows; the stats, "Starts wearing:" and its lines; the
         /// drawing at the manifest's scale over the tavern's wall with the plate; the name field and its die; the editor's
         /// body buttons, pickers, a swatch template and Random look; the price; the line with its tooltip, and Hire, which
-        /// says why it is off.
+        /// says why it is off; Looks' hub list, its line, Reset and Apply.
         /// </summary>
         [Test]
         public void TavernWindow_IsShipped()
@@ -840,6 +840,43 @@ namespace Pit.Tests.UI
             Assert.That(view.HireTip.gameObject, Is.SameAs(view.Hire.gameObject), "Hire says why it is off");
             Assert.That(view.MessageTip.Name, Is.SameAs(view.Message), "the line whole in its tooltip");
             Assert.That(view.Message.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+
+            // Looks (decision 53): the hub's list of rows scrolled by whole rows, each a head in a mask, a name and a class
+            // line; the empty list's words; its own line, Reset and Apply; the shared editor moved up a row.
+            var hub = tavern["hub"]!;
+            var hubList = hub["list"]!;
+            var hubRow = hubList["row"]!;
+            Assert.That(view.HubHeader.text, Is.EqualTo((string)hub["header"]!["text"]!));
+            Assert.That(config.TavernRows, Is.EqualTo((int)hubList["rows"]!));
+            Assert.That(view.HubPitch, Is.EqualTo((float)hubRow["pitch"]!));
+            Assert.That(view.HubScroll.Step, Is.EqualTo(view.HubPitch));
+            Assert.That((view.HubScroll.vertical, view.HubScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(view.HubScroll.verticalScrollbar, Is.Not.Null);
+            var hubTemplate = view.HubRowTemplate;
+            Assert.That(hubTemplate.gameObject.activeSelf, Is.False);
+            Assert.That((hubTemplate.Button.Plain.name, hubTemplate.Button.Chosen.name, hubTemplate.Button.spriteState.highlightedSprite.name), Is.EqualTo(("row", "row_selected", "row_hover")));
+            Assert.That(hubTemplate.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(hubTemplate.Class.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(hubTemplate.NameTip.Name, Is.SameAs(hubTemplate.Name));
+            Assert.That(hubTemplate.Head.transform.parent.GetComponent<RectMask2D>(), Is.Not.Null, "the head in a mask");
+            Assert.That(hubTemplate.Head.transform.localScale, Is.EqualTo(Vector3.one));
+            Assert.That(hubTemplate.Head.Template, Is.Not.Null);
+            Assert.That(hubTemplate.Head.GetComponentsInChildren<Graphic>(true).Select(graphic => graphic.raycastTarget), Has.All.False, "decoration");
+            Assert.That(view.HubEmpty.text, Is.EqualTo((string)hubList["empty"]!["text"]!));
+            Assert.That(view.HubEmpty.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            Assert.That(view.HubEmpty.gameObject.activeSelf, Is.False);
+            Assert.That(new[] { view.Reset.Label.text, view.Apply.Label.text }, Is.EqualTo(tavern["bottom"]!["looks"]!.Select(label => (string)label!)));
+            Assert.That(view.LooksMessageTip.Name, Is.SameAs(view.LooksMessage));
+            Assert.That(view.LooksMessage.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.EditorRoot.name, Is.EqualTo("Editor"));
+            var rowsHire = editor["rowsHire"]!;
+            var rowsLooks = editor["rowsLooks"]!;
+            Assert.That(view.LooksEditorShift, Is.EqualTo((float)rowsHire["body"]! - (float)rowsLooks["body"]!));
+            foreach (string part in new[] { "hair", "beard", "skin", "random" })
+            {
+                Assert.That((float)rowsHire[part]! - (float)rowsLooks[part]!, Is.EqualTo(view.LooksEditorShift), $"precondition: every row moves as much ({part})");
+            }
+
             foreach (var control in prefab.GetComponentsInChildren<Selectable>(true))
             {
                 Assert.That(control.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), control.name);
@@ -849,7 +886,7 @@ namespace Pit.Tests.UI
         /// <summary>
         /// Every part of the tavern window sits where the manifest's v17 tavern block puts it: the content's parts in the
         /// content rect (each page and the editor hold the content rect), the list's in the list, the drawing's on the wall;
-        /// the editor's rows at Hire's rows (Task 21c moves them on Looks).
+        /// the editor's rows at Hire's rows (the view moves them up on Looks); Looks' parts, its hub list's and a row's.
         /// </summary>
         [Test]
         public void TavernWindow_PartsSitWhereTheManifestSays()
@@ -976,7 +1013,43 @@ namespace Pit.Tests.UI
             float textW = (float)row["w"]! - nameX - 4f;
             Assert.That(Place(template.Name.rectTransform), Is.EqualTo(new Rect(nameX, (float)row["name"]!["y"]! - 2f, textW, (float)row["name"]!["h"]! + 4f)));
             Assert.That(Place(template.Starter.rectTransform), Is.EqualTo(new Rect(nameX, (float)row["starter"]!["y"]! - 2f, textW, (float)row["starter"]!["h"]! + 4f)));
-            Assert.That(view.LooksPage.transform.childCount, Is.Zero, "Looks' parts come with Task 21c");
+
+            // Looks: its parts in the content rect, the hub list's in the list, a row's in the row.
+            var hub = tavern["hub"]!;
+            var hubList = hub["list"]!;
+            var hubRow = hubList["row"]!;
+            var message = tavern["message"]!;
+            float looksW = (float)bottom["buttonW"]!["looks"]!;
+            float applyX = page.width - (float)bottom["right"]! - looksW;
+            AssertParts((RectTransform)view.LooksPage.transform, new Dictionary<string, Rect>
+            {
+                ["HubHeader"] = Block(hub["header"]!),
+                ["HubList"] = Block(hubList),
+                ["LooksMessage"] = new Rect((float)message["x"]!, (float)message["y"]!, (float)message["wLooks"]!, (float)message["h"]!),
+                ["Reset"] = new Rect(applyX - (float)bottom["gap"]! - looksW, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
+                ["Apply"] = new Rect(applyX, (float)bottom["y"]!, looksW, (float)bottom["h"]!),
+            });
+            var empty = hubList["empty"]!;
+            AssertParts((RectTransform)view.HubScroll.transform, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect((float)hubRow["x"]!, (float)hubRow["y"]!, (float)hubRow["w"]!, (int)hubList["rows"]! * (float)hubRow["pitch"]!),
+                ["Scrollbar"] = Block(hubList["scrollBar"]!),
+                // Exception: the empty list's words in the list's box left of the scroll bar, a text line's height.
+                ["Empty"] = TextLine(empty),
+            });
+            var hubTemplate = view.HubRowTemplate;
+            Assert.That(((RectTransform)hubTemplate.transform).rect.size, Is.EqualTo(new Vector2((float)hubRow["w"]!, (float)hubRow["h"]!)));
+            float hubNameX = (float)hubRow["name"]!["x"]!;
+            float hubTextW = (float)hubRow["w"]! - hubNameX - 4f;
+            AssertParts((RectTransform)hubTemplate.transform, new Dictionary<string, Rect>
+            {
+                ["Head"] = Block(hubRow["head"]!),
+                ["Name"] = new Rect(hubNameX, (float)hubRow["name"]!["y"]! - 2f, hubTextW, (float)hubRow["name"]!["h"]! + 4f),
+                ["Class"] = new Rect(hubNameX, (float)hubRow["class"]!["y"]! - 2f, hubTextW, (float)hubRow["class"]!["h"]! + 4f),
+            });
+            // The unit frame at scale 1 with the crop's corner at the mask's: the head shows.
+            var crop = hubRow["head"]!["crop"]!;
+            Assert.That(Place((RectTransform)hubTemplate.Head.transform), Is.EqualTo(new Rect(-(float)crop[0]!, -(float)crop[1]!, (float)frame["w"]! / scale, (float)frame["h"]! / scale)));
         }
 
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
@@ -1196,7 +1269,8 @@ namespace Pit.Tests.UI
             {
                 // The frame and its title, the class list (the wheel scrolls it) and its scrollbar's track, a row's name, the
                 // beard's box and the line, which have tooltips.
-                return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message" };
+                // Looks' hub list and its scrollbar's track, a row's name and its line.
+                return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message", "HubList", "Scrollbar", "Name", "LooksMessage" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

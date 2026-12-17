@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Pit.Presentation;
+using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
@@ -17,7 +18,10 @@ namespace Pit.UI.Tavern
     /// content has) and the look options are copied from the content blob only when the blob changed; the economy's rules
     /// are compared each frame; the hired count and the gold are the roster's (<see cref="RosterSnapshot"/>), never read a
     /// second time. The read changes only with what is in it, so a steady frame allocates nothing. A hire is checked by the
-    /// simulation's own <see cref="HireRule"/>, so the window offers only what the simulation takes (decision 52).
+    /// simulation's own <see cref="HireRule"/>, so the window offers only what the simulation takes (decision 52). On
+    /// Looks only (decision 53) it lists the living characters in the hub in the roster's order, listed again only when the
+    /// roster changed, and reads their looks and equipment only from the chunks whose <see cref="Appearance"/> or
+    /// <see cref="EquipmentSlot"/> changed since its last read (the village walkers' precedent).
     /// </summary>
     public sealed class TavernReader
     {
@@ -28,13 +32,27 @@ namespace Pit.UI.Tavern
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _leveling;
+        private readonly World _world;
+        private readonly EntityManager _entityManager;
+        private readonly EntityQuery _characters;
+        private readonly List<HubCharacter> _hub = new List<HubCharacter>();
+        private readonly Dictionary<Entity, HubCharacter> _byCharacter = new Dictionary<Entity, HubCharacter>();
+        private readonly List<Entity> _gone = new List<Entity>();
         private BlobAssetReference<ContentBlob> _readContent;
+        private uint _rosterVersion;
+        private bool _isListed;
+        private uint _seen;
+        private uint _lookVersion;
 
         /// <param name="content">Of ContentDatabase.</param>
         /// <param name="economy">Of <see cref="EconomyRules"/>.</param>
         /// <param name="leveling">Of <see cref="LevelingRules"/>.</param>
-        public TavernReader(RosterReader roster, ContentAssetIndex assets, EntityQuery content, EntityQuery economy, EntityQuery leveling)
+        /// <param name="characters">Of Character, Appearance and EquipmentSlot, read-only.</param>
+        public TavernReader(World world, RosterReader roster, ContentAssetIndex assets, EntityQuery content, EntityQuery economy, EntityQuery leveling, EntityQuery characters)
         {
+            _world = world;
+            _entityManager = world.EntityManager;
+            _characters = characters;
             _roster = roster;
             _assets = assets;
             _content = content;
@@ -47,6 +65,12 @@ namespace Pit.UI.Tavern
 
         /// <summary>The content's look options, copied with the classes.</summary>
         public LookOptions Options { get; } = new LookOptions();
+
+        /// <summary>The living characters in the hub, in the roster's order, as last read by <see cref="ReadHub"/>.</summary>
+        public IReadOnlyList<HubCharacter> Hub => _hub;
+
+        /// <summary>Grows when the list or a character in it changed.</summary>
+        public uint HubVersion { get; private set; }
 
         /// <summary>Whether the content has been read: before it, no class is listed and nothing can be hired.</summary>
         public bool HasContent => _readContent.IsCreated;
@@ -121,6 +145,210 @@ namespace Pit.UI.Tavern
         {
             var roster = _roster.Snapshot.Value;
             return IsIn(roster.Members, after, name) || IsIn(roster.Pool, after, name);
+        }
+
+        /// <summary>Looks' read: the hub's characters listed again when the roster changed, their looks and equipment where their chunks changed.</summary>
+        public void ReadHub()
+        {
+            var roster = _roster.Snapshot;
+            if (!_isListed || roster.Version != _rosterVersion)
+            {
+                _isListed = true;
+                _rosterVersion = roster.Version;
+                List(roster.Value);
+            }
+
+            ReadLooks();
+        }
+
+        /// <summary>A character's look now, read-only; false for one that is gone or has none.</summary>
+        public bool TryLookOf(Entity character, out Appearance look)
+        {
+            bool has = _entityManager.Exists(character) && _entityManager.HasComponent<Appearance>(character);
+            look = has ? _entityManager.GetComponentData<Appearance>(character) : default;
+            return has;
+        }
+
+        /// <summary>A read of one character's items, for the drawing of the one chosen on Looks.</summary>
+        public ItemsReader ItemsOf(Entity character)
+        {
+            return new ItemsReader(_world, _roster, _content, character);
+        }
+
+        /// <summary>The living characters of the hub's groups, then the pool, each kept from the last listing when it was there.</summary>
+        private void List(RosterSnapshot roster)
+        {
+            _seen++;
+            int count = 0;
+            bool isChanged = false;
+            for (int i = 0; i < roster.Groups.Count; i++)
+            {
+                var group = roster.Groups[i];
+                if (!group.IsInHub)
+                {
+                    continue;
+                }
+
+                for (int k = 0; k < group.MemberCount; k++)
+                {
+                    isChanged |= List(roster.MemberOf(group, k), ref count);
+                }
+            }
+
+            for (int i = 0; i < roster.Pool.Count; i++)
+            {
+                isChanged |= List(roster.Pool[i], ref count);
+            }
+
+            if (_hub.Count > count)
+            {
+                _hub.RemoveRange(count, _hub.Count - count);
+                isChanged = true;
+            }
+
+            foreach (var pair in _byCharacter)
+            {
+                if (pair.Value.SeenAt != _seen)
+                {
+                    _gone.Add(pair.Key);
+                }
+            }
+
+            foreach (var character in _gone)
+            {
+                _byCharacter.Remove(character);
+            }
+
+            _gone.Clear();
+            if (isChanged)
+            {
+                HubVersion++;
+            }
+        }
+
+        /// <summary>One character at the list's next place, unless it is dead (a dead member after a load) or has no look.</summary>
+        private bool List(in RosterCharacter member, ref int count)
+        {
+            if (member.IsDead)
+            {
+                return false;
+            }
+
+            bool isChanged = false;
+            if (!_byCharacter.TryGetValue(member.Character, out var listed))
+            {
+                if (!_entityManager.HasComponent<Appearance>(member.Character) || !_entityManager.HasBuffer<EquipmentSlot>(member.Character))
+                {
+                    return false;
+                }
+
+                listed = new HubCharacter(member.Character, default(EquipmentLayout).Count);
+                _byCharacter.Add(member.Character, listed);
+                Copy(listed, _entityManager.GetComponentData<Appearance>(member.Character), _entityManager.GetBuffer<EquipmentSlot>(member.Character, true));
+                isChanged = true;
+            }
+
+            listed.SeenAt = _seen;
+            if (member.Name != listed.ReadName)
+            {
+                listed.ReadName = member.Name;
+                listed.Name = member.Name.ToString();
+                isChanged = true;
+            }
+
+            if (!string.Equals(member.ClassName, listed.ReadClassName, System.StringComparison.Ordinal) || member.Level != listed.ReadLevel || member.ClassId != listed.ClassId)
+            {
+                listed.ReadClassName = member.ClassName;
+                listed.ReadLevel = member.Level;
+                listed.ClassId = member.ClassId;
+                listed.ClassLine = member.DescribeClass();
+                isChanged = true;
+            }
+
+            if (isChanged)
+            {
+                listed.Version++;
+            }
+
+            if (count < _hub.Count)
+            {
+                if (_hub[count] != listed)
+                {
+                    _hub[count] = listed;
+                    isChanged = true;
+                }
+            }
+            else
+            {
+                _hub.Add(listed);
+                isChanged = true;
+            }
+
+            count++;
+            return isChanged;
+        }
+
+        /// <summary>The listed characters' looks and equipment, only in the chunks where either changed since the last read.</summary>
+        private void ReadLooks()
+        {
+            uint lastVersion = _lookVersion;
+            _lookVersion = _entityManager.GlobalSystemVersion;
+            if (_byCharacter.Count == 0)
+            {
+                return;
+            }
+
+            // Read-only access on the main thread after the simulation: finish any job still writing what is read.
+            _characters.CompleteDependency();
+            var entityHandle = _entityManager.GetEntityTypeHandle();
+            var equipmentHandle = _entityManager.GetBufferTypeHandle<EquipmentSlot>(true);
+            var appearanceHandle = _entityManager.GetComponentTypeHandle<Appearance>(true);
+            using var chunks = _characters.ToArchetypeChunkArray(Allocator.Temp);
+            bool isChanged = false;
+            foreach (var chunk in chunks)
+            {
+                // Whole-chunk granularity: true when any system wrote (or could write) them since the last read.
+                if (!chunk.DidChange(ref equipmentHandle, lastVersion) && !chunk.DidChange(ref appearanceHandle, lastVersion))
+                {
+                    continue;
+                }
+
+                var entities = chunk.GetNativeArray(entityHandle);
+                var appearances = chunk.GetNativeArray(ref appearanceHandle);
+                var equipment = chunk.GetBufferAccessorRO(ref equipmentHandle);
+                for (int i = 0; i < chunk.Count; i++)
+                {
+                    if (_byCharacter.TryGetValue(entities[i], out var listed) && Copy(listed, appearances[i], equipment[i]))
+                    {
+                        listed.Version++;
+                        isChanged = true;
+                    }
+                }
+            }
+
+            if (isChanged)
+            {
+                HubVersion++;
+            }
+        }
+
+        /// <summary>Whether the look or what is worn differed from what was kept.</summary>
+        private bool Copy(HubCharacter listed, in Appearance look, DynamicBuffer<EquipmentSlot> worn)
+        {
+            bool isChanged = !listed.Look.Equals(look);
+            listed.Look = look;
+            var slots = listed.WornSlots;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var slot = i < worn.Length ? worn[i] : default;
+                if (slot.Kind != slots[i].Kind || slot.ItemId != slots[i].ItemId)
+                {
+                    slots[i] = slot;
+                    isChanged = true;
+                }
+            }
+
+            return isChanged;
         }
 
         private void ReadClasses(ref ContentBlob content, in LevelingRules leveling)
