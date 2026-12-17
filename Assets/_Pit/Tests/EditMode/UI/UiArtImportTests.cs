@@ -229,7 +229,7 @@ namespace Pit.Tests.UI
         public void Manifest_V16_QuestsForgeAndQuestsButton()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(16));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(16));
             var quests = manifest["quests"]!;
             Assert.That(((int)quests["w"]!, (int)quests["h"]!), Is.EqualTo((436, 286)));
             Assert.That(((string)quests["firstPlace"]!["anchor"]!, (int)quests["firstPlace"]!["y"]!), Is.EqualTo(("right", 22)));
@@ -246,6 +246,32 @@ namespace Pit.Tests.UI
                 "button_quests", "button_quests_hover", "button_quests_pressed", "button_quests_disabled", "quest_ready", "reward_gold",
                 "reward_characters", "slot_big", "slot_big_back", "forge_backdrop", "count_up", "count_up_hover", "count_up_pressed",
                 "count_up_disabled", "count_down", "count_down_hover", "count_down_pressed", "count_down_disabled",
+            };
+            AssertImported(manifest, added);
+            foreach (string name in added)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/UI/{name}.png");
+                Assert.That(sprite.border, Is.EqualTo(Vector4.zero), name);
+                var entry = manifest["sprites"]!.Single(item => (string)item["name"]! == name);
+                Assert.That(new[] { sprite.rect.width, sprite.rect.height }, Is.EqualTo(new[] { (float)entry["size"]![0]!, (float)entry["size"]![1]! }), name);
+            }
+        }
+
+        /// <summary>Version 17 (M5b, Task 21a): the tavern window's block, and its sprites imported whole, unsliced.</summary>
+        [Test]
+        public void Manifest_V17_Tavern()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(17));
+            var tavern = manifest["tavern"]!;
+            Assert.That(((int)tavern["w"]!, (int)tavern["h"]!), Is.EqualTo((520, 344)));
+            Assert.That(tavern["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Hire", "Looks" }));
+            Assert.That((int)tavern["portrait"]!["scale"]!, Is.EqualTo(2));
+            var added = new[]
+            {
+                "tavern_backdrop", "pick_left", "pick_left_hover", "pick_left_pressed", "pick_left_disabled", "pick_right",
+                "pick_right_hover", "pick_right_pressed", "pick_right_disabled", "button_die", "button_die_hover",
+                "button_die_pressed", "button_die_disabled", "swatch", "swatch_hover", "swatch_selected", "swatch_fill",
             };
             AssertImported(manifest, added);
             foreach (string name in added)

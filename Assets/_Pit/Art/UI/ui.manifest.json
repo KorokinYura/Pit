@@ -5517,7 +5517,7 @@
         "align": "center"
       },
       "widest": "Into: WWWWWWWWWWWWWWWWWWWWWWWW",
-      "note": "Buy tab only, right beside the confirm button: one text button, 'Into: Stash' or 'Into: <name>' (the character selected in the hub); a click toggles between the two; with no character in the hub selected it stays 'Into: Stash' with button_disabled and the tooltip 'Select a character in the village'; wide enough for 'Into: ' and a name of 24 letters (UiConfig.GroupNameMaxLength, the one name field there is until the character editor) at the font's widest letter, cut with an ellipsis past that; hidden on Sell and Buyback, where nothing moves into its place"
+      "note": "Buy tab only, right beside the confirm button: one text button, 'Into: Stash' or 'Into: <name>' (the character selected in the hub); a click toggles between the two; with no character in the hub selected it stays 'Into: Stash' with button_disabled and the tooltip 'Select a character in the village'; wide enough for 'Into: ' and a name of 24 letters (UiConfig.NameMaxLength, which caps a group's and a character's name) at the font's widest letter, cut with an ellipsis past that; hidden on Sell and Buyback, where nothing moves into its place"
     },
     "confirm": {
       "x": 314,
