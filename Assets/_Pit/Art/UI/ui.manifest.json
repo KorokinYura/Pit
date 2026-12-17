@@ -1,6 +1,6 @@
 {
-  "version": 15,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g)",
+  "version": 16,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3613,6 +3613,366 @@
       },
       "imageType": "Simple",
       "note": "22x22, Simple (fixed, not 9-sliced): the chosen filter tab: recessed into the panel (the bevel inverted, a darker fill), the same whatever the pointer does (ChoiceButton.Chosen); the glyph at (3, 3) in every look"
+    },
+    {
+      "name": "button_quests",
+      "file": "UI/button_quests.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, the group panel's third header button (normal): a rolled scroll; opens or closes the quests window (J)"
+    },
+    {
+      "name": "button_quests_hover",
+      "file": "UI/button_quests_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, the group panel's third header button (hover): a rolled scroll; opens or closes the quests window (J)"
+    },
+    {
+      "name": "button_quests_pressed",
+      "file": "UI/button_quests_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, the group panel's third header button (pressed): a rolled scroll; opens or closes the quests window (J)"
+    },
+    {
+      "name": "button_quests_disabled",
+      "file": "UI/button_quests_disabled.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, the group panel's third header button (disabled): a rolled scroll; opens or closes the quests window (J)"
+    },
+    {
+      "name": "quest_ready",
+      "file": "UI/quest_ready.png",
+      "size": [
+        11,
+        11
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "11x11: a taken quest ready to claim, at a quest row's right and at button_quests' top right (groupPanel.header.mark)"
+    },
+    {
+      "name": "reward_gold",
+      "file": "UI/reward_gold.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32: the gold's reward row icon in the quests window (a pile of coins), on slot_back in colors.emptySlot as an item's"
+    },
+    {
+      "name": "reward_characters",
+      "file": "UI/reward_characters.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32: the character slots' reward row icon (a figure and a gold +)"
+    },
+    {
+      "name": "slot_big",
+      "file": "UI/slot_big.png",
+      "size": [
+        72,
+        72
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "72x72, Simple: the forge's result frame; its 64x64 middle at (4, 4) is clear for slot_big_back and the icon drawn at twice its size"
+    },
+    {
+      "name": "slot_big_back",
+      "file": "UI/slot_big_back.png",
+      "size": [
+        64,
+        64
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "64x64 greys, tinted by the result's rarity (Image.color) as slot_back; at (4, 4) inside slot_big"
+    },
+    {
+      "name": "forge_backdrop",
+      "file": "UI/forge_backdrop.png",
+      "size": [
+        320,
+        112
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "320x112, Simple: a smithy wall with a glowing hearth, an anvil and tongs, behind the forge's result (forge.craft.backdrop)"
+    },
+    {
+      "name": "count_up",
+      "file": "UI/count_up.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's +1 button, right of the field (normal); a pointed triangle"
+    },
+    {
+      "name": "count_up_hover",
+      "file": "UI/count_up_hover.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's +1 button, right of the field (hover); a pointed triangle"
+    },
+    {
+      "name": "count_up_pressed",
+      "file": "UI/count_up_pressed.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's +1 button, right of the field (pressed); a pointed triangle"
+    },
+    {
+      "name": "count_up_disabled",
+      "file": "UI/count_up_disabled.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's +1 button, right of the field (disabled); a pointed triangle"
+    },
+    {
+      "name": "count_down",
+      "file": "UI/count_down.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's -1 button, right of the field (normal); a pointed triangle"
+    },
+    {
+      "name": "count_down_hover",
+      "file": "UI/count_down_hover.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's -1 button, right of the field (hover); a pointed triangle"
+    },
+    {
+      "name": "count_down_pressed",
+      "file": "UI/count_down_pressed.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's -1 button, right of the field (pressed); a pointed triangle"
+    },
+    {
+      "name": "count_down_disabled",
+      "file": "UI/count_down_disabled.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the count's -1 button, right of the field (disabled); a pointed triangle"
     }
   ],
   "slot": {
@@ -3795,12 +4155,20 @@
       "h": 34,
       "buttons": [
         "hub",
-        "groups"
+        "groups",
+        "quests"
       ],
       "buttonX": 0,
       "buttonY": 0,
       "buttonPitch": 34,
-      "note": "button_hub and button_groups side by side at the panel's top (the gold is on the top bar since M3c)"
+      "note": "button_hub, button_groups and button_quests side by side at the panel's top, one every buttonPitch (the gold is on the top bar since M3c; Quests since M5, decision 32)",
+      "mark": {
+        "button": "quests",
+        "x": 23,
+        "y": -2,
+        "sprite": "quest_ready",
+        "note": "over button_quests' top right while any taken quest is ready to claim (decision 39)"
+      }
     },
     "entry": {
       "sprite": "group_entry",
@@ -4847,14 +5215,14 @@
   },
   "confirm": {
     "w": 200,
-    "h": 80,
+    "h": 92,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "sprite": "window",
     "question": {
       "y": 4,
       "lineH": 12,
-      "lines": 2,
-      "note": "centered, wrapped; the title band names the action"
+      "lines": 3,
+      "note": "centered, wrapped; the title band names the action; three lines since v16 (M5: the Dismantle question with its enhanced-items sentence), the dialog 12 px taller"
     },
     "buttons": {
       "labels": [
@@ -4869,6 +5237,649 @@
     },
     "shade": "colors.modalShade over the whole screen, under the dialog: the raycast blocker",
     "note": "the shared modal dialog: centered, no close button, not movable"
+  },
+  "quests": {
+    "title": "Quests",
+    "w": 436,
+    "h": 286,
+    "coords": "x and y in the content rect (window.content); w and h of the whole window",
+    "firstPlace": {
+      "anchor": "right",
+      "y": 22,
+      "note": "decision 32 (Yura 2026-12-17, 11:11: overlaps are fine, the player moves windows): the screen's right edge, its top at y 22 under the top bar, above the bottom bar; then where it was put"
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 16,
+      "labels": [
+        "Taken",
+        "Available",
+        "Completed"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ]
+    },
+    "taken": {
+      "right": 6,
+      "y": 2,
+      "h": 12,
+      "align": "right",
+      "color": "hotkey",
+      "full": "warning",
+      "widest": "Taken 99/99",
+      "note": "'Taken N/M', M = SimConfig.MaxActiveQuests; in colors.text.warning at M; on every tab"
+    },
+    "body": {
+      "x": 0,
+      "y": 15,
+      "w": 422,
+      "h": 239,
+      "sprite": "panel"
+    },
+    "list": {
+      "x": 4,
+      "y": 19,
+      "w": 150,
+      "h": 224,
+      "sprite": "panel",
+      "rows": 11,
+      "row": {
+        "x": 2,
+        "y": 2,
+        "w": 134,
+        "h": 18,
+        "pitch": 20,
+        "sprites": [
+          "row",
+          "row_hover",
+          "row_selected"
+        ],
+        "name": {
+          "x": 6,
+          "h": 18,
+          "color": "text",
+          "chosen": "title",
+          "ready": "success",
+          "right": 18,
+          "note": "cut with an ellipsis 18 px short of the row's right (the mark's room), whole in a FullNameTip"
+        },
+        "mark": {
+          "x": 120,
+          "y": 3,
+          "sprite": "quest_ready"
+        }
+      },
+      "scrollBar": {
+        "x": 137,
+        "y": 2,
+        "w": 12,
+        "h": 220
+      },
+      "empty": {
+        "x": 0,
+        "y": 8,
+        "w": 136,
+        "h": 12,
+        "align": "center",
+        "color": "disabled",
+        "texts": [
+          "No quests taken.",
+          "No quests to take.",
+          "No quests completed yet."
+        ]
+      }
+    },
+    "details": {
+      "x": 158,
+      "y": 19,
+      "w": 260,
+      "h": 224,
+      "sprite": "panel",
+      "scroll": {
+        "x": 6,
+        "y": 6,
+        "w": 234,
+        "h": 168,
+        "step": 12,
+        "scrollBar": {
+          "x": 242,
+          "y": 6,
+          "w": 12,
+          "h": 168
+        },
+        "note": "the scrolled column (PixelScroll, Step = step): every part sits on whole 12 px lines from its top, so each stop shows whole lines and whole reward rows; the scroll bar only while the column is longer than h"
+      },
+      "column": [
+        {
+          "part": "name",
+          "lines": 1,
+          "color": "title",
+          "note": "line 0; cut with an ellipsis before 'Repeatable' (w - width(Repeatable) - 8)"
+        },
+        {
+          "part": "repeatable",
+          "text": "Repeatable",
+          "color": "hotkey",
+          "align": "right",
+          "note": "on line 0, right aligned; only a repeatable quest"
+        },
+        {
+          "part": "description",
+          "lines": "as wrapped",
+          "color": "text",
+          "note": "from line 1, wrapped to w, no markup (noparse)"
+        },
+        {
+          "part": "gap",
+          "lines": 1
+        },
+        {
+          "part": "objectivesHeader",
+          "lines": 1,
+          "text": "Objectives",
+          "color": "hotkey"
+        },
+        {
+          "part": "objectives",
+          "lines": "one each",
+          "indent": 4,
+          "color": "text",
+          "met": "success",
+          "note": "cut with an ellipsis, the whole line in its tooltip"
+        },
+        {
+          "part": "gap",
+          "lines": 1
+        },
+        {
+          "part": "rewardHeader",
+          "lines": 1,
+          "text": "Reward",
+          "color": "hotkey"
+        },
+        {
+          "part": "rewards",
+          "lines": "3 per row",
+          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots"
+        }
+      ],
+      "rewardRow": {
+        "h": 36,
+        "w": 234,
+        "sprite": "row",
+        "slot": {
+          "x": 0,
+          "y": 0,
+          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold and character slots: slot_back in colors.emptySlot with reward_gold / reward_characters"
+        },
+        "name": {
+          "x": 42,
+          "y": 4,
+          "h": 12,
+          "color": "text",
+          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; cut with an ellipsis"
+        },
+        "amount": {
+          "x": 42,
+          "y": 18,
+          "h": 12,
+          "color": "digits",
+          "widest": "99,999,999",
+          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots"
+        }
+      }
+    },
+    "buttons": {
+      "w": 72,
+      "h": 18,
+      "y": 200,
+      "right": 6,
+      "gap": 6,
+      "taken": [
+        "Abandon",
+        "Claim"
+      ],
+      "available": [
+        "Take"
+      ],
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "inside details, right aligned from its right minus 6, in the order listed; none on Completed"
+    },
+    "message": {
+      "x": 6,
+      "y": 184,
+      "w": 248,
+      "h": 12,
+      "color": "warning",
+      "claimed": "success",
+      "widest": "The quest needs another quest completed first.",
+      "note": "inside details, over the buttons: the window's line (refusals, 'Claimed: <quest>.')"
+    }
+  },
+  "forge": {
+    "title": "Forge",
+    "w": 520,
+    "h": 409,
+    "coords": "x and y in the content rect (window.content); w and h of the whole window",
+    "firstPlace": {
+      "anchor": "center",
+      "note": "centered as the shop (decision 40)"
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 16,
+      "labels": [
+        "Craft",
+        "Dismantle"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ]
+    },
+    "body": {
+      "x": 0,
+      "y": 15,
+      "w": 506,
+      "h": 362,
+      "sprite": "panel"
+    },
+    "craft": {
+      "filter": {
+        "x": 4,
+        "y": 19,
+        "pitch": 24,
+        "categories": [
+          "All",
+          "Weapons",
+          "Armor",
+          "Jewelry",
+          "Consumables",
+          "Scrolls, books",
+          "Materials"
+        ],
+        "note": "shop.filter's tabs and glyphs without Other (no recipe makes a trophy); no label: each tab's tooltip names its category"
+      },
+      "search": {
+        "x": 4,
+        "y": 45,
+        "w": 172,
+        "h": 14,
+        "note": "shop.search's look and rules; the result's name"
+      },
+      "list": {
+        "x": 4,
+        "y": 63,
+        "w": 172,
+        "h": 290,
+        "sprite": "panel",
+        "rows": 11,
+        "row": {
+          "x": 2,
+          "y": 2,
+          "w": 156,
+          "h": 24,
+          "pitch": 26,
+          "sprites": [
+            "row",
+            "row_hover",
+            "row_selected"
+          ],
+          "icon": {
+            "x": 2,
+            "y": 1,
+            "w": 22,
+            "h": 22,
+            "note": "the result's icon, scaled from 32"
+          },
+          "name": {
+            "x": 28,
+            "h": 24,
+            "color": "text",
+            "chosen": "title",
+            "dim": "disabled"
+          }
+        },
+        "scrollBar": {
+          "x": 159,
+          "y": 2,
+          "w": 12,
+          "h": 286
+        },
+        "empty": {
+          "x": 0,
+          "y": 8,
+          "w": 158,
+          "h": 12,
+          "align": "center",
+          "color": "disabled",
+          "texts": [
+            "Nothing found.",
+            "Nothing in this category."
+          ]
+        }
+      },
+      "resultHeader": {
+        "x": 182,
+        "y": 19,
+        "w": 320,
+        "h": 18,
+        "sprite": "row",
+        "text": "Result",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        }
+      },
+      "backdrop": {
+        "x": 182,
+        "y": 39,
+        "w": 320,
+        "h": 112,
+        "sprite": "forge_backdrop",
+        "outline": true,
+        "slot": {
+          "x": 124,
+          "y": 14,
+          "sprite": "slot_big",
+          "back": "slot_big_back",
+          "icon": {
+            "x": 4,
+            "y": 4,
+            "w": 64,
+            "h": 64
+          }
+        },
+        "name": {
+          "x": 0,
+          "y": 90,
+          "w": 320,
+          "h": 12,
+          "align": "center",
+          "color": "title",
+          "format": "<name>  x<ResultCount>"
+        }
+      },
+      "ingredientsHeader": {
+        "x": 182,
+        "y": 155,
+        "w": 320,
+        "h": 18,
+        "sprite": "row",
+        "text": "Ingredients",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        },
+        "canMake": {
+          "right": 6,
+          "y": 3,
+          "h": 12,
+          "format": "Can make: N",
+          "color": "success",
+          "none": "warning",
+          "widest": "Can make: 99,999,999"
+        }
+      },
+      "boxes": {
+        "x": 182,
+        "y": 177,
+        "w": 158,
+        "h": 40,
+        "columns": 2,
+        "count": 6,
+        "pitchX": 162,
+        "pitchY": 44,
+        "sprite": "row",
+        "slot": {
+          "x": 2,
+          "y": 2
+        },
+        "name": {
+          "x": 42,
+          "y": 4,
+          "h": 12,
+          "color": "text"
+        },
+        "amounts": {
+          "x": 42,
+          "y": 18,
+          "h": 12,
+          "need": "digits",
+          "enough": "success",
+          "short": "warning",
+          "format": "x<need> (<have>)",
+          "widest": "x99,900 (99,999,999)",
+          "note": "need up to an ingredient's count x UiConfig.CraftCountMax; have through NumberText.AppendAmount; the sign is the letter x (the font's), as everywhere in the UI"
+        },
+        "note": "RecipeBlob.MaxIngredients boxes (6), two columns; an unused box drawn plain; the name cut with an ellipsis first, the amounts never"
+      },
+      "count": {
+        "label": {
+          "x": 184,
+          "y": 317,
+          "h": 12,
+          "text": "Count",
+          "color": "text"
+        },
+        "field": {
+          "x": 228,
+          "y": 315,
+          "w": 44,
+          "h": 16,
+          "sprites": [
+            "text_field",
+            "text_field_focus"
+          ],
+          "align": "center",
+          "color": "digits",
+          "widest": "999"
+        },
+        "down": {
+          "x": 274,
+          "y": 315,
+          "w": 15,
+          "h": 16,
+          "sprite": "count_down",
+          "note": "-1; right of the field, then +1 (Yura 2026-12-17, 11:52: [1] down up)"
+        },
+        "up": {
+          "x": 291,
+          "y": 315,
+          "w": 15,
+          "h": 16,
+          "sprite": "count_up",
+          "note": "+1"
+        },
+        "max": {
+          "x": 312,
+          "y": 315,
+          "w": 44,
+          "h": 16,
+          "label": "Max"
+        },
+        "reset": {
+          "x": 360,
+          "y": 315,
+          "w": 52,
+          "h": 16,
+          "label": "Reset"
+        }
+      },
+      "message": {
+        "x": 182,
+        "y": 337,
+        "w": 320,
+        "h": 12,
+        "align": "center",
+        "color": "warning",
+        "made": "success",
+        "widest": "Made: 999 x Stable weapon enhancement scroll."
+      },
+      "make": {
+        "x": 294,
+        "y": 353,
+        "w": 96,
+        "h": 20,
+        "label": "Make",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "off with its reason in the tooltip only"
+      }
+    },
+    "dismantle": {
+      "search": {
+        "x": 4,
+        "y": 19,
+        "w": 284,
+        "h": 14
+      },
+      "count": {
+        "x": 328,
+        "y": 20,
+        "w": 170,
+        "h": 12,
+        "align": "right",
+        "color": "text",
+        "full": "warning",
+        "widest": "999/999"
+      },
+      "grid": {
+        "x": 0,
+        "y": 37,
+        "columns": 7,
+        "rows": 7,
+        "pitch": 38,
+        "slot": 36,
+        "slotInset": 4,
+        "w": 284,
+        "h": 272,
+        "scrollBar": {
+          "x": 270,
+          "y": 4,
+          "w": 12,
+          "h": 264
+        },
+        "empty": {
+          "x": 4,
+          "y": 4,
+          "w": 262,
+          "h": 12,
+          "color": "disabled",
+          "texts": [
+            "Nothing to dismantle.",
+            "Nothing found.",
+            "Everything is in the list."
+          ]
+        }
+      },
+      "arrow": {
+        "x": 298,
+        "y": 165,
+        "sprite": "list_arrow"
+      },
+      "list": {
+        "x": 328,
+        "y": 37,
+        "columns": 4,
+        "rows": 6,
+        "pitch": 38,
+        "slot": 36,
+        "slotInset": 4,
+        "w": 170,
+        "h": 234,
+        "scrollBar": {
+          "x": 156,
+          "y": 4,
+          "w": 12,
+          "h": 226
+        }
+      },
+      "crystals": {
+        "x": 328,
+        "y": 275,
+        "w": 170,
+        "h": 14,
+        "sprite": "text_field",
+        "label": {
+          "x": 5,
+          "y": 1,
+          "h": 12,
+          "text": "Crystals"
+        },
+        "amount": {
+          "right": 18,
+          "y": 1,
+          "h": 12,
+          "color": "digits",
+          "widest": "99,999,999"
+        },
+        "icon": {
+          "x": 156,
+          "y": 1,
+          "w": 12,
+          "h": 12,
+          "note": "the crystal item's icon, scaled"
+        }
+      },
+      "message": {
+        "x": 0,
+        "y": 337,
+        "w": 506,
+        "h": 12,
+        "color": "warning",
+        "widest": "Only the expected item in an unlocked stash slot can be dismantled."
+      },
+      "dismantle": {
+        "x": 332,
+        "y": 353,
+        "w": 96,
+        "h": 20,
+        "label": "Dismantle",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "asks first (confirm), then sends the list as one deal; off while the list is empty or waiting, its reason in the tooltip"
+      },
+      "reset": {
+        "x": 434,
+        "y": 353,
+        "w": 64,
+        "h": 20,
+        "label": "Reset",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "decision 42 [builder]: clears the list; off while it is empty or waiting, as shop.reset"
+      }
+    }
   },
   "icons": {
     "items": {
