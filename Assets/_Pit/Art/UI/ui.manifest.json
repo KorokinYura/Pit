@@ -6237,7 +6237,7 @@
       "h": 16,
       "labels": [
         "Hire",
-        "Looks"
+        "Appearance"
       ],
       "sprites": [
         "tab",
@@ -6494,11 +6494,10 @@
         "random": 139
       },
       "rowsLooks": {
-        "body": 19,
-        "hair": 43,
-        "beard": 67,
-        "skin": 91,
-        "random": 115
+        "hair": 19,
+        "beard": 43,
+        "skin": 67,
+        "random": 91
       },
       "name": {
         "field": {
