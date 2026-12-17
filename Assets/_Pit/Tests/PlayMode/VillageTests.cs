@@ -15,7 +15,9 @@ using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Items;
 using Pit.UI;
+using Pit.Sim.Quests;
 using Pit.UI.Common;
+using Pit.UI.Forge;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Windowing;
@@ -409,6 +411,130 @@ namespace Pit.Tests.PlayMode
             Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
             Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
             windows.Close(windows.Open(WindowId.Shop));
+        }
+
+        /// <summary>
+        /// The forge window's Dismantle tab with <see cref="StashItems"/> stash items (Plan 05 Task 22c), while a Bring quest is
+        /// taken (tail_collector: QuestProgressSystem counts the stash every tick) and the hero fights in the field: the
+        /// grid shows the stash's dismantlable items through the shared order with the page as its filter, the list filled
+        /// to its capacity; then both grids are scrolled a row every frame. Its opening frame is printed on its own; the
+        /// steady frames are held to the frame ceiling and the windows' p99 ceiling.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Village_ForgeDismantle10000Items_QuestTaken_Scrolled_FrameUnderCeiling()
+        {
+            if (!_game.UsesScratchSave())
+            {
+                Assert.Ignore("Run through tools/run-editmode-tests.ps1 -Platform PlayMode, which keeps the real save untouched.");
+            }
+
+            yield return _game.Load();
+            var container = _game.Container;
+            var watched = container.Resolve<WatchedLocation>();
+            yield return _game.StartFresh();
+            Time.timeScale = 1f;
+            int fieldIndex = watched.Index;
+            _heroGroup = watched.Group;
+            var commands = container.Resolve<ISimCommandSender>();
+            commands.ObserveGroup(Entity.Null);
+            container.Resolve<IQuestCommandSender>().Take(new ContentId("tail_collector"));
+            float deadline = Time.realtimeSinceStartup + HireSeconds;
+            while (!watched.IsHub && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            Assert.That(watched.IsHub, Is.True, "the hub view is watched");
+            Assert.That(IsQuestActive("tail_collector"), Is.True, "the Bring quest is taken");
+            // Another first kind than the other sets: the opening orders anew.
+            FillStash(2, hasEnhanced: true);
+            var scene = container.Resolve<PresentationScene>();
+            _camera = scene.Camera;
+            _camera.aspect = (float)_width / _height;
+            var windows = container.Resolve<WindowStack>();
+            ForgeView view;
+            double openingMs;
+            double openingSortMs;
+            using (var opening = new RenderedFrames(_game, scene.Camera, _width, _height, 8))
+            {
+                for (int frame = 0; frame < 5; frame++)
+                {
+                    yield return opening.Next(false);
+                }
+
+                windows.Open(WindowId.Forge);
+                yield return opening.Next(false);
+                view = windows.Layer.GetComponentInChildren<ForgeView>();
+                // The Dismantle tab's first frame reads the stash and orders it anew (each opening resets the shared order).
+                view.Tabs[(int)ForgeTab.Dismantle].onClick.Invoke();
+                yield return opening.Next(true);
+                openingMs = opening.FrameMs[0];
+                openingSortMs = opening.MarkerMsAt(0, "Pit.StashOrder.Sort");
+            }
+
+            Assert.That(view.Tab, Is.EqualTo(ForgeTab.Dismantle));
+            Assert.That(openingSortMs, Is.GreaterThan(0.0), "the Dismantle tab's opening ordered the stash");
+            Assert.That(view.DismantleGrid.Views.Count(slot => slot.gameObject.activeSelf), Is.EqualTo(view.DismantleGrid.ViewCount), "the grid shows the stash");
+            // The list filled to its capacity, a shown slot a click, the grid a screen down between passes.
+            var ui = container.Resolve<UiConfig>();
+            int capacity = ui.DismantleListCapacity;
+            string full = $"{capacity}/{capacity}";
+            var rightClick = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Right };
+            for (int pass = 0; pass < 50 && view.DismantleCount.text != full; pass++)
+            {
+                foreach (var slot in view.DismantleGrid.Views.Where(slot => slot.gameObject.activeSelf && !slot.Item.IsNone))
+                {
+                    slot.Slot.OnPointerClick(rightClick);
+                }
+
+                yield return null;
+            }
+
+            Assert.That(view.DismantleCount.text, Is.EqualTo(full), "the list filled to its capacity");
+            using var frames = new RenderedFrames(_game, scene.Camera, _width, _height);
+            int rows = Mathf.RoundToInt(view.DismantleScroll.content.sizeDelta.y / view.SlotPitch) - ui.DismantleGridRows;
+            int listRows = Mathf.RoundToInt(view.DismantleListScroll.content.sizeDelta.y / view.SlotPitch) - ui.DismantleListRows;
+            Assert.That(rows, Is.GreaterThan(0), "the grid scrolls");
+            Assert.That(listRows, Is.GreaterThan(0), "the list scrolls");
+            for (int frame = 0; frame < WarmUpFrames || frames.NeedsTickFrames(); frame++)
+            {
+                view.DismantleScroll.content.anchoredPosition = new Vector2(0f, frame % rows * view.SlotPitch);
+                // The list a row a frame, down to its end and back.
+                int listRow = frame % (2 * listRows);
+                view.DismantleListScroll.content.anchoredPosition = new Vector2(0f, (listRow <= listRows ? listRow : 2 * listRows - listRow) * view.SlotPitch);
+                yield return frames.Next(frame >= WarmUpFrames);
+            }
+
+            Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "the forge window stayed open");
+            Assert.That(view.DismantleCount.text, Is.EqualTo(full), "the lines stayed listed");
+            Assert.That(IsQuestActive("tail_collector"), Is.True, "the Bring quest stayed taken");
+            Assert.That(_game.Living(fieldIndex).Length, Is.GreaterThan(0), "the field kept fighting");
+            var tickMs = frames.TickFrameMs();
+            double tickAverage = tickMs.Average();
+            double tickP99 = frames.P99Ms(tickMs);
+            TestContext.WriteLine($"[Perf] forge window's Dismantle tab with {StashItems} stash items (every 8th sword enhanced) and the Bring quest tail_collector taken, in the hub view at {frames.Width}x{frames.Height} pixels: the Dismantle tab's opening frame {openingMs:F2} ms, of it Pit.StashOrder.Sort {openingSortMs:F2} ms; then the list filled to {capacity} lines; then the grid and the list each scrolled a row every frame, {frames.FrameMs.Count} frames: {frames.TickSplit()}; {frames.CanvasTimes()}; {frames.MarkerTimes("Canvas.BuildBatch", name => name == "Canvas.BuildBatch")}; {frames.MarkerTimes("Pit.StashOrder.Sort", name => name == "Pit.StashOrder.Sort")}; {frames.MarkerTimes("GC", name => name.StartsWith("GC."))}; {frames.WorstFrameSplit()}");
+            Assert.That(Enumerable.Range(0, frames.FrameMs.Count).Max(frame => frames.MarkerMsAt(frame, "Pit.StashOrder.Sort")), Is.EqualTo(0.0), "no order of the stash while the grids only scroll");
+            Assert.That(tickAverage, Is.LessThan(FrameCeilingMs), "the average of the tick frames");
+            Assert.That(tickP99, Is.LessThan(WindowsTickFrameP99CeilingMs), "the p99 of the tick frames");
+            windows.Close(windows.Open(WindowId.Forge));
+        }
+
+        /// <summary>Whether the quest log holds the quest as taken.</summary>
+        private bool IsQuestActive(string questKey)
+        {
+            var entityManager = _game.World.EntityManager;
+            entityManager.CompleteAllTrackedJobs();
+            using var query = entityManager.CreateEntityQuery(ComponentType.ReadOnly<QuestLog>());
+            var quests = entityManager.GetBuffer<ActiveQuest>(query.GetSingletonEntity(), true);
+            for (int i = 0; i < quests.Length; i++)
+            {
+                if (quests[i].QuestId == new ContentId(questKey))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

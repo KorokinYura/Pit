@@ -4,6 +4,8 @@ using Pit.Presentation.Items;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
 using Unity.Collections;
 using Unity.Entities;
 
@@ -13,8 +15,10 @@ namespace Pit.UI.Forge
     /// Reads the forge window's part of the world, read-only, while the window is open (made with each opening by
     /// <see cref="ForgeWindowFactory"/>, its queries built once there). The recipes are copied from the content blob only
     /// when the blob changed, in the catalog's order; the runs the stash allows are made again (and the read changes) only
-    /// when the stash's counts were (<see cref="StashCounts.Version"/>), so a steady frame costs a few version reads and allocates nothing. A made
-    /// item is read once per tick, from the newest tick's <see cref="ItemCraftedEvent"/>s.
+    /// when the stash's counts were (<see cref="StashCounts.Version"/>), so a steady frame costs a few version reads and
+    /// allocates nothing. A made item is read once per tick, from the newest tick's <see cref="ItemCraftedEvent"/>s. For the
+    /// Dismantle tab it keeps the simulation's own <see cref="DismantleRule"/>, made again when the content or the economy's
+    /// crystal fields changed, and the dismantle deal's kept answer, read every frame (decision 42).
     /// </summary>
     public sealed class ForgeReader
     {
@@ -23,6 +27,8 @@ namespace Pit.UI.Forge
         private readonly TickClock _clock;
         private readonly EntityQuery _content;
         private readonly EntityQuery _crafted;
+        private readonly EntityQuery _economy;
+        private readonly EntityQuery _answers;
         private readonly CraftRule<StashCounts> _rule;
         // Each snapshot recipe's index in the blob read.
         private readonly List<int> _blobIndices = new List<int>();
@@ -32,16 +38,25 @@ namespace Pit.UI.Forge
         // The newest tick whose made items were read.
         private uint _readTick;
         private bool _hasTick;
+        // What the dismantle rule was made from.
+        private DismantleRule _dismantle;
+        private BlobAssetReference<ContentBlob> _dismantleContent;
+        private EconomyRules _dismantleEconomy;
+        private bool _hasDismantle;
 
         /// <param name="content">Of ContentDatabase.</param>
         /// <param name="crafted">Of <see cref="ItemCraftedEvent"/>.</param>
-        public ForgeReader(StashCounts stash, ContentAssetIndex assets, TickClock clock, EntityQuery content, EntityQuery crafted)
+        /// <param name="economy">Of <see cref="EconomyRules"/>.</param>
+        /// <param name="answers">Of <see cref="ShopDealAnswers"/>.</param>
+        public ForgeReader(StashCounts stash, ContentAssetIndex assets, TickClock clock, EntityQuery content, EntityQuery crafted, EntityQuery economy, EntityQuery answers)
         {
             _stash = stash;
             _assets = assets;
             _clock = clock;
             _content = content;
             _crafted = crafted;
+            _economy = economy;
+            _answers = answers;
             _rule = new CraftRule<StashCounts>(stash);
             // What was made before the opening is not the window's.
             _readTick = clock.Tick;
@@ -50,6 +65,60 @@ namespace Pit.UI.Forge
 
         /// <summary>Its version changes only with what is in it.</summary>
         public ObservableData<ForgeSnapshot> Snapshot { get; } = new ObservableData<ForgeSnapshot>(new ForgeSnapshot());
+
+        /// <summary>Grows whenever the dismantle rule was made again, so what it answered may have changed.</summary>
+        public uint DismantleVersion { get; private set; }
+
+        /// <summary>The crystal item; none before the economy is read.</summary>
+        public ContentId CrystalItem => _hasDismantle ? _dismantleEconomy.CrystalItemId : default;
+
+        /// <summary>The dismantle deal's kept answer as of the last <see cref="ReadDismantle"/>.</summary>
+        public ShopDealAnswer DismantleAnswer { get; private set; }
+
+        /// <summary>The crystals one item of this kind gives, as the simulation's rule says; 0 before the rule is read.</summary>
+        public int CrystalsOf(ContentId item)
+        {
+            return _hasDismantle ? _dismantle.CrystalsOf(item) : 0;
+        }
+
+        /// <summary>Whether a stash item could be dismantled now, as the simulation checks its slot.</summary>
+        public DismantleCheck Check(in SlotItem item)
+        {
+            if (!_hasDismantle)
+            {
+                return DismantleCheck.NotDismantlable;
+            }
+
+            return _dismantle.Check(new ItemStack { ItemId = item.Id, Count = item.Count, Instance = item.Instance, IsLocked = item.IsLocked });
+        }
+
+        /// <summary>
+        /// Every frame, whichever tab is shown: the dismantle deal's answer, and the rule made again when the content or the
+        /// economy's crystal fields changed. Without either, the rule stays as it was.
+        /// </summary>
+        public void ReadDismantle()
+        {
+            if (_answers.TryGetSingleton<ShopDealAnswers>(out var answers))
+            {
+                DismantleAnswer = answers.Dismantle;
+            }
+
+            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !content.Blob.IsCreated || !_economy.TryGetSingleton<EconomyRules>(out var economy))
+            {
+                return;
+            }
+
+            if (_hasDismantle && content.Blob == _dismantleContent && economy.CrystalItemId == _dismantleEconomy.CrystalItemId && economy.CrystalValue == _dismantleEconomy.CrystalValue)
+            {
+                return;
+            }
+
+            _dismantle = new DismantleRule(content.Blob, economy);
+            _dismantleContent = content.Blob;
+            _dismantleEconomy = economy;
+            _hasDismantle = true;
+            DismantleVersion++;
+        }
 
         /// <summary>How many of an item the stash's plain stacks hold, as a craft takes them.</summary>
         public int Have(ContentId item)

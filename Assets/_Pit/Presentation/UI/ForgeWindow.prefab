@@ -2690,7 +2690,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 7120c500bd3800b4c875896d7108385a, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -3289,6 +3289,7 @@ GameObject:
   - component: {fileID: 3309698590263321259}
   - component: {fileID: 4459399668557276946}
   - component: {fileID: 9017199301761705736}
+  - component: {fileID: 3587209546786767607}
   m_Layer: 5
   m_Name: Dismantle
   m_TagString: Untagged
@@ -3399,6 +3400,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &3587209546786767607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2263850736978802205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb660db5f8427f84995bbd68c0f5ab71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Pit.UI::Pit.UI.Common.HoverTip
 --- !u!1 &2305678950911922654
 GameObject:
   m_ObjectHideFlags: 0
@@ -5433,7 +5446,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 4, y: -4}
-  m_SizeDelta: {x: 264, y: 264}
+  m_SizeDelta: {x: 266, y: 266}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &9094805190833655724
 MonoBehaviour:
@@ -8862,7 +8875,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5949627896392166923
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14004,6 +14017,21 @@ MonoBehaviour:
   Message: {fileID: 7426586876388402345}
   Make: {fileID: 785191011147833782}
   MakeTip: {fileID: 4137875189875028597}
+  DismantleSearch: {fileID: 1707932624730928957}
+  DismantleScroll: {fileID: 8803152098752844853}
+  DismantleSlotTemplate: {fileID: 1491968380549137716}
+  DismantleEmpty: {fileID: 7788465912720357534}
+  DismantleListScroll: {fileID: 4464946161977515155}
+  DismantleListTemplate: {fileID: 6483677325209974727}
+  SlotPitch: 38
+  DismantleCount: {fileID: 257252090836238283}
+  CrystalsLabel: {fileID: 4492026874047978905}
+  CrystalsAmount: {fileID: 1571758087023537970}
+  CrystalsIcon: {fileID: 5586052253303964715}
+  DismantleMessage: {fileID: 5637655085807749674}
+  Dismantle: {fileID: 3309698590263321259}
+  DismantleTip: {fileID: 3587209546786767607}
+  DismantleReset: {fileID: 1093424230095017747}
 --- !u!1 &8738171355469950989
 GameObject:
   m_ObjectHideFlags: 0

@@ -338,6 +338,38 @@ namespace Pit.Tests.UI
             Assert.That(Shown(listed), Is.EqualTo(new[] { 1, 0, 2 }), "the listed overload: everything too");
         }
 
+        /// <summary>
+        /// Decision 44: an item filter (the Dismantle tab's) shows only what it allows, before the listed count and the search;
+        /// a new filter version orders again, the same doesn't; null shows everything, as before.
+        /// </summary>
+        [Test]
+        public void Filter_ShowsOnlyWhatItAllows_VersionChangeReorders_NullUnchanged()
+        {
+            Fill("iron_sword", "rat_tail", "rusty_sword", "weapon_scroll", "fine_sword");
+            var listed = new Listed();
+            listed.Set(4, 1);
+            var filter = new Allows("iron_sword", "rusty_sword", "fine_sword");
+
+            Assert.That(Shown(listed, filter), Is.EqualTo(new[] { 2, 0 }), "the swords the filter allows, the listed one left out");
+            Assert.That((_order.Count, _order.Total, _order.Listed), Is.EqualTo((2, 5, 1)), "the listed count is of what the filter allows");
+            uint version = _order.Version;
+            Assert.That(Shown(listed, filter), Is.EqualTo(new[] { 2, 0 }));
+            Assert.That(_order.Version, Is.EqualTo(version), "the same filter and version: no order");
+
+            filter.Set("rat_tail");
+            Assert.That(Shown(listed, filter), Is.EqualTo(new[] { 1 }), "a new version orders again");
+            Assert.That(_order.Version, Is.EqualTo(version + 1));
+            Assert.That(_order.Listed, Is.EqualTo(0), "the listed sword is no longer allowed");
+
+            _order.Find("rat");
+            Assert.That(Shown(listed, new Allows("iron_sword")), Is.Empty, "another filter orders again, the search after it");
+            Assert.That(_order.IsSearching, Is.True);
+            _order.Find("");
+
+            Assert.That(Shown(listed), Is.EqualTo(new[] { 1, 2, 0, 3 }), "without a filter: everything but the listed");
+            Assert.That(Shown(), Is.EqualTo(new[] { 1, 2, 0, 4, 3 }), "the stash window: everything");
+        }
+
         private void Fill(params string[] keys)
         {
             for (int i = 0; i < keys.Length; i++)
@@ -351,6 +383,14 @@ namespace Pit.Tests.UI
         {
             _reader.Read();
             _order.Update(_reader.Snapshot, listed, category);
+            var stash = _reader.Snapshot.Value;
+            return Enumerable.Range(0, _order.Count).Select(place => stash.Slots[_order.IndexAt(place)]).ToArray();
+        }
+
+        private int[] Shown(IListedUnits? listed, IStashFilter filter)
+        {
+            _reader.Read();
+            _order.Update(_reader.Snapshot, listed, ItemCategory.All, filter);
             var stash = _reader.Snapshot.Value;
             return Enumerable.Range(0, _order.Count).Select(place => stash.Slots[_order.IndexAt(place)]).ToArray();
         }
@@ -399,6 +439,35 @@ namespace Pit.Tests.UI
             public void Set(int stashSlot, int count)
             {
                 _counts[stashSlot] = count;
+                Version++;
+            }
+        }
+
+        /// <summary>Allows only some items, as the Dismantle tab allows what can be dismantled.</summary>
+        private sealed class Allows : IStashFilter
+        {
+            private readonly HashSet<ContentId> _items = new HashSet<ContentId>();
+
+            public Allows(params string[] keys)
+            {
+                Set(keys);
+            }
+
+            public uint Version { get; private set; }
+
+            public bool Shows(in SlotItem item)
+            {
+                return _items.Contains(item.Id);
+            }
+
+            public void Set(params string[] keys)
+            {
+                _items.Clear();
+                foreach (string key in keys)
+                {
+                    _items.Add(new ContentId(key));
+                }
+
                 Version++;
             }
         }

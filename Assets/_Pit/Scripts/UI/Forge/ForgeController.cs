@@ -8,10 +8,10 @@ using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
 using Pit.UI.Common;
-using Pit.UI.Shop;
 using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Pit.UI.Forge
 {
@@ -23,10 +23,16 @@ namespace Pit.UI.Forge
     /// UiConfig.CraftCountMax) or back to 1 by Reset. Make, off while an ingredient is short (its tooltip names the first),
     /// sends the recipe and the count once and is held until a tick has run; on the frame the hold lets go the count goes
     /// back to 1 and, when nothing was made, the window says the craft system's own refusal it sees. A made item says "Made:
-    /// N x item." The window belongs to its building: it closes itself when the view leaves the hub view.
+    /// N x item." Dismantle (decision 42) is its <see cref="DismantlePage"/>: a right click on its grid lists a stash slot,
+    /// on its list takes a line back, a left click on either shows the item's card; Dismantle asks first and Yes sends the
+    /// list as one deal while the list is still the one asked about; the deal's answer is settled every frame, on either
+    /// tab. The window belongs to its building: it closes itself when the view leaves the hub view, and the list and an
+    /// open question go with it.
     /// </summary>
     public sealed class ForgeController : IWindow
     {
+        private const string DismantleTitle = "Dismantle";
+
         private readonly ForgeView _view;
         private readonly ForgeReader _reader;
         private readonly ICraftCommandSender _sender;
@@ -37,7 +43,11 @@ namespace Pit.UI.Forge
         private readonly UiConfig _config;
         private readonly ItemCard _card;
         private readonly IWindowOpener _windows;
+        private readonly DismantlePage _dismantle;
+        private readonly ConfirmDialog _confirm;
         private readonly TickHold<ContentId> _hold;
+        private readonly List<CardSlot> _goodSlots = new List<CardSlot>();
+        private readonly List<CardSlot> _lineSlots = new List<CardSlot>();
         // The shown recipes' indices in the read's recipes, and what they were made from.
         private readonly List<int> _shown = new List<int>();
         private readonly List<int> _haves = new List<int>(RecipeBlob.MaxIngredients);
@@ -64,7 +74,7 @@ namespace Pit.UI.Forge
         private float _now;
         private bool _isClosed;
 
-        public ForgeController(ForgeView view, ForgeReader reader, TickClock clock, ICraftCommandSender sender, Rejections rejections, ContentAssetIndex assets, ItemCategories categories, WatchedLocation watched, UiConfig config, ItemCard card, IWindowOpener windows)
+        public ForgeController(ForgeView view, ForgeReader reader, TickClock clock, ICraftCommandSender sender, Rejections rejections, ContentAssetIndex assets, ItemCategories categories, WatchedLocation watched, UiConfig config, ItemCard card, IWindowOpener windows, DismantlePage dismantle, ConfirmDialog confirm)
         {
             _view = view;
             _reader = reader;
@@ -76,6 +86,8 @@ namespace Pit.UI.Forge
             _config = config;
             _card = card;
             _windows = windows;
+            _dismantle = dismantle;
+            _confirm = confirm;
             _hold = new TickHold<ContentId>(clock);
             _resultSlot = new CardSlot(this, view.Result);
             _boxSlots = new CardSlot[view.Boxes.Length];
@@ -95,6 +107,22 @@ namespace Pit.UI.Forge
             view.MaxClicked = SetMax;
             view.ResetClicked = () => SetCount(1);
             view.MakeClicked = Make;
+            view.GoodClicked = OnGoodClicked;
+            view.LineClicked = OnLineClicked;
+            view.DismantleClicked = AskDismantle;
+            view.DismantleResetClicked = ResetList;
+            view.DismantleSearch.Changed = FindDismantle;
+            view.ShowTips(dismantle.GridTips, dismantle.ListTips);
+            foreach (var slot in view.DismantleGrid.Views)
+            {
+                _goodSlots.Add(new CardSlot(this, slot));
+            }
+
+            foreach (var slot in view.DismantleList.Views)
+            {
+                _lineSlots.Add(new CardSlot(this, slot));
+            }
+
             Frame();
         }
 
@@ -122,6 +150,7 @@ namespace Pit.UI.Forge
         public void Close()
         {
             _isClosed = true;
+            _dismantle.Forget();
             // Its view is pooled for another opening: a card on its slots goes now, unless the scene took both.
             if (_view != null && _card != null)
             {
@@ -141,10 +170,26 @@ namespace Pit.UI.Forge
             Frame();
         }
 
-        /// <summary>One frame: the read, a made item, the sent craft decided, the window's line, then everything drawn that changed.</summary>
+        /// <summary>
+        /// One frame: the read, a made item, the sent craft decided, the dismantle deal settled and, on Dismantle, its page
+        /// read, the window's line, then everything drawn that changed.
+        /// </summary>
         private void Frame()
         {
             _reader.Read();
+            _reader.ReadDismantle();
+            string refusal = _dismantle.Settle(_reader.DismantleAnswer);
+            if (refusal.Length > 0)
+            {
+                Say(refusal, false);
+            }
+
+            bool isDismantle = _view.Tab == ForgeTab.Dismantle;
+            if (isDismantle && _dismantle.Read())
+            {
+                Say(ListTexts.Dropped, false);
+            }
+
             _isMadeNow = _reader.TryFindCrafted(out var made);
             if (_isMadeNow)
             {
@@ -173,7 +218,7 @@ namespace Pit.UI.Forge
             _chosen = recipe?.Id ?? default;
             _view.DrawFilter(_category);
             _view.DrawList(_shown, read, _chosen, _shownVersion);
-            _view.DrawEmpty(_shown.Count > 0 ? "" : _search.Length > 0 ? ShopReasons.NothingFound : ShopReasons.NoneInCategory);
+            _view.DrawEmpty(_shown.Count > 0 ? "" : _search.Length > 0 ? ListTexts.NothingFound : ListTexts.NoneInCategory);
             _haves.Clear();
             if (recipe != null)
             {
@@ -186,6 +231,11 @@ namespace Pit.UI.Forge
 
             _view.DrawDetails(recipe, chosen >= 0 ? read.Runs[chosen] : 0, _haves, _count, version);
             DrawMake(recipe, chosen);
+            if (isDismantle)
+            {
+                _dismantle.Draw();
+            }
+
             _view.DrawMessage(_message, _isMessageSuccess);
         }
 
@@ -382,6 +432,103 @@ namespace Pit.UI.Forge
             _sent = recipe;
             _isWaiting = true;
             _view.DrawMake(false, "");
+        }
+
+        /// <summary>A new search of Dismantle's grid shows it from its top; the list untouched.</summary>
+        private void FindDismantle(string text)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            _dismantle.Find(text);
+            _view.DismantleGrid.Rewind();
+            Frame();
+        }
+
+        private void OnGoodClicked(int view, PointerEventData.InputButton button)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            if (button == PointerEventData.InputButton.Left)
+            {
+                _goodSlots[view].ToggleCard();
+                return;
+            }
+
+            if (button != PointerEventData.InputButton.Right)
+            {
+                return;
+            }
+
+            // A pick that changed the list shows the line it changed; a refused one says why at once.
+            var list = _dismantle.List;
+            uint version = list.Version;
+            string why = _dismantle.Pick(view);
+            if (why.Length > 0)
+            {
+                Say(why, false);
+                _view.DrawMessage(_message, _isMessageSuccess);
+            }
+
+            if (list.Version != version && list.Touched >= 0)
+            {
+                _view.ShowDismantleLine(list, list.Touched);
+            }
+        }
+
+        private void OnLineClicked(int view, PointerEventData.InputButton button)
+        {
+            if (_isClosed)
+            {
+                return;
+            }
+
+            if (button == PointerEventData.InputButton.Left)
+            {
+                _lineSlots[view].ToggleCard();
+            }
+            else if (button == PointerEventData.InputButton.Right)
+            {
+                _dismantle.Return(view);
+            }
+        }
+
+        private void ResetList()
+        {
+            if (!_isClosed)
+            {
+                _dismantle.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Asks first; Yes sends the list as one deal only while the window is open and the list is the one asked about (a
+        /// line that dropped meanwhile was said on the window's line: the player asks again).
+        /// </summary>
+        private void AskDismantle()
+        {
+            if (_isClosed || _view.Tab != ForgeTab.Dismantle || _dismantle.WhyNotConfirm().Length > 0)
+            {
+                return;
+            }
+
+            uint asked = _dismantle.List.Version;
+            _confirm.Ask(_view, DismantleTitle, _dismantle.Question(), () =>
+            {
+                if (_isClosed || _dismantle.List.Version != asked)
+                {
+                    return;
+                }
+
+                _dismantle.Confirm();
+                _view.DrawDismantle(_dismantle.WhyNotConfirm());
+                _view.DrawDismantleReset(_dismantle.MayReset);
+            });
         }
 
         private void ToggleCard(int slot)

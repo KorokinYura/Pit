@@ -288,7 +288,7 @@ namespace Pit.Tests.Support
 
         private ForgeWindowFactory CreateForgeFactory()
         {
-            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Clock, CraftOrders, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card);
+            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Stash, StashOrder, Clock, CraftOrders, Items, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Parts.Confirm);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

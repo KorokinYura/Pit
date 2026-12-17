@@ -9,13 +9,14 @@ using Unity.Profiling;
 namespace Pit.UI.Common
 {
     /// <summary>
-    /// The order the stash window and the shop's Sell tab show the stash's items in, and which of them a search finds: only
-    /// the window's, the stash's slots don't move. One, shared by the two global windows (one is open at a time), each opening
-    /// resetting it: <c>WindowStack.Open</c> makes the new window (its factory resets the order) before it closes the old one,
-    /// so a window's Close must leave the order alone. Searched and sorted again only when the stash's snapshot, the sort, the
-    /// search, the listed units (the Sell tab's list) or the category (the Sell tab's filter) changed; an item outside the
-    /// category is left out first (no category is looked up while it is All), then an item whose listed units reach its
-    /// count, then one the search doesn't find.
+    /// The order the stash window, the shop's Sell tab and the forge's Dismantle tab show the stash's items in, and which of
+    /// them a search finds: only the window's, the stash's slots don't move. One, shared by the three global windows (one is
+    /// open at a time), each opening resetting it: <c>WindowStack.Open</c> makes the new window (its factory resets the
+    /// order) before it closes the old one, so a window's Close must leave the order alone. Searched and sorted again only
+    /// when the stash's snapshot, the sort, the search, the listed units (the Sell and Dismantle lists), the category (the
+    /// Sell tab's filter) or the item filter (the Dismantle tab's <see cref="IStashFilter"/>, by its identity and version)
+    /// changed; an item outside the category or the item filter is left out first (no category is looked up while it is
+    /// All), then an item whose listed units reach its count, then one the search doesn't find.
     /// Each shown item gets one number holding its kind, rank, rarity and name's place among the content's names in the
     /// sort's order and then its place in the snapshot (the stash slot's order), so each compare is one compare of
     /// numbers, sorted by Collections' sort (Array.Sort allocates); the keys' list only grows.
@@ -43,6 +44,8 @@ namespace Pit.UI.Common
         private IListedUnits? _listed;
         private uint _listedVersion;
         private ItemCategory _category;
+        private IStashFilter? _filter;
+        private uint _filterVersion;
 
         public StashOrder(ContentAssetIndex assets, ItemCategories categories)
         {
@@ -113,8 +116,18 @@ namespace Pit.UI.Common
         /// <summary>As <see cref="Update(ObservableData{StashSnapshot}, IListedUnits)"/>, showing only a category's items; again when the category changed too.</summary>
         public void Update(ObservableData<StashSnapshot> data, IListedUnits? listed, ItemCategory category)
         {
+            Update(data, listed, category, null);
+        }
+
+        /// <summary>
+        /// As <see cref="Update(ObservableData{StashSnapshot}, IListedUnits, ItemCategory)"/>, showing only what an item
+        /// filter allows (the Dismantle tab's); again when the filter or its version changed too. Null shows everything.
+        /// </summary>
+        public void Update(ObservableData<StashSnapshot> data, IListedUnits? listed, ItemCategory category, IStashFilter? filter)
+        {
             uint listedVersion = listed?.Version ?? 0;
-            if (_isOrdered && data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal) && listed == _listed && listedVersion == _listedVersion && category == _category)
+            uint filterVersion = filter?.Version ?? 0;
+            if (_isOrdered && data.Version == _snapshotVersion && Sort == _sortedBy && string.Equals(Search, _searched, StringComparison.Ordinal) && listed == _listed && listedVersion == _listedVersion && category == _category && filter == _filter && filterVersion == _filterVersion)
             {
                 return;
             }
@@ -126,15 +139,17 @@ namespace Pit.UI.Common
             _listed = listed;
             _listedVersion = listedVersion;
             _category = category;
+            _filter = filter;
+            _filterVersion = filterVersion;
             using (_sortMarker.Auto())
             {
-                Order(data.Value, listed, category);
+                Order(data.Value, listed, category, filter);
             }
 
             Version++;
         }
 
-        private void Order(StashSnapshot snapshot, IListedUnits? listed, ItemCategory category)
+        private void Order(StashSnapshot snapshot, IListedUnits? listed, ItemCategory category, IStashFilter? filter)
         {
             var items = snapshot.Items;
             Total = items.Count;
@@ -152,7 +167,7 @@ namespace Pit.UI.Common
             int left = 0;
             for (int i = 0; i < items.Count; i++)
             {
-                if (!_categories.Shows(category, items[i].Id))
+                if (!_categories.Shows(category, items[i].Id) || filter != null && !filter.Shows(items[i]))
                 {
                     continue;
                 }

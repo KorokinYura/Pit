@@ -89,7 +89,7 @@ namespace Pit.UI.Shop
                 return "";
             }
 
-            return List.Add(sale.SaleId, sale.Item, sale.Item.Count, sale.Price) == ListAdd.Full ? ShopReasons.Full : "";
+            return List.Add(sale.SaleId, sale.Item, sale.Item.Count, sale.Price) == PickAdd.Full ? ListTexts.Full : "";
         }
 
         /// <summary>A sale's line goes back whole.</summary>
@@ -131,7 +131,7 @@ namespace Pit.UI.Shop
                 }
             }
 
-            View.DrawEmpty(sales.Count == 0 ? NothingSold : _shown.Count == 0 ? ShopReasons.Listed : "");
+            View.DrawEmpty(sales.Count == 0 ? NothingSold : _shown.Count == 0 ? ListTexts.Listed : "");
         }
 
         protected override ulong Send(ItemContainerRef target)
@@ -156,7 +156,7 @@ namespace Pit.UI.Shop
             }
         }
 
-        protected override void WriteLine(in ListLine line, StringBuilder text)
+        protected override void WriteLine(in PickLine line, StringBuilder text)
         {
             Tips.SaleLine(text, line.Seen.Id, line.Count, line.Price);
         }

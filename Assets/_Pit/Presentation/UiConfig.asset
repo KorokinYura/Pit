@@ -163,6 +163,11 @@ MonoBehaviour:
   RecipeRows: 11
   CraftCountMax: 999
   DimmedIconColor: {r: 0.20784314, g: 0.20784314, b: 0.20784314, a: 1}
+  DismantleGridColumns: 7
+  DismantleGridRows: 7
+  DismantleListColumns: 4
+  DismantleListRows: 6
+  DismantleListCapacity: 100
   ShopGridColumns: 6
   ShopGridRows: 7
   ShopListColumns: 4

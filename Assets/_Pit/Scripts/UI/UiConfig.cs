@@ -174,6 +174,21 @@ namespace Pit.UI
         public int CraftCountMax = 999;
         [Tooltip("A recipe row's icon while the stash can't make it once: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
         public Color DimmedIconColor = new Color(0.208f, 0.208f, 0.208f, 1f);
+        [Tooltip("The Dismantle tab's grid's slots in a row (manifest forge.dismantle.grid.columns); the window's prefab is laid out for it.")]
+        [Min(1)]
+        public int DismantleGridColumns = 7;
+        [Tooltip("The Dismantle tab's grid's rows shown at once, scrolled by whole rows (manifest forge.dismantle.grid.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int DismantleGridRows = 7;
+        [Tooltip("The Dismantle list's slots in a row (manifest forge.dismantle.list.columns).")]
+        [Min(1)]
+        public int DismantleListColumns = 4;
+        [Tooltip("The Dismantle list's rows shown at once, scrolled by whole rows (manifest forge.dismantle.list.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int DismantleListRows = 6;
+        [Tooltip("The Dismantle list's lines at most, a stash slot each; scrolled (decision 42).")]
+        [Range(1, 999)]
+        public int DismantleListCapacity = 100;
 
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]

@@ -3,10 +3,11 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Crafting;
+using Pit.Sim.Economy;
+using Pit.Sim.Items;
 using Pit.Tests.Support;
 using Pit.UI.Common;
 using Pit.UI.Forge;
-using Pit.UI.Shop;
 using Pit.UI.Windowing;
 using TMPro;
 using UnityEngine;
@@ -111,7 +112,7 @@ namespace Pit.Tests.UI.Forge
                 AssertFits(view.Message, refusal);
             }
 
-            foreach (string empty in new[] { ShopReasons.NothingFound, ShopReasons.NoneInCategory })
+            foreach (string empty in new[] { ListTexts.NothingFound, ListTexts.NoneInCategory })
             {
                 AssertFits(view.Empty, empty);
             }
@@ -128,6 +129,77 @@ namespace Pit.Tests.UI.Forge
             {
                 AssertFits(button.Label, button.Label.text);
             }
+        }
+
+        /// <summary>
+        /// Review Focus 4: Dismantle at 960x540, every part inside the window and the widest texts: a full list's count at
+        /// the capacity's widest, the crystals' widest amount, the widest reason the window says and the empty texts.
+        /// </summary>
+        [Test]
+        public void FitsAtSmallestCanvas_Dismantle_WidestTexts()
+        {
+            _stage.Sim.Put(_stage.Stash, 0, "iron_sword", 1);
+            _stage.Sim.Put(_stage.Stash, 1, "great_axe", 1);
+            Canvas.sizeDelta = _smallestCanvas;
+            var view = _stage.OpenForge();
+            _stage.Click(view.Tabs[(int)ForgeTab.Dismantle]);
+            _stage.Refresh();
+            _stage.RightClick(view.DismantleGrid.Views.First(slot => slot.gameObject.activeSelf));
+            _stage.Refresh();
+            LayOut();
+
+            var screen = Bounds(Canvas);
+            var frame = Bounds(view.Frame);
+            Assert.That(Holds(screen, frame), Is.True, "on the screen");
+            Assert.That(frame.yMin, Is.GreaterThanOrEqualTo(screen.yMin + _stage.Panel.BarHeight), "above the bottom bar");
+            Assert.That(frame.yMax, Is.LessThanOrEqualTo(Bounds(_stage.Panel.TopBar).yMin), "under the top bar");
+            Assert.That(frame.xMin, Is.GreaterThanOrEqualTo(Bounds(_stage.Panel.View).xMax), "right of the group panel");
+            var parts = new Component[]
+            {
+                view.DismantleSearch, view.DismantleScroll, view.DismantleScroll.verticalScrollbar, view.DismantleListScroll,
+                view.DismantleListScroll.verticalScrollbar, view.DismantleCount, view.CrystalsLabel, view.CrystalsAmount, view.CrystalsIcon,
+                view.DismantleMessage, view.Dismantle, view.DismantleReset,
+            };
+            foreach (var part in parts.Concat(view.Tabs))
+            {
+                Assert.That(Holds(frame, Bounds(part)), Is.True, part.name);
+            }
+
+            foreach (var slot in view.DismantleGrid.Views.Concat(view.DismantleList.Views).Where(slot => slot.gameObject.activeSelf))
+            {
+                var viewport = view.DismantleGrid.Views.Contains(slot) ? view.DismantleScroll.viewport : view.DismantleListScroll.viewport;
+                Assert.That(Holds(Bounds(viewport), Bounds(slot)), Is.True, $"{slot.name} shown whole");
+            }
+
+            int capacity = _stage.Panel.Ui.Config.DismantleListCapacity;
+            int widest = (int)System.Math.Pow(10, capacity.ToString().Length) - 1;
+            AssertFits(view.DismantleCount, $"{capacity}/{capacity}");
+            AssertFits(view.DismantleCount, $"{widest}/{widest}");
+            AssertFits(view.CrystalsAmount, "99,999,999");
+            AssertFits(view.CrystalsLabel, "Crystals");
+            foreach (string reason in new[] { ItemRefusals.SlotChanged, ItemRefusals.Locked, ItemRefusals.NotDismantlable, ShopRefusals.SlotTwice, ListTexts.Dropped, ListTexts.Full, ListTexts.Empty })
+            {
+                AssertFits(view.DismantleMessage, reason);
+            }
+
+            foreach (string empty in new[] { "Nothing to dismantle.", ListTexts.NothingFound, ListTexts.Listed })
+            {
+                AssertFits(view.DismantleEmpty, empty);
+            }
+
+            foreach (var button in new[] { view.Dismantle, view.DismantleReset })
+            {
+                AssertFits(button.Label, button.Label.text);
+            }
+
+            // The question: its widest, the list at the capacity's widest with an enhanced item, fits the dialog's lines.
+            var confirm = _stage.Parts.Confirm;
+            _stage.Click(view.Dismantle);
+            Assert.That(confirm.IsOpen, Is.True, "precondition: asked");
+            confirm.Question.SetText($"Dismantle {widest} items into 99,999,999 crystals?\nEnhanced items lose their levels.");
+            confirm.Question.ForceMeshUpdate();
+            Assert.That(confirm.Question.preferredHeight, Is.LessThanOrEqualTo(confirm.Question.rectTransform.rect.height + 0.01f), "the question's three lines");
+            Assert.That(confirm.Question.textInfo.lineCount, Is.LessThanOrEqualTo(3));
         }
 
         [Test]

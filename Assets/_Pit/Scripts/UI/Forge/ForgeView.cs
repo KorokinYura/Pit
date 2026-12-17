@@ -20,9 +20,11 @@ namespace Pit.UI.Forge
     /// one panel. Craft has the category tabs (the shop's, without Other) and the search over the recipe list, virtualized
     /// (only UiConfig.RecipeRows row views exist, scrolled by whole rows), and the chosen recipe's details on the right: its
     /// result large over the forge's backdrop with its name and count, "Can make: N", a box per ingredient with what the
-    /// chosen count needs and the stash has, the count with its arrows, Max and Reset, the window's line and Make. The
-    /// Dismantle page's parts are laid out and inactive (Task 22c). It writes only what changed, tells
-    /// <see cref="ForgeController"/> what the player did, and decides nothing.
+    /// chosen count needs and the stash has, the count with its arrows, Max and Reset, the window's line and Make. Dismantle
+    /// (decision 42) has the search over the stash's grid, the arrow, the list with its "N/M" over it and the crystals its
+    /// lines give under it, the window's line, Dismantle and Reset; both of its grids are virtualized <see cref="SlotGrid"/>s
+    /// scrolled by whole rows, as the shop's. It writes only what changed, tells <see cref="ForgeController"/> what the
+    /// player did, and decides nothing.
     /// </summary>
     public sealed class ForgeView : MonoBehaviour, IViewReset
     {
@@ -85,8 +87,43 @@ namespace Pit.UI.Forge
         [Tooltip("On Make: why it is off.")]
         public HoverTip MakeTip = null!;
 
+        [Header("Dismantle")]
+        [Tooltip("Over the grid: the item's name.")]
+        public SearchField DismantleSearch = null!;
+        [Tooltip("The stash's grid; it scrolls by whole rows (its step is the slots' pitch).")]
+        public PixelScroll DismantleScroll = null!;
+        [Tooltip("An inactive slot in the grid's content; the grid makes its slots from it.")]
+        public ItemSlotView DismantleSlotTemplate = null!;
+        [Tooltip("In the grid while it shows nothing: why.")]
+        public TMP_Text DismantleEmpty = null!;
+        [Tooltip("The list; it scrolls by whole rows (its step is the slots' pitch).")]
+        public PixelScroll DismantleListScroll = null!;
+        [Tooltip("An inactive slot in the list's content; the list makes its slots from it.")]
+        public ItemSlotView DismantleListTemplate = null!;
+        [Tooltip("From one slot to the next, right and down, on both grids.")]
+        public float SlotPitch;
+        [Tooltip("Over the list: its lines of its capacity, 'N/M'.")]
+        public TMP_Text DismantleCount = null!;
+        [Tooltip("'Crystals', under the list.")]
+        public TMP_Text CrystalsLabel = null!;
+        [Tooltip("The crystals the lines give, right aligned.")]
+        public TMP_Text CrystalsAmount = null!;
+        [Tooltip("The crystal item's icon, right of the amount.")]
+        public Image CrystalsIcon = null!;
+        [Tooltip("The window's line on Dismantle: a refusal, or a listed item that changed.")]
+        public TMP_Text DismantleMessage = null!;
+        [Tooltip("Asks first, then sends the list as one deal.")]
+        public TextButton Dismantle = null!;
+        [Tooltip("On Dismantle: why it is off.")]
+        public HoverTip DismantleTip = null!;
+        [Tooltip("Clears the list.")]
+        public TextButton DismantleReset = null!;
+
         private readonly List<RecipeRowView> _rows = new List<RecipeRowView>();
         private readonly StringBuilder _text = new StringBuilder(48);
+        private readonly TipForward _gridTips = new TipForward();
+        private readonly TipForward _listTips = new TipForward();
+        private PickListView _list = null!;
         private ItemCategory[] _categories = Array.Empty<ItemCategory>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
@@ -107,6 +144,13 @@ namespace Pit.UI.Forge
         private bool _isMessageSuccess;
         private bool _isMakeUsable = true;
         private string _whyNot = "";
+        // Dismantle's, as last drawn; -1 and "" for nothing since the view was made or forgotten.
+        private string _dismantleEmpty = "";
+        private long _crystals = -1;
+        private ContentId _crystalItem;
+        private string _dismantleWhyNot = "";
+        private bool _isDismantleUsable = true;
+        private bool _mayReset = true;
 
         public ForgeTab Tab { get; private set; }
 
@@ -137,6 +181,22 @@ namespace Pit.UI.Forge
         public Action? ResetClicked { get; set; }
 
         public Action? MakeClicked { get; set; }
+
+        /// <summary>Dismantle's grid.</summary>
+        public SlotGrid DismantleGrid { get; private set; } = null!;
+
+        /// <summary>Dismantle's list.</summary>
+        public SlotGrid DismantleList => _list.Grid;
+
+        /// <summary>A view of Dismantle's grid was clicked.</summary>
+        public Action<int, PointerEventData.InputButton>? GoodClicked { get; set; }
+
+        /// <summary>A view of Dismantle's list was clicked.</summary>
+        public Action<int, PointerEventData.InputButton>? LineClicked { get; set; }
+
+        public Action? DismantleClicked { get; set; }
+
+        public Action? DismantleResetClicked { get; set; }
 
         /// <summary>Once, when the view is made: the list's rows, the slots, the buttons, the texts' colors.</summary>
         public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
@@ -193,6 +253,29 @@ namespace Pit.UI.Forge
             Make.Attach(config);
             Make.onClick.AddListener(() => MakeClicked?.Invoke());
             MakeTip.Attach(tooltip, "", "");
+            DismantleGrid = new SlotGrid(DismantleScroll.content, DismantleSlotTemplate, SlotPitch, DismantleScroll);
+            DismantleGrid.Attach(config.DismantleGridColumns, config.DismantleGridRows, (slot, view) =>
+            {
+                slot.Attach(config, looks, tooltip, itemTooltip, _gridTips, view);
+                slot.Slot.Clicked = button => GoodClicked?.Invoke(view, button);
+            });
+            var list = new SlotGrid(DismantleListScroll.content, DismantleListTemplate, SlotPitch, DismantleListScroll);
+            _list = new PickListView(list, DismantleCount, config.DismantleListColumns, config);
+            list.Attach(config.DismantleListColumns, config.DismantleListRows, (slot, view) =>
+            {
+                slot.Attach(config, looks, tooltip, itemTooltip, _listTips, view);
+                slot.Slot.Clicked = button => LineClicked?.Invoke(view, button);
+            });
+            DismantleSearch.Attach(config);
+            Dismantle.Attach(config);
+            Dismantle.onClick.AddListener(() => DismantleClicked?.Invoke());
+            DismantleTip.Attach(tooltip, "", "");
+            DismantleReset.Attach(config);
+            DismantleReset.onClick.AddListener(() => DismantleResetClicked?.Invoke());
+            DismantleEmpty.color = config.DisabledTextColor;
+            DismantleMessage.color = config.WarningColor;
+            CrystalsLabel.color = config.TextColor;
+            CrystalsAmount.color = config.DigitColor;
             Empty.color = config.DisabledTextColor;
             Message.color = config.WarningColor;
             ResultName.color = config.TitleColor;
@@ -249,7 +332,109 @@ namespace Pit.UI.Forge
             Make.interactable = true;
             _whyNot = "";
             MakeTip.Say("", "");
+            GoodClicked = null;
+            LineClicked = null;
+            DismantleClicked = null;
+            DismantleResetClicked = null;
+            ShowTips(null, null);
+            DismantleGrid.Forget();
+            _list.Forget();
+            DismantleSearch.Forget();
+            _dismantleEmpty = "";
+            DismantleEmpty.gameObject.SetActive(false);
+            _crystals = -1;
+            _crystalItem = default;
+            CrystalsIcon.sprite = null;
+            CrystalsIcon.enabled = false;
+            _dismantleWhyNot = "";
+            _isDismantleUsable = true;
+            Dismantle.interactable = true;
+            DismantleTip.Say("", "");
+            _mayReset = true;
+            DismantleReset.interactable = true;
             Present(ForgeTab.Craft);
+        }
+
+        /// <summary>Whose tooltip lines Dismantle's grids' slots show: the page's.</summary>
+        public void ShowTips(IItemTipLines? grid, IItemTipLines? list)
+        {
+            _gridTips.Target = grid;
+            _listTips.Target = list;
+        }
+
+        /// <summary>Dismantle's list: its lines, then empty slots to its places' end (the shop's list's rule, decision 26).</summary>
+        public void DrawDismantleList(PickList list)
+        {
+            _list.Draw(list, ItemPlace.DismantleLine);
+        }
+
+        /// <summary>Scrolls Dismantle's list by the fewest whole rows that show a line.</summary>
+        public void ShowDismantleLine(PickList list, int line)
+        {
+            _list.Reveal(list, line);
+        }
+
+        /// <summary>In Dismantle's grid while it shows nothing: why; empty hides it.</summary>
+        public void DrawDismantleEmpty(string text)
+        {
+            if (ReferenceEquals(text, _dismantleEmpty))
+            {
+                return;
+            }
+
+            _dismantleEmpty = text;
+            DismantleEmpty.gameObject.SetActive(text.Length > 0);
+            DismantleEmpty.SetText(text);
+        }
+
+        /// <summary>The list's lines of its capacity, in the warning color while full.</summary>
+        public void DrawDismantleCount(int lines, int capacity)
+        {
+            _list.DrawCount(lines, capacity);
+        }
+
+        /// <summary>The crystals the lines give, and the crystal item's icon; each written when it changed.</summary>
+        public void DrawCrystals(long crystals, ContentId crystalItem)
+        {
+            if (crystals != _crystals)
+            {
+                _crystals = crystals;
+                CrystalsAmount.SetText(default(NumberText).AppendAmount(_text.Clear(), crystals));
+            }
+
+            if (crystalItem != _crystalItem)
+            {
+                _crystalItem = crystalItem;
+                var icon = crystalItem.IsNone ? null : _assets.ItemIcon(crystalItem);
+                CrystalsIcon.sprite = icon;
+                CrystalsIcon.enabled = icon != null;
+            }
+        }
+
+        /// <summary>Dismantle: whether it can be clicked, the tooltip saying why not.</summary>
+        public void DrawDismantle(string whyNot)
+        {
+            bool isUsable = whyNot.Length == 0;
+            if (isUsable != _isDismantleUsable)
+            {
+                _isDismantleUsable = isUsable;
+                Dismantle.interactable = isUsable;
+            }
+
+            if (!ReferenceEquals(whyNot, _dismantleWhyNot))
+            {
+                _dismantleWhyNot = whyNot;
+                DismantleTip.Say(whyNot, "");
+            }
+        }
+
+        public void DrawDismantleReset(bool mayReset)
+        {
+            if (mayReset != _mayReset)
+            {
+                _mayReset = mayReset;
+                DismantleReset.interactable = mayReset;
+            }
         }
 
         /// <summary>Shows a tab, its lists from the top, drawn at the next draw.</summary>
@@ -446,7 +631,7 @@ namespace Pit.UI.Forge
             }
         }
 
-        /// <summary>The window's line: a refusal in the warning color, a made item in the success color; empty for none.</summary>
+        /// <summary>The window's line, on either tab: a refusal in the warning color, a made item in the success color; empty for none.</summary>
         public void DrawMessage(string message, bool isSuccess)
         {
             if (string.Equals(message, _message, StringComparison.Ordinal) && isSuccess == _isMessageSuccess)
@@ -456,8 +641,12 @@ namespace Pit.UI.Forge
 
             _message = message;
             _isMessageSuccess = isSuccess;
+            var color = isSuccess ? _config.SuccessColor : _config.WarningColor;
+            // One line per window: each tab has its place for it.
             Message.SetText(message);
-            Message.color = isSuccess ? _config.SuccessColor : _config.WarningColor;
+            Message.color = color;
+            DismantleMessage.SetText(message);
+            DismantleMessage.color = color;
         }
 
         private void OnSlotClicked(PointerEventData.InputButton button, int slot)
@@ -484,6 +673,8 @@ namespace Pit.UI.Forge
             }
 
             RewindList();
+            DismantleGrid.Rewind();
+            DismantleList.Rewind();
             // The tooltip may be gone before this, with the scene.
             if (_tooltip != null && _tooltip.Hovered != null && _tooltip.Hovered.IsChildOf(transform))
             {

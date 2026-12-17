@@ -517,8 +517,8 @@ namespace Pit.Tests.UI
         }
 
         /// <summary>
-        /// The forge window (decisions 40 and 41): the manifest's size and tabs, Dismantle's tab and page inactive until Task
-        /// 22c; Craft's category tabs the shop's without Other, its list of rows scrolled by whole rows, the result's big
+        /// The forge window (decisions 40 to 42): the manifest's size and both tabs, Dismantle's page inactive until chosen;
+        /// Craft's category tabs the shop's without Other, its list of rows scrolled by whole rows, the result's big
         /// slot over the backdrop, RecipeBlob.MaxIngredients ingredient boxes, the count field of whole numbers with its
         /// arrows, Max, Reset and Make, which says why it is off.
         /// </summary>
@@ -538,8 +538,8 @@ namespace Pit.Tests.UI
             Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)forge["w"]!, (float)forge["h"]!)));
             Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(forge["tabs"]!["labels"]!.Select(label => (string)label!)));
             Assert.That(view.Tabs, Has.Length.EqualTo(2));
-            Assert.That(view.Tabs[(int)ForgeTab.Dismantle].gameObject.activeSelf, Is.False, "Dismantle comes with Task 22c");
-            Assert.That(view.DismantlePage.activeSelf, Is.False);
+            Assert.That(view.Tabs[(int)ForgeTab.Dismantle].gameObject.activeSelf, Is.True, "Dismantle's tab shown (Task 22c)");
+            Assert.That(view.DismantlePage.activeSelf, Is.False, "its page shown when chosen");
             Assert.That(view.CraftPage.activeSelf, Is.True);
             Assert.That(config.RecipeRows, Is.EqualTo((int)list["rows"]!));
             Assert.That(config.CraftCountMax, Is.InRange(1, 999));
@@ -711,6 +711,40 @@ namespace Pit.Tests.UI
                 ["Dismantle"] = Block(dismantle["dismantle"]!),
                 ["Reset"] = Block(dismantle["reset"]!),
             });
+
+            // The Dismantle tab (Task 22c): its tab shown, its grid and list virtualized as the shop's, its parts wired.
+            var config = Config();
+            Assert.That(view.Tabs.Select(tab => tab.gameObject.activeSelf), Has.All.True, "both tabs");
+            var grid = dismantle["grid"]!;
+            var dismantleList = dismantle["list"]!;
+            Assert.That((config.DismantleGridColumns, config.DismantleGridRows), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!)));
+            Assert.That((config.DismantleListColumns, config.DismantleListRows), Is.EqualTo(((int)dismantleList["columns"]!, (int)dismantleList["rows"]!)));
+            Assert.That(view.SlotPitch, Is.EqualTo((float)grid["pitch"]!));
+            Assert.That(view.SlotPitch, Is.EqualTo((float)dismantleList["pitch"]!));
+            foreach (var (scroll, template, columns, shownRows, block) in new[]
+            {
+                (view.DismantleScroll, view.DismantleSlotTemplate, config.DismantleGridColumns, config.DismantleGridRows, grid),
+                (view.DismantleListScroll, view.DismantleListTemplate, config.DismantleListColumns, config.DismantleListRows, dismantleList),
+            })
+            {
+                Assert.That(scroll.Step, Is.EqualTo(view.SlotPitch), scroll.name);
+                Assert.That(scroll.viewport.anchoredPosition, Is.EqualTo(new Vector2((float)block["slotInset"]!, -(float)block["slotInset"]!)), scroll.name);
+                Assert.That(scroll.viewport.rect.size, Is.EqualTo(new Vector2(columns, shownRows) * view.SlotPitch), $"{scroll.name}: whole slots");
+                Assert.That(Place((RectTransform)scroll.verticalScrollbar.transform), Is.EqualTo(Block(block["scrollBar"]!)), scroll.name);
+                Assert.That(template.transform.parent, Is.SameAs(scroll.content), scroll.name);
+                Assert.That(template.gameObject.activeSelf, Is.False, scroll.name);
+                var nested = scroll.content.GetComponent<Canvas>();
+                Assert.That(nested != null && nested.overridePixelPerfect && !nested.pixelPerfect, Is.True, $"{scroll.name}: a nested canvas with Pixel Perfect off");
+            }
+
+            Assert.That(view.DismantleEmpty.transform.parent, Is.SameAs(view.DismantleScroll.transform));
+            Assert.That(view.Dismantle.Label.text, Is.EqualTo((string)dismantle["dismantle"]!["label"]!));
+            Assert.That(view.DismantleReset.Label.text, Is.EqualTo((string)dismantle["reset"]!["label"]!));
+            Assert.That(view.DismantleTip.gameObject, Is.SameAs(view.Dismantle.gameObject), "the button's tooltip says why it is off");
+            Assert.That(view.CrystalsLabel.text, Is.EqualTo((string)dismantle["crystals"]!["label"]!["text"]!));
+            Assert.That(view.CrystalsAmount.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That(view.CrystalsIcon.transform.parent.name, Is.EqualTo("Crystals"));
+            Assert.That(view.DismantleCount.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
         }
 
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>

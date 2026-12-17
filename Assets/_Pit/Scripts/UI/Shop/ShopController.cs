@@ -159,7 +159,7 @@ namespace Pit.UI.Shop
             // Before the draw: Buy makes its shown goods again here when the goods, the filter or the search changed.
             if (page.Read())
             {
-                Tell(ShopReasons.Dropped);
+                Tell(ListTexts.Dropped);
             }
 
             if (_rejections.Version != _rejectionsSeen)
