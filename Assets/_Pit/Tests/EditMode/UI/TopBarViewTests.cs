@@ -173,8 +173,6 @@ namespace Pit.Tests.UI
             using var ui = new UiStage();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), ui.Config, ui.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
 
             var bar = container.Resolve<TopBarView>();

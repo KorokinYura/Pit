@@ -20,6 +20,8 @@ namespace Pit.App
             builder.RegisterInstance(_world);
             builder.Register<ISimCommandSender, SimCommandSender>(Lifetime.Singleton);
             builder.Register<SimRequestWriter>(Lifetime.Singleton);
+            // Finished by the save's session; a container without one (tests, tools) never finishes the load.
+            builder.Register<LoadStatus>(Lifetime.Singleton);
             builder.Register<IGroupCommandSender, GroupCommandSender>(Lifetime.Singleton);
             builder.Register<IItemCommandSender, ItemCommandSender>(Lifetime.Singleton);
             builder.Register<IShopCommandSender, ShopCommandSender>(Lifetime.Singleton);

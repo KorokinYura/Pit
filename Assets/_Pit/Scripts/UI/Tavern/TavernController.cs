@@ -21,6 +21,7 @@ namespace Pit.UI.Tavern
     /// another name (never the one shown, while the list has two or more); a body change redraws a name the die or the
     /// opening drew and keeps a typed one. Hire asks the simulation's <see cref="HireRule"/> through the read: off with its
     /// reason in the tooltip; on, it sends the trimmed name, the class and the look once and is held until a tick has run.
+    /// The plate under the drawing shows that trimmed name.
     /// When the hold lets go, a character hired since with the sent name says "Hired: &lt;name&gt;." and a new name and
     /// look are rolled; otherwise the newest of the hire's own refusals the window sees is said, and the editor keeps what
     /// it had. The window's randomness is its own (a seed from its factory), never the simulation's. It closes itself when
@@ -42,8 +43,12 @@ namespace Pit.UI.Tavern
         private readonly TickHold<ContentId> _hold;
         private readonly WindowLine _line;
         private readonly OwnReasons _own = new OwnReasons(RosterRefusals.NoName, RosterRefusals.UnknownClass, RosterRefusals.NotStarter, RosterRefusals.UnknownLook, RosterRefusals.NoGold);
-        // HireRule's words per answer (HireCheck's values are tens), made once: the same words as the simulation's.
-        private readonly string?[] _reasons = new string?[(int)HireCheck.NoGold / 10 + 1];
+        // HireRule's words per refusal, each made once: the same words as the simulation's.
+        private string? _noName;
+        private string? _unknownClass;
+        private string? _notStarter;
+        private string? _unknownLook;
+        private string? _noGold;
         private readonly System.Func<ClassFacts, string> _reasonOf;
         private Random _random;
         private ContentId _chosen;
@@ -53,6 +58,8 @@ namespace Pit.UI.Tavern
         // The name field's text as last turned into a name, and that name.
         private string? _nameText;
         private FixedString64Bytes _name;
+        // The name as Hire sends it and "Hired: <name>." says it: trimmed.
+        private string _plateName = "";
         private float _now;
         // The hire sent and not decided yet.
         private FixedString64Bytes _sentName;
@@ -182,8 +189,8 @@ namespace Pit.UI.Tavern
             _view.DrawClasses(read.Classes, _chosen, _reader.Snapshot.Version, _reasonOf);
             _view.DrawClass(chosen);
             _view.DrawEditor(_editor.Look, _reader.Options);
-            string text = _view.Name.Text;
-            _view.DrawPlate(text);
+            ReadName(_view.Name.Text);
+            _view.DrawPlate(_plateName);
             if (chosen != null)
             {
                 _portrait.Show(chosen.Id, _editor.Look, chosen.Equipment, false, _now);
@@ -196,7 +203,7 @@ namespace Pit.UI.Tavern
                 _view.DrawPrice(cost, read.Gold < cost, economy.FreeHiresLeft(read.HiredCount));
             }
 
-            DrawHire(text);
+            DrawHire();
             _view.DrawMessage(_line.Text, _line.IsSuccess);
         }
 
@@ -226,16 +233,23 @@ namespace Pit.UI.Tavern
             return _reader.Snapshot.Value.HiredCount == 0 && !facts.IsStarter ? WordsOf(HireCheck.NotStarter) : "";
         }
 
-        /// <summary>Off while a hire is held, or with HireRule's reason in its tooltip while the simulation would refuse it.</summary>
-        private void DrawHire(string text)
+        /// <summary>The name field's text turned into a name, and the plate's trimmed name, when the text changed.</summary>
+        private void ReadName(string text)
         {
-            if (!ReferenceEquals(text, _nameText))
+            if (ReferenceEquals(text, _nameText))
             {
-                _nameText = text;
-                _name = default;
-                _name.CopyFromTruncated(text);
+                return;
             }
 
+            _nameText = text;
+            _name = default;
+            _name.CopyFromTruncated(text);
+            _plateName = new CharacterNames().Trim(_name).ToString();
+        }
+
+        /// <summary>Off while a hire is held, or with HireRule's reason in its tooltip while the simulation would refuse it.</summary>
+        private void DrawHire()
+        {
             if (_hold.IsAny || _chosen.IsNone)
             {
                 _view.DrawHire(false, "");
@@ -249,8 +263,22 @@ namespace Pit.UI.Tavern
         /// <summary>The answer's words, empty for Allowed.</summary>
         private string WordsOf(HireCheck answer)
         {
-            int index = (int)answer / 10;
-            return _reasons[index] ??= answer == HireCheck.Allowed ? "" : new HireRule().ReasonOf(answer).ToString();
+            return answer switch
+            {
+                HireCheck.Allowed => "",
+                HireCheck.NoName => _noName ??= ReasonText(answer),
+                HireCheck.UnknownClass => _unknownClass ??= ReasonText(answer),
+                HireCheck.NotStarter => _notStarter ??= ReasonText(answer),
+                HireCheck.UnknownLook => _unknownLook ??= ReasonText(answer),
+                HireCheck.NoGold => _noGold ??= ReasonText(answer),
+                // A refusal added later and not cached here: still its words.
+                _ => ReasonText(answer),
+            };
+        }
+
+        private string ReasonText(HireCheck answer)
+        {
+            return new HireRule().ReasonOf(answer).ToString();
         }
 
         /// <summary>
@@ -285,9 +313,7 @@ namespace Pit.UI.Tavern
                 return;
             }
 
-            _name = default;
-            _name.CopyFromTruncated(_view.Name.Text);
-            _nameText = null;
+            ReadName(_view.Name.Text);
             if (_reader.Check(_name, _chosen, _editor.Look) != HireCheck.Allowed)
             {
                 return;

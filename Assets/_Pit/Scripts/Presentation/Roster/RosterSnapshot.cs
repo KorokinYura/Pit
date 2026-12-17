@@ -109,6 +109,25 @@ namespace Pit.Presentation.Roster
             return TryFindCharacter(character, out found) && !found.IsDead && IsInHub(character);
         }
 
+        /// <summary>
+        /// The living characters not out in a location, in the roster's order: the hub groups' members, then the pool. Fills
+        /// the caller's list, cleared first, so a kept list allocates nothing once it is large enough.
+        /// </summary>
+        public void LivingInHub(List<RosterCharacter> into)
+        {
+            into.Clear();
+            for (int i = 0; i < _groups.Count; i++)
+            {
+                var group = _groups[i];
+                if (group.IsInHub)
+                {
+                    AddLiving(_members, group.FirstMember, group.MemberCount, into);
+                }
+            }
+
+            AddLiving(_pool, 0, _pool.Count, into);
+        }
+
         public bool HasDead(in RosterGroup group)
         {
             for (int i = 0; i < group.MemberCount; i++)
@@ -160,6 +179,17 @@ namespace Pit.Presentation.Roster
                 && IsSame(_members, other._members)
                 && IsSame(_effects, other._effects)
                 && IsSame(_pool, other._pool);
+        }
+
+        private void AddLiving(List<RosterCharacter> characters, int first, int count, List<RosterCharacter> into)
+        {
+            for (int i = first; i < first + count; i++)
+            {
+                if (!characters[i].IsDead)
+                {
+                    into.Add(characters[i]);
+                }
+            }
         }
 
         private bool TryFind(List<RosterCharacter> characters, Entity entity, out RosterCharacter found)

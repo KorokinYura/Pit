@@ -29,12 +29,13 @@ namespace Pit.UI.Tavern
             Tip.Attach(tooltip, "", "");
         }
 
-        /// <summary>A tone, its color and its name (written when the tone changed), chosen or not.</summary>
-        public void Show(ContentId tone, Color color, string name, bool isChosen)
+        /// <summary>A tone, its color (the fill off without one) and its name, written when the tone changed; chosen or not.</summary>
+        public void Show(ContentId tone, bool hasColor, Color color, string name, bool isChosen)
         {
             if (tone != Tone)
             {
                 Tone = tone;
+                Fill.enabled = hasColor;
                 Fill.color = color;
                 Tip.Say(name, "");
             }

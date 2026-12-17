@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Pit.Presentation;
-using Pit.Presentation.Items;
 using Pit.Presentation.Roster;
 using Pit.Sim.Content;
 using Pit.Sim.Economy;
@@ -32,12 +31,12 @@ namespace Pit.UI.Tavern
         private readonly EntityQuery _content;
         private readonly EntityQuery _economy;
         private readonly EntityQuery _leveling;
-        private readonly World _world;
         private readonly EntityManager _entityManager;
         private readonly EntityQuery _characters;
         private readonly List<HubCharacter> _hub = new List<HubCharacter>();
         private readonly Dictionary<Entity, HubCharacter> _byCharacter = new Dictionary<Entity, HubCharacter>();
         private readonly List<Entity> _gone = new List<Entity>();
+        private readonly List<RosterCharacter> _living = new List<RosterCharacter>();
         private BlobAssetReference<ContentBlob> _readContent;
         private uint _rosterVersion;
         private bool _isListed;
@@ -50,7 +49,6 @@ namespace Pit.UI.Tavern
         /// <param name="characters">Of Character, Appearance and EquipmentSlot, read-only.</param>
         public TavernReader(World world, RosterReader roster, ContentAssetIndex assets, EntityQuery content, EntityQuery economy, EntityQuery leveling, EntityQuery characters)
         {
-            _world = world;
             _entityManager = world.EntityManager;
             _characters = characters;
             _roster = roster;
@@ -169,35 +167,16 @@ namespace Pit.UI.Tavern
             return has;
         }
 
-        /// <summary>A read of one character's items, for the drawing of the one chosen on Looks.</summary>
-        public ItemsReader ItemsOf(Entity character)
-        {
-            return new ItemsReader(_world, _roster, _content, character);
-        }
-
-        /// <summary>The living characters of the hub's groups, then the pool, each kept from the last listing when it was there.</summary>
+        /// <summary>The roster's living characters in the hub, each kept from the last listing when it was there.</summary>
         private void List(RosterSnapshot roster)
         {
             _seen++;
             int count = 0;
             bool isChanged = false;
-            for (int i = 0; i < roster.Groups.Count; i++)
+            roster.LivingInHub(_living);
+            for (int i = 0; i < _living.Count; i++)
             {
-                var group = roster.Groups[i];
-                if (!group.IsInHub)
-                {
-                    continue;
-                }
-
-                for (int k = 0; k < group.MemberCount; k++)
-                {
-                    isChanged |= List(roster.MemberOf(group, k), ref count);
-                }
-            }
-
-            for (int i = 0; i < roster.Pool.Count; i++)
-            {
-                isChanged |= List(roster.Pool[i], ref count);
+                isChanged |= List(_living[i], ref count);
             }
 
             if (_hub.Count > count)
@@ -226,14 +205,9 @@ namespace Pit.UI.Tavern
             }
         }
 
-        /// <summary>One character at the list's next place, unless it is dead (a dead member after a load) or has no look.</summary>
+        /// <summary>One character at the list's next place, unless it has no look.</summary>
         private bool List(in RosterCharacter member, ref int count)
         {
-            if (member.IsDead)
-            {
-                return false;
-            }
-
             bool isChanged = false;
             if (!_byCharacter.TryGetValue(member.Character, out var listed))
             {

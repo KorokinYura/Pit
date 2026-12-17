@@ -344,8 +344,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -407,8 +405,6 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -458,8 +454,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -538,8 +532,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -631,8 +623,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -712,8 +702,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -790,8 +778,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -874,8 +860,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -961,8 +945,6 @@ namespace Pit.Tests.Presentation
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -1074,8 +1056,6 @@ namespace Pit.Tests.Presentation
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
-            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
-            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             try
             {

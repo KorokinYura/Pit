@@ -88,7 +88,7 @@ namespace Pit.UI
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // Opens the tavern on Hire once in a new game; LoadStatus comes from SaveInstaller.
+            // Opens the tavern on Hire once in a new game; LoadStatus comes from SimInstaller.
             builder.Register<TavernOnNewGame>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);

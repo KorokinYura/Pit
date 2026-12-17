@@ -18,9 +18,9 @@ namespace Pit.UI.Tavern
     /// panel. Hire has the class list on the left (virtualized: only UiConfig.ClassRows row views exist, scrolled by whole
     /// rows), the chosen class's level 1 numbers and what it starts wearing under it, the name with its die, the price and
     /// Hire. Looks has the hub's characters on the left (virtualized the same way, UiConfig.TavernRows rows), Reset and
-    /// Apply. The drawing (the character twice the inventory's size over the tavern's wall, its name on a plate) and the
-    /// editor's rows (body, hairstyle, beard, skin tone, Random look) are shared, the rows a row higher on Looks, which has
-    /// no name row; an empty Looks list hides them and the drawing. Each tab's line runs along the bottom, left of its
+    /// Apply. The drawing (the character drawn large, `tavern.portrait.scale`, over the tavern's wall, its name on a
+    /// plate) and the editor's rows (body, hairstyle, beard, skin tone, Random look) are shared, the rows a row higher on
+    /// Looks, which has no name row; an empty Looks list hides them and the drawing. Each tab's line runs along the bottom, left of its
     /// buttons, cut with "…" and whole in its tooltip. It writes only what changed, tells <see cref="TavernController"/>
     /// what the player did, and decides nothing.
     /// </summary>
@@ -524,7 +524,8 @@ namespace Pit.UI.Tavern
             for (int i = 0; i < _shownSwatches; i++)
             {
                 var tone = options.SkinTones[i];
-                _swatches[i].Show(tone, _assets.TryGetSkinTone(tone, out var skin) ? skin.Color : Color.white, _assets.SkinToneName(tone), tone == look.Skin);
+                bool hasColor = _assets.TryGetSkinTone(tone, out var skin);
+                _swatches[i].Show(tone, hasColor, hasColor ? skin!.Color : default, _assets.SkinToneName(tone), tone == look.Skin);
             }
         }
 

@@ -66,6 +66,7 @@ namespace Pit.UI.Tavern
                 _reason = reason;
                 Tip.Say(isDimmed ? facts.Name : "", reason);
                 NameTip.Hint = reason;
+                NameTip.Refresh();
             }
 
             if (_isDrawn && isDimmed == _isDimmed && isChosen == _isChosen)

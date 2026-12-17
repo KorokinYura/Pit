@@ -25,7 +25,19 @@ namespace Pit.Tests.UI.Tavern
         public void SetUp()
         {
             var (catalog, content) = new TavernContent().Create(_copies);
-            _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
+            _stage = null!;
+            try
+            {
+                _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
+            }
+            catch
+            {
+                // NUnit runs no TearDown after a SetUp that threw.
+                _stage?.Dispose();
+                _copies.ForEach(Object.DestroyImmediate);
+                _copies.Clear();
+                throw;
+            }
         }
 
         [TearDown]

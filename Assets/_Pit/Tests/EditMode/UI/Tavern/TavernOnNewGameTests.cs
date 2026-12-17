@@ -79,6 +79,24 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "a character exists");
         }
 
+        /// <summary>A game with a character latches the check: no later frame opens the window, even one with no character left.</summary>
+        [Test]
+        public void ACharacterExists_AfterLoad_Latches_LaterChecksPassingOpenNothing()
+        {
+            var mira = _stage.Sim.Hire("Mira", "warrior");
+            _stage.Load.Finish(false);
+            Frame();
+            Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "precondition: a character exists");
+
+            // Characters are never destroyed in a game; here only to make every other check pass.
+            _stage.Sim.EntityManager.DestroyEntity(mira);
+            Frame();
+            Assert.That(_stage.Roster.Snapshot.Value.CharacterCount, Is.Zero, "precondition: every check passes now");
+            Frame();
+
+            Assert.That(Windows.IsOpen(WindowId.Tavern), Is.False, "latched");
+        }
+
         [Test]
         public void HubViewNotKnownYet_OrMessageOpen_WaitsThenOpens()
         {

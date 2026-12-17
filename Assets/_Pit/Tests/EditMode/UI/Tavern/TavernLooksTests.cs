@@ -40,8 +40,20 @@ namespace Pit.Tests.UI.Tavern
         public void SetUp()
         {
             var (catalog, content) = new TavernContent().Create(_copies);
-            _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
-            Frame();
+            _stage = null!;
+            try
+            {
+                _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
+                Frame();
+            }
+            catch
+            {
+                // NUnit runs no TearDown after a SetUp that threw.
+                _stage?.Dispose();
+                _copies.ForEach(Object.DestroyImmediate);
+                _copies.Clear();
+                throw;
+            }
         }
 
         [TearDown]
@@ -212,6 +224,31 @@ namespace Pit.Tests.UI.Tavern
             Frame();
 
             Assert.That(Sent.Looks, Has.Count.EqualTo(1));
+        }
+
+        /// <summary>The ruling of LooksPage.Load: a look changed elsewhere is followed while the editor holds no change; a change in progress is kept.</summary>
+        [Test]
+        public void LookChangedElsewhere_FollowedWithoutChange_ChangeInProgressKept()
+        {
+            var (first, second) = TwoLooks();
+            var ada = Sim.Hire("Ada", "warrior", first);
+            var view = OpenLooks();
+
+            Sim.Queue(new SetAppearanceRequest { Character = ada, Value = second });
+            Tick();
+            Assert.That(Looks().Look, Is.EqualTo(second), "followed");
+            Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(second.Hair)));
+
+            _stage.Click(view.HairRight);
+            Frame();
+            var changed = Looks().Look;
+            Assert.That(changed, Is.Not.EqualTo(second), "precondition: a change in progress");
+            var elsewhere = Other(changed);
+            Sim.Queue(new SetAppearanceRequest { Character = ada, Value = elsewhere });
+            Tick();
+            Assert.That(Sim.EntityManager.GetComponentData<Appearance>(ada), Is.EqualTo(elsewhere), "precondition: changed elsewhere");
+            Assert.That(Looks().Look, Is.EqualTo(changed), "the change kept");
+            Assert.That(view.Apply.interactable, Is.True);
         }
 
         [Test]

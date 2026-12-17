@@ -184,6 +184,29 @@ namespace Pit.Tests.Presentation
             Assert.That(Snapshot.TryFindLivingInHub(Entity.Null, out _), Is.False, "none");
         }
 
+        /// <summary>The tavern's Looks list and the village's walkers: the hub groups' living members, then the pool, the dead left out.</summary>
+        [Test]
+        public void LivingInHub_HubGroupsMembersThenPool_DeadAndAwayLeftOut()
+        {
+            var pooled = Hire("pooled");
+            var first = Hire("first");
+            var second = Hire("second");
+            var deadMember = Hire("dead member");
+            _sim.CreateGroup(second, deadMember, first);
+            _sim.EntityManager.SetComponentEnabled<Fallen>(deadMember, true);
+            var away = Hire("away");
+            _sim.SendGroup(_sim.CreateGroup(away), "arena");
+            var fallen = Hire("fallen");
+            _sim.EntityManager.SetComponentEnabled<Fallen>(fallen, true);
+            var last = Hire("last");
+            Read();
+            var living = new System.Collections.Generic.List<RosterCharacter> { default };
+
+            Snapshot.LivingInHub(living);
+
+            Assert.That(living.Select(character => character.Character), Is.EqualTo(new[] { second, first, pooled, last }), "the list cleared first");
+        }
+
         [Test]
         public void FallenMember_DeadZeroHealth()
         {

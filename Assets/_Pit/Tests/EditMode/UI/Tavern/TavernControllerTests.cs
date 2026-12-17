@@ -50,8 +50,20 @@ namespace Pit.Tests.UI.Tavern
         public void SetUp()
         {
             var (catalog, content) = new TavernContent().Create(_copies);
-            _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
-            Frame();
+            _stage = null!;
+            try
+            {
+                _stage = new GroupPanelStage(hasWindows: true, catalog: catalog, content: content);
+                Frame();
+            }
+            catch
+            {
+                // NUnit runs no TearDown after a SetUp that threw.
+                _stage?.Dispose();
+                _copies.ForEach(Object.DestroyImmediate);
+                _copies.Clear();
+                throw;
+            }
         }
 
         [TearDown]
@@ -112,8 +124,13 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(_stage.Tooltip.Name.text, Is.EqualTo(RosterRefusals.NotStarter));
             _stage.Leave(view.Hire);
 
+            _stage.Hover(cleric.NameTip);
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo(RosterRefusals.NotStarter), "precondition: the name's tooltip says why");
+
             Sim.Hire("Mira", "warrior");
             Frame();
+            Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.False, "hovered, the name's tooltip goes with the reason");
+            _stage.Leave(cleric.NameTip);
             Assert.That(cleric.Name.color, Is.EqualTo(Config.TitleColor), "chosen and no longer dimmed");
             Assert.That(view.Hire.interactable, Is.True);
         }
@@ -334,7 +351,7 @@ namespace Pit.Tests.UI.Tavern
             view.Name.Field.text = "  Zed  ";
             Frame();
             Assert.That(view.Hire.interactable, Is.True);
-            Assert.That(view.Plate.text, Is.EqualTo("  Zed  "), "the field as typed");
+            Assert.That(view.Plate.text, Is.EqualTo("Zed"), "the trimmed name, what Hire sends and \"Hired: Zed.\" says");
             _stage.Click(view.Hire);
             Assert.That(Sent.Hires.Single().Name, Is.EqualTo("Zed"), "trimmed when sent");
         }

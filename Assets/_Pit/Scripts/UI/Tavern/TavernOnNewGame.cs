@@ -10,8 +10,9 @@ namespace Pit.UI.Tavern
     /// The first hire of a new game (decision 54, for now; the game's start will differ later): once per run, on the first
     /// frame where the load is done (player commands no longer wait for it) and did not leave the save unread, the view is
     /// the hub view, no character exists at all and no modal window is open, it opens the tavern window on Hire, then
-    /// latches. Closed, the window does not open again by itself. Synced by <see cref="UiLoop"/> after the roster's read
-    /// (PresentationLoop) and before the windows' refresh.
+    /// latches. A frame after the load that sees a character latches it too, without opening, so a game with characters
+    /// stops checking. Closed, the window does not open again by itself. Synced by <see cref="UiLoop"/> after the roster's
+    /// read (PresentationLoop) and before the windows' refresh.
     /// </summary>
     public sealed class TavernOnNewGame
     {
@@ -45,8 +46,14 @@ namespace Pit.UI.Tavern
                 return;
             }
 
-            // Characters are never destroyed, so a game with one never gets here again.
-            if (_roster.Snapshot.Value.CharacterCount > 0 || !_watched.IsHub || _controls.IsModal || !_windows.CanOpen(WindowId.Tavern))
+            if (_roster.Snapshot.Value.CharacterCount > 0)
+            {
+                // Not a new game: the check latches, so a game with characters stops checking.
+                _isDone = true;
+                return;
+            }
+
+            if (!_watched.IsHub || _controls.IsModal || !_windows.CanOpen(WindowId.Tavern))
             {
                 return;
             }

@@ -1,7 +1,6 @@
 using System;
 using Pit.Commands;
 using Pit.Presentation.Input;
-using Pit.Presentation.Items;
 using Pit.Presentation.Units;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
@@ -34,8 +33,9 @@ namespace Pit.UI.Tavern
         private readonly int _helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
         // What the drawing wears: the chosen one's equipment with the helmet slot empty.
         private EquipmentSlot[] _worn = Array.Empty<EquipmentSlot>();
-        private ItemsReader? _items;
-        private uint _itemsVersion;
+        // Whose worn slots, at which of its versions, _worn holds.
+        private HubCharacter? _wornOf;
+        private uint _wornVersion;
         private HubCharacter? _chosen;
         // The character's look as last loaded into the editor or followed; to be loaded again when false.
         private Appearance _loaded;
@@ -160,7 +160,6 @@ namespace Pit.UI.Tavern
                 else
                 {
                     _chosen = null;
-                    _items = null;
                 }
             }
 
@@ -188,12 +187,7 @@ namespace Pit.UI.Tavern
 
         private void ChooseListed(HubCharacter listed)
         {
-            if (listed != _chosen)
-            {
-                _chosen = listed;
-                _items = null;
-            }
-
+            _chosen = listed;
             _isLoaded = false;
         }
 
@@ -219,17 +213,15 @@ namespace Pit.UI.Tavern
             }
         }
 
-        /// <summary>The chosen one's equipment from its own items read, the helmet slot left empty (decision 46).</summary>
+        /// <summary>The chosen one's worn slots as the hub read keeps them, the helmet slot left empty (decision 46); copied when it changed.</summary>
         private ReadOnlySpan<EquipmentSlot> Worn()
         {
-            bool isNew = _items == null;
-            _items ??= _reader.ItemsOf(_chosen!.Character);
-            _items.Read();
-            var snapshot = _items.Snapshot;
-            if (isNew || snapshot.Version != _itemsVersion)
+            var chosen = _chosen!;
+            if (chosen != _wornOf || chosen.Version != _wornVersion)
             {
-                _itemsVersion = snapshot.Version;
-                var worn = snapshot.Value.Worn;
+                _wornOf = chosen;
+                _wornVersion = chosen.Version;
+                var worn = chosen.Worn;
                 if (_worn.Length != worn.Length)
                 {
                     _worn = new EquipmentSlot[worn.Length];
