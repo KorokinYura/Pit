@@ -538,7 +538,7 @@ namespace Pit.Sim.Content
             }
         }
 
-        /// <summary>Ingredients are resources or parts (crystals are a resource), each listed once with a positive count; no recipe makes a trophy.</summary>
+        /// <summary>Ingredients are resources or parts (crystals are a resource), 1 to RecipeBlob.MaxIngredients of them, each listed once with a positive count; no recipe makes a trophy.</summary>
         private void BuildRecipes(ref BlobBuilder builder, ref ContentBlob root, List<RecipeDefinition> definitions, List<ItemDefinition> itemDefinitions, KnownIds ids)
         {
             var sorted = SortById(definitions, recipe => recipe.Key);
@@ -553,6 +553,11 @@ namespace Pit.Sim.Content
                 if (definition.Ingredients.Count == 0 || definition.ResultCount < 1)
                 {
                     throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' needs ingredients and ResultCount >= 1.");
+                }
+
+                if (definition.Ingredients.Count > RecipeBlob.MaxIngredients)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(definitions), $"Recipe '{definition.Key}' takes {definition.Ingredients.Count} ingredients; at most {RecipeBlob.MaxIngredients} are allowed.");
                 }
 
                 if (itemDefinitions.Find(candidate => candidate.Key == definition.Result).Kind == ItemKind.Trophy)

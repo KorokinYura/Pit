@@ -2,6 +2,7 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.ContentAssets;
 using Pit.Tests.Support;
+using Pit.UI.Forge;
 using Pit.UI.Quests;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -38,6 +39,19 @@ namespace Pit.Tests.UI.Village
 
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Quests), Is.True);
             Assert.That(_stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single().Tab, Is.EqualTo(QuestsTab.Available));
+        }
+
+        /// <summary>Decision 40: the forge opens the forge window, on Craft.</summary>
+        [Test]
+        public void Forge_OpensForge()
+        {
+            _stage.Tick();
+
+            new BuildingWindows(_stage.Panel.Windows, _stage.Panel.Assets).Open(BuildingKind.Forge);
+            _stage.Refresh();
+
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Forge), Is.True);
+            Assert.That(_stage.Panel.Ui.Canvas.GetComponentsInChildren<ForgeView>().Single().Tab, Is.EqualTo(ForgeTab.Craft));
         }
     }
 }

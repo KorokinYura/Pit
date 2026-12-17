@@ -12,5 +12,6 @@ namespace Pit.UI.Windowing
         Stash = 60,
         Shop = 70,
         Quests = 80,
+        Forge = 90,
     }
 }

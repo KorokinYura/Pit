@@ -10,7 +10,7 @@ namespace Pit.Presentation.Items
     /// stash may have changed (its slots' change version moved). Ask only for a character in the hub, the only place the
     /// stash is used from.
     /// </summary>
-    public sealed class StashCounts
+    public sealed class StashCounts : IItemCounts
     {
         private readonly EntityManager _entityManager;
         private readonly StashSlotsVersion _slots;
@@ -20,6 +20,9 @@ namespace Pit.Presentation.Items
         private Entity _countedStash;
         private BlobAssetReference<ContentBlob> _countedContent;
         private uint _countedVersion;
+        // Whether the counts were made in the world's current version, which a later write outside the systems keeps.
+        private bool _isCountedCurrent;
+        private uint _version;
 
         public StashCounts(World world)
         {
@@ -29,30 +32,65 @@ namespace Pit.Presentation.Items
             _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
         }
 
+        /// <summary>
+        /// Moves each time the counts are made again (the stash or the content may have changed), so a reader of several
+        /// counts makes what it made from them again only then; 0 before there is a stash. Reading it checks the stash, so
+        /// it may forget the counts and move itself.
+        /// </summary>
+        public uint Version
+        {
+            get
+            {
+                TryCheck(out _, out _);
+                return _version;
+            }
+        }
+
+        int IItemCounts.CountOf(ContentId item) => Of(item);
+
         /// <summary>Counts as the rules that take an item do; 0 before there is a stash.</summary>
         public int Of(ContentId item)
         {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var content) || !_slots.TryRead(out var stash, out uint version))
+            if (!TryCheck(out var stash, out var content))
             {
                 return 0;
             }
 
-            // A later write in the world's current version keeps that version, so a count made at it is never kept.
-            if (stash != _countedStash || content.Blob != _countedContent || version != _countedVersion || _slots.IsCurrent(version))
-            {
-                _counts.Clear();
-                _countedStash = stash;
-                _countedContent = content.Blob;
-                _countedVersion = version;
-            }
-
             if (!_counts.TryGetValue(item, out int count))
             {
-                count = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(stash, true), content.Blob).CountOf(item);
+                count = new InventoryEditor(_entityManager.GetBuffer<InventorySlot>(stash, true), content).CountOf(item);
                 _counts.Add(item, count);
             }
 
             return count;
+        }
+
+        /// <summary>The stash and the content, the counts forgotten when they may have changed; false before there is a stash.</summary>
+        private bool TryCheck(out Entity stash, out BlobAssetReference<ContentBlob> content)
+        {
+            content = default;
+            if (!_content.TryGetSingleton<ContentDatabase>(out var database) || !_slots.TryRead(out stash, out uint version))
+            {
+                stash = Entity.Null;
+                return false;
+            }
+
+            content = database.Blob;
+            // A later write in the world's current version keeps that version, so a count made at it is never kept: not while
+            // the version is current, nor at the first check after it stopped being current.
+            bool isCurrent = _slots.IsCurrent(version);
+            if (stash != _countedStash || content != _countedContent || version != _countedVersion || isCurrent || _isCountedCurrent)
+            {
+                _counts.Clear();
+                _countedStash = stash;
+                _countedContent = content;
+                _countedVersion = version;
+                _version++;
+            }
+
+            _isCountedCurrent = isCurrent;
+
+            return true;
         }
     }
 }

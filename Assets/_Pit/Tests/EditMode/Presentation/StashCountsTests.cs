@@ -52,6 +52,21 @@ namespace Pit.Tests.Presentation
             Assert.That(_counts.Of(_potion), Is.EqualTo(3), "a system's write");
         }
 
+        /// <summary>A count read in the world's current version, then a write outside the systems in it, then a tick.</summary>
+        [Test]
+        public void Of_WriteAfterAReadInTheSameVersion_SeenAfterTheTick()
+        {
+            _sim.Put(_stash, 0, "heal_potion", 2);
+            Assert.That(_counts.Of(_potion), Is.EqualTo(2));
+            _sim.Put(_stash, 1, "heal_potion", 3);
+
+            _sim.Tick();
+
+            Assert.That(_counts.Of(_potion), Is.EqualTo(5));
+            uint version = _counts.Version;
+            Assert.That(_counts.Version, Is.EqualTo(version), "kept once the version is no longer the world's current one");
+        }
+
         [Test]
         public void Of_Unchanged_AllocatesNothing()
         {
@@ -61,6 +76,25 @@ namespace Pit.Tests.Presentation
 
             Assert.That(() => { _counts.Of(_potion); }, Is.Not.AllocatingGCMemory());
             Assert.That(_counts.Of(_potion), Is.EqualTo(2));
+        }
+
+        /// <summary>The forge makes its rows again only when the counts were made again (decision 44).</summary>
+        [Test]
+        public void Version_MovesOnlyWhenTheStashChanged()
+        {
+            _sim.Put(_stash, 0, "heal_potion", 2);
+            _sim.Tick();
+            uint version = _counts.Version;
+            _counts.Of(_potion);
+
+            _sim.Tick();
+            Assert.That(_counts.Version, Is.EqualTo(version), "a tick that wrote nothing");
+            Assert.That(() => { _ = _counts.Version; }, Is.Not.AllocatingGCMemory());
+
+            _sim.Put(_stash, 1, "heal_potion", 3);
+            _sim.Tick();
+            Assert.That(_counts.Version, Is.Not.EqualTo(version), "the stash changed");
+            Assert.That(_counts.Of(_potion), Is.EqualTo(5));
         }
     }
 }

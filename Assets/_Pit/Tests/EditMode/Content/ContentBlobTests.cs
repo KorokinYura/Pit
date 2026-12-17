@@ -175,6 +175,30 @@ namespace Pit.Tests.Content
             Assert.That(KeysOf(ref options.SkinTones), Is.EqualTo(new[] { "skin_light", "skin_fair", "skin_tan", "skin_dark" }));
         }
 
+        /// <summary>Decision 41: the forge window has RecipeBlob.MaxIngredients ingredient boxes, so the bake refuses more, naming the recipe.</summary>
+        [Test]
+        public void Recipe_MoreThanMaxIngredients_Refused_NamesRecipe()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Items.Add(new ItemDefinition { Key = "herb", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
+            var recipe = new RecipeDefinition { Key = "big_stew", Result = "treated_leather", ResultCount = 1 };
+            foreach (string item in new[] { "leather", "iron_ore", "coal", "crystal", "long_sword_blade", "herb" })
+            {
+                recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = item, Count = 1 });
+            }
+
+            definitions.Recipes.Add(recipe);
+            using (var blob = new ContentBlobBuilder().Build(definitions))
+            {
+                Assert.That(blob.Value.Recipes[blob.Value.FindRecipe(new ContentId("big_stew"))].Ingredients.Length, Is.EqualTo(RecipeBlob.MaxIngredients), "precondition: the limit itself is allowed");
+            }
+
+            definitions.Items.Add(new ItemDefinition { Key = "salt", Kind = ItemKind.Resource, MaxStack = 999, Price = 1 });
+            recipe.Ingredients.Add(new RecipeIngredientDefinition { Item = "salt", Count = 1 });
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("big_stew"));
+        }
+
         [Test]
         public void Build_UnknownReference_Throws()
         {

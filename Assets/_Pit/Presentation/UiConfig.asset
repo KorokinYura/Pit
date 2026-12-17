@@ -150,6 +150,8 @@ MonoBehaviour:
     Prefab: {fileID: 1732829809630445846, guid: 92e9a8360fe12674ba2b0dc1267a818c, type: 3}
   - Id: 80
     Prefab: {fileID: 1253879683872815050, guid: a70ab84b9d776914dae1ff2b590d5acd, type: 3}
+  - Id: 90
+    Prefab: {fileID: 2702629871828407973, guid: 24da5d8c33584c342bbe5e5367f3fa8f, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   TabLift: 1
@@ -158,6 +160,9 @@ MonoBehaviour:
   StashFirstPlace: {x: 136, y: 24}
   FreeWindowFirstPlace: {x: 0, y: 22}
   QuestRows: 11
+  RecipeRows: 11
+  CraftCountMax: 999
+  DimmedIconColor: {r: 0.20784314, g: 0.20784314, b: 0.20784314, a: 1}
   ShopGridColumns: 6
   ShopGridRows: 7
   ShopListColumns: 4

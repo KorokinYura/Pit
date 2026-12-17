@@ -10,7 +10,7 @@ namespace Pit.Sim.Items
     /// unlimited inventory (the shared stash) appends slots when the existing ones are full and trims trailing empty
     /// slots after removing, so filled slots never move.
     /// </summary>
-    public struct InventoryEditor
+    public struct InventoryEditor : IItemCounts
     {
         private DynamicBuffer<InventorySlot> _slots;
         private readonly BlobAssetReference<ContentBlob> _content;

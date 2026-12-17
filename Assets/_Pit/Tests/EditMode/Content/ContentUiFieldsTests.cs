@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -146,6 +148,22 @@ namespace Pit.Tests.Content
             {
                 Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");
                 Assert.That(quest.Description, Does.Not.Match(Digit), $"{quest.name}: the objectives say the numbers");
+            }
+        }
+
+        /// <summary>Decision 41: every shipped recipe fits the forge's ingredient boxes, which the manifest lays out RecipeBlob.MaxIngredients of.</summary>
+        [Test]
+        public void ShippedRecipes_FitTheIngredientBoxes()
+        {
+            var recipes = new ShippedContent().LoadCatalog().Assets.OfType<RecipeAsset>().ToList();
+            var boxes = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["forge"]!["craft"]!["boxes"]!;
+
+            Assert.That((int)boxes["count"]!, Is.EqualTo(RecipeBlob.MaxIngredients));
+            Assert.That((int)boxes["columns"]!, Is.EqualTo(2));
+            Assert.That(recipes, Is.Not.Empty);
+            foreach (var recipe in recipes)
+            {
+                Assert.That(recipe.Ingredients, Has.Count.InRange(1, RecipeBlob.MaxIngredients), recipe.name);
             }
         }
 

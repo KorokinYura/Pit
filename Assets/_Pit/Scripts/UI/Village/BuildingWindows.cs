@@ -11,8 +11,8 @@ namespace Pit.UI.Village
     /// Opens the window of a building with a window the player clicked in the hub view (added to presentation's
     /// <see cref="BuildingOpeners"/> by <see cref="UiInstaller"/>). An open one comes to the front, never closes. The
     /// storehouse opens the stash window, the shop the shop window (none while the hub names no shop: one warning), the
-    /// quest board the quests window on its Available tab, also when it was open on another (decision 32); the others have
-    /// no window yet (M5): a click on one opens nothing.
+    /// quest board the quests window on its Available tab, also when it was open on another (decision 32), the forge the
+    /// forge window (decision 40); the tavern has no window yet: a click on it opens nothing.
     /// </summary>
     public sealed class BuildingWindows : IBuildingOpener
     {
@@ -59,6 +59,8 @@ namespace Pit.UI.Village
                     return WindowId.Shop;
                 case BuildingKind.QuestBoard:
                     return WindowId.Quests;
+                case BuildingKind.Forge:
+                    return WindowId.Forge;
                 default:
                     return WindowId.None;
             }

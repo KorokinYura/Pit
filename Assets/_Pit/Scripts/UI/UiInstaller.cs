@@ -6,6 +6,7 @@ using Pit.Presentation.Village;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
+using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -84,6 +85,7 @@ namespace Pit.UI
             // One read for the quests window and the group panel's mark, synced by UiLoop while the window is closed too.
             builder.Register<QuestsReader>(Lifetime.Singleton);
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

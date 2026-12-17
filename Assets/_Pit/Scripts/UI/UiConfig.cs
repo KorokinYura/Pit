@@ -165,6 +165,16 @@ namespace Pit.UI
         [Min(1)]
         public int QuestRows = 11;
 
+        [Header("Forge window")]
+        [Tooltip("The forge's recipe list's rows shown at once, scrolled by whole rows (manifest forge.craft.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int RecipeRows = 11;
+        [Tooltip("A craft's count at most: the count field, its arrows and Max stop there (decision 41); the field takes as many digits.")]
+        [Range(1, 999)]
+        public int CraftCountMax = 999;
+        [Tooltip("A recipe row's icon while the stash can't make it once: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
+        public Color DimmedIconColor = new Color(0.208f, 0.208f, 0.208f, 1f);
+
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]

@@ -17,6 +17,7 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
+using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -88,7 +89,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -162,6 +163,8 @@ namespace Pit.Tests.Support
         public RecordingShopSender Shops { get; } = new RecordingShopSender();
 
         public RecordingQuestSender QuestOrders { get; } = new RecordingQuestSender();
+
+        public RecordingCraftSender CraftOrders { get; } = new RecordingCraftSender();
 
         public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
 
@@ -281,6 +284,11 @@ namespace Pit.Tests.Support
         private QuestsWindowFactory CreateQuestsFactory()
         {
             return new QuestsWindowFactory(Quests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card, Parts.Confirm);
+        }
+
+        private ForgeWindowFactory CreateForgeFactory()
+        {
+            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Clock, CraftOrders, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

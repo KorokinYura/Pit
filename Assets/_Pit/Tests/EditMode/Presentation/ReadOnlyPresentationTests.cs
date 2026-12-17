@@ -28,6 +28,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
+using Pit.UI.Forge;
 using Pit.UI.Quests;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -202,6 +203,16 @@ namespace Pit.Tests.Presentation
         public void QuestsFrame_EveryTab_AndWindowClosedWithAQuestReady_LeavesStateHash()
         {
             Assert.That(RunQuests(withReads: true), Is.EqualTo(RunQuests(withReads: false)));
+        }
+
+        /// <summary>
+        /// The forge's frames on Craft (the stash's counts, the crafted events, every row chosen, the count's buttons, the
+        /// filters, the list scrolled), Make never pressed: the reads write nothing.
+        /// </summary>
+        [Test]
+        public void ForgeFrame_Craft_LeavesStateHash()
+        {
+            Assert.That(RunForge(withReads: true), Is.EqualTo(RunForge(withReads: false)));
         }
 
         [Test]
@@ -641,6 +652,82 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the quests window opened");
                 Assert.That(wasMarked, Is.True, "the mark showed with the window closed");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunForge(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.Observe(Entity.Null);
+            sim.Tick();
+            var stash = sim.InventoryOf(sim.Stash);
+            sim.Put(stash, 0, "long_sword_blade", 2);
+            sim.Put(stash, 1, "iron_ore", 5, isLocked: true);
+            sim.Put(stash, 2, "coal", 4);
+            sim.Put(stash, 3, "crystal", 30);
+            sim.Put(stash, 4, "leather", 12);
+            var windows = container.Resolve<WindowStack>();
+            ForgeView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Forge);
+                    view = stage.Canvas.GetComponentInChildren<ForgeView>();
+                    continue;
+                }
+
+                var rows = view!.Rows.Where(row => row.gameObject.activeSelf).ToArray();
+                if (rows.Length > 0)
+                {
+                    rows[tick % rows.Length].Button.onClick.Invoke();
+                }
+
+                switch (tick % 5)
+                {
+                    case 0:
+                        view.Up.onClick.Invoke();
+                        break;
+                    case 1:
+                        view.Max.onClick.Invoke();
+                        break;
+                    case 2:
+                        view.Down.onClick.Invoke();
+                        break;
+                    case 3:
+                        view.Reset.onClick.Invoke();
+                        break;
+                    default:
+                        view.Filters[tick / 5 % view.Filters.Length].onClick.Invoke();
+                        break;
+                }
+
+                view.ListScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.Pitch);
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the forge opened");
+                Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "and stayed open in the village");
             }
 
             return new SimStateHasher().Hash(sim);
