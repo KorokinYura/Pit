@@ -1,6 +1,6 @@
 # Quests
 
-- Quests are taken on the quest board in the hub, one-time or repeatable, and give a reward when claimed. **[Yura]** Taking, abandoning and claiming work from anywhere.
+- Quests are taken on the quest board in the hub (**Planned (Plan 05 M5)**: or from the quests window anywhere, below), one-time or repeatable, and give a reward when claimed. **[Yura]** Taking, abandoning and claiming work from anywhere.
 - A quest has one or more objectives, and all of them must be met **[Yura, 2026-12-02]**:
   - **kill** an enemy N times, optionally in one location;
   - **bring** N of an item: counted in the stash only, and taken from it when the quest is claimed;
@@ -12,7 +12,7 @@
 - A repeatable quest can't raise the active character limit (it may not give character slots), and a quest has a fixed maximum number of objectives (`ActiveQuest.MaxObjectives`; content that exceeds it fails the build). **[builder]**
 - Claiming takes the brought items from the stash's non-upgraded stacks (instanced, upgraded items are skipped) without looking at their locks (a lock guards only selling, dismantling and unloading, see items and enhancement, Locks). **[builder]** (Yura agreed, 2026-12-12)
 - The number of quests in progress at once is limited (`MaxActiveQuests`, config). **[builder]**
-- **Planned (Plan 05 M5): the quests window [Yura, 2026-12-17].** It opens anywhere (the quest board, a key, a button on the group panel), not only at the board, and stays open beside another global window (the stash, the shop, the forge, the groups window) **[Yura, 2026-12-17, 11:11]**. Its tabs are the quests taken, the quests that can be taken now, and the **completed** quests (completed at least once) **[Yura, 2026-12-17]**; see interface and graphics.
+- **Planned (Plan 05 M5): the quests window [Yura, 2026-12-17].** It opens anywhere, not only at the board (**[builder]** by the board, a key and a group panel button), and stays open beside another global window (the stash, the shop, the forge, the groups window) **[Yura, 2026-12-17, 11:11]**. Its tabs are the quests taken, the quests that can be taken (now, or once a quest is given up when the log is full), and the **completed** quests (completed at least once) **[Yura, 2026-12-17]**; see interface and graphics.
 
 ## Planned: quest givers and new rewards **[Yura, 2026-12-07]**
 

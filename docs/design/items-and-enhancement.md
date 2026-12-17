@@ -63,7 +63,7 @@
 
 - A recipe takes resources (for example iron ore, coal, leather), parts of a specific item and crystals from the stash, and puts the result into the stash. Refining resources into better ones (5 leather → treated leather) is the same mechanism.
 - Crafting works only with the stash, so it works anytime. Content: `Assets/_Pit/Content/Recipes/`.
-- **Planned (Plan 05 M5):** the forge window crafts, laid out after Yura's reference (a recipe list with category tabs and a search, the chosen result large, its ingredients with what the stash has, a count with Max) **[Yura, 2026-12-17]**.
+- **Planned (Plan 05 M5):** the forge window crafts, laid out after Yura's reference **[Yura, 2026-12-17]** (**[builder]**, drawn as a draft for Yura: a recipe list with category tabs and a search, the chosen result large, its ingredients with what the stash has, a count with Max). **[builder]** A recipe takes at most `RecipeBlob.MaxIngredients` ingredients (the window's ingredient boxes; content that exceeds it fails the build).
 - **No crystal loop [Yura, 2026-12-06]:** a recipe takes at least as many crystals as its result dismantles into (`ResultCount` × the result's `Price` / `CrystalValue`, rounded down per item, for a result that can be dismantled), so crafting and dismantling never make crystals. The content build rejects a recipe that breaks it. **[builder]**
 
 ## Planned: alchemy and cooking **[Yura, 2026-12-08]**
