@@ -82,11 +82,19 @@
    "Male": "body_male",
    "Female": "body_female"
   },
-  "hairstyles": [
+  "maleHairstyles": [
    "hair_short",
-   "hair_long",
    "hair_cropped",
-   "hair_tail"
+   "hair_shaved",
+   "hair_topknot",
+   "hair_shaggy"
+  ],
+  "femaleHairstyles": [
+   "hair_long",
+   "hair_tail",
+   "hair_braids",
+   "hair_pixie",
+   "hair_bob"
   ],
   "beards": [
    "beard_full",
@@ -345,7 +353,7 @@
   {
    "key": "old_man",
    "body": "Male",
-   "hair": "hair_long",
+   "hair": "hair_shaved",
    "beard": "beard_full",
    "skin": "skin_light",
    "outfit": [
@@ -1499,6 +1507,1062 @@
     },
     {
      "name": "hair_tail_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_shaved": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_shaved_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaved_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_topknot": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_topknot_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_topknot_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_shaggy": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_shaggy_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_shaggy_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_braids": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_braids_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_braids_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_pixie": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_pixie_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_pixie_die_3",
+     "clip": "die",
+     "index": 3,
+     "x": 252,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    }
+   ]
+  },
+  "hair_bob": {
+   "layer": "Hair",
+   "frames": [
+    {
+     "name": "hair_bob_idle_0",
+     "clip": "idle",
+     "index": 0,
+     "x": 0,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_idle_1",
+     "clip": "idle",
+     "index": 1,
+     "x": 84,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_idle_2",
+     "clip": "idle",
+     "index": 2,
+     "x": 168,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_idle_3",
+     "clip": "idle",
+     "index": 3,
+     "x": 252,
+     "y": 356,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_0",
+     "clip": "walk",
+     "index": 0,
+     "x": 0,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_1",
+     "clip": "walk",
+     "index": 1,
+     "x": 84,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_2",
+     "clip": "walk",
+     "index": 2,
+     "x": 168,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_3",
+     "clip": "walk",
+     "index": 3,
+     "x": 252,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_4",
+     "clip": "walk",
+     "index": 4,
+     "x": 336,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_walk_5",
+     "clip": "walk",
+     "index": 5,
+     "x": 420,
+     "y": 238,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_attack_0",
+     "clip": "attack",
+     "index": 0,
+     "x": 0,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_attack_1",
+     "clip": "attack",
+     "index": 1,
+     "x": 84,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_attack_2",
+     "clip": "attack",
+     "index": 2,
+     "x": 168,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_attack_3",
+     "clip": "attack",
+     "index": 3,
+     "x": 252,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_attack_4",
+     "clip": "attack",
+     "index": 4,
+     "x": 336,
+     "y": 120,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_die_0",
+     "clip": "die",
+     "index": 0,
+     "x": 0,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_die_1",
+     "clip": "die",
+     "index": 1,
+     "x": 84,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_die_2",
+     "clip": "die",
+     "index": 2,
+     "x": 168,
+     "y": 2,
+     "width": 82,
+     "height": 116
+    },
+    {
+     "name": "hair_bob_die_3",
      "clip": "die",
      "index": 3,
      "x": 252,
