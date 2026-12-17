@@ -4292,7 +4292,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "12x12, Simple: white, tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"
+      "note": "12x12, Simple: white with a 184 grey bottom row and right column (the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"
     },
     {
       "name": "tavern_backdrop",
@@ -6271,7 +6271,7 @@
         "x": 4,
         "y": 39,
         "w": 150,
-        "h": 120,
+        "h": 94,
         "sprite": "panel",
         "rows": 3,
         "row": {
@@ -6298,7 +6298,8 @@
             "h": 12,
             "color": "text",
             "chosen": "title",
-            "dim": "disabled"
+            "dim": "disabled",
+            "note": "cut with an ellipsis, whole in a FullNameTip"
           },
           "starter": {
             "x": 32,
@@ -6312,13 +6313,13 @@
           "x": 137,
           "y": 2,
           "w": 12,
-          "h": 116
+          "h": 90
         },
         "note": "UiConfig.ClassRows rows; a class that can't be the first character dimmed while no one is hired (tooltip: the reason)"
       },
       "statsHeader": {
         "x": 4,
-        "y": 163,
+        "y": 137,
         "w": 150,
         "h": 18,
         "sprite": "row",
@@ -6332,7 +6333,7 @@
       },
       "stats": {
         "x": 10,
-        "y": 185,
+        "y": 159,
         "w": 138,
         "pitch": 13,
         "h": 12,
@@ -6347,18 +6348,18 @@
       },
       "startsWearing": {
         "x": 10,
-        "y": 228,
+        "y": 202,
         "h": 12,
         "text": "Starts wearing:",
         "color": "hotkey",
         "items": {
           "x": 16,
-          "y": 241,
+          "y": 215,
           "pitch": 13,
-          "maxLines": 3,
+          "maxLines": 5,
           "w": 132,
           "color": "text",
-          "note": "one starting item per line, each cut with an ellipsis; more than maxLines: the last line says '...'"
+          "note": "decision 46: one starting item per line, each cut with an ellipsis; more than maxLines: the last line says '...' [builder]"
         }
       }
     },
@@ -6381,7 +6382,7 @@
         "x": 4,
         "y": 39,
         "w": 150,
-        "h": 243,
+        "h": 224,
         "sprite": "panel",
         "rows": 5,
         "row": {
@@ -6406,28 +6407,30 @@
               62,
               50
             ],
-            "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head (crop x0, y0, x1, y1 in the 82x116 frame), idle frame 0, as worn"
+            "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's TOP, scale 1, so the frame sits at (-22, -10) inside the mask; idle frame 0, as worn"
           },
           "name": {
             "x": 46,
             "y": 8,
             "h": 12,
             "color": "text",
-            "chosen": "title"
+            "chosen": "title",
+            "note": "cut with an ellipsis, whole in a FullNameTip (CharacterRowView's rule)"
           },
           "class": {
             "x": 46,
             "y": 22,
             "h": 12,
             "color": "disabled",
-            "format": "<class> <level>"
+            "format": "<class> <level>",
+            "note": "cut with an ellipsis"
           }
         },
         "scrollBar": {
           "x": 137,
           "y": 2,
           "w": 12,
-          "h": 239
+          "h": 220
         },
         "empty": {
           "x": 0,
@@ -6439,7 +6442,8 @@
           "text": "No one is in the hub."
         },
         "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"
-      }
+      },
+      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset and Apply off"
     },
     "portrait": {
       "x": 158,
