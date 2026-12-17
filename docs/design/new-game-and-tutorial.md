@@ -1,6 +1,6 @@
 # New game and tutorial
 
-**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with the first free hire (see characters and progression).
+**Planned [Yura, 2026-12-07]:** the start of the final version of the game. None of this is built; today a new game starts in the hub with the first free hire (see characters and progression). **Planned (Plan 05 M5b) [builder; asked of Yura 2026-12-17]:** until this start is built, a new game (no character at all) opens the tavern window on Hire by itself once the save has loaded.
 
 ## Starting a new game
 
