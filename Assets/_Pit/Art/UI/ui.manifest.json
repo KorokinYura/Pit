@@ -1,6 +1,6 @@
 {
-  "version": 16,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a)",
+  "version": 17,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -3973,6 +3973,346 @@
       },
       "imageType": "Simple",
       "note": "15x16, Simple: the count's -1 button, right of the field (disabled); a pointed triangle"
+    },
+    {
+      "name": "pick_left",
+      "file": "UI/pick_left.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's previous option arrow (normal); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_left_hover",
+      "file": "UI/pick_left_hover.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's previous option arrow (hover); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_left_pressed",
+      "file": "UI/pick_left_pressed.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's previous option arrow (pressed); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_left_disabled",
+      "file": "UI/pick_left_disabled.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's previous option arrow (disabled); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_right",
+      "file": "UI/pick_right.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's next option arrow (normal); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_right_hover",
+      "file": "UI/pick_right_hover.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's next option arrow (hover); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_right_pressed",
+      "file": "UI/pick_right_pressed.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's next option arrow (pressed); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "pick_right_disabled",
+      "file": "UI/pick_right_disabled.png",
+      "size": [
+        15,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "15x16, Simple: the editor's next option arrow (disabled); count_up's bevel with the triangle on its side"
+    },
+    {
+      "name": "button_die",
+      "file": "UI/button_die.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16, Simple: the name field's die (normal): another random name"
+    },
+    {
+      "name": "button_die_hover",
+      "file": "UI/button_die_hover.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16, Simple: the name field's die (hover): another random name"
+    },
+    {
+      "name": "button_die_pressed",
+      "file": "UI/button_die_pressed.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16, Simple: the name field's die (pressed): another random name"
+    },
+    {
+      "name": "button_die_disabled",
+      "file": "UI/button_die_disabled.png",
+      "size": [
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "16x16, Simple: the name field's die (disabled): another random name"
+    },
+    {
+      "name": "swatch",
+      "file": "UI/swatch.png",
+      "size": [
+        18,
+        18
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "18x18, Simple: a skin tone's frame (normal); swatch_fill at (3, 3) inside"
+    },
+    {
+      "name": "swatch_hover",
+      "file": "UI/swatch_hover.png",
+      "size": [
+        18,
+        18
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "18x18, Simple: a skin tone's frame (hover); swatch_fill at (3, 3) inside"
+    },
+    {
+      "name": "swatch_selected",
+      "file": "UI/swatch_selected.png",
+      "size": [
+        18,
+        18
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "18x18, Simple: a skin tone's frame (selected); swatch_fill at (3, 3) inside"
+    },
+    {
+      "name": "swatch_fill",
+      "file": "UI/swatch_fill.png",
+      "size": [
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "12x12, Simple: white with a 184 grey bottom row and right column (the shade edge), tinted with SkinTone.Color (Image.color); at (3, 3) inside swatch"
+    },
+    {
+      "name": "tavern_backdrop",
+      "file": "UI/tavern_backdrop.png",
+      "size": [
+        172,
+        263
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "172x263, Simple: a tavern's inner wall (planks, a shelf with mugs and a jug, a lantern at the top left, a barrel) behind the editor's drawing; its floor starts at y 233 (tavern.portrait.feetY)"
     }
   ],
   "slot": {
@@ -5879,6 +6219,450 @@
         ],
         "note": "decision 42 [builder]: clears the list; off while it is empty or waiting, as shop.reset"
       }
+    }
+  },
+  "tavern": {
+    "title": "Tavern",
+    "w": 520,
+    "h": 344,
+    "coords": "x and y in the content rect (window.content); w and h of the whole window",
+    "firstPlace": {
+      "anchor": "center",
+      "note": "decision 45: centered, as the shop and the forge"
+    },
+    "tabs": {
+      "x": 0,
+      "y": 0,
+      "w": 80,
+      "h": 16,
+      "labels": [
+        "Hire",
+        "Looks"
+      ],
+      "sprites": [
+        "tab",
+        "tab_hover",
+        "tab_active"
+      ]
+    },
+    "body": {
+      "x": 0,
+      "y": 15,
+      "w": 506,
+      "h": 297,
+      "sprite": "panel"
+    },
+    "classes": {
+      "header": {
+        "x": 4,
+        "y": 19,
+        "w": 150,
+        "h": 18,
+        "sprite": "row",
+        "text": "Class",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        }
+      },
+      "list": {
+        "x": 4,
+        "y": 39,
+        "w": 150,
+        "h": 94,
+        "sprite": "panel",
+        "rows": 3,
+        "row": {
+          "x": 2,
+          "y": 2,
+          "w": 134,
+          "h": 28,
+          "pitch": 30,
+          "sprites": [
+            "row",
+            "row_hover",
+            "row_selected"
+          ],
+          "icon": {
+            "x": 3,
+            "y": 2,
+            "w": 24,
+            "h": 24,
+            "note": "ClassAsset.Icon (16x16) at 1x in a 24x24 box, centered"
+          },
+          "name": {
+            "x": 32,
+            "y": 2,
+            "h": 12,
+            "color": "text",
+            "chosen": "title",
+            "dim": "disabled",
+            "note": "cut with an ellipsis, whole in a FullNameTip"
+          },
+          "starter": {
+            "x": 32,
+            "y": 14,
+            "h": 12,
+            "text": "Starter class",
+            "color": "success"
+          }
+        },
+        "scrollBar": {
+          "x": 137,
+          "y": 2,
+          "w": 12,
+          "h": 90
+        },
+        "note": "UiConfig.ClassRows rows; a class that can't be the first character dimmed while no one is hired (tooltip: the reason)"
+      },
+      "statsHeader": {
+        "x": 4,
+        "y": 137,
+        "w": 150,
+        "h": 18,
+        "sprite": "row",
+        "format": "<class>, level 1",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        }
+      },
+      "stats": {
+        "x": 10,
+        "y": 159,
+        "w": 138,
+        "pitch": 13,
+        "h": 12,
+        "lines": [
+          "Health",
+          "Attack",
+          "Defense"
+        ],
+        "label": "text",
+        "value": "digits",
+        "note": "LevelingRules.CalculateBaseStats(..., 1) without gear; the value right aligned"
+      },
+      "startsWearing": {
+        "x": 10,
+        "y": 202,
+        "h": 12,
+        "text": "Starts wearing:",
+        "color": "hotkey",
+        "items": {
+          "x": 16,
+          "y": 215,
+          "pitch": 13,
+          "maxLines": 5,
+          "w": 132,
+          "color": "text",
+          "note": "decision 46: one starting item per line, each cut with an ellipsis; more than maxLines: the last line says '...' [builder]"
+        }
+      }
+    },
+    "hub": {
+      "header": {
+        "x": 4,
+        "y": 19,
+        "w": 150,
+        "h": 18,
+        "sprite": "row",
+        "text": "In the hub",
+        "label": {
+          "x": 6,
+          "y": 3,
+          "h": 12,
+          "color": "hotkey"
+        }
+      },
+      "list": {
+        "x": 4,
+        "y": 39,
+        "w": 150,
+        "h": 224,
+        "sprite": "panel",
+        "rows": 5,
+        "row": {
+          "x": 2,
+          "y": 2,
+          "w": 134,
+          "h": 42,
+          "pitch": 44,
+          "sprites": [
+            "row",
+            "row_hover",
+            "row_selected"
+          ],
+          "head": {
+            "x": 1,
+            "y": 1,
+            "w": 40,
+            "h": 40,
+            "crop": [
+              22,
+              10,
+              62,
+              50
+            ],
+            "note": "a CharacterPortrait in a 40x40 RectMask2D showing the frame's head: crop x0, y0, x1, y1 in the 82x116 frame, y counted from the frame's TOP, scale 1, so the frame sits at (-22, -10) inside the mask; idle frame 0, as worn"
+          },
+          "name": {
+            "x": 46,
+            "y": 8,
+            "h": 12,
+            "color": "text",
+            "chosen": "title",
+            "note": "cut with an ellipsis, whole in a FullNameTip (CharacterRowView's rule)"
+          },
+          "class": {
+            "x": 46,
+            "y": 22,
+            "h": 12,
+            "color": "disabled",
+            "format": "<class> <level>",
+            "note": "cut with an ellipsis"
+          }
+        },
+        "scrollBar": {
+          "x": 137,
+          "y": 2,
+          "w": 12,
+          "h": 220
+        },
+        "empty": {
+          "x": 0,
+          "y": 8,
+          "w": 136,
+          "h": 12,
+          "align": "center",
+          "color": "disabled",
+          "text": "No one is in the hub."
+        },
+        "note": "UiConfig.TavernRows rows, scrolled by whole rows (RowList, PixelScroll)"
+      },
+      "emptyState": "an empty list: the backdrop alone (no drawing, no plate), the editor's rows hidden, Reset and Apply off"
+    },
+    "portrait": {
+      "x": 158,
+      "y": 19,
+      "w": 172,
+      "h": 263,
+      "sprite": "tavern_backdrop",
+      "outline": true,
+      "scale": 2,
+      "frame": {
+        "x": 4,
+        "y": 7,
+        "w": 164,
+        "h": 232
+      },
+      "feetY": 239,
+      "note": "the 82x116 unit frame at scale 2, its bottom edge (the feet) at feetY, 6 px into the floor (y 233); the helmet slot left empty; never dimmed",
+      "plate": {
+        "x": 8,
+        "y": 243,
+        "w": 156,
+        "h": 16,
+        "sprite": "row",
+        "align": "center",
+        "color": "title",
+        "note": "the character's name, cut with an ellipsis"
+      }
+    },
+    "editor": {
+      "label": {
+        "x": 334,
+        "w": 44,
+        "h": 16,
+        "color": "hotkey",
+        "off": "disabled"
+      },
+      "control": {
+        "x": 378,
+        "w": 124
+      },
+      "pitch": 24,
+      "rowsHire": {
+        "name": 19,
+        "body": 43,
+        "hair": 67,
+        "beard": 91,
+        "skin": 115,
+        "random": 139
+      },
+      "rowsLooks": {
+        "body": 19,
+        "hair": 43,
+        "beard": 67,
+        "skin": 91,
+        "random": 115
+      },
+      "name": {
+        "field": {
+          "x": 378,
+          "w": 104,
+          "h": 16,
+          "sprites": [
+            "text_field",
+            "text_field_focus"
+          ],
+          "text": {
+            "x": 4,
+            "color": "text"
+          }
+        },
+        "die": {
+          "x": 486,
+          "w": 16,
+          "h": 16,
+          "sprite": "button_die"
+        }
+      },
+      "body": {
+        "w": 60,
+        "h": 16,
+        "gap": 4,
+        "labels": [
+          "Male",
+          "Female"
+        ],
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "chosen": {
+          "sprite": "button_pressed",
+          "color": "title"
+        },
+        "note": "ChoiceButton pair; the chosen one pressed with title text"
+      },
+      "picker": {
+        "left": {
+          "x": 0,
+          "w": 15,
+          "h": 16,
+          "sprite": "pick_left"
+        },
+        "box": {
+          "x": 17,
+          "w": 90,
+          "h": 16,
+          "sprite": "text_field",
+          "align": "center",
+          "color": "text",
+          "off": "disabled"
+        },
+        "right": {
+          "x": 109,
+          "w": 15,
+          "h": 16,
+          "sprite": "pick_right"
+        },
+        "note": "x relative to control.x; hair and beard; the beard's off on the female body, its tooltip 'Beards are for the male body only.'"
+      },
+      "skin": {
+        "y": -1,
+        "pitch": 22,
+        "w": 18,
+        "h": 18,
+        "fill": {
+          "x": 3,
+          "y": 3,
+          "w": 12,
+          "h": 12
+        },
+        "sprites": [
+          "swatch",
+          "swatch_hover",
+          "swatch_selected"
+        ],
+        "fillSprite": "swatch_fill",
+        "note": "one per SkinTones entry in content order; y relative to the skin row; tooltip the tone's name"
+      },
+      "random": {
+        "w": 124,
+        "h": 18,
+        "label": "Random look",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ]
+      }
+    },
+    "price": {
+      "label": {
+        "x": 334,
+        "y": 248,
+        "w": 44,
+        "h": 16,
+        "text": "Price",
+        "color": "hotkey"
+      },
+      "value": {
+        "x": 378,
+        "y": 248,
+        "h": 16,
+        "free": "Free",
+        "freeColor": "success",
+        "gold": {
+          "icon": "icon_gold",
+          "gap": 4,
+          "color": "digits",
+          "short": "warning",
+          "widest": "99,999,999"
+        }
+      },
+      "freeLeft": {
+        "x": 378,
+        "y": 264,
+        "h": 16,
+        "color": "disabled",
+        "format": "Free hires left: N",
+        "widest": "Free hires left: 99",
+        "note": "only while N > 0 (EconomyRules.FreeHiresLeft)"
+      }
+    },
+    "bottom": {
+      "y": 288,
+      "h": 20,
+      "buttonW": {
+        "hire": 96,
+        "looks": 72
+      },
+      "gap": 4,
+      "right": 4,
+      "hire": [
+        "Hire"
+      ],
+      "looks": [
+        "Reset",
+        "Apply"
+      ],
+      "sprites": [
+        "button",
+        "button_hover",
+        "button_pressed",
+        "button_disabled"
+      ],
+      "note": "buttons right aligned from the content's right minus 4, in the order listed"
+    },
+    "message": {
+      "x": 4,
+      "y": 288,
+      "h": 20,
+      "wHire": 394,
+      "wLooks": 342,
+      "color": "warning",
+      "done": "success",
+      "widest": "No such look: an unknown option, or a beard on a female body.",
+      "note": "the window's line along the bottom strip, left of the buttons: refusals, 'Hired: <name>.', 'Look changed: <name>.'; every text the window can say fits both widths with the game font (preview_m5b.check_layout); a longer one is cut with an ellipsis, whole in its tooltip"
     }
   },
   "icons": {
