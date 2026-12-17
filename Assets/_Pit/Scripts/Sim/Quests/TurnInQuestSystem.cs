@@ -44,12 +44,15 @@ namespace Pit.Sim.Quests
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
-            var active = SystemAPI.GetBuffer<ActiveQuest>(log);
-            var completed = SystemAPI.GetBuffer<CompletedQuest>(log);
-            var stash = new InventoryEditor(SystemAPI.GetBuffer<InventorySlot>(SystemAPI.GetSingletonEntity<SharedStash>()), content, true);
-            ref var wallet = ref SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW;
-            ref var limit = ref SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW;
-            var progress = new ObjectiveProgress(stash, _characters);
+            var stashEntity = SystemAPI.GetSingletonEntity<SharedStash>();
+            // Checked through read-only lookups; the stash, the log, the wallet and the limit are taken read-write only
+            // for a claim that passed, so a refused claim moves no change version.
+            var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
+            var completed = SystemAPI.GetBufferLookup<CompletedQuest>(true)[log];
+            var progress = new ObjectiveProgress(new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[stashEntity], content, true), _characters);
+            var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
+            var completedLogs = SystemAPI.GetBufferLookup<CompletedQuest>();
+            var stashes = SystemAPI.GetBufferLookup<InventorySlot>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -61,24 +64,25 @@ namespace Pit.Sim.Quests
                 int activeIndex = IndexOf(active, questId);
                 if (activeIndex < 0)
                 {
-                    rejections.Reject("The quest is not taken.");
+                    rejections.Reject(QuestRefusals.NotTaken);
                     continue;
                 }
 
                 int questIndex = content.Value.FindQuest(questId);
                 if (questIndex < 0)
                 {
-                    rejections.Reject("Unknown quest.");
+                    rejections.Reject(QuestRefusals.Unknown);
                     continue;
                 }
 
                 ref var quest = ref content.Value.Quests[questIndex];
                 if (!IsFinished(ref quest, active[activeIndex], ref progress))
                 {
-                    rejections.Reject("The quest is not finished.");
+                    rejections.Reject(QuestRefusals.NotFinished);
                     continue;
                 }
 
+                var stash = new InventoryEditor(stashes[stashEntity], content, true);
                 for (int o = 0; o < quest.Objectives.Length; o++)
                 {
                     ref var objective = ref quest.Objectives[o];
@@ -93,12 +97,13 @@ namespace Pit.Sim.Quests
                     stash.TryAdd(quest.RewardItems[r].ItemId, quest.RewardItems[r].Count);
                 }
 
-                wallet.Gold += quest.RewardGold;
-                limit.Value += quest.RewardActiveCharacterSlots;
-                active.RemoveAt(activeIndex);
+                SystemAPI.GetSingletonRW<PlayerWallet>().ValueRW.Gold += quest.RewardGold;
+                SystemAPI.GetSingletonRW<ActiveCharacterLimit>().ValueRW.Value += quest.RewardActiveCharacterSlots;
+                logs[log].RemoveAt(activeIndex);
+                // A repeatable quest's next claims add nothing: only its first completion is recorded.
                 if (!IsCompleted(completed, questId))
                 {
-                    completed.Add(new CompletedQuest { QuestId = questId });
+                    completedLogs[log].Add(new CompletedQuest { QuestId = questId });
                 }
             }
 

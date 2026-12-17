@@ -7,6 +7,13 @@ namespace Pit.ContentAssets
     [CreateAssetMenu(menuName = "Pit/Content/Quest")]
     public sealed class QuestAsset : ScriptableObject
     {
+        [Header("Interface")]
+        [Tooltip("What the quests window calls it; empty: its key. Presentation only: no rule reads it.")]
+        public string DisplayName = "";
+        [TextArea]
+        [Tooltip("Shown as written, without markup; no numbers (the objectives and rewards say them).")]
+        public string Description = "";
+        [Header("Rules")]
         [Tooltip("One to four objectives, all required.")]
         public List<QuestObjectiveEntry> Objectives = new List<QuestObjectiveEntry>();
         [Tooltip("A quest that must be completed first; empty for none.")]

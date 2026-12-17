@@ -6,7 +6,8 @@
   - **bring** N of an item: counted in the stash only, and taken from it when the quest is claimed;
   - **reach a level** with any hired character.
 - Only kills credited to the player count, by the same rule as kill rewards (a character in a group; see characters).
-- Progress is visible live per objective. The reward is given only when the player claims it.
+- Progress is visible live per objective. The reward is given only when the player claims it. **[builder]** The progress is refreshed every tick but kept as it was when nothing changed (a kill, the stash's count, the highest level), so a quiet tick touches neither the quest log nor the stash; a refused take, claim or abandon changes nothing either.
+- A quest's name and description, and the enemy names its objectives show, are fields of the content (`QuestAsset.DisplayName`, `QuestAsset.Description`, `EnemyAsset.DisplayName`), shown as written; the rules never read them. **[builder]**
 - A quest may require another quest to be completed first (chains). **Planned (Plan 05 M5):** a quest waiting for another one is not shown in the quests window until it can be taken **[Yura, 2026-12-17]**.
 - A reward is gold, items (into the stash) and/or more active character slots. **[Yura]** A quest may ask for a trophy but never gives one as its reward **[Yura, 2026-12-14]** (the content build refuses it; see economy).
 - A repeatable quest can't raise the active character limit (it may not give character slots), and a quest has a fixed maximum number of objectives (`ActiveQuest.MaxObjectives`; content that exceeds it fails the build). **[builder]**

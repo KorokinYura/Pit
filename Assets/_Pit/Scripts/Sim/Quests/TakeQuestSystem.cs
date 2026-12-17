@@ -9,9 +9,8 @@ using Unity.Entities;
 namespace Pit.Sim.Quests
 {
     /// <summary>
-    /// Takes quests into the quest log with zero progress, from anywhere. Rejects an unknown quest, one already active, a
-    /// one-time quest completed before, a quest whose required quest is not completed yet, or a full quest log
-    /// (SimConfig.MaxActiveQuests). Requests are applied in quest id order.
+    /// Takes quests into the quest log with zero progress, from anywhere, when QuestTakeRule allows it (the quests window
+    /// asks the same rule); a refusal says QuestRefusals' words. Requests are applied in quest id order.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuybackItemSystem))]
@@ -35,10 +34,11 @@ namespace Pit.Sim.Quests
             // Main-thread buffer writes; quest progress and snapshots may read the quest log.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            int maxActive = SystemAPI.GetSingleton<SimConfig>().MaxActiveQuests;
             var log = SystemAPI.GetSingletonEntity<QuestLog>();
-            var active = SystemAPI.GetBuffer<ActiveQuest>(log);
-            var completed = SystemAPI.GetBuffer<CompletedQuest>(log);
+            // Asked through read-only lookups; the log is indexed read-write only for a quest taken, so a refused take
+            // moves no change version.
+            var rule = new QuestTakeRule(SystemAPI.GetBufferLookup<ActiveQuest>(true)[log], SystemAPI.GetBufferLookup<CompletedQuest>(true)[log], SystemAPI.GetSingleton<SimConfig>());
+            var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -47,39 +47,14 @@ namespace Pit.Sim.Quests
             for (int i = 0; i < requests.Length; i++)
             {
                 var questId = requests[i].QuestId;
-                int questIndex = content.Value.FindQuest(questId);
-                if (questIndex < 0)
+                var answer = rule.Check(questId, ref content.Value);
+                if (answer != QuestTake.Allowed)
                 {
-                    rejections.Reject("Unknown quest.");
+                    rejections.Reject(ReasonOf(answer));
                     continue;
                 }
 
-                ref var quest = ref content.Value.Quests[questIndex];
-                if (IsActive(active, questId))
-                {
-                    rejections.Reject("The quest is already taken.");
-                    continue;
-                }
-
-                if (!quest.IsRepeatable && IsCompleted(completed, questId))
-                {
-                    rejections.Reject("The quest is already completed.");
-                    continue;
-                }
-
-                if (!quest.RequiredQuestId.IsNone && !IsCompleted(completed, quest.RequiredQuestId))
-                {
-                    rejections.Reject("The quest needs another quest completed first.");
-                    continue;
-                }
-
-                if (active.Length >= maxActive)
-                {
-                    rejections.Reject("The quest log is full.");
-                    continue;
-                }
-
-                active.Add(new ActiveQuest { QuestId = questId });
+                logs[log].Add(new ActiveQuest { QuestId = questId });
             }
 
             requests.Dispose();
@@ -88,30 +63,30 @@ namespace Pit.Sim.Quests
             commands.Dispose();
         }
 
-        private bool IsActive(DynamicBuffer<ActiveQuest> active, ContentId questId)
+        /// <summary>A refusal's words; Allowed is never asked, so it has none.</summary>
+        private FixedString128Bytes ReasonOf(QuestTake answer)
         {
-            for (int i = 0; i < active.Length; i++)
+            FixedString128Bytes reason = default;
+            switch (answer)
             {
-                if (active[i].QuestId == questId)
-                {
-                    return true;
-                }
+                case QuestTake.Unknown:
+                    reason = QuestRefusals.Unknown;
+                    break;
+                case QuestTake.Taken:
+                    reason = QuestRefusals.Taken;
+                    break;
+                case QuestTake.Completed:
+                    reason = QuestRefusals.Completed;
+                    break;
+                case QuestTake.NeedsQuest:
+                    reason = QuestRefusals.NeedsQuest;
+                    break;
+                case QuestTake.LogFull:
+                    reason = QuestRefusals.LogFull;
+                    break;
             }
 
-            return false;
-        }
-
-        private bool IsCompleted(DynamicBuffer<CompletedQuest> completed, ContentId questId)
-        {
-            for (int i = 0; i < completed.Length; i++)
-            {
-                if (completed[i].QuestId == questId)
-                {
-                    return true;
-                }
-            }
-
-            return false;
+            return reason;
         }
 
         /// <summary>Requests in quest id order, never by entity index (guidelines 4.2).</summary>

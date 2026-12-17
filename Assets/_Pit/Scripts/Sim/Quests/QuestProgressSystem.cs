@@ -17,8 +17,10 @@ namespace Pit.Sim.Quests
     /// Keeps the live progress of every active quest objective, capped at its Count. Kill: each enemy death this tick
     /// credited to the player (KillCredit, the same rule as KillRewardSystem) adds one to the objectives naming that
     /// enemy, anywhere or in the death's location; the victim still exists until EnemyDeathSystem. BringItems and
-    /// ReachLevel are refreshed every tick (ObjectiveProgress). Levels gained this tick show on the next one, since
-    /// LevelUpSystem runs later in the group; claiming checks the live level, so nothing waits on it.
+    /// ReachLevel are refreshed every tick (ObjectiveProgress). The quest log and the stash are only read, and a quest is
+    /// written only when its capped progress changed, so a steady tick moves neither's change version. Levels gained this
+    /// tick show on the next one, since LevelUpSystem runs later in the group; claiming checks the live level, so nothing
+    /// waits on it.
     /// </summary>
     [UpdateInGroup(typeof(SimRewardGroup))]
     [UpdateAfter(typeof(KillRewardSystem))]
@@ -44,16 +46,20 @@ namespace Pit.Sim.Quests
         {
             // Main-thread buffer writes; earlier jobs write inventories and levels.
             state.CompleteDependency();
-            var active = SystemAPI.GetBuffer<ActiveQuest>(SystemAPI.GetSingletonEntity<QuestLog>());
+            var log = SystemAPI.GetSingletonEntity<QuestLog>();
+            // Read through read-only lookups: indexing a read-write one moves the chunk's change version even when
+            // nothing is written, and the quest log's and the stash's readers would then read again every tick.
+            var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
             if (active.Length == 0)
             {
                 return;
             }
 
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var stash = new InventoryEditor(SystemAPI.GetBuffer<InventorySlot>(SystemAPI.GetSingletonEntity<SharedStash>()), content, true);
+            var stash = new InventoryEditor(SystemAPI.GetBufferLookup<InventorySlot>(true)[SystemAPI.GetSingletonEntity<SharedStash>()], content, true);
             var progress = new ObjectiveProgress(stash, _characters);
             var kills = CollectKills(ref state);
+            var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
 
             for (int q = 0; q < active.Length; q++)
             {
@@ -72,7 +78,12 @@ namespace Pit.Sim.Quests
                     quest.Progress[o] = math.min(objective.Count, progress.Calculate(ref objective, killed));
                 }
 
-                active[q] = quest;
+                // Only a quest whose capped progress changed is written.
+                if (!quest.Progress.Equals(active[q].Progress))
+                {
+                    var written = logs[log];
+                    written[q] = quest;
+                }
             }
 
             kills.Dispose();

@@ -319,6 +319,32 @@ namespace Pit.Tests.Quests
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("rat_hunt"));
         }
 
+        /// <summary>A refused take or abandon moves no change version, so the quest log's and the stash's readers skip the tick.</summary>
+        [Test]
+        public void RefusedTakeAndAbandon_LogAndStashVersionsUnchanged()
+        {
+            using var sim = Started();
+            sim.TakeQuest("rat_hunt");
+            sim.Give(sim.Stash, "rat_tail", 1);
+            sim.Tick();
+            var log = sim.QuestLogEntity;
+            uint active = sim.ChangeVersionOf<ActiveQuest>(log);
+            uint completed = sim.ChangeVersionOf<CompletedQuest>(log);
+            uint stash = sim.ChangeVersionOf<Pit.Sim.Items.InventorySlot>(sim.Stash);
+
+            sim.TakeQuest("rat_hunt");
+            Assert.That(RejectionReason(sim), Is.EqualTo(QuestRefusals.Taken));
+            sim.TakeQuest("king_slayer");
+            Assert.That(RejectionReason(sim), Is.EqualTo(QuestRefusals.NeedsQuest));
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(log), Is.EqualTo(active), "the taken quests, after the takes");
+            sim.AbandonQuest("veteran");
+            Assert.That(RejectionReason(sim), Is.EqualTo(QuestRefusals.NotTaken));
+
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(log), Is.EqualTo(active), "the taken quests, after the abandon");
+            Assert.That(sim.ChangeVersionOf<CompletedQuest>(log), Is.EqualTo(completed), "the completed quests");
+            Assert.That(sim.ChangeVersionOf<Pit.Sim.Items.InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+        }
+
         private SimTestWorld Started()
         {
             return new SimTestWorld(ticks: 1);

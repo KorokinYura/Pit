@@ -10,7 +10,7 @@ namespace Pit.Presentation
     /// <summary>
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
     /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
-    /// each kind has its own lookup; the hub's villagers and shop are listed. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
+    /// each kind has its own lookup; the hub's villagers and shop are listed, and the quests and recipes in the catalog's order. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
     /// of their keys.
     /// </summary>
     public sealed class ContentAssetIndex
@@ -21,16 +21,23 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, SkillAsset> _skills = new Dictionary<ContentId, SkillAsset>();
         private readonly Dictionary<ContentId, EffectAsset> _effects = new Dictionary<ContentId, EffectAsset>();
         private readonly Dictionary<ContentId, LocationAsset> _locations = new Dictionary<ContentId, LocationAsset>();
+        private readonly Dictionary<ContentId, QuestAsset> _quests = new Dictionary<ContentId, QuestAsset>();
+        private readonly Dictionary<ContentId, RecipeAsset> _recipes = new Dictionary<ContentId, RecipeAsset>();
+        // The windows' rows follow the catalog; the content blob sorts quests and recipes by their ids' hashes.
+        private readonly List<ContentId> _questIds = new List<ContentId>();
+        private readonly List<ContentId> _recipeIds = new List<ContentId>();
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
         private readonly List<VillagerAsset> _hubVillagers = new List<VillagerAsset>();
-        // What is shown for each nameless item, skill, effect, location and class, once warned about; kept because reading an asset's name allocates.
+        // What is shown for each nameless item, skill, effect, location, class, quest and enemy, once warned about; kept because reading an asset's name allocates.
         private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _effectFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _locationFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _questFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _enemyFallbackNames = new Dictionary<ContentId, string>();
 
         /// <summary>
         /// Throws on an empty catalog entry, on two assets of one kind with the same id, on a second appearance asset and
@@ -69,6 +76,14 @@ namespace Pit.Presentation
                         AddVillagers(location);
                         AddShop(location);
                         break;
+                    case QuestAsset quest:
+                        Add(_quests, quest, "quest");
+                        _questIds.Add(new ContentId(quest.name));
+                        break;
+                    case RecipeAsset recipe:
+                        Add(_recipes, recipe, "recipe");
+                        _recipeIds.Add(new ContentId(recipe.name));
+                        break;
                     case AppearanceAsset appearance:
                         AddAppearance(appearance);
                         break;
@@ -99,6 +114,14 @@ namespace Pit.Presentation
 
         /// <summary>Every item's id, in no order.</summary>
         public IReadOnlyCollection<ContentId> ItemIds => _items.Keys;
+
+        public bool TryGetQuest(ContentId id, [MaybeNullWhen(false)] out QuestAsset asset) => _quests.TryGetValue(id, out asset);
+
+        /// <summary>Every quest's id in the catalog's order, the quests window's rows' order.</summary>
+        public IReadOnlyList<ContentId> QuestIds => _questIds;
+
+        /// <summary>Every recipe's id in the catalog's order, the forge's rows' order.</summary>
+        public IReadOnlyList<ContentId> RecipeIds => _recipeIds;
 
         public bool TryGetSkill(ContentId id, [MaybeNullWhen(false)] out SkillAsset asset) => _skills.TryGetValue(id, out asset);
 
@@ -153,6 +176,20 @@ namespace Pit.Presentation
             return NameOf(id, characterClass != null ? characterClass.DisplayName : null, characterClass, _classFallbackNames, "class");
         }
 
+        /// <summary>The quest's display name; without one its key, for an unknown id the id, with one warning per quest id.</summary>
+        public string QuestName(ContentId id)
+        {
+            TryGetQuest(id, out var quest);
+            return NameOf(id, quest != null ? quest.DisplayName : null, quest, _questFallbackNames, "quest");
+        }
+
+        /// <summary>The enemy's display name; without one its key, for an unknown id the id, with one warning per enemy id.</summary>
+        public string EnemyName(ContentId id)
+        {
+            TryGetEnemy(id, out var enemy);
+            return NameOf(id, enemy != null ? enemy.DisplayName : null, enemy, _enemyFallbackNames, "enemy");
+        }
+
         /// <summary>The effect's display name; without one its key, for an unknown id the id, with one warning per effect id.</summary>
         public string EffectName(ContentId id)
         {
@@ -165,6 +202,9 @@ namespace Pit.Presentation
 
         /// <summary>The skill's one-line description; empty for a skill without one or an unknown id.</summary>
         public string SkillDescription(ContentId id) => TryGetSkill(id, out var skill) ? skill.Description : "";
+
+        /// <summary>The quest's description, as written; empty for a quest without one or an unknown id.</summary>
+        public string QuestDescription(ContentId id) => TryGetQuest(id, out var quest) ? quest.Description : "";
 
         /// <summary>The effect's one-line description; empty for an effect without one or an unknown id.</summary>
         public string EffectDescription(ContentId id) => _effects.TryGetValue(id, out var effect) ? effect.Description : "";

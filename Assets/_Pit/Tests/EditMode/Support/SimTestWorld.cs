@@ -458,10 +458,18 @@ namespace Pit.Tests.Support
         }
 
         /// <summary>The quest log's active quests in taking order; exists after the first tick.</summary>
-        public ActiveQuest[] ActiveQuests => EntityManager.GetBuffer<ActiveQuest>(QuestLogEntity).AsNativeArray().ToArray();
+        public ActiveQuest[] ActiveQuests => EntityManager.GetBuffer<ActiveQuest>(QuestLogEntity, true).AsNativeArray().ToArray();
 
         /// <summary>Every quest completed at least once; exists after the first tick.</summary>
-        public ContentId[] CompletedQuests => EntityManager.GetBuffer<CompletedQuest>(QuestLogEntity).AsNativeArray().ToArray().Select(quest => quest.QuestId).ToArray();
+        public ContentId[] CompletedQuests => EntityManager.GetBuffer<CompletedQuest>(QuestLogEntity, true).AsNativeArray().ToArray().Select(quest => quest.QuestId).ToArray();
+
+        /// <summary>The change version of an entity's buffer in its chunk, read without moving it.</summary>
+        public uint ChangeVersionOf<T>(Entity entity) where T : unmanaged, IBufferElementData
+        {
+            EntityManager.CompleteDependencyBeforeRO<T>();
+            var buffer = EntityManager.GetBufferTypeHandle<T>(true);
+            return EntityManager.GetChunk(entity).GetChangeVersion(ref buffer);
+        }
 
         /// <summary>The quest log singleton entity.</summary>
         public Entity QuestLogEntity
