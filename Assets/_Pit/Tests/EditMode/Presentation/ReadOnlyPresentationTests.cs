@@ -28,6 +28,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
+using Pit.UI.Quests;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
@@ -191,6 +192,16 @@ namespace Pit.Tests.Presentation
         public void ShopFrame_WithListsOnEveryTab_LeavesStateHash()
         {
             Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
+        }
+
+        /// <summary>
+        /// The quests window, its three tabs shown in turn with a quest chosen and both lists scrolled, then closed while a
+        /// quest is ready (the read goes on for the panel's mark), while a group fights in the field: nothing changes.
+        /// </summary>
+        [Test]
+        public void QuestsFrame_EveryTab_AndWindowClosedWithAQuestReady_LeavesStateHash()
+        {
+            Assert.That(RunQuests(withReads: true), Is.EqualTo(RunQuests(withReads: false)));
         }
 
         [Test]
@@ -551,6 +562,85 @@ namespace Pit.Tests.Presentation
                 Assert.That(view!.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.GreaterThan(0), "and drew its grid");
                 Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.GreaterThan(0), "and its list");
                 Assert.That(isListScrolled, Is.True, "a list longer than its shown slots, scrolled");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunQuests(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SetLevel(hero, 3);
+            sim.TakeQuest("veteran");
+            sim.TakeQuest("rat_hunt");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            sim.Observe(Entity.Null);
+            var windows = container.Resolve<WindowStack>();
+            QuestsView? view = null;
+            bool wasMarked = false;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                int phase = tick / 50 % 4;
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Quests);
+                    view = stage.Canvas.GetComponentInChildren<QuestsView>();
+                }
+                else if (phase == 3)
+                {
+                    if (windows.IsOpen(WindowId.Quests))
+                    {
+                        windows.CloseFocused();
+                    }
+
+                    wasMarked |= container.Resolve<GroupPanelView>().QuestsMark.gameObject.activeSelf;
+                }
+                else
+                {
+                    if (!windows.IsOpen(WindowId.Quests))
+                    {
+                        windows.Open(WindowId.Quests);
+                    }
+
+                    var tab = (QuestsTab)phase;
+                    if (view!.Tab != tab)
+                    {
+                        view.Tabs[(int)tab].onClick.Invoke();
+                    }
+
+                    var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToArray();
+                    if (rows.Length > 0)
+                    {
+                        rows[tick % rows.Length].Button.onClick.Invoke();
+                    }
+
+                    view.ListScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.Pitch);
+                    view.DetailsScroll.content.anchoredPosition = new Vector2(0f, tick % 5 * view.LineHeight);
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the quests window opened");
+                Assert.That(wasMarked, Is.True, "the mark showed with the window closed");
             }
 
             return new SimStateHasher().Hash(sim);

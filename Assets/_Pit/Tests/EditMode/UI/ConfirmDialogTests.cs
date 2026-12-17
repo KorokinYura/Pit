@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
@@ -165,6 +166,22 @@ namespace Pit.Tests.UI
                 text.ForceMeshUpdate();
                 Assert.That(text.preferredHeight, Is.LessThanOrEqualTo(text.rectTransform.rect.height), text.name);
                 Assert.That(text.isTextOverflowing, Is.False, text.name);
+            }
+
+            var question = place["question"]!;
+            Assert.That(Confirm.Question.rectTransform.rect.height, Is.EqualTo((float)question["lines"]! * (float)question["lineH"]! + 4f), "the manifest's lines, 2 px over and under");
+            Confirm.Question.SetText(string.Join("\n", Enumerable.Repeat("Dismantle 12 items for 340 crystals?", (int)question["lines"]!)));
+            Confirm.Question.ForceMeshUpdate();
+            Assert.That(Confirm.Question.textInfo.lineCount, Is.EqualTo((int)question["lines"]!), "precondition: a question of the manifest's lines");
+            Assert.That(Confirm.Question.isTextOverflowing, Is.False, "three lines fit");
+            Assert.That(Confirm.Question.preferredHeight, Is.LessThanOrEqualTo(Confirm.Question.rectTransform.rect.height));
+            Assert.That(Confirm.Question.textInfo.lineInfo[1].baseline - Confirm.Question.textInfo.lineInfo[2].baseline, Is.EqualTo((float)question["lineH"]!).Within(0.5f), "the manifest's line height");
+            var box = Confirm.Box.rect;
+            foreach (var button in new[] { Confirm.YesButton, Confirm.NoButton })
+            {
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.anchoredPosition.y, Is.LessThanOrEqualTo(Confirm.Question.rectTransform.anchoredPosition.y - Confirm.Question.rectTransform.rect.height), "under the question");
+                Assert.That(rect.anchoredPosition.y - rect.rect.height, Is.EqualTo(-box.height + 7f), "at the content's bottom");
             }
 
             AssertCentered();

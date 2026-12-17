@@ -269,6 +269,16 @@ namespace Pit.Presentation.Input
                     ""initialStateCheck"": false,
                     ""priority"": 0
                 },
+{
+                    ""name"": ""OpenQuests"",
+                    ""type"": ""Button"",
+                    ""id"": ""7c3f1b6e-2a4d-4f8e-9b51-6d0e3a9c2f14"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false,
+                    ""priority"": 0
+                },
                 {
                     ""name"": ""OpenInventory"",
                     ""type"": ""Button"",
@@ -488,6 +498,17 @@ namespace Pit.Presentation.Input
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
+{
+                    ""name"": """",
+                    ""id"": ""b2e5a8d1-4c7f-4e3a-8d26-1f9b0c5e7a83"",
+                    ""path"": ""<Keyboard>/j"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": """",
+                    ""action"": ""OpenQuests"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
                 {
                     ""name"": """",
                     ""id"": ""ff2c782f-0ffe-48da-bcbf-bd81e1c990e8"",
@@ -682,6 +703,7 @@ namespace Pit.Presentation.Input
             m_Ui_CloseWindow = m_Ui.FindAction("CloseWindow", throwIfNotFound: true);
             m_Ui_Press = m_Ui.FindAction("Press", throwIfNotFound: true);
             m_Ui_OpenGroups = m_Ui.FindAction("OpenGroups", throwIfNotFound: true);
+            m_Ui_OpenQuests = m_Ui.FindAction("OpenQuests", throwIfNotFound: true);
             m_Ui_OpenInventory = m_Ui.FindAction("OpenInventory", throwIfNotFound: true);
             m_Ui_OpenSkills = m_Ui.FindAction("OpenSkills", throwIfNotFound: true);
             m_Ui_OpenStats = m_Ui.FindAction("OpenStats", throwIfNotFound: true);
@@ -931,6 +953,7 @@ namespace Pit.Presentation.Input
         private readonly InputAction m_Ui_CloseWindow;
         private readonly InputAction m_Ui_Press;
         private readonly InputAction m_Ui_OpenGroups;
+        private readonly InputAction m_Ui_OpenQuests;
         private readonly InputAction m_Ui_OpenInventory;
         private readonly InputAction m_Ui_OpenSkills;
         private readonly InputAction m_Ui_OpenStats;
@@ -968,6 +991,10 @@ namespace Pit.Presentation.Input
             /// Provides access to the underlying input action "Ui/OpenGroups".
             /// </summary>
             public InputAction @OpenGroups => m_Wrapper.m_Ui_OpenGroups;
+            /// <summary>
+            /// Provides access to the underlying input action "Ui/OpenQuests".
+            /// </summary>
+            public InputAction @OpenQuests => m_Wrapper.m_Ui_OpenQuests;
             /// <summary>
             /// Provides access to the underlying input action "Ui/OpenInventory".
             /// </summary>
@@ -1059,6 +1086,9 @@ namespace Pit.Presentation.Input
                 @OpenGroups.started += instance.OnOpenGroups;
                 @OpenGroups.performed += instance.OnOpenGroups;
                 @OpenGroups.canceled += instance.OnOpenGroups;
+                @OpenQuests.started += instance.OnOpenQuests;
+                @OpenQuests.performed += instance.OnOpenQuests;
+                @OpenQuests.canceled += instance.OnOpenQuests;
                 @OpenInventory.started += instance.OnOpenInventory;
                 @OpenInventory.performed += instance.OnOpenInventory;
                 @OpenInventory.canceled += instance.OnOpenInventory;
@@ -1121,6 +1151,9 @@ namespace Pit.Presentation.Input
                 @OpenGroups.started -= instance.OnOpenGroups;
                 @OpenGroups.performed -= instance.OnOpenGroups;
                 @OpenGroups.canceled -= instance.OnOpenGroups;
+                @OpenQuests.started -= instance.OnOpenQuests;
+                @OpenQuests.performed -= instance.OnOpenQuests;
+                @OpenQuests.canceled -= instance.OnOpenQuests;
                 @OpenInventory.started -= instance.OnOpenInventory;
                 @OpenInventory.performed -= instance.OnOpenInventory;
                 @OpenInventory.canceled -= instance.OnOpenInventory;
@@ -1274,6 +1307,13 @@ namespace Pit.Presentation.Input
             /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
             /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
             void OnOpenGroups(InputAction.CallbackContext context);
+            /// <summary>
+            /// Method invoked when associated input action "OpenQuests" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+            /// </summary>
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+            /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+            void OnOpenQuests(InputAction.CallbackContext context);
             /// <summary>
             /// Method invoked when associated input action "OpenInventory" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
             /// </summary>

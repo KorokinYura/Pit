@@ -10,7 +10,8 @@ using UnityEngine.UI;
 namespace Pit.UI.GroupPanel
 {
     /// <summary>
-    /// The group panel's prefab: two buttons over a scrolled list of the groups. It tells
+    /// The group panel's prefab: three buttons (Hub, Groups and Quests, the last with its mark while a taken quest is ready
+    /// to claim) over a scrolled list of the groups. It tells
     /// <see cref="GroupPanelController"/> what the player clicked, makes its entries on demand and reuses them. It decides
     /// nothing.
     /// </summary>
@@ -18,11 +19,17 @@ namespace Pit.UI.GroupPanel
     {
         private const string GroupsName = "Groups";
         private const string GroupsDescription = "Open or close the groups window.";
+        private const string QuestsName = "Quests";
+        private const string QuestsDescription = "Open or close the quests window.";
 
         public Button HubButton = null!;
         public Button GroupsButton = null!;
         public HoverTip HubTip = null!;
         public HoverTip GroupsTip = null!;
+        public Button QuestsButton = null!;
+        public HoverTip QuestsTip = null!;
+        [Tooltip("Over the Quests button's top right (a child of it): a taken quest is ready to claim.")]
+        public Image QuestsMark = null!;
         public PixelScroll Scroll = null!;
         [Tooltip("Stacks the groups.")]
         public VerticalLayoutGroup List = null!;
@@ -37,6 +44,8 @@ namespace Pit.UI.GroupPanel
         private uint _version;
         private uint _hiddenVersion;
         private Entity _watched;
+        // As last drawn; null for not drawn yet.
+        private bool? _isMarked;
 
         /// <summary>Every entry made so far; those past the groups are hidden.</summary>
         public IReadOnlyList<GroupEntryView> Groups => _groups;
@@ -44,6 +53,8 @@ namespace Pit.UI.GroupPanel
         public Action? HubAsked { get; set; }
 
         public Action? GroupsAsked { get; set; }
+
+        public Action? QuestsAsked { get; set; }
 
         public Action<Entity>? GroupClicked { get; set; }
 
@@ -76,6 +87,8 @@ namespace Pit.UI.GroupPanel
             GroupsTip.Attach(tooltip, GroupsName, GroupsDescription, rect);
             HubButton.onClick.AddListener(() => HubAsked?.Invoke());
             GroupsButton.onClick.AddListener(() => GroupsAsked?.Invoke());
+            QuestsTip.Attach(tooltip, QuestsName, QuestsDescription, rect);
+            QuestsButton.onClick.AddListener(() => QuestsAsked?.Invoke());
         }
 
         /// <summary>
@@ -110,15 +123,33 @@ namespace Pit.UI.GroupPanel
             }
         }
 
-        /// <summary>The Groups button's tooltip names the keys that open the window; "" for none.</summary>
-        public void NameKeys(string groupsKeys)
+        /// <summary>The Groups and Quests buttons' tooltips name the keys that open their windows; "" for none.</summary>
+        public void NameKeys(string groupsKeys, string questsKeys)
         {
             GroupsTip.Say(default(KeyTitle).Of(GroupsName, groupsKeys), GroupsDescription);
+            QuestsTip.Say(default(KeyTitle).Of(QuestsName, questsKeys), QuestsDescription);
         }
 
         public void ShowGroupsButton(bool isUsable)
         {
             GroupsButton.interactable = isUsable;
+        }
+
+        public void ShowQuestsButton(bool isUsable)
+        {
+            QuestsButton.interactable = isUsable;
+        }
+
+        /// <summary>The Quests button's mark, drawn only when whether a quest is ready changed.</summary>
+        public void DrawQuestsMark(bool isAnyReady)
+        {
+            if (isAnyReady == _isMarked)
+            {
+                return;
+            }
+
+            _isMarked = isAnyReady;
+            QuestsMark.gameObject.SetActive(isAnyReady);
         }
 
         private void MakeGroup()

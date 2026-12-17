@@ -11,5 +11,6 @@ namespace Pit.UI.Windowing
         Enhancement = 50,
         Stash = 60,
         Shop = 70,
+        Quests = 80,
     }
 }

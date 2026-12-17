@@ -71,6 +71,72 @@ namespace Pit.Tests.UI
             Assert.That(inventory.Closes, Is.Zero, "character windows stay open beside a global one");
         }
 
+        /// <summary>Decision 32: a free window stays open beside any global one and closes none.</summary>
+        [Test]
+        public void FreeWindow_OpeningAGlobalWindow_KeepsIt_AndItClosesNone()
+        {
+            var free = _stage.Add(1050, WindowKind.Free);
+            var stack = Restack();
+            var global = (TestWindow)stack.Open(_global);
+
+            var window = (TestWindow)stack.Open(free);
+            Assert.That(stack.IsOpen(_global), Is.True, "opening it closes no global window");
+            stack.Open(_otherGlobal);
+
+            Assert.That(stack.IsOpen(free), Is.True, "a global window keeps it");
+            Assert.That(window.Closes, Is.Zero);
+            Assert.That((stack.IsOpen(_global), stack.IsOpen(_otherGlobal), global.Closes), Is.EqualTo((false, true, 1)), "globals still close each other");
+        }
+
+        /// <summary>
+        /// The quests window's first place: the screen's right edge, its top UiConfig.FreeWindowFirstPlace under the
+        /// screen's (under the top bar), so at 1920x1080 (960x540 canvas units) it stands clear of the stash at its own.
+        /// </summary>
+        [Test]
+        public void FreeWindow_FirstPlace_RightEdgeUnderTopBar_ClearOfTheStashAt1920()
+        {
+            var free = _stage.Add(1050, WindowKind.Free);
+            var stashId = _stage.Add((int)WindowId.Stash, WindowKind.Global);
+            var stack = Restack();
+            var canvas = new Vector2(960f, 540f);
+            ((RectTransform)_stage.Canvas.transform).sizeDelta = canvas;
+            SizePrefab(free, new Vector2(436f, 286f));
+            SizePrefab(stashId, new Vector2(376f, 411f));
+            Assert.That(_stage.Config.FreeWindowFirstPlace, Is.EqualTo(new Vector2(0f, 22f)), "the manifest's quests.firstPlace");
+
+            var stash = ((TestWindow)stack.Open(stashId)).View.Rect;
+            var window = ((TestWindow)stack.Open(free)).View.Rect;
+
+            var corner = TopOf(window);
+            Assert.That(corner.x + window.rect.width, Is.EqualTo(canvas.x / 2f), "at the right edge");
+            Assert.That(corner.y, Is.EqualTo(canvas.y / 2f - 22f), "its top under the top bar");
+            AssertAboveBar(window, canvas.x, canvas.y, "the free window");
+            float stashRight = TopOf(stash).x + stash.rect.width;
+            Assert.That(corner.x, Is.GreaterThanOrEqualTo(stashRight), "clear of the stash");
+        }
+
+        /// <summary>Esc closes the one in front first; a character window never cascades from it nor opens beside it.</summary>
+        [Test]
+        public void FreeWindow_EscClosesFocusedFirst_NoCharacterWindowCascadesFromIt()
+        {
+            var free = _stage.Add(1050, WindowKind.Free);
+            var stack = Restack();
+            stack.Open(_global);
+            stack.Open(free);
+
+            stack.CloseFocused();
+            Assert.That((stack.IsOpen(free), stack.IsOpen(_global)), Is.EqualTo((false, true)), "the free window was in front");
+            stack.Open(free);
+            stack.Focus(((TestWindow)stack.Open(_global)).View);
+            stack.CloseFocused();
+            Assert.That((stack.IsOpen(free), stack.IsOpen(_global)), Is.EqualTo((true, false)), "the global window was in front");
+
+            var inventory = ((TestWindow)stack.Open(_inventory, _hero)).View.Rect;
+            Assert.That(inventory.anchoredPosition, Is.EqualTo(Vector2.zero), "in the middle, as with nothing open");
+            var skills = ((TestWindow)stack.Open(_skills, _hero)).View.Rect;
+            Assert.That(TopOf(skills), Is.EqualTo(TopOf(inventory) + new Vector2(_stage.Config.WindowCascade, -_stage.Config.WindowCascade)), "cascaded from the character window");
+        }
+
         [Test]
         public void OpenCharacterWindow_TwoCharacters_BothOpen()
         {
@@ -725,6 +791,14 @@ namespace Pit.Tests.UI
         private float BarHeight()
         {
             return ((RectTransform)_stage.Config.BottomBarPrefab.transform).rect.height;
+        }
+
+        /// <summary>The stack again, over the windows added since the set up.</summary>
+        private WindowStack Restack()
+        {
+            _stack.Dispose();
+            _stack = _stage.CreateStack();
+            return _stack;
         }
 
         private void SizePrefab(WindowId id, Vector2 size)

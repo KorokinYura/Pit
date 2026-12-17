@@ -5,13 +5,17 @@ using NUnit.Framework;
 using Pit.App;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.Presentation.Roster;
 using Pit.Presentation.Settings;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.Common;
+using Pit.UI.GroupPanel;
+using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using VContainer;
+using UnityEngine;
 using VContainer.Unity;
 
 namespace Pit.Tests.UI
@@ -62,6 +66,47 @@ namespace Pit.Tests.UI
             container.Resolve<IReadOnlyList<ILateTickable>>().OfType<UiLoop>().Single().LateTick();
 
             Assert.That(facts.Skill(new ContentId("battle_cry")), Is.Not.Empty);
+        }
+
+        /// <summary>
+        /// One quests read for the window and the panel's mark, read by the UI loop before either draws: a quest made ready
+        /// shows on both in the frame that read it, and the mark shows with the window closed too.
+        /// </summary>
+        [Test]
+        public void QuestsReader_SyncedOnce_BeforeWindowsAndPanel()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var reader = container.Resolve<QuestsReader>();
+            Assert.That(container.Resolve<QuestsReader>(), Is.SameAs(reader), "one for the whole UI");
+            var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<UiLoop>().Single();
+            var mark = container.Resolve<GroupPanelView>().QuestsMark;
+            var hero = sim.Hire("hero", "warrior");
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(reader.Snapshot.Value.Available, Is.Not.Empty, "read by the loop");
+            Assert.That(mark.gameObject.activeSelf, Is.False);
+
+            sim.SetLevel(hero, 3);
+            sim.TakeQuest("veteran");
+            sim.Tick();
+            uint version = reader.Snapshot.Version;
+            loop.LateTick();
+            Assert.That(reader.Snapshot.Version, Is.EqualTo(version + 1), "read once");
+            Assert.That(mark.gameObject.activeSelf, Is.True, "the panel drew the read of its frame, the window closed");
+
+            var windows = container.Resolve<WindowStack>();
+            windows.Open(WindowId.Quests);
+            var view = stage.Canvas.GetComponentsInChildren<QuestsView>().Single();
+            sim.TakeQuest("rat_hunt");
+            sim.Tick();
+            loop.LateTick();
+            Assert.That(view.Count.text, Is.EqualTo("Taken 2/5"), "the window drew the read of its frame");
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

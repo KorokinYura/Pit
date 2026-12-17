@@ -1,4 +1,5 @@
 using Pit.Presentation.Input;
+using Pit.Presentation.Roster;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
@@ -13,7 +14,7 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
-    /// reorders, the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
+    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
     /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
@@ -22,6 +23,7 @@ namespace Pit.UI
         private readonly UiScale _scale;
         private readonly Controls _controls;
         private readonly GroupReorders _reorders;
+        private readonly QuestsReader _quests;
         private readonly WindowStack _windows;
         private readonly GroupPanelController _panel;
         private readonly TopBarController _top;
@@ -33,11 +35,12 @@ namespace Pit.UI
         private readonly ContentFacts _facts;
         private readonly BuildingTip _buildingTip;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip)
         {
             _scale = scale;
             _controls = controls;
             _reorders = reorders;
+            _quests = quests;
             _windows = windows;
             _panel = panel;
             _top = top;
@@ -68,6 +71,8 @@ namespace Pit.UI
 
             _windowKeys.Read();
             _reorders.Sync();
+            // Once a frame, before the windows and the panel read it.
+            _quests.Read();
             // Before anything draws a tooltip.
             _facts.Read();
             // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.

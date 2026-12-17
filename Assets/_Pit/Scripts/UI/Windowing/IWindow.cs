@@ -9,7 +9,7 @@ namespace Pit.UI.Windowing
 
         WindowKind Kind { get; }
 
-        /// <summary>The character a character window belongs to; <see cref="Entity.Null"/> for a global one.</summary>
+        /// <summary>The character a character window belongs to; <see cref="Entity.Null"/> for a global or a free one.</summary>
         Entity Character { get; }
 
         /// <summary>Every frame while open, after the presentation: reads the world and redraws what changed.</summary>

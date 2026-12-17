@@ -158,6 +158,13 @@ namespace Pit.UI
         [Tooltip("Where the stash window first opens: its top left corner from the canvas's top left, right of the group panel and under the top bar (manifest stash.firstPlace).")]
         public Vector2 StashFirstPlace;
 
+        [Header("Quests window")]
+        [Tooltip("Where a free window (the quests window) first opens: its top right corner from the canvas's top right, under the top bar (manifest quests.firstPlace).")]
+        public Vector2 FreeWindowFirstPlace;
+        [Tooltip("The quests list's rows shown at once, scrolled by whole rows (manifest quests.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int QuestRows = 11;
+
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]

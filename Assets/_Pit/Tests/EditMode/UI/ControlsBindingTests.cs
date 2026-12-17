@@ -65,6 +65,19 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>Decision 32: J opens or closes the quests window, as G the groups window.</summary>
+        [Test]
+        public void OpenQuests_BoundToJ_NoOtherAction()
+        {
+            foreach (var asset in _assets)
+            {
+                var action = asset.FindAction("Ui/OpenQuests", throwIfNotFound: true);
+                Assert.That(action.type, Is.EqualTo(InputActionType.Button));
+                Assert.That(PathsOf(asset, "Ui/OpenQuests"), Is.EquivalentTo(new[] { "<Keyboard>/j" }));
+                Assert.That(ActionsOn(asset, "<Keyboard>/j"), Is.EqualTo(new[] { "OpenQuests" }));
+            }
+        }
+
         /// <summary>Shift is a held button on both keys, which a click asks about (decision 11).</summary>
         [Test]
         public void Shift_BoundToBothShiftKeys_AHeldButton()
