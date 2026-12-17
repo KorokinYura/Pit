@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
   m_Name: tail_collector
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: Tail collector
+  Description: The alchemist pays well for rat tails. Hunt the rats and keep their tails in the stash.
   Objectives:
   - Kind: 0
     Enemy: {fileID: 11400000, guid: 0ce3901246a74ce468c101f2b6848d9a, type: 2}

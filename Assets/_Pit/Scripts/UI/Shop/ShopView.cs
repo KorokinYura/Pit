@@ -84,7 +84,9 @@ namespace Pit.UI.Shop
         private readonly StringBuilder _text = new StringBuilder(16);
         private readonly TipForward _goodsTips = new TipForward();
         private readonly TipForward _listTips = new TipForward();
+        private PickListView _list = null!;
         private UiConfig _config = null!;
+        private TabStrip _tabs = null!;
         private Tooltip _tooltip = null!;
         // What was written last; a reference compare for the strings, which are kept ones.
         private string _empty = "";
@@ -98,8 +100,6 @@ namespace Pit.UI.Shop
         private long _gold = -1;
         private long _total = -1;
         private bool _isTotalShort;
-        private int _lines = -1;
-        private int _capacity = -1;
         private IReadOnlyList<ItemCategory> _categories = Array.Empty<ItemCategory>();
         // The filter row as last drawn: shown or hidden, and the chosen tab; null and -1 for not drawn since the view was
         // made or forgotten.
@@ -110,7 +110,7 @@ namespace Pit.UI.Shop
         public SlotGrid Goods { get; private set; } = null!;
 
         /// <summary>The tab's list.</summary>
-        public SlotGrid List { get; private set; } = null!;
+        public SlotGrid List => _list.Grid;
 
         public ShopTab Tab { get; private set; }
 
@@ -142,6 +142,7 @@ namespace Pit.UI.Shop
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _config = config;
+            _tabs = new TabStrip(Tabs, TabLabels, config);
             _tooltip = tooltip;
             _categories = categories.Row;
             Goods = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
@@ -152,8 +153,9 @@ namespace Pit.UI.Shop
                 slot.Slot.ShiftRightClicked = () => GoodShiftRightClicked?.Invoke(view);
                 slot.Slot.IsShiftHeld = ShiftHeld;
             });
-            List = new SlotGrid(ListContent, ListTemplate, Pitch, ListScroll);
-            List.Attach(config.ShopListColumns, config.ShopListRows, (slot, view) =>
+            var list = new SlotGrid(ListContent, ListTemplate, Pitch, ListScroll);
+            _list = new PickListView(list, ListCount, config.ShopListColumns, config);
+            list.Attach(config.ShopListColumns, config.ShopListRows, (slot, view) =>
             {
                 slot.Attach(config, looks, tooltip, itemTooltip, _listTips, view);
                 slot.Slot.Clicked = button => LineClicked?.Invoke(view, button);
@@ -175,7 +177,6 @@ namespace Pit.UI.Shop
             Message.color = config.WarningColor;
             Gold.color = config.DigitColor;
             Total.color = config.DigitColor;
-            ListCount.color = config.TextColor;
             for (int i = 0; i < Tabs.Length; i++)
             {
                 var tab = (ShopTab)i;
@@ -211,7 +212,7 @@ namespace Pit.UI.Shop
             _chosenFilter = -1;
             ShowTips(null, null);
             Goods.Forget();
-            List.Forget();
+            _list.Forget();
             Search.Forget();
             _empty = "";
             Empty.gameObject.SetActive(false);
@@ -230,8 +231,6 @@ namespace Pit.UI.Shop
             _total = -1;
             _isTotalShort = false;
             Total.color = _config.DigitColor;
-            _lines = -1;
-            _capacity = -1;
             Present(ShopTab.Buy);
         }
 
@@ -252,38 +251,15 @@ namespace Pit.UI.Shop
         }
 
         /// <summary>The list's slots: its lines from the first slot, then empty slots up to its places' end (decision 26).</summary>
-        public void DrawList(ShopList list, ItemPlace place)
+        public void DrawList(PickList list, ItemPlace place)
         {
-            if (!List.Place(ListPlaces(list), list.Version))
-            {
-                return;
-            }
-
-            for (int i = 0; i < List.ViewCount; i++)
-            {
-                int line = List.PlaceOf(i);
-                if (line < 0)
-                {
-                    continue;
-                }
-
-                if (line < list.Lines.Count)
-                {
-                    var listed = list.Lines[line];
-                    var seen = listed.Seen;
-                    List.ViewAt(i).Show(new SlotItem(seen.Id, listed.Count, seen.Instance, seen.Level, false), place, false);
-                }
-                else
-                {
-                    List.ViewAt(i).Show(default, place, false);
-                }
-            }
+            _list.Draw(list, place);
         }
 
         /// <summary>Scrolls the list by the fewest whole rows that show a line (decision 27).</summary>
-        public void ShowLine(ShopList list, int line)
+        public void ShowLine(PickList list, int line)
         {
-            List.Reveal(line, ListPlaces(list));
+            _list.Reveal(list, line);
         }
 
         /// <summary>In the left grid while it shows nothing: why; empty hides it.</summary>
@@ -302,15 +278,7 @@ namespace Pit.UI.Shop
         /// <summary>The list's lines of its capacity, in the warning color while full (never at capacity 0: nothing to warn of).</summary>
         public void DrawCount(int lines, int capacity)
         {
-            if (lines == _lines && capacity == _capacity)
-            {
-                return;
-            }
-
-            _lines = lines;
-            _capacity = capacity;
-            ListCount.SetText("{0}/{1}", (float)lines, (float)capacity);
-            ListCount.color = capacity > 0 && lines >= capacity ? _config.WarningColor : _config.TextColor;
+            _list.DrawCount(lines, capacity);
         }
 
         /// <summary>The gold, as the top bar writes it.</summary>
@@ -435,17 +403,6 @@ namespace Pit.UI.Shop
             Message.SetText(message);
         }
 
-        /// <summary>
-        /// Decision 26: the list's lines, then empty slots to the end of the row holding the next line's place, at least the
-        /// slots shown at once, at most its capacity; so the bar scrolls only over lines and the room for one more.
-        /// </summary>
-        private int ListPlaces(ShopList list)
-        {
-            int columns = _config.ShopListColumns;
-            int room = (list.Lines.Count + columns) / columns * columns;
-            return Math.Min(list.Capacity, Math.Max(List.ViewCount, room));
-        }
-
         private int IndexOf(ItemCategory category)
         {
             for (int i = 0; i < _categories.Count; i++)
@@ -469,15 +426,7 @@ namespace Pit.UI.Shop
             Tab = tab;
             Into.gameObject.SetActive(tab == ShopTab.Buy);
             Search.gameObject.SetActive(tab != ShopTab.Buyback);
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                bool isChosen = i == (int)tab;
-                Tabs[i].Choose(isChosen);
-                TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the panel under it; the others stand on its edge, higher.
-                var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
+            _tabs.Choose((int)tab);
 
             Goods.Rewind();
             List.Rewind();
@@ -485,17 +434,6 @@ namespace Pit.UI.Shop
             if (_tooltip != null && _tooltip.Hovered != null && (_tooltip.Hovered.IsChildOf(Scroll.transform) || _tooltip.Hovered.IsChildOf(ListScroll.transform)))
             {
                 _tooltip.Hide();
-            }
-        }
-
-        /// <summary>The slots' lines, made once with the view, forwarded to the shown page's.</summary>
-        private sealed class TipForward : IItemTipLines
-        {
-            public IItemTipLines? Target { get; set; }
-
-            public void Write(int view, StringBuilder text)
-            {
-                Target?.Write(view, text);
             }
         }
     }

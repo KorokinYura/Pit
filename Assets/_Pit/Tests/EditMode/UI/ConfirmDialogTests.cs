@@ -1,9 +1,12 @@
 using System.IO;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
+using Pit.ContentAssets;
 using Pit.Sim.Content;
 using Pit.Tests.Support;
 using Pit.UI.Common;
+using Pit.UI.Forge;
 using Pit.UI.Windowing;
 using TMPro;
 using Unity.Entities;
@@ -167,10 +170,54 @@ namespace Pit.Tests.UI
                 Assert.That(text.isTextOverflowing, Is.False, text.name);
             }
 
+            var question = place["question"]!;
+            Assert.That(Confirm.Question.rectTransform.rect.height, Is.EqualTo((float)question["lines"]! * (float)question["lineH"]! + 4f), "the manifest's lines, 2 px over and under");
+            Confirm.Question.SetText(string.Join("\n", Enumerable.Repeat("Dismantle 12 items for 340 crystals?", (int)question["lines"]!)));
+            Confirm.Question.ForceMeshUpdate();
+            Assert.That(Confirm.Question.textInfo.lineCount, Is.EqualTo((int)question["lines"]!), "precondition: a question of the manifest's lines");
+            Assert.That(Confirm.Question.isTextOverflowing, Is.False, "three lines fit");
+            Assert.That(Confirm.Question.preferredHeight, Is.LessThanOrEqualTo(Confirm.Question.rectTransform.rect.height));
+            Assert.That(Confirm.Question.textInfo.lineInfo[1].baseline - Confirm.Question.textInfo.lineInfo[2].baseline, Is.EqualTo((float)question["lineH"]!).Within(0.5f), "the manifest's line height");
+            var box = Confirm.Box.rect;
+            foreach (var button in new[] { Confirm.YesButton, Confirm.NoButton })
+            {
+                var rect = (RectTransform)button.transform;
+                Assert.That(rect.anchoredPosition.y, Is.LessThanOrEqualTo(Confirm.Question.rectTransform.anchoredPosition.y - Confirm.Question.rectTransform.rect.height), "under the question");
+                Assert.That(rect.anchoredPosition.y - rect.rect.height, Is.EqualTo(-box.height + 7f), "at the content's bottom");
+            }
+
             AssertCentered();
             ((RectTransform)Panel.Ui.Canvas.transform).sizeDelta = new Vector2(683f, 384f);
             Confirm.Sync();
             AssertCentered();
+        }
+
+        /// <summary>
+        /// Milestone review (M5): the game's widest questions fit the dialog's lines: Dismantle in its own words for a full list
+        /// of the content's dearest dismantlable item with an enhanced one among them, and Abandon of the longest shipped quest.
+        /// </summary>
+        [Test]
+        public void WidestShippedQuestions_Fit()
+        {
+            var catalog = new ShippedContent().LoadCatalog();
+            var items = catalog.Assets.OfType<ItemAsset>().ToList();
+            int crystalValue = items.Single(item => item.name == "crystal").Price;
+            int capacity = Panel.Ui.Config.DismantleListCapacity;
+            long crystals = (long)capacity * items.Where(item => item.MaxEnhancementLevel > 0).Max(item => item.Price / crystalValue);
+            string dismantle = new DismantleQuestion().Of(capacity, crystals, true);
+            string longest = catalog.Assets.OfType<QuestAsset>().Select(quest => quest.DisplayName).OrderByDescending(name => name.Length).First();
+            var lines = (int)JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["confirm"]!["question"]!["lines"]!;
+            Assert.That(dismantle, Does.EndWith("\nEnhanced items lose their levels."), "precondition: the enhanced line");
+
+            foreach (var question in new[] { dismantle, $"Abandon {longest}? Its progress is lost." })
+            {
+                Confirm.Ask(_stage.View, "Title", question, () => { });
+                Confirm.Question.ForceMeshUpdate();
+                Assert.That(Confirm.Question.textInfo.lineCount, Is.LessThanOrEqualTo(lines), question);
+                Assert.That(Confirm.Question.isTextOverflowing, Is.False, question);
+                Assert.That(Confirm.Question.preferredHeight, Is.LessThanOrEqualTo(Confirm.Question.rectTransform.rect.height), question);
+                Confirm.NoButton.onClick.Invoke();
+            }
         }
 
         private void AssertCentered()

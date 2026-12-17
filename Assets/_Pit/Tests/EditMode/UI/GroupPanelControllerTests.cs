@@ -3,8 +3,11 @@ using NUnit.Framework;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Pit.UI.GroupPanel;
+using Pit.UI.Stash;
+using Pit.UI.Windowing;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Pit.Tests.UI
 {
@@ -201,6 +204,42 @@ namespace Pit.Tests.UI
             _stage.Click(_stage.View.HubButton);
 
             AssertObserved(Entity.Null);
+        }
+
+        /// <summary>Decision 32: J toggles the quests window as G toggles the groups window, and does nothing while a field is typed in.</summary>
+        [Test]
+        public void Key_J_TogglesLikeG_TypingInAField_DoesNothing()
+        {
+            using var stage = new GroupPanelStage(hasWindows: true);
+            using var input = new EditModeInput();
+            stage.Controls.Start();
+            stage.Refresh();
+
+            input.Press(Key.J);
+            stage.Refresh();
+            input.Release();
+            Assert.That(stage.Windows.IsOpen(WindowId.Quests), Is.True, "J opens it");
+            input.Press(Key.G);
+            stage.Refresh();
+            input.Release();
+            Assert.That((stage.Windows.IsOpen(WindowId.Groups), stage.Windows.IsOpen(WindowId.Quests)), Is.EqualTo((true, true)), "beside the groups window");
+            input.Press(Key.J);
+            stage.Refresh();
+            input.Release();
+            Assert.That(stage.Windows.IsOpen(WindowId.Quests), Is.True, "behind: J brings it to the front");
+            input.Press(Key.J);
+            stage.Refresh();
+            input.Release();
+            Assert.That(stage.Windows.IsOpen(WindowId.Quests), Is.False, "in front: J closes it");
+
+            stage.Windows.Open(WindowId.Stash);
+            stage.Refresh();
+            var stash = stage.Ui.Canvas.GetComponentInChildren<StashView>();
+            input.Focus(stash.Search.Field);
+            input.Press(Key.J);
+            stage.Refresh();
+            input.Release();
+            Assert.That(stage.Windows.IsOpen(WindowId.Quests), Is.False, "J is typed");
         }
 
         [Test]

@@ -204,7 +204,7 @@ namespace Pit.Tests.UI
         public void Manifest_V15_ShopListScroll()
         {
             var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
-            Assert.That((int)manifest["version"]!, Is.EqualTo(15));
+            Assert.That((int)manifest["version"]!, Is.GreaterThanOrEqualTo(15));
             var shop = manifest["shop"]!;
             var list = shop["list"]!;
             var grid = shop["grid"]!;
@@ -219,6 +219,42 @@ namespace Pit.Tests.UI
             Assert.That((string)shop["count"]!["widest"]!, Is.EqualTo("999/999"));
             Assert.That((int)shop["count"]!["x"]! + (int)shop["count"]!["w"]!, Is.EqualTo((int)list["x"]! + (int)bar["x"]! + (int)bar["w"]!), "the count's right edge on the bar's");
             AssertImported(manifest, new[] { "scroll_track", "scroll_thumb" });
+        }
+
+        /// <summary>
+        /// Version 16 (M5 Task 20a): the quests and forge windows' blocks, the group panel's third header button with its
+        /// mark, and every new sprite imported as the kit's are (Simple, no border).
+        /// </summary>
+        [Test]
+        public void Manifest_V16_QuestsForgeAndQuestsButton()
+        {
+            var manifest = JObject.Parse(File.ReadAllText(ManifestPath));
+            Assert.That((int)manifest["version"]!, Is.EqualTo(16));
+            var quests = manifest["quests"]!;
+            Assert.That(((int)quests["w"]!, (int)quests["h"]!), Is.EqualTo((436, 286)));
+            Assert.That(((string)quests["firstPlace"]!["anchor"]!, (int)quests["firstPlace"]!["y"]!), Is.EqualTo(("right", 22)));
+            Assert.That(quests["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Taken", "Available", "Completed" }));
+            Assert.That((int)quests["list"]!["rows"]!, Is.EqualTo(11));
+            Assert.That((int)quests["details"]!["scroll"]!["step"]!, Is.EqualTo(12));
+            Assert.That(quests["buttons"]!["taken"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Abandon", "Claim" }));
+            Assert.That(manifest["forge"], Is.Not.Null);
+            var header = manifest["groupPanel"]!["header"]!;
+            Assert.That(header["buttons"]!.Select(button => (string)button!), Is.EqualTo(new[] { "hub", "groups", "quests" }));
+            Assert.That((string)header["mark"]!["sprite"]!, Is.EqualTo("quest_ready"));
+            var added = new[]
+            {
+                "button_quests", "button_quests_hover", "button_quests_pressed", "button_quests_disabled", "quest_ready", "reward_gold",
+                "reward_characters", "slot_big", "slot_big_back", "forge_backdrop", "count_up", "count_up_hover", "count_up_pressed",
+                "count_up_disabled", "count_down", "count_down_hover", "count_down_pressed", "count_down_disabled",
+            };
+            AssertImported(manifest, added);
+            foreach (string name in added)
+            {
+                var sprite = AssetDatabase.LoadAssetAtPath<Sprite>($"{ArtRoot}/UI/{name}.png");
+                Assert.That(sprite.border, Is.EqualTo(Vector4.zero), name);
+                var entry = manifest["sprites"]!.Single(item => (string)item["name"]! == name);
+                Assert.That(new[] { sprite.rect.width, sprite.rect.height }, Is.EqualTo(new[] { (float)entry["size"]![0]!, (float)entry["size"]![1]! }), name);
+            }
         }
 
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>

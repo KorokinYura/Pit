@@ -29,7 +29,10 @@ namespace Pit.Sim.Quests
         {
             // Main-thread buffer writes; quest progress and snapshots may read the quest log.
             state.CompleteDependency();
-            var active = SystemAPI.GetBuffer<ActiveQuest>(SystemAPI.GetSingletonEntity<QuestLog>());
+            var log = SystemAPI.GetSingletonEntity<QuestLog>();
+            // Checked through a read-only lookup, written only for a quest dropped: a refusal moves no change version.
+            var active = SystemAPI.GetBufferLookup<ActiveQuest>(true)[log];
+            var logs = SystemAPI.GetBufferLookup<ActiveQuest>();
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
@@ -40,11 +43,11 @@ namespace Pit.Sim.Quests
                 int index = IndexOf(active, requests[i]);
                 if (index < 0)
                 {
-                    rejections.Reject("The quest is not taken.");
+                    rejections.Reject(QuestRefusals.NotTaken);
                     continue;
                 }
 
-                active.RemoveAt(index);
+                logs[log].RemoveAt(index);
             }
 
             requests.Dispose();

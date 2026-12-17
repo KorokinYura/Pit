@@ -49,7 +49,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += Rules.CalculateBuyPrice((int)line.Price, line.Count);
+                    total += Rules.CalculateBuyPrice((int)line.Worth, line.Count);
                 }
 
                 return total;
@@ -88,7 +88,7 @@ namespace Pit.UI.Shop
 
             var good = goods[_shown[place]];
             var item = new SlotItem(good.Item, 1, Entity.Null, 0, false);
-            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price, good.StackSize) == ListAdd.Full ? ShopReasons.Full : "";
+            return List.Add(KeyOf(good), item, isWhole ? good.StackSize : 1, good.Price, good.StackSize) == PickAdd.Full ? ListTexts.Full : "";
         }
 
         protected override bool CostsGold => true;
@@ -110,7 +110,7 @@ namespace Pit.UI.Shop
                 }
             }
 
-            View.DrawEmpty(goods.Count == 0 ? NothingForSale : _shown.Count > 0 ? "" : Search.Length > 0 ? ShopReasons.NothingFound : ShopReasons.NoneInCategory);
+            View.DrawEmpty(goods.Count == 0 ? NothingForSale : _shown.Count > 0 ? "" : Search.Length > 0 ? ListTexts.NothingFound : ListTexts.NoneInCategory);
         }
 
         protected override ulong Send(ItemContainerRef target)
@@ -136,9 +136,9 @@ namespace Pit.UI.Shop
             }
         }
 
-        protected override void WriteLine(in ListLine line, StringBuilder text)
+        protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Price, line.Count));
+            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateBuyPrice((int)line.Worth, line.Count));
         }
 
         /// <summary>

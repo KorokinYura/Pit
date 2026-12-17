@@ -10,7 +10,7 @@ namespace Pit.UI.Shop
     /// </summary>
     public interface IShopPage
     {
-        ShopList List { get; }
+        PickList List { get; }
 
         /// <summary>The sum of the lines' prices (decision 16).</summary>
         long Total { get; }

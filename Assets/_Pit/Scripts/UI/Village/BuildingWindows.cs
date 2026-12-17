@@ -1,6 +1,7 @@
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
+using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using UnityEngine;
 
@@ -9,8 +10,9 @@ namespace Pit.UI.Village
     /// <summary>
     /// Opens the window of a building with a window the player clicked in the hub view (added to presentation's
     /// <see cref="BuildingOpeners"/> by <see cref="UiInstaller"/>). An open one comes to the front, never closes. The
-    /// storehouse opens the stash window, the shop the shop window (none while the hub names no shop: one warning); the
-    /// others have no window yet (M5): a click on one opens nothing.
+    /// storehouse opens the stash window, the shop the shop window (none while the hub names no shop: one warning), the
+    /// quest board the quests window on its Available tab, also when it was open on another (decision 32), the forge the
+    /// forge window (decision 40); the tavern has no window yet: a click on it opens nothing.
     /// </summary>
     public sealed class BuildingWindows : IBuildingOpener
     {
@@ -33,7 +35,15 @@ namespace Pit.UI.Village
                 return;
             }
 
-            if (id != WindowId.None)
+            if (id == WindowId.Quests)
+            {
+                if (_windows.CanOpen(id))
+                {
+                    // The one window opened on a tab; a second such window gets a small interface instead of this cast.
+                    ((QuestsController)_windows.Open(id)).ShowTab(QuestsTab.Available);
+                }
+            }
+            else if (id != WindowId.None)
             {
                 _windows.TryOpen(id);
             }
@@ -47,6 +57,10 @@ namespace Pit.UI.Village
                     return WindowId.Stash;
                 case BuildingKind.Shop:
                     return WindowId.Shop;
+                case BuildingKind.QuestBoard:
+                    return WindowId.Quests;
+                case BuildingKind.Forge:
+                    return WindowId.Forge;
                 default:
                     return WindowId.None;
             }

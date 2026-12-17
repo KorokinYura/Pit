@@ -183,6 +183,17 @@ namespace Pit.UI.Common
                 return;
             }
 
+            if (place == ItemPlace.DismantleItem || place == ItemPlace.DismantleLine || place == ItemPlace.DismantleDimmed)
+            {
+                // The forge's list (decision 42); a dimmed one is locked and says so in its "Locked" line.
+                if (place != ItemPlace.DismantleDimmed)
+                {
+                    AddLine(text, place == ItemPlace.DismantleItem ? ListTexts.ToList : ListTexts.Back);
+                }
+
+                return;
+            }
+
             if (place == ItemPlace.Equipment)
             {
                 AddLine(text, "Right click: take off");

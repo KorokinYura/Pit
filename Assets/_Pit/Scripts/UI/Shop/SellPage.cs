@@ -47,7 +47,7 @@ namespace Pit.UI.Shop
                 for (int i = 0; i < lines.Count; i++)
                 {
                     var line = lines[i];
-                    total += Rules.CalculateSellPrice((int)line.Price, line.Count);
+                    total += Rules.CalculateSellPrice((int)line.Worth, line.Count);
                 }
 
                 return total;
@@ -106,7 +106,7 @@ namespace Pit.UI.Shop
 
             Reader.Snapshot.Value.TryGetPrice(item.Id, out var price);
             int left = item.Count - ListedOf(slot);
-            return List.Add((ulong)slot, item, isWhole ? left : Math.Min(left, 1), price.Price) == ListAdd.Full ? ShopReasons.Full : "";
+            return List.Add((ulong)slot, item, isWhole ? left : Math.Min(left, 1), price.Price) == PickAdd.Full ? ListTexts.Full : "";
         }
 
         protected override void DrawGoods()
@@ -133,7 +133,7 @@ namespace Pit.UI.Shop
                 }
             }
 
-            View.DrawEmpty(_order.Count > 0 ? "" : _order.Total == 0 ? StashEmpty : _order.IsSearching ? ShopReasons.NothingFound : _order.Listed > 0 ? ShopReasons.Listed : ShopReasons.NoneInCategory);
+            View.DrawEmpty(_order.Count > 0 ? "" : _order.Total == 0 ? StashEmpty : _order.IsSearching ? ListTexts.NothingFound : _order.Listed > 0 ? ListTexts.Listed : ListTexts.NoneInCategory);
         }
 
         protected override ulong Send(ItemContainerRef target)
@@ -170,9 +170,9 @@ namespace Pit.UI.Shop
             Tips.Sold(text, item.Id, Rules.CalculateSellPrice(price.Price, 1), item.Count - ListedOf(stash.Slots[index]));
         }
 
-        protected override void WriteLine(in ListLine line, StringBuilder text)
+        protected override void WriteLine(in PickLine line, StringBuilder text)
         {
-            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateSellPrice((int)line.Price, line.Count));
+            Tips.Line(text, line.Seen.Id, line.Count, Rules.CalculateSellPrice((int)line.Worth, line.Count));
         }
 
         /// <summary>

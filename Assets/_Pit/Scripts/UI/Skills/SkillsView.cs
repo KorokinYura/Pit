@@ -41,6 +41,7 @@ namespace Pit.UI.Skills
         private readonly SkillCategories _categories = new SkillCategories();
         private readonly List<SkillRowView> _rows = new List<SkillRowView>();
         private UiConfig _config = null!;
+        private TabStrip _tabs = null!;
         private ContentAssetIndex _assets = null!;
         private SlotLooks _looks = null!;
         private Tooltip _tooltip = null!;
@@ -71,6 +72,7 @@ namespace Pit.UI.Skills
         public void Attach(UiConfig config, ContentAssetIndex assets, SlotLooks looks, Tooltip tooltip, SkillTooltip skillTooltip)
         {
             _config = config;
+            _tabs = new TabStrip(Tabs, TabLabels, config);
             _assets = assets;
             _looks = looks;
             _tooltip = tooltip;
@@ -153,15 +155,7 @@ namespace Pit.UI.Skills
             ShowBody(ActiveGrid, tab == SkillTab.Active);
             ShowBody(PassiveGrid, tab == SkillTab.Passive);
             ShowBody(LearnScroll, tab == SkillTab.Learn);
-            for (int i = 0; i < Tabs.Length; i++)
-            {
-                bool isChosen = i == (int)tab;
-                Tabs[i].Choose(isChosen);
-                TabLabels[i].color = isChosen ? _config.TitleColor : _config.TextColor;
-                // The chosen tab joins the list under it; the others stand on its edge, higher.
-                var rect = (RectTransform)Tabs[i].transform;
-                rect.anchoredPosition = new Vector2(rect.anchoredPosition.x, isChosen ? 0f : _config.TabLift);
-            }
+            _tabs.Choose((int)tab);
         }
 
         /// <summary>A hidden body takes the tooltip of what was hovered in it along.</summary>

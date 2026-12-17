@@ -344,6 +344,9 @@ namespace Pit.Sim.Content
 
     public struct RecipeBlob : IContentEntry
     {
+        /// <summary>A recipe's ingredients at most (the forge window lays out this many boxes); the content build refuses more.</summary>
+        public const int MaxIngredients = 6;
+
         public ContentId Id;
         public BlobArray<RecipeIngredientBlob> Ingredients;
         public ContentId ResultItemId;

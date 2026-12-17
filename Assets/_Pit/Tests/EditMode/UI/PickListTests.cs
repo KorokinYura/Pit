@@ -2,16 +2,16 @@ using System.Linq;
 using NUnit.Framework;
 using Pit.Presentation.Items;
 using Pit.Sim.Content;
-using Pit.UI.Shop;
+using Pit.UI.Common;
 using Unity.Entities;
 
-namespace Pit.Tests.UI.Shop
+namespace Pit.Tests.UI
 {
     /// <summary>
-    /// A shop tab's list (decision 14): lines merged by key, or split by a stack size as the slots they will take (the Buy
+    /// A pick list (the shop's tabs, the forge's Dismantle tab): lines merged by key, or split by a stack size as the slots they will take (the Buy
     /// list, [Yura, 2026-12-13]), a capacity in lines, and a version that changes with every edit.
     /// </summary>
-    public sealed class ShopListTests
+    public sealed class PickListTests
     {
         private readonly SlotItem _tail = new SlotItem(new ContentId("rat_tail"), 7, Entity.Null, 0, false);
         private readonly SlotItem _sword = new SlotItem(new ContentId("iron_sword"), 1, Entity.Null, 0, false);
@@ -19,28 +19,28 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Add_SameKey_MergesIntoOneLine()
         {
-            var list = new ShopList(4);
+            var list = new PickList(4);
 
-            Assert.That(list.Add(3, _tail, 1, 4), Is.EqualTo(ListAdd.Added));
-            Assert.That(list.Add(3, _tail, 5, 4), Is.EqualTo(ListAdd.Added));
+            Assert.That(list.Add(3, _tail, 1, 4), Is.EqualTo(PickAdd.Added));
+            Assert.That(list.Add(3, _tail, 5, 4), Is.EqualTo(PickAdd.Added));
 
             Assert.That(list.Lines, Has.Count.EqualTo(1));
             Assert.That(list.Lines[0].Key, Is.EqualTo(3UL));
             Assert.That(list.Lines[0].Count, Is.EqualTo(6));
-            Assert.That(list.Lines[0].Price, Is.EqualTo(4L));
+            Assert.That(list.Lines[0].Worth, Is.EqualTo(4L));
             Assert.That(list.Lines[0].Seen, Is.EqualTo(_tail));
         }
 
         [Test]
         public void Add_NewKeyWhenFull_Full_ListedLineStillGrows()
         {
-            var list = new ShopList(2);
+            var list = new PickList(2);
             list.Add(1, _tail, 1, 4);
             list.Add(2, _sword, 1, 1500);
 
-            Assert.That(list.Add(5, _sword, 1, 1500), Is.EqualTo(ListAdd.Full));
-            Assert.That(list.Add(1, _tail, 2, 4), Is.EqualTo(ListAdd.Added), "a line already listed");
-            Assert.That(list.Add(1, _tail, 0, 4), Is.EqualTo(ListAdd.Nothing), "no unit");
+            Assert.That(list.Add(5, _sword, 1, 1500), Is.EqualTo(PickAdd.Full));
+            Assert.That(list.Add(1, _tail, 2, 4), Is.EqualTo(PickAdd.Added), "a line already listed");
+            Assert.That(list.Add(1, _tail, 0, 4), Is.EqualTo(PickAdd.Nothing), "no unit");
 
             Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (1UL, 3), (2UL, 1) }));
         }
@@ -48,7 +48,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Take_One_ThenAll_LineGoes()
         {
-            var list = new ShopList(4);
+            var list = new PickList(4);
             list.Add(1, _sword, 1, 1500);
             list.Add(3, _tail, 2, 4);
             list.Add(7, _sword, 1, 1500);
@@ -68,7 +68,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void CountOf_ListedUnits_VersionChangesOnEveryEdit()
         {
-            var list = new ShopList(4);
+            var list = new PickList(4);
             uint version = list.Version;
 
             list.Add(3, _tail, 2, 4);
@@ -90,14 +90,14 @@ namespace Pit.Tests.UI.Shop
             list.Clear();
             Assert.That(list.Version, Is.Not.EqualTo(version), "cleared");
             version = list.Version;
-            Assert.That(list.Add(9, _tail, 0, 4), Is.EqualTo(ListAdd.Nothing));
+            Assert.That(list.Add(9, _tail, 0, 4), Is.EqualTo(PickAdd.Nothing));
             Assert.That(list.Version, Is.EqualTo(version), "nothing added, nothing changed");
         }
 
         [Test]
         public void Clear_Empties()
         {
-            var list = new ShopList(4);
+            var list = new PickList(4);
             list.Add(1, _tail, 2, 4);
             list.Add(2, _sword, 1, 1500);
 
@@ -105,7 +105,7 @@ namespace Pit.Tests.UI.Shop
 
             Assert.That(list.Lines, Is.Empty);
             Assert.That(list.CountOf(1), Is.EqualTo(0));
-            Assert.That(list.Add(2, _sword, 1, 1500), Is.EqualTo(ListAdd.Added));
+            Assert.That(list.Add(2, _sword, 1, 1500), Is.EqualTo(PickAdd.Added));
             Assert.That(list.Lines.Single().Count, Is.EqualTo(1), "a new line, not the old one grown");
         }
 
@@ -113,10 +113,10 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void BuyList_UnstackableTakesASlotPerUnit()
         {
-            var list = new ShopList(4);
+            var list = new PickList(4);
 
-            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Added));
-            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Added));
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(PickAdd.Added));
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(PickAdd.Added));
 
             Assert.That(list.Lines.Select(line => (line.Key, line.Count)), Is.EqualTo(new[] { (3UL, 1), (3UL, 1) }));
             Assert.That(list.CountOf(3), Is.EqualTo(2), "the sum over the key's lines");
@@ -127,7 +127,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void BuyList_StackableSplitsAtMaxStack()
         {
-            var list = new ShopList(5);
+            var list = new PickList(5);
 
             list.Add(5, _tail, 25, 4, 20);
             Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 20, 5 }));
@@ -139,7 +139,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void BuyList_TakeFromOneLine_NextUnitGoesToTheKeysLastLine()
         {
-            var list = new ShopList(5);
+            var list = new PickList(5);
             list.Add(5, _tail, 20, 4, 20);
             list.Add(3, _sword, 1, 1500, 1);
             list.Add(5, _tail, 3, 4, 20);
@@ -163,17 +163,17 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Full_WhenSlotsRunOut()
         {
-            var list = new ShopList(3);
+            var list = new PickList(3);
             list.Add(3, _sword, 1, 1500, 1);
             list.Add(5, _tail, 25, 4, 20);
             uint version = list.Version;
 
-            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(ListAdd.Full), "a new line for an unstackable");
-            Assert.That(list.Add(5, _tail, 20, 4, 20), Is.EqualTo(ListAdd.Full), "15 fit, 5 would need a line");
+            Assert.That(list.Add(3, _sword, 1, 1500, 1), Is.EqualTo(PickAdd.Full), "a new line for an unstackable");
+            Assert.That(list.Add(5, _tail, 20, 4, 20), Is.EqualTo(PickAdd.Full), "15 fit, 5 would need a line");
             Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 1, 20, 5 }), "nothing half-added");
             Assert.That(list.Version, Is.EqualTo(version));
 
-            Assert.That(list.Add(5, _tail, 15, 4, 20), Is.EqualTo(ListAdd.Added), "the last line still fills");
+            Assert.That(list.Add(5, _tail, 15, 4, 20), Is.EqualTo(PickAdd.Added), "the last line still fills");
             Assert.That(list.Lines.Select(line => line.Count), Is.EqualTo(new[] { 1, 20, 20 }));
             Assert.That(list.IsFull, Is.True);
         }
@@ -182,7 +182,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Touched_IsTheKeysLastLine_AfterAdd_MinusOneAfterTakeDropClear()
         {
-            var list = new ShopList(10);
+            var list = new PickList(10);
             Assert.That(list.Touched, Is.EqualTo(-1), "nothing yet");
 
             list.Add(3, _sword, 1, 1500);
@@ -194,7 +194,7 @@ namespace Pit.Tests.UI.Shop
             Assert.That(list.Touched, Is.EqualTo(4), "a stack spilled into three lines: the last");
             list.Add(7, _tail, 10, 4, 20);
             Assert.That(list.Touched, Is.EqualTo(4), "the key's last line filled up");
-            Assert.That(list.Add(7, _tail, 200, 4, 20), Is.EqualTo(ListAdd.Full));
+            Assert.That(list.Add(7, _tail, 200, 4, 20), Is.EqualTo(PickAdd.Full));
             Assert.That(list.Touched, Is.EqualTo(4), "a refused add changes nothing");
 
             list.Take(4, 1);
@@ -211,15 +211,15 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void Add_UpToCapacity100_ThenFull()
         {
-            var list = new ShopList(100);
+            var list = new PickList(100);
             for (int i = 0; i < 100; i++)
             {
-                Assert.That(list.Add((ulong)i + 1, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), $"line {i}");
+                Assert.That(list.Add((ulong)i + 1, _sword, 1, 1500), Is.EqualTo(PickAdd.Added), $"line {i}");
             }
 
             Assert.That(list.IsFull, Is.True);
-            Assert.That(list.Add(500, _sword, 1, 1500), Is.EqualTo(ListAdd.Full));
-            Assert.That(list.Add(100, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), "a listed line still grows");
+            Assert.That(list.Add(500, _sword, 1, 1500), Is.EqualTo(PickAdd.Full));
+            Assert.That(list.Add(100, _sword, 1, 1500), Is.EqualTo(PickAdd.Added), "a listed line still grows");
             Assert.That(list.Lines, Has.Count.EqualTo(100));
             Assert.That(list.Touched, Is.EqualTo(99));
         }
@@ -228,7 +228,7 @@ namespace Pit.Tests.UI.Shop
         [Test]
         public void SetCapacity_ClampedToItsRoom_CutsLinesFromTheEnd_SameCapacityChangesNothing()
         {
-            var list = new ShopList(5);
+            var list = new PickList(5);
             list.SetCapacity(9);
             Assert.That(list.Capacity, Is.EqualTo(5), "clamped to its room");
             for (int i = 0; i < 5; i++)
@@ -245,7 +245,7 @@ namespace Pit.Tests.UI.Shop
             list.SetCapacity(3);
             Assert.That(list.Version, Is.EqualTo(version), "the same capacity again changes nothing");
             list.SetCapacity(5);
-            Assert.That(list.Add(9, _sword, 1, 1500), Is.EqualTo(ListAdd.Added), "room again");
+            Assert.That(list.Add(9, _sword, 1, 1500), Is.EqualTo(PickAdd.Added), "room again");
         }
     }
 }

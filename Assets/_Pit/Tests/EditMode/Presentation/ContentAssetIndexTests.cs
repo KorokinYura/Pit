@@ -331,6 +331,71 @@ namespace Pit.Tests.Presentation
             Assert.That(index.ClassIcon(unknown), Is.Null);
         }
 
+        [Test]
+        public void QuestAndEnemyName_MissingFallsBackToKey_WarnsOnce()
+        {
+            var hunt = Create<QuestAsset>("rat_hunt");
+            hunt.DisplayName = "Rat hunt";
+            hunt.Description = "Thin out the rats.";
+            var rat = Create<EnemyAsset>("rat");
+            rat.DisplayName = "Rat";
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[] { hunt, rat, Create<QuestAsset>("twin"), Create<EnemyAsset>("twin") });
+            var index = new ContentAssetIndex(catalog);
+            var twin = new ContentId("twin");
+            var unknown = new ContentId("no_such_asset");
+
+            Assert.That(index.QuestName(new ContentId("rat_hunt")), Is.EqualTo("Rat hunt"));
+            Assert.That(index.QuestDescription(new ContentId("rat_hunt")), Is.EqualTo("Thin out the rats."));
+            Assert.That(index.EnemyName(new ContentId("rat")), Is.EqualTo("Rat"));
+            Assert.That(index.TryGetQuest(new ContentId("rat_hunt"), out var found), Is.True);
+            Assert.That(found, Is.SameAs(hunt));
+            Assert.That(index.TryGetQuest(unknown, out _), Is.False);
+            Assert.That(index.QuestDescription(twin), Is.Empty, "no description");
+            Assert.That(index.QuestDescription(unknown), Is.Empty);
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("quest 'twin'"));
+            LogAssert.Expect(LogType.Warning, new Regex("enemy 'twin'"));
+            LogAssert.Expect(LogType.Warning, new Regex(unknown.Value.ToString()));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.QuestName(twin), Is.EqualTo("twin"));
+                Assert.That(index.EnemyName(twin), Is.EqualTo("twin"));
+                Assert.That(index.QuestName(unknown), Is.EqualTo(unknown.ToString()), "no asset, so no key to show");
+            }
+
+            LogAssert.NoUnexpectedReceived();
+        }
+
+        /// <summary>The windows' rows follow the catalog, never the content blob, which sorts by the ids' hashes.</summary>
+        [Test]
+        public void QuestIdsAndRecipeIds_InCatalogOrder()
+        {
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.AddRange(new ScriptableObject[]
+            {
+                Create<QuestAsset>("veteran"), Create<RecipeAsset>("long_sword"), Create<ItemAsset>("sword"), Create<QuestAsset>("rat_hunt"),
+                Create<RecipeAsset>("antidote"), Create<QuestAsset>("king_slayer"), Create<RecipeAsset>("bow"),
+            });
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.QuestIds, Is.EqualTo(new[] { new ContentId("veteran"), new ContentId("rat_hunt"), new ContentId("king_slayer") }));
+            Assert.That(index.RecipeIds, Is.EqualTo(new[] { new ContentId("long_sword"), new ContentId("antidote"), new ContentId("bow") }));
+        }
+
+        [Test]
+        public void QuestIdsAndRecipeIds_DuplicateName_ThrowsNamingIt()
+        {
+            var quests = Create<ContentCatalog>("quests");
+            quests.Assets.AddRange(new ScriptableObject[] { Create<QuestAsset>("twice"), Create<QuestAsset>("twice") });
+            var recipes = Create<ContentCatalog>("recipes");
+            recipes.Assets.AddRange(new ScriptableObject[] { Create<RecipeAsset>("twice"), Create<RecipeAsset>("twice") });
+
+            Assert.That(Assert.Throws<ArgumentException>(() => new ContentAssetIndex(quests)).Message, Does.Contain("'twice'"));
+            Assert.That(Assert.Throws<ArgumentException>(() => new ContentAssetIndex(recipes)).Message, Does.Contain("'twice'"));
+        }
+
         /// <summary>The bottom bar reads names every frame.</summary>
         [TestCase("Sharp twin")]
         [TestCase("")]

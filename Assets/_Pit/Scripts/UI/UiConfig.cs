@@ -158,6 +158,38 @@ namespace Pit.UI
         [Tooltip("Where the stash window first opens: its top left corner from the canvas's top left, right of the group panel and under the top bar (manifest stash.firstPlace).")]
         public Vector2 StashFirstPlace;
 
+        [Header("Quests window")]
+        [Tooltip("Where a free window (the quests window) first opens: its top right corner from the canvas's top right, under the top bar (manifest quests.firstPlace).")]
+        public Vector2 FreeWindowFirstPlace;
+        [Tooltip("The quests list's rows shown at once, scrolled by whole rows (manifest quests.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int QuestRows = 11;
+
+        [Header("Forge window")]
+        [Tooltip("The forge's recipe list's rows shown at once, scrolled by whole rows (manifest forge.craft.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int RecipeRows = 11;
+        [Tooltip("A craft's count at most: the count field, its arrows and Max stop there (decision 41); the field takes as many digits.")]
+        [Range(1, 999)]
+        public int CraftCountMax = 999;
+        [Tooltip("A recipe row's icon while the stash can't make it once: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
+        public Color DimmedIconColor = new Color(0.208f, 0.208f, 0.208f, 1f);
+        [Tooltip("The Dismantle tab's grid's slots in a row (manifest forge.dismantle.grid.columns); the window's prefab is laid out for it.")]
+        [Min(1)]
+        public int DismantleGridColumns = 7;
+        [Tooltip("The Dismantle tab's grid's rows shown at once, scrolled by whole rows (manifest forge.dismantle.grid.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int DismantleGridRows = 7;
+        [Tooltip("The Dismantle list's slots in a row (manifest forge.dismantle.list.columns).")]
+        [Min(1)]
+        public int DismantleListColumns = 4;
+        [Tooltip("The Dismantle list's rows shown at once, scrolled by whole rows (manifest forge.dismantle.list.rows); only these rows have slot views.")]
+        [Min(1)]
+        public int DismantleListRows = 6;
+        [Tooltip("The Dismantle list's lines at most, a stash slot each; scrolled (decision 42).")]
+        [Range(1, 999)]
+        public int DismantleListCapacity = 100;
+
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]

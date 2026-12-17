@@ -9,10 +9,10 @@ namespace Pit.UI.Common
         public const string OneToList = "Right click: one to the list";
         public const string WholeStack = "Shift+right click: a whole stack";
         public const string AllOfIt = "Shift+right click: all of it";
-        public const string SaleToList = "Right click: to the list";
+        public const string SaleToList = ListTexts.ToList;
         public const string OneBack = "Right click: one back";
         public const string WholeLine = "Shift+right click: the whole line";
-        public const string SaleBack = "Right click: back";
+        public const string SaleBack = ListTexts.Back;
         public const string NotBought = "The shop doesn't buy this.";
     }
 }

@@ -12,7 +12,7 @@ namespace Pit.Sim.Crafting
     /// Crafts and refines with the shared stash only, so it works anytime: a request takes Count * Times of every
     /// ingredient from the stash's plain stacks and adds ResultCount * Times of the result there (fresh items, each
     /// equipment piece in its own slot). An unknown recipe, Times below 1, a total that doesn't fit an int, or a stash
-    /// short of any ingredient is rejected and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
+    /// short of any ingredient is rejected with CraftRefusals' words and nothing is taken. Each run request emits an ItemCraftedEvent, so the UI can
     /// tell a craft from other stash changes. Requests are applied in recipe order, then by Times.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
@@ -48,20 +48,20 @@ namespace Pit.Sim.Crafting
                 int recipeIndex = content.Value.FindRecipe(request.RecipeId);
                 if (recipeIndex < 0)
                 {
-                    rejections.Reject("Unknown recipe.");
+                    rejections.Reject(CraftRefusals.Unknown);
                     continue;
                 }
 
                 ref var recipe = ref content.Value.Recipes[recipeIndex];
                 if (request.Times < 1 || (long)recipe.ResultCount * request.Times > int.MaxValue)
                 {
-                    rejections.Reject("Invalid craft count.");
+                    rejections.Reject(CraftRefusals.InvalidCount);
                     continue;
                 }
 
-                if (!HasIngredients(ref recipe, request.Times, stash))
+                if (!new CraftRule<InventoryEditor>(stash).FirstShort(ref recipe, request.Times).IsNone)
                 {
-                    rejections.Reject("Not enough ingredients in the stash.");
+                    rejections.Reject(CraftRefusals.NotEnough);
                     continue;
                 }
 
@@ -80,19 +80,6 @@ namespace Pit.Sim.Crafting
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        private bool HasIngredients(ref RecipeBlob recipe, int times, InventoryEditor stash)
-        {
-            for (int n = 0; n < recipe.Ingredients.Length; n++)
-            {
-                if ((long)recipe.Ingredients[n].Count * times > stash.CountOf(recipe.Ingredients[n].ItemId))
-                {
-                    return false;
-                }
-            }
-
-            return true;
         }
 
         /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>

@@ -339,6 +339,84 @@ namespace Pit.Tests.Quests
             Assert.That(sim.ActiveQuests, Is.Empty);
         }
 
+        /// <summary>Review Focus 3: a steady tick moves neither the quest log's nor the stash's change version, so their readers skip it.</summary>
+        [Test]
+        public void QuestProgress_NothingChanged_VersionsStay()
+        {
+            using var sim = Started();
+            var hero = sim.Hire("hero", "warrior");
+            sim.TakeQuest("rat_hunt");
+            sim.TakeQuest("tail_collector");
+            sim.TakeQuest("veteran");
+            sim.Give(sim.Stash, "rat_tail", 1);
+            sim.SetLevel(hero, 2);
+            sim.Tick();
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(1));
+            Assert.That(Progress(sim, "veteran").x, Is.EqualTo(2));
+            uint quests = sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity);
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick(3);
+
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), Is.EqualTo(quests), "the quest log");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+        }
+
+        [Test]
+        public void QuestProgress_NoQuestTaken_VersionsStay()
+        {
+            using var sim = Started();
+            sim.Give(sim.Stash, "rat_tail", 1);
+            sim.Tick();
+            uint quests = sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity);
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick(3);
+
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), Is.EqualTo(quests), "the quest log");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash");
+        }
+
+        [Test]
+        public void QuestProgress_KillCounted_OnlyThatQuestWritten()
+        {
+            using var sim = Started();
+            var hero = SendHero(sim, "field");
+            sim.EntityManager.GetBuffer<CompletedQuest>(sim.QuestLogEntity).Add(new CompletedQuest { QuestId = new ContentId("rat_hunt") });
+            sim.TakeQuest("rat_hunt");
+            sim.TakeQuest("king_slayer");
+            sim.TakeQuest("veteran");
+            sim.Tick();
+            var before = sim.ActiveQuests;
+            uint quests = sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity);
+            uint stash = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            Kill(sim, hero, "rat", "field");
+
+            var after = sim.ActiveQuests;
+            Assert.That(after[0].Progress.x, Is.EqualTo(1), "rat_hunt counted the kill");
+            Assert.That(after.Skip(1), Is.EqualTo(before.Skip(1)), "the other quests as they were");
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), Is.Not.EqualTo(quests), "the quest log written");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(stash), "the stash never written");
+        }
+
+        [Test]
+        public void QuestProgress_StashCountChanged_BringUpdated()
+        {
+            using var sim = Started();
+            sim.TakeQuest("tail_collector");
+            sim.Tick();
+            uint quests = sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity);
+
+            sim.Give(sim.Stash, "rat_tail", 2);
+            uint given = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+            sim.Tick();
+
+            Assert.That(Progress(sim, "tail_collector").y, Is.EqualTo(2));
+            Assert.That(sim.ChangeVersionOf<ActiveQuest>(sim.QuestLogEntity), Is.Not.EqualTo(quests), "the quest log written");
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(given), "the stash only read");
+        }
+
         private SimTestWorld Started()
         {
             var sim = new SimTestWorld(ticks: 1);

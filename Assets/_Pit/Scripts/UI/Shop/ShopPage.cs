@@ -23,12 +23,12 @@ namespace Pit.UI.Shop
             Reader = reader;
             Tips = tips;
             Sender = sender;
-            List = new ShopList(capacity);
+            List = new PickList(capacity);
             GoodsTips = new TipLines(WriteGoodAt);
             ListTips = new TipLines(WriteLine);
         }
 
-        public ShopList List { get; }
+        public PickList List { get; }
 
         public abstract long Total { get; }
 
@@ -107,7 +107,7 @@ namespace Pit.UI.Shop
 
         public string WhyNotConfirm(long gold)
         {
-            return IsWaiting ? ShopReasons.Waiting : List.Lines.Count == 0 ? ShopReasons.Empty : CostsGold && Total > gold ? ShopReasons.NoGold : "";
+            return IsWaiting ? ShopReasons.Waiting : List.Lines.Count == 0 ? ListTexts.Empty : CostsGold && Total > gold ? ShopReasons.NoGold : "";
         }
 
         public void Confirm(ItemContainerRef target)
@@ -155,7 +155,7 @@ namespace Pit.UI.Shop
         protected abstract void WriteGood(int place, StringBuilder text);
 
         /// <summary>The tooltip lines of a line of its list.</summary>
-        protected abstract void WriteLine(in ListLine line, StringBuilder text);
+        protected abstract void WriteLine(in PickLine line, StringBuilder text);
 
         private void WriteGoodAt(int view, StringBuilder text)
         {

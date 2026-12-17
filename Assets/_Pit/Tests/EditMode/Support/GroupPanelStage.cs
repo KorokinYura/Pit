@@ -17,9 +17,11 @@ using Pit.UI;
 using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
+using Pit.UI.Forge;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Quests;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
@@ -63,6 +65,7 @@ namespace Pit.Tests.Support
                 Locations = new SendableLocations(Sim.World, Assets);
                 Clock = new TickClock(Sim.World);
                 Roster = new RosterReader(Sim.World, Assets, Clock, new ShippedPresentation().LoadConfig(), new CharacterHealth(Sim.World));
+                Quests = new QuestsReader(Sim.World, Assets);
                 _rig = new PresentationRig();
                 var projection = new IsoProjection(_rig.Scene);
                 var units = _rig.CreateUnitViews(Sim, Watched, Clock, projection, out _bodies);
@@ -86,7 +89,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -94,7 +97,7 @@ namespace Pit.Tests.Support
                     Windows = Ui.CreateStack();
                 }
 
-                Controller = new GroupPanelController(View, Roster, Watched, Focus, Orders, Windows, Controls, Keys);
+                Controller = new GroupPanelController(View, Roster, Quests, Watched, Focus, Orders, Windows, Controls, Keys);
             }
             catch
             {
@@ -122,6 +125,9 @@ namespace Pit.Tests.Support
         public RosterReader Roster { get; } = null!;
 
         public SendableLocations Locations { get; } = null!;
+
+        /// <summary>The quest log's one read, which the quests window and the panel's mark share.</summary>
+        public QuestsReader Quests { get; } = null!;
 
         public TickClock Clock { get; } = null!;
 
@@ -155,6 +161,10 @@ namespace Pit.Tests.Support
         public RecordingItemSender Items { get; } = new RecordingItemSender();
 
         public RecordingShopSender Shops { get; } = new RecordingShopSender();
+
+        public RecordingQuestSender QuestOrders { get; } = new RecordingQuestSender();
+
+        public RecordingCraftSender CraftOrders { get; } = new RecordingCraftSender();
 
         public RecordingCharacterSender CharacterOrders { get; } = new RecordingCharacterSender();
 
@@ -210,7 +220,7 @@ namespace Pit.Tests.Support
             Sim.EntityManager.GetBuffer<ActiveEffect>(character).Add(new ActiveEffect { EffectId = new ContentId(key), RemainingTicks = ticks });
         }
 
-        /// <summary>One frame: what is watched and selected, the roster, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
+        /// <summary>One frame: what is watched and selected, the roster, the quests, the waiting reorders, the open windows, the panel, the top bar, then what goes with what it came from.</summary>
         public void Refresh()
         {
             _now += 1f;
@@ -221,6 +231,7 @@ namespace Pit.Tests.Support
             Selection.Sync();
             Camera.Sync();
             Roster.Read();
+            Quests.Read();
             Reorders.Sync();
             Windows.Refresh(_now);
             Controller.Refresh();
@@ -231,7 +242,7 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip());
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip());
         }
 
         /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
@@ -268,6 +279,16 @@ namespace Pit.Tests.Support
         private ShopWindowFactory CreateShopFactory()
         {
             return new ShopWindowFactory(new ShopReader(Sim.World, Assets), Stash, StashOrder, ItemCategories, Watched, Selection, Roster, Shops, Rejections, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Controls);
+        }
+
+        private QuestsWindowFactory CreateQuestsFactory()
+        {
+            return new QuestsWindowFactory(Quests, Clock, QuestOrders, Rejections, Ui.Config, Assets, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.Card, Parts.Confirm);
+        }
+
+        private ForgeWindowFactory CreateForgeFactory()
+        {
+            return new ForgeWindowFactory(Sim.World, new StashCounts(Sim.World), Stash, StashOrder, Clock, CraftOrders, Items, Rejections, Assets, ItemCategories, Watched, Ui.Config, Parts.Looks, Tooltip, Parts.ItemTooltip, Parts.ItemText, Parts.Card, Parts.Confirm);
         }
 
         private SkillsWindowFactory CreateSkillsFactory()

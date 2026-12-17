@@ -13,6 +13,8 @@ using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
+using Pit.UI.Forge;
+using Pit.UI.Quests;
 using Pit.UI.Skills;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
@@ -400,6 +402,379 @@ namespace Pit.Tests.UI
             }
         }
 
+        /// <summary>
+        /// The quests window (decisions 32 to 39): the manifest's size and tabs, its rows' and reward rows' templates
+        /// inactive, the details' column scrolled by 12 px lines, the description wrapped on them, unread markup everywhere;
+        /// Claim and Take say why they are off.
+        /// </summary>
+        [Test]
+        public void QuestsWindow_IsShipped()
+        {
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Quests).Prefab;
+            var view = prefab.GetComponent<QuestsView>();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["quests"]!;
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)manifest["w"]!, (float)manifest["h"]!)));
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(manifest["tabs"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(view.Tabs, Has.Length.EqualTo(3));
+            Assert.That(config.QuestRows, Is.EqualTo((int)manifest["list"]!["rows"]!));
+            Assert.That(config.FreeWindowFirstPlace, Is.EqualTo(new Vector2(0f, (float)manifest["firstPlace"]!["y"]!)));
+            Assert.That(view.Pitch, Is.EqualTo((float)manifest["list"]!["row"]!["pitch"]!));
+            Assert.That(view.ListScroll.Step, Is.EqualTo(view.Pitch));
+            Assert.That((view.ListScroll.vertical, view.ListScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(view.LineHeight, Is.EqualTo((float)manifest["details"]!["scroll"]!["step"]!));
+            Assert.That(view.DetailsScroll.Step, Is.EqualTo(view.LineHeight));
+            Assert.That((view.TextLift, view.RepeatableGap), Is.EqualTo((2f, 8f)), "a 16 px text over a 12 px line; the name's gap before 'Repeatable'");
+            Assert.That(((RectTransform)view.RewardTemplate.transform).rect.height % view.LineHeight, Is.Zero, "a reward row is whole lines");
+            Assert.That((view.DetailsScroll.vertical, view.DetailsScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That((view.RowTemplate.gameObject.activeSelf, view.LineTemplate.gameObject.activeSelf, view.RewardTemplate.gameObject.activeSelf), Is.EqualTo((false, false, false)));
+            Assert.That(view.Description.textWrappingMode, Is.EqualTo(TextWrappingModes.Normal));
+            Assert.That(view.Description.richText, Is.False, "the content's words are never read as markup");
+            Assert.That(view.QuestName.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.RowTemplate.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.LineTemplate.Text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.RewardTemplate.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.RowTemplate.Mark.sprite.name, Is.EqualTo((string)manifest["list"]!["row"]!["mark"]!["sprite"]!));
+            Assert.That(new[] { view.Claim.Label.text, view.Abandon.Label.text, view.Take.Label.text }, Is.EqualTo(new[] { "Claim", "Abandon", "Take" }));
+            Assert.That(new[] { view.ClaimTip, view.TakeTip }.Select(tip => tip.gameObject), Is.EqualTo(new[] { view.Claim.gameObject, view.Take.gameObject }), "on the buttons");
+            Assert.That(view.ListScroll.verticalScrollbar, Is.Not.Null);
+            Assert.That(view.DetailsScroll.verticalScrollbar, Is.Not.Null);
+            Assert.That(view.DetailsScroll.verticalScrollbarVisibility, Is.EqualTo(ScrollRect.ScrollbarVisibility.Permanent), "the view shows it while the column is longer");
+        }
+
+        /// <summary>
+        /// Every part of the quests window sits where the manifest's v16 quests block puts it: the content's parts in the
+        /// content rect, the list's and the details' in theirs, the templates' in their rows.
+        /// </summary>
+        [Test]
+        public void QuestsWindow_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Quests).Prefab;
+            var view = prefab.GetComponent<QuestsView>();
+            var quests = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["quests"]!;
+            var content = (RectTransform)prefab.transform.Find("Content");
+            var list = quests["list"]!;
+            var details = quests["details"]!;
+            var row = list["row"]!;
+            var buttons = quests["buttons"]!;
+            var taken = quests["taken"]!;
+            float contentWidth = (float)quests["w"]! - 14f;
+            float countWidth = ((RectTransform)view.Count.transform).rect.width;
+            AssertParts(content, new Dictionary<string, Rect>
+            {
+                ["Body"] = Block(quests["body"]!),
+                // Exception: the manifest's tabs w is one tab's; the container holds them side by side.
+                ["Tabs"] = Row(quests["tabs"]!, 3, (float)quests["tabs"]!["w"]!),
+                // Exceptions: a pixel text line, right aligned from the content's right.
+                ["Count"] = new Rect(contentWidth - (float)taken["right"]! - countWidth, (float)taken["y"]! - 2f, countWidth, (float)taken["h"]! + 4f),
+                ["List"] = Block(list),
+                ["Details"] = Block(details),
+            });
+            Assert.That(view.Count.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That(countWidth, Is.GreaterThanOrEqualTo(60f), "room for the widest count");
+
+            // Exception: the viewport holds the rows from the first row's corner, every pitch, rows of them.
+            AssertParts((RectTransform)view.ListScroll.transform, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect((float)row["x"]!, (float)row["y"]!, (float)row["w"]!, (int)list["rows"]! * (float)row["pitch"]!),
+                ["Scrollbar"] = Block(list["scrollBar"]!),
+                ["Empty"] = TextLine(list["empty"]!),
+            });
+            Assert.That(view.ListScroll.transform, Is.SameAs(prefab.transform.Find("Content/List")), "the list is the scroll");
+            var rowRect = (RectTransform)view.RowTemplate.transform;
+            Assert.That(rowRect.rect.size, Is.EqualTo(new Vector2((float)row["w"]!, (float)row["h"]!)));
+            float rowWidth = (float)row["w"]!;
+            var name = row["name"]!;
+            Assert.That(Place((RectTransform)view.RowTemplate.Name.transform), Is.EqualTo(new Rect((float)name["x"]!, 0f, rowWidth - (float)name["x"]! - (float)name["right"]!, (float)name["h"]!)));
+            Assert.That(Place(view.RowTemplate.Mark.rectTransform).position, Is.EqualTo(new Vector2((float)row["mark"]!["x"]!, (float)row["mark"]!["y"]!)));
+
+            var buttonWidth = (float)buttons["w"]!;
+            float claimX = (float)details["w"]! - (float)buttons["right"]! - buttonWidth;
+            var button = new Rect(claimX, (float)buttons["y"]!, buttonWidth, (float)buttons["h"]!);
+            AssertParts((RectTransform)prefab.transform.Find("Content/Details"), new Dictionary<string, Rect>
+            {
+                ["Scroll"] = Block(details["scroll"]!),
+                ["Scrollbar"] = Block(details["scroll"]!["scrollBar"]!),
+                ["Message"] = TextLine(quests["message"]!),
+                ["Abandon"] = new Rect(claimX - (float)buttons["gap"]! - buttonWidth, button.y, buttonWidth, button.height),
+                ["Claim"] = button,
+                ["Take"] = button,
+            });
+
+            var reward = details["rewardRow"]!;
+            var rewardRect = (RectTransform)view.RewardTemplate.transform;
+            Assert.That(rewardRect.rect.size, Is.EqualTo(new Vector2((float)reward["w"]!, (float)reward["h"]!)));
+            Assert.That(Place(view.RewardTemplate.Slot.Rect).position, Is.EqualTo(new Vector2((float)reward["slot"]!["x"]!, (float)reward["slot"]!["y"]!)));
+            float textWidth = (float)reward["w"]! - (float)reward["name"]!["x"]!;
+            Assert.That(Place((RectTransform)view.RewardTemplate.Name.transform), Is.EqualTo(new Rect((float)reward["name"]!["x"]!, (float)reward["name"]!["y"]! - 2f, textWidth, (float)reward["name"]!["h"]! + 4f)));
+            Assert.That(Place((RectTransform)view.RewardTemplate.Amount.transform), Is.EqualTo(new Rect((float)reward["amount"]!["x"]!, (float)reward["amount"]!["y"]! - 2f, textWidth, (float)reward["amount"]!["h"]! + 4f)));
+            Assert.That(Place(view.RewardTemplate.Mark.rectTransform), Is.EqualTo(new Rect(2f, 2f, 32f, 32f)), "over the slot's back");
+            var indent = (float)((JArray)details["column"]!).Single(part => (string)part["part"]! == "objectives")["indent"]!;
+            Assert.That(Place((RectTransform)view.LineTemplate.transform).x, Is.EqualTo(indent));
+        }
+
+        /// <summary>
+        /// The forge window (decisions 40 to 42): the manifest's size and both tabs, Dismantle's page inactive until chosen;
+        /// Craft's category tabs the shop's without Other, its list of rows scrolled by whole rows, the result's big
+        /// slot over the backdrop, RecipeBlob.MaxIngredients ingredient boxes, the count field of whole numbers with its
+        /// arrows, Max, Reset and Make, which says why it is off.
+        /// </summary>
+        [Test]
+        public void ForgeWindow_IsShipped()
+        {
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Forge).Prefab;
+            var view = prefab.GetComponent<ForgeView>();
+            var manifest = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"));
+            var forge = manifest["forge"]!;
+            var craft = forge["craft"]!;
+            var list = craft["list"]!;
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)forge["w"]!, (float)forge["h"]!)));
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(forge["tabs"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(view.Tabs, Has.Length.EqualTo(2));
+            Assert.That(view.Tabs[(int)ForgeTab.Dismantle].gameObject.activeSelf, Is.True, "Dismantle's tab shown (Task 22c)");
+            Assert.That(view.DismantlePage.activeSelf, Is.False, "its page shown when chosen");
+            Assert.That(view.CraftPage.activeSelf, Is.True);
+            Assert.That(config.RecipeRows, Is.EqualTo((int)list["rows"]!));
+            Assert.That(config.CraftCountMax, Is.InRange(1, 999));
+            Assert.That(view.Pitch, Is.EqualTo((float)list["row"]!["pitch"]!));
+            Assert.That(view.ListScroll.Step, Is.EqualTo(view.Pitch));
+            Assert.That((view.ListScroll.vertical, view.ListScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(view.ListScroll.verticalScrollbar, Is.Not.Null);
+            Assert.That(view.RowTemplate.gameObject.activeSelf, Is.False);
+            Assert.That(view.RowTemplate.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.RowTemplate.NameTip.Name, Is.SameAs(view.RowTemplate.Name));
+            Assert.That(view.RowTemplate.Icon.raycastTarget, Is.False);
+
+            // The shop's category tabs without Other, their tooltips the categories' names.
+            var shopCategories = manifest["shop"]!["filter"]!["categories"]!.ToList();
+            var names = craft["filter"]!["categories"]!.Select(name => (string)name!).ToArray();
+            Assert.That(view.FilterNames, Is.EqualTo(names));
+            Assert.That(names, Has.No.Member("Other"));
+            Assert.That((view.Filters.Length, view.FilterGlyphs.Length, view.FilterTips.Length), Is.EqualTo((names.Length, names.Length, names.Length)));
+            for (int i = 0; i < view.Filters.Length; i++)
+            {
+                Assert.That(view.FilterGlyphs[i].sprite.name, Is.EqualTo((string)shopCategories.Single(category => (string)category["name"]! == names[i])["sprite"]!), names[i]);
+                Assert.That(view.FilterTips[i].gameObject, Is.SameAs(view.Filters[i].gameObject), names[i]);
+            }
+
+            Assert.That(view.Search.Hint.text, Is.EqualTo("Search"));
+            var backdrop = craft["backdrop"]!;
+            var big = backdrop["slot"]!;
+            Assert.That(view.Result.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)backdrop["sprite"]!));
+            Assert.That(view.Result.Rect.rect.size, Is.EqualTo(new Vector2(72f, 72f)));
+            Assert.That(view.Result.Slot.Back.sprite.name, Is.EqualTo((string)big["back"]!));
+            Assert.That(view.Result.Slot.Icon.rectTransform.rect.size, Is.EqualTo(new Vector2((float)big["icon"]!["w"]!, (float)big["icon"]!["h"]!)), "twice a slot's icon");
+            Assert.That(((Image)view.Result.Slot.Control.targetGraphic).sprite.name, Is.EqualTo((string)big["sprite"]!));
+            Assert.That(view.Boxes, Has.Length.EqualTo(RecipeBlob.MaxIngredients));
+            Assert.That(view.Boxes.Select(box => box.Name.overflowMode), Has.All.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.Boxes.Select(box => box.Amounts.overflowMode), Has.All.Not.EqualTo(TextOverflowModes.Ellipsis), "the amounts are never cut");
+            Assert.That(view.Headers.Select(header => header.text), Is.EqualTo(new[] { (string)craft["resultHeader"]!["text"]!, (string)craft["ingredientsHeader"]!["text"]! }));
+            Assert.That(view.CountLabel.text, Is.EqualTo((string)craft["count"]!["label"]!["text"]!));
+            Assert.That(view.Count.Field.contentType, Is.EqualTo(TMP_InputField.ContentType.IntegerNumber));
+            Assert.That(view.Count.Field.textComponent.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            Assert.That(view.Count.Field.placeholder, Is.Null);
+            Assert.That((view.Down.image.sprite.name, view.Up.image.sprite.name), Is.EqualTo(((string)craft["count"]!["down"]!["sprite"]!, (string)craft["count"]!["up"]!["sprite"]!)));
+            Assert.That((view.Down.spriteState.highlightedSprite.name, view.Down.spriteState.pressedSprite.name, view.Down.spriteState.disabledSprite.name), Is.EqualTo(("count_down_hover", "count_down_pressed", "count_down_disabled")));
+            Assert.That((view.Up.spriteState.highlightedSprite.name, view.Up.spriteState.pressedSprite.name, view.Up.spriteState.disabledSprite.name), Is.EqualTo(("count_up_hover", "count_up_pressed", "count_up_disabled")));
+            Assert.That(new[] { view.Max.Label.text, view.Reset.Label.text, view.Make.Label.text }, Is.EqualTo(new[] { (string)craft["count"]!["max"]!["label"]!, (string)craft["count"]!["reset"]!["label"]!, (string)craft["make"]!["label"]! }));
+            Assert.That(view.MakeTip.gameObject, Is.SameAs(view.Make.gameObject), "Make says why it is off");
+            Assert.That(view.Message.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            Assert.That(view.Empty.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            foreach (var button in new Button[] { view.Down, view.Up, view.Max, view.Reset, view.Make })
+            {
+                Assert.That(button.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), button.name);
+            }
+        }
+
+        /// <summary>
+        /// Every part of the forge window sits where the manifest's v16 forge block puts it: the content's parts in the
+        /// content rect (each page and Craft's details hold the content rect), the list's in the list, the backdrop's, the
+        /// headers' and the boxes' in theirs.
+        /// </summary>
+        [Test]
+        public void ForgeWindow_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Forge).Prefab;
+            var view = prefab.GetComponent<ForgeView>();
+            var forge = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["forge"]!;
+            var craft = forge["craft"]!;
+            var dismantle = forge["dismantle"]!;
+            var content = (RectTransform)prefab.transform.Find("Content");
+            var page = new Rect(0f, 0f, (float)forge["w"]! - 14f, (float)forge["h"]! - 32f);
+            var filter = craft["filter"]!;
+            AssertParts(content, new Dictionary<string, Rect>
+            {
+                ["Body"] = Block(forge["body"]!),
+                // Exception: the manifest's tabs w is one tab's; the container holds them side by side.
+                ["Tabs"] = Row(forge["tabs"]!, 2, (float)forge["tabs"]!["w"]!),
+                // Exceptions: each page holds the content rect, so its parts sit where the manifest says.
+                ["Craft"] = page,
+                ["Dismantle"] = page,
+            });
+            AssertParts((RectTransform)view.CraftPage.transform, new Dictionary<string, Rect>
+            {
+                // Exception: the row holds the tabs one pitch apart (the shop's tab size).
+                ["FilterRow"] = new Rect((float)filter["x"]!, (float)filter["y"]!, (filter["categories"]!.Count() - 1) * (float)filter["pitch"]! + 22f, 22f),
+                ["Search"] = Block(craft["search"]!),
+                ["List"] = Block(craft["list"]!),
+                ["Message"] = TextLine(craft["message"]!),
+                ["Details"] = page,
+            });
+            var count = craft["count"]!;
+            var boxes = craft["boxes"]!;
+            int rows = ((int)boxes["count"]! + 1) / 2;
+            AssertParts((RectTransform)view.Details.transform, new Dictionary<string, Rect>
+            {
+                ["ResultHeader"] = Block(craft["resultHeader"]!),
+                ["Backdrop"] = Block(craft["backdrop"]!),
+                ["IngredientsHeader"] = Block(craft["ingredientsHeader"]!),
+                // Exception: the boxes' container holds them, pitchX and pitchY apart.
+                ["Boxes"] = new Rect((float)boxes["x"]!, (float)boxes["y"]!, (float)boxes["pitchX"]! + (float)boxes["w"]!, (rows - 1) * (float)boxes["pitchY"]! + (float)boxes["h"]!),
+                ["CountLabel"] = new Rect((float)count["label"]!["x"]!, (float)count["label"]!["y"]! - 2f, (float)count["field"]!["x"]! - (float)count["label"]!["x"]! - 4f, (float)count["label"]!["h"]! + 4f),
+                ["CountField"] = Block(count["field"]!),
+                ["Down"] = Block(count["down"]!),
+                ["Up"] = Block(count["up"]!),
+                ["Max"] = Block(count["max"]!),
+                ["Reset"] = Block(count["reset"]!),
+                ["Make"] = Block(craft["make"]!),
+            });
+
+            // The list: the viewport holds the rows from the first row's corner, every pitch, rows of them.
+            var list = craft["list"]!;
+            var row = list["row"]!;
+            AssertParts((RectTransform)view.ListScroll.transform, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect((float)row["x"]!, (float)row["y"]!, (float)row["w"]!, (int)list["rows"]! * (float)row["pitch"]!),
+                ["Scrollbar"] = Block(list["scrollBar"]!),
+                ["Empty"] = TextLine(list["empty"]!),
+            });
+            Assert.That(((RectTransform)view.RowTemplate.transform).rect.size, Is.EqualTo(new Vector2((float)row["w"]!, (float)row["h"]!)));
+            Assert.That(Place(view.RowTemplate.Icon.rectTransform), Is.EqualTo(Block(row["icon"]!)));
+            float nameX = (float)row["name"]!["x"]!;
+            Assert.That(Place((RectTransform)view.RowTemplate.Name.transform), Is.EqualTo(new Rect(nameX, 0f, (float)row["w"]! - nameX - 4f, (float)row["name"]!["h"]!)));
+
+            var header = craft["resultHeader"]!;
+            float headerWidth = (float)header["w"]!;
+            AssertParts((RectTransform)prefab.transform.Find("Content/Craft/Details/ResultHeader"), new Dictionary<string, Rect>
+            {
+                ["Label"] = new Rect((float)header["label"]!["x"]!, (float)header["label"]!["y"]! - 2f, headerWidth - 2f * (float)header["label"]!["x"]!, (float)header["label"]!["h"]! + 4f),
+            });
+            var canMake = craft["ingredientsHeader"]!["canMake"]!;
+            float canMakeWidth = view.CanMake.rectTransform.rect.width;
+            AssertParts((RectTransform)prefab.transform.Find("Content/Craft/Details/IngredientsHeader"), new Dictionary<string, Rect>
+            {
+                ["Label"] = new Rect((float)header["label"]!["x"]!, (float)header["label"]!["y"]! - 2f, headerWidth / 2f - (float)header["label"]!["x"]!, (float)header["label"]!["h"]! + 4f),
+                // A pixel text line, right aligned from the header's right.
+                ["CanMake"] = new Rect(headerWidth - (float)canMake["right"]! - canMakeWidth, (float)canMake["y"]! - 2f, canMakeWidth, (float)canMake["h"]! + 4f),
+            });
+            Assert.That(view.CanMake.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            var big = craft["backdrop"]!["slot"]!;
+            var name = craft["backdrop"]!["name"]!;
+            AssertParts((RectTransform)prefab.transform.Find("Content/Craft/Details/Backdrop"), new Dictionary<string, Rect>
+            {
+                ["Result"] = new Rect((float)big["x"]!, (float)big["y"]!, 72f, 72f),
+                ["Name"] = TextLine(name),
+            });
+            Assert.That(Place(view.Result.Slot.Icon.rectTransform), Is.EqualTo(Block(big["icon"]!)));
+            Assert.That(view.ResultName.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            for (int i = 0; i < view.Boxes.Length; i++)
+            {
+                var box = view.Boxes[i];
+                var rect = (RectTransform)box.transform;
+                Assert.That(rect.parent.name, Is.EqualTo("Boxes"));
+                Assert.That(Place(rect), Is.EqualTo(new Rect(i % 2 * (float)boxes["pitchX"]!, i / 2 * (float)boxes["pitchY"]!, (float)boxes["w"]!, (float)boxes["h"]!)), box.name);
+                Assert.That(box.GetComponent<Image>().sprite.name, Is.EqualTo((string)boxes["sprite"]!), box.name);
+                Assert.That(box.GetComponent<Image>().type, Is.EqualTo(Image.Type.Sliced), box.name);
+                Assert.That(Place(box.Slot.Rect).position, Is.EqualTo(new Vector2((float)boxes["slot"]!["x"]!, (float)boxes["slot"]!["y"]!)), box.name);
+                float textWidth = (float)boxes["w"]! - (float)boxes["name"]!["x"]!;
+                Assert.That(Place(box.Name.rectTransform), Is.EqualTo(new Rect((float)boxes["name"]!["x"]!, (float)boxes["name"]!["y"]! - 2f, textWidth, (float)boxes["name"]!["h"]! + 4f)), box.name);
+                Assert.That(Place(box.Amounts.rectTransform), Is.EqualTo(new Rect((float)boxes["amounts"]!["x"]!, (float)boxes["amounts"]!["y"]! - 2f, textWidth, (float)boxes["amounts"]!["h"]! + 4f)), box.name);
+            }
+
+            // Dismantle's parts, laid out for Task 22c.
+            AssertParts((RectTransform)view.DismantlePage.transform, new Dictionary<string, Rect>
+            {
+                ["Search"] = Block(dismantle["search"]!),
+                ["Count"] = TextLine(dismantle["count"]!),
+                ["Grid"] = Block(dismantle["grid"]!),
+                ["Arrow"] = new Rect((float)dismantle["arrow"]!["x"]!, (float)dismantle["arrow"]!["y"]!, 16f, 16f),
+                ["List"] = Block(dismantle["list"]!),
+                ["Crystals"] = Block(dismantle["crystals"]!),
+                ["Message"] = TextLine(dismantle["message"]!),
+                ["Dismantle"] = Block(dismantle["dismantle"]!),
+                ["Reset"] = Block(dismantle["reset"]!),
+            });
+
+            // The Dismantle tab (Task 22c): its tab shown, its grid and list virtualized as the shop's, its parts wired.
+            var config = Config();
+            Assert.That(view.Tabs.Select(tab => tab.gameObject.activeSelf), Has.All.True, "both tabs");
+            var grid = dismantle["grid"]!;
+            var dismantleList = dismantle["list"]!;
+            Assert.That((config.DismantleGridColumns, config.DismantleGridRows), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!)));
+            Assert.That((config.DismantleListColumns, config.DismantleListRows), Is.EqualTo(((int)dismantleList["columns"]!, (int)dismantleList["rows"]!)));
+            Assert.That(view.SlotPitch, Is.EqualTo((float)grid["pitch"]!));
+            Assert.That(view.SlotPitch, Is.EqualTo((float)dismantleList["pitch"]!));
+            foreach (var (scroll, template, columns, shownRows, block) in new[]
+            {
+                (view.DismantleScroll, view.DismantleSlotTemplate, config.DismantleGridColumns, config.DismantleGridRows, grid),
+                (view.DismantleListScroll, view.DismantleListTemplate, config.DismantleListColumns, config.DismantleListRows, dismantleList),
+            })
+            {
+                Assert.That(scroll.Step, Is.EqualTo(view.SlotPitch), scroll.name);
+                Assert.That(scroll.viewport.anchoredPosition, Is.EqualTo(new Vector2((float)block["slotInset"]!, -(float)block["slotInset"]!)), scroll.name);
+                Assert.That(scroll.viewport.rect.size, Is.EqualTo(new Vector2(columns, shownRows) * view.SlotPitch), $"{scroll.name}: whole slots");
+                Assert.That(Place((RectTransform)scroll.verticalScrollbar.transform), Is.EqualTo(Block(block["scrollBar"]!)), scroll.name);
+                Assert.That(template.transform.parent, Is.SameAs(scroll.content), scroll.name);
+                Assert.That(template.gameObject.activeSelf, Is.False, scroll.name);
+                var nested = scroll.content.GetComponent<Canvas>();
+                Assert.That(nested != null && nested.overridePixelPerfect && !nested.pixelPerfect, Is.True, $"{scroll.name}: a nested canvas with Pixel Perfect off");
+            }
+
+            Assert.That(view.DismantleEmpty.transform.parent, Is.SameAs(view.DismantleScroll.transform));
+            Assert.That(view.Dismantle.Label.text, Is.EqualTo((string)dismantle["dismantle"]!["label"]!));
+            Assert.That(view.DismantleReset.Label.text, Is.EqualTo((string)dismantle["reset"]!["label"]!));
+            Assert.That(view.DismantleTip.gameObject, Is.SameAs(view.Dismantle.gameObject), "the button's tooltip says why it is off");
+            Assert.That(view.CrystalsLabel.text, Is.EqualTo((string)dismantle["crystals"]!["label"]!["text"]!));
+            Assert.That(view.CrystalsAmount.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That(view.CrystalsIcon.transform.parent.name, Is.EqualTo("Crystals"));
+            Assert.That(view.DismantleCount.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
+        }
+
+        /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
+        [Test]
+        public void RowsMadeAtRunTime_TakeNoKeyboardFocus()
+        {
+            using var stage = new InventoryStage(hasEnhancement: true);
+            stage.Tick();
+            stage.Sim.TakeQuest("rat_hunt");
+            stage.Refresh();
+            stage.Panel.Windows.Open(WindowId.Quests);
+            stage.Refresh();
+            var view = stage.Panel.Ui.Canvas.GetComponentsInChildren<QuestsView>().Single();
+
+            Assert.That(view.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(0));
+            Assert.That(view.Lines.Count(line => line.gameObject.activeSelf), Is.GreaterThan(0));
+            Assert.That(view.Rewards.Count(reward => reward.gameObject.activeSelf), Is.GreaterThan(1), "the gold and an item");
+            var controls = view.GetComponentsInChildren<Selectable>(true);
+            Assert.That(controls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+
+            // The forge's recipe rows and ingredient boxes.
+            stage.Panel.Windows.Open(WindowId.Forge);
+            stage.Refresh();
+            var forge = stage.Panel.Ui.Canvas.GetComponentsInChildren<ForgeView>().Single();
+            Assert.That(forge.Rows.Count(row => row.gameObject.activeSelf), Is.GreaterThan(0));
+            Assert.That(forge.Boxes.Count(box => !box.Item.IsNone), Is.GreaterThan(0));
+            var forgeControls = forge.GetComponentsInChildren<Selectable>(true);
+            Assert.That(forgeControls.Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+        }
+
         /// <summary>A second tooltip on an object is one no view attaches: hovering it throws.</summary>
         [Test]
         public void Prefabs_OneTooltipPerObject()
@@ -421,7 +796,7 @@ namespace Pit.Tests.UI
             var windows = new (WindowId, Entity)[]
             {
                 (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
-                (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null),
+                (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null), (WindowId.Quests, Entity.Null), (WindowId.Forge, Entity.Null),
             };
             Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
 
@@ -570,6 +945,20 @@ namespace Pit.Tests.UI
                 return new[] { "ShopWindow", "TitleBand", "Grid", "Scrollbar", "List", "Scrollbar" };
             }
 
+            if (prefab.GetComponent<QuestsView>() != null)
+            {
+                // The frame and its title, the list and the details' column (the wheel scrolls them), their scrollbars'
+                // tracks; a row's name, an objective line, which have tooltips.
+                return new[] { "QuestsWindow", "TitleBand", "List", "Scrollbar", "Name", "Scroll", "Scrollbar", "Line" };
+            }
+
+            if (prefab.GetComponent<ForgeView>() != null)
+            {
+                // The frame and its title, the recipe list (the wheel scrolls it) and its scrollbar's track, a row's name, which
+                // has a tooltip; Dismantle's grid and list, their gaps too, and their scrollbars' tracks.
+                return new[] { "ForgeWindow", "TitleBand", "List", "Scrollbar", "Name", "Grid", "Scrollbar", "List", "Scrollbar" };
+            }
+
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
@@ -584,6 +973,18 @@ namespace Pit.Tests.UI
 
             // The list, its gaps too, the scrollbar's track, a group's name and an effect's icon, which have tooltips.
             return prefab.GetComponent<GroupPanelView>() != null ? new[] { "Content", "Scrollbar", "Name", "Back" } : new string[0];
+        }
+
+        /// <summary>Every child of a rect is one of the named parts, anchored at its top left, where the name says.</summary>
+        private void AssertParts(RectTransform parent, Dictionary<string, Rect> expected)
+        {
+            var parts = parent.Cast<RectTransform>().ToList();
+            Assert.That(parts.Select(part => part.name), Is.EquivalentTo(expected.Keys), $"{parent.name}: every part has its manifest block");
+            foreach (var part in parts)
+            {
+                Assert.That((part.anchorMin, part.anchorMax, part.pivot), Is.EqualTo((new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f))), $"{parent.name}/{part.name}");
+                Assert.That(Place(part), Is.EqualTo(expected[part.name]), $"{parent.name}/{part.name}");
+            }
         }
 
         /// <summary>A part's rect in its parent's top-left space, y down, as the manifest writes it.</summary>

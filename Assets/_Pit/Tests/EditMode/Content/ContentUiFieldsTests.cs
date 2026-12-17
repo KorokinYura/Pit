@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Authoring;
 using Pit.ContentAssets;
@@ -134,6 +136,51 @@ namespace Pit.Tests.Content
         }
 
         [Test]
+        public void EveryShippedQuestAndEnemy_HasDisplayName()
+        {
+            var assets = new ShippedContent().LoadCatalog().Assets;
+            var quests = assets.OfType<QuestAsset>().Select(quest => (quest.name, quest.DisplayName)).ToList();
+            var enemies = assets.OfType<EnemyAsset>().Select(enemy => (enemy.name, enemy.DisplayName)).ToList();
+
+            Assert.That(quests, Is.EquivalentTo(new[] { ("king_slayer", "King slayer"), ("rat_hunt", "Rat hunt"), ("tail_collector", "Tail collector"), ("veteran", "Veteran") }));
+            Assert.That(enemies, Is.EquivalentTo(new[] { ("rat", "Rat"), ("rat_king", "Rat king"), ("wolf", "Wolf"), ("bandit", "Bandit") }));
+            foreach (var quest in assets.OfType<QuestAsset>())
+            {
+                Assert.That(quest.Description, Is.Not.Empty, $"{quest.name}: no description");
+                Assert.That(quest.Description, Does.Not.Match(Digit), $"{quest.name}: the objectives say the numbers");
+            }
+        }
+
+        /// <summary>Decision 41: every shipped recipe fits the forge's ingredient boxes, which the manifest lays out RecipeBlob.MaxIngredients of.</summary>
+        [Test]
+        public void ShippedRecipes_FitTheIngredientBoxes()
+        {
+            var recipes = new ShippedContent().LoadCatalog().Assets.OfType<RecipeAsset>().ToList();
+            var boxes = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["forge"]!["craft"]!["boxes"]!;
+
+            Assert.That((int)boxes["count"]!, Is.EqualTo(RecipeBlob.MaxIngredients));
+            Assert.That((int)boxes["columns"]!, Is.EqualTo(2));
+            Assert.That(recipes, Is.Not.Empty);
+            foreach (var recipe in recipes)
+            {
+                Assert.That(recipe.Ingredients, Has.Count.InRange(1, RecipeBlob.MaxIngredients), recipe.name);
+            }
+        }
+
+        /// <summary>The quests window shows a description as written (noparse), which this would end early.</summary>
+        [Test]
+        public void QuestDescriptions_HaveNoNoparseEnd()
+        {
+            var quests = new ShippedContent().LoadCatalog().Assets.OfType<QuestAsset>().ToList();
+
+            Assert.That(quests, Is.Not.Empty);
+            foreach (var quest in quests)
+            {
+                Assert.That(quest.Description, Does.Not.Contain("</noparse>").IgnoreCase, quest.name);
+            }
+        }
+
+        [Test]
         public void EveryShippedEffectAndClass_HasItsIcon()
         {
             var assets = new ShippedContent().LoadCatalog().Assets;
@@ -207,6 +254,17 @@ namespace Pit.Tests.Content
                 effect.DisplayName = "";
                 effect.Description = "";
                 effect.Icon = null;
+            }
+
+            foreach (var quest in bare.OfType<QuestAsset>())
+            {
+                quest.DisplayName = "";
+                quest.Description = "";
+            }
+
+            foreach (var enemy in bare.OfType<EnemyAsset>())
+            {
+                enemy.DisplayName = "";
             }
 
             var changed = Copies(shipped);

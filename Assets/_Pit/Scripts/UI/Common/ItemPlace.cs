@@ -23,5 +23,11 @@ namespace Pit.UI.Common
         ShopDimmed = 44,
         /// <summary>A stash item on the Sell tab's left grid: a right click lists one, Shift+right click all that is left of it.</summary>
         ShopStashItem = 45,
+        /// <summary>A stash item on the forge's Dismantle grid: a right click lists it.</summary>
+        DismantleItem = 50,
+        /// <summary>A line of the Dismantle list: a right click takes it back.</summary>
+        DismantleLine = 51,
+        /// <summary>A stash item on the Dismantle grid that can't be listed now (locked): a right click lists nothing.</summary>
+        DismantleDimmed = 52,
     }
 }

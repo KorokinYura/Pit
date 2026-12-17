@@ -1,0 +1,24 @@
+namespace Pit.Sim.Quests
+{
+    /// <summary>
+    /// The words of a quest order's refusal, said by the quest systems and compared by the quests window, which shows only
+    /// these. A Burst system assigns one to a FixedString (never <c>new FixedString…(…)</c>, BC1016).
+    /// </summary>
+    public struct QuestRefusals
+    {
+        /// <summary>QuestTake.Unknown.</summary>
+        public const string Unknown = "Unknown quest.";
+        /// <summary>QuestTake.Taken.</summary>
+        public const string Taken = "The quest is already taken.";
+        /// <summary>QuestTake.Completed: a one-time quest.</summary>
+        public const string Completed = "The quest is already completed.";
+        /// <summary>QuestTake.NeedsQuest: its required quest is not completed yet.</summary>
+        public const string NeedsQuest = "The quest needs another quest completed first.";
+        /// <summary>QuestTake.LogFull: SimConfig.MaxActiveQuests are taken.</summary>
+        public const string LogFull = "The quest log is full.";
+        /// <summary>A claim or an abandon of a quest that is not in the quest log.</summary>
+        public const string NotTaken = "The quest is not taken.";
+        /// <summary>A claim before every objective is met.</summary>
+        public const string NotFinished = "The quest is not finished.";
+    }
+}

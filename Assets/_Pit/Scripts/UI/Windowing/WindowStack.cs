@@ -11,10 +11,12 @@ namespace Pit.UI.Windowing
 {
     /// <summary>
     /// The open windows, the focused one (opened or pressed last) last and in front, and the only place that opens or
-    /// closes one. A global window closes the open global one; a character window opens once per character. Every window
+    /// closes one. A global window closes the open global one; a character window opens once per character; a free window
+    /// (<see cref="WindowKind.Free"/>) stands beside any of them, closing none and closed by none. Every window
     /// is moved by its title and opens where it was put in this session; else in the middle of the screen, or a step right
     /// of and below the newest open window of a character; the enhancement window beside its character's inventory; the
-    /// stash window at its first place (UiConfig.StashFirstPlace); the stash's own windows (keyed by the stash's entity:
+    /// stash window at its first place (UiConfig.StashFirstPlace); a free window at the screen's right edge under the top
+    /// bar (UiConfig.FreeWindowFirstPlace); the stash's own windows (keyed by the stash's entity:
     /// its enhancement window) beside it, and a character's window beside it too while no other character's window is
     /// open; a first place keeps the window wholly on the screen, above the bottom bar when it fits there. The stash's
     /// own windows close with the stash window.
@@ -301,6 +303,10 @@ namespace Pit.UI.Windowing
                 {
                     PutAt(view.Rect, _config.StashFirstPlace);
                 }
+                else if (window.Kind == WindowKind.Free)
+                {
+                    PutAtRight(view.Rect, _config.FreeWindowFirstPlace);
+                }
                 else if (window.Kind == WindowKind.Character)
                 {
                     Cascade(view.Rect);
@@ -353,6 +359,14 @@ namespace Pit.UI.Windowing
         {
             var screen = _layer.rect;
             window.anchoredPosition += new Vector2(screen.xMin + place.x, screen.yMax - place.y) - TopLeftOf(window);
+        }
+
+        /// <summary>Puts a window's top right corner this far left of and below the screen's top right corner.</summary>
+        private void PutAtRight(RectTransform window, Vector2 place)
+        {
+            var screen = _layer.rect;
+            var corner = new Vector2(screen.xMax - place.x - window.rect.width, screen.yMax - place.y);
+            window.anchoredPosition += corner - TopLeftOf(window);
         }
 
         /// <summary>The bottom bar's height: the top of the strip along the screen's bottom that a first place keeps clear.</summary>

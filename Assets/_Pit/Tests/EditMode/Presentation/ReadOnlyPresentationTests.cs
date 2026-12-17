@@ -28,6 +28,8 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
+using Pit.UI.Forge;
+using Pit.UI.Quests;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Skills;
@@ -191,6 +193,37 @@ namespace Pit.Tests.Presentation
         public void ShopFrame_WithListsOnEveryTab_LeavesStateHash()
         {
             Assert.That(RunShop(withReads: true), Is.EqualTo(RunShop(withReads: false)));
+        }
+
+        /// <summary>
+        /// The quests window, its three tabs shown in turn with a quest chosen and both lists scrolled, then closed while a
+        /// quest is ready (the read goes on for the panel's mark), while a group fights in the field: nothing changes.
+        /// </summary>
+        [Test]
+        public void QuestsFrame_EveryTab_AndWindowClosedWithAQuestReady_LeavesStateHash()
+        {
+            Assert.That(RunQuests(withReads: true), Is.EqualTo(RunQuests(withReads: false)));
+        }
+
+        /// <summary>
+        /// The forge's frames on Craft (the stash's counts, the crafted events, every row chosen, the count's buttons, the
+        /// filters, the list scrolled), Make never pressed: the reads write nothing.
+        /// </summary>
+        [Test]
+        public void ForgeFrame_Craft_LeavesStateHash()
+        {
+            Assert.That(RunForge(withReads: true), Is.EqualTo(RunForge(withReads: false)));
+        }
+
+        /// <summary>
+        /// The forge's frames on Dismantle with a Bring quest taken (the stash's read and order with the item filter, the deal
+        /// answers, items listed and taken back, Reset, the search, both grids scrolled, the question asked and answered No):
+        /// the reads write nothing.
+        /// </summary>
+        [Test]
+        public void ForgeFrame_Dismantle_LeavesStateHash()
+        {
+            Assert.That(RunDismantle(withReads: true), Is.EqualTo(RunDismantle(withReads: false)));
         }
 
         [Test]
@@ -551,6 +584,245 @@ namespace Pit.Tests.Presentation
                 Assert.That(view!.Goods.Views.Count(slot => slot.gameObject.activeSelf), Is.GreaterThan(0), "and drew its grid");
                 Assert.That(view.List.Views.Count(slot => !slot.Item.IsNone), Is.GreaterThan(0), "and its list");
                 Assert.That(isListScrolled, Is.True, "a list longer than its shown slots, scrolled");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunQuests(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var hero = sim.Hire("hero", "warrior");
+            sim.SetLevel(hero, 3);
+            sim.TakeQuest("veteran");
+            sim.TakeQuest("rat_hunt");
+            sim.SendGroup(sim.CreateGroup(hero), "field");
+            sim.Observe(Entity.Null);
+            var windows = container.Resolve<WindowStack>();
+            QuestsView? view = null;
+            bool wasMarked = false;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                int phase = tick / 50 % 4;
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Quests);
+                    view = stage.Canvas.GetComponentInChildren<QuestsView>();
+                }
+                else if (phase == 3)
+                {
+                    if (windows.IsOpen(WindowId.Quests))
+                    {
+                        windows.CloseFocused();
+                    }
+
+                    wasMarked |= container.Resolve<GroupPanelView>().QuestsMark.gameObject.activeSelf;
+                }
+                else
+                {
+                    if (!windows.IsOpen(WindowId.Quests))
+                    {
+                        windows.Open(WindowId.Quests);
+                    }
+
+                    var tab = (QuestsTab)phase;
+                    if (view!.Tab != tab)
+                    {
+                        view.Tabs[(int)tab].onClick.Invoke();
+                    }
+
+                    var rows = view.Rows.Where(row => row.gameObject.activeSelf).ToArray();
+                    if (rows.Length > 0)
+                    {
+                        rows[tick % rows.Length].Button.onClick.Invoke();
+                    }
+
+                    view.ListScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.Pitch);
+                    view.DetailsScroll.content.anchoredPosition = new Vector2(0f, tick % 5 * view.LineHeight);
+                }
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the quests window opened");
+                Assert.That(wasMarked, Is.True, "the mark showed with the window closed");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunForge(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.Observe(Entity.Null);
+            sim.Tick();
+            var stash = sim.InventoryOf(sim.Stash);
+            sim.Put(stash, 0, "long_sword_blade", 2);
+            sim.Put(stash, 1, "iron_ore", 5, isLocked: true);
+            sim.Put(stash, 2, "coal", 4);
+            sim.Put(stash, 3, "crystal", 30);
+            sim.Put(stash, 4, "leather", 12);
+            var windows = container.Resolve<WindowStack>();
+            ForgeView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Forge);
+                    view = stage.Canvas.GetComponentInChildren<ForgeView>();
+                    continue;
+                }
+
+                var rows = view!.Rows.Where(row => row.gameObject.activeSelf).ToArray();
+                if (rows.Length > 0)
+                {
+                    rows[tick % rows.Length].Button.onClick.Invoke();
+                }
+
+                switch (tick % 5)
+                {
+                    case 0:
+                        view.Up.onClick.Invoke();
+                        break;
+                    case 1:
+                        view.Max.onClick.Invoke();
+                        break;
+                    case 2:
+                        view.Down.onClick.Invoke();
+                        break;
+                    case 3:
+                        view.Reset.onClick.Invoke();
+                        break;
+                    default:
+                        view.Filters[tick / 5 % view.Filters.Length].onClick.Invoke();
+                        break;
+                }
+
+                view.ListScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.Pitch);
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the forge opened");
+                Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "and stayed open in the village");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunDismantle(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            var confirm = container.Resolve<ConfirmDialog>();
+            sim.Observe(Entity.Null);
+            sim.Tick();
+            sim.TakeQuest("tail_collector");
+            var stash = sim.InventoryOf(sim.Stash);
+            string[] keys = { "iron_sword", "great_axe", "rat_tail", "long_sword", "iron_helmet", "rusty_sword" };
+            for (int slot = 0; slot < 60; slot++)
+            {
+                sim.Put(stash, slot, keys[slot % keys.Length], 1, isLocked: slot % 7 == 0);
+            }
+
+            var windows = container.Resolve<WindowStack>();
+            ForgeView? view = null;
+            var right = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Right };
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Forge);
+                    view = stage.Canvas.GetComponentInChildren<ForgeView>();
+                    view.Tabs[(int)ForgeTab.Dismantle].onClick.Invoke();
+                    continue;
+                }
+
+                var grid = view!.DismantleGrid.Views.Where(slot => slot.gameObject.activeSelf).ToArray();
+                var lines = view.DismantleList.Views.Where(slot => slot.gameObject.activeSelf && !slot.Item.IsNone).ToArray();
+                switch (tick % 6)
+                {
+                    case 0 when grid.Length > 0:
+                        grid[tick % grid.Length].Slot.OnPointerClick(right);
+                        break;
+                    case 1 when lines.Length > 0:
+                        lines[0].Slot.OnPointerClick(right);
+                        break;
+                    case 2:
+                        view.Dismantle.onClick.Invoke();
+                        if (confirm.IsOpen)
+                        {
+                            confirm.NoButton.onClick.Invoke();
+                        }
+
+                        break;
+                    case 3:
+                        view.DismantleSearch.Field.text = tick % 4 == 3 ? "sword" : "";
+                        break;
+                    case 4 when tick % 50 == 4:
+                        view.DismantleReset.onClick.Invoke();
+                        break;
+                }
+
+                view.DismantleScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.SlotPitch);
+                view.DismantleListScroll.content.anchoredPosition = new Vector2(0f, tick % 2 * view.SlotPitch);
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the forge opened");
+                Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "and stayed open in the village");
+                Assert.That(view!.Tab, Is.EqualTo(ForgeTab.Dismantle));
             }
 
             return new SimStateHasher().Hash(sim);

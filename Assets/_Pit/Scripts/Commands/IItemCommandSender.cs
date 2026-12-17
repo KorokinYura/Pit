@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Items;
 using Unity.Entities;
@@ -5,7 +6,7 @@ using Unity.Entities;
 namespace Pit.Commands
 {
     /// <summary>
-    /// Item commands from the inventory, equipment and stash windows; invalid ones come back as CommandRejectedEvents. Each
+    /// Item commands from the inventory, equipment and stash windows and the forge; invalid ones come back as CommandRejectedEvents. Each
     /// command names the item the player saw in the slot it points at; a slot that holds another item by then is rejected.
     /// </summary>
     public interface IItemCommandSender
@@ -30,7 +31,10 @@ namespace Pit.Commands
         /// </summary>
         void EnhanceItem(ItemContainerRef container, int slot, ContentId itemId, Entity instance, ItemContainerRef scrollContainer, int scrollSlot, ContentId scrollItemId);
 
-        /// <summary>Dismantles the stash item into crystals; <paramref name="itemId"/> is the item the player saw there.</summary>
-        void DismantleItem(int stashSlot, ContentId itemId);
+        /// <summary>
+        /// Dismantles the listed stash slots into crystals as one deal (all or none); each line names the item and the
+        /// instance the player listed there. Returns the deal's id, the key of ShopDealAnswers.Dismantle.
+        /// </summary>
+        ulong Dismantle(IReadOnlyList<DismantleRequestLine> lines);
     }
 }

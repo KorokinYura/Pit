@@ -609,9 +609,9 @@ namespace Pit.Tests.UI.Shop
         }
 
         /// <summary>A list of this capacity holding lines of single swords, each its own key.</summary>
-        private ShopList ListOf(int capacity, int lines)
+        private PickList ListOf(int capacity, int lines)
         {
-            var list = new ShopList(capacity);
+            var list = new PickList(capacity);
             var sword = new SlotItem(new Pit.Sim.Content.ContentId("iron_sword"), 1, Unity.Entities.Entity.Null, 0, false);
             for (int i = 0; i < lines; i++)
             {

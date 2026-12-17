@@ -4,7 +4,7 @@ using Unity.Entities;
 namespace Pit.Sim.Economy
 {
     /// <summary>
-    /// The answer to the last deal its system handled, per kind (singleton, never saved): each deal system writes its
+    /// The answer to the last deal its system handled, per kind: the shop's deals and the forge's (singleton, never saved): each deal system writes its
     /// kind's answer in place for every deal it handles, in content order (the deal id breaking ties), so it holds that
     /// deal's answer until the next one: kept state, not a one-tick event, so a frame that runs several ticks still finds
     /// it (guidelines 4.5). One deal per kind per tick is expected (a waiting page can't send another); of two in one
@@ -15,6 +15,8 @@ namespace Pit.Sim.Economy
         public ShopDealAnswer Buy;
         public ShopDealAnswer Sell;
         public ShopDealAnswer Buyback;
+        /// <summary>The forge's dismantle deal (DismantleItemSystem).</summary>
+        public ShopDealAnswer Dismantle;
     }
 
     /// <summary>A deal's outcome: done, or refused with its reason.</summary>

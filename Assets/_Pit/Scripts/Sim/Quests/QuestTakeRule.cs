@@ -1,0 +1,79 @@
+using Pit.Sim.Content;
+using Pit.Sim.Core;
+using Unity.Entities;
+
+namespace Pit.Sim.Quests
+{
+    /// <summary>
+    /// Whether a quest can be taken now, over the quest log's buffers and the config: an unknown quest, one already taken,
+    /// a one-time quest completed before, one whose required quest is not completed, and a full log are refused, in that
+    /// order. TakeQuestSystem and the quests window's read (QuestsReader) ask this one call, so the window offers only
+    /// what the simulation takes. The buffers are read when asked, so a quest added to them since is seen.
+    /// </summary>
+    public readonly struct QuestTakeRule
+    {
+        private readonly DynamicBuffer<ActiveQuest> _active;
+        private readonly DynamicBuffer<CompletedQuest> _completed;
+        private readonly int _maxActive;
+
+        public QuestTakeRule(DynamicBuffer<ActiveQuest> active, DynamicBuffer<CompletedQuest> completed, in SimConfig config)
+        {
+            _active = active;
+            _completed = completed;
+            _maxActive = config.MaxActiveQuests;
+        }
+
+        public QuestTake Check(ContentId questId, ref ContentBlob content)
+        {
+            int questIndex = content.FindQuest(questId);
+            if (questIndex < 0)
+            {
+                return QuestTake.Unknown;
+            }
+
+            ref var quest = ref content.Quests[questIndex];
+            if (IsTaken(questId))
+            {
+                return QuestTake.Taken;
+            }
+
+            if (!quest.IsRepeatable && IsCompleted(questId))
+            {
+                return QuestTake.Completed;
+            }
+
+            if (!quest.RequiredQuestId.IsNone && !IsCompleted(quest.RequiredQuestId))
+            {
+                return QuestTake.NeedsQuest;
+            }
+
+            return _active.Length >= _maxActive ? QuestTake.LogFull : QuestTake.Allowed;
+        }
+
+        public bool IsTaken(ContentId questId)
+        {
+            for (int i = 0; i < _active.Length; i++)
+            {
+                if (_active[i].QuestId == questId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool IsCompleted(ContentId questId)
+        {
+            for (int i = 0; i < _completed.Length; i++)
+            {
+                if (_completed[i].QuestId == questId)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+    }
+}

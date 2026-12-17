@@ -1,7 +1,7 @@
-namespace Pit.UI.Shop
+namespace Pit.UI.Common
 {
-    /// <summary>What adding to a shop list did.</summary>
-    public enum ListAdd
+    /// <summary>What adding to a pick list did.</summary>
+    public enum PickAdd
     {
         Added = 0,
         /// <summary>A new line on a list at its capacity: nothing added.</summary>

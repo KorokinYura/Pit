@@ -140,16 +140,77 @@ namespace Pit.Tests.UI
             }
         }
 
-        /// <summary>The gold is on the top bar since M3c: the header keeps only its two buttons.</summary>
+        /// <summary>
+        /// The gold is on the top bar since M3c; Quests joined Hub and Groups in M5 (decision 32): three buttons where the
+        /// manifest's groupPanel.header puts them, the mark over the Quests button's top right, all within the panel at 960x540.
+        /// </summary>
         [Test]
-        public void Header_HasNoGold_OnlyHubAndGroups()
+        public void Header_HasNoGold_HubGroupsQuests()
         {
-            var header = _stage.View.HubButton.transform.parent;
+            var view = _stage.View;
+            var header = view.HubButton.transform.parent;
+            var block = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["header"]!;
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
+            Canvas.ForceUpdateCanvases();
 
-            Assert.That(_stage.View.GroupsButton.transform.parent, Is.SameAs(header));
-            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EquivalentTo(new[] { _stage.View.HubButton.name, _stage.View.GroupsButton.name }));
-            Assert.That(_stage.View.GetComponentsInChildren<Image>(true).Where(image => image.sprite != null && image.sprite.name == "icon_gold"), Is.Empty);
-            Assert.That(_stage.View.GetComponentsInChildren<TMP_Text>(true).Select(text => text.name), Has.None.EqualTo("Gold"));
+            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EqualTo(new[] { view.HubButton.name, view.GroupsButton.name, view.QuestsButton.name }));
+            var buttons = new[] { view.HubButton, view.GroupsButton, view.QuestsButton };
+            float pitch = (float)block["buttonPitch"]!;
+            var panel = (RectTransform)view.transform;
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var rect = (RectTransform)buttons[i].transform;
+                Assert.That(rect.anchoredPosition, Is.EqualTo(new Vector2((float)block["buttonX"]! + i * pitch, -(float)block["buttonY"]!)), buttons[i].name);
+                Assert.That(Holds(Bounds(panel), Bounds(rect)), Is.True, $"{buttons[i].name} within the panel");
+            }
+
+            Assert.That(view.QuestsButton.image.sprite.name, Is.EqualTo("button_quests"));
+            var mark = block["mark"]!;
+            Assert.That(view.QuestsMark.transform.parent, Is.SameAs(view.QuestsButton.transform));
+            Assert.That(view.QuestsMark.rectTransform.anchoredPosition, Is.EqualTo(new Vector2((float)mark["x"]!, -(float)mark["y"]!)));
+            Assert.That(view.QuestsMark.sprite.name, Is.EqualTo((string)mark["sprite"]!));
+            Assert.That(view.QuestsMark.raycastTarget, Is.False, "decoration");
+            Assert.That(view.GetComponentsInChildren<Image>(true).Where(image => image.sprite != null && image.sprite.name == "icon_gold"), Is.Empty);
+            Assert.That(view.GetComponentsInChildren<TMP_Text>(true).Select(text => text.name), Has.None.EqualTo("Gold"));
+        }
+
+        /// <summary>
+        /// Decision 39: the Quests button's tooltip names J; its mark shows while a taken quest is ready to claim, with the
+        /// window closed (the shared read runs anyway), and is drawn only when that changes.
+        /// </summary>
+        [Test]
+        public void QuestsButton_TooltipNamesKey_MarkWhileAnyReady_WindowClosed_DrawnOnlyOnChange()
+        {
+            _stage.Controls.Start();
+            _stage.Controller.NameKeys();
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            var mark = _stage.View.QuestsMark;
+
+            _stage.Hover(_stage.View.QuestsButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Quests (J)"));
+            Assert.That(_stage.Tooltip.Description.text, Is.EqualTo("Open or close the quests window."));
+            _stage.Leave(_stage.View.QuestsButton);
+            Assert.That(mark.gameObject.activeSelf, Is.False, "nothing ready");
+
+            var hero = _stage.Sim.Hire("hero", "warrior");
+            _stage.Sim.SetLevel(hero, 3);
+            _stage.Sim.TakeQuest("veteran");
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(mark.gameObject.activeSelf, Is.True, "veteran is ready");
+            Assert.That(_stage.Windows.IsOpen(Pit.UI.Windowing.WindowId.Quests), Is.False, "with the window closed");
+
+            // A mark any write would undo.
+            mark.gameObject.SetActive(false);
+            _stage.Sim.Tick();
+            _stage.Refresh();
+            Assert.That(mark.gameObject.activeSelf, Is.False, "unchanged: not drawn again");
+
+            mark.gameObject.SetActive(true);
+            _stage.Sim.TurnInQuest("veteran");
+            _stage.Refresh();
+            Assert.That(mark.gameObject.activeSelf, Is.False, "claimed: nothing ready");
         }
 
         /// <summary>The key comes from the input actions; Hub has none, so its title stays bare.</summary>

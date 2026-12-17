@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
 using Pit.Sim.Economy;
@@ -10,27 +11,35 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// Breaks items from a slot of the shared stash (Yura: items are dismantled only from the stash, never from a
-    /// character) into EconomyRules.CalculateDismantleYield(Price, MaxEnhancementLevel) crystals for the stash; the enhancement level adds
-    /// nothing, so safe enhancement followed by dismantling never makes crystals cheaper. An empty or locked slot, a slot
-    /// that no longer holds the item the request names, an item that can't be enhanced, a yield of 0 or a crystal item
-    /// missing from the content is rejected. The item's instance is destroyed. Requests are applied in slot order, then
-    /// item.
+    /// Breaks a deal's stash slots (Yura: items are dismantled only from the stash, never from a character) into crystals
+    /// for the stash, all lines or none, each for DismantleRule.CrystalsOf its item: the enhancement level adds nothing, so
+    /// safe enhancement followed by dismantling never makes crystals cheaper. Refused with one reason, the first that
+    /// fails: an empty list, a slot listed twice, a slot that no longer holds the line's item and instance, then
+    /// DismantleRule.Check (an item that can't be dismantled, a locked slot). The lines' instances are destroyed; each line
+    /// emits an ItemDismantledEvent. Each deal's answer goes to ShopDealAnswers.Dismantle. Deals are applied in an order
+    /// derived from their lines (slot, item), each seeing what the earlier ones of the tick left in the stash.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(AttachItemInstanceSystem))]
     public partial struct DismantleItemSystem : ISystem
     {
         private EntityQuery _requests;
+        private EntityArchetype _eventArchetype;
 
         [BurstCompile]
         public void OnCreate(ref SystemState state)
         {
-            _requests = SystemAPI.QueryBuilder().WithAll<DismantleItemRequest>().Build();
+            _requests = SystemAPI.QueryBuilder().WithAll<DismantleRequest, DismantleRequestLine>().Build();
             state.RequireForUpdate(_requests);
             state.RequireForUpdate<ContentDatabase>();
             state.RequireForUpdate<EconomyRules>();
             state.RequireForUpdate<SharedStash>();
+            state.RequireForUpdate<ShopDealAnswers>();
+            // An event entity is created with its whole archetype: one structural change instead of three.
+            Span<ComponentType> eventTypes = stackalloc ComponentType[2];
+            eventTypes[0] = ComponentType.ReadWrite<ItemDismantledEvent>();
+            eventTypes[1] = ComponentType.ReadWrite<SimEvent>();
+            _eventArchetype = state.EntityManager.CreateArchetype(eventTypes);
         }
 
         [BurstCompile]
@@ -40,79 +49,167 @@ namespace Pit.Sim.Items
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
             var economy = SystemAPI.GetSingleton<EconomyRules>();
-            var containers = new ItemContainers(
-                SystemAPI.GetBufferLookup<InventorySlot>(),
-                SystemAPI.GetBufferLookup<EquipmentSlot>(true),
-                SystemAPI.GetComponentLookup<SharedStash>(true),
-                SystemAPI.GetComponentLookup<GroupMember>(true),
-                SystemAPI.GetComponentLookup<Group>(true));
-            var stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory };
+            var equipment = SystemAPI.GetBufferLookup<EquipmentSlot>(true);
+            var stashes = SystemAPI.GetComponentLookup<SharedStash>(true);
+            var members = SystemAPI.GetComponentLookup<GroupMember>(true);
+            var groups = SystemAPI.GetComponentLookup<Group>(true);
+            var forge = new Forge
+            {
+                Content = content,
+                CrystalItemId = economy.CrystalItemId,
+                Rule = new DismantleRule(content, economy),
+                // The checks read the stash read-only, so a refused deal leaves its change version as it was.
+                Seen = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(true), equipment, stashes, members, groups),
+                Containers = new ItemContainers(SystemAPI.GetBufferLookup<InventorySlot>(), equipment, stashes, members, groups),
+                Stash = new ItemContainerRef { Owner = SystemAPI.GetSingletonEntity<SharedStash>(), Kind = ContainerKind.Inventory },
+                EventArchetype = _eventArchetype,
+            };
+            ref var answers = ref SystemAPI.GetSingletonRW<ShopDealAnswers>().ValueRW;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
 
-            var requests = OrderRequests();
-            for (int i = 0; i < requests.Length; i++)
+            // In an order that depends only on their content, never on entity indices (guidelines 4.2).
+            var deals = new DealLines<DismantleRequest, DismantleRequestLine>(_requests, SystemAPI.GetBufferLookup<DismantleRequestLine>(true), Allocator.Temp);
+            deals.Sort(new DealOrder { Lines = deals.Lines.AsArray() });
+            for (int i = 0; i < deals.Deals.Length; i++)
             {
-                var request = requests[i].Request;
-                var stack = containers.Get(stash, request.Slot);
-                if (stack.IsEmpty || stack.IsLocked || stack.ItemId != request.ItemId)
+                var deal = deals.Deals[i];
+                var dealLines = deals.LinesOf(deal);
+                if (forge.CanDismantle(dealLines, out var reason))
                 {
-                    rejections.Reject("Only the expected item in an unlocked stash slot can be dismantled.");
-                    continue;
+                    forge.Dismantle(dealLines, commands);
+                    answers.Dismantle.Done(deal.Request.DealId);
                 }
-
-                // Without a crystal item the stash couldn't take the yield, and the item would be lost for nothing.
-                int itemIndex = content.Value.FindItem(stack.ItemId);
-                int crystals = itemIndex < 0 || content.Value.FindItem(economy.CrystalItemId) < 0
-                    ? 0
-                    : economy.CalculateDismantleYield(content.Value.Items[itemIndex].Price, content.Value.Items[itemIndex].MaxEnhancementLevel);
-                if (crystals <= 0)
+                else
                 {
-                    rejections.Reject("This item can't be dismantled.");
-                    continue;
+                    answers.Dismantle.Refuse(deal.Request.DealId, reason);
+                    rejections.Reject(reason);
                 }
-
-                containers.Set(stash, request.Slot, default);
-                if (stack.Instance != Entity.Null)
-                {
-                    commands.DestroyEntity(stack.Instance);
-                }
-
-                crystals = containers.GetInventory(stash, content).TryAdd(economy.CrystalItemId, crystals);
-                var message = commands.CreateEntity();
-                commands.AddComponent(message, new ItemDismantledEvent { ItemId = stack.ItemId, CrystalItemId = economy.CrystalItemId, CrystalCount = crystals });
-                commands.AddComponent<SimEvent>(message);
             }
 
-            requests.Dispose();
+            deals.Dispose();
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
         }
 
-        /// <summary>Requests in an order that depends only on their content, never on entity indices (guidelines 4.2).</summary>
-        private NativeArray<OrderedRequest> OrderRequests()
+        /// <summary>
+        /// By the lines in turn (slot, item; a list that is the start of another first), the deal id last; never the
+        /// instance entity, whose index is not content.
+        /// </summary>
+        private struct DealOrder : IComparer<Deal<DismantleRequest>>
         {
-            var requests = _requests.ToComponentDataArray<DismantleItemRequest>(Allocator.Temp);
-            var ordered = new NativeArray<OrderedRequest>(requests.Length, Allocator.Temp);
-            for (int i = 0; i < requests.Length; i++)
-            {
-                ordered[i] = new OrderedRequest { Request = requests[i] };
-            }
+            public NativeArray<DismantleRequestLine> Lines;
 
-            requests.Dispose();
-            ordered.Sort();
-            return ordered;
+            public int Compare(Deal<DismantleRequest> x, Deal<DismantleRequest> y)
+            {
+                int order = 0;
+                for (int i = 0; order == 0 && i < x.Length && i < y.Length; i++)
+                {
+                    var a = Lines[x.Start + i];
+                    var b = Lines[y.Start + i];
+                    order = a.Slot.CompareTo(b.Slot);
+                    if (order == 0)
+                    {
+                        order = a.ItemId.Value.CompareTo(b.ItemId.Value);
+                    }
+                }
+
+                if (order == 0)
+                {
+                    order = x.Length.CompareTo(y.Length);
+                }
+
+                return order != 0 ? order : x.Request.DealId.CompareTo(y.Request.DealId);
+            }
         }
 
-        private struct OrderedRequest : IComparable<OrderedRequest>
+        /// <summary>What a dismantle deal checks and changes.</summary>
+        private struct Forge
         {
-            public DismantleItemRequest Request;
+            public BlobAssetReference<ContentBlob> Content;
+            public ContentId CrystalItemId;
+            public DismantleRule Rule;
+            /// <summary>The containers read-only, for the checks.</summary>
+            public ItemContainers Seen;
+            public ItemContainers Containers;
+            public ItemContainerRef Stash;
+            public EntityArchetype EventArchetype;
 
-            public int CompareTo(OrderedRequest other)
+            public bool CanDismantle(NativeArray<DismantleRequestLine> lines, out FixedString128Bytes reason)
             {
-                int order = Request.Slot.CompareTo(other.Request.Slot);
-                return order != 0 ? order : Request.ItemId.Value.CompareTo(other.Request.ItemId.Value);
+                reason = default;
+                if (lines.Length == 0)
+                {
+                    reason = ShopRefusals.Empty;
+                    return false;
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    for (int j = i + 1; j < lines.Length; j++)
+                    {
+                        if (lines[i].Slot == lines[j].Slot)
+                        {
+                            reason = ShopRefusals.SlotTwice;
+                            return false;
+                        }
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    var slot = Seen.Get(Stash, line.Slot);
+                    if (slot.IsEmpty || slot.ItemId != line.ItemId || slot.Instance != line.Instance)
+                    {
+                        reason = ItemRefusals.SlotChanged;
+                        return false;
+                    }
+                }
+
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var check = Rule.Check(Seen.Get(Stash, lines[i].Slot));
+                    if (check == DismantleCheck.NotDismantlable)
+                    {
+                        reason = ItemRefusals.NotDismantlable;
+                        return false;
+                    }
+
+                    if (check == DismantleCheck.Locked)
+                    {
+                        reason = ItemRefusals.Locked;
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            /// <summary>
+            /// Empties every line's slot and destroys its instance, then adds all the crystals at once, after
+            /// <see cref="CanDismantle"/> passed (the stash is unlimited, so they all fit).
+            /// </summary>
+            public void Dismantle(NativeArray<DismantleRequestLine> lines, EntityCommandBuffer commands)
+            {
+                int total = 0;
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    var line = lines[i];
+                    int crystals = Rule.CrystalsOf(line.ItemId);
+                    total += crystals;
+                    Containers.Set(Stash, line.Slot, default);
+                    if (line.Instance != Entity.Null)
+                    {
+                        commands.DestroyEntity(line.Instance);
+                    }
+
+                    var message = commands.CreateEntity(EventArchetype);
+                    commands.SetComponent(message, new ItemDismantledEvent { ItemId = line.ItemId, CrystalItemId = CrystalItemId, CrystalCount = crystals });
+                }
+
+                Containers.GetInventory(Stash, Content).TryAdd(CrystalItemId, total);
             }
         }
     }

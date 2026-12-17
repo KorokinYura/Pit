@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27a07e22c89628d4190b58c58c183bc2, type: 3}
   m_Name: king_slayer
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.QuestAsset
+  DisplayName: King slayer
+  Description: The rats answer to a king. Find the beast and end its reign.
   Objectives:
   - Kind: 0
     Enemy: {fileID: 11400000, guid: 0d1672623cd773b4ab6c062b2f41eeca, type: 2}

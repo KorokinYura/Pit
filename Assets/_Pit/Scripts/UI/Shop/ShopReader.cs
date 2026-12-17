@@ -55,7 +55,7 @@ namespace Pit.UI.Shop
         {
             var snapshot = Snapshot.Value;
             bool isChanged = false;
-            if (_economy.TryGetSingleton<EconomyRules>(out var rules) && !IsSame(rules, snapshot.Rules))
+            if (_economy.TryGetSingleton<EconomyRules>(out var rules) && !rules.Equals(snapshot.Rules))
             {
                 snapshot.Rules = rules;
                 isChanged = true;
@@ -74,17 +74,6 @@ namespace Pit.UI.Shop
             {
                 Snapshot.Set(snapshot);
             }
-        }
-
-        /// <summary>
-        /// Every field of the rules, so whatever a price formula reads is drawn anew when it changes (a test changes each
-        /// field). No boxing, which the struct's own Equals would do.
-        /// </summary>
-        private bool IsSame(in EconomyRules a, in EconomyRules b)
-        {
-            return a.StartingGold == b.StartingGold && a.HireCost == b.HireCost && a.FreeHires == b.FreeHires
-                && a.SellPricePercent == b.SellPricePercent && a.CrystalItemId == b.CrystalItemId
-                && a.CrystalValue == b.CrystalValue && a.BuybackCapacity == b.BuybackCapacity;
         }
 
         /// <summary>The deals' kept answers into the snapshot, every frame: one read, no new version (a page compares deal ids).</summary>
