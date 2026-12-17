@@ -3715,6 +3715,46 @@
       "note": "11x11: a taken quest ready to claim, at a quest row's right and at button_quests' top right (groupPanel.header.mark)"
     },
     {
+      "name": "reward_gold",
+      "file": "UI/reward_gold.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32: the gold's reward row icon in the quests window (a pile of coins), on slot_back in colors.emptySlot as an item's"
+    },
+    {
+      "name": "reward_characters",
+      "file": "UI/reward_characters.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32: the character slots' reward row icon (a figure and a gold +)"
+    },
+    {
       "name": "slot_big",
       "file": "UI/slot_big.png",
       "size": [
@@ -3778,8 +3818,8 @@
       "name": "count_up",
       "file": "UI/count_up.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3792,14 +3832,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's upper spinner half (normal); +1 to the count"
+      "note": "16x16, Simple: the count's +1, right of the field (normal)"
     },
     {
       "name": "count_up_hover",
       "file": "UI/count_up_hover.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3812,14 +3852,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's upper spinner half (hover); +1 to the count"
+      "note": "16x16, Simple: the count's +1, right of the field (hover)"
     },
     {
       "name": "count_up_pressed",
       "file": "UI/count_up_pressed.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3832,14 +3872,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's upper spinner half (pressed); +1 to the count"
+      "note": "16x16, Simple: the count's +1, right of the field (pressed)"
     },
     {
       "name": "count_up_disabled",
       "file": "UI/count_up_disabled.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3852,14 +3892,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's upper spinner half (disabled); +1 to the count"
+      "note": "16x16, Simple: the count's +1, right of the field (disabled)"
     },
     {
       "name": "count_down",
       "file": "UI/count_down.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3872,14 +3912,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's lower spinner half (normal); -1 to the count"
+      "note": "16x16, Simple: the count's -1, left of the field (normal)"
     },
     {
       "name": "count_down_hover",
       "file": "UI/count_down_hover.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3892,14 +3932,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's lower spinner half (hover); -1 to the count"
+      "note": "16x16, Simple: the count's -1, left of the field (hover)"
     },
     {
       "name": "count_down_pressed",
       "file": "UI/count_down_pressed.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3912,14 +3952,14 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's lower spinner half (pressed); -1 to the count"
+      "note": "16x16, Simple: the count's -1, left of the field (pressed)"
     },
     {
       "name": "count_down_disabled",
       "file": "UI/count_down_disabled.png",
       "size": [
-        14,
-        8
+        16,
+        16
       ],
       "pivot": [
         0.5,
@@ -3932,7 +3972,7 @@
         "top": 0
       },
       "imageType": "Simple",
-      "note": "14x8, Simple: the count field's lower spinner half (disabled); -1 to the count"
+      "note": "16x16, Simple: the count's -1, left of the field (disabled)"
     }
   ],
   "slot": {
@@ -5175,14 +5215,14 @@
   },
   "confirm": {
     "w": 200,
-    "h": 80,
+    "h": 92,
     "coords": "x and y in the content rect (window.content), w and h of the whole window",
     "sprite": "window",
     "question": {
       "y": 4,
       "lineH": 12,
-      "lines": 2,
-      "note": "centered, wrapped; the title band names the action"
+      "lines": 3,
+      "note": "centered, wrapped; the title band names the action; three lines since v16 (M5: the Dismantle question with its enhanced-items sentence), the dialog 12 px taller"
     },
     "buttons": {
       "labels": [
@@ -5245,12 +5285,13 @@
       "x": 4,
       "y": 19,
       "w": 150,
-      "h": 231,
+      "h": 224,
       "sprite": "panel",
+      "rows": 11,
       "row": {
         "x": 2,
         "y": 2,
-        "w": 136,
+        "w": 134,
         "h": 18,
         "pitch": 20,
         "sprites": [
@@ -5263,20 +5304,21 @@
           "h": 18,
           "color": "text",
           "chosen": "title",
-          "ready": "success"
+          "ready": "success",
+          "right": 18,
+          "note": "cut with an ellipsis 18 px short of the row's right (the mark's room), whole in a FullNameTip"
         },
         "mark": {
-          "x": 121,
+          "x": 120,
           "y": 3,
           "sprite": "quest_ready"
         }
       },
-      "rows": 11,
       "scrollBar": {
         "x": 137,
         "y": 2,
         "w": 12,
-        "h": 227
+        "h": 220
       },
       "empty": {
         "x": 0,
@@ -5296,52 +5338,106 @@
       "x": 158,
       "y": 19,
       "w": 260,
-      "h": 231,
+      "h": 224,
       "sprite": "panel",
-      "inset": 6,
-      "step": 12,
-      "name": {
+      "scroll": {
         "x": 6,
-        "y": 4,
-        "h": 12,
-        "color": "title"
+        "y": 6,
+        "w": 234,
+        "h": 168,
+        "step": 12,
+        "scrollBar": {
+          "x": 242,
+          "y": 6,
+          "w": 12,
+          "h": 168
+        },
+        "note": "the scrolled column (PixelScroll, Step = step): every part sits on whole 12 px lines from its top, so each stop shows whole lines and whole reward rows; the scroll bar only while the column is longer than h"
       },
-      "repeatable": {
-        "right": 6,
-        "y": 4,
-        "h": 12,
-        "color": "hotkey",
-        "text": "Repeatable"
-      },
-      "description": {
-        "y": 20,
-        "lineH": 12,
-        "color": "text"
-      },
-      "headers": {
-        "color": "hotkey",
-        "objectives": "Objectives",
-        "reward": "Reward"
-      },
-      "objective": {
-        "indent": 4,
-        "lineH": 12,
-        "color": "text",
-        "met": "success"
-      },
-      "reward": {
+      "column": [
+        {
+          "part": "name",
+          "lines": 1,
+          "color": "title",
+          "note": "line 0; cut with an ellipsis before 'Repeatable' (w - width(Repeatable) - 8)"
+        },
+        {
+          "part": "repeatable",
+          "text": "Repeatable",
+          "color": "hotkey",
+          "align": "right",
+          "note": "on line 0, right aligned; only a repeatable quest"
+        },
+        {
+          "part": "description",
+          "lines": "as wrapped",
+          "color": "text",
+          "note": "from line 1, wrapped to w, no markup (noparse)"
+        },
+        {
+          "part": "gap",
+          "lines": 1
+        },
+        {
+          "part": "objectivesHeader",
+          "lines": 1,
+          "text": "Objectives",
+          "color": "hotkey"
+        },
+        {
+          "part": "objectives",
+          "lines": "one each",
+          "indent": 4,
+          "color": "text",
+          "met": "success",
+          "note": "cut with an ellipsis, the whole line in its tooltip"
+        },
+        {
+          "part": "gap",
+          "lines": 1
+        },
+        {
+          "part": "rewardHeader",
+          "lines": 1,
+          "text": "Reward",
+          "color": "hotkey"
+        },
+        {
+          "part": "rewards",
+          "lines": "3 per row",
+          "note": "Yura 2026-12-17, 11:39 (his reference): one row per reward, each 36 px (3 lines) as rewardRow; the gold first, then the items in the quest's order, then the character slots"
+        }
+      ],
+      "rewardRow": {
         "h": 36,
-        "gap": 10,
-        "slotPitch": 40,
-        "gold": "icon_gold",
-        "slots": "icon_characters"
-      },
-      "note": "from the top: the name (and 'Repeatable' right aligned), the description wrapped, then 'Objectives' and its lines, then 'Reward' and its 36 px row (the gold, item slots, '+N character slots'); the objective lines and the reward row on multiples of step, so the details scroll (PixelScroll, Step = step) by whole lines; its scroll bar at its right edge only while longer"
+        "w": 234,
+        "sprite": "row",
+        "slot": {
+          "x": 0,
+          "y": 0,
+          "note": "the bag's slot; the item's icon, tooltip and card (no padlock); gold and character slots: slot_back in colors.emptySlot with reward_gold / reward_characters"
+        },
+        "name": {
+          "x": 42,
+          "y": 4,
+          "h": 12,
+          "color": "text",
+          "note": "the item's name in its rarity's text color; 'Gold'; 'Character slots'; cut with an ellipsis"
+        },
+        "amount": {
+          "x": 42,
+          "y": 18,
+          "h": 12,
+          "color": "digits",
+          "widest": "99,999,999",
+          "note": "the gold grouped (NumberText.AppendAmount); an item's count; '+N' character slots"
+        }
+      }
     },
     "buttons": {
       "w": 72,
       "h": 18,
-      "y": 207,
+      "y": 200,
       "right": 6,
       "gap": 6,
       "taken": [
@@ -5361,7 +5457,7 @@
     },
     "message": {
       "x": 6,
-      "y": 191,
+      "y": 184,
       "w": 248,
       "h": 12,
       "color": "warning",
@@ -5428,13 +5524,13 @@
         "x": 4,
         "y": 63,
         "w": 172,
-        "h": 310,
+        "h": 290,
         "sprite": "panel",
         "rows": 11,
         "row": {
           "x": 2,
           "y": 2,
-          "w": 158,
+          "w": 156,
           "h": 24,
           "pitch": 26,
           "sprites": [
@@ -5461,7 +5557,7 @@
           "x": 159,
           "y": 2,
           "w": 12,
-          "h": 306
+          "h": 286
         },
         "empty": {
           "x": 0,
@@ -5570,7 +5666,8 @@
           "enough": "success",
           "short": "warning",
           "format": "x<need> (<have>)",
-          "widest": "x99,999,999 (99,999,999)"
+          "widest": "x99,900 (99,999,999)",
+          "note": "need up to an ingredient's count x UiConfig.CraftCountMax; have through NumberText.AppendAmount; the sign is the letter x (the font's), as everywhere in the UI"
         },
         "note": "RecipeBlob.MaxIngredients boxes (6), two columns; an unused box drawn plain; the name cut with an ellipsis first, the amounts never"
       },
@@ -5582,8 +5679,16 @@
           "text": "Count",
           "color": "text"
         },
-        "field": {
+        "down": {
           "x": 228,
+          "y": 315,
+          "w": 16,
+          "h": 16,
+          "sprite": "count_down",
+          "note": "-1; left of the field"
+        },
+        "field": {
+          "x": 246,
           "y": 315,
           "w": 44,
           "h": 16,
@@ -5592,27 +5697,26 @@
             "text_field_focus"
           ],
           "align": "center",
-          "color": "digits"
+          "color": "digits",
+          "widest": "999"
         },
         "up": {
-          "x": 275,
+          "x": 292,
           "y": 315,
-          "sprite": "count_up"
-        },
-        "down": {
-          "x": 275,
-          "y": 323,
-          "sprite": "count_down"
+          "w": 16,
+          "h": 16,
+          "sprite": "count_up",
+          "note": "+1; right of the field"
         },
         "max": {
-          "x": 294,
+          "x": 312,
           "y": 315,
           "w": 44,
           "h": 16,
           "label": "Max"
         },
         "reset": {
-          "x": 342,
+          "x": 360,
           "y": 315,
           "w": 52,
           "h": 16,
@@ -5732,7 +5836,7 @@
           "widest": "99,999,999"
         },
         "icon": {
-          "right": 14,
+          "x": 156,
           "y": 1,
           "w": 12,
           "h": 12,
@@ -5752,14 +5856,28 @@
         "y": 353,
         "w": 96,
         "h": 20,
-        "label": "Dismantle"
+        "label": "Dismantle",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "asks first (confirm), then sends the list as one deal; off while the list is empty or waiting, its reason in the tooltip"
       },
       "reset": {
         "x": 434,
         "y": 353,
         "w": 64,
         "h": 20,
-        "label": "Reset"
+        "label": "Reset",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "note": "decision 42 [builder]: clears the list; off while it is empty or waiting, as shop.reset"
       }
     }
   },
