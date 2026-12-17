@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Text;
 using Pit.ContentAssets;
 using Pit.Sim.Content;
+using Unity.Collections;
 using UnityEngine;
 
 namespace Pit.Presentation
@@ -11,7 +13,7 @@ namespace Pit.Presentation
     /// Finds the content asset behind a ContentId (its key is the asset's name), for looks, maps and the interface's
     /// names, descriptions, icons, colors (a skill's role, an item's rarity, a debuff's frame) and a skill's category only: rules read the content blob. Built once from the game's one catalog;
     /// each kind has its own lookup; the hub's villagers and shop are listed, and the quests and recipes in the catalog's order. The one appearance asset's hairstyles, beards and skin tones are found by the ContentId
-    /// of their keys.
+    /// of their keys, with their display names, and its name lists are kept usable for the character editor.
     /// </summary>
     public sealed class ContentAssetIndex
     {
@@ -30,6 +32,8 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
         private readonly List<VillagerAsset> _hubVillagers = new List<VillagerAsset>();
+        private readonly List<string> _maleNames = new List<string>();
+        private readonly List<string> _femaleNames = new List<string>();
         // What is shown for each nameless item, skill, effect, location, class, quest and enemy, once warned about; kept because reading an asset's name allocates.
         private readonly Dictionary<ContentId, string> _itemFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _skillFallbackNames = new Dictionary<ContentId, string>();
@@ -38,6 +42,9 @@ namespace Pit.Presentation
         private readonly Dictionary<ContentId, string> _classFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _questFallbackNames = new Dictionary<ContentId, string>();
         private readonly Dictionary<ContentId, string> _enemyFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _hairstyleFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _beardFallbackNames = new Dictionary<ContentId, string>();
+        private readonly Dictionary<ContentId, string> _skinToneFallbackNames = new Dictionary<ContentId, string>();
 
         /// <summary>
         /// Throws on an empty catalog entry, on two assets of one kind with the same id, on a second appearance asset and
@@ -197,6 +204,36 @@ namespace Pit.Presentation
             return NameOf(id, effect != null ? effect.DisplayName : null, effect, _effectFallbackNames, "effect");
         }
 
+        /// <summary>The hairstyle's display name; without one its key, for an unknown id the id, with one warning per hairstyle.</summary>
+        public string HairstyleName(ContentId id)
+        {
+            _hairstyles.TryGetValue(id, out var option);
+            return OptionNameOf(id, option?.DisplayName, option?.Key, _hairstyleFallbackNames, "hairstyle");
+        }
+
+        /// <summary>The beard's display name; without one its key, for an unknown id the id, with one warning per beard.</summary>
+        public string BeardName(ContentId id)
+        {
+            _beards.TryGetValue(id, out var option);
+            return OptionNameOf(id, option?.DisplayName, option?.Key, _beardFallbackNames, "beard");
+        }
+
+        /// <summary>The skin tone's display name; without one its key, for an unknown id the id, with one warning per skin tone.</summary>
+        public string SkinToneName(ContentId id)
+        {
+            _skinTones.TryGetValue(id, out var tone);
+            return OptionNameOf(id, tone?.DisplayName, tone?.Key, _skinToneFallbackNames, "skin tone");
+        }
+
+        /// <summary>
+        /// The appearance asset's male names a new character's name is drawn from, trimmed, in the asset's order; a blank one
+        /// or one longer than a character's name holds (FixedString64Bytes) is left out. Empty without an appearance asset.
+        /// </summary>
+        public IReadOnlyList<string> MaleNames => _maleNames;
+
+        /// <summary>The female names, as <see cref="MaleNames"/>.</summary>
+        public IReadOnlyList<string> FemaleNames => _femaleNames;
+
         /// <summary>The item's one-line description; empty for an item without one or an unknown id.</summary>
         public string ItemDescription(ContentId id) => TryGetItem(id, out var item) ? item.Description : "";
 
@@ -230,6 +267,53 @@ namespace Pit.Presentation
             }
 
             return fallback;
+        }
+
+        /// <summary>An appearance option's name: as <see cref="NameOf"/>, the key coming from the option, not an asset.</summary>
+        private string OptionNameOf(ContentId id, string? displayName, string? key, Dictionary<ContentId, string> fallbackNames, string kind)
+        {
+            if (displayName != null && !string.IsNullOrWhiteSpace(displayName))
+            {
+                return displayName;
+            }
+
+            if (!fallbackNames.TryGetValue(id, out var fallback))
+            {
+                fallback = key ?? id.ToString();
+                fallbackNames.Add(id, fallback);
+                Debug.LogWarning($"No display name for {kind} '{fallback}' in the content catalog; the interface shows that instead.");
+            }
+
+            return fallback;
+        }
+
+        /// <summary>The usable names of both lists (<see cref="MaleNames"/>); one warning naming the asset for those left out.</summary>
+        private void AddNames(AppearanceAsset appearance)
+        {
+            int skipped = AddUsable(_maleNames, appearance.MaleNames) + AddUsable(_femaleNames, appearance.FemaleNames);
+            if (skipped > 0)
+            {
+                Debug.LogWarning($"Appearance '{appearance.name}': {skipped} name(s) blank or longer than {FixedString64Bytes.UTF8MaxLengthInBytes} bytes are left out of the character editor.");
+            }
+        }
+
+        /// <summary>Adds the usable names, trimmed; returns how many were left out.</summary>
+        private int AddUsable(List<string> usable, List<string> listed)
+        {
+            int skipped = 0;
+            foreach (var name in listed)
+            {
+                string trimmed = name?.Trim() ?? "";
+                if (trimmed.Length == 0 || Encoding.UTF8.GetByteCount(trimmed) > FixedString64Bytes.UTF8MaxLengthInBytes)
+                {
+                    skipped++;
+                    continue;
+                }
+
+                usable.Add(trimmed);
+            }
+
+            return skipped;
         }
 
         /// <summary>The hub's villagers; another location's list is refused when the catalog is baked, so it is not read.</summary>
@@ -274,6 +358,7 @@ namespace Pit.Presentation
             AddKeyed(_hairstyles, appearance.Hairstyles, option => option.Key, "hairstyle");
             AddKeyed(_beards, appearance.Beards, option => option.Key, "beard");
             AddKeyed(_skinTones, appearance.SkinTones, tone => tone.Key, "skin tone");
+            AddNames(appearance);
         }
 
         /// <summary>Each entry by the id of its key; throws on two entries of one kind with the same id.</summary>

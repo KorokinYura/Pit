@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using Pit.Sim.Content;
 using Pit.Sim.Navigation;
+using Pit.Tests.Support;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -499,7 +500,7 @@ namespace Pit.Tests.Navigation
                 location.BlockedCells.Add(new int2(cell.x, cell.y));
             }
 
-            var definitions = new ContentDefinitions();
+            var definitions = new TestContent().CreateStarterOnly();
             definitions.Locations.Add(location);
             var blob = new ContentBlobBuilder().Build(definitions);
             _blobs.Add(blob);

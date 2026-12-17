@@ -100,6 +100,65 @@ namespace Pit.Tests.Roster
             var hero = sim.Hire("a", "wizard");
             Assert.That(hero, Is.EqualTo(Entity.Null));
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.UnknownClass));
+        }
+
+        /// <summary>Decision 48: a hire needs a name; the name is checked first, so an unknown class says the name's words.</summary>
+        [TestCase("")]
+        [TestCase("   ")]
+        public void Hire_EmptyOrSpacesName_Refused_BeforeTheOtherChecks(string name)
+        {
+            using var sim = new SimTestWorld();
+            sim.Tick();
+            long gold = sim.Gold;
+
+            sim.Queue(new HireCharacterRequest { Name = name, ClassId = new ContentId("wizard") });
+            sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(0));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.NoName));
+            Assert.That(sim.Gold, Is.EqualTo(gold));
+
+            Assert.That(sim.Hire(name, "warrior"), Is.EqualTo(Entity.Null), "a known class does not let it through");
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.NoName));
+        }
+
+        /// <summary>The name is kept without the spaces around it.</summary>
+        [Test]
+        public void Hire_NameWithSpaces_KeptTrimmed()
+        {
+            using var sim = new SimTestWorld();
+
+            sim.Hire("  Ann ", "warrior");
+
+            var hero = sim.FindCharacter("Ann");
+            Assert.That(hero, Is.Not.EqualTo(Entity.Null));
+        }
+
+        /// <summary>Two hires in one tick: the second is checked with the gold the first spent and is refused.</summary>
+        [Test]
+        public void Hire_TwoSameTick_SecondRefusedOnGoldTheFirstSpent()
+        {
+            using var sim = new SimTestWorld();
+            var economy = sim.GetSingleton<EconomyRules>();
+            economy.HireCost = 1000;
+            economy.FreeHires = 1;
+            sim.SetSingleton(economy);
+            sim.Hire("a", "warrior");
+            sim.Gold = 1500;
+            var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_tail"), Skin = new ContentId("skin_dark") };
+
+            sim.Queue(new HireCharacterRequest { Name = "c", ClassId = new ContentId("warrior") });
+            sim.Queue(new HireCharacterRequest { Name = "b", ClassId = new ContentId("warrior"), IsLookChosen = true, Look = look });
+            sim.Tick();
+
+            Assert.That(sim.FindCharacter("b"), Is.Not.EqualTo(Entity.Null), "first by name");
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("b")), Is.EqualTo(look));
+            Assert.That(sim.FindCharacter("c"), Is.EqualTo(Entity.Null));
+            Assert.That(sim.Gold, Is.EqualTo(500));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.NoGold));
         }
 
         [Test]

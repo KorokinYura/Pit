@@ -208,9 +208,10 @@ namespace Pit.UI
         public int ShopListCapacity = 100;
 
         [Header("Groups window")]
-        [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
+        [Tooltip("A group's or a character's name in characters (the shop's Into field fits that many); the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]
-        public int GroupNameMaxLength;
+        [FormerlySerializedAs("GroupNameMaxLength")]
+        public int NameMaxLength;
 
         /// <summary>A building's name; empty for one without (a test checks every kind has one).</summary>
         public string NameOf(BuildingKind building)

@@ -45,7 +45,7 @@ namespace Pit.Tests.Economy
             var second = sim.Hire("b", "warrior");
 
             Assert.That(second, Is.EqualTo(Entity.Null));
-            Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(RosterRefusals.NoGold));
             Assert.That(sim.Gold, Is.EqualTo(999));
         }
 
@@ -75,7 +75,7 @@ namespace Pit.Tests.Economy
 
             Assert.That(sim.FindCharacter("a"), Is.Not.EqualTo(Entity.Null));
             Assert.That(sim.FindCharacter("b"), Is.EqualTo(Entity.Null));
-            Assert.That(RejectionReason(sim), Is.EqualTo("Not enough gold."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(RosterRefusals.NoGold));
             Assert.That(sim.Gold, Is.EqualTo(0));
         }
 
@@ -119,7 +119,7 @@ namespace Pit.Tests.Economy
             using var sim = new SimTestWorld();
 
             Assert.That(sim.Hire("a", "cleric"), Is.EqualTo(Entity.Null));
-            Assert.That(RejectionReason(sim), Is.EqualTo("Only a starter class can be the first character."));
+            Assert.That(RejectionReason(sim), Is.EqualTo(RosterRefusals.NotStarter));
 
             Assert.That(sim.Hire("b", "warrior"), Is.Not.EqualTo(Entity.Null));
             Assert.That(sim.Hire("c", "cleric"), Is.Not.EqualTo(Entity.Null));

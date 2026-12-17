@@ -163,6 +163,83 @@ namespace Pit.Tests.Content
             Assert.That(blob.Value.Appearance.Roll(5), Is.EqualTo(default(Pit.Sim.Roster.Appearance)));
         }
 
+        /// <summary>Decision 50: the body and the beard are drawn by the content's odds (NextInt(1000) &lt; permille).</summary>
+        [Test]
+        public void Roll_ByPermille_ZeroNeverFemale_ThousandAlways_BeardOnlyMale()
+        {
+            var never = new TestContent().Create();
+            never.Appearance!.FemaleChancePermille = 0;
+            never.Appearance!.BeardChancePermille = 0;
+            var always = new TestContent().Create();
+            always.Appearance!.FemaleChancePermille = 1000;
+            always.Appearance!.BeardChancePermille = 1000;
+            var bearded = new TestContent().Create();
+            bearded.Appearance!.FemaleChancePermille = 0;
+            bearded.Appearance!.BeardChancePermille = 1000;
+            using var neverBlob = new ContentBlobBuilder().Build(never);
+            using var alwaysBlob = new ContentBlobBuilder().Build(always);
+            using var beardedBlob = new ContentBlobBuilder().Build(bearded);
+            using var evenBlob = new ContentBlobBuilder().Build(new TestContent().Create());
+
+            int women = 0, beards = 0;
+            for (uint seed = 0; seed < 200; seed++)
+            {
+                var plain = neverBlob.Value.Appearance.Roll(seed);
+                Assert.That((plain.Body, plain.Beard.IsNone), Is.EqualTo((Pit.Sim.Roster.BodyType.Male, true)), "0: never female, never a beard");
+                var woman = alwaysBlob.Value.Appearance.Roll(seed);
+                Assert.That((woman.Body, woman.Beard.IsNone), Is.EqualTo((Pit.Sim.Roster.BodyType.Female, true)), "1000: always female, so never a beard");
+                var man = beardedBlob.Value.Appearance.Roll(seed);
+                Assert.That((man.Body, man.Beard.IsNone), Is.EqualTo((Pit.Sim.Roster.BodyType.Male, false)), "a male body with 1000: always a beard");
+                var even = evenBlob.Value.Appearance.Roll(seed);
+                women += even.Body == Pit.Sim.Roster.BodyType.Female ? 1 : 0;
+                beards += even.Beard.IsNone ? 0 : 1;
+                Assert.That(even.Body == Pit.Sim.Roster.BodyType.Female && !even.Beard.IsNone, Is.False, "a beard only on a male body");
+            }
+
+            Assert.That(women, Is.InRange(70, 130), "500: about half female");
+            Assert.That(beards, Is.InRange(25, 75), "500: about half of the men bearded");
+        }
+
+        [TestCase(-1, 500)]
+        [TestCase(1001, 500)]
+        [TestCase(500, -1)]
+        [TestCase(500, 1001)]
+        public void Appearance_PermilleOutOfRange_Refused_NamesAsset(int female, int beard)
+        {
+            var definitions = new TestContent().Create();
+            definitions.Appearance!.FemaleChancePermille = female;
+            definitions.Appearance!.BeardChancePermille = beard;
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.TypeOf<ArgumentOutOfRangeException>().With.Message.Contains("'appearance'").And.Message.Contains(female != 500 ? "FemaleChancePermille" : "BeardChancePermille"));
+        }
+
+        /// <summary>Content without appearance (most test content) and a definition left at its defaults keep today's even odds.</summary>
+        [Test]
+        public void Appearance_NoDefinition_TodaysOdds()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Appearance = null;
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            using var defaults = new ContentBlobBuilder().Build(new TestContent().Create());
+
+            Assert.That(blob.Value.Appearance.FemaleChancePermille, Is.EqualTo(500));
+            Assert.That(blob.Value.Appearance.BeardChancePermille, Is.EqualTo(500));
+            Assert.That(defaults.Value.Appearance.FemaleChancePermille, Is.EqualTo(500), "AppearanceDefinition's default");
+            Assert.That(defaults.Value.Appearance.BeardChancePermille, Is.EqualTo(500));
+        }
+
+        /// <summary>Decision 52: a new game hires its first character of a starter class, so the build needs one.</summary>
+        [Test]
+        public void Catalog_NoStarterClass_Refused()
+        {
+            var definitions = new TestContent().Create();
+            definitions.Classes.ForEach(characterClass => characterClass.IsStarter = false);
+            var empty = new ContentDefinitions();
+
+            Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("starter class"));
+            Assert.That(() => new ContentBlobBuilder().Build(empty), Throws.ArgumentException.With.Message.Contains("starter class"), "no class at all");
+        }
+
         /// <summary>The shipped options match the art already drawn; keys are never renamed (saves keep their ids).</summary>
         [Test]
         public void ShippedAppearance_KeysInShippedOrder()

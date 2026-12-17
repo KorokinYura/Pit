@@ -22,6 +22,11 @@ namespace Pit.Commands
             _writer.Write(new HireCharacterRequest { Name = name, ClassId = classId });
         }
 
+        public void Hire(FixedString64Bytes name, ContentId classId, in Appearance look)
+        {
+            _writer.Write(new HireCharacterRequest { Name = name, ClassId = classId, IsLookChosen = true, Look = look });
+        }
+
         public void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name)
         {
             var members = new List<CreateGroupRequestMember>(characters.Count);

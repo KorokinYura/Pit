@@ -48,19 +48,19 @@ namespace Pit.Sim.Roster
                 var request = requests[i].Request;
                 if (!characters.HasComponent(request.Character) || !appearances.HasComponent(request.Character))
                 {
-                    rejections.Reject("Only a character has a look.");
+                    rejections.Reject(RosterRefusals.NotACharacter);
                     continue;
                 }
 
                 if (changed.Contains(request.Character))
                 {
-                    rejections.Reject("The character's look was already changed this tick.");
+                    rejections.Reject(RosterRefusals.LookTwice);
                     continue;
                 }
 
                 if (!content.Value.Appearance.IsValid(request.Value))
                 {
-                    rejections.Reject("No such look: an unknown option, or a beard on a female body.");
+                    rejections.Reject(RosterRefusals.UnknownLook);
                     continue;
                 }
 
@@ -103,22 +103,7 @@ namespace Pit.Sim.Roster
             public int CompareTo(OrderedRequest other)
             {
                 int order = CharacterId.CompareTo(other.CharacterId);
-                if (order == 0)
-                {
-                    order = ((byte)Request.Value.Body).CompareTo((byte)other.Request.Value.Body);
-                }
-
-                if (order == 0)
-                {
-                    order = Request.Value.Hair.Value.CompareTo(other.Request.Value.Hair.Value);
-                }
-
-                if (order == 0)
-                {
-                    order = Request.Value.Beard.Value.CompareTo(other.Request.Value.Beard.Value);
-                }
-
-                return order != 0 ? order : Request.Value.Skin.Value.CompareTo(other.Request.Value.Skin.Value);
+                return order != 0 ? order : Request.Value.CompareTo(other.Request.Value);
             }
         }
     }

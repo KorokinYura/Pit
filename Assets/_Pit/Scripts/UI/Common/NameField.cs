@@ -35,7 +35,7 @@ namespace Pit.UI.Common
         /// <summary>Once, before it is shown.</summary>
         public void Attach(UiConfig config)
         {
-            _maxLength = config.GroupNameMaxLength;
+            _maxLength = config.NameMaxLength;
             Field.characterLimit = _maxLength;
             Field.textComponent.color = config.TextColor;
             Field.customCaretColor = true;

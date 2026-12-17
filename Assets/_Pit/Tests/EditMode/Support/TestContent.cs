@@ -25,6 +25,25 @@ namespace Pit.Tests.Support
             return content;
         }
 
+        /// <summary>
+        /// Content with only a starter class (the warrior's stats, its basic attack and nothing else) for a test that adds
+        /// its own definitions: the build refuses content without a starter class.
+        /// </summary>
+        public ContentDefinitions CreateStarterOnly()
+        {
+            var content = new ContentDefinitions();
+            content.Skills.Add(Slash());
+            content.Classes.Add(new ClassDefinition
+            {
+                Key = "warrior",
+                IsStarter = true,
+                BodyRadius = UnitRadius,
+                BaseStats = WarriorStats(),
+                BasicAttackSkill = "slash",
+            });
+            return content;
+        }
+
         /// <summary>The test content with a field that has no spawn zone and a one-cell pocket at (15, 15) walled in on every side.</summary>
         public ContentDefinitions CreateFieldWithPocket()
         {
@@ -52,7 +71,7 @@ namespace Pit.Tests.Support
                 Key = "warrior",
                 IsStarter = true,
                 BodyRadius = UnitRadius,
-                BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 },
+                BaseStats = WarriorStats(),
                 GrowthPerLevel = new StatBlock { MaxHp = 10, Attack = 2, Defense = 1 },
                 BasicAttackSkill = "slash",
                 Skills = new List<string> { "slash", "battle_cry" },
@@ -81,9 +100,19 @@ namespace Pit.Tests.Support
             });
         }
 
+        private StatBlock WarriorStats()
+        {
+            return new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, DebuffResist = 0, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
+        }
+
+        private SkillDefinition Slash()
+        {
+            return new SkillDefinition { Key = "slash", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100 };
+        }
+
         private void AddSkills(ContentDefinitions content)
         {
-            content.Skills.Add(new SkillDefinition { Key = "slash", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 10, DamagePercent = 100 });
+            content.Skills.Add(Slash());
             content.Skills.Add(new SkillDefinition { Key = "battle_cry", Target = SkillTarget.Group, Range = 6f, CooldownTicks = 150, DamagePercent = 0, Effect = "battle_cry_fx" });
             content.Skills.Add(new SkillDefinition { Key = "bite", Target = SkillTarget.Enemy, Range = 0.5f, CooldownTicks = 12, DamagePercent = 100 });
             content.Skills.Add(new SkillDefinition { Key = "drink_rage", Target = SkillTarget.Self, Range = 0f, CooldownTicks = 30, DamagePercent = 0, Effect = "rage_fx" });

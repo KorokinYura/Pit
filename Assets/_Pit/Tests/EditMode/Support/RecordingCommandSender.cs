@@ -17,8 +17,18 @@ namespace Pit.Tests.Support
         /// <summary>The new groups of <see cref="Sent"/>.</summary>
         public List<(Entity[] Characters, GroupTargetMode Mode, string Name)> Created { get; } = new List<(Entity[] Characters, GroupTargetMode Mode, string Name)>();
 
+        /// <summary>The hires of <see cref="Sent"/>: the name, the class and the chosen look (null: rolled).</summary>
+        public List<(string Name, ContentId ClassId, Appearance? Look)> Hires { get; } = new List<(string Name, ContentId ClassId, Appearance? Look)>();
+
         public void Hire(FixedString64Bytes name, ContentId classId)
         {
+            Hires.Add((name.ToString(), classId, null));
+            Sent.Add(new SentCommand(SentCommandKind.Other));
+        }
+
+        public void Hire(FixedString64Bytes name, ContentId classId, in Appearance look)
+        {
+            Hires.Add((name.ToString(), classId, look));
             Sent.Add(new SentCommand(SentCommandKind.Other));
         }
 

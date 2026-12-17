@@ -8,6 +8,8 @@ namespace Pit.ContentAssets
     public sealed class SkinTone
     {
         public string Key = string.Empty;
+        [Tooltip("The name the character editor shows (a swatch's tooltip); empty shows the key, with a warning.")]
+        public string DisplayName = string.Empty;
         public Color Color = Color.white;
     }
 }

@@ -115,6 +115,8 @@ namespace Pit.Authoring
                 Hairstyles = asset.Hairstyles.ConvertAll(option => option.Key),
                 Beards = asset.Beards.ConvertAll(option => option.Key),
                 SkinTones = asset.SkinTones.ConvertAll(tone => tone.Key),
+                FemaleChancePermille = asset.FemaleChancePermille,
+                BeardChancePermille = asset.BeardChancePermille,
             };
         }
 

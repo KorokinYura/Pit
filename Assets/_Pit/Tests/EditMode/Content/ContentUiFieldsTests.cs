@@ -218,6 +218,36 @@ namespace Pit.Tests.Content
             }
         }
 
+        /// <summary>
+        /// Decisions 49 and 51: every shipped option has a display name, both name lists hold about 20 names each, every one
+        /// usable (trimmed, not blank) and no longer than the name field shows (UiConfig.NameMaxLength letters).
+        /// </summary>
+        [Test]
+        public void ShippedAppearance_EveryOptionNamed_NameListsFilled_NamesFitNameMaxLength()
+        {
+            var appearance = new ShippedContent().LoadCatalog().Assets.OfType<AppearanceAsset>().Single();
+            int maxLength = AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath).NameMaxLength;
+
+            var names = appearance.Hairstyles.Select(option => option.DisplayName)
+                .Concat(appearance.Beards.Select(option => option.DisplayName))
+                .Concat(appearance.SkinTones.Select(tone => tone.DisplayName)).ToList();
+            Assert.That(names, Is.EqualTo(new[] { "Short", "Long", "Cropped", "Tail", "Full beard", "Short beard", "Mustache", "Light", "Fair", "Tan", "Dark" }));
+            Assert.That(maxLength, Is.GreaterThan(0), "precondition: the shipped config caps names");
+            foreach (var list in new[] { appearance.MaleNames, appearance.FemaleNames })
+            {
+                Assert.That(list.Count, Is.InRange(18, 25), "about 20 names");
+                Assert.That(list.Distinct().Count(), Is.EqualTo(list.Count), "no name twice");
+                foreach (var name in list)
+                {
+                    Assert.That(name, Is.EqualTo(name.Trim()).And.Not.Empty, $"'{name}': usable as written");
+                    Assert.That(name.Length, Is.LessThanOrEqualTo(maxLength), $"'{name}': fits the name field");
+                }
+            }
+
+            Assert.That(appearance.FemaleChancePermille, Is.EqualTo(500), "today's even odds");
+            Assert.That(appearance.BeardChancePermille, Is.EqualTo(500));
+        }
+
         [Test]
         public void Converter_IgnoresUiFields_BlobUnchanged()
         {
@@ -265,6 +295,15 @@ namespace Pit.Tests.Content
             foreach (var enemy in bare.OfType<EnemyAsset>())
             {
                 enemy.DisplayName = "";
+            }
+
+            foreach (var appearance in bare.OfType<AppearanceAsset>())
+            {
+                appearance.Hairstyles.ForEach(option => option.DisplayName = "");
+                appearance.Beards.ForEach(option => option.DisplayName = "");
+                appearance.SkinTones.ForEach(tone => tone.DisplayName = "");
+                appearance.MaleNames.Clear();
+                appearance.FemaleNames.Clear();
             }
 
             var changed = Copies(shipped);

@@ -154,7 +154,7 @@ namespace Pit.Tests.UI
         public void Dialog_AsTheManifestSays()
         {
             var place = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["confirm"]!;
-            Confirm.Ask(_stage.View, "Disband", $"Disband {new string('n', Panel.Ui.Config.GroupNameMaxLength)}?", () => { });
+            Confirm.Ask(_stage.View, "Disband", $"Disband {new string('n', Panel.Ui.Config.NameMaxLength)}?", () => { });
 
             Assert.That(Confirm.Box.rect.size, Is.EqualTo(new Vector2((float)place["w"]!, (float)place["h"]!)));
             Assert.That(Confirm.Box.GetComponent<Image>().sprite.name, Is.EqualTo((string)place["sprite"]!));

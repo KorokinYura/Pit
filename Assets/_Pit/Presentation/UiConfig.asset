@@ -173,4 +173,4 @@ MonoBehaviour:
   ShopListColumns: 4
   ShopListRows: 7
   ShopListCapacity: 100
-  GroupNameMaxLength: 24
+  NameMaxLength: 24

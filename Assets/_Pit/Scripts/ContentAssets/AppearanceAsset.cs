@@ -23,5 +23,15 @@ namespace Pit.ContentAssets
         public List<AppearanceOption> Beards = new List<AppearanceOption>();
         [Tooltip("At least one; the first is the default.")]
         public List<SkinTone> SkinTones = new List<SkinTone>();
+        [Tooltip("The chance, in permille, that a look rolled for a hire without a chosen one (the debug panel, Quick start) has the female body.")]
+        [Range(0, 1000)]
+        public int FemaleChancePermille = 500;
+        [Tooltip("The chance, in permille, that such a rolled look with the male body has a beard.")]
+        [Range(0, 1000)]
+        public int BeardChancePermille = 500;
+        [Tooltip("The names the character editor draws a new male-bodied character's name from (presentation only, never baked).")]
+        public List<string> MaleNames = new List<string>();
+        [Tooltip("The names the character editor draws a new female-bodied character's name from (presentation only, never baked).")]
+        public List<string> FemaleNames = new List<string>();
     }
 }

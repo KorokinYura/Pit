@@ -12,12 +12,15 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Hires characters of known classes into the pool, with level 1 stats from the class, wearing its starting gear for
-    /// free (see CharacterFactory.CreateNew), with a look rolled from its own seed (AppearanceOptions.RollFor), so a hire
-    /// never draws from SimRandom; the first character of a new game is hired here too. The
-    /// first character must be of a starter class; each hire pays EconomyRules.CalculateHireCost from the wallet.
-    /// Requests are handled in class and name order, so who is hired when gold runs short never depends on entity indices
-    /// (several requests in one tick are a batch; the UI sends one per click).
+    /// Hires characters into the pool when HireRule allows it (a name, a known class, a starter class for the first
+    /// character, a valid chosen look, the gold), asked with the count and the gold the requests before it left, so a
+    /// refusal says RosterRefusals' words and pays nothing. A hire gets level 1 stats from the class, wears its starting
+    /// gear for free (see CharacterFactory.CreateNew), keeps its name without the spaces around it, and takes its chosen
+    /// look, or without one a look rolled from its own seed (AppearanceOptions.RollFor), so a hire never draws from
+    /// SimRandom; the first character of a new game is hired here too. Each hire pays EconomyRules.CalculateHireCost
+    /// from the wallet. Requests are handled in class, name and look order (Appearance.CompareTo), rolled before chosen,
+    /// so who is hired when gold runs short never depends on entity indices (several requests in one tick are a batch;
+    /// the UI sends one per click).
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(LocationBootstrapSystem))]
@@ -54,6 +57,8 @@ namespace Pit.Sim.Roster
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
             var characters = new CharacterFactory(commands);
+            var rule = new HireRule();
+            var names = new CharacterNames();
 
             // Characters are never destroyed, so the existing ones plus this update's hires are all ever hired.
             int hiredCount = _characters.CalculateEntityCount();
@@ -61,32 +66,19 @@ namespace Pit.Sim.Roster
             for (int i = 0; i < requests.Length; i++)
             {
                 var request = requests[i];
-                int classIndex = content.Value.FindClass(request.ClassId);
-                if (classIndex < 0)
+                var answer = rule.Check(request.Name, request.ClassId, request.IsLookChosen, request.Look, ref content.Value, economy, hiredCount, wallet.Gold, out int classIndex);
+                if (answer != HireCheck.Allowed)
                 {
-                    rejections.Reject("Unknown character class.");
+                    rejections.Reject(rule.ReasonOf(answer));
                     continue;
                 }
 
                 ref var characterClass = ref content.Value.Classes[classIndex];
-                if (hiredCount == 0 && !characterClass.IsStarter)
-                {
-                    rejections.Reject("Only a starter class can be the first character.");
-                    continue;
-                }
-
-                int cost = economy.CalculateHireCost(hiredCount);
-                if (wallet.Gold < cost)
-                {
-                    rejections.Reject("Not enough gold.");
-                    continue;
-                }
-
-                wallet.Gold -= cost;
+                wallet.Gold -= economy.CalculateHireCost(hiredCount);
                 var stats = leveling.CalculateBaseStats(characterClass.BaseStats, characterClass.GrowthPerLevel, 1);
                 ulong persistentId = ids.Allocate();
-                var appearance = content.Value.Appearance.RollFor(persistentId, config.RandomSeed);
-                characters.CreateNew(persistentId, request.Name, ref characterClass, stats, appearance, config, decisions);
+                var appearance = request.IsLookChosen ? request.Look : content.Value.Appearance.RollFor(persistentId, config.RandomSeed);
+                characters.CreateNew(persistentId, names.Trim(request.Name), ref characterClass, stats, appearance, config, decisions);
                 hiredCount++;
             }
 
@@ -123,7 +115,18 @@ namespace Pit.Sim.Roster
             public int CompareTo(OrderedRequest other)
             {
                 int order = Request.ClassId.Value.CompareTo(other.Request.ClassId.Value);
-                return order != 0 ? order : Request.Name.CompareTo(other.Request.Name);
+                if (order == 0)
+                {
+                    order = Request.Name.CompareTo(other.Request.Name);
+                }
+
+                if (order == 0)
+                {
+                    order = Request.Look.CompareTo(other.Request.Look);
+                }
+
+                // Rolled (false) before chosen.
+                return order != 0 ? order : (Request.IsLookChosen ? 1 : 0).CompareTo(other.Request.IsLookChosen ? 1 : 0);
             }
         }
     }

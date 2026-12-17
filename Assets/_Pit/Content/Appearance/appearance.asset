@@ -82,6 +82,7 @@ MonoBehaviour:
     Tint: {r: 1, g: 1, b: 1, a: 1}
   Hairstyles:
   - Key: hair_short
+    DisplayName: Short
     Look:
       Idle:
         Frames:
@@ -115,6 +116,7 @@ MonoBehaviour:
         - {fileID: 419388250, guid: a8e2f82ba1ef5bb4987176e65cdb8a2d, type: 3}
         FramesPerSecond: 8
   - Key: hair_long
+    DisplayName: Long
     Look:
       Idle:
         Frames:
@@ -148,6 +150,7 @@ MonoBehaviour:
         - {fileID: 383999250, guid: 0b0f57d9bc421b14ba3baa51185a1988, type: 3}
         FramesPerSecond: 8
   - Key: hair_cropped
+    DisplayName: Cropped
     Look:
       Idle:
         Frames:
@@ -181,6 +184,7 @@ MonoBehaviour:
         - {fileID: -1799638019, guid: e1036a81e0de1da4b816b22fe0e613b5, type: 3}
         FramesPerSecond: 8
   - Key: hair_tail
+    DisplayName: Tail
     Look:
       Idle:
         Frames:
@@ -215,6 +219,7 @@ MonoBehaviour:
         FramesPerSecond: 8
   Beards:
   - Key: beard_full
+    DisplayName: Full beard
     Look:
       Idle:
         Frames:
@@ -248,6 +253,7 @@ MonoBehaviour:
         - {fileID: -973101462, guid: 70252b196e018f748b5fd07892f8c12e, type: 3}
         FramesPerSecond: 8
   - Key: beard_short
+    DisplayName: Short beard
     Look:
       Idle:
         Frames:
@@ -281,6 +287,7 @@ MonoBehaviour:
         - {fileID: -906450471, guid: 5a892c93ca8c0794aaa912fd245a064b, type: 3}
         FramesPerSecond: 8
   - Key: beard_mustache
+    DisplayName: Mustache
     Look:
       Idle:
         Frames:
@@ -315,10 +322,58 @@ MonoBehaviour:
         FramesPerSecond: 8
   SkinTones:
   - Key: skin_light
+    DisplayName: Light
     Color: {r: 0.9411765, g: 0.76862746, b: 0.6431373, a: 1}
   - Key: skin_fair
+    DisplayName: Fair
     Color: {r: 0.8862745, g: 0.6745098, b: 0.5254902, a: 1}
   - Key: skin_tan
+    DisplayName: Tan
     Color: {r: 0.76862746, g: 0.54901963, b: 0.39215687, a: 1}
   - Key: skin_dark
+    DisplayName: Dark
     Color: {r: 0.54901963, g: 0.3764706, b: 0.27450982, a: 1}
+  FemaleChancePermille: 500
+  BeardChancePermille: 500
+  MaleNames:
+  - Aldric
+  - Bran
+  - Cedric
+  - Doran
+  - Edwin
+  - Garrick
+  - Hugh
+  - Ivo
+  - Jory
+  - Konrad
+  - Leif
+  - Merek
+  - Osric
+  - Piers
+  - Roland
+  - Simon
+  - Tomas
+  - Ulric
+  - Walter
+  - Wystan
+  FemaleNames:
+  - Ada
+  - Bertha
+  - Cecily
+  - Edith
+  - Elsbeth
+  - Gwen
+  - Hilda
+  - Isolde
+  - Joan
+  - Mabel
+  - Matilda
+  - Maud
+  - Nell
+  - Odette
+  - Rosamund
+  - Sybil
+  - Tilda
+  - Una
+  - Wynne
+  - Yselda
