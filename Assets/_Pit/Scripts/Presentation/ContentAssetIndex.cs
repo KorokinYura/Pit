@@ -28,6 +28,7 @@ namespace Pit.Presentation
         // The windows' rows follow the catalog; the content blob sorts quests and recipes by their ids' hashes.
         private readonly List<ContentId> _questIds = new List<ContentId>();
         private readonly List<ContentId> _recipeIds = new List<ContentId>();
+        private readonly List<ContentId> _classIds = new List<ContentId>();
         private readonly Dictionary<ContentId, AppearanceOption> _hairstyles = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, AppearanceOption> _beards = new Dictionary<ContentId, AppearanceOption>();
         private readonly Dictionary<ContentId, SkinTone> _skinTones = new Dictionary<ContentId, SkinTone>();
@@ -65,6 +66,7 @@ namespace Pit.Presentation
                 {
                     case ClassAsset characterClass:
                         Add(_classes, characterClass, "class");
+                        _classIds.Add(new ContentId(characterClass.name));
                         break;
                     case EnemyAsset enemy:
                         Add(_enemies, enemy, "enemy");
@@ -129,6 +131,9 @@ namespace Pit.Presentation
 
         /// <summary>Every recipe's id in the catalog's order, the forge's rows' order.</summary>
         public IReadOnlyList<ContentId> RecipeIds => _recipeIds;
+
+        /// <summary>The classes' ids in the catalog's order (the tavern lists them so).</summary>
+        public IReadOnlyList<ContentId> ClassIds => _classIds;
 
         public bool TryGetSkill(ContentId id, [MaybeNullWhen(false)] out SkillAsset asset) => _skills.TryGetValue(id, out asset);
 

@@ -1,10 +1,11 @@
+using Pit.Commands;
 using Pit.Save;
 using VContainer;
 using VContainer.Unity;
 
 namespace Pit.App
 {
-    /// <summary>Registers saving to one file and the session that loads it at start and saves it at quit.</summary>
+    /// <summary>Registers saving to one file, the session that loads it at start and saves it at quit, and how its load went.</summary>
     public sealed class SaveInstaller : IInstaller
     {
         private readonly string _savePath;
@@ -23,6 +24,7 @@ namespace Pit.App
             builder.Register<SaveWriter>(Lifetime.Singleton);
             builder.Register<SaveLoader>(Lifetime.Singleton);
             builder.Register<ISaveService, SaveService>(Lifetime.Singleton);
+            builder.Register<LoadStatus>(Lifetime.Singleton);
             builder.RegisterEntryPoint<SaveSession>();
         }
     }

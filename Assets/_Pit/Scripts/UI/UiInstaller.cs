@@ -11,6 +11,7 @@ using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
 using Pit.UI.Quests;
+using Pit.UI.Tavern;
 using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
@@ -86,6 +87,9 @@ namespace Pit.UI
             builder.Register<QuestsReader>(Lifetime.Singleton);
             builder.Register<QuestsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
             builder.Register<ForgeWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            builder.Register<TavernWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
+            // Opens the tavern on Hire once in a new game; LoadStatus comes from SaveInstaller.
+            builder.Register<TavernOnNewGame>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
             builder.Register(CreateBottomBar, Lifetime.Singleton);

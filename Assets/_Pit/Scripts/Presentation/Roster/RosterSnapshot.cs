@@ -27,6 +27,12 @@ namespace Pit.Presentation.Roster
         /// <summary>The characters without a group, by PersistentId.</summary>
         public IReadOnlyList<RosterCharacter> Pool => _pool;
 
+        /// <summary>
+        /// How many characters exist, dead ones too: the groups' members and the pool. The simulation's hire counts every
+        /// Character entity (HireCharacterSystem), and each has a group or is in the pool, so this is its count.
+        /// </summary>
+        public int CharacterCount => _members.Count + _pool.Count;
+
         /// <summary>How many characters are in groups.</summary>
         public int ActiveCount => _members.Count;
 

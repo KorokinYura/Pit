@@ -4,6 +4,7 @@ using Pit.UI.BottomBar;
 using Pit.UI.Common;
 using Pit.UI.GroupPanel;
 using Pit.UI.Groups;
+using Pit.UI.Tavern;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -14,7 +15,7 @@ namespace Pit.UI
 {
     /// <summary>
     /// Drives the UI once per frame, after the presentation loop of the same frame: the scale, Esc, the character windows' keys, the groups' waiting
-    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
+    /// reorders, the quests' read (one for the quests window and the panel's mark, read while the window is closed too), the content's facts the tooltips say, the tavern opened by a new game, the open windows (so one closed this frame reads nothing), the group panel, the top bar, the bottom bar, the hovered building's name, then what
     /// goes with what it came from: the item card, the confirmation and the drag. At its start, once the input has started and
     /// everything the windows need exists, it names the keys in the tooltips and prewarms the windows' views.
     /// </summary>
@@ -34,8 +35,9 @@ namespace Pit.UI
         private readonly CharacterWindowKeys _windowKeys;
         private readonly ContentFacts _facts;
         private readonly BuildingTip _buildingTip;
+        private readonly TavernOnNewGame _newGame;
 
-        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip)
+        public UiLoop(UiScale scale, Controls controls, GroupReorders reorders, QuestsReader quests, WindowStack windows, GroupPanelController panel, TopBarController top, BottomBarController bar, UiDrag drag, ConfirmDialog confirm, ItemCard card, CharacterWindowKeys windowKeys, ContentFacts facts, BuildingTip buildingTip, TavernOnNewGame newGame)
         {
             _scale = scale;
             _controls = controls;
@@ -51,6 +53,7 @@ namespace Pit.UI
             _windowKeys = windowKeys;
             _facts = facts;
             _buildingTip = buildingTip;
+            _newGame = newGame;
         }
 
         public void Start()
@@ -75,6 +78,8 @@ namespace Pit.UI
             _quests.Read();
             // Before anything draws a tooltip.
             _facts.Read();
+            // After PresentationLoop read the roster, before the windows refresh: an opened tavern draws this frame.
+            _newGame.Sync();
             // Unscaled: the portraits, the running lights and the rejection line go on while the game is paused.
             float now = Time.unscaledTime;
             _windows.Refresh(now);

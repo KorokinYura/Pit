@@ -19,6 +19,7 @@ using Pit.UI.Skills;
 using Pit.UI.Shop;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
+using Pit.UI.Tavern;
 using Pit.UI.TopBar;
 using Pit.UI.Windowing;
 using TMPro;
@@ -747,6 +748,237 @@ namespace Pit.Tests.UI
             Assert.That(view.DismantleCount.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Right));
         }
 
+        /// <summary>
+        /// The tavern window (decisions 45 to 52): the manifest's size and both tabs, Looks' page inactive until chosen (Task
+        /// 21c fills it); the class list of rows scrolled by whole rows; the stats, "Starts wearing:" and its lines; the
+        /// drawing at the manifest's scale over the tavern's wall with the plate; the name field and its die; the editor's
+        /// body buttons, pickers, a swatch template and Random look; the price; the line with its tooltip, and Hire, which
+        /// says why it is off.
+        /// </summary>
+        [Test]
+        public void TavernWindow_IsShipped()
+        {
+            var config = Config();
+            var prefab = config.WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab;
+            var view = prefab.GetComponent<TavernView>();
+            var tavern = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["tavern"]!;
+            var classes = tavern["classes"]!;
+            var list = classes["list"]!;
+            var portrait = tavern["portrait"]!;
+            var editor = tavern["editor"]!;
+
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(prefab.Title.text, Is.EqualTo((string)tavern["title"]!));
+            Assert.That(((RectTransform)prefab.transform).rect.size, Is.EqualTo(new Vector2((float)tavern["w"]!, (float)tavern["h"]!)));
+            Assert.That(view.TabLabels.Select(label => label.text), Is.EqualTo(tavern["tabs"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(view.Tabs.Select(tab => tab.gameObject.activeSelf), Is.EqualTo(new[] { true, true }));
+            Assert.That(view.HirePage.activeSelf, Is.True);
+            Assert.That(view.LooksPage.activeSelf, Is.False, "its page shown when chosen");
+
+            Assert.That(config.ClassRows, Is.EqualTo((int)list["rows"]!));
+            Assert.That(view.ClassPitch, Is.EqualTo((float)list["row"]!["pitch"]!));
+            Assert.That(view.ClassScroll.Step, Is.EqualTo(view.ClassPitch));
+            Assert.That((view.ClassScroll.vertical, view.ClassScroll.horizontal), Is.EqualTo((true, false)));
+            Assert.That(view.ClassScroll.verticalScrollbar, Is.Not.Null);
+            var row = view.ClassRowTemplate;
+            Assert.That(row.gameObject.activeSelf, Is.False);
+            Assert.That((row.Button.Plain.name, row.Button.Chosen.name, row.Button.spriteState.highlightedSprite.name), Is.EqualTo(("row", "row_selected", "row_hover")));
+            Assert.That(row.Tip.gameObject, Is.SameAs(row.gameObject), "a dimmed row says why");
+            Assert.That(row.Name.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(row.NameTip.Name, Is.SameAs(row.Name));
+            Assert.That(row.Icon.raycastTarget, Is.False);
+            Assert.That(row.Starter.text, Is.EqualTo((string)list["row"]!["starter"]!["text"]!));
+
+            Assert.That(view.Headers.Select(header => header.text), Is.EqualTo(new[] { (string)classes["header"]!["text"]!, "Warrior, level 1" }));
+            Assert.That(view.StatLabels.Select(label => label.text), Is.EqualTo(classes["stats"]!["lines"]!.Select(line => (string)line!)));
+            Assert.That(view.StatValues.Select(value => value.horizontalAlignment), Has.All.EqualTo(HorizontalAlignmentOptions.Right));
+            Assert.That(view.WearLabel.text, Is.EqualTo((string)classes["startsWearing"]!["text"]!));
+            Assert.That(view.WearLines, Has.Length.EqualTo((int)classes["startsWearing"]!["items"]!["maxLines"]!));
+            Assert.That(view.WearLines.Select(line => line.overflowMode), Has.All.EqualTo(TextOverflowModes.Ellipsis));
+
+            Assert.That(view.Portrait.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)portrait["sprite"]!));
+            Assert.That(view.Portrait.transform.localScale, Is.EqualTo(new Vector3((float)portrait["scale"]!, (float)portrait["scale"]!, 1f)));
+            Assert.That(view.Portrait.Template, Is.Not.Null);
+            Assert.That(view.Plate.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+            Assert.That(view.Plate.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            Assert.That(view.Plate.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)portrait["plate"]!["sprite"]!));
+
+            Assert.That((view.Name.Plain.name, view.Name.Focused.name), Is.EqualTo(((string)editor["name"]!["field"]!["sprites"]![0]!, (string)editor["name"]!["field"]!["sprites"]![1]!)));
+            Assert.That(view.Die.image.sprite.name, Is.EqualTo((string)editor["name"]!["die"]!["sprite"]!));
+            Assert.That(view.DieTip.gameObject, Is.SameAs(view.Die.gameObject));
+            Assert.That(view.BodyLabels.Select(label => label.text), Is.EqualTo(editor["body"]!["labels"]!.Select(label => (string)label!)));
+            Assert.That(view.Bodies.Select(body => (body.Plain.name, body.Chosen.name)), Has.All.EqualTo(("button", (string)editor["body"]!["chosen"]!["sprite"]!)));
+            foreach (var (left, right) in new[] { (view.HairLeft, view.HairRight), (view.BeardLeft, view.BeardRight) })
+            {
+                Assert.That((left.image.sprite.name, right.image.sprite.name), Is.EqualTo(((string)editor["picker"]!["left"]!["sprite"]!, (string)editor["picker"]!["right"]!["sprite"]!)));
+                Assert.That((left.spriteState.highlightedSprite.name, left.spriteState.pressedSprite.name, left.spriteState.disabledSprite.name), Is.EqualTo(("pick_left_hover", "pick_left_pressed", "pick_left_disabled")));
+                Assert.That((right.spriteState.highlightedSprite.name, right.spriteState.pressedSprite.name, right.spriteState.disabledSprite.name), Is.EqualTo(("pick_right_hover", "pick_right_pressed", "pick_right_disabled")));
+            }
+
+            foreach (var box in new[] { view.HairBox, view.BeardBox })
+            {
+                Assert.That(box.horizontalAlignment, Is.EqualTo(HorizontalAlignmentOptions.Center));
+                Assert.That(box.transform.parent.GetComponent<Image>().sprite.name, Is.EqualTo((string)editor["picker"]!["box"]!["sprite"]!));
+            }
+
+            Assert.That(view.BeardTip.gameObject, Is.SameAs(view.BeardBox.transform.parent.gameObject), "the beard's box says why it is off");
+            var swatch = view.SwatchTemplate;
+            Assert.That(swatch.gameObject.activeSelf, Is.False);
+            Assert.That((swatch.Button.Plain.name, swatch.Button.Chosen.name, swatch.Button.spriteState.highlightedSprite.name), Is.EqualTo(("swatch", "swatch_selected", "swatch_hover")));
+            Assert.That(swatch.Fill.sprite.name, Is.EqualTo((string)editor["skin"]!["fillSprite"]!));
+            Assert.That(swatch.Tip.gameObject, Is.SameAs(swatch.gameObject));
+            Assert.That(view.SwatchPitch, Is.EqualTo((float)editor["skin"]!["pitch"]!));
+            Assert.That(view.RandomLook.Label.text, Is.EqualTo((string)editor["random"]!["label"]!));
+            Assert.That(view.EditorLabels.Select(label => label.text), Is.EqualTo(new[] { "Name", "Body", "Hair", "Beard", "Skin" }));
+
+            var price = tavern["price"]!;
+            Assert.That(view.PriceLabel.text, Is.EqualTo((string)price["label"]!["text"]!));
+            Assert.That(view.Free.text, Is.EqualTo((string)price["value"]!["free"]!));
+            Assert.That(view.GoldIcon.sprite.name, Is.EqualTo((string)price["value"]!["gold"]!["icon"]!));
+            Assert.That(view.Hire.Label.text, Is.EqualTo((string)tavern["bottom"]!["hire"]![0]!));
+            Assert.That(view.HireTip.gameObject, Is.SameAs(view.Hire.gameObject), "Hire says why it is off");
+            Assert.That(view.MessageTip.Name, Is.SameAs(view.Message), "the line whole in its tooltip");
+            Assert.That(view.Message.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            foreach (var control in prefab.GetComponentsInChildren<Selectable>(true))
+            {
+                Assert.That(control.navigation.mode, Is.EqualTo(UnityEngine.UI.Navigation.Mode.None), control.name);
+            }
+        }
+
+        /// <summary>
+        /// Every part of the tavern window sits where the manifest's v17 tavern block puts it: the content's parts in the
+        /// content rect (each page and the editor hold the content rect), the list's in the list, the drawing's on the wall;
+        /// the editor's rows at Hire's rows (Task 21c moves them on Looks).
+        /// </summary>
+        [Test]
+        public void TavernWindow_PartsSitWhereTheManifestSays()
+        {
+            var prefab = Config().WindowPrefabs.Single(window => window.Id == WindowId.Tavern).Prefab;
+            var view = prefab.GetComponent<TavernView>();
+            var tavern = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["tavern"]!;
+            var classes = tavern["classes"]!;
+            var portrait = tavern["portrait"]!;
+            var editor = tavern["editor"]!;
+            var rows = editor["rowsHire"]!;
+            var price = tavern["price"]!;
+            var bottom = tavern["bottom"]!;
+            var content = (RectTransform)prefab.transform.Find("Content");
+            var page = new Rect(0f, 0f, (float)tavern["w"]! - 14f, (float)tavern["h"]! - 32f);
+            AssertParts(content, new Dictionary<string, Rect>
+            {
+                ["Body"] = Block(tavern["body"]!),
+                // Exception: the manifest's tabs w is one tab's; the container holds them side by side.
+                ["Tabs"] = Row(tavern["tabs"]!, 2, (float)tavern["tabs"]!["w"]!),
+                // Exceptions: each page and the shared editor hold the content rect, so their parts sit where the manifest says.
+                ["Hire"] = page,
+                ["Looks"] = page,
+                ["Editor"] = page,
+                ["Portrait"] = Block(portrait),
+            });
+
+            float labelX = (float)editor["label"]!["x"]!;
+            float labelW = (float)editor["label"]!["w"]!;
+            float controlX = (float)editor["control"]!["x"]!;
+            float controlW = (float)editor["control"]!["w"]!;
+            float lineH = (float)editor["label"]!["h"]!;
+            var stats = classes["stats"]!;
+            var wearing = classes["startsWearing"]!;
+            var items = wearing["items"]!;
+            var nameField = editor["name"]!["field"]!;
+            var die = editor["name"]!["die"]!;
+            var value = price["value"]!;
+            float hireW = (float)bottom["buttonW"]!["hire"]!;
+            var expected = new Dictionary<string, Rect>
+            {
+                ["ClassHeader"] = Block(classes["header"]!),
+                ["ClassList"] = Block(classes["list"]!),
+                ["StatsHeader"] = Block(classes["statsHeader"]!),
+                // Exception: "Starts wearing:" is as wide as the stats' lines.
+                ["WearLabel"] = new Rect((float)wearing["x"]!, (float)wearing["y"]! - 2f, (float)stats["w"]!, (float)wearing["h"]! + 4f),
+                ["NameLabel"] = new Rect(labelX, (float)rows["name"]!, labelW, lineH),
+                ["NameField"] = new Rect((float)nameField["x"]!, (float)rows["name"]!, (float)nameField["w"]!, (float)nameField["h"]!),
+                ["Die"] = new Rect((float)die["x"]!, (float)rows["name"]!, (float)die["w"]!, (float)die["h"]!),
+                ["PriceLabel"] = Block(price["label"]!),
+                ["Free"] = new Rect((float)value["x"]!, (float)value["y"]!, controlW, (float)value["h"]!),
+                // Exceptions: the gold icon (8x8) centered in the price's line, the price after it and the gap.
+                ["GoldIcon"] = new Rect((float)value["x"]!, (float)value["y"]! + 4f, 8f, 8f),
+                ["Gold"] = new Rect((float)value["x"]! + 8f + (float)value["gold"]!["gap"]!, (float)value["y"]!, controlW - 12f, (float)value["h"]!),
+                ["FreeLeft"] = new Rect((float)price["freeLeft"]!["x"]!, (float)price["freeLeft"]!["y"]!, controlW, (float)price["freeLeft"]!["h"]!),
+                ["Message"] = new Rect((float)tavern["message"]!["x"]!, (float)tavern["message"]!["y"]!, (float)tavern["message"]!["wHire"]!, (float)tavern["message"]!["h"]!),
+                ["Hire"] = new Rect(page.width - (float)bottom["right"]! - hireW, (float)bottom["y"]!, hireW, (float)bottom["h"]!),
+            };
+            string[] lines = stats["lines"]!.Select(line => (string)line!).ToArray();
+            for (int i = 0; i < lines.Length; i++)
+            {
+                var line = new Rect((float)stats["x"]!, (float)stats["y"]! - 2f + i * (float)stats["pitch"]!, (float)stats["w"]!, (float)stats["h"]! + 4f);
+                expected[lines[i] + "Label"] = line;
+                expected[lines[i] + "Value"] = line;
+            }
+
+            for (int i = 0; i < (int)items["maxLines"]!; i++)
+            {
+                expected[$"Wear{i}"] = new Rect((float)items["x"]!, (float)items["y"]! - 2f + i * (float)items["pitch"]!, (float)items["w"]!, (float)wearing["h"]! + 4f);
+            }
+
+            AssertParts((RectTransform)view.HirePage.transform, expected);
+
+            var body = editor["body"]!;
+            var picker = editor["picker"]!;
+            var skin = editor["skin"]!;
+            var random = editor["random"]!;
+            var editorParts = new Dictionary<string, Rect>
+            {
+                ["BodyLabel"] = new Rect(labelX, (float)rows["body"]!, labelW, lineH),
+                ["Male"] = new Rect(controlX, (float)rows["body"]!, (float)body["w"]!, (float)body["h"]!),
+                ["Female"] = new Rect(controlX + (float)body["w"]! + (float)body["gap"]!, (float)rows["body"]!, (float)body["w"]!, (float)body["h"]!),
+                ["SkinLabel"] = new Rect(labelX, (float)rows["skin"]!, labelW, lineH),
+                // The template's place: the first swatch's; the others a pitch apart, made at run time.
+                ["Swatch"] = new Rect(controlX, (float)rows["skin"]! + (float)skin["y"]!, (float)skin["w"]!, (float)skin["h"]!),
+                ["RandomLook"] = new Rect(controlX, (float)rows["random"]!, (float)random["w"]!, (float)random["h"]!),
+            };
+            foreach (string pick in new[] { "Hair", "Beard" })
+            {
+                float y = (float)rows[pick.ToLowerInvariant()]!;
+                editorParts[pick + "Label"] = new Rect(labelX, y, labelW, lineH);
+                editorParts[pick + "Left"] = new Rect(controlX + (float)picker["left"]!["x"]!, y, (float)picker["left"]!["w"]!, (float)picker["left"]!["h"]!);
+                editorParts[pick + "Box"] = new Rect(controlX + (float)picker["box"]!["x"]!, y, (float)picker["box"]!["w"]!, (float)picker["box"]!["h"]!);
+                editorParts[pick + "Right"] = new Rect(controlX + (float)picker["right"]!["x"]!, y, (float)picker["right"]!["w"]!, (float)picker["right"]!["h"]!);
+            }
+
+            AssertParts((RectTransform)prefab.transform.Find("Content/Editor"), editorParts);
+            Assert.That(Place(view.SwatchTemplate.Fill.rectTransform), Is.EqualTo(Block(skin["fill"]!)));
+
+            // The drawing: the unit frame, its scale times as big, where the manifest's frame is; its feet at feetY.
+            var frame = portrait["frame"]!;
+            float scale = (float)portrait["scale"]!;
+            AssertParts((RectTransform)prefab.transform.Find("Content/Portrait"), new Dictionary<string, Rect>
+            {
+                ["Character"] = new Rect((float)frame["x"]!, (float)frame["y"]!, (float)frame["w"]! / scale, (float)frame["h"]! / scale),
+                ["Plate"] = Block(portrait["plate"]!),
+            });
+            Assert.That((float)frame["y"]! + (float)frame["h"]!, Is.EqualTo((float)portrait["feetY"]!), "precondition: the frame's bottom is the feet");
+
+            // The list: the viewport holds the rows from the first row's corner, every pitch, rows of them.
+            var list = classes["list"]!;
+            var row = list["row"]!;
+            AssertParts((RectTransform)view.ClassScroll.transform, new Dictionary<string, Rect>
+            {
+                ["Viewport"] = new Rect((float)row["x"]!, (float)row["y"]!, (float)row["w"]!, (int)list["rows"]! * (float)row["pitch"]!),
+                ["Scrollbar"] = Block(list["scrollBar"]!),
+            });
+            var template = view.ClassRowTemplate;
+            Assert.That(((RectTransform)template.transform).rect.size, Is.EqualTo(new Vector2((float)row["w"]!, (float)row["h"]!)));
+            var icon = Block(row["icon"]!);
+            // Exception: the 16x16 icon at 1x, centered in the manifest's icon box.
+            Assert.That(Place(template.Icon.rectTransform), Is.EqualTo(new Rect(icon.center.x - 8f, icon.center.y - 8f, 16f, 16f)));
+            float nameX = (float)row["name"]!["x"]!;
+            float textW = (float)row["w"]! - nameX - 4f;
+            Assert.That(Place(template.Name.rectTransform), Is.EqualTo(new Rect(nameX, (float)row["name"]!["y"]! - 2f, textW, (float)row["name"]!["h"]! + 4f)));
+            Assert.That(Place(template.Starter.rectTransform), Is.EqualTo(new Rect(nameX, (float)row["starter"]!["y"]! - 2f, textW, (float)row["starter"]!["h"]! + 4f)));
+            Assert.That(view.LooksPage.transform.childCount, Is.Zero, "Looks' parts come with Task 21c");
+        }
+
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
         [Test]
         public void RowsMadeAtRunTime_TakeNoKeyboardFocus()
@@ -797,6 +1029,7 @@ namespace Pit.Tests.UI
             {
                 (WindowId.Inventory, stage.Hero), (WindowId.Skills, stage.Hero), (WindowId.Stats, stage.Hero), (WindowId.Enhancement, stage.Hero),
                 (WindowId.Groups, Entity.Null), (WindowId.Stash, Entity.Null), (WindowId.Shop, Entity.Null), (WindowId.Quests, Entity.Null), (WindowId.Forge, Entity.Null),
+                (WindowId.Tavern, Entity.Null),
             };
             Assert.That(windows.Select(window => window.Item1), Is.EquivalentTo(Config().WindowPrefabs.Select(window => window.Id)), "every shipped window");
 
@@ -957,6 +1190,13 @@ namespace Pit.Tests.UI
                 // The frame and its title, the recipe list (the wheel scrolls it) and its scrollbar's track, a row's name, which
                 // has a tooltip; Dismantle's grid and list, their gaps too, and their scrollbars' tracks.
                 return new[] { "ForgeWindow", "TitleBand", "List", "Scrollbar", "Name", "Grid", "Scrollbar", "List", "Scrollbar" };
+            }
+
+            if (prefab.GetComponent<TavernView>() != null)
+            {
+                // The frame and its title, the class list (the wheel scrolls it) and its scrollbar's track, a row's name, the
+                // beard's box and the line, which have tooltips.
+                return new[] { "TavernWindow", "TitleBand", "ClassList", "Scrollbar", "Name", "BeardBox", "Message" };
             }
 
             if (prefab.GetComponent<StatsView>() != null)

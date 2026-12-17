@@ -2,6 +2,7 @@ using System;
 using Pit.Presentation.Roster;
 using Pit.UI.Common;
 using TMPro;
+using Unity.Collections;
 using UnityEngine;
 
 namespace Pit.UI.Groups
@@ -27,7 +28,7 @@ namespace Pit.UI.Groups
             Candidates.Attach(config, tooltip, beside);
             MembersTitle.color = config.DisabledTextColor;
             Members.Attach(config, tooltip, beside);
-            Name.Attach(config);
+            Name.Attach(config, FixedString32Bytes.UTF8MaxLengthInBytes);
             Modes.Attach(config, tooltip);
             CreateButton.Attach(config);
             CreateButton.onClick.AddListener(() => CreateAsked?.Invoke());

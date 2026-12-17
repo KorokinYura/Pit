@@ -4,6 +4,7 @@ using Pit.ContentAssets;
 using Pit.Tests.Support;
 using Pit.UI.Forge;
 using Pit.UI.Quests;
+using Pit.UI.Tavern;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
 
@@ -52,6 +53,28 @@ namespace Pit.Tests.UI.Village
 
             Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Forge), Is.True);
             Assert.That(_stage.Panel.Ui.Canvas.GetComponentsInChildren<ForgeView>().Single().Tab, Is.EqualTo(ForgeTab.Craft));
+        }
+
+        /// <summary>Decision 45: the tavern opens the tavern window on Hire, also when it was open on Looks.</summary>
+        [Test]
+        public void Tavern_OpensTavern()
+        {
+            _stage.Tick();
+            var buildings = new BuildingWindows(_stage.Panel.Windows, _stage.Panel.Assets);
+
+            buildings.Open(BuildingKind.Tavern);
+            _stage.Refresh();
+
+            Assert.That(_stage.Panel.Windows.IsOpen(WindowId.Tavern), Is.True);
+            var view = _stage.Panel.Ui.Canvas.GetComponentsInChildren<TavernView>().Single();
+            Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire));
+
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            _stage.Refresh();
+            Assert.That(view.Tab, Is.EqualTo(TavernTab.Looks), "precondition");
+            buildings.Open(BuildingKind.Tavern);
+            _stage.Refresh();
+            Assert.That(view.Tab, Is.EqualTo(TavernTab.Hire));
         }
     }
 }

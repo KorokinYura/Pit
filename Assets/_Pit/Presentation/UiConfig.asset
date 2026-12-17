@@ -152,6 +152,8 @@ MonoBehaviour:
     Prefab: {fileID: 1253879683872815050, guid: a70ab84b9d776914dae1ff2b590d5acd, type: 3}
   - Id: 90
     Prefab: {fileID: 2702629871828407973, guid: 24da5d8c33584c342bbe5e5367f3fa8f, type: 3}
+  - Id: 100
+    Prefab: {fileID: 6282003479961977289, guid: 8a2a92edac0935f4fbaea82bdab2297f, type: 3}
   WindowHandleWidth: 24
   WindowCascade: 16
   TabLift: 1
@@ -168,6 +170,7 @@ MonoBehaviour:
   DismantleListColumns: 4
   DismantleListRows: 6
   DismantleListCapacity: 100
+  ClassRows: 3
   ShopGridColumns: 6
   ShopGridRows: 7
   ShopListColumns: 4

@@ -13,5 +13,6 @@ namespace Pit.UI.Windowing
         Shop = 70,
         Quests = 80,
         Forge = 90,
+        Tavern = 100,
     }
 }

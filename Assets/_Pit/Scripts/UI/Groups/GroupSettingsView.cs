@@ -47,7 +47,7 @@ namespace Pit.UI.Groups
         /// <param name="beside">The rect its rows' tooltips stand right of.</param>
         public void Attach(UiConfig config, Tooltip tooltip, RectTransform beside)
         {
-            Name.Attach(config);
+            Name.Attach(config, FixedString32Bytes.UTF8MaxLengthInBytes);
             Name.RestoresOnEsc = true;
             Place.color = config.DisabledTextColor;
             MembersTitle.color = config.DisabledTextColor;

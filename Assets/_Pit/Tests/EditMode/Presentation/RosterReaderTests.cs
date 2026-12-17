@@ -87,6 +87,22 @@ namespace Pit.Tests.Presentation
 
         private RosterSnapshot Snapshot => _reader.Snapshot.Value;
 
+        /// <summary>
+        /// Review Focus 1 of M5b: the tavern's hired count is the simulation's, which counts every Character entity, the dead
+        /// in a location and a pooled one too, so a death never gives another free hire.
+        /// </summary>
+        [Test]
+        public void CharacterCount_EqualsTheSimulationsHiredCount_DeadIncluded()
+        {
+            _sim.Hire("pooled", "warrior");
+            var dead = _sim.CreateDeadMember();
+            Read();
+
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "precondition: dead");
+            Assert.That(Snapshot.CharacterCount, Is.EqualTo(3));
+            Assert.That(Snapshot.CharacterCount, Is.EqualTo(_sim.CountEntitiesWith<Character>()), "what HireCharacterSystem counts");
+        }
+
         [Test]
         public void Groups_ByIdOrder_WithNames_MembersInGroupOrder()
         {

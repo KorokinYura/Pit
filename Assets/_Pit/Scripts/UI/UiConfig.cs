@@ -190,6 +190,11 @@ namespace Pit.UI
         [Range(1, 999)]
         public int DismantleListCapacity = 100;
 
+        [Header("Tavern window")]
+        [Tooltip("The tavern's class list's rows shown at once, scrolled by whole rows (manifest tavern.classes.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int ClassRows = 3;
+
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]

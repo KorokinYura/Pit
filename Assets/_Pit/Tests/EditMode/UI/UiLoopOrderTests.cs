@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
@@ -58,6 +59,8 @@ namespace Pit.Tests.UI
             using var stage = new UiStage();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
+            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var facts = container.Resolve<ContentFacts>();
             Assert.That(container.Resolve<ContentFacts>(), Is.SameAs(facts));
@@ -81,6 +84,8 @@ namespace Pit.Tests.UI
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
+            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             var reader = container.Resolve<QuestsReader>();
             Assert.That(container.Resolve<QuestsReader>(), Is.SameAs(reader), "one for the whole UI");
@@ -118,6 +123,8 @@ namespace Pit.Tests.UI
             var builder = new ContainerBuilder();
             // What PitLifetimeScope installs.
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            // SaveInstaller's, which these containers leave out (TavernOnNewGame reads it).
+            builder.Register<LoadStatus>(Lifetime.Singleton);
             using var container = builder.Build();
             return container.Resolve<IReadOnlyList<T>>().Select(loop => loop.GetType()).ToList();
         }

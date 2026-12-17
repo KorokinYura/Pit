@@ -23,7 +23,7 @@ namespace Pit.UI.Quests
     /// generic line when they were lost (a frame that ran several ticks), and a claimed quest says "Claimed". Claim is on
     /// while every objective is met by the shown progress; the simulation checks again.
     /// </summary>
-    public sealed class QuestsController : IWindow
+    public sealed class QuestsController : IWindow, IOpensOnTab
     {
         private const string NotMet = "Not every objective is met.";
         private const string NotTaken = "The quest was not taken.";
@@ -91,7 +91,13 @@ namespace Pit.UI.Quests
             }
         }
 
-        /// <summary>Shows a tab, as its own tab's click does; the quest board shows Available.</summary>
+        /// <summary>The quest board opens it on Available (decision 32), also when it was open on another tab.</summary>
+        public void ShowOpeningTab()
+        {
+            ShowTab(QuestsTab.Available);
+        }
+
+        /// <summary>Shows a tab, as its own tab's click does.</summary>
         public void ShowTab(QuestsTab tab)
         {
             if (_isClosed)
