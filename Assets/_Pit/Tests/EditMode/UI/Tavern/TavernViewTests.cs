@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 
 namespace Pit.Tests.UI.Tavern
 {
-    /// <summary>The shipped tavern window's Hire tab fits the smallest canvas with the widest texts.</summary>
+    /// <summary>The shipped tavern window's tabs, Hire and Appearance, fit the smallest canvas with the widest texts.</summary>
     public sealed class TavernViewTests
     {
         private readonly Vector2 _smallestCanvas = new Vector2(960f, 540f);
@@ -129,9 +129,9 @@ namespace Pit.Tests.UI.Tavern
         }
 
         /// <summary>
-        /// Review Focus 5: Looks at 960x540 with a full list, every part inside the window, the rows inside the list's
-        /// viewport and the widest texts: the longest name and class line, "Look changed: …" with the longest name, the look
-        /// change's refusals and the empty list's words.
+        /// Review Focus 5: Appearance at 960x540 with a full list, every part inside the window, the rows inside the list's
+        /// viewport and the widest texts: the tab's label, the longest name and class line, "Look changed: …" with the longest
+        /// name, the look change's refusals and the empty list's words. Its body row is hidden.
         /// </summary>
         [Test]
         public void FitsAtSmallestCanvas_Looks()
@@ -159,7 +159,8 @@ namespace Pit.Tests.UI.Tavern
                 view.HubHeader, view.HubScroll, view.HubScroll.verticalScrollbar, view.Portrait, view.Plate, view.HairLeft, view.HairRight,
                 view.HairBox, view.BeardLeft, view.BeardRight, view.BeardBox, view.RandomLook, view.LooksMessage, view.Reset, view.Apply,
             };
-            foreach (var part in parts.Concat(view.EditorLabels.Skip(1)).Concat(view.Bodies).Concat(view.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
+            Assert.That(view.Bodies.Select(body => body.gameObject.activeSelf).Append(view.EditorLabels[TavernView.BodyRow].gameObject.activeSelf), Has.All.False, "no body row");
+            foreach (var part in parts.Concat(view.EditorLabels.Skip(TavernView.HairRow)).Concat(view.Swatches.Where(swatch => swatch.gameObject.activeSelf)))
             {
                 Assert.That(Holds(frame, Bounds(part)), Is.True, part.name);
             }
@@ -178,11 +179,14 @@ namespace Pit.Tests.UI.Tavern
             AssertFits(rows[0].Class, $"{longestClass}, level 99");
             AssertFits(view.Plate, longestName);
             AssertFits(view.LooksMessage, $"Look changed: {longestName}.");
-            foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter })
+            foreach (string refusal in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed })
             {
                 AssertFits(view.LooksMessage, refusal);
             }
 
+            var tab = view.TabLabels[(int)TavernTab.Looks];
+            Assert.That(tab.text, Is.EqualTo("Appearance"));
+            AssertFits(tab, tab.text);
             AssertFits(view.HubEmpty, "No one is in the hub.");
             AssertFits(view.HubHeader, view.HubHeader.text);
             foreach (var button in new[] { view.Reset, view.Apply })

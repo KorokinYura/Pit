@@ -8572,7 +8572,7 @@ MonoBehaviour:
   HubPitch: 44
   HubEmpty: {fileID: 3938883630175736919}
   EditorRoot: {fileID: 6719721947712914395}
-  LooksEditorShift: 24
+  LooksEditorShift: 48
   LooksMessage: {fileID: 1954422741782527136}
   LooksMessageTip: {fileID: 3920744737769468801}
   Reset: {fileID: 543517681001216474}
@@ -11532,7 +11532,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Looks
+  m_text: Appearance
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}
   m_sharedMaterial: {fileID: -1558859727738577881, guid: fb5add11d02b3bf43b3008be6bef0a36, type: 2}

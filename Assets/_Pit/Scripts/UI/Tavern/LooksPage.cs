@@ -11,15 +11,16 @@ using Unity.Entities;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The tavern window's Looks tab (decision 53), the <see cref="TavernController"/>'s for one opening: the living
-    /// characters in the hub, one chosen (the first row at first, and when the chosen one leaves the hub), drawn in its own
-    /// equipment without the helmet, its look in an editor of its own, so Hire's rolled look never leaks into it nor its
-    /// into Hire's. Choosing a character, or coming back to the tab, loads the character's look and drops an unapplied
-    /// change silently; a look the character gets elsewhere is followed while the editor holds no change. Reset puts the
-    /// character's look back; Apply, on while the editor's look differs, sends it once and is held until a tick has run. When
-    /// the hold lets go, the character's look equal to the one sent says "Look changed: &lt;name&gt;."; otherwise the newest
-    /// of a look change's own refusals the window sees is said, and the editor keeps the change. An empty list says so and
-    /// blanks the editor and the drawing. A look change is free (Yura, 2026-12-17): no rule beyond SetAppearanceSystem's.
+    /// The tavern window's Appearance tab (decision 53, named Looks in code), the <see cref="TavernController"/>'s for one
+    /// opening: the living characters in the hub, one chosen (the first row at first, and when the chosen one leaves the
+    /// hub), drawn in its own equipment without the helmet, its look in an editor of its own with the body fixed (a hired
+    /// character's body never changes, Yura 2026-12-18), so Hire's rolled look never leaks into it nor its into Hire's.
+    /// Choosing a character, or coming back to the tab, loads the character's look and drops an unapplied change silently;
+    /// a look the character gets elsewhere is followed while the editor holds no change. Reset puts the character's look
+    /// back; Apply, on while the editor's look differs, sends it once and is held until a tick has run. When the hold lets
+    /// go, the character's look equal to the one sent says "Look changed: &lt;name&gt;."; otherwise the newest of a look
+    /// change's own refusals the window sees is said, and the editor keeps the change. An empty list says so and blanks the
+    /// editor and the drawing. A look change is free (Yura, 2026-12-17): no rule beyond SetAppearanceSystem's.
     /// </summary>
     public sealed class LooksPage
     {
@@ -29,7 +30,7 @@ namespace Pit.UI.Tavern
         private readonly Rejections _rejections;
         private readonly TickHold<Entity> _hold;
         private readonly WindowLine _line;
-        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter);
+        private readonly OwnReasons _own = new OwnReasons(RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed);
         private readonly int _helmet = default(EquipmentLayout).SlotOf(EquipmentSlotKind.Helmet);
         // What the drawing wears: the chosen one's equipment with the helmet slot empty.
         private EquipmentSlot[] _worn = Array.Empty<EquipmentSlot>();
@@ -58,7 +59,7 @@ namespace Pit.UI.Tavern
             _rejections = rejections;
             _hold = new TickHold<Entity>(clock);
             _line = new WindowLine(config);
-            Editor = new LookEditor(reader.Options);
+            Editor = new LookEditor(reader.Options, isBodyFixed: true);
         }
 
         /// <summary>The look Looks' editor changes.</summary>

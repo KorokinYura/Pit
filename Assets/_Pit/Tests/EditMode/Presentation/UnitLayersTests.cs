@@ -841,24 +841,42 @@ namespace Pit.Tests.Presentation
         /// <summary>Hires a warrior with a set look (by default male, hair_short, no beard, skin_light).</summary>
         private Entity Hire(string name, BodyType body = BodyType.Male, string hair = "hair_short", string? beard = null, string skin = "skin_light")
         {
-            var character = _sim.Hire(name, "warrior");
-            SetLook(character, body, hair, beard, skin);
+            var character = _sim.Hire(name, "warrior", Look(body, hair, beard, skin));
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(character), Is.EqualTo(Look(body, hair, beard, skin)), "precondition: hired with the look");
             return character;
         }
 
-        /// <summary>Changes a character's look through the simulation (a request, one tick), anywhere.</summary>
+        /// <summary>
+        /// Changes a character's look, anywhere: through the simulation (a request, one tick) for its own body; another body
+        /// (which no request changes after the hire, decision 55) written directly after the tick, as a load would set it
+        /// (after the tick, so its change version is newer than the frame the views last read).
+        /// </summary>
         private void SetLook(Entity character, BodyType body, string hair, string? beard, string skin)
         {
-            var look = new Appearance
+            var look = Look(body, hair, beard, skin);
+            if (_sim.EntityManager.GetComponentData<Appearance>(character).Body == body)
+            {
+                _sim.Queue(new SetAppearanceRequest { Character = character, Value = look });
+                _sim.Tick();
+            }
+            else
+            {
+                _sim.Tick();
+                _sim.EntityManager.SetComponentData(character, look);
+            }
+
+            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(character), Is.EqualTo(look), "precondition: the look is set");
+        }
+
+        private Appearance Look(BodyType body, string hair, string? beard, string skin)
+        {
+            return new Appearance
             {
                 Body = body,
                 Hair = new ContentId(hair),
                 Beard = beard != null ? new ContentId(beard) : default,
                 Skin = new ContentId(skin),
             };
-            _sim.Queue(new SetAppearanceRequest { Character = character, Value = look });
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(character), Is.EqualTo(look), "precondition: the look is set");
         }
 
         private GearClips Option(string key)

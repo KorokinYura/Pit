@@ -155,7 +155,7 @@ namespace Pit.Tests.DevTools
         [Test]
         public void AppearancePickers_ShowTheLookAndItsOptions()
         {
-            var a = _sim.Hire("a", "warrior");
+            var a = _sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
             _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
             _sim.Tick();
@@ -163,11 +163,11 @@ namespace Pit.Tests.DevTools
             StartPanel();
 
             var view = CharacterViews()[0];
-            Assert.That(Picker(view, CharacterView.BodyName).value, Is.EqualTo("Male"));
             Assert.That(Picker(view, CharacterView.HairName).value, Is.EqualTo("hair_tail"));
             Assert.That(Picker(view, CharacterView.BeardName).value, Is.EqualTo("beard_short"));
             Assert.That(Picker(view, CharacterView.SkinName).value, Is.EqualTo("skin_dark"));
-            Assert.That(Picker(view, CharacterView.BodyName).choices, Is.EqualTo(new[] { "Male", "Female" }));
+            Assert.That(Picker(view, CharacterView.BodyName), Is.Null, "decision 55: the body is fixed at the hire, no body picker");
+            Assert.That(view.Q<Label>(CharacterView.BodyName).text, Is.EqualTo("Body: Male"), "the body read only");
             Assert.That(Picker(view, CharacterView.HairName).choices, Is.EqualTo(new[] { "hair_short", "hair_long", "hair_cropped", "hair_tail" }));
             Assert.That(Picker(view, CharacterView.BeardName).choices, Is.EqualTo(new[] { "none", "beard_full", "beard_short", "beard_mustache" }));
             Assert.That(Picker(view, CharacterView.SkinName).choices, Is.EqualTo(new[] { "skin_light", "skin_fair", "skin_tan", "skin_dark" }));
@@ -177,7 +177,7 @@ namespace Pit.Tests.DevTools
         [Test]
         public void AppearancePicker_SendsTheLookWithThePickedPart()
         {
-            var a = _sim.Hire("a", "warrior");
+            var a = _sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
             _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
             _sim.Tick();
@@ -200,7 +200,7 @@ namespace Pit.Tests.DevTools
         [Test]
         public void AppearancePicker_TwoPicksBeforeARefresh_SecondKeepsTheFirst()
         {
-            var a = _sim.Hire("a", "warrior");
+            var a = _sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
             _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
             _sim.Tick();
@@ -224,7 +224,7 @@ namespace Pit.Tests.DevTools
         [Test]
         public void AppearancePicker_RefreshBetweenPicks_SecondKeepsTheFirst()
         {
-            var a = _sim.Hire("a", "warrior");
+            var a = _sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_short"), Skin = new ContentId("skin_dark") };
             _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
             _sim.Tick();
@@ -252,7 +252,7 @@ namespace Pit.Tests.DevTools
         [Test]
         public void AppearancePicker_BeardNone_SendsNoBeard()
         {
-            var a = _sim.Hire("a", "warrior");
+            var a = _sim.Hire("a", "warrior", new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") });
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Beard = new ContentId("beard_full"), Skin = new ContentId("skin_light") };
             _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
             _sim.Tick();
@@ -261,24 +261,6 @@ namespace Pit.Tests.DevTools
             Picker(CharacterViews()[0], CharacterView.BeardName).value = "none";
 
             Assert.That(AppearanceRequests().Single().Value.Beard.IsNone, Is.True);
-        }
-
-        /// <summary>A woman has no beard, so picking the female body also drops the beard: the request is one the simulation takes.</summary>
-        [Test]
-        public void AppearancePicker_FemaleBody_DropsTheBeard()
-        {
-            var a = _sim.Hire("a", "warrior");
-            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Beard = new ContentId("beard_full"), Skin = new ContentId("skin_light") };
-            _sim.Queue(new SetAppearanceRequest { Character = a, Value = look });
-            _sim.Tick();
-            StartPanel();
-
-            Picker(CharacterViews()[0], CharacterView.BodyName).value = "Female";
-
-            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_light") };
-            Assert.That(AppearanceRequests().Single().Value, Is.EqualTo(expected));
-            _sim.Tick();
-            Assert.That(_sim.EntityManager.GetComponentData<Appearance>(a), Is.EqualTo(expected));
         }
 
         /// <summary>
@@ -359,7 +341,8 @@ namespace Pit.Tests.DevTools
             Assert.That(root.Query<Button>().ToList().Any(button => button.text == "Hire"), Is.True);
             Assert.That(root.Q<DropdownField>(PanelLayout.ClassesName).choices, Is.EqualTo(new[] { "warrior", "cleric" }));
             var view = CharacterViews()[0];
-            foreach (string picker in new[] { CharacterView.BodyName, CharacterView.HairName, CharacterView.BeardName, CharacterView.SkinName })
+            Assert.That(view.Q<Label>(CharacterView.BodyName), Is.Not.Null, "the body, read only");
+            foreach (string picker in new[] { CharacterView.HairName, CharacterView.BeardName, CharacterView.SkinName })
             {
                 Assert.That(Picker(view, picker), Is.Not.Null, picker);
             }

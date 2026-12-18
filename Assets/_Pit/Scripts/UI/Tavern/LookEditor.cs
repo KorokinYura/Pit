@@ -9,18 +9,24 @@ namespace Pit.UI.Tavern
     /// their arrows through the content's order and wrapping (the beards' list is none, then the beards), the skin tone
     /// chosen. The female body never carries a beard: choosing it drops the beard and the beard's arrows step nothing. It
     /// offers only the options the content has (<see cref="LookOptions"/>), so every look it makes from a valid one is valid.
+    /// A hired character's editor (Appearance) has its body fixed (Yura, 2026-12-18): choosing a body changes nothing.
     /// </summary>
     public sealed class LookEditor
     {
         private readonly LookOptions _options;
         private Appearance _look;
 
-        public LookEditor(LookOptions options)
+        /// <param name="isBodyFixed">A hired character's: the body is the one shown, never chosen.</param>
+        public LookEditor(LookOptions options, bool isBodyFixed)
         {
             _options = options;
+            IsBodyFixed = isBodyFixed;
         }
 
         public Appearance Look => _look;
+
+        /// <summary>Whether the body stays the one shown (Appearance's editor): <see cref="SetBody"/> changes nothing.</summary>
+        public bool IsBodyFixed { get; }
 
         /// <summary>Whether the beard row is on: only the male body has a beard.</summary>
         public bool HasBeard => _look.Body == BodyType.Male;
@@ -33,6 +39,11 @@ namespace Pit.UI.Tavern
 
         public void SetBody(BodyType body)
         {
+            if (IsBodyFixed)
+            {
+                return;
+            }
+
             _look.Body = body;
             if (body != BodyType.Male)
             {

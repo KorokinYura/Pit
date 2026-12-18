@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Pit.Sim.Content;
 using Pit.Sim.Roster;
 using Unity.Entities;
@@ -8,7 +6,8 @@ using UnityEngine.UIElements;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// One character's foldout in the debug panel: its read-only texts, the look pickers and the test tool that puts items
+    /// One character's foldout in the debug panel: its read-only texts, the body (read only: it is fixed at the hire,
+    /// decision 55), the hair, beard and skin pickers and the test tool that puts items
     /// into its inventory. Elements only; <see cref="DebugPanel"/> wires them. The character's commands (its control mode,
     /// selecting it, unloading, its search distance) are the game UI's.
     /// </summary>
@@ -56,8 +55,8 @@ namespace Pit.DevTools
 
         public Foldout Root { get; } = new Foldout { value = false };
 
-        /// <summary>The body picker: the body types by name.</summary>
-        public DropdownField Body { get; } = new DropdownField("Body") { name = BodyName, choices = new List<string>(Enum.GetNames(typeof(BodyType))) };
+        /// <summary>The body, read only: it is chosen at the hire and never changes (decision 55).</summary>
+        public Label Body { get; } = new Label { name = BodyName };
 
         /// <summary>The look pickers; <see cref="DebugPanel"/> sets their choices and sends each pick (until Plan 05's character editor).</summary>
         public DropdownField Hair { get; } = new DropdownField("Hair") { name = HairName };
@@ -122,7 +121,7 @@ namespace Pit.DevTools
             if (showsLook)
             {
                 CurrentAppearance = row.Appearance;
-                Body.SetValueWithoutNotify(row.Appearance.Body.ToString());
+                Body.text = $"Body: {row.Appearance.Body}";
                 Hair.SetValueWithoutNotify(row.HairKey);
                 Beard.SetValueWithoutNotify(row.BeardKey);
                 Skin.SetValueWithoutNotify(row.SkinKey);

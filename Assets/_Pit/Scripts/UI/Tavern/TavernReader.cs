@@ -129,6 +129,12 @@ namespace Pit.UI.Tavern
             return HasContent ? _readContent.Value.Appearance.Roll(seed) : default;
         }
 
+        /// <summary>A random valid look with this body from a seed (a hired character's: its body never changes); the default look before the content is read.</summary>
+        public Appearance Roll(uint seed, BodyType body)
+        {
+            return HasContent ? _readContent.Value.Appearance.Roll(seed, body) : default;
+        }
+
         /// <summary>The highest PersistentId of a character now; 0 for none.</summary>
         public ulong HighestId()
         {

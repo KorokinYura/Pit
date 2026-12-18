@@ -9,12 +9,14 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Sets a character's whole look, anywhere (fallen or not, in the hub or a location): no rule reads it. A request for
-    /// something that is not a character, a look the content's options don't allow (AppearanceOptions.IsValid: an unknown
-    /// body or option, no hairstyle or skin tone, a beard on a female body) or a request for a character whose look was
-    /// already changed this tick is rejected. Requests are handled in character PersistentId order, then by the look, so
-    /// which of two looks for one character wins never depends on entity indices (guidelines 4.2). It runs last among the
-    /// commands: a look changes no rule, so nothing later in the tick needs it.
+    /// Sets a character's look, anywhere (fallen or not, in the hub or a location): no rule reads it. A request for
+    /// something that is not a character, a look with another body than the character's (the body is chosen at the hire and
+    /// never changes, Yura 2026-12-18, decision 55), a request for a character whose look was already changed this tick or
+    /// a look the content's options don't allow (AppearanceOptions.IsValid: an unknown option, no hairstyle or skin tone, a
+    /// beard on a female body) is rejected, in that order; a rejected request changes nothing. Requests are handled in
+    /// character PersistentId order, then by the look, so which of two looks for one character wins never depends on entity
+    /// indices (guidelines 4.2). It runs last among the commands: a look changes no rule, so nothing later in the tick
+    /// needs it.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(TurnInQuestSystem))]
@@ -49,6 +51,13 @@ namespace Pit.Sim.Roster
                 if (!characters.HasComponent(request.Character) || !appearances.HasComponent(request.Character))
                 {
                     rejections.Reject(RosterRefusals.NotACharacter);
+                    continue;
+                }
+
+                // Before LookTwice: a refused body change does not use up the tick's one change (decision 55).
+                if (request.Value.Body != appearances[request.Character].Body)
+                {
+                    rejections.Reject(RosterRefusals.BodyFixed);
                     continue;
                 }
 
