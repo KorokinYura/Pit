@@ -79,6 +79,7 @@ namespace Pit.Sim.Content
                 RejectLongEnemyReach(definitions, decisions);
                 BuildQuests(ref builder, ref root, definitions.Quests, definitions.Items, ids);
                 BuildAppearance(ref builder, ref root.Appearance, definitions.Appearance);
+                RejectNoStarterClass(definitions.Classes);
                 return builder.CreateBlobAssetReference<ContentBlob>(Allocator.Persistent);
             }
             finally
@@ -88,14 +89,18 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// The look options in content order. Content without them gets empty lists; with them, hairstyles and skin tones
-        /// must not be empty, no key may appear twice, in one list or across them, and none may be
-        /// <see cref="AppearanceOptions.ReservedKey"/> (ArgumentException naming the asset).
+        /// The look options in content order and the roll's odds. Content without them gets empty lists and
+        /// <see cref="AppearanceDefinition"/>'s default odds; with them, hairstyles and skin tones must not be empty, no key
+        /// may appear twice, in one list or across them, and none may be <see cref="AppearanceOptions.ReservedKey"/>
+        /// (ArgumentException naming the asset); an odds outside 0…1000 is an ArgumentOutOfRangeException naming the asset.
         /// </summary>
         private void BuildAppearance(ref BlobBuilder builder, ref AppearanceOptions target, AppearanceDefinition? definition)
         {
             if (definition == null)
             {
+                var defaults = new AppearanceDefinition();
+                target.FemaleChancePermille = defaults.FemaleChancePermille;
+                target.BeardChancePermille = defaults.BeardChancePermille;
                 builder.Allocate(ref target.Hairstyles, 0);
                 builder.Allocate(ref target.Beards, 0);
                 builder.Allocate(ref target.SkinTones, 0);
@@ -107,10 +112,32 @@ namespace Pit.Sim.Content
                 throw new ArgumentException($"Appearance '{definition.Key}' needs at least one hairstyle and one skin tone.");
             }
 
+            target.FemaleChancePermille = RejectBadPermille(definition.FemaleChancePermille, nameof(AppearanceDefinition.FemaleChancePermille), definition.Key);
+            target.BeardChancePermille = RejectBadPermille(definition.BeardChancePermille, nameof(AppearanceDefinition.BeardChancePermille), definition.Key);
+
             var seen = new HashSet<ContentId>();
             BuildAppearanceOptions(ref builder, ref target.Hairstyles, definition.Hairstyles, definition.Key, seen);
             BuildAppearanceOptions(ref builder, ref target.Beards, definition.Beards, definition.Key, seen);
             BuildAppearanceOptions(ref builder, ref target.SkinTones, definition.SkinTones, definition.Key, seen);
+        }
+
+        private int RejectBadPermille(int permille, string field, string assetKey)
+        {
+            if (permille < 0 || permille > 1000)
+            {
+                throw new ArgumentOutOfRangeException(field, permille, $"Appearance '{assetKey}': {field} must be in 0…1000.");
+            }
+
+            return permille;
+        }
+
+        /// <summary>A new game hires its first character of a starter class, so content without one could not start.</summary>
+        private void RejectNoStarterClass(List<ClassDefinition> classes)
+        {
+            if (!classes.Exists(characterClass => characterClass.IsStarter))
+            {
+                throw new ArgumentException("The content has no starter class (IsStarter), so a new game could not hire its first character.");
+            }
         }
 
         private void BuildAppearanceOptions(ref BlobBuilder builder, ref BlobArray<AppearanceOptionBlob> target, List<string> keys, string assetKey, HashSet<ContentId> seen)

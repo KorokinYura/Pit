@@ -87,6 +87,22 @@ namespace Pit.Tests.Presentation
 
         private RosterSnapshot Snapshot => _reader.Snapshot.Value;
 
+        /// <summary>
+        /// Review Focus 1 of M5b: the tavern's hired count is the simulation's, which counts every Character entity, the dead
+        /// in a location and a pooled one too, so a death never gives another free hire.
+        /// </summary>
+        [Test]
+        public void CharacterCount_EqualsTheSimulationsHiredCount_DeadIncluded()
+        {
+            _sim.Hire("pooled", "warrior");
+            var dead = _sim.CreateDeadMember();
+            Read();
+
+            Assert.That(_sim.EntityManager.IsComponentEnabled<Fallen>(dead), Is.True, "precondition: dead");
+            Assert.That(Snapshot.CharacterCount, Is.EqualTo(3));
+            Assert.That(Snapshot.CharacterCount, Is.EqualTo(_sim.CountEntitiesWith<Character>()), "what HireCharacterSystem counts");
+        }
+
         [Test]
         public void Groups_ByIdOrder_WithNames_MembersInGroupOrder()
         {
@@ -166,6 +182,29 @@ namespace Pit.Tests.Presentation
             Assert.That(Snapshot.TryFindLivingInHub(away, out _), Is.False, "out in a location");
             Assert.That(Snapshot.TryFindLivingInHub(fallen, out _), Is.False, "dead");
             Assert.That(Snapshot.TryFindLivingInHub(Entity.Null, out _), Is.False, "none");
+        }
+
+        /// <summary>The tavern's Looks list and the village's walkers: the hub groups' living members, then the pool, the dead left out.</summary>
+        [Test]
+        public void LivingInHub_HubGroupsMembersThenPool_DeadAndAwayLeftOut()
+        {
+            var pooled = Hire("pooled");
+            var first = Hire("first");
+            var second = Hire("second");
+            var deadMember = Hire("dead member");
+            _sim.CreateGroup(second, deadMember, first);
+            _sim.EntityManager.SetComponentEnabled<Fallen>(deadMember, true);
+            var away = Hire("away");
+            _sim.SendGroup(_sim.CreateGroup(away), "arena");
+            var fallen = Hire("fallen");
+            _sim.EntityManager.SetComponentEnabled<Fallen>(fallen, true);
+            var last = Hire("last");
+            Read();
+            var living = new System.Collections.Generic.List<RosterCharacter> { default };
+
+            Snapshot.LivingInHub(living);
+
+            Assert.That(living.Select(character => character.Character), Is.EqualTo(new[] { second, first, pooled, last }), "the list cleared first");
         }
 
         [Test]

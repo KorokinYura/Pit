@@ -642,6 +642,14 @@ namespace Pit.Tests.Support
             return FindCharacter(name);
         }
 
+        /// <summary>Hires a character with a chosen look and returns it, or Entity.Null when the request was rejected.</summary>
+        public Entity Hire(string name, string classKey, in Appearance look)
+        {
+            Queue(new HireCharacterRequest { Name = name, ClassId = new ContentId(classKey), IsLookChosen = true, Look = look });
+            Tick();
+            return FindCharacter(name);
+        }
+
         /// <summary>The character with this name, or Entity.Null.</summary>
         public Entity FindCharacter(string name)
         {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Presentation;
 using Pit.Presentation.Input;
 using Pit.Presentation.Roster;
@@ -107,6 +108,35 @@ namespace Pit.Tests.UI
             sim.Tick();
             loop.LateTick();
             Assert.That(view.Count.text, Is.EqualTo("Taken 2/5"), "the window drew the read of its frame");
+        }
+
+        /// <summary>
+        /// The game's installer has the load's status (SimInstaller's); without the save's session nothing finishes it, so a
+        /// container without one never opens the tavern by itself, in a world with no character.
+        /// </summary>
+        [Test]
+        public void WithoutSaveSession_LoadNeverDone_TavernNeverOpensByItself()
+        {
+            using var sim = new SimTestWorld();
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            for (int i = 0; i < 3; i++)
+            {
+                sim.Tick();
+                foreach (var loop in loops)
+                {
+                    loop.LateTick();
+                }
+            }
+
+            Assert.That(container.Resolve<LoadStatus>().IsDone, Is.False);
+            Assert.That(container.Resolve<RosterReader>().Snapshot.Value.CharacterCount, Is.Zero, "precondition: no character");
+            Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Tavern), Is.False);
         }
 
         /// <summary>The types of the game's entry points of one kind, in order.</summary>

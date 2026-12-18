@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using NUnit.Framework;
+using Pit.Commands;
 using Pit.Sim.Content;
 using Pit.Sim.Core;
+using Pit.Sim.Economy;
 using Pit.Sim.Roster;
 using Pit.Tests.Support;
 using Unity.Entities;
@@ -65,11 +67,136 @@ namespace Pit.Tests.Roster
             }
         }
 
+        /// <summary>Decision 47: a hire with a chosen look gets it, drawing no seed.</summary>
+        [Test]
+        public void Hire_ChosenLook_IsTheCharacters_NoRoll()
+        {
+            using var sim = new SimTestWorld(ticks: 1);
+            using var untouched = new SimTestWorld(ticks: 1);
+            var looks = new[]
+            {
+                Look(BodyType.Female, "hair_cropped", null, "skin_dark"),
+                Look(BodyType.Male, "hair_tail", "beard_mustache", "skin_fair"),
+                Look(BodyType.Male, "hair_short", null, "skin_light"),
+            };
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            var config = sim.GetSingleton<SimConfig>();
+
+            for (int i = 0; i < looks.Length; i++)
+            {
+                var hero = sim.Hire($"hero {i}", "warrior", looks[i]);
+                untouched.Tick();
+
+                Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(looks[i]));
+                ulong id = sim.EntityManager.GetComponentData<PersistentId>(hero).Value;
+                Assert.That(content.Value.Appearance.RollFor(id, config.RandomSeed), Is.Not.EqualTo(looks[i]), $"precondition: the roll would give another look ({i})");
+            }
+
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+            Assert.That(sim.GetSingleton<SimRandom>().Value.state, Is.EqualTo(untouched.GetSingleton<SimRandom>().Value.state), "SimRandom untouched");
+        }
+
+        /// <summary>Decision 50: a hire without a look rolls it from its own seed by the content's odds.</summary>
+        [Test]
+        public void Hire_LookNotChosen_RolledByContentOdds_FromItsOwnSeed()
+        {
+            var allFemale = new TestContent().Create();
+            allFemale.Appearance!.FemaleChancePermille = 1000;
+            var allBearded = new TestContent().Create();
+            allBearded.Appearance!.FemaleChancePermille = 0;
+            allBearded.Appearance!.BeardChancePermille = 1000;
+            using var women = new SimTestWorld(allFemale);
+            using var bearded = new SimTestWorld(allBearded);
+
+            var womenLooks = HireMany(women);
+            var beardedLooks = HireMany(bearded);
+
+            Assert.That(womenLooks.TrueForAll(look => look.Body == BodyType.Female && look.Beard.IsNone), Is.True, "FemaleChancePermille 1000: every hire a woman");
+            Assert.That(beardedLooks.TrueForAll(look => look.Body == BodyType.Male && !look.Beard.IsNone), Is.True, "0 and BeardChancePermille 1000: every hire a bearded man");
+            var content = bearded.GetSingleton<ContentDatabase>().Blob;
+            uint seed = bearded.GetSingleton<SimConfig>().RandomSeed;
+            for (int i = 0; i < HireCount; i++)
+            {
+                var hero = bearded.FindCharacter($"hero {i}");
+                ulong id = bearded.EntityManager.GetComponentData<PersistentId>(hero).Value;
+                Assert.That(beardedLooks[i], Is.EqualTo(content.Value.Appearance.RollFor(id, seed)), "rolled from the character's own seed");
+            }
+        }
+
+        /// <summary>Review Focus 3 of M5b: a look that is not valid is refused with SetAppearance's words; nothing is paid.</summary>
+        [TestCase(BodyType.Female, "hair_long", "beard_full", "skin_fair")]
+        [TestCase(BodyType.Male, "no_such_hair", null, "skin_fair")]
+        [TestCase(BodyType.Male, null, null, "skin_fair")]
+        public void Hire_ChosenLookInvalid_RefusedNothingPaid(BodyType body, string? hair, string? beard, string? skin)
+        {
+            using var sim = new SimTestWorld();
+            var economy = sim.GetSingleton<EconomyRules>();
+            economy.HireCost = 1000;
+            sim.SetSingleton(economy);
+            sim.Hire("first", "warrior");
+            sim.Gold = 5000;
+
+            var hero = sim.Hire("second", "warrior", Look(body, hair, beard, skin));
+
+            Assert.That(hero, Is.EqualTo(Entity.Null));
+            Assert.That(sim.Gold, Is.EqualTo(5000));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.UnknownLook));
+        }
+
+        /// <summary>
+        /// Two hires of one name in one tick with gold for one: the order is the look's (Appearance.CompareTo), then rolled
+        /// before chosen, never the order they were sent in (guidelines 4.2).
+        /// </summary>
+        [Test]
+        public void Hire_SameNameTwoLooksSameTick_FixedOrder([Values(false, true)] bool reversed)
+        {
+            var male = Look(BodyType.Male, "hair_cropped", "beard_full", "skin_tan");
+            var female = Look(BodyType.Female, "hair_long", null, "skin_fair");
+            var chosenMale = new HireCharacterRequest { Name = "twin", ClassId = new ContentId("warrior"), IsLookChosen = true, Look = male };
+            var chosenFemale = new HireCharacterRequest { Name = "twin", ClassId = new ContentId("warrior"), IsLookChosen = true, Look = female };
+            var rolled = new HireCharacterRequest { Name = "twin", ClassId = new ContentId("warrior") };
+
+            Assert.That(HireOneOfTwo(chosenMale, chosenFemale, reversed).Look, Is.EqualTo(male), "the male body (0) comes first");
+            var (look, rolledLook) = HireOneOfTwo(chosenMale, rolled, reversed);
+            Assert.That(rolledLook, Is.Not.EqualTo(male), "precondition: the roll differs from the chosen look");
+            Assert.That(look, Is.EqualTo(rolledLook), "rolled before chosen");
+        }
+
+        [Test]
+        public void Hire_WithLookThroughSender_CarriesIt()
+        {
+            using var sim = new SimTestWorld();
+            var sender = new SimCommandSender(new SimRequestWriter(sim.World));
+            var look = Look(BodyType.Female, "hair_tail", null, "skin_tan");
+
+            sender.Hire("Ann", new ContentId("warrior"), look);
+            sim.Tick();
+
+            var hero = sim.FindCharacter("Ann");
+            Assert.That(hero, Is.Not.EqualTo(Entity.Null));
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(look));
+        }
+
+        [Test]
+        public void CompareTo_BodyHairBeardSkin()
+        {
+            var look = Look(BodyType.Male, "hair_short", "beard_full", "skin_light");
+
+            Assert.That(look.CompareTo(look), Is.EqualTo(0));
+            Assert.That(look.CompareTo(Look(BodyType.Female, "hair_short", "beard_full", "skin_light")), Is.LessThan(0), "body first");
+            foreach (var other in new[] { Look(BodyType.Male, "hair_long", "beard_full", "skin_light"), Look(BodyType.Male, "hair_short", null, "skin_light"), Look(BodyType.Male, "hair_short", "beard_full", "skin_dark") })
+            {
+                Assert.That(look.CompareTo(other), Is.EqualTo(-other.CompareTo(look)), "antisymmetric");
+                Assert.That(look.CompareTo(other), Is.Not.EqualTo(0));
+            }
+        }
+
         [Test]
         public void SetAppearance_ValidLook_Applied()
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior");
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Male, "hair_short", null, "skin_light"));
             var look = Look(BodyType.Male, "hair_tail", "beard_short", "skin_dark");
 
             sim.Queue(new SetAppearanceRequest { Character = hero, Value = look });
@@ -110,7 +237,106 @@ namespace Pit.Tests.Roster
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(before));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.BodyFixed), "an unknown body is another body (decision 55: checked first)");
+        }
+
+        /// <summary>The body is chosen at the hire and never changes after (Yura, 2026-12-18): a request with another body changes nothing.</summary>
+        [TestCase(BodyType.Male, BodyType.Female)]
+        [TestCase(BodyType.Female, BodyType.Male)]
+        public void OtherBody_Refused_BodyFixed_LookUnchanged(BodyType hired, BodyType asked)
+        {
+            using var sim = new SimTestWorld();
+            var before = Look(hired, "hair_short", null, "skin_light");
+            var hero = sim.Hire("a", "warrior", before);
+
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(asked, "hair_long", null, "skin_dark") });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(before));
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.BodyFixed));
+        }
+
+        /// <summary>The same body: the hairstyle, the beard (male only) and the skin tone still change.</summary>
+        [TestCase(BodyType.Male, "beard_short")]
+        [TestCase(BodyType.Female, null)]
+        public void SameBody_NewHairBeardSkin_Taken(BodyType body, string? beard)
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior", Look(body, "hair_short", null, "skin_light"));
+            var look = Look(body, "hair_long", beard, "skin_dark");
+
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = look });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(look));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(0));
+        }
+
+        /// <summary>A refused body change is no change: the same character's look with its own body in that tick is taken.</summary>
+        [Test]
+        public void OtherBodyThenValidLook_SameTick_ValidOneTaken()
+        {
+            using var sim = new SimTestWorld();
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
+            var look = Look(BodyType.Female, "hair_tail", null, "skin_tan");
+
+            // The male body orders first (guidelines 4.2), so the refused request is handled before the applied one.
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = look });
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(BodyType.Male, "hair_short", "beard_full", "skin_light") });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(look));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.BodyFixed));
+        }
+
+        /// <summary>A look rolled for a body (the tavern's Random look on a hired character) keeps that body and is valid.</summary>
+        [TestCase(BodyType.Male)]
+        [TestCase(BodyType.Female)]
+        public void RollWithBody_KeepsBody_FemaleNeverBearded_ValidLook(BodyType body)
+        {
+            using var sim = new SimTestWorld();
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            var hairs = new HashSet<ContentId>();
+            for (uint seed = 0; seed < 200; seed++)
+            {
+                var look = content.Value.Appearance.Roll(seed, body);
+                Assert.That(look.Body, Is.EqualTo(body), $"seed {seed}");
+                Assert.That(content.Value.Appearance.IsValid(look), Is.True, $"seed {seed}");
+                if (body == BodyType.Female)
+                {
+                    Assert.That(look.Beard.IsNone, Is.True, $"seed {seed}");
+                }
+
+                hairs.Add(look.Hair);
+            }
+
+            Assert.That(hairs.Count, Is.GreaterThan(1), "it rolls the rest");
+        }
+
+        /// <summary>
+        /// Decision 55: Roll(seed) gives every seed the look it gave before Roll(seed, body) was split from it (the old
+        /// roll written out here: the body, the hairstyle, the skin tone, then a male body's beard, from one Random).
+        /// </summary>
+        [Test]
+        public void Roll_SameSeed_SameLookAsBefore()
+        {
+            using var sim = new SimTestWorld();
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            ref var options = ref content.Value.Appearance;
+            for (uint seed = 0; seed < 500; seed++)
+            {
+                var random = Unity.Mathematics.Random.CreateFromIndex(seed);
+                var before = new Appearance { Body = random.NextInt(1000) < options.FemaleChancePermille ? BodyType.Female : BodyType.Male };
+                before.Hair = options.Hairstyles[random.NextInt(options.Hairstyles.Length)].Id;
+                before.Skin = options.SkinTones[random.NextInt(options.SkinTones.Length)].Id;
+                if (before.Body == BodyType.Male && options.Beards.Length > 0 && random.NextInt(1000) < options.BeardChancePermille)
+                {
+                    before.Beard = options.Beards[random.NextInt(options.Beards.Length)].Id;
+                }
+
+                Assert.That(options.Roll(seed), Is.EqualTo(before), $"seed {seed}");
+            }
         }
 
         /// <summary>The one rule for a known body, shared by SetAppearance (IsValid) and the save loader.</summary>
@@ -130,14 +356,14 @@ namespace Pit.Tests.Roster
         public void SetAppearance_FemaleWithBeard_Rejected()
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior");
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
             var before = sim.EntityManager.GetComponentData<Appearance>(hero);
 
             sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(BodyType.Female, "hair_long", "beard_full", "skin_fair") });
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(before));
-            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.UnknownLook));
         }
 
         [Test]
@@ -161,23 +387,25 @@ namespace Pit.Tests.Roster
         public void SetAppearance_TwoRequestsSameTick_SecondRejected([Values(false, true)] bool reversed)
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior");
-            var other = sim.Hire("b", "warrior");
-            var male = Look(BodyType.Male, "hair_cropped", "beard_mustache", "skin_tan");
-            var female = Look(BodyType.Female, "hair_long", null, "skin_fair");
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Male, "hair_short", null, "skin_light"));
+            var other = sim.Hire("b", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
+            var cropped = Look(BodyType.Male, "hair_cropped", "beard_mustache", "skin_tan");
+            var tail = Look(BodyType.Male, "hair_tail", null, "skin_fair");
             var otherLook = Look(BodyType.Female, "hair_tail", null, "skin_dark");
+            var winner = cropped.CompareTo(tail) < 0 ? cropped : tail;
 
             // The click order must not matter: the same look wins whichever request was queued first.
-            var first = new SetAppearanceRequest { Character = hero, Value = reversed ? male : female };
-            var second = new SetAppearanceRequest { Character = hero, Value = reversed ? female : male };
+            var first = new SetAppearanceRequest { Character = hero, Value = reversed ? cropped : tail };
+            var second = new SetAppearanceRequest { Character = hero, Value = reversed ? tail : cropped };
             sim.Queue(first);
             sim.Queue(new SetAppearanceRequest { Character = other, Value = otherLook });
             sim.Queue(second);
             sim.Tick();
 
-            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(male), "the male body (0) comes first");
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(winner), "the first in content order");
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(other), Is.EqualTo(otherLook), "another character's request is applied");
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.LookTwice));
         }
 
         [Test]
@@ -203,6 +431,32 @@ namespace Pit.Tests.Roster
             }
 
             return looks;
+        }
+
+        /// <summary>
+        /// Sends both hires in one tick, in this order or reversed, with gold for only the free one; returns the hired
+        /// character's look and the look its seed rolls.
+        /// </summary>
+        private (Appearance Look, Appearance Rolled) HireOneOfTwo(HireCharacterRequest first, HireCharacterRequest second, bool reversed)
+        {
+            using var sim = new SimTestWorld();
+            var economy = sim.GetSingleton<EconomyRules>();
+            economy.HireCost = 1000;
+            economy.FreeHires = 1;
+            sim.SetSingleton(economy);
+            sim.Tick();
+            sim.Gold = 0;
+
+            sim.Queue(reversed ? second : first);
+            sim.Queue(reversed ? first : second);
+            sim.Tick();
+
+            Assert.That(sim.CountEntitiesWith<Character>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.NoGold));
+            var hero = sim.FindCharacter("twin");
+            var content = sim.GetSingleton<ContentDatabase>().Blob;
+            ulong id = sim.EntityManager.GetComponentData<PersistentId>(hero).Value;
+            return (sim.EntityManager.GetComponentData<Appearance>(hero), content.Value.Appearance.RollFor(id, sim.GetSingleton<SimConfig>().RandomSeed));
         }
 
         private Appearance Look(BodyType body, string? hair, string? beard, string? skin)

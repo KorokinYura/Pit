@@ -1,7 +1,6 @@
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Input;
-using Pit.UI.Quests;
 using Pit.UI.Windowing;
 using UnityEngine;
 
@@ -11,8 +10,9 @@ namespace Pit.UI.Village
     /// Opens the window of a building with a window the player clicked in the hub view (added to presentation's
     /// <see cref="BuildingOpeners"/> by <see cref="UiInstaller"/>). An open one comes to the front, never closes. The
     /// storehouse opens the stash window, the shop the shop window (none while the hub names no shop: one warning), the
-    /// quest board the quests window on its Available tab, also when it was open on another (decision 32), the forge the
-    /// forge window (decision 40); the tavern has no window yet: a click on it opens nothing.
+    /// quest board the quests window, the forge the forge window (decision 40), the tavern the tavern window (decision 45).
+    /// A window with tabs shows the tab it opens on (<see cref="IOpensOnTab"/>), also when it was open on another: the quests
+    /// window Available (decision 32), the tavern Hire.
     /// </summary>
     public sealed class BuildingWindows : IBuildingOpener
     {
@@ -35,17 +35,14 @@ namespace Pit.UI.Village
                 return;
             }
 
-            if (id == WindowId.Quests)
+            if (id == WindowId.None || !_windows.CanOpen(id))
             {
-                if (_windows.CanOpen(id))
-                {
-                    // The one window opened on a tab; a second such window gets a small interface instead of this cast.
-                    ((QuestsController)_windows.Open(id)).ShowTab(QuestsTab.Available);
-                }
+                return;
             }
-            else if (id != WindowId.None)
+
+            if (_windows.Open(id) is IOpensOnTab window)
             {
-                _windows.TryOpen(id);
+                window.ShowOpeningTab();
             }
         }
 
@@ -61,6 +58,8 @@ namespace Pit.UI.Village
                     return WindowId.Quests;
                 case BuildingKind.Forge:
                     return WindowId.Forge;
+                case BuildingKind.Tavern:
+                    return WindowId.Tavern;
                 default:
                     return WindowId.None;
             }

@@ -13,7 +13,11 @@ namespace Pit.Commands
     /// </summary>
     public interface ISimCommandSender
     {
+        /// <summary>A hire whose look is rolled from the character's own seed (the debug panel, Quick start).</summary>
         void Hire(FixedString64Bytes name, ContentId classId);
+
+        /// <summary>A hire with the look the player chose (the tavern).</summary>
+        void Hire(FixedString64Bytes name, ContentId classId, in Appearance look);
 
         /// <summary>A new hub group of pool characters, in this order; an empty name gives it the default one.</summary>
         void CreateGroup(IReadOnlyList<Entity> characters, GroupTargetMode mode, string name);

@@ -154,6 +154,70 @@ namespace Pit.Tests.Presentation
             Assert.That(index.TryGetBeard(new ContentId("hair_short"), out _), Is.False);
         }
 
+        /// <summary>Decision 51: an option's DisplayName; without one its key (an unknown id: the id), one warning per option.</summary>
+        [Test]
+        public void OptionNames_FallBackToKey_OneWarning()
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short", DisplayName = "Short" });
+            appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_bare" });
+            appearance.Beards.Add(new AppearanceOption { Key = "beard_full", DisplayName = "Full beard" });
+            appearance.Beards.Add(new AppearanceOption { Key = "beard_bare", DisplayName = " " });
+            appearance.SkinTones.Add(new SkinTone { Key = "skin_dark", DisplayName = "Dark" });
+            appearance.SkinTones.Add(new SkinTone { Key = "skin_bare" });
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(appearance);
+            var index = new ContentAssetIndex(catalog);
+            var unknown = new ContentId("no_such_option");
+
+            Assert.That(index.HairstyleName(new ContentId("hair_short")), Is.EqualTo("Short"));
+            Assert.That(index.BeardName(new ContentId("beard_full")), Is.EqualTo("Full beard"));
+            Assert.That(index.SkinToneName(new ContentId("skin_dark")), Is.EqualTo("Dark"));
+            LogAssert.NoUnexpectedReceived();
+
+            LogAssert.Expect(LogType.Warning, new Regex("hairstyle 'hair_bare'"));
+            LogAssert.Expect(LogType.Warning, new Regex("beard 'beard_bare'"));
+            LogAssert.Expect(LogType.Warning, new Regex("skin tone 'skin_bare'"));
+            LogAssert.Expect(LogType.Warning, new Regex(unknown.Value.ToString()));
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(index.HairstyleName(new ContentId("hair_bare")), Is.EqualTo("hair_bare"));
+                Assert.That(index.BeardName(new ContentId("beard_bare")), Is.EqualTo("beard_bare"));
+                Assert.That(index.SkinToneName(new ContentId("skin_bare")), Is.EqualTo("skin_bare"));
+                Assert.That(index.HairstyleName(unknown), Is.EqualTo(unknown.ToString()), "no option, so no key to show");
+            }
+
+            LogAssert.NoUnexpectedReceived();
+            var bare = new ContentId("hair_bare");
+            var named = new ContentId("hair_short");
+            Assert.That(() => { index.HairstyleName(bare); }, Is.Not.AllocatingGCMemory(), "the editor reads names when it draws");
+            Assert.That(() => { index.HairstyleName(named); }, Is.Not.AllocatingGCMemory());
+        }
+
+        /// <summary>
+        /// Decision 49: the usable names, trimmed, in the asset's order; a blank one or one longer than a
+        /// FixedString64Bytes holds is skipped, with one warning naming the asset.
+        /// </summary>
+        [Test]
+        public void NameLists_BlankOrTooLongSkipped_OneWarning()
+        {
+            var appearance = Create<AppearanceAsset>("appearance");
+            string tooLong = new string('ж', 31);
+            string longest = new string('ж', 30) + "a";
+            appearance.MaleNames.AddRange(new[] { " Aldric ", "", "   ", tooLong, "Bran" });
+            appearance.FemaleNames.AddRange(new[] { longest, null!, "Wynn" });
+            var catalog = Create<ContentCatalog>("catalog");
+            catalog.Assets.Add(appearance);
+
+            LogAssert.Expect(LogType.Warning, new Regex("'appearance'"));
+            var index = new ContentAssetIndex(catalog);
+
+            Assert.That(index.MaleNames, Is.EqualTo(new[] { "Aldric", "Bran" }));
+            Assert.That(index.FemaleNames, Is.EqualTo(new[] { longest, "Wynn" }), "61 bytes fit");
+            LogAssert.NoUnexpectedReceived();
+            Assert.That(new ContentAssetIndex(Create<ContentCatalog>("empty")).MaleNames, Is.Empty, "no appearance asset: no names");
+        }
+
         [Test]
         public void Index_EmptyEntry_ThrowsNamingItsIndex()
         {

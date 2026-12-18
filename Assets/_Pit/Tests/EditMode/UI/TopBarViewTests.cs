@@ -4,6 +4,7 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI.TopBar;

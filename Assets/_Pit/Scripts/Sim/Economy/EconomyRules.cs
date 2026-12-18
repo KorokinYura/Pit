@@ -27,6 +27,12 @@ namespace Pit.Sim.Economy
             return hiredCount < FreeHires ? 0 : HireCost;
         }
 
+        /// <summary>How many free hires are left when <paramref name="hiredCount"/> characters are already hired; never below 0.</summary>
+        public int FreeHiresLeft(int hiredCount)
+        {
+            return hiredCount < FreeHires ? FreeHires - hiredCount : 0;
+        }
+
         /// <summary>What buying <paramref name="count"/> items of the given price costs.</summary>
         public long CalculateBuyPrice(int price, int count)
         {

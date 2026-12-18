@@ -140,6 +140,10 @@ namespace Pit.Sim.Content
         /// <summary>Male bodies only; no beard is the default ContentId, never an entry.</summary>
         public BlobArray<AppearanceOptionBlob> Beards;
         public BlobArray<AppearanceOptionBlob> SkinTones;
+        /// <summary>The chance, in 0…1000, that a rolled look has the female body.</summary>
+        public int FemaleChancePermille;
+        /// <summary>The chance, in 0…1000, that a rolled look with the male body has a beard (when there are beards).</summary>
+        public int BeardChancePermille;
 
         /// <summary>The look of a character with no saved one: the male body, the first hairstyle and skin tone, no beard.</summary>
         public Appearance Default => new Appearance
@@ -166,7 +170,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A new character's look: <see cref="Roll"/> with the seed hashed from its PersistentId (both halves) and the
+        /// A new character's look: <see cref="Roll(uint)"/> with the seed hashed from its PersistentId (both halves) and the
         /// simulation's seed (SimConfig.RandomSeed), so the same seed and the same hires give the same looks.
         /// </summary>
         public Appearance RollFor(ulong persistentId, uint simulationSeed)
@@ -175,23 +179,52 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A random look from its own seed, never from SimRandom: a local Random picks the body, the hairstyle and the
-        /// skin tone, each option equally likely, then for a male body a beard or none, each half the time (a beard then
-        /// equally likely among the beards). An empty list draws nothing and leaves that part none.
+        /// A random look from its own seed, never from SimRandom: a local Random picks the body (female with
+        /// <see cref="FemaleChancePermille"/>), the hairstyle and the skin tone, each option equally likely, then for a male
+        /// body a beard with <see cref="BeardChancePermille"/> (equally likely among the beards), else none. An empty list
+        /// draws nothing and leaves that part none.
         /// </summary>
         public Appearance Roll(uint seed)
         {
-            // CreateFromIndex hashes the index and takes any value but uint.MaxValue.
-            var random = Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
-            var look = new Appearance { Body = random.NextBool() ? BodyType.Female : BodyType.Male };
+            var random = RandomOf(seed);
+            var body = IsDrawn(FemaleChancePermille, ref random) ? BodyType.Female : BodyType.Male;
+            return RollParts(body, ref random);
+        }
+
+        /// <summary>
+        /// A random look with this body from its own seed (a hired character's new look: the body never changes): the
+        /// hairstyle, the skin tone and, for a male body, the beard, as <see cref="Roll(uint)"/> draws them.
+        /// </summary>
+        public Appearance Roll(uint seed, BodyType body)
+        {
+            var random = RandomOf(seed);
+            return RollParts(body, ref random);
+        }
+
+        /// <summary>A roll's own Random: CreateFromIndex hashes the index and takes any value but uint.MaxValue.</summary>
+        private Random RandomOf(uint seed)
+        {
+            return Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
+        }
+
+        /// <summary>The hairstyle, the skin tone and the beard for a body, in this order from one Random.</summary>
+        private Appearance RollParts(BodyType body, ref Random random)
+        {
+            var look = new Appearance { Body = body };
             look.Hair = Pick(ref Hairstyles, ref random);
             look.Skin = Pick(ref SkinTones, ref random);
-            if (look.Body == BodyType.Male && Beards.Length > 0 && random.NextBool())
+            if (look.Body == BodyType.Male && Beards.Length > 0 && IsDrawn(BeardChancePermille, ref random))
             {
                 look.Beard = Pick(ref Beards, ref random);
             }
 
             return look;
+        }
+
+        /// <summary>A chance in permille: 0 never, 1000 always.</summary>
+        private bool IsDrawn(int permille, ref Random random)
+        {
+            return random.NextInt(1000) < permille;
         }
 
         private ContentId Pick(ref BlobArray<AppearanceOptionBlob> options, ref Random random)

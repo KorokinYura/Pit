@@ -62,6 +62,7 @@ namespace Pit.Tests.Authoring
             armor.Kind = ItemKind.Equipment;
             armor.Equipment = EquipmentType.Armor;
             var warrior = Create<ClassAsset>("warrior");
+            warrior.IsStarter = true;
             warrior.BaseStats = new StatBlock { MaxHp = 100, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.Add(slash);
@@ -783,6 +784,8 @@ namespace Pit.Tests.Authoring
             bite.DamagePercent = 100;
 
             var warrior = Create<ClassAsset>("warrior");
+            // The build needs a starter class.
+            warrior.IsStarter = true;
             warrior.BaseStats = new StatBlock { MaxHp = 100, Attack = 12, Defense = 4, AttackSpeed = 100, MoveSpeed = 100, CastSpeed = 100 };
             warrior.BasicAttack = slash;
             warrior.Skills.AddRange(new[] { slash, battleCry });

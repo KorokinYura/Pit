@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.Presentation;
 using Pit.Presentation.Follow;
@@ -26,6 +27,7 @@ using Pit.UI.Shop;
 using Pit.UI.Skills;
 using Pit.UI.Stash;
 using Pit.UI.Stats;
+using Pit.UI.Tavern;
 using Pit.UI.TopBar;
 using Pit.UI.Village;
 using Pit.UI.Windowing;
@@ -89,7 +91,7 @@ namespace Pit.Tests.Support
                 {
                     Ui.UseShippedWindows();
                     // The enhancement window last: without it the others are shipped.
-                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateEnhancementFactory() };
+                    var shipped = new IWindowFactory[] { CreateGroupsFactory(Ui), CreateInventoryFactory(), CreateSkillsFactory(), CreateStatsFactory(), CreateStashFactory(), CreateShopFactory(), CreateQuestsFactory(), CreateForgeFactory(), CreateTavernFactory(), CreateEnhancementFactory() };
                     Windows = Ui.CreateStack(shipped.Take(hasEnhancement ? shipped.Length : shipped.Length - 1).ToArray());
                 }
                 else
@@ -185,6 +187,9 @@ namespace Pit.Tests.Support
         /// <summary>Why commands were refused; the inventory says its own refusals there too. Synced by a stage with a bar.</summary>
         public Rejections Rejections { get; } = null!;
 
+        /// <summary>The load's end, as SaveSession tells it; a test finishes it (no save session here).</summary>
+        public LoadStatus Load { get; } = new LoadStatus();
+
         /// <summary>The windows' item orders, sent to <see cref="Items"/>.</summary>
         public ItemOrders ItemOrders { get; private set; } = null!;
 
@@ -242,7 +247,13 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip());
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame());
+        }
+
+        /// <summary>The tavern opened by a new game, over this stage's load, roster, view and windows.</summary>
+        public TavernOnNewGame CreateNewGame()
+        {
+            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows);
         }
 
         /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>
@@ -257,6 +268,13 @@ namespace Pit.Tests.Support
         public GroupsWindowFactory CreateGroupsFactory(UiStage ui)
         {
             return new GroupsWindowFactory(Sim.World, Roster, Focus, Reorders, Locations, Orders, GroupOrders, ui.Config, Tooltip, Parts.Drag, Parts.Confirm);
+        }
+
+        private TavernWindowFactory CreateTavernFactory()
+        {
+            var views = new UnitViewFactory(_rig!.Scene, _rig.Config, new IsoProjection(_rig.Scene));
+            var styler = new UnitStyler(Assets, views, _rig.Looks, _rig.Layers);
+            return new TavernWindowFactory(Sim.World, Roster, Clock, Orders, CharacterOrders, Rejections, Assets, Watched, Ui.Config, _rig.Config, styler, Tooltip);
         }
 
         private InventoryWindowFactory CreateInventoryFactory()

@@ -1,6 +1,7 @@
 using System;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.Presentation.Settings;
 using Pit.Tests.Support;
 using Pit.UI;

@@ -4,7 +4,7 @@ using VContainer.Unity;
 
 namespace Pit.App
 {
-    /// <summary>Registers saving to one file and the session that loads it at start and saves it at quit.</summary>
+    /// <summary>Registers saving to one file, and the session that loads it at start (finishing SimInstaller's LoadStatus) and saves it at quit.</summary>
     public sealed class SaveInstaller : IInstaller
     {
         private readonly string _savePath;

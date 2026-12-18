@@ -451,7 +451,7 @@ namespace Pit.Tests.UI.Shop
             }
 
             Assert.That(Fits(shop.Reset.Label), Is.True, shop.Reset.Label.text);
-            shop.Into.Label.SetText("Into: " + new string('W', _stage.Panel.Ui.Config.GroupNameMaxLength));
+            shop.Into.Label.SetText("Into: " + new string('W', _stage.Panel.Ui.Config.NameMaxLength));
             Assert.That(Fits(shop.Into.Label), Is.True, "the longest Into: <name>");
             var count = shop.List.ViewAt(0).Slot.Count;
             count.enabled = true;

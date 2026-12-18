@@ -61,6 +61,8 @@ namespace Pit.Presentation.Village
         private readonly Dictionary<Entity, Walker> _byCharacter = new Dictionary<Entity, Walker>();
         // The characters the roster's last read put in the hub that have no walker yet, in its order.
         private readonly List<Entity> _arrivals = new List<Entity>();
+        // The roster's living characters in the hub, as its last read lists them.
+        private readonly List<RosterCharacter> _living = new List<RosterCharacter>();
         private Random _random;
         // The baked hub's walkable cells, row by row; read once per drawn map.
         private bool[] _walkable = Array.Empty<bool>();
@@ -283,24 +285,10 @@ namespace Pit.Presentation.Village
                 walker.IsPresent = walker.IsVillager;
             }
 
-            var roster = snapshot.Value;
-            for (int i = 0; i < roster.Groups.Count; i++)
+            snapshot.Value.LivingInHub(_living);
+            for (int i = 0; i < _living.Count; i++)
             {
-                var group = roster.Groups[i];
-                if (!group.IsInHub)
-                {
-                    continue;
-                }
-
-                for (int k = 0; k < group.MemberCount; k++)
-                {
-                    Mark(roster.MemberOf(group, k));
-                }
-            }
-
-            for (int i = 0; i < roster.Pool.Count; i++)
-            {
-                Mark(roster.Pool[i]);
+                Mark(_living[i].Character);
             }
 
             for (int i = _walkers.Count - 1; i >= 0; i--)
@@ -315,20 +303,15 @@ namespace Pit.Presentation.Village
             }
         }
 
-        private void Mark(in RosterCharacter character)
+        private void Mark(Entity character)
         {
-            if (character.IsDead)
-            {
-                return;
-            }
-
-            if (_byCharacter.TryGetValue(character.Character, out var walker))
+            if (_byCharacter.TryGetValue(character, out var walker))
             {
                 walker.IsPresent = true;
             }
             else
             {
-                _arrivals.Add(character.Character);
+                _arrivals.Add(character);
             }
         }
 

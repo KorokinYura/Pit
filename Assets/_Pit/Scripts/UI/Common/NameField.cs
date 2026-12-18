@@ -1,5 +1,4 @@
 using System;
-using Pit.Sim.Roster;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -7,7 +6,11 @@ using UnityEngine.UI;
 
 namespace Pit.UI.Common
 {
-    /// <summary>A one-line text field for a group's name, which never holds a name longer than the simulation keeps, with a hint while it is empty.</summary>
+    /// <summary>
+    /// A one-line text field for a group's or a character's name, with a hint while it is empty. It never holds more than
+    /// UiConfig.NameMaxLength characters nor more UTF-8 bytes than the simulation's name keeps (its owner says how many: a
+    /// group's FixedString32Bytes, a character's FixedString64Bytes), so a name is never cut where the player can't see it.
+    /// </summary>
     public sealed class NameField : MonoBehaviour
     {
         public TMP_InputField Field = null!;
@@ -18,6 +21,7 @@ namespace Pit.UI.Common
         public Sprite Focused = null!;
 
         private int _maxLength;
+        private int _maxBytes;
         private bool _isTyping;
         // The text when the typing began.
         private string _before = "";
@@ -33,9 +37,11 @@ namespace Pit.UI.Common
         public Action<string>? Edited { get; set; }
 
         /// <summary>Once, before it is shown.</summary>
-        public void Attach(UiConfig config)
+        /// <param name="maxBytes">The UTF-8 bytes the simulation's name holds (FixedString32Bytes.UTF8MaxLengthInBytes for a group).</param>
+        public void Attach(UiConfig config, int maxBytes)
         {
-            _maxLength = config.GroupNameMaxLength;
+            _maxLength = config.NameMaxLength;
+            _maxBytes = maxBytes;
             Field.characterLimit = _maxLength;
             Field.textComponent.color = config.TextColor;
             Field.customCaretColor = true;
@@ -87,13 +93,33 @@ namespace Pit.UI.Common
             Hint.SetText(hint);
         }
 
-        /// <summary>Back to what the simulation keeps: its name holds a number of bytes, not of characters.</summary>
+        /// <summary>Back to what the simulation keeps: at most the characters the config allows, and the bytes its name holds.</summary>
         private void Cut(string text)
         {
-            string kept = default(GroupNames).Cut(text.Length > _maxLength ? text.Substring(0, _maxLength) : text).ToString();
-            if (kept != text)
+            int end = Math.Min(text.Length, _maxLength);
+            if (end > 0 && end < text.Length && char.IsHighSurrogate(text[end - 1]))
             {
-                Field.SetTextWithoutNotify(kept);
+                end--;
+            }
+
+            int bytes = 0;
+            for (int i = 0; i < end; i++)
+            {
+                bool isPair = char.IsHighSurrogate(text[i]) && i + 1 < end && char.IsLowSurrogate(text[i + 1]);
+                int size = isPair ? 4 : text[i] < 0x80 ? 1 : text[i] < 0x800 ? 2 : 3;
+                if (bytes + size > _maxBytes)
+                {
+                    end = i;
+                    break;
+                }
+
+                bytes += size;
+                i += isPair ? 1 : 0;
+            }
+
+            if (end < text.Length)
+            {
+                Field.SetTextWithoutNotify(text.Substring(0, end));
             }
         }
 

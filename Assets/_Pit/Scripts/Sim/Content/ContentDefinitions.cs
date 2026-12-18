@@ -41,6 +41,10 @@ namespace Pit.Sim.Content
         public List<string> Beards = new List<string>();
         /// <summary>At least one.</summary>
         public List<string> SkinTones = new List<string>();
+        /// <summary>0…1000; today's even odds by default, which content without a definition gets too.</summary>
+        public int FemaleChancePermille = 500;
+        /// <summary>The chance of a beard on a male body, 0…1000; today's even odds by default.</summary>
+        public int BeardChancePermille = 500;
     }
 
     public sealed class ClassDefinition

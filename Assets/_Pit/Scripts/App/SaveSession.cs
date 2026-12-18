@@ -19,7 +19,8 @@ namespace Pit.App
     /// - Every write keeps the replaced save as a backup (FileSaveStore).
     /// - If the save can be neither loaded nor moved aside, or the copy fails, it is never overwritten this session.
     /// - Player commands sent before the load (a click in the first frames) wait for it (SimRequestWriter.Hold), so the
-    ///   load always finds a world without characters; they are let through once the load is done, whatever its outcome.
+    ///   load always finds a world without characters; they are let through once the load is done, whatever its outcome,
+    ///   and <see cref="LoadStatus"/> says then whether the save was left on disk unread.
     ///   If the player state never appears (for example a broken bake of the Simulation subscene), the load never runs
     ///   and commands stay held for the whole session.
     /// Saving only at quit misses crashes and mobile apps killed while suspended: saving from the hub UI, and on pause,
@@ -39,14 +40,16 @@ namespace Pit.App
         private readonly World _world;
         private readonly ISaveService _saves;
         private readonly SimRequestWriter _requests;
+        private readonly LoadStatus _status;
         private bool _hasTriedLoad;
         private bool _canSave;
 
-        public SaveSession(World world, ISaveService saves, SimRequestWriter requests)
+        public SaveSession(World world, ISaveService saves, SimRequestWriter requests, LoadStatus status)
         {
             _world = world;
             _saves = saves;
             _requests = requests;
+            _status = status;
         }
 
         public void Initialize()
@@ -63,12 +66,14 @@ namespace Pit.App
             }
 
             _hasTriedLoad = true;
+            bool isUnread = true;
             try
             {
-                _canSave = Load();
+                _canSave = Load(out isUnread);
             }
             finally
             {
+                _status.Finish(isUnread);
                 _requests.Release();
             }
         }
@@ -103,7 +108,8 @@ namespace Pit.App
         }
 
         /// <summary>Loads the save, or its backup; returns whether the quit may write the save.</summary>
-        private bool Load()
+        /// <param name="isUnread">The save is left on disk unread: neither loaded nor set aside.</param>
+        private bool Load(out bool isUnread)
         {
             var outcome = TryLoad(out var report);
             if (outcome == LoadOutcome.SetAside)
@@ -111,6 +117,8 @@ namespace Pit.App
                 // The backup, if there is one, is the save now.
                 outcome = TryLoad(out report);
             }
+
+            isUnread = outcome == LoadOutcome.Failed;
 
             if (outcome != LoadOutcome.Loaded)
             {

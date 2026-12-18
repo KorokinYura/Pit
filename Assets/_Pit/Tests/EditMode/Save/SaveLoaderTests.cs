@@ -510,8 +510,7 @@ namespace Pit.Tests.Save
             var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_mustache"), Skin = new ContentId("skin_tan") };
             var save = SaveOf(world =>
             {
-                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
-                world.Tick();
+                world.Hire("a", "warrior", look);
             });
             var record = save.Characters.Single();
             Assert.That(record.Body, Is.EqualTo(BodyType.Male));
@@ -532,9 +531,7 @@ namespace Pit.Tests.Save
         {
             var save = SaveOf(world =>
             {
-                var look = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") };
-                world.Queue(new SetAppearanceRequest { Character = world.Hire("a", "warrior"), Value = look });
-                world.Tick();
+                world.Hire("a", "warrior", new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_dark") });
             });
             var olderJson = JObject.Parse(_serializer.Serialize(save));
             foreach (var character in olderJson[nameof(SaveGame.Characters)]!.Children<JObject>())

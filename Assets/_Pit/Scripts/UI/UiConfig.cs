@@ -190,6 +190,14 @@ namespace Pit.UI
         [Range(1, 999)]
         public int DismantleListCapacity = 100;
 
+        [Header("Tavern window")]
+        [Tooltip("The tavern's class list's rows shown at once, scrolled by whole rows (manifest tavern.classes.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int ClassRows = 3;
+        [Tooltip("The tavern's Looks list's rows shown at once, scrolled by whole rows (manifest tavern.hub.list.rows); only these rows have views.")]
+        [Min(1)]
+        public int TavernRows = 5;
+
         [Header("Shop window")]
         [Tooltip("The shop's left grid's slots in a row (manifest shop.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]
@@ -208,9 +216,10 @@ namespace Pit.UI
         public int ShopListCapacity = 100;
 
         [Header("Groups window")]
-        [Tooltip("A group's name in characters; the simulation may hold fewer of those that take several bytes.")]
+        [Tooltip("A group's or a character's name in characters (the shop's Into field fits that many); the simulation may hold fewer of those that take several bytes.")]
         [Min(1)]
-        public int GroupNameMaxLength;
+        [FormerlySerializedAs("GroupNameMaxLength")]
+        public int NameMaxLength;
 
         /// <summary>A building's name; empty for one without (a test checks every kind has one).</summary>
         public string NameOf(BuildingKind building)

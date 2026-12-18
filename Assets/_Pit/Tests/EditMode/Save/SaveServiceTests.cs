@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -171,7 +171,7 @@ namespace Pit.Tests.Save
         {
             using var sim = new SimTestWorld();
             var saves = new CountingSaves();
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             session.Tick();
             Assert.That(saves.Loads, Is.EqualTo(0), "the player state does not exist before the first tick");
@@ -184,13 +184,54 @@ namespace Pit.Tests.Save
             Assert.That(saves.Loads, Is.EqualTo(1));
         }
 
+        /// <summary>
+        /// The load's status is set as the held commands are let through: done, and failed only when the save is left on disk
+        /// unread (a save set aside, or a repaired one that couldn't be copied, is not).
+        /// </summary>
+        [Test]
+        public void Session_LoadStatus_DoneAtRelease_FailedOnlyWhenTheSaveIsLeftUnread()
+        {
+            var cases = new (CountingSaves Saves, bool HasFailed)[]
+            {
+                (new CountingSaves(), false),
+                (new CountingSaves { LoadError = new FormatException("broken") }, false),
+                (new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") }, true),
+                (new CountingSaves { LoadError = new IOException("locked") }, true),
+                (new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") }, false),
+            };
+            foreach (var (saves, hasFailed) in cases)
+            {
+                using var sim = new SimTestWorld();
+                var status = new LoadStatus();
+                var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), status);
+                session.Initialize();
+                try
+                {
+                    session.Tick();
+                    Assert.That(status.IsDone, Is.False, "the player state does not exist before the first tick");
+                    sim.Tick();
+                    LogAssert.ignoreFailingMessages = true;
+                    session.Tick();
+                    LogAssert.ignoreFailingMessages = false;
+
+                    Assert.That((status.IsDone, status.HasFailed), Is.EqualTo((true, hasFailed)), saves.LoadError?.Message ?? saves.CopyError?.Message ?? "clean");
+                    Assert.That(sim.CountEntitiesWith<CommandHold>(), Is.Zero, "the commands let through");
+                }
+                finally
+                {
+                    LogAssert.ignoreFailingMessages = false;
+                    session.Dispose();
+                }
+            }
+        }
+
         [Test]
         public void Session_UnreadableOrNewerSave_SetAsideAndSavingGoesOn([Values(false, true)] bool newer)
         {
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = newer ? new NotSupportedException("newer") : new FormatException("broken") };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("moved to save.json.broken"));
             session.Tick();
@@ -208,7 +249,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -224,7 +265,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { LoadError = new IOException("locked") };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -240,7 +281,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "Character 'a' has an unknown class; it is skipped." }) };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             session.Tick();
             session.SaveIfLoaded();
@@ -255,7 +296,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("will not be overwritten"));
             session.Tick();
@@ -270,7 +311,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { Report = new SaveLoadReport(Array.Empty<string>()) };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             session.Tick();
 
@@ -283,7 +324,7 @@ namespace Pit.Tests.Save
             using var sim = new SimTestWorld();
             sim.Tick();
             var saves = new CountingSaves { SaveError = new IOException("disk full") };
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
             session.Tick();
 
             LogAssert.Expect(LogType.Error, new Regex("saving failed"));
@@ -295,7 +336,7 @@ namespace Pit.Tests.Save
         {
             using var sim = new SimTestWorld();
             var saves = new CountingSaves();
-            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, saves, new SimRequestWriter(sim.World), new LoadStatus());
 
             session.SaveIfLoaded();
             Assert.That(saves.Saves, Is.EqualTo(0), "quitting before the load must not write an empty save");
@@ -315,7 +356,7 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "not a save");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
@@ -342,7 +383,7 @@ namespace Pit.Tests.Save
             File.WriteAllText(path, "garbled");
             using var sim = new SimTestWorld();
             sim.Tick();
-            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World));
+            var session = new SaveSession(sim.World, CreateService(sim.World, new FileSaveStore(path, new AtomicFile())), new SimRequestWriter(sim.World), new LoadStatus());
 
             LogAssert.Expect(LogType.Error, new Regex("moved to"));
             session.Tick();
@@ -368,7 +409,7 @@ namespace Pit.Tests.Save
 
             using var sim = new SimTestWorld();
             var requests = new SimRequestWriter(sim.World);
-            var session = new SaveSession(sim.World, CreateService(sim.World, store), requests);
+            var session = new SaveSession(sim.World, CreateService(sim.World, store), requests, new LoadStatus());
             session.Initialize();
             try
             {
@@ -394,7 +435,7 @@ namespace Pit.Tests.Save
         {
             using var sim = new SimTestWorld();
             var requests = new SimRequestWriter(sim.World);
-            var session = new SaveSession(sim.World, new CountingSaves { LoadError = new InvalidOperationException("bug") }, requests);
+            var session = new SaveSession(sim.World, new CountingSaves { LoadError = new InvalidOperationException("bug") }, requests, new LoadStatus());
             session.Initialize();
             try
             {

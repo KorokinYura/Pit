@@ -7,10 +7,15 @@ namespace Pit.Sim.Roster
 {
     // Each request lives on its own entity and is destroyed by the system that handles it.
 
+    /// <summary>A hire into the pool; HireRule decides whether it is taken.</summary>
     public struct HireCharacterRequest : IComponentData
     {
         public FixedString64Bytes Name;
         public ContentId ClassId;
+        /// <summary>False (the default: the debug panel, Quick start): the look is rolled from the character's own seed.</summary>
+        public bool IsLookChosen;
+        /// <summary>The character's look when <see cref="IsLookChosen"/>; refused unless AppearanceOptions.IsValid.</summary>
+        public Appearance Look;
     }
 
     /// <summary>Members are listed in the request entity's CreateGroupRequestMember buffer.</summary>

@@ -9,12 +9,14 @@ using Unity.Entities;
 namespace Pit.Sim.Roster
 {
     /// <summary>
-    /// Sets a character's whole look, anywhere (fallen or not, in the hub or a location): no rule reads it. A request for
-    /// something that is not a character, a look the content's options don't allow (AppearanceOptions.IsValid: an unknown
-    /// body or option, no hairstyle or skin tone, a beard on a female body) or a request for a character whose look was
-    /// already changed this tick is rejected. Requests are handled in character PersistentId order, then by the look, so
-    /// which of two looks for one character wins never depends on entity indices (guidelines 4.2). It runs last among the
-    /// commands: a look changes no rule, so nothing later in the tick needs it.
+    /// Sets a character's look, anywhere (fallen or not, in the hub or a location): no rule reads it. A request for
+    /// something that is not a character, a look with another body than the character's (the body is chosen at the hire and
+    /// never changes, Yura 2026-12-18, decision 55), a request for a character whose look was already changed this tick or
+    /// a look the content's options don't allow (AppearanceOptions.IsValid: an unknown option, no hairstyle or skin tone, a
+    /// beard on a female body) is rejected, in that order; a rejected request changes nothing. Requests are handled in
+    /// character PersistentId order, then by the look, so which of two looks for one character wins never depends on entity
+    /// indices (guidelines 4.2). It runs last among the commands: a look changes no rule, so nothing later in the tick
+    /// needs it.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(TurnInQuestSystem))]
@@ -48,19 +50,26 @@ namespace Pit.Sim.Roster
                 var request = requests[i].Request;
                 if (!characters.HasComponent(request.Character) || !appearances.HasComponent(request.Character))
                 {
-                    rejections.Reject("Only a character has a look.");
+                    rejections.Reject(RosterRefusals.NotACharacter);
+                    continue;
+                }
+
+                // Before LookTwice: a refused body change does not use up the tick's one change (decision 55).
+                if (request.Value.Body != appearances[request.Character].Body)
+                {
+                    rejections.Reject(RosterRefusals.BodyFixed);
                     continue;
                 }
 
                 if (changed.Contains(request.Character))
                 {
-                    rejections.Reject("The character's look was already changed this tick.");
+                    rejections.Reject(RosterRefusals.LookTwice);
                     continue;
                 }
 
                 if (!content.Value.Appearance.IsValid(request.Value))
                 {
-                    rejections.Reject("No such look: an unknown option, or a beard on a female body.");
+                    rejections.Reject(RosterRefusals.UnknownLook);
                     continue;
                 }
 
@@ -103,22 +112,7 @@ namespace Pit.Sim.Roster
             public int CompareTo(OrderedRequest other)
             {
                 int order = CharacterId.CompareTo(other.CharacterId);
-                if (order == 0)
-                {
-                    order = ((byte)Request.Value.Body).CompareTo((byte)other.Request.Value.Body);
-                }
-
-                if (order == 0)
-                {
-                    order = Request.Value.Hair.Value.CompareTo(other.Request.Value.Hair.Value);
-                }
-
-                if (order == 0)
-                {
-                    order = Request.Value.Beard.Value.CompareTo(other.Request.Value.Beard.Value);
-                }
-
-                return order != 0 ? order : Request.Value.Skin.Value.CompareTo(other.Request.Value.Skin.Value);
+                return order != 0 ? order : Request.Value.CompareTo(other.Request.Value);
             }
         }
     }

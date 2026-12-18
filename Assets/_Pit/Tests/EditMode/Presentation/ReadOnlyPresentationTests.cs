@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Pit.App;
+using Pit.Commands;
 using Pit.ContentAssets;
 using Pit.DevTools;
 using Pit.Presentation;
@@ -29,6 +30,7 @@ using Pit.UI.Common;
 using Pit.UI.Enhancing;
 using Pit.UI.GroupPanel;
 using Pit.UI.Forge;
+using Pit.UI.Tavern;
 using Pit.UI.Quests;
 using Pit.UI.Groups;
 using Pit.UI.Inventory;
@@ -159,7 +161,7 @@ namespace Pit.Tests.Presentation
 
         /// <summary>
         /// The hub view draws the village, the pointer rests on the tavern every frame (it lights up and is named) and clicks
-        /// it once, while a group fights in the field: nothing changes.
+        /// it once (the tavern window opens and reads), while a group fights in the field: nothing changes.
         /// </summary>
         [Test]
         public void HubViewFrame_LeavesStateHash()
@@ -224,6 +226,28 @@ namespace Pit.Tests.Presentation
         public void ForgeFrame_Dismantle_LeavesStateHash()
         {
             Assert.That(RunDismantle(withReads: true), Is.EqualTo(RunDismantle(withReads: false)));
+        }
+
+        /// <summary>
+        /// The tavern's frames on Hire (the roster's count and gold, the classes and the economy, every class chosen, the die,
+        /// the bodies, both pickers, the swatches, Random look, a typed name, the tabs, the list scrolled), Hire never pressed
+        /// (the game's sender would hire): the reads write nothing.
+        /// </summary>
+        [Test]
+        public void TavernFrame_Hire_LeavesStateHash()
+        {
+            Assert.That(RunTavern(withReads: true), Is.EqualTo(RunTavern(withReads: false)));
+        }
+
+        /// <summary>
+        /// The tavern's frames on Looks (the hub's characters, their looks and equipment, the chosen one's items, every row
+        /// chosen, both pickers, the swatches, Random look, Reset, the tabs, the list scrolled), Apply never pressed (the
+        /// game's sender would change a look): the reads write nothing.
+        /// </summary>
+        [Test]
+        public void TavernFrame_Looks_LeavesStateHash()
+        {
+            Assert.That(RunTavernLooks(withReads: true), Is.EqualTo(RunTavernLooks(withReads: false)));
         }
 
         [Test]
@@ -317,6 +341,7 @@ namespace Pit.Tests.Presentation
             using var sim = new SimTestWorld(seed: 3);
             using var rig = new PresentationRig();
             using var stage = new UiStage();
+            stage.UseShippedWindows();
             var builder = new ContainerBuilder();
             new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
             using var container = builder.Build();
@@ -363,6 +388,7 @@ namespace Pit.Tests.Presentation
                 Assert.That(container.Resolve<HoveredBuilding>().Kind, Is.EqualTo(BuildingKind.Tavern), "the tavern was hovered");
                 Assert.That(container.Resolve<BuildingHover>().Writes, Is.GreaterThan(0), "and lit");
                 Assert.That(container.Resolve<Tooltip>().gameObject.activeSelf, Is.True, "and named");
+                Assert.That(container.Resolve<WindowStack>().IsOpen(WindowId.Tavern), Is.True, "and opened its window");
             }
 
             return new SimStateHasher().Hash(sim);
@@ -739,6 +765,173 @@ namespace Pit.Tests.Presentation
             {
                 Assert.That(view, Is.Not.Null, "the forge opened");
                 Assert.That(windows.IsOpen(WindowId.Forge), Is.True, "and stayed open in the village");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunTavern(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.Observe(Entity.Null);
+            sim.Tick();
+            sim.Hire("Mira", "warrior");
+            sim.Gold = 700;
+            var windows = container.Resolve<WindowStack>();
+            TavernView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Tavern);
+                    view = stage.Canvas.GetComponentInChildren<TavernView>();
+                    continue;
+                }
+
+                var rows = view!.ClassRows.Where(row => row.gameObject.activeSelf).ToArray();
+                rows[tick % rows.Length].Button.onClick.Invoke();
+                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                switch (tick % 8)
+                {
+                    case 0:
+                        view.Die.onClick.Invoke();
+                        break;
+                    case 1:
+                        view.Bodies[tick / 8 % 2].onClick.Invoke();
+                        break;
+                    case 2:
+                        view.HairRight.onClick.Invoke();
+                        view.HairLeft.onClick.Invoke();
+                        view.HairLeft.onClick.Invoke();
+                        break;
+                    case 3:
+                        view.BeardRight.onClick.Invoke();
+                        view.BeardLeft.onClick.Invoke();
+                        view.BeardLeft.onClick.Invoke();
+                        break;
+                    case 4:
+                        swatches[tick % swatches.Length].Button.onClick.Invoke();
+                        break;
+                    case 5:
+                        view.RandomLook.onClick.Invoke();
+                        break;
+                    case 6:
+                        view.Name.Field.text = "  Zed  ";
+                        break;
+                    default:
+                        view.Tabs[tick / 8 % 2].onClick.Invoke();
+                        break;
+                }
+
+                view.ClassScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.ClassPitch);
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the tavern opened");
+                Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "and stayed open in the village");
+            }
+
+            return new SimStateHasher().Hash(sim);
+        }
+
+        private ulong RunTavernLooks(bool withReads)
+        {
+            using var sim = new SimTestWorld(seed: 3);
+            using var rig = new PresentationRig();
+            using var stage = new UiStage();
+            stage.UseShippedWindows();
+            var builder = new ContainerBuilder();
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            using var container = builder.Build();
+            var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
+            var loop = loops.OfType<PresentationLoop>().Single();
+            var uiLoop = loops.OfType<UiLoop>().Single();
+            sim.Observe(Entity.Null);
+            sim.Tick();
+            for (int i = 0; i < stage.Config.TavernRows + 2; i++)
+            {
+                sim.Hire($"Hero{i}", "warrior");
+            }
+
+            sim.CreateGroup(sim.FindCharacter("Hero0"), sim.FindCharacter("Hero1"));
+            var windows = container.Resolve<WindowStack>();
+            TavernView? view = null;
+            for (int tick = 0; tick < Ticks; tick++)
+            {
+                sim.Tick();
+                if (!withReads)
+                {
+                    continue;
+                }
+
+                loop.LateTick();
+                uiLoop.LateTick();
+                if (tick == 0)
+                {
+                    windows.Open(WindowId.Tavern);
+                    view = stage.Canvas.GetComponentInChildren<TavernView>();
+                    view.Tabs[(int)TavernTab.Looks].onClick.Invoke();
+                    continue;
+                }
+
+                var rows = view!.HubRows.Where(row => row.gameObject.activeSelf).ToArray();
+                rows[tick % rows.Length].Button.onClick.Invoke();
+                var swatches = view.Swatches.Where(swatch => swatch.gameObject.activeSelf).ToArray();
+                switch (tick % 7)
+                {
+                    case 0:
+                        view.Bodies[tick / 7 % 2].onClick.Invoke();
+                        break;
+                    case 1:
+                        view.HairRight.onClick.Invoke();
+                        view.HairLeft.onClick.Invoke();
+                        view.HairLeft.onClick.Invoke();
+                        break;
+                    case 2:
+                        view.BeardRight.onClick.Invoke();
+                        view.BeardLeft.onClick.Invoke();
+                        break;
+                    case 3:
+                        swatches[tick % swatches.Length].Button.onClick.Invoke();
+                        break;
+                    case 4:
+                        view.RandomLook.onClick.Invoke();
+                        break;
+                    case 5:
+                        view.Reset.onClick.Invoke();
+                        break;
+                    default:
+                        view.Tabs[(int)TavernTab.Hire].onClick.Invoke();
+                        view.Tabs[(int)TavernTab.Looks].onClick.Invoke();
+                        break;
+                }
+
+                view.HubScroll.content.anchoredPosition = new Vector2(0f, tick % 3 * view.HubPitch);
+            }
+
+            if (withReads)
+            {
+                Assert.That(view, Is.Not.Null, "the tavern opened");
+                Assert.That(view!.Tab, Is.EqualTo(TavernTab.Looks));
+                Assert.That(windows.IsOpen(WindowId.Tavern), Is.True, "and stayed open in the village");
             }
 
             return new SimStateHasher().Hash(sim);
