@@ -156,7 +156,7 @@ namespace Pit.Tests.PlayMode
                 Array.ForEach(Hired(), _game.World.EntityManager.DestroyEntity);
                 Set(new ActiveCharacterLimit { Value = _previousLimit });
                 Set(new PlayerWallet { Gold = _previousGold });
-                var display = _game.Container.Resolve<DisplaySettings>();
+                var display = _game.Container.Resolve<GameSettings>();
                 display.ShowDamageNumbers = _showedDamage;
                 display.ShowHealNumbers = _showedHeal;
                 _charactersBefore = null;
@@ -565,7 +565,7 @@ namespace Pit.Tests.PlayMode
             var sender = _game.Container.Resolve<ISimCommandSender>();
             _previousLimit = Get<ActiveCharacterLimit>().Value;
             _previousGold = Get<PlayerWallet>().Gold;
-            var display = _game.Container.Resolve<DisplaySettings>();
+            var display = _game.Container.Resolve<GameSettings>();
             _showedDamage = display.ShowDamageNumbers;
             _showedHeal = display.ShowHealNumbers;
             _groupsBefore = Find<Group>();

@@ -343,7 +343,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -404,7 +405,8 @@ namespace Pit.Tests.Presentation
             using var rig = new PresentationRig();
             using var stage = new UiStage();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -453,7 +455,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -531,7 +534,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -622,7 +626,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -701,7 +706,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -777,7 +783,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -859,7 +866,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -944,7 +952,8 @@ namespace Pit.Tests.Presentation
             using var stage = new UiStage();
             stage.UseShippedWindows();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loops = container.Resolve<IReadOnlyList<ILateTickable>>();
             var loop = loops.OfType<PresentationLoop>().Single();
@@ -1055,7 +1064,8 @@ namespace Pit.Tests.Presentation
             config.RefreshPerSecond = 4;
             config.RejectionCount = 10;
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             try
             {

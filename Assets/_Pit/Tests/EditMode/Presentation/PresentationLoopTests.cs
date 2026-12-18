@@ -22,7 +22,8 @@ namespace Pit.Tests.Presentation
             using var rig = new PresentationRig();
             var builder = new ContainerBuilder();
             new SimInstaller(sim.World).Install(builder);
-            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, new DisplaySettings()).Install(builder);
+            new PresentationInstaller(rig.Scene, rig.Config, rig.Catalog, TestSettings.Make()).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
             var loop = container.Resolve<IReadOnlyList<ILateTickable>>().OfType<PresentationLoop>().Single();
             var heal = container.Resolve<HealThresholdEdits>();

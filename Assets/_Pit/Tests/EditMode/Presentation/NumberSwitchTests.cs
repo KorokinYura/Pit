@@ -8,11 +8,12 @@ using Unity.Entities;
 
 namespace Pit.Tests.Presentation
 {
-    public sealed class DisplaySettingsTests
+    /// <summary>The number switches of <see cref="GameSettings"/>, as the hit numbers read them.</summary>
+    public sealed class NumberSwitchTests
     {
         private HitNumbersStage _stage = null!;
         private SimTestWorld _sim = null!;
-        private DisplaySettings _settings = null!;
+        private GameSettings _settings = null!;
         private HitNumbers _numbers = null!;
         private Entity _hero;
 
@@ -31,15 +32,6 @@ namespace Pit.Tests.Presentation
         {
             _stage?.Dispose();
             _stage = null!;
-        }
-
-        [Test]
-        public void Defaults_BothOn()
-        {
-            var settings = new DisplaySettings();
-
-            Assert.That(settings.ShowDamageNumbers, Is.True);
-            Assert.That(settings.ShowHealNumbers, Is.True);
         }
 
         [Test]

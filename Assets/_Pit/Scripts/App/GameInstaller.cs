@@ -19,7 +19,7 @@ namespace Pit.App
         private readonly PresentationInstaller _presentation;
         private readonly UiInstaller _ui;
 
-        public GameInstaller(World world, PresentationScene scene, PresentationConfig config, ContentCatalog catalog, DisplaySettings settings, UiConfig uiConfig, Canvas uiCanvas)
+        public GameInstaller(World world, PresentationScene scene, PresentationConfig config, ContentCatalog catalog, GameSettings settings, UiConfig uiConfig, Canvas uiCanvas)
         {
             _sim = new SimInstaller(world);
             _presentation = new PresentationInstaller(scene, config, catalog, settings);

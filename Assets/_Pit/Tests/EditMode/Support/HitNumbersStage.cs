@@ -10,7 +10,7 @@ namespace Pit.Tests.Support
 {
     /// <summary>
     /// A test world with the AI off, a presentation rig, the <see cref="PresentationFrame"/> and <see cref="HitNumbers"/>
-    /// on its own <see cref="DisplaySettings"/>, and a hero sent alone to the field and observed. <see cref="Dispose"/>
+    /// on its own <see cref="GameSettings"/>, and a hero sent alone to the field and observed. <see cref="Dispose"/>
     /// releases the set in reverse; a throw while building disposes what was built.
     /// </summary>
     public sealed class HitNumbersStage : IDisposable
@@ -24,7 +24,7 @@ namespace Pit.Tests.Support
             {
                 Rig = new PresentationRig();
                 Frame = new PresentationFrame(Sim, Rig);
-                Settings = new DisplaySettings();
+                Settings = TestSettings.Make();
                 Numbers = new HitNumbers(Sim.World, Frame.Watched, Frame.Clock, Frame.Units, Frame.Projection, Rig.Scene, Rig.Config, Settings, Rig.Destroyer);
                 Hero = Sim.Hire("hero", "warrior");
                 Group = Sim.CreateGroup(Hero);
@@ -44,7 +44,7 @@ namespace Pit.Tests.Support
 
         public PresentationFrame Frame { get; } = null!;
 
-        public DisplaySettings Settings { get; } = null!;
+        public GameSettings Settings { get; } = null!;
 
         public HitNumbers Numbers { get; } = null!;
 

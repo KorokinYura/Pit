@@ -83,3 +83,6 @@ MonoBehaviour:
   MaxZoom: 12
   ZoomStep: 1
   PanSpeed: 1
+  WindowedSize:
+    x: 1600
+    y: 900

@@ -22,7 +22,7 @@ namespace Pit.Presentation.Hits
     /// target has no view: a killed enemy), rises and fades (from its color's alpha) over
     /// <see cref="PresentationConfig.NumberSeconds"/>, then goes back to the pool; a number's text is laid out once, when
     /// it appears, and the fade rewrites only the alphas of its mesh. A change of the watched location releases every
-    /// number. A kind whose <see cref="DisplaySettings"/> switch is off shows no numbers, and switching it
+    /// number. A kind whose <see cref="GameSettings"/> switch is off shows no numbers, and switching it
     /// off releases its numbers on screen. Reads the world only through read-only queries.
     /// </summary>
     public sealed class HitNumbers : IDisposable
@@ -39,7 +39,7 @@ namespace Pit.Presentation.Hits
         private readonly IsoProjection _projection;
         private readonly PresentationScene _scene;
         private readonly PresentationConfig _config;
-        private readonly DisplaySettings _settings;
+        private readonly GameSettings _settings;
         private readonly EntityQuery _hitQuery;
         private readonly EntityQuery _healQuery;
         private readonly ViewPool<HitNumberView> _pool;
@@ -47,7 +47,7 @@ namespace Pit.Presentation.Hits
         private bool _showDamage;
         private bool _showHeal;
 
-        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, DisplaySettings settings, ViewDestroyer destroyer)
+        public HitNumbers(World world, WatchedLocation watched, TickClock clock, UnitViews units, IsoProjection projection, PresentationScene scene, PresentationConfig config, GameSettings settings, ViewDestroyer destroyer)
         {
             _watched = watched;
             _clock = clock;

@@ -35,7 +35,7 @@ namespace Pit.Tests.DevTools
         private DevToolsConfig _config = null!;
         private UIDocument _document = null!;
         private IObjectResolver _container = null!;
-        private DisplaySettings _settings = null!;
+        private GameSettings _settings = null!;
         private RecordingSettingsStore _store = null!;
         private readonly List<Object> _created = new List<Object>();
 
@@ -620,7 +620,7 @@ namespace Pit.Tests.DevTools
             _document.panelSettings = _panelSettings;
             _documentObject.SetActive(true);
 
-            _settings = new DisplaySettings();
+            _settings = TestSettings.Make();
             _store = new RecordingSettingsStore();
             Build(new SimTestWorld(), _rig.Catalog);
         }

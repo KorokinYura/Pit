@@ -172,7 +172,8 @@ namespace Pit.Tests.UI
             using var rig = new PresentationRig();
             using var ui = new UiStage();
             var builder = new ContainerBuilder();
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), ui.Config, ui.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), ui.Config, ui.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             using var container = builder.Build();
 
             var bar = container.Resolve<TopBarView>();

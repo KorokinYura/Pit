@@ -23,7 +23,7 @@ namespace Pit.DevTools
     /// by its index; a gold that is not a whole number of at least 1 sends nothing), a look picker sends the character's
     /// look with the picked part changed (the body only shown: it is fixed at the hire), at most once per simulation tick,
     /// and the pickers keep it shown until the world shows it, and each display toggle sets one <see
-    /// cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window). Only its two kinds of
+    /// cref="GameSettings"/> switch and saves the settings once (until Plan 05's settings window). Only its two kinds of
     /// number field take keyboard focus; while one has it, <see cref="Controls"/> holds the game's keys.
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
@@ -40,7 +40,7 @@ namespace Pit.DevTools
         private readonly Controls _controls;
         private readonly PanelKeyboard _keyboard;
         private readonly DevToolsConfig _config;
-        private readonly DisplaySettings _settings;
+        private readonly GameSettings _settings;
         private readonly ISettingsStore _settingsStore;
         private readonly List<CharacterView> _characters = new List<CharacterView>();
         private readonly List<GroupView> _groups = new List<GroupView>();
@@ -50,7 +50,7 @@ namespace Pit.DevTools
         private ItemList _items = new ItemList(new List<ContentId>(), new List<string>());
         private float _nextRefresh;
 
-        public DebugPanel(UIDocument document, DebugSnapshotReader reader, ItemChoices itemChoices, QuickStart quickStart, Recruiter recruiter, ICharacterCommandSender characterCommands, IDevCommandSender dev, PointerBlockers blockers, PanelPointer pointer, Controls controls, PanelKeyboard keyboard, DevToolsConfig config, DisplaySettings settings, ISettingsStore settingsStore)
+        public DebugPanel(UIDocument document, DebugSnapshotReader reader, ItemChoices itemChoices, QuickStart quickStart, Recruiter recruiter, ICharacterCommandSender characterCommands, IDevCommandSender dev, PointerBlockers blockers, PanelPointer pointer, Controls controls, PanelKeyboard keyboard, DevToolsConfig config, GameSettings settings, ISettingsStore settingsStore)
         {
             _document = document;
             _reader = reader;

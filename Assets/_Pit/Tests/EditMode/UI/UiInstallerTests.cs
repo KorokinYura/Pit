@@ -40,7 +40,8 @@ namespace Pit.Tests.UI
             var id = stage.Add(1010, WindowKind.Global);
             var builder = new ContainerBuilder();
             // The UI loop reads the whole game, so what the game installs goes in too.
-            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, new DisplaySettings(), stage.Config, stage.Canvas).Install(builder);
+            new GameInstaller(sim.World, rig.Scene, rig.Config, rig.Catalog, TestSettings.Make(), stage.Config, stage.Canvas).Install(builder);
+            builder.RegisterInstance<ISettingsStore>(new RecordingSettingsStore());
             builder.RegisterInstance<IWindowFactory>(stage.Factories[0]);
             var container = builder.Build();
             var window = (TestWindow)container.Resolve<WindowStack>().Open(id);

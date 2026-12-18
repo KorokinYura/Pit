@@ -1,0 +1,58 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Pit.Presentation.Settings
+{
+    /// <summary>
+    /// The player's game settings. Plain values with no change events: readers poll them each frame
+    /// (<see cref="Hits.HitNumbers.Sync"/>, <see cref="ScreenMode.Sync"/>). Loaded once at start and saved on every change
+    /// through <see cref="ISettingsStore"/>, apart from the game save. The autosave interval's default and choices come
+    /// from the composition root's config; 0 minutes is Off and always a choice.
+    /// </summary>
+    public sealed class GameSettings
+    {
+        private readonly int[] _autosaveChoices;
+        private int _autosaveMinutes;
+
+        public GameSettings(int defaultAutosaveMinutes, IReadOnlyList<int> autosaveChoices)
+        {
+            _autosaveChoices = autosaveChoices.ToArray();
+            if (!IsAutosaveChoice(defaultAutosaveMinutes))
+            {
+                throw new ArgumentException($"The default autosave interval {defaultAutosaveMinutes} is not one of the choices.", nameof(defaultAutosaveMinutes));
+            }
+
+            _autosaveMinutes = defaultAutosaveMinutes;
+        }
+
+        public bool ShowDamageNumbers { get; set; } = true;
+
+        public bool ShowHealNumbers { get; set; } = true;
+
+        public PathDisplay Paths { get; set; } = PathDisplay.Selected;
+
+        public WindowMode Window { get; set; } = WindowMode.Fullscreen;
+
+        /// <summary>Minutes of real time between autosaves; 0 is Off. A value that is not a choice is ignored.</summary>
+        public int AutosaveMinutes
+        {
+            get => _autosaveMinutes;
+            set
+            {
+                if (IsAutosaveChoice(value))
+                {
+                    _autosaveMinutes = value;
+                }
+            }
+        }
+
+        /// <summary>The intervals the player can choose besides Off, ascending.</summary>
+        public IReadOnlyList<int> AutosaveChoices => _autosaveChoices;
+
+        public bool IsAutosaveChoice(int minutes)
+        {
+            return minutes == 0 || Array.IndexOf(_autosaveChoices, minutes) >= 0;
+        }
+    }
+}

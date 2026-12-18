@@ -2,6 +2,7 @@ using Pit.ContentAssets;
 using Pit.Presentation.Units;
 using Pit.Presentation.Village;
 using TMPro;
+using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -113,5 +114,9 @@ namespace Pit.Presentation
         public float ZoomStep;
         [Tooltip("How far the camera moves per pixel of a middle-button drag: 1 keeps the ground under the cursor.")]
         public float PanSpeed;
+
+        [Header("Window")]
+        [Tooltip("Size of the built game's window in Windowed mode (screen pixels), clamped to the display; the player can resize it by its edges.")]
+        public int2 WindowedSize;
     }
 }
