@@ -1,6 +1,6 @@
 {
-  "version": 18,
-  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a)",
+  "version": 19,
+  "step": "full set (Plan 05 Task 2 Step 2), the look of sample v3d; v6 adds the skill bar's layout lock; v7 adds the M2 pieces (Plan 05 Task 8b: the group panel and the groups window); v8 Yura's review of M2 (Task 10c); v9 the character windows (Plan 05 M3 Task 11); v10 Yura's notes on them (M3b); v11 the top bar, skills tabs and Dual wield (M3c Task 14g); v12 the stash and shop windows (M4b Task 17b); v13 the shop on lists (M4c Task 19a); v14 the shop's category filter (M4d Task 19d); v15 the shop's long list (M4e Task 19g); v16 the quests and forge windows, the Quests button (M5 Task 20a); v17 the tavern window (M5b Task 21a); v18 the settings window, the save message, the top bar's gear and the path goal ring (M5c Task 23a); v19 the Debug window and its button (M5d Task 25a)",
   "root": "Assets/_Pit/Art",
   "paths": "every file path is relative to root",
   "wear": false,
@@ -4453,6 +4453,66 @@
       },
       "imageType": "Simple",
       "note": "4x7, Simple: the chosen category's pointer toward the panel (settings.categories.pointer)"
+    },
+    {
+      "name": "button_debug",
+      "file": "UI/button_debug.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the Debug button (normal), a wrench; first in the group panel's header in the editor and development builds only (groupPanel.header.tool); never disabled"
+    },
+    {
+      "name": "button_debug_hover",
+      "file": "UI/button_debug_hover.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the Debug button (hover), a wrench; first in the group panel's header in the editor and development builds only (groupPanel.header.tool); never disabled"
+    },
+    {
+      "name": "button_debug_pressed",
+      "file": "UI/button_debug_pressed.png",
+      "size": [
+        32,
+        32
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "border": {
+        "left": 0,
+        "bottom": 0,
+        "right": 0,
+        "top": 0
+      },
+      "imageType": "Simple",
+      "note": "32x32, Simple: the Debug button (pressed), a wrench; first in the group panel's header in the editor and development builds only (groupPanel.header.tool); never disabled"
     }
   ],
   "slot": {
@@ -4648,6 +4708,16 @@
         "y": -2,
         "sprite": "quest_ready",
         "note": "over button_quests' top right while any taken quest is ready to claim (decision 39)"
+      },
+      "tool": {
+        "sprites": [
+          "button_debug",
+          "button_debug_hover",
+          "button_debug_pressed"
+        ],
+        "x": 0,
+        "y": 0,
+        "note": "hidden unless the dev tools show it (GroupPanelController.ShowTool, editor and development builds); shown, it stands at x 0 and the hub, groups and quests buttons (and the quests mark with its button) move one buttonPitch right: wrench, hub, groups, quests; the fourth's right edge passes the panel's 128 by 6 px, over the map (Yura OK'd the draft, 12:43); tooltip 'Debug (<key>)', the key named through KeyNames"
       }
     },
     "entry": {
@@ -7109,6 +7179,414 @@
     },
     "shade": "colors.modalShade over the whole screen, under the dialog: the raycast blocker",
     "notes": "decision 68: centered on whole units, not movable, no close button; OK, Enter and Esc close it, a click outside does nothing"
+  },
+  "debug": {
+    "title": "Debug",
+    "w": 512,
+    "h": 338,
+    "coords": "x and y in the content rect (window.content); a column's parts in that column's rect (left at x 0, right at its x); w and h of the whole window",
+    "firstPlace": {
+      "anchor": "right",
+      "y": 22,
+      "note": "decision 71: WindowKind.Free, first place as the quests window's (the screen's right edge under the top bar, UiConfig.FreeWindowFirstPlace); then where it was put"
+    },
+    "left": {
+      "x": 0,
+      "y": 0,
+      "w": 196,
+      "h": 306,
+      "status": {
+        "x": 0,
+        "y": 0,
+        "w": 196,
+        "h": 12,
+        "color": "digits",
+        "format": "Tick N",
+        "widest": "Tick 999,999,999"
+      },
+      "quickStart": {
+        "x": 0,
+        "y": 16,
+        "w": 92,
+        "h": 16,
+        "label": "Quick start",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "offTips": [
+          "Running.",
+          "The watched group is already out."
+        ]
+      },
+      "speed": {
+        "label": {
+          "x": 0,
+          "y": 38,
+          "h": 16,
+          "text": "Speed",
+          "color": "text"
+        },
+        "buttons": {
+          "x": 48,
+          "y": 38,
+          "w": 28,
+          "h": 16,
+          "pitch": 30,
+          "format": "xN",
+          "sprites": [
+            "button",
+            "button_hover",
+            "button_pressed",
+            "button_disabled"
+          ],
+          "chosen": {
+            "sprite": "button_pressed",
+            "color": "chosen"
+          },
+          "note": "one per DevToolsConfig.Speeds (4 fit), ChoiceButtons"
+        }
+      },
+      "gold": {
+        "label": {
+          "x": 0,
+          "y": 58,
+          "h": 16,
+          "text": "Gold",
+          "color": "text"
+        },
+        "field": {
+          "x": 48,
+          "y": 58,
+          "w": 70,
+          "h": 16,
+          "sprites": [
+            "text_field",
+            "text_field_focus"
+          ],
+          "text": {
+            "x": 4,
+            "color": "digits"
+          },
+          "note": "a CountField capped at DevToolsConfig.MaxGiveGold"
+        },
+        "button": {
+          "x": 122,
+          "y": 58,
+          "w": 74,
+          "h": 16,
+          "label": "Add gold",
+          "sprites": [
+            "button",
+            "button_hover",
+            "button_pressed",
+            "button_disabled"
+          ]
+        }
+      },
+      "kill": {
+        "x": 0,
+        "y": 80,
+        "w": 96,
+        "h": 16,
+        "label": "Kill enemies",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "offTips": [
+          "Watch a location.",
+          "No enemies here."
+        ]
+      },
+      "heal": {
+        "x": 100,
+        "y": 80,
+        "w": 96,
+        "h": 16,
+        "label": "Heal group",
+        "sprites": [
+          "button",
+          "button_hover",
+          "button_pressed",
+          "button_disabled"
+        ],
+        "offTips": [
+          "Select a character.",
+          "The group is in the village.",
+          "Everyone is whole."
+        ]
+      },
+      "rejections": {
+        "header": {
+          "x": 0,
+          "y": 104,
+          "w": 196,
+          "h": 16,
+          "sprite": "row",
+          "text": "Rejected commands",
+          "label": {
+            "x": 6,
+            "y": 2,
+            "h": 12,
+            "color": "hotkey"
+          }
+        },
+        "panel": {
+          "x": 0,
+          "y": 122,
+          "w": 196,
+          "h": 184,
+          "sprite": "panel"
+        },
+        "row": {
+          "x": 6,
+          "y": 4,
+          "w": 184,
+          "h": 12,
+          "pitch": 14,
+          "color": "hotkey",
+          "newest": "text"
+        },
+        "rows": 8,
+        "empty": {
+          "x": 6,
+          "y": 4,
+          "w": 184,
+          "h": 12,
+          "text": "None.",
+          "color": "disabled"
+        },
+        "note": "DevToolsConfig.RejectionCount lines (at most rows; Yura 2026-12-18: the last 8), newest first (the newest in colors.text.text, the rest hotkey), each cut with an ellipsis and whole in its tooltip; the panel reaches the column's bottom"
+      }
+    },
+    "right": {
+      "x": 206,
+      "y": 0,
+      "w": 292,
+      "h": 306,
+      "name": {
+        "x": 0,
+        "y": 0,
+        "w": 150,
+        "h": 12,
+        "color": "title",
+        "note": "the selected character's name, cut with an ellipsis, whole in its tooltip"
+      },
+      "classLevel": {
+        "right": 0,
+        "y": 0,
+        "w": 138,
+        "h": 12,
+        "align": "right",
+        "color": "hotkey",
+        "format": "<class>, level N",
+        "note": "cut with an ellipsis, whole in its tooltip"
+      },
+      "xp": {
+        "x": 0,
+        "y": 14,
+        "w": 156,
+        "h": 12,
+        "color": "digits",
+        "format": "XP a / b",
+        "widest": "XP 99,999,999 / 99,999,999"
+      },
+      "hp": {
+        "x": 160,
+        "y": 14,
+        "w": 132,
+        "h": 12,
+        "color": "digits",
+        "format": "HP c / d",
+        "dead": "HP: dead",
+        "widest": "HP 99,999 / 99,999"
+      },
+      "empty": {
+        "x": 0,
+        "y": 0,
+        "w": 292,
+        "h": 12,
+        "color": "disabled",
+        "text": "No character selected.",
+        "note": "with nobody selected: this line in place of the four above; off (button_disabled, the field's text dim, the tip 'Select a character.'): the XP field, Add XP, To next level; the slots dimmed (slot_disabled), a click gives nothing; the filter tabs, the search and the count stay live; the bag panel says the same line"
+      },
+      "giveXp": {
+        "label": {
+          "x": 0,
+          "y": 30,
+          "h": 16,
+          "text": "XP",
+          "color": "text"
+        },
+        "field": {
+          "x": 22,
+          "y": 30,
+          "w": 70,
+          "h": 16,
+          "sprites": [
+            "text_field",
+            "text_field_focus"
+          ],
+          "text": {
+            "x": 4,
+            "color": "digits"
+          },
+          "note": "a CountField capped at DevToolsConfig.MaxGiveXp"
+        },
+        "add": {
+          "x": 96,
+          "y": 30,
+          "w": 64,
+          "h": 16,
+          "label": "Add XP",
+          "sprites": [
+            "button",
+            "button_hover",
+            "button_pressed",
+            "button_disabled"
+          ]
+        },
+        "next": {
+          "x": 164,
+          "y": 30,
+          "w": 92,
+          "h": 16,
+          "label": "To next level",
+          "sprites": [
+            "button",
+            "button_hover",
+            "button_pressed",
+            "button_disabled"
+          ]
+        }
+      },
+      "filter": {
+        "x": 0,
+        "y": 52,
+        "label": {
+          "x": 194,
+          "y": 5,
+          "w": 96,
+          "h": 12
+        },
+        "note": "the shop's filter row (shop.filter: its tabs 22x22 every 24, glyphs, tints, the chosen category's label in the game font) with its first tab at (x, y) and the label at label's place relative to the row"
+      },
+      "search": {
+        "x": 0,
+        "y": 78,
+        "w": 180,
+        "h": 14,
+        "note": "the shop's search field (shop.search: sprites, icon, text, placeholder 'Search')"
+      },
+      "count": {
+        "label": {
+          "x": 190,
+          "y": 77,
+          "h": 16,
+          "text": "Count",
+          "color": "text"
+        },
+        "field": {
+          "x": 226,
+          "y": 77,
+          "w": 40,
+          "h": 16,
+          "sprites": [
+            "text_field",
+            "text_field_focus"
+          ],
+          "text": {
+            "x": 4,
+            "color": "digits"
+          },
+          "note": "a CountField 1..DevToolsConfig.MaxGiveCount"
+        }
+      },
+      "grid": {
+        "x": 0,
+        "y": 96,
+        "w": 292,
+        "h": 120,
+        "sprite": "panel",
+        "slotInset": 4,
+        "pitch": 38,
+        "slot": 36,
+        "columns": 7,
+        "rows": 3,
+        "scrollBar": {
+          "x": 278,
+          "y": 4,
+          "w": 12,
+          "h": 112
+        },
+        "empty": {
+          "x": 6,
+          "y": 6,
+          "w": 266,
+          "h": 12,
+          "color": "disabled",
+          "texts": [
+            "Nothing found.",
+            "Nothing in this category."
+          ]
+        },
+        "note": "every item of the content, alphabetical, filtered by the tab and the search as the shop's Buy; a left click gives Count to the selected character; the tooltip ends 'Left click: give N'; slots dimmed (slot_disabled) with nobody selected"
+      },
+      "bag": {
+        "header": {
+          "x": 0,
+          "y": 220,
+          "w": 292,
+          "h": 16,
+          "sprite": "row",
+          "text": "Bag",
+          "label": {
+            "x": 6,
+            "y": 2,
+            "h": 12,
+            "color": "hotkey"
+          }
+        },
+        "panel": {
+          "x": 0,
+          "y": 238,
+          "w": 292,
+          "h": 68,
+          "sprite": "panel"
+        },
+        "row": {
+          "x": 6,
+          "y": 3,
+          "w": 266,
+          "h": 12,
+          "pitch": 12,
+          "color": "text",
+          "format": "<display name> \u00d7N",
+          "locked": " (locked)",
+          "note": "cut with an ellipsis, whole in its tooltip"
+        },
+        "rows": 5,
+        "scrollBar": {
+          "x": 278,
+          "y": 2,
+          "w": 12,
+          "h": 64
+        },
+        "empty": {
+          "x": 6,
+          "y": 3,
+          "w": 266,
+          "h": 12,
+          "text": "The bag is empty.",
+          "color": "disabled"
+        }
+      }
+    }
   },
   "mapSprites": {
     "path_goal": {
