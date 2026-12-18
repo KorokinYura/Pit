@@ -6,9 +6,11 @@ namespace Pit.UI.Tavern
 {
     /// <summary>
     /// The look the tavern's editor changes (decision 51), on both tabs: the body, the hairstyle and the beard stepped by
-    /// their arrows through the content's order and wrapping (the beards' list is none, then the beards), the skin tone
-    /// chosen. The female body never carries a beard: choosing it drops the beard and the beard's arrows step nothing. It
-    /// offers only the options the content has (<see cref="LookOptions"/>), so every look it makes from a valid one is valid.
+    /// their arrows through the content's order and wrapping (the hairstyles the look's body's own list, decision 59; the
+    /// beards' list is none, then the beards), the skin tone chosen. A body change takes the new body's hairstyle at the
+    /// same place in its list. The female body never carries a beard: choosing it drops the beard and the beard's arrows
+    /// step nothing. It offers only the options the content has (<see cref="LookOptions"/>), so every look it makes from a
+    /// valid one is valid.
     /// A hired character's editor (Appearance) has its body fixed (Yura, 2026-12-18): choosing a body changes nothing.
     /// </summary>
     public sealed class LookEditor
@@ -37,13 +39,20 @@ namespace Pit.UI.Tavern
             _look = look;
         }
 
+        /// <summary>
+        /// The body (Hire only), with the new body's hairstyle at the current one's place in the old body's list, wrapped by
+        /// the new list's length; the new body's first when the current one is not in the old body's list.
+        /// </summary>
         public void SetBody(BodyType body)
         {
-            if (IsBodyFixed)
+            if (IsBodyFixed || body == _look.Body)
             {
                 return;
             }
 
+            int index = IndexOf(_options.HairstylesOf(_look.Body), _look.Hair);
+            var hairstyles = _options.HairstylesOf(body);
+            _look.Hair = hairstyles.Count == 0 ? default : hairstyles[index < 0 ? 0 : index % hairstyles.Count];
             _look.Body = body;
             if (body != BodyType.Male)
             {
@@ -54,7 +63,7 @@ namespace Pit.UI.Tavern
         /// <param name="step">1 for the next, -1 for the previous.</param>
         public void StepHair(int step)
         {
-            _look.Hair = Step(_options.Hairstyles, _look.Hair, step, false);
+            _look.Hair = Step(_options.HairstylesOf(_look.Body), _look.Hair, step, false);
         }
 
         /// <param name="step">1 for the next, -1 for the previous.</param>

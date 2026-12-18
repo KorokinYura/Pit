@@ -90,8 +90,8 @@ namespace Pit.Sim.Content
 
         /// <summary>
         /// The look options in content order and the roll's odds. Content without them gets empty lists and
-        /// <see cref="AppearanceDefinition"/>'s default odds; with them, hairstyles and skin tones must not be empty, no key
-        /// may appear twice, in one list or across them, and none may be <see cref="AppearanceOptions.ReservedKey"/>
+        /// <see cref="AppearanceDefinition"/>'s default odds; with them, neither body's hairstyles nor the skin tones may be
+        /// empty, no key may appear twice, in one list or across them (both bodies' hairstyles too), and none may be <see cref="AppearanceOptions.ReservedKey"/>
         /// (ArgumentException naming the asset); an odds outside 0…1000 is an ArgumentOutOfRangeException naming the asset.
         /// </summary>
         private void BuildAppearance(ref BlobBuilder builder, ref AppearanceOptions target, AppearanceDefinition? definition)
@@ -101,24 +101,34 @@ namespace Pit.Sim.Content
                 var defaults = new AppearanceDefinition();
                 target.FemaleChancePermille = defaults.FemaleChancePermille;
                 target.BeardChancePermille = defaults.BeardChancePermille;
-                builder.Allocate(ref target.Hairstyles, 0);
+                builder.Allocate(ref target.MaleHairstyles, 0);
+                builder.Allocate(ref target.FemaleHairstyles, 0);
                 builder.Allocate(ref target.Beards, 0);
                 builder.Allocate(ref target.SkinTones, 0);
                 return;
             }
 
-            if (definition.Hairstyles.Count == 0 || definition.SkinTones.Count == 0)
-            {
-                throw new ArgumentException($"Appearance '{definition.Key}' needs at least one hairstyle and one skin tone.");
-            }
+            RejectEmptyOptions(definition.MaleHairstyles, "a men's hairstyle", nameof(AppearanceDefinition.MaleHairstyles), definition.Key);
+            RejectEmptyOptions(definition.FemaleHairstyles, "a women's hairstyle", nameof(AppearanceDefinition.FemaleHairstyles), definition.Key);
+            RejectEmptyOptions(definition.SkinTones, "a skin tone", nameof(AppearanceDefinition.SkinTones), definition.Key);
 
             target.FemaleChancePermille = RejectBadPermille(definition.FemaleChancePermille, nameof(AppearanceDefinition.FemaleChancePermille), definition.Key);
             target.BeardChancePermille = RejectBadPermille(definition.BeardChancePermille, nameof(AppearanceDefinition.BeardChancePermille), definition.Key);
 
             var seen = new HashSet<ContentId>();
-            BuildAppearanceOptions(ref builder, ref target.Hairstyles, definition.Hairstyles, definition.Key, seen);
+            BuildAppearanceOptions(ref builder, ref target.MaleHairstyles, definition.MaleHairstyles, definition.Key, seen);
+            BuildAppearanceOptions(ref builder, ref target.FemaleHairstyles, definition.FemaleHairstyles, definition.Key, seen);
             BuildAppearanceOptions(ref builder, ref target.Beards, definition.Beards, definition.Key, seen);
             BuildAppearanceOptions(ref builder, ref target.SkinTones, definition.SkinTones, definition.Key, seen);
+        }
+
+        /// <summary>Each body needs a hairstyle (its default) and every look a skin tone: an empty list is refused at the bake.</summary>
+        private void RejectEmptyOptions(List<string> keys, string option, string field, string assetKey)
+        {
+            if (keys.Count == 0)
+            {
+                throw new ArgumentException($"Appearance '{assetKey}' needs at least {option} ({field} is empty).");
+            }
         }
 
         private int RejectBadPermille(int permille, string field, string assetKey)

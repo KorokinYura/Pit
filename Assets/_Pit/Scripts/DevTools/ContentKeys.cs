@@ -24,10 +24,10 @@ namespace Pit.DevTools
         {
             // Owned by the world and disposed with it.
             _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            _appearance = Pickers(new List<string>(), new List<string>(), new List<string>());
+            _appearance = Pickers(new List<string>(), new List<string>(), new List<string>(), new List<string>());
         }
 
-        /// <summary>The look options' keys in content order, the beards after <see cref="CharacterView.NoBeard"/>; empty lists (but that) without content.</summary>
+        /// <summary>The look options' keys in content order (the hairstyles by body), the beards after <see cref="CharacterView.NoBeard"/>; empty lists (but that) without content.</summary>
         public AppearanceKeys Appearance
         {
             get
@@ -101,7 +101,7 @@ namespace Pit.DevTools
         {
             if (!_content.TryGetSingleton<ContentDatabase>(out var database))
             {
-                _appearance = Pickers(new List<string>(), new List<string>(), new List<string>());
+                _appearance = Pickers(new List<string>(), new List<string>(), new List<string>(), new List<string>());
                 return null;
             }
 
@@ -128,13 +128,15 @@ namespace Pit.DevTools
                 keys.Locations[blob.Locations[i].Id] = blob.Locations[i].Key.ToString();
             }
 
-            var hairstyles = new List<string>();
+            var maleHairstyles = new List<string>();
+            var femaleHairstyles = new List<string>();
             var beards = new List<string>();
             var skinTones = new List<string>();
-            AddKeys(ref blob.Appearance.Hairstyles, keys.Appearance, hairstyles);
+            AddKeys(ref blob.Appearance.MaleHairstyles, keys.Appearance, maleHairstyles);
+            AddKeys(ref blob.Appearance.FemaleHairstyles, keys.Appearance, femaleHairstyles);
             AddKeys(ref blob.Appearance.Beards, keys.Appearance, beards);
             AddKeys(ref blob.Appearance.SkinTones, keys.Appearance, skinTones);
-            _appearance = Pickers(hairstyles, beards, skinTones);
+            _appearance = Pickers(maleHairstyles, femaleHairstyles, beards, skinTones);
 
             return keys;
         }
@@ -149,10 +151,10 @@ namespace Pit.DevTools
             }
         }
 
-        private AppearanceKeys Pickers(List<string> hairstyles, List<string> beards, List<string> skinTones)
+        private AppearanceKeys Pickers(List<string> maleHairstyles, List<string> femaleHairstyles, List<string> beards, List<string> skinTones)
         {
             beards.Insert(0, CharacterView.NoBeard);
-            return new AppearanceKeys(hairstyles, beards, skinTones);
+            return new AppearanceKeys(maleHairstyles, femaleHairstyles, beards, skinTones);
         }
 
         private sealed class Keys

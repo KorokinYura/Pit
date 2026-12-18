@@ -428,7 +428,7 @@ namespace Pit.Tests.UI.Tavern
         public void Editor_ArrowsWrap_BeardNoneFirst()
         {
             var view = Open();
-            var options = Options();
+            var options = Options(BodyType.Male);
             _stage.Click(view.Bodies[(int)BodyType.Male]);
             Frame();
             var window = Controller();
@@ -469,6 +469,122 @@ namespace Pit.Tests.UI.Tavern
             Frame();
             Assert.That(window.Look.Beard, Is.EqualTo(options.Beards.Last()), "from None back to the last");
             Assert.That(view.BeardBox.text, Is.EqualTo(_stage.Assets.BeardName(options.Beards.Last())));
+        }
+
+        /// <summary>Decision 59: on each body the hairstyle's arrows step that body's own list only, wrapping both ways.</summary>
+        [Test]
+        public void Editor_StepsOnlyTheBodysHairstyles_Wraps()
+        {
+            var view = Open();
+            var window = Controller();
+            foreach (var body in new[] { BodyType.Male, BodyType.Female })
+            {
+                _stage.Click(view.Bodies[(int)body]);
+                Frame();
+                var own = Options(body).Hairstyles;
+                var start = window.Look.Hair;
+                Assert.That(own, Has.Member(start), $"{body}: the body's own hairstyle after the change");
+                var seen = new List<ContentId>();
+                for (int i = 0; i < own.Count; i++)
+                {
+                    _stage.Click(view.HairRight);
+                    Frame();
+                    seen.Add(window.Look.Hair);
+                }
+
+                Assert.That(seen, Is.EqualTo(Enumerable.Range(1, own.Count).Select(k => own[(own.IndexOf(start) + k) % own.Count])), $"{body}: its list in order, round to the start");
+                _stage.Click(view.HairLeft);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(own[(own.IndexOf(start) + own.Count - 1) % own.Count]), $"{body}: back one, wrapping");
+                Assert.That(IsValid(window.Look), Is.True, $"{body}");
+            }
+        }
+
+        /// <summary>
+        /// Review Focus 1 (M5b2), decision 59: a body change on Hire takes the new body's hairstyle at the same place in its
+        /// list, wrapped by its length (content whose women's list is shorter).
+        /// </summary>
+        [Test]
+        public void Editor_BodyChange_HairOfNewBody_SameIndexWrapped()
+        {
+            var view = Open();
+            var window = Controller();
+            var definitions = new TestContent().Create();
+            definitions.Appearance!.FemaleHairstyles = new List<string> { "hair_long", "hair_tail", "hair_braids" };
+            WithContent(definitions, () =>
+            {
+                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                Frame();
+                while (window.Look.Hair != new ContentId("hair_shaggy"))
+                {
+                    _stage.Click(view.HairRight);
+                    Frame();
+                }
+
+                _stage.Click(view.Bodies[(int)BodyType.Female]);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_tail")), "the men's fifth is the women's 5 mod 3: the second");
+                Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(new ContentId("hair_tail"))));
+                Assert.That(IsValid(window.Look), Is.True);
+
+                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_cropped")), "the women's second is the men's second");
+                _stage.Click(view.Bodies[(int)BodyType.Male]);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_cropped")), "the same body again changes nothing");
+            });
+        }
+
+        /// <summary>
+        /// Decision 59: a hairstyle the content lost (or none) steps from the body's own list's start (forward) or end
+        /// (back); a body change from it takes the new body's first.
+        /// </summary>
+        [Test]
+        public void Editor_StepHair_LostOption_StartsAtBodysStart()
+        {
+            var view = Open();
+            var window = Controller();
+            _stage.Click(view.Bodies[(int)BodyType.Male]);
+            Frame();
+            while (window.Look.Hair != new ContentId("hair_shaggy"))
+            {
+                _stage.Click(view.HairRight);
+                Frame();
+            }
+
+            var definitions = new TestContent().Create();
+            definitions.Appearance!.MaleHairstyles.Remove("hair_shaggy");
+            WithContent(definitions, () =>
+            {
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_shaggy")), "precondition: a lost hairstyle shown");
+                _stage.Click(view.HairRight);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_short")), "forward from the men's first");
+
+                _stage.Click(view.HairLeft);
+                Frame();
+                Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_topknot")), "back, wrapping to the men's last left");
+            });
+
+            WithContent(definitions, () =>
+            {
+                while (window.Look.Hair != new ContentId("hair_shaved"))
+                {
+                    _stage.Click(view.HairRight);
+                    Frame();
+                }
+
+                var lost = new TestContent().Create();
+                lost.Appearance!.MaleHairstyles.Remove("hair_shaved");
+                lost.Appearance!.MaleHairstyles.Remove("hair_shaggy");
+                WithContent(lost, () =>
+                {
+                    _stage.Click(view.Bodies[(int)BodyType.Female]);
+                    Frame();
+                    Assert.That(window.Look.Hair, Is.EqualTo(new ContentId("hair_long")), "from a lost one: the new body's first");
+                });
+            });
         }
 
         /// <summary>Review Focus 3.</summary>
@@ -668,16 +784,17 @@ namespace Pit.Tests.UI.Tavern
             return Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.IsValid(look);
         }
 
-        /// <summary>The content's look options, in its order.</summary>
-        private (List<ContentId> Hairstyles, List<ContentId> Beards) Options()
+        /// <summary>The content's look options for a body, in its order.</summary>
+        private (List<ContentId> Hairstyles, List<ContentId> Beards) Options(BodyType body)
         {
             var blob = Sim.GetSingleton<ContentDatabase>().Blob;
             ref var options = ref blob.Value.Appearance;
+            ref var own = ref body == BodyType.Female ? ref options.FemaleHairstyles : ref options.MaleHairstyles;
             var hairstyles = new List<ContentId>();
             var beards = new List<ContentId>();
-            for (int i = 0; i < options.Hairstyles.Length; i++)
+            for (int i = 0; i < own.Length; i++)
             {
-                hairstyles.Add(options.Hairstyles[i].Id);
+                hairstyles.Add(own[i].Id);
             }
 
             for (int i = 0; i < options.Beards.Length; i++)
@@ -686,6 +803,25 @@ namespace Pit.Tests.UI.Tavern
             }
 
             return (hairstyles, beards);
+        }
+
+        /// <summary>Runs with these definitions' blob as the world's content (a re-bake), then puts the old one back.</summary>
+        private void WithContent(ContentDefinitions definitions, System.Action act)
+        {
+            var old = Sim.GetSingleton<ContentDatabase>();
+            using var blob = new ContentBlobBuilder().Build(definitions);
+            Sim.SetSingleton(new ContentDatabase { Blob = blob });
+            try
+            {
+                Frame();
+                act();
+            }
+            finally
+            {
+                // The test blob is disposed before the world; nothing may read it after this.
+                Sim.SetSingleton(old);
+                Frame();
+            }
         }
 
         /// <summary>What was sent, queued for the next tick as the real sender does.</summary>

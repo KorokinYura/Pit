@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: old_man
   m_EditorClassIdentifier: Pit.ContentAssets::Pit.ContentAssets.VillagerAsset
   Body: 0
-  Hair: hair_long
+  Hair: hair_shaved
   Beard: beard_full
   Skin: skin_light
   Outfit:

@@ -28,15 +28,18 @@ namespace Pit.Sim.Content
     }
 
     /// <summary>
-    /// The options a character's look is made of, each a key (never renamed: saves keep their ids). The first hairstyle and
-    /// skin tone are the defaults; no beard is the default <see cref="ContentId"/>, never an entry.
+    /// The options a character's look is made of, each a key (never renamed: saves keep their ids; unique across every list).
+    /// Each hairstyle belongs to one body; each body's first hairstyle and the first skin tone are the defaults; no beard is
+    /// the default <see cref="ContentId"/>, never an entry.
     /// </summary>
     public sealed class AppearanceDefinition
     {
         /// <summary>The asset's name, for the build's messages.</summary>
         public string Key = string.Empty;
-        /// <summary>At least one.</summary>
-        public List<string> Hairstyles = new List<string>();
+        /// <summary>The male body's hairstyles; at least one.</summary>
+        public List<string> MaleHairstyles = new List<string>();
+        /// <summary>The female body's hairstyles; at least one.</summary>
+        public List<string> FemaleHairstyles = new List<string>();
         /// <summary>Male bodies only; may be empty.</summary>
         public List<string> Beards = new List<string>();
         /// <summary>At least one.</summary>

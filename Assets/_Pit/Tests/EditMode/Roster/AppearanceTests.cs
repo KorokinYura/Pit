@@ -75,8 +75,8 @@ namespace Pit.Tests.Roster
             using var untouched = new SimTestWorld(ticks: 1);
             var looks = new[]
             {
-                Look(BodyType.Female, "hair_cropped", null, "skin_dark"),
-                Look(BodyType.Male, "hair_tail", "beard_mustache", "skin_fair"),
+                Look(BodyType.Female, "hair_tail", null, "skin_dark"),
+                Look(BodyType.Male, "hair_cropped", "beard_mustache", "skin_fair"),
                 Look(BodyType.Male, "hair_short", null, "skin_light"),
             };
             var content = sim.GetSingleton<ContentDatabase>().Blob;
@@ -185,7 +185,7 @@ namespace Pit.Tests.Roster
 
             Assert.That(look.CompareTo(look), Is.EqualTo(0));
             Assert.That(look.CompareTo(Look(BodyType.Female, "hair_short", "beard_full", "skin_light")), Is.LessThan(0), "body first");
-            foreach (var other in new[] { Look(BodyType.Male, "hair_long", "beard_full", "skin_light"), Look(BodyType.Male, "hair_short", null, "skin_light"), Look(BodyType.Male, "hair_short", "beard_full", "skin_dark") })
+            foreach (var other in new[] { Look(BodyType.Male, "hair_cropped", "beard_full", "skin_light"), Look(BodyType.Male, "hair_short", null, "skin_light"), Look(BodyType.Male, "hair_short", "beard_full", "skin_dark") })
             {
                 Assert.That(look.CompareTo(other), Is.EqualTo(-other.CompareTo(look)), "antisymmetric");
                 Assert.That(look.CompareTo(other), Is.Not.EqualTo(0));
@@ -197,7 +197,7 @@ namespace Pit.Tests.Roster
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior", Look(BodyType.Male, "hair_short", null, "skin_light"));
-            var look = Look(BodyType.Male, "hair_tail", "beard_short", "skin_dark");
+            var look = Look(BodyType.Male, "hair_cropped", "beard_short", "skin_dark");
 
             sim.Queue(new SetAppearanceRequest { Character = hero, Value = look });
             sim.Tick();
@@ -226,6 +226,24 @@ namespace Pit.Tests.Roster
             Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
         }
 
+        /// <summary>Decision 56: a hairstyle of the other body is refused like an unknown option, with its words.</summary>
+        [TestCase(BodyType.Male, "hair_long")]
+        [TestCase(BodyType.Female, "hair_short")]
+        public void SetAppearance_HairOfOtherBody_Refused_UnknownLook(BodyType body, string hair)
+        {
+            using var sim = new SimTestWorld();
+            var before = Look(body, body == BodyType.Male ? "hair_cropped" : "hair_tail", null, "skin_light");
+            var hero = sim.Hire("a", "warrior", before);
+
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(body, hair, null, "skin_dark") });
+            sim.Tick();
+
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(before));
+            Assert.That(sim.CountEntitiesWith<CommandRejectedEvent>(), Is.EqualTo(1));
+            Assert.That(sim.GetSingleton<CommandRejectedEvent>().Reason.ToString(), Is.EqualTo(RosterRefusals.UnknownLook));
+            Assert.That(RosterRefusals.UnknownLook, Is.EqualTo("No such look: an unknown option, or one the body can't have."));
+        }
+
         [Test]
         public void SetAppearance_UnknownBody_Rejected()
         {
@@ -246,10 +264,10 @@ namespace Pit.Tests.Roster
         public void OtherBody_Refused_BodyFixed_LookUnchanged(BodyType hired, BodyType asked)
         {
             using var sim = new SimTestWorld();
-            var before = Look(hired, "hair_short", null, "skin_light");
+            var before = Look(hired, hired == BodyType.Male ? "hair_short" : "hair_long", null, "skin_light");
             var hero = sim.Hire("a", "warrior", before);
 
-            sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(asked, "hair_long", null, "skin_dark") });
+            sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(asked, asked == BodyType.Male ? "hair_cropped" : "hair_tail", null, "skin_dark") });
             sim.Tick();
 
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(hero), Is.EqualTo(before));
@@ -263,8 +281,8 @@ namespace Pit.Tests.Roster
         public void SameBody_NewHairBeardSkin_Taken(BodyType body, string? beard)
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior", Look(body, "hair_short", null, "skin_light"));
-            var look = Look(body, "hair_long", beard, "skin_dark");
+            var hero = sim.Hire("a", "warrior", Look(body, body == BodyType.Male ? "hair_short" : "hair_long", null, "skin_light"));
+            var look = Look(body, body == BodyType.Male ? "hair_cropped" : "hair_tail", beard, "skin_dark");
 
             sim.Queue(new SetAppearanceRequest { Character = hero, Value = look });
             sim.Tick();
@@ -278,7 +296,7 @@ namespace Pit.Tests.Roster
         public void OtherBodyThenValidLook_SameTick_ValidOneTaken()
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_long", null, "skin_light"));
             var look = Look(BodyType.Female, "hair_tail", null, "skin_tan");
 
             // The male body orders first (guidelines 4.2), so the refused request is handled before the applied one.
@@ -315,8 +333,9 @@ namespace Pit.Tests.Roster
         }
 
         /// <summary>
-        /// Decision 55: Roll(seed) gives every seed the look it gave before Roll(seed, body) was split from it (the old
-        /// roll written out here: the body, the hairstyle, the skin tone, then a male body's beard, from one Random).
+        /// Decisions 55 and 56: Roll(seed) and Roll(seed, body) share one roll, written out here: the body, then a hairstyle
+        /// of that body's list, the skin tone, then a male body's beard, from one Random. The lists changed in M5b2, so the
+        /// seeded looks are the new lists' (decision 56 replaces decision 55's "the same look as before" for the hair).
         /// </summary>
         [Test]
         public void Roll_SameSeed_SameLookAsBefore()
@@ -328,7 +347,9 @@ namespace Pit.Tests.Roster
             {
                 var random = Unity.Mathematics.Random.CreateFromIndex(seed);
                 var before = new Appearance { Body = random.NextInt(1000) < options.FemaleChancePermille ? BodyType.Female : BodyType.Male };
-                before.Hair = options.Hairstyles[random.NextInt(options.Hairstyles.Length)].Id;
+                before.Hair = before.Body == BodyType.Female
+                    ? options.FemaleHairstyles[random.NextInt(options.FemaleHairstyles.Length)].Id
+                    : options.MaleHairstyles[random.NextInt(options.MaleHairstyles.Length)].Id;
                 before.Skin = options.SkinTones[random.NextInt(options.SkinTones.Length)].Id;
                 if (before.Body == BodyType.Male && options.Beards.Length > 0 && random.NextInt(1000) < options.BeardChancePermille)
                 {
@@ -356,7 +377,7 @@ namespace Pit.Tests.Roster
         public void SetAppearance_FemaleWithBeard_Rejected()
         {
             using var sim = new SimTestWorld();
-            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
+            var hero = sim.Hire("a", "warrior", Look(BodyType.Female, "hair_long", null, "skin_light"));
             var before = sim.EntityManager.GetComponentData<Appearance>(hero);
 
             sim.Queue(new SetAppearanceRequest { Character = hero, Value = Look(BodyType.Female, "hair_long", "beard_full", "skin_fair") });
@@ -388,9 +409,9 @@ namespace Pit.Tests.Roster
         {
             using var sim = new SimTestWorld();
             var hero = sim.Hire("a", "warrior", Look(BodyType.Male, "hair_short", null, "skin_light"));
-            var other = sim.Hire("b", "warrior", Look(BodyType.Female, "hair_short", null, "skin_light"));
+            var other = sim.Hire("b", "warrior", Look(BodyType.Female, "hair_long", null, "skin_light"));
             var cropped = Look(BodyType.Male, "hair_cropped", "beard_mustache", "skin_tan");
-            var tail = Look(BodyType.Male, "hair_tail", null, "skin_fair");
+            var tail = Look(BodyType.Male, "hair_shaved", null, "skin_fair");
             var otherLook = Look(BodyType.Female, "hair_tail", null, "skin_dark");
             var winner = cropped.CompareTo(tail) < 0 ? cropped : tail;
 
@@ -416,7 +437,7 @@ namespace Pit.Tests.Roster
             Assert.That(look.Equals(Look(BodyType.Male, "hair_short", "beard_full", "skin_light")), Is.True);
             Assert.That(look.GetHashCode(), Is.EqualTo(Look(BodyType.Male, "hair_short", "beard_full", "skin_light").GetHashCode()));
             Assert.That(look.Equals(Look(BodyType.Female, "hair_short", "beard_full", "skin_light")), Is.False, "body");
-            Assert.That(look.Equals(Look(BodyType.Male, "hair_long", "beard_full", "skin_light")), Is.False, "hair");
+            Assert.That(look.Equals(Look(BodyType.Male, "hair_cropped", "beard_full", "skin_light")), Is.False, "hair");
             Assert.That(look.Equals(Look(BodyType.Male, "hair_short", null, "skin_light")), Is.False, "beard");
             Assert.That(look.Equals(Look(BodyType.Male, "hair_short", "beard_full", "skin_dark")), Is.False, "skin");
         }

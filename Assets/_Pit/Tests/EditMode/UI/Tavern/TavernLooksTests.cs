@@ -427,6 +427,65 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(Sent.Looks.Select(sent => sent.Look.Body), Has.All.EqualTo(body), "nothing sent with another body");
         }
 
+        /// <summary>Decision 59: a female character's Appearance tab steps only the women's hairstyles, every one of them.</summary>
+        [Test]
+        public void AppearanceTab_FemaleCharacter_OnlyWomensHairstyles()
+        {
+            Sim.Hire("Ada", "warrior", LookOf(BodyType.Female));
+            var view = OpenLooks();
+            var women = Hairstyles(BodyType.Female);
+            var seen = new List<ContentId>();
+
+            for (int i = 0; i < women.Count * 2; i++)
+            {
+                _stage.Click(view.HairRight);
+                Frame();
+                seen.Add(Looks().Look.Hair);
+                Assert.That(view.HairBox.text, Is.EqualTo(_stage.Assets.HairstyleName(Looks().Look.Hair)));
+            }
+
+            for (int i = 0; i < women.Count; i++)
+            {
+                _stage.Click(view.HairLeft);
+                Frame();
+                seen.Add(Looks().Look.Hair);
+            }
+
+            Assert.That(seen.Distinct(), Is.SubsetOf(women), "only the women's");
+            Assert.That(seen.Distinct().Count(), Is.EqualTo(women.Count), "every one of them");
+            _stage.Click(view.Apply);
+            Assert.That(Sent.Looks.Select(sent => Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.IsValid(sent.Look)), Has.All.True);
+        }
+
+        /// <summary>Review Focus 1 (M5b2): Random look on Hire and on Appearance always gives a hairstyle of the look's body.</summary>
+        [Test]
+        public void RandomLook_BothTabs_HairOfTheBody()
+        {
+            Sim.Hire("Ada", "warrior", LookOf(BodyType.Female));
+            var view = Open();
+            var bodies = new HashSet<BodyType>();
+            for (int i = 0; i < 100; i++)
+            {
+                _stage.Click(view.RandomLook);
+                Frame();
+                var look = Controller().Look;
+                bodies.Add(look.Body);
+                Assert.That(Hairstyles(look.Body), Has.Member(look.Hair), $"Hire, roll {i}: {look}");
+            }
+
+            Assert.That(bodies, Is.EquivalentTo(new[] { BodyType.Male, BodyType.Female }), "precondition: Hire rolls both bodies");
+            _stage.Click(view.Tabs[(int)TavernTab.Looks]);
+            Frame();
+            for (int i = 0; i < 100; i++)
+            {
+                _stage.Click(view.RandomLook);
+                Frame();
+                var look = Looks().Look;
+                Assert.That(look.Body, Is.EqualTo(BodyType.Female));
+                Assert.That(Hairstyles(BodyType.Female), Has.Member(look.Hair), $"Appearance, roll {i}: {look}");
+            }
+        }
+
         /// <summary>Nothing on Appearance changes the body, not even the hidden body buttons' clicks.</summary>
         [Test]
         public void BodyClick_OnAppearance_ChangesNothing()
@@ -584,11 +643,13 @@ namespace Pit.Tests.UI.Tavern
             return view.Bodies.Select(body => body.gameObject).Append(view.EditorLabels[TavernView.BodyRow].gameObject);
         }
 
-        /// <summary>A valid look with this body: the content's first hairstyle and skin tone, no beard.</summary>
+        /// <summary>A valid look with this body: the body's first hairstyle, the content's first skin tone, no beard.</summary>
         private Appearance LookOf(BodyType body)
         {
-            var look = Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.Default;
+            ref var options = ref Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance;
+            var look = options.Default;
             look.Body = body;
+            look.Hair = options.FirstHairstyle(body);
             return look;
         }
 
@@ -600,22 +661,36 @@ namespace Pit.Tests.UI.Tavern
             return (first, Other(first));
         }
 
-        /// <summary>A valid look with another hairstyle.</summary>
+        /// <summary>A valid look with another hairstyle of its body.</summary>
         private Appearance Other(Appearance look)
         {
-            var blob = Sim.GetSingleton<ContentDatabase>().Blob;
-            ref var options = ref blob.Value.Appearance;
-            for (int i = 0; i < options.Hairstyles.Length; i++)
+            var own = Hairstyles(look.Body);
+            foreach (var hair in own)
             {
-                if (options.Hairstyles[i].Id != look.Hair)
+                if (hair != look.Hair)
                 {
                     var other = look;
-                    other.Hair = options.Hairstyles[i].Id;
+                    other.Hair = hair;
                     return other;
                 }
             }
 
             throw new AssertionException("Setup: one hairstyle only.");
+        }
+
+        /// <summary>The content's hairstyles of a body, in its order.</summary>
+        private List<ContentId> Hairstyles(BodyType body)
+        {
+            var blob = Sim.GetSingleton<ContentDatabase>().Blob;
+            ref var options = ref blob.Value.Appearance;
+            ref var own = ref body == BodyType.Female ? ref options.FemaleHairstyles : ref options.MaleHairstyles;
+            var hairstyles = new List<ContentId>();
+            for (int i = 0; i < own.Length; i++)
+            {
+                hairstyles.Add(own[i].Id);
+            }
+
+            return hairstyles;
         }
 
         /// <summary>What was sent, queued for the next tick as the real sender does.</summary>

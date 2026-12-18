@@ -196,7 +196,7 @@ namespace Pit.DevTools
             for (int i = 0; i < rows.Count; i++)
             {
                 // Choices first: setting them may reset a value that Show then sets.
-                SetChoices(_characters[i].Hair, snapshot.AppearanceKeys.Hairstyles);
+                SetChoices(_characters[i].Hair, snapshot.AppearanceKeys.HairstylesOf(rows[i].Appearance.Body));
                 SetChoices(_characters[i].Beard, snapshot.AppearanceKeys.Beards);
                 SetChoices(_characters[i].Skin, snapshot.AppearanceKeys.SkinTones);
                 SetChoices(_characters[i].Item, _items.Labels);

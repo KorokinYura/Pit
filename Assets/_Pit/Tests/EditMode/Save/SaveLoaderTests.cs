@@ -507,14 +507,14 @@ namespace Pit.Tests.Save
         [Test]
         public void Appearance_SavedAndLoaded()
         {
-            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_tail"), Beard = new ContentId("beard_mustache"), Skin = new ContentId("skin_tan") };
+            var look = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_topknot"), Beard = new ContentId("beard_mustache"), Skin = new ContentId("skin_tan") };
             var save = SaveOf(world =>
             {
                 world.Hire("a", "warrior", look);
             });
             var record = save.Characters.Single();
             Assert.That(record.Body, Is.EqualTo(BodyType.Male));
-            Assert.That(record.Hair, Is.EqualTo(Id("hair_tail")));
+            Assert.That(record.Hair, Is.EqualTo(Id("hair_topknot")));
             Assert.That(record.Beard, Is.EqualTo(Id("beard_mustache")));
             Assert.That(record.Skin, Is.EqualTo(Id("skin_tan")));
             Assert.That(_serializer.Serialize(save), Does.Contain("\"Male\""), "the body is written as a name");
@@ -584,6 +584,87 @@ namespace Pit.Tests.Save
             Assert.That(report.Warnings.Count, Is.EqualTo(1));
             var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_fair") };
             Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("a")), Is.EqualTo(expected));
+        }
+
+        /// <summary>
+        /// Decision 57, Review Focus 1 (M5b2): a saved hairstyle of the other body (a save from before M5b2) loads as the
+        /// body's first, with a warning naming the character and the hairstyle.
+        /// </summary>
+        [TestCase(BodyType.Female, "hair_short", "hair_long")]
+        [TestCase(BodyType.Male, "hair_tail", "hair_short")]
+        public void Load_HairOfOtherBody_BodyFirstWarned(BodyType body, string savedHair, string loadedHair)
+        {
+            var save = SaveOf(world => world.Hire("Ann", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = body;
+            record.Hair = Id(savedHair);
+            record.Beard = 0;
+            record.Skin = Id("skin_fair");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(report.Warnings[0], Does.Contain("'Ann'").And.Contain(Id(savedHair).ToString()).And.Contain("not one of its body's"));
+            var expected = new Appearance { Body = body, Hair = new ContentId(loadedHair), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("Ann")), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Load_UnknownHair_BodyFirstWarned()
+        {
+            var save = SaveOf(world => world.Hire("Ann", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = BodyType.Female;
+            record.Hair = Id("hair_gone");
+            record.Beard = 0;
+            record.Skin = Id("skin_fair");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(1));
+            Assert.That(report.Warnings[0], Does.Contain("'Ann'").And.Contain("unknown hairstyle"));
+            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("Ann")), Is.EqualTo(expected), "the women's first");
+        }
+
+        /// <summary>Review Focus 1 (M5b2): a female character saved with no hairstyle gets the women's first, silently.</summary>
+        [Test]
+        public void Load_NoHair_FemaleBody_WomensFirst_NoWarning()
+        {
+            var save = SaveOf(world => world.Hire("Ann", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = BodyType.Female;
+            record.Hair = 0;
+            record.Beard = 0;
+            record.Skin = Id("skin_fair");
+
+            using var sim = LoadedWorld(_serializer.Serialize(save), out var report);
+
+            Assert.That(report.Warnings, Is.Empty);
+            var expected = new Appearance { Body = BodyType.Female, Hair = new ContentId("hair_long"), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("Ann")), Is.EqualTo(expected));
+        }
+
+        /// <summary>Decision 57: an unknown body loads as the male body, so a women's hairstyle then gets the other-body warning.</summary>
+        [Test]
+        public void Load_UnknownBody_FemaleHair_MaleFirstWarned()
+        {
+            var save = SaveOf(world => world.Hire("Ann", "warrior"));
+            var record = save.Characters.Single();
+            record.Body = (BodyType)7;
+            record.Hair = Id("hair_braids");
+            record.Beard = 0;
+            record.Skin = Id("skin_fair");
+
+            // Not through JSON: the serializer refuses an undefined body name; the loader takes any SaveGame.
+            using var sim = new SimTestWorld(ticks: 1);
+            var report = _loader.Load(sim.World, save);
+
+            Assert.That(report.Warnings.Count, Is.EqualTo(2));
+            Assert.That(report.Warnings[0], Does.Contain("unknown body"));
+            Assert.That(report.Warnings[1], Does.Contain("'Ann'").And.Contain("not one of its body's"));
+            var expected = new Appearance { Body = BodyType.Male, Hair = new ContentId("hair_short"), Skin = new ContentId("skin_fair") };
+            Assert.That(sim.EntityManager.GetComponentData<Appearance>(sim.FindCharacter("Ann")), Is.EqualTo(expected));
         }
 
         [Test]

@@ -13,7 +13,7 @@ namespace Pit.Sim.Roster
     /// something that is not a character, a look with another body than the character's (the body is chosen at the hire and
     /// never changes, Yura 2026-12-18, decision 55), a request for a character whose look was already changed this tick or
     /// a look the content's options don't allow (AppearanceOptions.IsValid: an unknown option, no hairstyle or skin tone, a
-    /// beard on a female body) is rejected, in that order; a rejected request changes nothing. Requests are handled in
+    /// hairstyle of the other body, a beard on a female body) is rejected, in that order; a rejected request changes nothing. Requests are handled in
     /// character PersistentId order, then by the look, so which of two looks for one character wins never depends on entity
     /// indices (guidelines 4.2). It runs last among the commands: a look changes no rule, so nothing later in the tick
     /// needs it.

@@ -112,7 +112,8 @@ namespace Pit.Authoring
             return new AppearanceDefinition
             {
                 Key = asset.name,
-                Hairstyles = asset.Hairstyles.ConvertAll(option => option.Key),
+                MaleHairstyles = asset.MaleHairstyles.ConvertAll(option => option.Key),
+                FemaleHairstyles = asset.FemaleHairstyles.ConvertAll(option => option.Key),
                 Beards = asset.Beards.ConvertAll(option => option.Key),
                 SkinTones = asset.SkinTones.ConvertAll(tone => tone.Key),
                 FemaleChancePermille = asset.FemaleChancePermille,
@@ -346,9 +347,10 @@ namespace Pit.Authoring
         }
 
         /// <summary>
-        /// Each of the hub's villagers is put together from the appearance asset: a known hairstyle, no beard or a known one (a
-        /// male body only), a known skin tone, and an outfit of pieces on drawn slots (one each) whose worn clips (a cloak's
-        /// over clips too) are complete and fit its body's clip lengths. Names the location, the villager asset and what is wrong.
+        /// Each of the hub's villagers is put together from the appearance asset: a hairstyle of its body's list (decision
+        /// 58), no beard or a known one (a male body only), a known skin tone, and an outfit of pieces on drawn slots (one
+        /// each) whose worn clips (a cloak's over clips too) are complete and fit its body's clip lengths. Names the
+        /// location, the villager asset and what is wrong.
         /// </summary>
         private void CheckLooks(LocationAsset location, AppearanceAsset? appearance)
         {
@@ -360,9 +362,10 @@ namespace Pit.Authoring
             foreach (var villager in location.Villagers)
             {
                 string name = $"Villager '{villager.name}' (location '{location.name}')";
-                if (!appearance.Hairstyles.Exists(option => option.Key == villager.Hair))
+                var bodysHairstyles = villager.Body == BodyType.Female ? appearance.FemaleHairstyles : appearance.MaleHairstyles;
+                if (!bodysHairstyles.Exists(option => option.Key == villager.Hair))
                 {
-                    throw new ArgumentException($"{name} has hair '{villager.Hair}', not a hairstyle of '{appearance.name}'.", nameof(location));
+                    throw new ArgumentException($"{name} has hair '{villager.Hair}', not a hairstyle of its {villager.Body} body in '{appearance.name}'.", nameof(location));
                 }
 
                 if (!string.IsNullOrEmpty(villager.Beard))

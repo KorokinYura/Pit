@@ -20,9 +20,9 @@ namespace Pit.Tests.Presentation
     /// <summary>
     /// Equipment and appearance drawn on characters: the unit views of a test world drawn with a catalog of the shipped
     /// warrior and rat, generated gear looks for the test content's items, and an appearance asset whose male body is the
-    /// warrior's look and whose female body, hairstyles and beard are generated (all as long as the warrior's clips unless
-    /// a test says otherwise). Every character is hired with a set look (male, hair_short, no beard, skin_light unless a
-    /// test says otherwise).
+    /// warrior's look and whose female body, hairstyles (two per body) and beard are generated (all as long as the
+    /// warrior's clips unless a test says otherwise). Every character is hired with a set look (male, hair_short, no beard,
+    /// skin_light unless a test says otherwise).
     /// </summary>
     public sealed class UnitLayersTests
     {
@@ -663,12 +663,12 @@ namespace Pit.Tests.Presentation
         [Test]
         public void HairWithoutBodyClips_Hidden_WarnsOnce()
         {
-            Option("hair_long").Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
-            SetLook(_hero, BodyType.Male, "hair_long", null, "skin_light");
-            var other = Hire("other", BodyType.Male, "hair_long", null, "skin_light");
+            Option("hair_cropped").Walk = _rig.CreateClip(_warrior.Walk.Frames.Length - 1);
+            SetLook(_hero, BodyType.Male, "hair_cropped", null, "skin_light");
+            var other = Hire("other", BodyType.Male, "hair_cropped", null, "skin_light");
             var third = Hire("third");
             _sim.SendGroup(_sim.CreateGroup(other, third), "field");
-            LogAssert.Expect(LogType.Warning, new Regex("hair_long.*Walk"));
+            LogAssert.Expect(LogType.Warning, new Regex("hair_cropped.*Walk"));
 
             DrawAtAlpha(1f);
 
@@ -768,11 +768,11 @@ namespace Pit.Tests.Presentation
             // Lying on the last frame, her look changed: the body shows it.
             float dieSeconds = _warrior.Die.Frames.Length / _warrior.Die.FramesPerSecond;
             DrawAt(_now + dieSeconds + 1f);
-            SetLook(_hero, BodyType.Female, "hair_short", null, "skin_light");
+            SetLook(_hero, BodyType.Female, "hair_tail", null, "skin_light");
             DrawAtAlpha(1f);
 
             Assert.That(BodyViewOf(_hero), Is.SameAs(body), "the same body view");
-            var lastDie = Option("hair_short").Die.Frames;
+            var lastDie = Option("hair_tail").Die.Frames;
             Assert.That(hair.sprite, Is.SameAs(lastDie[lastDie.Length - 1]), "the new hair, lying");
             Assert.That(body.Body.color, Is.EqualTo(_appearance.FemaleBody.Tint * Skin("skin_light")));
         }
@@ -830,8 +830,10 @@ namespace Pit.Tests.Presentation
                 Die = _rig.CreateClip(_warrior.Die.Frames.Length),
                 Tint = new Color(0.95f, 0.9f, 0.9f),
             };
-            _appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_short", Look = CreateClips() });
-            _appearance.Hairstyles.Add(new AppearanceOption { Key = "hair_long", Look = CreateClips() });
+            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_short", Look = CreateClips() });
+            _appearance.MaleHairstyles.Add(new AppearanceOption { Key = "hair_cropped", Look = CreateClips() });
+            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_long", Look = CreateClips() });
+            _appearance.FemaleHairstyles.Add(new AppearanceOption { Key = "hair_tail", Look = CreateClips() });
             _appearance.Beards.Add(new AppearanceOption { Key = "beard_full", Look = CreateClips() });
             _appearance.SkinTones.Add(new SkinTone { Key = "skin_light", Color = new Color(0.9f, 0.8f, 0.7f) });
             _appearance.SkinTones.Add(new SkinTone { Key = "skin_dark", Color = new Color(0.5f, 0.4f, 0.3f) });
@@ -881,7 +883,9 @@ namespace Pit.Tests.Presentation
 
         private GearClips Option(string key)
         {
-            var option = _appearance.Hairstyles.Find(hair => hair.Key == key) ?? _appearance.Beards.Find(beard => beard.Key == key);
+            var option = _appearance.MaleHairstyles.Find(hair => hair.Key == key)
+                ?? _appearance.FemaleHairstyles.Find(hair => hair.Key == key)
+                ?? _appearance.Beards.Find(beard => beard.Key == key);
             Assert.That(option, Is.Not.Null, key);
             return option!.Look;
         }
