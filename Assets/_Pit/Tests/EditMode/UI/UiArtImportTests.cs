@@ -265,7 +265,7 @@ namespace Pit.Tests.UI
             Assert.That((int)manifest["version"]!, Is.EqualTo(17));
             var tavern = manifest["tavern"]!;
             Assert.That(((int)tavern["w"]!, (int)tavern["h"]!), Is.EqualTo((520, 344)));
-            Assert.That(tavern["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Hire", "Looks" }));
+            Assert.That(tavern["tabs"]!["labels"]!.Select(label => (string)label!), Is.EqualTo(new[] { "Hire", "Appearance" }), "decision 55: the second tab's label");
             Assert.That((int)tavern["portrait"]!["scale"]!, Is.EqualTo(2));
             var added = new[]
             {

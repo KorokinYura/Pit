@@ -184,8 +184,10 @@ namespace Pit.Tests.UI.Tavern
         {
             Sim.Hire("Ada", "warrior");
             var view = OpenLooks();
-            foreach (string word in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter })
+            foreach (string word in new[] { RosterRefusals.UnknownLook, RosterRefusals.LookTwice, RosterRefusals.NotACharacter, RosterRefusals.BodyFixed })
             {
+                // One step from the character's look each time: the kept changes would wrap the hairstyles back to it.
+                _stage.Click(view.Reset);
                 _stage.Click(view.HairRight);
                 Frame();
                 _stage.Click(view.Apply);
@@ -365,23 +367,80 @@ namespace Pit.Tests.UI.Tavern
             Assert.That(view.Apply.interactable, Is.False);
         }
 
-        /// <summary>The editor's rows sit at Looks' rows on Looks (the name row is Hire's), at Hire's on Hire.</summary>
+        /// <summary>
+        /// Decision 55: the second tab says "Appearance" ("Looks" did not fit, Yura 2026-12-18); it has no body row (the body is
+        /// fixed at the hire) and no name row: the rows under them sit two rows higher, at the manifest's rowsLooks, with no
+        /// gap; Hire shows the body row again at Hire's rows.
+        /// </summary>
         [Test]
-        public void EditorRows_MoveUpOnLooks()
+        public void AppearanceTab_NoBodyRow_RowsShifted_LabelAppearance()
         {
             Sim.Hire("Ada", "warrior");
             var view = Open();
+            Assert.That(view.TabLabels[(int)TavernTab.Looks].text, Is.EqualTo("Appearance"));
             var rows = (RectTransform)view.EditorRoot.transform;
             Assert.That(rows.anchoredPosition, Is.EqualTo(Vector2.zero), "Hire's rows");
+            Assert.That(BodyRow(view).Select(part => part.activeSelf), Has.All.True, "Hire's body row");
 
             _stage.Click(view.Tabs[(int)TavernTab.Looks]);
             Frame();
+            Assert.That(BodyRow(view).Select(part => part.activeSelf), Has.All.False, "no body row");
             Assert.That(rows.anchoredPosition, Is.EqualTo(new Vector2(0f, view.LooksEditorShift)));
-            Assert.That(view.LooksEditorShift, Is.EqualTo(24f), "the manifest's rowsHire.body - rowsLooks.body");
+            Assert.That(view.LooksEditorShift, Is.EqualTo(48f), "the manifest's rowsHire.hair - rowsLooks.hair: the name and body rows");
+            var hairLabel = (RectTransform)view.EditorLabels[TavernView.HairRow].transform;
+            var bodyLabel = (RectTransform)view.EditorLabels[TavernView.BodyRow].transform;
+            var nameLabel = (RectTransform)view.EditorLabels[TavernView.NameRow].transform;
+            Assert.That(hairLabel.anchoredPosition.y + view.LooksEditorShift, Is.EqualTo(nameLabel.anchoredPosition.y), "the hair row where Hire's first row is: no gap");
+            Assert.That(bodyLabel.anchoredPosition.y - hairLabel.anchoredPosition.y, Is.EqualTo(view.LooksEditorShift / 2f), "precondition: one row apart");
 
             _stage.Click(view.Tabs[(int)TavernTab.Hire]);
             Frame();
             Assert.That(rows.anchoredPosition, Is.EqualTo(Vector2.zero));
+            Assert.That(BodyRow(view).Select(part => part.activeSelf), Has.All.True, "Hire's body row back");
+        }
+
+        /// <summary>
+        /// Random look on Appearance rolls the hairstyle, the beard (by the body) and the skin tone, never the body; a female
+        /// character's beard row stays off.
+        /// </summary>
+        [TestCase(BodyType.Male)]
+        [TestCase(BodyType.Female)]
+        public void AppearanceTab_RandomLook_KeepsBody(BodyType body)
+        {
+            Sim.Hire("Ada", "warrior", LookOf(body));
+            var view = OpenLooks();
+            var looks = new HashSet<Appearance>();
+
+            for (int i = 0; i < 100; i++)
+            {
+                _stage.Click(view.RandomLook);
+                Frame();
+                var look = Looks().Look;
+                Assert.That(look.Body, Is.EqualTo(body), $"roll {i}");
+                Assert.That(Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.IsValid(look), Is.True, $"roll {i}");
+                looks.Add(look);
+                Assert.That(view.BeardRight.interactable, Is.EqualTo(body == BodyType.Male), $"roll {i}: the beard row by the body");
+            }
+
+            Assert.That(looks.Count, Is.GreaterThan(1), "it rolls the rest");
+            _stage.Click(view.Apply);
+            Assert.That(Sent.Looks.Select(sent => sent.Look.Body), Has.All.EqualTo(body), "nothing sent with another body");
+        }
+
+        /// <summary>Nothing on Appearance changes the body, not even the hidden body buttons' clicks.</summary>
+        [Test]
+        public void BodyClick_OnAppearance_ChangesNothing()
+        {
+            Sim.Hire("Ada", "warrior", LookOf(BodyType.Male));
+            var view = OpenLooks();
+
+            view.Bodies[(int)BodyType.Female].onClick.Invoke();
+            Frame();
+
+            Assert.That(Looks().Look, Is.EqualTo(LookOf(BodyType.Male)));
+            Assert.That(view.Apply.interactable, Is.False, "no change to apply");
+            _stage.Click(view.Apply);
+            Assert.That(Sent.Looks, Is.Empty);
         }
 
         [Test]
@@ -517,6 +576,20 @@ namespace Pit.Tests.UI.Tavern
         private HubRowView Row(TavernView view, Entity character)
         {
             return view.HubRows.Single(row => row.gameObject.activeSelf && row.Character == character);
+        }
+
+        /// <summary>The body row: its label and its buttons.</summary>
+        private IEnumerable<GameObject> BodyRow(TavernView view)
+        {
+            return view.Bodies.Select(body => body.gameObject).Append(view.EditorLabels[TavernView.BodyRow].gameObject);
+        }
+
+        /// <summary>A valid look with this body: the content's first hairstyle and skin tone, no beard.</summary>
+        private Appearance LookOf(BodyType body)
+        {
+            var look = Sim.GetSingleton<ContentDatabase>().Blob.Value.Appearance.Default;
+            look.Body = body;
+            return look;
         }
 
         /// <summary>Two different valid looks of the content.</summary>

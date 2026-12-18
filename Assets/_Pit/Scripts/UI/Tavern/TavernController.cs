@@ -15,19 +15,19 @@ namespace Pit.UI.Tavern
 {
     /// <summary>
     /// The tavern window (decisions 45 to 53), a global building window opened by the tavern and by a new game, on Hire.
-    /// Each opening starts on Hire with a new random name (from the body's list of names) and look, the first class that can
-    /// be the first character chosen while no one is hired, else the first class. The editor (<see cref="LookEditor"/>)
-    /// changes the body, the hairstyle, the beard and the skin tone; Random look rolls a new valid look; the die draws
-    /// another name (never the one shown, while the list has two or more); a body change redraws a name the die or the
-    /// opening drew and keeps a typed one. Hire asks the simulation's <see cref="HireRule"/> through the read: off with its
-    /// reason in the tooltip; on, it sends the trimmed name, the class and the look once and is held until a tick has run.
-    /// The plate under the drawing shows that trimmed name.
-    /// When the hold lets go, a character hired since with the sent name says "Hired: &lt;name&gt;." and a new name and
-    /// look are rolled; otherwise the newest of the hire's own refusals the window sees is said, and the editor keeps what
-    /// it had. The window's randomness is its own (a seed from its factory), never the simulation's. It closes itself when
-    /// the view leaves the hub view. Looks (decision 53) is its <see cref="LooksPage"/>, with an editor of its own; a frame
-    /// reads and draws only the tab shown, and each tab decides its own sent command whichever is shown. The editor's
-    /// controls change the shown tab's look.
+    /// Each opening starts on Hire with a new random name (from the body's list of names) and look, the first class that
+    /// can be the first character chosen while no one is hired, else the first class. The editor (<see cref="LookEditor"/>)
+    /// changes the body, the hairstyle, the beard and the skin tone; Random look rolls a new valid look (on Appearance,
+    /// with the character's body: a hired character's body never changes, Yura 2026-12-18); the die draws another name
+    /// (never the one shown, while the list has two or more); a body change redraws a name the die or the opening drew and
+    /// keeps a typed one. Hire asks the simulation's <see cref="HireRule"/> through the read: off with its reason in the
+    /// tooltip; on, it sends the trimmed name, the class and the look once and is held until a tick has run. The plate
+    /// under the drawing shows that trimmed name. When the hold lets go, a character hired since with the sent name says
+    /// "Hired: &lt;name&gt;." and a new name and look are rolled; otherwise the newest of the hire's own refusals the
+    /// window sees is said, and the editor keeps what it had. The window's randomness is its own (a seed from its factory),
+    /// never the simulation's. It closes itself when the view leaves the hub view. Appearance (decision 53, Looks in code)
+    /// is its <see cref="LooksPage"/>, with an editor of its own; a frame reads and draws only the tab shown, and each tab
+    /// decides its own sent command whichever is shown. The editor's controls change the shown tab's look.
     /// </summary>
     public sealed class TavernController : IWindow, IOpensOnTab
     {
@@ -78,7 +78,7 @@ namespace Pit.UI.Tavern
             _watched = watched;
             _windows = windows;
             _portrait = view.Look;
-            _editor = new LookEditor(reader.Options);
+            _editor = new LookEditor(reader.Options, isBodyFixed: false);
             Looks = new LooksPage(view, reader, characters, clock, rejections, config);
             _hold = new TickHold<ContentId>(clock);
             _line = new WindowLine(config);
@@ -93,7 +93,7 @@ namespace Pit.UI.Tavern
             view.HairClicked = step => Edit(editor => editor.StepHair(step));
             view.BeardClicked = step => Edit(editor => editor.StepBeard(step));
             view.SkinClicked = tone => Edit(editor => editor.ChooseSkin(tone));
-            view.RandomClicked = () => Edit(editor => editor.Show(_reader.Roll(_random.NextUInt())));
+            view.RandomClicked = () => Edit(editor => editor.Show(Roll(editor)));
             view.HireClicked = Hire;
             view.CharacterClicked = character => Act(() => Looks.Choose(character));
             view.ResetClicked = () => Act(Looks.Reset);
@@ -413,6 +413,13 @@ namespace Pit.UI.Tavern
 
             action();
             Frame();
+        }
+
+        /// <summary>A new random look for an editor: with its body when the body is fixed.</summary>
+        private Appearance Roll(LookEditor editor)
+        {
+            uint seed = _random.NextUInt();
+            return editor.IsBodyFixed ? _reader.Roll(seed, editor.Look.Body) : _reader.Roll(seed);
         }
 
         private int IndexOf(IReadOnlyList<string> names, string name)

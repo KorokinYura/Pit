@@ -14,13 +14,14 @@ using UnityEngine.UI;
 namespace Pit.UI.Tavern
 {
     /// <summary>
-    /// The tavern window's content, on its prefab (manifest tavern, decisions 45 to 53): the tabs Hire and Looks over one
-    /// panel. Hire has the class list on the left (virtualized: only UiConfig.ClassRows row views exist, scrolled by whole
-    /// rows), the chosen class's level 1 numbers and what it starts wearing under it, the name with its die, the price and
-    /// Hire. Looks has the hub's characters on the left (virtualized the same way, UiConfig.TavernRows rows), Reset and
-    /// Apply. The drawing (the character drawn large, `tavern.portrait.scale`, over the tavern's wall, its name on a
-    /// plate) and the editor's rows (body, hairstyle, beard, skin tone, Random look) are shared, the rows a row higher on
-    /// Looks, which has no name row; an empty Looks list hides them and the drawing. Each tab's line runs along the bottom, left of its
+    /// The tavern window's content, on its prefab (manifest tavern, decisions 45 to 53): the tabs Hire and Appearance
+    /// (Looks in code) over one panel. Hire has the class list on the left (virtualized: only UiConfig.ClassRows row views
+    /// exist, scrolled by whole rows), the chosen class's level 1 numbers and what it starts wearing under it, the name
+    /// with its die, the price and Hire. Looks has the hub's characters on the left (virtualized the same way,
+    /// UiConfig.TavernRows rows), Reset and Apply. The drawing (the character drawn large, `tavern.portrait.scale`, over
+    /// the tavern's wall, its name on a plate) and the editor's rows (body, hairstyle, beard, skin tone, Random look) are
+    /// shared; Looks has no name row and hides the body row (a hired character's body is fixed), the rows under them two
+    /// rows higher; an empty Looks list hides them and the drawing. Each tab's line runs along the bottom, left of its
     /// buttons, cut with "…" and whole in its tooltip. It writes only what changed, tells <see cref="TavernController"/>
     /// what the player did, and decides nothing.
     /// </summary>
@@ -67,8 +68,14 @@ namespace Pit.UI.Tavern
         [Tooltip("Under the drawing: the name.")]
         public TMP_Text Plate = null!;
 
+        // The editor's rows' places in EditorLabels (Name, Body, Hair, Beard, Skin).
+        public const int NameRow = 0;
+        public const int BodyRow = 1;
+        public const int HairRow = 2;
+        public const int BeardRow = 3;
+
         [Header("Editor")]
-        [Tooltip("The editor's rows' labels: Name, Body, Hair, Beard, Skin.")]
+        [Tooltip("The editor's rows' labels: Name, Body, Hair, Beard, Skin (NameRow…BeardRow, then Skin).")]
         public TMP_Text[] EditorLabels = Array.Empty<TMP_Text>();
         public NameField Name = null!;
         [Tooltip("Another random name.")]
@@ -116,9 +123,9 @@ namespace Pit.UI.Tavern
         public float HubPitch;
         [Tooltip("'No one is in the hub.', shown over an empty list.")]
         public TMP_Text HubEmpty = null!;
-        [Tooltip("The editor's rows (shared by the tabs), moved up by LooksEditorShift on Looks, which has no name row.")]
+        [Tooltip("The editor's rows (shared by the tabs), moved up by LooksEditorShift on Looks, which has no name row and hides the body row.")]
         public GameObject EditorRoot = null!;
-        [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire minus rowsLooks).")]
+        [Tooltip("How far up the editor's rows sit on Looks (manifest tavern.editor rowsHire.hair minus rowsLooks.hair).")]
         public float LooksEditorShift;
         [Tooltip("Looks' line: a refusal, or 'Look changed: <name>.'.")]
         public TMP_Text LooksMessage = null!;
@@ -517,7 +524,7 @@ namespace Pit.UI.Tavern
             bool hasBeard = look.Body == BodyType.Male;
             BeardBox.SetText(!hasBeard || look.Beard.IsNone ? NoBeard : _assets.BeardName(look.Beard));
             BeardBox.color = hasBeard ? _config.TextColor : _config.DisabledTextColor;
-            EditorLabels[3].color = hasBeard ? _config.HotkeyColor : _config.DisabledTextColor;
+            EditorLabels[BeardRow].color = hasBeard ? _config.HotkeyColor : _config.DisabledTextColor;
             BeardLeft.interactable = hasBeard;
             BeardRight.interactable = hasBeard;
             BeardTip.Say(hasBeard ? "" : "Beard", hasBeard ? "" : TavernTexts.BeardsMaleOnly);
@@ -643,6 +650,13 @@ namespace Pit.UI.Tavern
             _classes.Rewind();
             _hub.Rewind();
             ((RectTransform)EditorRoot.transform).anchoredPosition = new Vector2(0f, tab == TavernTab.Looks ? LooksEditorShift : 0f);
+            // A hired character's body is fixed (Yura, 2026-12-18): Looks has no body row.
+            foreach (var body in Bodies)
+            {
+                body.gameObject.SetActive(tab != TavernTab.Looks);
+            }
+
+            EditorLabels[BodyRow].gameObject.SetActive(tab != TavernTab.Looks);
             if (tab == TavernTab.Hire)
             {
                 DrawLooksBlank(false);

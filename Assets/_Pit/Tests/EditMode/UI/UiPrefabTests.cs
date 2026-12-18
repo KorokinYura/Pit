@@ -871,7 +871,9 @@ namespace Pit.Tests.UI
             Assert.That(view.EditorRoot.name, Is.EqualTo("Editor"));
             var rowsHire = editor["rowsHire"]!;
             var rowsLooks = editor["rowsLooks"]!;
-            Assert.That(view.LooksEditorShift, Is.EqualTo((float)rowsHire["body"]! - (float)rowsLooks["body"]!));
+            // Appearance has neither the name row nor the body row (Yura, 2026-12-18): the rows under them move up by both.
+            Assert.That(view.LooksEditorShift, Is.EqualTo((float)rowsHire["hair"]! - (float)rowsLooks["hair"]!));
+            Assert.That(((JObject)rowsLooks).Properties().Select(row => row.Name), Is.EqualTo(new[] { "hair", "beard", "skin", "random" }), "no body row");
             foreach (string part in new[] { "hair", "beard", "skin", "random" })
             {
                 Assert.That((float)rowsHire[part]! - (float)rowsLooks[part]!, Is.EqualTo(view.LooksEditorShift), $"precondition: every row moves as much ({part})");

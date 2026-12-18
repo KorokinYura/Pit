@@ -14,17 +14,17 @@ using VContainer.Unity;
 namespace Pit.DevTools
 {
     /// <summary>
-    /// The debug panel's controller: only what the game's UI doesn't have yet, plus test tools. It builds the
-    /// <see cref="PanelLayout"/> once the document has a root and wires every control. Every frame it collects rejections
-    /// and advances Quick start; <see cref="DevToolsConfig.RefreshPerSecond"/> times a second it reads the world, refreshes
-    /// the texts and rebuilds only the rows whose set of entities changed. It never writes the world: Quick start starts
-    /// <see cref="QuickStart"/>, Hire hires through <see cref="Recruiter"/>, Add item and Add gold each make one
-    /// <see cref="IDevCommandSender"/> call (the count clamped to 1…<see cref="DevToolsConfig.MaxGiveCount"/>, the item
-    /// picked by its index; a gold that is not a whole number of at least 1 sends nothing), a look picker sends the
-    /// character's look with the picked part changed (the female body without a beard), at most once per simulation tick,
-    /// and the pickers keep it shown until the world shows it, and each display toggle sets one
-    /// <see cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window). Only its two
-    /// kinds of number field take keyboard focus; while one has it, <see cref="Controls"/> holds the game's keys.
+    /// The debug panel's controller: only what the game's UI doesn't have yet, plus test tools. It builds the <see
+    /// cref="PanelLayout"/> once the document has a root and wires every control. Every frame it collects rejections and
+    /// advances Quick start; <see cref="DevToolsConfig.RefreshPerSecond"/> times a second it reads the world, refreshes the
+    /// texts and rebuilds only the rows whose set of entities changed. It never writes the world: Quick start starts <see
+    /// cref="QuickStart"/>, Hire hires through <see cref="Recruiter"/>, Add item and Add gold each make one <see
+    /// cref="IDevCommandSender"/> call (the count clamped to 1…<see cref="DevToolsConfig.MaxGiveCount"/>, the item picked
+    /// by its index; a gold that is not a whole number of at least 1 sends nothing), a look picker sends the character's
+    /// look with the picked part changed (the body only shown: it is fixed at the hire), at most once per simulation tick,
+    /// and the pickers keep it shown until the world shows it, and each display toggle sets one <see
+    /// cref="DisplaySettings"/> switch and saves the settings once (until Plan 05's settings window). Only its two kinds of
+    /// number field take keyboard focus; while one has it, <see cref="Controls"/> holds the game's keys.
     /// </summary>
     public sealed class DebugPanel : IStartable, ITickable
     {
@@ -230,17 +230,6 @@ namespace Pit.DevTools
             var view = new CharacterView(character);
             DisableFocus(view.Root);
             view.AddItem.clicked += () => GiveItem(view);
-            view.Body.RegisterValueChangedCallback(change =>
-            {
-                var look = view.CurrentAppearance;
-                if (Enum.TryParse(change.newValue, out BodyType body))
-                {
-                    look.Body = body;
-                    // A woman has no beard: the look stays one the simulation takes.
-                    look.Beard = body == BodyType.Female ? default : look.Beard;
-                    SendLook(view, look);
-                }
-            });
             view.Hair.RegisterValueChangedCallback(change =>
             {
                 var look = view.CurrentAppearance;

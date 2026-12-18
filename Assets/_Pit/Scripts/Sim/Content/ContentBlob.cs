@@ -170,7 +170,7 @@ namespace Pit.Sim.Content
         }
 
         /// <summary>
-        /// A new character's look: <see cref="Roll"/> with the seed hashed from its PersistentId (both halves) and the
+        /// A new character's look: <see cref="Roll(uint)"/> with the seed hashed from its PersistentId (both halves) and the
         /// simulation's seed (SimConfig.RandomSeed), so the same seed and the same hires give the same looks.
         /// </summary>
         public Appearance RollFor(ulong persistentId, uint simulationSeed)
@@ -186,9 +186,31 @@ namespace Pit.Sim.Content
         /// </summary>
         public Appearance Roll(uint seed)
         {
-            // CreateFromIndex hashes the index and takes any value but uint.MaxValue.
-            var random = Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
-            var look = new Appearance { Body = IsDrawn(FemaleChancePermille, ref random) ? BodyType.Female : BodyType.Male };
+            var random = RandomOf(seed);
+            var body = IsDrawn(FemaleChancePermille, ref random) ? BodyType.Female : BodyType.Male;
+            return RollParts(body, ref random);
+        }
+
+        /// <summary>
+        /// A random look with this body from its own seed (a hired character's new look: the body never changes): the
+        /// hairstyle, the skin tone and, for a male body, the beard, as <see cref="Roll(uint)"/> draws them.
+        /// </summary>
+        public Appearance Roll(uint seed, BodyType body)
+        {
+            var random = RandomOf(seed);
+            return RollParts(body, ref random);
+        }
+
+        /// <summary>A roll's own Random: CreateFromIndex hashes the index and takes any value but uint.MaxValue.</summary>
+        private Random RandomOf(uint seed)
+        {
+            return Random.CreateFromIndex(math.min(seed, uint.MaxValue - 1));
+        }
+
+        /// <summary>The hairstyle, the skin tone and the beard for a body, in this order from one Random.</summary>
+        private Appearance RollParts(BodyType body, ref Random random)
+        {
+            var look = new Appearance { Body = body };
             look.Hair = Pick(ref Hairstyles, ref random);
             look.Skin = Pick(ref SkinTones, ref random);
             if (look.Body == BodyType.Male && Beards.Length > 0 && IsDrawn(BeardChancePermille, ref random))
