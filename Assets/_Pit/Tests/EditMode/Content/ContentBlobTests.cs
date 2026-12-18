@@ -106,7 +106,7 @@ namespace Pit.Tests.Content
             Assert.That(() => new ContentBlobBuilder().Build(definitions), Throws.ArgumentException.With.Message.Contains("hair_long").And.Message.Contains("'appearance'"));
         }
 
-        /// <summary>"none" is the debug panel's beard choice for no beard, so no option may take it.</summary>
+        /// <summary>"none" is kept for "no beard", so no option may take it.</summary>
         [TestCase("hair")]
         [TestCase("femaleHair")]
         [TestCase("beard")]

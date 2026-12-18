@@ -8,8 +8,8 @@ namespace Pit.Build
 {
     /// <summary>
     /// Empties the DevTools scene in a release (non-development) player build. Pit.DevTools is compiled only for the editor
-    /// and development builds, so there the scene would ship a missing script and the debug panel's document, style and
-    /// panel settings that nothing loads. Build callbacks can't remove a scene from a player build, and the ways that can
+    /// and development builds, so there the scene would ship a missing script and, through its config, the Debug window's
+    /// prefab that nothing opens. Build callbacks can't remove a scene from a player build, and the ways that can
     /// (BuildPlayerWindow.RegisterBuildPlayerHandler, a build profile with overrideGlobalScenes) cover only some build
     /// paths, so this empties the scene on every path instead: it stays in the list, empty; DevToolsBootstrap, which loads
     /// it, isn't compiled there either. Development builds and play mode in the editor (no build report) keep it whole.

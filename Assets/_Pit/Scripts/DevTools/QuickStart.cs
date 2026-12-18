@@ -1,52 +1,56 @@
 using Pit.Commands;
+using Pit.Presentation.Input;
+using Pit.Presentation.Map;
+using Pit.Presentation.Roster;
+using Pit.Presentation.Units;
 using Pit.Sim.Content;
-using Pit.Sim.Core;
 using Pit.Sim.Roster;
-using Unity.Collections;
 using Unity.Entities;
 
 namespace Pit.DevTools
 {
     /// <summary>
     /// One button from an empty roster to a fight, one step per new tick: a group waiting in the hub (the one with the
-    /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first combat location and
+    /// smallest PersistentId, such as a group recalled after a wipe) is sent to the first location of the player's list and
     /// watched; without one, it hires a hero of the first starter class when the pool is empty, groups the first pool
     /// character, sends the group and watches it. While the watched group is already in a location (a wiped-out one too,
-    /// lying there until Recall) it does nothing. A rejected command, or a step whose result doesn't show up on the next
-    /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too. It reads the world
-    /// with read-only queries and acts only through the command sender.
+    /// lying there until Recall) it does nothing. A refused command, or a step whose result doesn't show up on the next
+    /// tick, stops it. While player commands wait for the save to load (CommandHold), it waits too, and then for the first
+    /// tick after the load, whose roster has what the save brought. It reads what the presentation read after the newest
+    /// tick and acts only through the command sender.
     /// </summary>
     public sealed class QuickStart
     {
-        private readonly EntityManager _entityManager;
         private readonly ISimCommandSender _commands;
         private readonly Recruiter _recruiter;
-        private readonly EntityQuery _clock;
+        private readonly TickClock _clock;
+        private readonly WatchedLocation _watched;
+        private readonly RosterReader _roster;
+        private readonly SendableLocations _locations;
+        private readonly Rejections _rejections;
         private readonly EntityQuery _content;
-        private readonly EntityQuery _characters;
-        private readonly EntityQuery _groups;
-        private readonly EntityQuery _observed;
-        private readonly EntityQuery _rejections;
         private readonly EntityQuery _hold;
         private Step _step;
-        private bool _hasActed;
-        private uint _actedTick;
+        // Nothing to do until a tick other than _waitedTick is read.
+        private bool _isWaiting;
+        private uint _waitedTick;
+        private uint _waitedRejections;
+        private bool _wasHeld;
         private Entity _character;
         private Entity _group;
 
-        public QuickStart(World world, ISimCommandSender commands, Recruiter recruiter)
+        public QuickStart(World world, ISimCommandSender commands, Recruiter recruiter, TickClock clock, WatchedLocation watched, RosterReader roster, SendableLocations locations, Rejections rejections)
         {
-            _entityManager = world.EntityManager;
             _commands = commands;
             _recruiter = recruiter;
+            _clock = clock;
+            _watched = watched;
+            _roster = roster;
+            _locations = locations;
+            _rejections = rejections;
             // Owned by the world and disposed with it.
-            _clock = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<SimClock>());
-            _content = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
-            _characters = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Character>(), ComponentType.ReadOnly<GroupMember>(), ComponentType.ReadOnly<PersistentId>());
-            _groups = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<Group>(), ComponentType.ReadOnly<GroupMemberEntry>(), ComponentType.ReadOnly<PersistentId>());
-            _observed = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<ObservedGroup>());
-            _rejections = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandRejectedEvent>());
-            _hold = _entityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
+            _content = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<ContentDatabase>());
+            _hold = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<CommandHold>());
         }
 
         private enum Step
@@ -67,42 +71,55 @@ namespace Pit.DevTools
         /// </summary>
         public void Start()
         {
-            if (IsRunning || IsWatchingLocation())
+            if (IsRunning || _watched.IsLocation)
             {
                 return;
             }
 
             IsRunning = true;
             _step = Step.Begin;
-            _hasActed = false;
+            _isWaiting = false;
+            _wasHeld = false;
             _character = Entity.Null;
             _group = Entity.Null;
         }
 
-        /// <summary>Call every frame; takes the next step once the previous one's tick has run.</summary>
+        /// <summary>Call every frame; takes the next step once the previous one's tick has run and was read.</summary>
         public void Advance()
         {
-            if (!IsRunning || !_hold.IsEmpty || !_clock.TryGetSingleton<SimClock>(out var clock))
+            if (!IsRunning)
             {
                 return;
             }
 
-            if (_hasActed)
+            if (!_hold.IsEmpty)
             {
-                if (clock.Tick == _actedTick)
+                _wasHeld = true;
+                return;
+            }
+
+            if (_wasHeld)
+            {
+                _wasHeld = false;
+                WaitForTick();
+                return;
+            }
+
+            if (_isWaiting)
+            {
+                if (_clock.Tick == _waitedTick)
                 {
                     return;
                 }
 
-                if (!_rejections.IsEmpty)
+                if (_rejections.Version != _waitedRejections)
                 {
                     IsRunning = false;
                     return;
                 }
             }
 
-            _hasActed = true;
-            _actedTick = clock.Tick;
+            WaitForTick();
             switch (_step)
             {
                 case Step.Begin:
@@ -124,8 +141,22 @@ namespace Pit.DevTools
             }
         }
 
+        private void WaitForTick()
+        {
+            _isWaiting = true;
+            _waitedTick = _clock.Tick;
+            _waitedRejections = _rejections.Version;
+        }
+
         private void Begin()
         {
+            if (_watched.IsLocation)
+            {
+                // Since Start the save may have brought a watched group that is out.
+                IsRunning = false;
+                return;
+            }
+
             _group = FindFirstHubGroup();
             if (_group != Entity.Null)
             {
@@ -133,7 +164,7 @@ namespace Pit.DevTools
                 return;
             }
 
-            if (FindFirstInPool() != Entity.Null)
+            if (_roster.Snapshot.Value.Pool.Count > 0)
             {
                 CreateGroup();
                 return;
@@ -152,41 +183,40 @@ namespace Pit.DevTools
 
         private void CreateGroup()
         {
-            _character = FindFirstInPool();
-            if (_character == Entity.Null)
+            var pool = _roster.Snapshot.Value.Pool;
+            if (pool.Count == 0)
             {
                 IsRunning = false;
                 return;
             }
 
+            _character = pool[0].Character;
             _commands.CreateGroup(new[] { _character }, GroupTargetMode.Defend, string.Empty);
             _step = Step.Send;
         }
 
         private void Send()
         {
-            _group = _entityManager.Exists(_character) && _entityManager.HasComponent<GroupMember>(_character)
-                ? _entityManager.GetComponentData<GroupMember>(_character).Group
-                : Entity.Null;
+            _group = _roster.Snapshot.Value.TryFindMember(_character, out var group, out _) ? group.Group : Entity.Null;
             SendGroup();
         }
 
         private void SendGroup()
         {
-            var locationId = FindFirstCombatLocation();
-            if (_group == Entity.Null || locationId.IsNone)
+            var locations = _locations.All;
+            if (_group == Entity.Null || locations.Count == 0)
             {
                 IsRunning = false;
                 return;
             }
 
-            _commands.SendGroup(_group, locationId);
+            _commands.SendGroup(_group, locations[0].Id);
             _step = Step.Watch;
         }
 
         private void Watch()
         {
-            if (!_entityManager.Exists(_group) || !_entityManager.HasComponent<Group>(_group) || _entityManager.GetComponentData<Group>(_group).Location == Entity.Null)
+            if (!_roster.Snapshot.Value.TryFindGroup(_group, out var group) || group.IsInHub)
             {
                 IsRunning = false;
                 return;
@@ -196,56 +226,18 @@ namespace Pit.DevTools
             _step = Step.Check;
         }
 
-        /// <summary>Whether the watched group is in a location (fighting), as of the last tick.</summary>
-        private bool IsWatchingLocation()
-        {
-            if (!_observed.TryGetSingleton<ObservedGroup>(out var observed))
-            {
-                return false;
-            }
-
-            var group = observed.Group;
-            return _entityManager.Exists(group) && _entityManager.HasComponent<Group>(group) && _entityManager.GetComponentData<Group>(group).Location != Entity.Null;
-        }
-
-        /// <summary>The group in the hub with members and the smallest PersistentId, or Entity.Null.</summary>
+        /// <summary>The first group (by PersistentId) that is in the hub and has members, or Entity.Null.</summary>
         private Entity FindFirstHubGroup()
         {
-            using var groups = _groups.ToEntityArray(Allocator.Temp);
-            using var data = _groups.ToComponentDataArray<Group>(Allocator.Temp);
-            using var ids = _groups.ToComponentDataArray<PersistentId>(Allocator.Temp);
-            var first = Entity.Null;
-            ulong firstId = ulong.MaxValue;
-            for (int i = 0; i < groups.Length; i++)
+            foreach (var group in _roster.Snapshot.Value.Groups)
             {
-                if (data[i].Location == Entity.Null && ids[i].Value < firstId && _entityManager.GetBuffer<GroupMemberEntry>(groups[i], true).Length > 0)
+                if (group.IsInHub && group.MemberCount > 0)
                 {
-                    first = groups[i];
-                    firstId = ids[i].Value;
+                    return group.Group;
                 }
             }
 
-            return first;
-        }
-
-        /// <summary>The pool character with the smallest PersistentId, or Entity.Null.</summary>
-        private Entity FindFirstInPool()
-        {
-            using var characters = _characters.ToEntityArray(Allocator.Temp);
-            using var members = _characters.ToComponentDataArray<GroupMember>(Allocator.Temp);
-            using var ids = _characters.ToComponentDataArray<PersistentId>(Allocator.Temp);
-            var first = Entity.Null;
-            ulong firstId = ulong.MaxValue;
-            for (int i = 0; i < characters.Length; i++)
-            {
-                if (members[i].Group == Entity.Null && ids[i].Value < firstId)
-                {
-                    first = characters[i];
-                    firstId = ids[i].Value;
-                }
-            }
-
-            return first;
+            return Entity.Null;
         }
 
         private ContentId FindFirstStarterClass()
@@ -261,27 +253,6 @@ namespace Pit.DevTools
                 if (classes[i].IsStarter)
                 {
                     return classes[i].Id;
-                }
-            }
-
-            return default;
-        }
-
-        /// <summary>The first location in definition order that isn't the hub.</summary>
-        private ContentId FindFirstCombatLocation()
-        {
-            if (!_content.TryGetSingleton<ContentDatabase>(out var database))
-            {
-                return default;
-            }
-
-            ref var blob = ref database.Blob.Value;
-            for (int i = 0; i < blob.LocationOrder.Length; i++)
-            {
-                ref var location = ref blob.Locations[blob.LocationOrder[i]];
-                if (!location.IsHub)
-                {
-                    return location.Id;
                 }
             }
 

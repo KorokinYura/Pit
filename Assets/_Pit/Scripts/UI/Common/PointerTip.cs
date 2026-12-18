@@ -36,6 +36,13 @@ namespace Pit.UI.Common
             Refresh();
         }
 
+        /// <summary>From now on the tooltip stands right of this rect.</summary>
+        public void StandBeside(RectTransform beside)
+        {
+            _side = TipSide.Beside;
+            _by = beside;
+        }
+
         public void OnPointerEnter(PointerEventData pointer)
         {
             // Over what is dragged it would be in the way.

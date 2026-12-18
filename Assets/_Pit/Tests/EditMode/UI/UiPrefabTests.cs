@@ -5,6 +5,7 @@ using System.Reflection;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using Pit.Sim.Content;
+using Pit.DevTools;
 using Pit.Tests.Support;
 using Pit.UI;
 using Pit.UI.BottomBar;
@@ -47,7 +48,8 @@ namespace Pit.Tests.UI
 
                 foreach (var component in prefab.GetComponentsInChildren<MonoBehaviour>(true))
                 {
-                    if (component.GetType().Assembly != typeof(UiConfig).Assembly)
+                    var assembly = component.GetType().Assembly;
+                    if (assembly != typeof(UiConfig).Assembly && assembly != typeof(DebugView).Assembly)
                     {
                         continue;
                     }
@@ -1164,6 +1166,85 @@ namespace Pit.Tests.UI
             Assert.That(prefab.GetComponentsInChildren<TMP_Text>(true).Select(text => text.richText), Has.All.False);
         }
 
+        /// <summary>
+        /// The dev tools' window, whose prefab only their config names: the left column's controls, the speeds and the
+        /// rejected commands where the v19 debug block puts them, with its words; the right column's place is empty.
+        /// </summary>
+        [Test]
+        public void DebugWindow_PartsWhereManifestSays()
+        {
+            var prefab = DevTools().DebugWindowPrefab;
+            var view = prefab.GetComponent<DebugView>();
+            var debug = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["debug"]!;
+            var left = debug["left"]!;
+            var right = debug["right"]!;
+
+            Assert.That(Config().WindowPrefabs.Select(window => window.Id), Has.No.Member(WindowId.Debug), "a release build doesn't have it");
+            Assert.That(view, Is.Not.Null);
+            Assert.That(view.Frame, Is.SameAs(prefab));
+            Assert.That(prefab.Rect.rect.size, Is.EqualTo(new Vector2((float)debug["w"]!, (float)debug["h"]!)));
+            Assert.That(prefab.Title.text, Is.EqualTo((string)debug["title"]!));
+            var content = prefab.Content;
+            Assert.That(content.rect.size, Is.EqualTo(new Vector2((float)right["x"]! + (float)right["w"]!, (float)left["h"]!)));
+            AssertParts(content, new Dictionary<string, Rect> { ["World"] = Block(left), ["Character"] = Block(right) });
+            Assert.That(view.Character, Is.SameAs(content.Find("Character")));
+
+            var speed = left["speed"]!;
+            var buttons = speed["buttons"]!;
+            var gold = left["gold"]!;
+            var rejections = left["rejections"]!;
+            var column = (RectTransform)content.Find("World");
+            var expected = new Dictionary<string, Rect>
+            {
+                ["Status"] = TextLine(left["status"]!),
+                ["QuickStart"] = Block(left["quickStart"]!),
+                ["SpeedLabel"] = LabelOf(speed["label"]!, buttons),
+                ["GoldLabel"] = LabelOf(gold["label"]!, gold["field"]!),
+                ["Gold"] = Block(gold["field"]!),
+                ["AddGold"] = Block(gold["button"]!),
+                ["Kill"] = Block(left["kill"]!),
+                ["Heal"] = Block(left["heal"]!),
+                ["RejectionsHeader"] = Block(rejections["header"]!),
+                ["Rejections"] = Block(rejections["panel"]!),
+            };
+            for (int i = 0; i < view.Speeds.Length; i++)
+            {
+                var place = Block(buttons);
+                place.x += i * (float)buttons["pitch"]!;
+                expected[view.Speeds[i].name] = place;
+                Assert.That((view.Speeds[i].Plain.name, view.Speeds[i].Chosen.name), Is.EqualTo(((string)buttons["sprites"]![0]!, (string)buttons["chosen"]!["sprite"]!)));
+                Assert.That(view.SpeedLabels[i].transform.parent, Is.SameAs(view.Speeds[i].transform));
+            }
+
+            AssertParts(column, expected);
+            Assert.That(view.Speeds, Has.Length.EqualTo(DevTools().Speeds.Length), "a button for each shipped speed");
+            Assert.That(new[] { view.QuickStart.Label.text, view.AddGold.Label.text, view.Kill.Label.text, view.Heal.Label.text }, Is.EqualTo(new[] { (string)left["quickStart"]!["label"]!, (string)gold["button"]!["label"]!, (string)left["kill"]!["label"]!, (string)left["heal"]!["label"]! }));
+            Assert.That((view.Gold.Plain.name, view.Gold.Focused.name), Is.EqualTo(((string)gold["field"]!["sprites"]![0]!, (string)gold["field"]!["sprites"]![1]!)));
+
+            var header = column.Find("RejectionsHeader");
+            Assert.That(header.GetComponent<Image>().sprite.name, Is.EqualTo((string)rejections["header"]!["sprite"]!));
+            Assert.That(header.GetComponentInChildren<TMP_Text>().text, Is.EqualTo((string)rejections["header"]!["text"]!));
+            Assert.That(header.GetComponentInChildren<TMP_Text>().color, Is.EqualTo(Config().HotkeyColor));
+            var panel = (RectTransform)column.Find("Rejections");
+            Assert.That(panel.GetComponent<Image>().sprite.name, Is.EqualTo((string)rejections["panel"]!["sprite"]!));
+            Assert.That(view.Rejections, Has.Length.EqualTo((int)rejections["rows"]!));
+            var rows = new Dictionary<string, Rect> { ["None"] = TextLine(rejections["empty"]!) };
+            for (int i = 0; i < view.Rejections.Length; i++)
+            {
+                var row = rejections["row"]!;
+                var place = TextLine(row);
+                place.y += i * (float)row["pitch"]!;
+                rows[view.Rejections[i].name] = place;
+                Assert.That(view.Rejections[i].Text.raycastPadding, Is.EqualTo(new Vector4(0f, 2f, 0f, 2f)), "the pointer is over one line at a time");
+                Assert.That(view.Rejections[i].Text.overflowMode, Is.EqualTo(TextOverflowModes.Ellipsis));
+            }
+
+            AssertParts(panel, rows);
+            Assert.That(view.NoRejections.text, Is.EqualTo((string)rejections["empty"]!["text"]!));
+            Assert.That(view.NoRejections.color, Is.EqualTo(Config().DisabledTextColor));
+            Assert.That(prefab.GetComponentsInChildren<Selectable>(true).Select(control => control.navigation.mode), Has.All.EqualTo(UnityEngine.UI.Navigation.Mode.None));
+        }
+
         /// <summary>The quest rows, the objective lines, the reward slots, the recipe rows and the ingredient boxes made at run time take no keyboard focus.</summary>
         [Test]
         public void RowsMadeAtRunTime_TakeNoKeyboardFocus()
@@ -1400,6 +1481,12 @@ namespace Pit.Tests.UI
                 return new[] { "SettingsWindow", "TitleBand", "Lines", "Scrollbar", "Switch", "Label", "Choice", "Stepper", "Note" };
             }
 
+            if (prefab.GetComponent<DebugView>() != null)
+            {
+                // The frame and its title, and the rejected commands' rows, which have tooltips.
+                return new[] { "DebugWindow", "TitleBand" }.Concat(prefab.GetComponent<DebugView>().Rejections.Select(row => row.name)).ToArray();
+            }
+
             if (prefab.GetComponent<StatsView>() != null)
             {
                 // The frame and its title, a stat's number, as wide as its row, which has a tooltip, and the sliders' tracks.
@@ -1449,9 +1536,20 @@ namespace Pit.Tests.UI
             return new Rect((float)block["x"]!, (float)block["y"]! - 2f, (float)block["w"]!, (float)block["h"]! + 4f);
         }
 
+        /// <summary>A control's label, from its place to the control's.</summary>
+        private Rect LabelOf(JToken label, JToken control)
+        {
+            return new Rect((float)label["x"]!, (float)label["y"]!, (float)control["x"]! - (float)label["x"]!, (float)label["h"]!);
+        }
+
         private UiConfig Config()
         {
             return AssetDatabase.LoadAssetAtPath<UiConfig>(UiStage.ConfigPath);
+        }
+
+        private DevToolsConfig DevTools()
+        {
+            return AssetDatabase.LoadAssetAtPath<DevToolsConfig>(DebugStage.ConfigPath);
         }
 
         private IEnumerable<GameObject> Prefabs()
@@ -1469,6 +1567,9 @@ namespace Pit.Tests.UI
             {
                 yield return window.Prefab.gameObject;
             }
+
+            // The dev tools' own window, which the game's config doesn't have.
+            yield return DevTools().DebugWindowPrefab.gameObject;
         }
     }
 }

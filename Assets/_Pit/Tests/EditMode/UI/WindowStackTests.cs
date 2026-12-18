@@ -803,6 +803,64 @@ namespace Pit.Tests.UI
             return (TestWindow)_stack.Open(id, character);
         }
 
+        /// <summary>A child scope's window (the dev tools'): its prefab comes with it, not from the config, and its view is made at once.</summary>
+        [Test]
+        public void Add_RegistersPrefabAndPrewarms_SecondAddOfIdThrows()
+        {
+            var factory = new TestWindowFactory((WindowId)1050, WindowKind.Free);
+            var prefab = _stage.Config.WindowPrefabs.Single(window => window.Id == _global).Prefab;
+            Assert.That(_stack.CanOpen(factory.Id), Is.False, "precondition");
+
+            _stack.Add(factory, prefab);
+
+            Assert.That(_stack.CanOpen(factory.Id), Is.True);
+            Assert.That(factory.Prepares, Is.EqualTo(1), "made and prepared now");
+            Assert.That(AllViews(), Is.EqualTo(new[] { factory.Prepared }), "one view, under the windows' layer");
+            Assert.That(factory.Prepared!.gameObject.activeSelf, Is.False, "hidden in its pool");
+            var window = (TestWindow)_stack.Open(factory.Id);
+            Assert.That(window.View, Is.SameAs(factory.Prepared), "the opening takes it");
+            Assert.That(factory.Prepares, Is.EqualTo(1));
+
+            Assert.That(() => _stack.Add(new TestWindowFactory(factory.Id, WindowKind.Free), prefab), Throws.InvalidOperationException.With.Message.Contains("1050"));
+            Assert.That(() => _stack.Add(new TestWindowFactory(_global, WindowKind.Global), prefab), Throws.InvalidOperationException, "the game's own window");
+            Assert.That(_stack.IsOpen(factory.Id), Is.True, "the first one's window is left alone");
+        }
+
+        [Test]
+        public void Add_PrepareThrows_NothingRegistered()
+        {
+            var factory = new TestWindowFactory((WindowId)1050, WindowKind.Free) { PrepareFailure = new InvalidOperationException("broken") };
+
+            Assert.That(() => _stack.Add(factory, _stage.Config.WindowPrefabs[0].Prefab), Throws.InvalidOperationException.With.Message.EqualTo("broken"));
+
+            Assert.That(_stack.CanOpen(factory.Id), Is.False);
+            Assert.That(AllViews(), Is.Empty);
+        }
+
+        [Test]
+        public void Remove_ClosesOpenWindow_DestroysViews()
+        {
+            var factory = new TestWindowFactory((WindowId)1050, WindowKind.Free);
+            _stack.Add(factory, _stage.Config.WindowPrefabs[0].Prefab);
+            var other = Open(_inventory, _hero);
+            var window = (TestWindow)_stack.Open(factory.Id);
+
+            _stack.Remove(factory.Id);
+
+            Assert.That(window.Closes, Is.EqualTo(1));
+            Assert.That(window.View == null, Is.True, "its view is destroyed");
+            Assert.That(_stack.CanOpen(factory.Id), Is.False);
+            Assert.That(AllViews(), Is.EqualTo(new[] { other.View }), "the other window stays");
+            Assert.That(_stack.IsOpen(_inventory, _hero), Is.True);
+            Assert.DoesNotThrow(() => _stack.Remove(factory.Id), "an id it doesn't have is left alone");
+            Assert.DoesNotThrow(() => _stack.Prewarm(), "the removed id is prewarmed no more");
+            Assert.That(factory.Prepares, Is.EqualTo(1));
+
+            _stack.Add(factory, _stage.Config.WindowPrefabs[0].Prefab);
+            _stack.Dispose();
+            Assert.DoesNotThrow(() => _stack.Remove(factory.Id), "a child scope gone after the stack's own");
+        }
+
         private float BarHeight()
         {
             return ((RectTransform)_stage.Config.BottomBarPrefab.transform).rect.height;

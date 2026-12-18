@@ -1,7 +1,8 @@
 using NUnit.Framework;
 using Pit.Commands;
 using Pit.Tests.Support;
-using Pit.Presentation.Input;
+using Pit.UI.Stash;
+using Pit.UI.Windowing;
 
 namespace Pit.Tests.UI
 {
@@ -13,7 +14,7 @@ namespace Pit.Tests.UI
         [SetUp]
         public void SetUp()
         {
-            _stage = new GroupPanelStage();
+            _stage = new GroupPanelStage(hasWindows: true);
         }
 
         [TearDown]
@@ -42,13 +43,15 @@ namespace Pit.Tests.UI
             Assert.That(message.IsOpen, Is.False, "a drag is on");
             parts.Drag.TryCancel();
 
-            var field = new TypingField { HasKeyboard = true };
-            _stage.Controls.Add(field);
+            using var input = new EditModeInput();
+            _stage.Windows.Open(WindowId.Stash);
+            _stage.Refresh();
+            input.Focus(_stage.Ui.Canvas.GetComponentInChildren<StashView>().Search.Field);
             _stage.Controls.Tick();
             Assert.That(_stage.Controls.IsTyping, Is.True, "precondition");
             parts.Messages.Sync();
             Assert.That(message.IsOpen, Is.False, "a field has the keyboard");
-            field.Release();
+            Assert.That(_stage.Controls.TryLeaveField(), Is.True);
             _stage.Controls.Tick();
 
             parts.Messages.Sync();
@@ -63,17 +66,6 @@ namespace Pit.Tests.UI
             parts.Messages.Sync();
             parts.Messages.Sync();
             Assert.That(message.IsOpen || parts.Notices.IsPending, Is.False, "each once");
-        }
-
-        /// <summary>A text field outside the event system, as the debug panel's.</summary>
-        private sealed class TypingField : IKeyboardTaker
-        {
-            public bool HasKeyboard { get; set; }
-
-            public void Release()
-            {
-                HasKeyboard = false;
-            }
         }
     }
 }

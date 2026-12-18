@@ -136,7 +136,7 @@ namespace Pit.Sim.Content
     /// </summary>
     public struct AppearanceOptions
     {
-        /// <summary>A key no option may take: tools (the debug panel's beard picker) use it for no option.</summary>
+        /// <summary>A key no option may take, kept for "no option" (no beard).</summary>
         public const string ReservedKey = "none";
 
         /// <summary>The male body's hairstyles; the first is its default.</summary>

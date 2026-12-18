@@ -153,7 +153,8 @@ namespace Pit.Tests.UI
             ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
             Canvas.ForceUpdateCanvases();
 
-            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EqualTo(new[] { view.HubButton.name, view.GroupsButton.name, view.QuestsButton.name }));
+            Assert.That(header.Cast<Transform>().Select(child => child.name), Is.EqualTo(new[] { view.ToolButton.name, view.HubButton.name, view.GroupsButton.name, view.QuestsButton.name }));
+            Assert.That(view.ToolButton.gameObject.activeSelf, Is.False, "the dev tools' wrench, which only they show");
             var buttons = new[] { view.HubButton, view.GroupsButton, view.QuestsButton };
             float pitch = (float)block["buttonPitch"]!;
             var panel = (RectTransform)view.transform;
@@ -172,6 +173,67 @@ namespace Pit.Tests.UI
             Assert.That(view.QuestsMark.raycastTarget, Is.False, "decoration");
             Assert.That(view.GetComponentsInChildren<Image>(true).Where(image => image.sprite != null && image.sprite.name == "icon_gold"), Is.Empty);
             Assert.That(view.GetComponentsInChildren<TMP_Text>(true).Select(text => text.name), Has.None.EqualTo("Gold"));
+        }
+
+        /// <summary>
+        /// Decision 72: the dev tools' wrench is hidden until they show it; then it stands first, where the manifest's
+        /// groupPanel.header.tool says, and the hub, groups and quests buttons (the quests mark with its button) move one
+        /// pitch right. Shown once: a second call moves nothing more.
+        /// </summary>
+        [Test]
+        public void Wrench_HiddenByDefault_ShowToolPutsItFirst_HubGroupsQuestsAndMarkMoveOnePitch_TooltipNamesKey()
+        {
+            var view = _stage.View;
+            var block = JObject.Parse(File.ReadAllText("Assets/_Pit/Art/UI/ui.manifest.json"))["groupPanel"]!["header"]!;
+            var tool = block["tool"]!;
+            var sprites = tool["sprites"]!.Select(name => (string)name!).ToArray();
+            Assert.That(view.ToolButton.gameObject.activeSelf, Is.False, "a release build never shows it");
+            Assert.That(new[] { view.ToolButton.image.sprite.name, view.ToolButton.spriteState.highlightedSprite.name, view.ToolButton.spriteState.pressedSprite.name }, Is.EqualTo(sprites));
+            Assert.That(((RectTransform)view.ToolButton.transform).rect.size, Is.EqualTo(((RectTransform)view.HubButton.transform).rect.size), "as big as the hub button (Yura, 2026-12-18)");
+            float markOffset = Bounds(view.QuestsMark).xMin - Bounds(view.QuestsButton).xMin;
+            int clicks = 0;
+
+            _stage.Controller.ShowTool(() => clicks++);
+            _stage.Controller.ShowTool(() => clicks++);
+
+            Assert.That(view.ToolButton.gameObject.activeSelf, Is.True);
+            var buttons = new[] { view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton };
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                var place = new Vector2((float)tool["x"]! + i * (float)block["buttonPitch"]!, -(float)tool["y"]!);
+                Assert.That(((RectTransform)buttons[i].transform).anchoredPosition, Is.EqualTo(place), buttons[i].name);
+            }
+
+            Assert.That(Bounds(view.QuestsMark).xMin - Bounds(view.QuestsButton).xMin, Is.EqualTo(markOffset).Within(0.01f), "the mark goes with its button");
+            _stage.Click(view.ToolButton);
+            Assert.That(clicks, Is.EqualTo(1));
+
+            _stage.Hover(view.ToolButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo("Debug"), "no key before the input starts");
+            _stage.Leave(view.ToolButton);
+            _stage.Controls.Start();
+            _stage.Controller.NameKeys();
+            _stage.Hover(view.ToolButton);
+            Assert.That(_stage.Tooltip.Name.text, Is.EqualTo($"Debug ({_stage.Keys.Of(_stage.Controls.Actions!.Ui.OpenDebug)})"));
+            Assert.That(_stage.Keys.Of(_stage.Controls.Actions.Ui.OpenDebug), Is.Not.Empty);
+            Assert.That(_stage.Tooltip.Description.text, Is.Not.Empty);
+        }
+
+        /// <summary>The header's tooltips cover none of its buttons: right of the panel, and with the wrench shown right of the last button, which then reaches past the panel.</summary>
+        [Test]
+        public void HeaderTips_RightOfThePanel_WithTheWrenchRightOfTheLastButton()
+        {
+            var view = _stage.View;
+            ((RectTransform)_stage.Ui.Canvas.transform).sizeDelta = new Vector2(960f, 540f);
+            Canvas.ForceUpdateCanvases();
+            float gap = _stage.Ui.Config.TooltipGap;
+
+            AssertTipsAt(Bounds(view).xMax + gap, view.HubButton, view.GroupsButton, view.QuestsButton);
+
+            _stage.Controller.ShowTool(() => { });
+
+            Assert.That(Bounds(view.QuestsButton).xMax, Is.GreaterThan(Bounds(view).xMax), "precondition: past the panel");
+            AssertTipsAt(Bounds(view.QuestsButton).xMax + gap, view.ToolButton, view.HubButton, view.GroupsButton, view.QuestsButton);
         }
 
         /// <summary>
@@ -927,6 +989,17 @@ namespace Pit.Tests.UI
             var from = Bounds(owner);
             var to = Bounds(part);
             return new Vector2(Mathf.Round(to.xMin - from.xMin), Mathf.Round(from.yMax - to.yMax));
+        }
+
+        private void AssertTipsAt(float x, params Component[] buttons)
+        {
+            foreach (var button in buttons)
+            {
+                _stage.Hover(button);
+                Assert.That(_stage.Tooltip.gameObject.activeSelf, Is.True, button.name);
+                Assert.That(Bounds(_stage.Tooltip).xMin, Is.EqualTo(x).Within(0.01f), button.name);
+                _stage.Leave(button);
+            }
         }
 
         private Vector2 PlaceOf(JToken layout)

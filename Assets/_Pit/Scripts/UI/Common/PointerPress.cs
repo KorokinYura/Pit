@@ -59,7 +59,7 @@ namespace Pit.UI.Common
 
             _pointer.position = _controls.Actions.World.Point.ReadValue<Vector2>();
             eventSystem.RaycastAll(_pointer, _hits);
-            // Only what is on top: something over a window, the debug panel for one, is none of it.
+            // Only what is on top: something over a window is none of it.
             pressed = _hits.Count > 0 ? _hits[0].gameObject : null;
             return true;
         }

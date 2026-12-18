@@ -55,14 +55,52 @@ namespace Pit.UI.Windowing
             _destroyer = destroyer;
             foreach (var factory in factories)
             {
-                _factories.Add(factory.Id, factory);
-                _ids.Add(factory.Id);
-                _pools.Add(factory.Id, new ViewPool<WindowView>(() => Make(factory), destroyer));
+                Register(factory, new ViewPool<WindowView>(() => Make(factory, PrefabOf(factory.Id)), destroyer));
             }
         }
 
         /// <summary>The canvas's child all windows are in.</summary>
         public Transform Layer => _layer;
+
+        /// <summary>
+        /// A window of a child scope (the dev tools'), whose prefab comes with it instead of from UiConfig: from now on it
+        /// opens as any other. Its one view is made and prepared now, so no opening makes it; one that throws registers
+        /// nothing. Throws for an id that has a factory. The scope takes it back with <see cref="Remove"/>.
+        /// </summary>
+        public void Add(IWindowFactory factory, WindowView prefab)
+        {
+            if (_factories.ContainsKey(factory.Id))
+            {
+                throw new InvalidOperationException($"There is already a window factory for {factory.Id}.");
+            }
+
+            var pool = new ViewPool<WindowView>(() => Make(factory, prefab), _destroyer);
+            pool.Release(pool.Get());
+            Register(factory, pool);
+        }
+
+        /// <summary>Closes an id's windows, destroys its views and forgets its factory; an id the game doesn't have (the stack disposed before the child scope) is left alone.</summary>
+        public void Remove(WindowId id)
+        {
+            if (!_pools.TryGetValue(id, out var pool))
+            {
+                return;
+            }
+
+            for (int i = _open.Count - 1; i >= 0; i--)
+            {
+                // A close may close other windows too.
+                if (i < _open.Count && _open[i].Window.Id == id)
+                {
+                    CloseAt(i);
+                }
+            }
+
+            pool.Dispose();
+            _pools.Remove(id);
+            _factories.Remove(id);
+            _ids.Remove(id);
+        }
 
         /// <summary>Opens a window, or focuses the open one.</summary>
         public IWindow Open(WindowId id, Entity character = default)
@@ -75,7 +113,7 @@ namespace Pit.UI.Windowing
 
             if (!_factories.TryGetValue(id, out var factory))
             {
-                throw new InvalidOperationException($"No window factory for {id}; register one in UiInstaller.");
+                throw new InvalidOperationException($"No window factory for {id}; register one in UiInstaller, or add it with Add from a child scope.");
             }
 
             var pool = _pools[id];
@@ -244,6 +282,9 @@ namespace Pit.UI.Windowing
                 pool.Dispose();
             }
 
+            _pools.Clear();
+            _factories.Clear();
+            _ids.Clear();
             if (_layer != null)
             {
                 _destroyer.Destroy(_layer.gameObject);
@@ -265,6 +306,13 @@ namespace Pit.UI.Windowing
             return layer;
         }
 
+        private void Register(IWindowFactory factory, ViewPool<WindowView> pool)
+        {
+            _factories.Add(factory.Id, factory);
+            _ids.Add(factory.Id);
+            _pools.Add(factory.Id, pool);
+        }
+
         private IWindow FocusAt(int index)
         {
             var focused = _open[index];
@@ -274,10 +322,10 @@ namespace Pit.UI.Windowing
             return focused.Window;
         }
 
-        /// <summary>A view of the id's prefab, active, prepared and movable; one whose preparation throws is destroyed.</summary>
-        private WindowView Make(IWindowFactory factory)
+        /// <summary>A view of the window's prefab, active, prepared and movable; one whose preparation throws is destroyed.</summary>
+        private WindowView Make(IWindowFactory factory, WindowView prefab)
         {
-            var view = Object.Instantiate(PrefabOf(factory.Id), _layer, false);
+            var view = Object.Instantiate(prefab, _layer, false);
             try
             {
                 view.Title.color = _config.TitleColor;

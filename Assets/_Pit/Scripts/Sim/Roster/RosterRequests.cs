@@ -12,7 +12,7 @@ namespace Pit.Sim.Roster
     {
         public FixedString64Bytes Name;
         public ContentId ClassId;
-        /// <summary>False (the default: the debug panel, Quick start): the look is rolled from the character's own seed.</summary>
+        /// <summary>False (the default: Quick start): the look is rolled from the character's own seed.</summary>
         public bool IsLookChosen;
         /// <summary>The character's look when <see cref="IsLookChosen"/>; refused unless AppearanceOptions.IsValid.</summary>
         public Appearance Look;
