@@ -8,7 +8,7 @@ namespace Pit.Sim.Items
     /// Reads and writes item containers through one interface, whatever their kind. The shared stash grows: while
     /// fewer slots are filled than its capacity it reports one slot more than it holds (the next free one), a write to that
     /// slot appends, and trailing empty slots are trimmed after every write, so filled slots keep their indices. Only
-    /// <see cref="GetInventory"/> keeps to the capacity; <see cref="Set"/> writes any slot it is given.
+    /// <see cref="GetInventory"/> keeps to the capacity; <see cref="GetUncappedInventory"/> and <see cref="Set"/> don't.
     /// </summary>
     public struct ItemContainers
     {
@@ -131,6 +131,15 @@ namespace Pit.Sim.Items
             var slots = _inventories[container.Owner];
             return IsStash(container)
                 ? new InventoryEditor(slots, content, _stashes[container.Owner].Capacity)
+                : new InventoryEditor(slots, content);
+        }
+
+        /// <summary>The same, but the stash grows past its capacity: only for what would be lost otherwise (a broken item's crystals).</summary>
+        public InventoryEditor GetUncappedInventory(in ItemContainerRef container, BlobAssetReference<ContentBlob> content)
+        {
+            var slots = _inventories[container.Owner];
+            return IsStash(container)
+                ? new InventoryEditor(slots, content, int.MaxValue)
                 : new InventoryEditor(slots, content);
         }
 

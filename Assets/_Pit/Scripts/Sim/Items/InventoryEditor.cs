@@ -135,9 +135,11 @@ namespace Pit.Sim.Items
 
         /// <summary>
         /// How many more of the item fit: free room in its stacks plus MaxStack per free slot, counting
-        /// <paramref name="freedSlots"/> slots that other items will leave first; 0 for an item missing from content.
+        /// <paramref name="freedSlots"/> slots that are emptied first; 0 for an item missing from content. When some of the
+        /// item itself are taken first (<paramref name="takenCount"/>, as TryRemove takes them), the room they leave in a
+        /// stack counts, and the slots they empty must be among the freed ones.
         /// </summary>
-        public int CalculateCapacity(ContentId itemId, int freedSlots = 0)
+        public int CalculateCapacity(ContentId itemId, int freedSlots = 0, int takenCount = 0)
         {
             int maxStack = MaxStackOf(itemId);
             if (maxStack <= 0)
@@ -147,7 +149,7 @@ namespace Pit.Sim.Items
 
             int filled = 0;
             long stackRoom = 0;
-            for (int i = 0; i < _slots.Length; i++)
+            for (int i = _slots.Length - 1; i >= 0; i--)
             {
                 var slot = _slots[i];
                 if (slot.IsEmpty)
@@ -158,7 +160,9 @@ namespace Pit.Sim.Items
                 filled++;
                 if (slot.ItemId == itemId && slot.Instance == Entity.Null)
                 {
-                    stackRoom += math.max(0, maxStack - slot.Count);
+                    int taken = math.min(takenCount, slot.Count);
+                    takenCount -= taken;
+                    stackRoom += slot.Count > taken ? math.max(0, maxStack - slot.Count + taken) : 0;
                 }
             }
 
@@ -184,6 +188,25 @@ namespace Pit.Sim.Items
             }
 
             return total;
+        }
+
+        /// <summary>How many slots TryRemove would empty, taking this many of the item; reads no content.</summary>
+        public int CountEmptied(ContentId itemId, int count)
+        {
+            int emptied = 0;
+            for (int i = _slots.Length - 1; i >= 0 && count > 0; i--)
+            {
+                var slot = _slots[i];
+                if (slot.ItemId != itemId || slot.Instance != Entity.Null)
+                {
+                    continue;
+                }
+
+                emptied += slot.Count <= count ? 1 : 0;
+                count -= slot.Count;
+            }
+
+            return emptied;
         }
 
         /// <summary>How many slots hold something; reads no content.</summary>

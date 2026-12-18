@@ -139,6 +139,21 @@ namespace Pit.Tests.Crafting
             Assert.That(sim.CountEntitiesWith<ItemCraftedEvent>(), Is.Zero);
         }
 
+        /// <summary>A window's read of the stash doesn't start over for a craft that took nothing.</summary>
+        [TestCase(1, "The stash is full.")]
+        [TestCase(2, "Not enough ingredients in the stash.")]
+        public void Craft_Refused_StashChangeVersionUnchanged(int times, string reason)
+        {
+            using var sim = CappedStash(2, ("leather", 6), ("leather_cap", 1));
+            RequestCraft(sim, "treated_leather", times);
+            uint version = sim.ChangeVersionOf<InventorySlot>(sim.Stash);
+
+            sim.Tick();
+
+            Assert.That(sim.RejectionReasons(), Is.EqualTo(new[] { reason }));
+            Assert.That(sim.ChangeVersionOf<InventorySlot>(sim.Stash), Is.EqualTo(version));
+        }
+
         /// <summary>Two swords, room for one: none is made.</summary>
         [Test]
         public void Craft_PartOfResultFits_RefusedWhole()

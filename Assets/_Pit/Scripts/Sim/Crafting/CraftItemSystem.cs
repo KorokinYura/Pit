@@ -37,7 +37,10 @@ namespace Pit.Sim.Crafting
             // Main-thread buffer writes; AI jobs read inventories.
             state.CompleteDependency();
             var content = SystemAPI.GetSingleton<ContentDatabase>().Blob;
-            var stashSlots = SystemAPI.GetBuffer<InventorySlot>(SystemAPI.GetSingletonEntity<SharedStash>());
+            var stash = SystemAPI.GetSingletonEntity<SharedStash>();
+            // The rule reads the stash read-only, so a refused craft leaves its change version as it was (requests.md).
+            var seen = SystemAPI.GetBufferLookup<InventorySlot>(true);
+            var slots = SystemAPI.GetBufferLookup<InventorySlot>();
             int capacity = SystemAPI.GetSingleton<SharedStash>().Capacity;
             var commands = new EntityCommandBuffer(Allocator.Temp);
             var rejections = new CommandRejections(commands);
@@ -60,34 +63,28 @@ namespace Pit.Sim.Crafting
                     continue;
                 }
 
-                var stash = new InventoryEditor(stashSlots, content, capacity);
-                if (!new CraftRule<InventoryEditor>(stash).FirstShort(ref recipe, request.Times).IsNone)
+                var rule = new CraftRule<InventoryEditor>(new InventoryEditor(seen[stash], content, capacity));
+                if (!rule.FirstShort(ref recipe, request.Times).IsNone)
                 {
                     rejections.Reject(CraftRefusals.NotEnough);
                     continue;
                 }
 
-                // Back up and restore (guidelines 4.2): the result goes in once the ingredients are out, all of it or nothing.
-                var backup = stashSlots.ToNativeArray(Allocator.Temp);
-                for (int n = 0; n < recipe.Ingredients.Length; n++)
-                {
-                    stash.TryRemove(recipe.Ingredients[n].ItemId, recipe.Ingredients[n].Count * request.Times);
-                }
-
-                int resultCount = recipe.ResultCount * request.Times;
-                bool fits = stash.TryAdd(recipe.ResultItemId, resultCount) == resultCount;
-                if (!fits)
-                {
-                    stashSlots.CopyFrom(backup);
-                }
-
-                backup.Dispose();
-                if (!fits)
+                if (!rule.Fits(ref recipe, request.Times))
                 {
                     rejections.Reject(CraftRefusals.StashFull);
                     continue;
                 }
 
+                // Made before the ingredients leave the stash, so their slots count as room also over its capacity.
+                var inventory = new InventoryEditor(slots[stash], content, capacity);
+                for (int n = 0; n < recipe.Ingredients.Length; n++)
+                {
+                    inventory.TryRemove(recipe.Ingredients[n].ItemId, recipe.Ingredients[n].Count * request.Times);
+                }
+
+                int resultCount = recipe.ResultCount * request.Times;
+                inventory.TryAdd(recipe.ResultItemId, resultCount);
                 var message = commands.CreateEntity();
                 commands.AddComponent(message, new ItemCraftedEvent { RecipeId = request.RecipeId, ItemId = recipe.ResultItemId, Count = resultCount, Times = request.Times });
                 commands.AddComponent<SimEvent>(message);

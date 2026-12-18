@@ -601,9 +601,9 @@ namespace Pit.Tests.UI
             Assert.That(words.Broken(0, 0), Is.EqualTo("The item broke."), "a cheap item gives none");
         }
 
-        /// <summary>The bag and the stash can't take the crystals of a worn sword that would break: nothing is used and the bar says why.</summary>
+        /// <summary>The bag and the stash can't take the crystals of a worn sword: they go over the stash's capacity, nothing is refused.</summary>
         [Test]
-        public void RiskyAttempt_BagAndStashFull_RefusedOverBottomBar_ItemAndScrollStay()
+        public void RiskyAttempt_BagAndStashFull_BreaksCrystalsInTheStash()
         {
             RollAwayFirst();
             SetChance(1);
@@ -619,14 +619,10 @@ namespace Pit.Tests.UI
 
             Handle(0);
 
-            Assert.That(_stage.BarView.Rejection.activeSelf, Is.True);
-            Assert.That(_stage.BarView.RejectionText.text, Is.EqualTo(ItemRefusals.StashFull));
-            Assert.That(view.Result.text, Is.Empty);
-            Assert.That(view.ResultIcon.enabled, Is.False);
-            Assert.That(view.ItemSlot.Item.Id, Is.EqualTo(_sword));
-            Assert.That(view.ScrollSlot.Item.Id, Is.EqualTo(_scroll));
-            Assert.That(view.ScrollSlot.Slot.Count.text, Is.EqualTo("2"));
-            Assert.That(Sim.SeenItem(_stage.Worn, MainHand), Is.EqualTo(_sword));
+            Assert.That(_stage.BarView.Rejection.activeSelf, Is.False);
+            Assert.That(view.Result.text, Is.EqualTo("The item broke: 3 crystals in the stash."));
+            Assert.That(view.ItemSlot.Item.IsNone, Is.True);
+            Assert.That(Sim.SeenStack(_stage.Bag, 0).Count, Is.EqualTo(1), "one scroll used");
         }
 
         /// <summary>A frame that missed the event tells the break from the instance that is gone, without the crystals.</summary>

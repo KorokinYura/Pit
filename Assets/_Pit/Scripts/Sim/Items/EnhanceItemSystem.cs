@@ -17,9 +17,9 @@ namespace Pit.Sim.Items
     /// EnhancementRules: success raises the level (a fresh item gets an instance at level 1, linked to its slot by
     /// AttachItemInstanceSystem); a failed stable scroll changes nothing else; a failed normal scroll destroys the item
     /// and puts its crystals into its character's inventory (stacking as any add), what doesn't fit and a stash item's
-    /// into the stash. A scroll that can destroy the item is refused before the roll when the crystals would fit neither
-    /// place, so they are never lost. A fresh item already enhanced earlier this tick is rejected, since its
-    /// instance is still pending. Requests are applied in an order derived from their content.
+    /// into the stash, over its capacity when it is full, so they are never lost. A fresh item already enhanced earlier
+    /// this tick is rejected, since its instance is still pending. Requests are applied in an order derived from their
+    /// content.
     /// </summary>
     [UpdateInGroup(typeof(SimCommandGroup))]
     [UpdateAfter(typeof(BuyItemSystem))]
@@ -148,18 +148,6 @@ namespace Pit.Sim.Items
                 }
 
                 var scrollType = content.Value.Items[scrollIndex].ScrollType;
-                int crystals = economy.CalculateCrystalYield(item.Price);
-                bool isBreakable = scrollType != ScrollType.Stable && chance < SimRandom.CertainPermille;
-                if (isBreakable && crystals > CalculateCrystalRoom(seen, container, scroll.Count == 1, stash, economy.CrystalItemId, content))
-                {
-                    rejections.Reject(ItemRefusals.StashFull);
-                    continue;
-                }
-
-                // A stash item's: made before the scroll and the item leave the stash, so their slots count as room also over
-                // its capacity. A character's attempt takes the stash for writing only when crystals go there.
-                bool isStashItem = seen.IsStash(container);
-                var stashInventory = isStashItem ? containers.GetInventory(stash, content) : default;
                 scroll.Count--;
                 containers.Set(scrollContainer, request.ScrollSlot, scroll.Count > 0 ? scroll : default);
 
@@ -199,20 +187,17 @@ namespace Pit.Sim.Items
                     }
 
                     // A character's item breaks into its own bag, what doesn't fit into the stash; the stash's into the stash.
-                    if (crystals > 0 && !isStashItem)
+                    int crystals = economy.CalculateCrystalYield(item.Price);
+                    if (crystals > 0 && !seen.IsStash(container))
                     {
                         var bag = new ItemContainerRef { Owner = container.Owner, Kind = ContainerKind.Inventory };
                         bagCrystals = containers.GetInventory(bag, content).TryAdd(economy.CrystalItemId, crystals);
                     }
 
+                    // The stash is taken for writing only when crystals go there.
                     if (crystals > bagCrystals)
                     {
-                        if (!isStashItem)
-                        {
-                            stashInventory = containers.GetInventory(stash, content);
-                        }
-
-                        stashCrystals = stashInventory.TryAdd(economy.CrystalItemId, crystals - bagCrystals);
+                        stashCrystals = containers.GetUncappedInventory(stash, content).TryAdd(economy.CrystalItemId, crystals - bagCrystals);
                     }
                 }
 
@@ -231,23 +216,6 @@ namespace Pit.Sim.Items
             commands.DestroyEntity(_requests, EntityQueryCaptureMode.AtPlayback);
             commands.Playback(state.EntityManager);
             commands.Dispose();
-        }
-
-        /// <summary>
-        /// How many crystals of a broken item find room in its character's bag and the stash, or in the stash for a stash
-        /// item, with the slots the item and a last scroll leave (both lie in that one place).
-        /// </summary>
-        private long CalculateCrystalRoom(in ItemContainers containers, in ItemContainerRef container, bool isLastScroll, in ItemContainerRef stash, ContentId crystalId, BlobAssetReference<ContentBlob> content)
-        {
-            int freedSlots = (container.Kind == ContainerKind.Inventory ? 1 : 0) + (isLastScroll ? 1 : 0);
-            var stashInventory = containers.GetInventory(stash, content);
-            if (containers.IsStash(container))
-            {
-                return stashInventory.CalculateCapacity(crystalId, freedSlots);
-            }
-
-            var bag = new ItemContainerRef { Owner = container.Owner, Kind = ContainerKind.Inventory };
-            return (long)containers.GetInventory(bag, content).CalculateCapacity(crystalId, freedSlots) + stashInventory.CalculateCapacity(crystalId);
         }
 
         /// <summary>Whether the container is the stash and the other one's owner can't reach it.</summary>

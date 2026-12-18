@@ -69,7 +69,7 @@ namespace Pit.UI.Forge
         public ItemSlotView Result = null!;
         [Tooltip("Under the result: '<name>  x<ResultCount>'.")]
         public TMP_Text ResultName = null!;
-        [Tooltip("Right of 'Ingredients': the runs the stash allows now.")]
+        [Tooltip("Right of 'Ingredients': the most runs the stash allows now, its room included.")]
         public TMP_Text CanMake = null!;
         [Tooltip("RecipeBlob.MaxIngredients boxes, two columns.")]
         public IngredientBoxView[] Boxes = Array.Empty<IngredientBoxView>();
