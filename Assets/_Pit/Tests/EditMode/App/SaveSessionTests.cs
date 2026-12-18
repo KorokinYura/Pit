@@ -1,0 +1,263 @@
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using Pit.App;
+using Pit.Commands;
+using Pit.Save;
+using Pit.Tests.Support;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace Pit.Tests.App
+{
+    /// <summary>
+    /// Decisions 66 and 67: the session autosaves on a timer of real time after the load, never before it, never while it
+    /// can't save and never twice in one tick; the load and a failed autosave post what happened for the save message.
+    /// </summary>
+    public sealed class SaveSessionTests
+    {
+        private SimTestWorld _sim = null!;
+        private SaveSessionRig _rig = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _sim = new SimTestWorld();
+            _rig = new SaveSessionRig();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            LogAssert.ignoreFailingMessages = false;
+            _sim.Dispose();
+        }
+
+        [Test]
+        public void Autosave_EveryInterval_RestartsAfterEachSave()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+            Assert.That(_rig.Notices.IsPending, Is.False, "a clean load tells nothing");
+
+            At(59f, session);
+            Assert.That(saves.Saves, Is.Zero, "not before the interval");
+            At(60f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1), "a minute after the load");
+            At(61f, session);
+            At(119f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1), "the timer restarted at the save");
+            At(120f, session);
+            Assert.That(saves.Saves, Is.EqualTo(2));
+            Assert.That(_rig.Notices.IsPending, Is.False);
+        }
+
+        /// <summary>Review Focus 2 of M5c.</summary>
+        [Test]
+        public void Autosave_NotBeforeLoad_NotWhenCantSave_NotTwiceWithoutTick()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = _rig.Create(_sim, saves);
+            _rig.Clock.Now = 1000f;
+            session.Tick();
+            Assert.That((saves.Loads, saves.Saves), Is.EqualTo((0, 0)), "no player state yet: no load, no save");
+            _sim.Tick();
+            session.Tick();
+            At(1059f, session);
+            Assert.That(saves.Saves, Is.Zero, "the timer starts at the load");
+            At(1060f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1));
+
+            session.SaveIfLoaded();
+            Assert.That(session.TrySave(), Is.True, "nothing new to write is no failure");
+            Assert.That(saves.Saves, Is.EqualTo(1), "the quit right after an autosave, in the same tick, writes nothing");
+            _sim.Tick();
+            session.SaveIfLoaded();
+            Assert.That(saves.Saves, Is.EqualTo(2), "a tick later it does");
+
+            using var unread = new SimTestWorld();
+            var rig = new SaveSessionRig();
+            rig.Settings.AutosaveMinutes = 1;
+            var refused = new FakeSaves { LoadError = new IOException("locked") };
+            var failed = rig.Create(unread, refused);
+            unread.Tick();
+            LogAssert.ignoreFailingMessages = true;
+            failed.Tick();
+            LogAssert.ignoreFailingMessages = false;
+            for (int minute = 1; minute <= 10; minute++)
+            {
+                rig.Clock.Now = minute * 60f;
+                unread.Tick();
+                failed.Tick();
+            }
+
+            Assert.That(refused.Saves, Is.Zero, "a save the load refused to overwrite is never autosaved over");
+        }
+
+        [Test]
+        public void Autosave_Off_Never_IntervalChange_RestartsTimer()
+        {
+            var saves = new FakeSaves();
+            _rig.Settings.AutosaveMinutes = 0;
+            var session = Load(saves);
+            At(10_000f, session);
+            Assert.That(saves.Saves, Is.Zero, "Off");
+
+            _rig.Settings.AutosaveMinutes = 2;
+            At(10_001f, session);
+            At(10_120f, session);
+            Assert.That(saves.Saves, Is.Zero, "the timer restarted when the interval changed");
+            At(10_121f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1));
+
+            At(10_150f, session);
+            _rig.Settings.AutosaveMinutes = 1;
+            At(10_200f, session);
+            At(10_259f, session);
+            Assert.That(saves.Saves, Is.EqualTo(1), "a minute from the change, not from the last save");
+            At(10_260f, session);
+            Assert.That(saves.Saves, Is.EqualTo(2));
+        }
+
+        /// <summary>The notice is there when the load lets the held commands through, so the UI sees it on the frame the load is done.</summary>
+        [Test]
+        public void SetAside_BackupLoaded_PostsOneNotice_PendingWhenLoadDone_WithBackupRepairs()
+        {
+            var saves = new FakeSaves { LoadError = new FormatException("broken"), BackupReport = new SaveLoadReport(new[] { "Item 'x' is unknown; it is skipped.", "Character 'a' lost a skill." }) };
+            var session = _rig.Create(_sim, saves);
+            session.Initialize();
+            try
+            {
+                _sim.Tick();
+                LogAssert.ignoreFailingMessages = true;
+                session.Tick();
+                LogAssert.ignoreFailingMessages = false;
+
+                Assert.That(_rig.Status.IsDone, Is.True);
+                Assert.That(_sim.CountEntitiesWith<CommandHold>(), Is.Zero, "the commands let through");
+                var notice = TakeOne();
+                Assert.That(notice.Kind, Is.EqualTo(SaveNoticeKind.SetAsideBackupLoaded));
+                Assert.That(notice.Folder, Is.EqualTo(SaveSessionRig.Folder));
+                Assert.That(notice.FileNames, Is.EqualTo(new[] { "save.json.broken", "save.json.before-repair" }), "the set-aside save, then the backup's copy before its repairs");
+                Assert.That(notice.Warnings, Is.EqualTo(saves.BackupReport.Warnings));
+                Assert.That((notice.Reason, notice.IsQuit), Is.EqualTo(("", false)));
+            }
+            finally
+            {
+                session.Dispose();
+            }
+        }
+
+        [Test]
+        public void SetAside_NoBackup_PostsNewGame()
+        {
+            Load(new FakeSaves { LoadError = new NotSupportedException("newer") });
+
+            var notice = TakeOne();
+            Assert.That(notice.Kind, Is.EqualTo(SaveNoticeKind.SetAsideNewGame));
+            Assert.That(notice.FileNames, Is.EqualTo(new[] { "save.json.broken" }));
+            Assert.That(notice.Warnings, Is.Empty);
+            Assert.That(_rig.Status.CanSave, Is.True, "a new save starts");
+        }
+
+        [Test]
+        public void SetAside_BackupBrokenToo_NamesBoth()
+        {
+            Load(new FakeSaves { LoadError = new FormatException("broken"), IsBackupBroken = true });
+
+            var notice = TakeOne();
+            Assert.That(notice.Kind, Is.EqualTo(SaveNoticeKind.SetAsideNewGame));
+            Assert.That(notice.FileNames, Is.EqualTo(new[] { "save.json.broken", "save.json.broken.2" }));
+        }
+
+        [Test]
+        public void Repaired_PostsWarningsAndCopyName()
+        {
+            var report = new SaveLoadReport(new[] { "Character 'a' has an unknown class; it is skipped." });
+            Load(new FakeSaves { Report = report });
+
+            var notice = TakeOne();
+            Assert.That(notice.Kind, Is.EqualTo(SaveNoticeKind.Repaired));
+            Assert.That(notice.FileNames, Is.EqualTo(new[] { "save.json.before-repair" }));
+            Assert.That(notice.Warnings, Is.EqualTo(report.Warnings));
+            Assert.That(notice.Folder, Is.EqualTo(SaveSessionRig.Folder));
+        }
+
+        [Test]
+        public void LoadFailedOutright_OrCopyFailed_PostsNotSaving()
+        {
+            var cases = new[]
+            {
+                new FakeSaves { LoadError = new IOException("locked") },
+                new FakeSaves { LoadError = new FormatException("broken"), SetAsideError = new IOException("locked") },
+                new FakeSaves { Report = new SaveLoadReport(new[] { "repaired" }), CopyError = new IOException("disk full") },
+            };
+            foreach (var saves in cases)
+            {
+                using var sim = new SimTestWorld();
+                var rig = new SaveSessionRig();
+                var session = rig.Create(sim, saves);
+                sim.Tick();
+                LogAssert.ignoreFailingMessages = true;
+                session.Tick();
+                LogAssert.ignoreFailingMessages = false;
+
+                Assert.That(rig.Notices.TryTake(out var notice), Is.True, saves.LoadError?.Message ?? "copy");
+                Assert.That(notice!.Kind, Is.EqualTo(SaveNoticeKind.NotSaving));
+                Assert.That(notice.Folder, Is.EqualTo(SaveSessionRig.Folder));
+                Assert.That(rig.Notices.IsPending, Is.False, "one notice");
+                Assert.That(rig.Status.CanSave, Is.False);
+            }
+        }
+
+        /// <summary>Any exception, not only an I/O one; later failures of autosaves only go to the log.</summary>
+        [Test]
+        public void WriteFailed_AnyException_PostedOncePerSession()
+        {
+            var saves = new FakeSaves { SaveError = new InvalidOperationException("a bug") };
+            _rig.Settings.AutosaveMinutes = 1;
+            var session = Load(saves);
+
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            At(60f, session);
+            var notice = TakeOne();
+            Assert.That(notice.Kind, Is.EqualTo(SaveNoticeKind.WriteFailed));
+            Assert.That((notice.Reason, notice.IsQuit, notice.Folder), Is.EqualTo(("a bug", false, SaveSessionRig.Folder)));
+
+            LogAssert.Expect(LogType.Error, new Regex("saving failed"));
+            At(120f, session);
+            Assert.That(saves.Saves, Is.EqualTo(2), "it tries again at the next autosave");
+            Assert.That(_rig.Notices.IsPending, Is.False, "told once a session");
+        }
+
+        /// <summary>A loaded session at clock 0.</summary>
+        private SaveSession Load(FakeSaves saves)
+        {
+            var session = _rig.Create(_sim, saves);
+            _sim.Tick();
+            LogAssert.ignoreFailingMessages = true;
+            session.Tick();
+            LogAssert.ignoreFailingMessages = false;
+            Assert.That(_rig.Status.IsDone, Is.True, "precondition: loaded");
+            return session;
+        }
+
+        /// <summary>A frame at this time: a simulation tick, then the session's.</summary>
+        private void At(float seconds, SaveSession session)
+        {
+            _rig.Clock.Now = seconds;
+            _sim.Tick();
+            session.Tick();
+        }
+
+        private SaveNotice TakeOne()
+        {
+            Assert.That(_rig.Notices.TryTake(out var notice), Is.True, "a notice");
+            Assert.That(_rig.Notices.IsPending, Is.False, "only one");
+            return notice!;
+        }
+    }
+}

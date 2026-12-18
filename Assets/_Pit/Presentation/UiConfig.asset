@@ -58,6 +58,9 @@ MonoBehaviour:
   ItemCardPrefab: {fileID: 1432488154944897696, guid: 754f8d8ea5eba5741876114507cb7f15, type: 3}
   ConfirmDialogPrefab: {fileID: 2491228850436388847, guid: 9fe4842a7a81a5740b5390e8fba7d93d, type: 3}
   ModalShadeColor: {r: 0, g: 0, b: 0, a: 0.64705884}
+  MessageDialogPrefab: {fileID: 3463015289546436803, guid: dd20a410c13450c47b680e51670a6ace, type: 3}
+  MessageWarningRows: 4
+  MessageReasonRows: 3
   StatLines:
   - Stat: 0
     Name: Max health

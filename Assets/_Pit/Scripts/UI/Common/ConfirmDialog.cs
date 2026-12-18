@@ -49,6 +49,11 @@ namespace Pit.UI.Common
         /// <param name="yes">What Yes does.</param>
         public void Ask(Component asker, string title, string question, Action yes)
         {
+            if (!IsOpen)
+            {
+                _controls.OpenModal();
+            }
+
             _asker = asker;
             _yes = yes;
             Title.SetText(title);
@@ -57,7 +62,6 @@ namespace Pit.UI.Common
             transform.SetAsLastSibling();
             Center();
             _tooltip.Hide();
-            _controls.IsModal = true;
         }
 
         /// <summary>Answers No, as Esc does; false when nothing is asked.</summary>
@@ -99,10 +103,15 @@ namespace Pit.UI.Common
 
         private void Close()
         {
+            if (!IsOpen)
+            {
+                return;
+            }
+
             _asker = null;
             _yes = null;
             gameObject.SetActive(false);
-            _controls.IsModal = false;
+            _controls.CloseModal();
         }
 
         /// <summary>In the middle of the canvas, on whole units.</summary>

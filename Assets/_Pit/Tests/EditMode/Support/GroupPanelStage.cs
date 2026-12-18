@@ -267,13 +267,13 @@ namespace Pit.Tests.Support
         /// <summary>The UI's frames, over this stage's windows and a bar.</summary>
         public UiLoop CreateLoop(BottomBarController bar)
         {
-            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame());
+            return new UiLoop(new UiScale(Ui.Config, Ui.Scaler), Controls, Reorders, Quests, Windows, Controller, TopBarController, bar, Parts.Drag, Parts.Confirm, Parts.Card, new CharacterWindowKeys(Controls, Selection, Windows), Parts.Facts, CreateBuildingTip(), CreateNewGame(), Parts.Message, Parts.Messages);
         }
 
-        /// <summary>The tavern opened by a new game, over this stage's load, roster, view and windows.</summary>
+        /// <summary>The tavern opened by a new game, over this stage's load, roster, view, windows and save notices.</summary>
         public TavernOnNewGame CreateNewGame()
         {
-            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows);
+            return new TavernOnNewGame(Load, Roster, Watched, Controls, Windows, Parts.Notices);
         }
 
         /// <summary>The name at the pointer of a building, with nothing hovered, on this stage's canvas.</summary>

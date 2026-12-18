@@ -1328,6 +1328,13 @@ namespace Pit.Tests.UI
                 return new[] { "Shade", "Box" };
             }
 
+            if (prefab.GetComponent<MessageDialog>() != null)
+            {
+                // The shade and the box; the note and a warning's line, which have tooltips; the warnings' list (the wheel
+                // scrolls it) and its scrollbar's track.
+                return new[] { "Shade", "Box", "Note", "List", "Scrollbar", "Line" };
+            }
+
             if (prefab.GetComponent<GroupsWindowView>() != null)
             {
                 // The frame and its title, the tiles row and the five lists, with the six's scrollbars' tracks.
@@ -1457,6 +1464,7 @@ namespace Pit.Tests.UI
             yield return config.DragIconPrefab.gameObject;
             yield return config.ItemCardPrefab.gameObject;
             yield return config.ConfirmDialogPrefab.gameObject;
+            yield return config.MessageDialogPrefab.gameObject;
             foreach (var window in config.WindowPrefabs)
             {
                 yield return window.Prefab.gameObject;

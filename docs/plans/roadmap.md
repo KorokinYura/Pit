@@ -74,7 +74,7 @@ Plan: `2026-12-09-05-ui-and-hub.md`. Yura's decisions of 2026-12-09 (in the plan
 - Resolve the duplications the slice's debug panel left (Pit.DevTools): the rule for which character is selected is written again in the debug panel, the panel walks the content's `LocationOrder` itself in two places (`DebugSnapshotReader`, `QuickStart`), and several places look up "the first entity by `PersistentId`" with their own scans. The UI gets one shared read for each, used by the panel too.
 - Create the `pit-ui-reviewer` agent (presentation and UI only read the world, VContainer, uGUI since Yura's choice of 2026-12-09) and add `ui` to the review table in `CLAUDE.md` (now in `docs/process.md`). Done (Plan 05 Task 1).
 - Uses the command senders (`ISimCommandSender`, `IItemCommandSender`, `IShopCommandSender`, `ICraftCommandSender`, `ICharacterCommandSender`, `IQuestCommandSender`) and `ISaveService`.
-- Saving: autosave on a timer only (Yura, 2026-12-18); the UI tells the player about a broken or partly loaded save and a failed save (the rename to `.broken` and the `.bak` backup are built, in `Save/`). Plan 05 M5c.
+- Saving: autosave on a timer only (Yura, 2026-12-18); the UI tells the player about a broken or partly loaded save and a failed save (the rename to `.broken` and the `.bak` backup are built, in `Save/`). Plan 05 M5c Done (Plan 05 Task 24): the timer, the tick guard and the save message.
 - Moving a character between groups: the design promises it (characters and progression), but there was no command for it (Yura, 2026-12-06). Done (Plan 05 M2).
 - UX question for right-click equip (Plan 03 review): a one-handed weapon equipped while a two-handed one is held goes into the empty off hand and unequips the two-handed one, leaving the main hand empty; the player probably expects it in the main hand. Done (Plan 05 M3): it goes into the main hand.
 
@@ -85,7 +85,7 @@ Found by the whole-`main` review of Plan 03 and deferred; each is small, best do
 - Split `SaveLoader` (about 900 lines; restorers for characters, stash, groups and quests over one load context) and `CharacterDecisionSystem` (1037 lines since Plan 05 Task 5).
 - "A living unit in this location" is defined three times; give it one definition. (Planned in Plan 04 Task 2.)
 - Several mouse wheel notches in one frame make one zoom step (the design says one step per notch).
-- No end-to-end test of the quit save (that leaving play mode writes `save.json`).
+- No end-to-end test of the quit save (that leaving play mode writes `save.json`). Done (Plan 05 Task 24): `SaveQuitTests` plays Main from an EditMode test with `-pitSaveDir` and checks the save written on leaving play, and a broken save's message before the tavern.
 - `tools/run-editmode-tests.ps1` and `tools/run-balance-report.ps1` repeat about 40 lines.
 - `ShouldYield` sorts where it needs no sort.
 - `QuestProgressSystem` and `LootDropSystem` have no order between them.

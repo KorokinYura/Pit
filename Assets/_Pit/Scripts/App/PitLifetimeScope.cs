@@ -55,6 +55,7 @@ namespace Pit.App
             builder.RegisterInstance<ISettingsStore>(settingsStore);
             builder.RegisterInstance(defaults);
             // Here, never in GameInstaller: a test's container never quits.
+            builder.Register<IAppQuit, UnityAppQuit>(Lifetime.Singleton);
             builder.Register<IGameExit, GameExit>(Lifetime.Singleton);
             new SaveInstaller(location.SaveFile(saveDirectory), file).Install(builder);
         }

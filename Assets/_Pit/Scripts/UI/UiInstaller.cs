@@ -94,7 +94,12 @@ namespace Pit.UI
             builder.Register<SettingsCatalog>(Lifetime.Singleton);
             builder.Register<SettingsPage>(Lifetime.Singleton);
             builder.Register<SettingsWindowFactory>(Lifetime.Singleton).As<IWindowFactory>();
-            // Opens the tavern on Hire once in a new game; LoadStatus comes from SimInstaller.
+            // The save's messages, from the notices SimInstaller registers; before the tavern of a new game.
+            builder.Register<IFolderOpener, UnityFolderOpener>(Lifetime.Singleton);
+            builder.Register<SaveMessageText>(Lifetime.Singleton);
+            builder.Register(CreateMessageDialog, Lifetime.Singleton);
+            builder.Register<SaveMessages>(Lifetime.Singleton);
+            // Opens the tavern on Hire once in a new game; LoadStatus and SaveNotices come from SimInstaller.
             builder.Register<TavernOnNewGame>(Lifetime.Singleton);
             builder.Register(CreateTooltip, Lifetime.Singleton);
             builder.Register<BottomBarReader>(Lifetime.Singleton);
@@ -136,6 +141,13 @@ namespace Pit.UI
         {
             var dialog = Object.Instantiate(_config.ConfirmDialogPrefab, _canvas.transform, false);
             dialog.Attach(_config, resolver.Resolve<Controls>(), resolver.Resolve<Tooltip>());
+            return dialog;
+        }
+
+        private MessageDialog CreateMessageDialog(IObjectResolver resolver)
+        {
+            var dialog = Object.Instantiate(_config.MessageDialogPrefab, _canvas.transform, false);
+            dialog.Attach(_config, resolver.Resolve<Controls>(), resolver.Resolve<Tooltip>(), resolver.Resolve<IFolderOpener>(), resolver.Resolve<IGameExit>(), resolver.Resolve<SaveMessageText>());
             return dialog;
         }
 

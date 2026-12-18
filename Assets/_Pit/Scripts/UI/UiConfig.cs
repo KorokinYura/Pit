@@ -91,8 +91,16 @@ namespace Pit.UI
         public DragIcon DragIconPrefab = null!;
         public ItemCard ItemCardPrefab = null!;
         public ConfirmDialog ConfirmDialogPrefab = null!;
-        [Tooltip("Over the whole screen, under the confirmation dialog; translucent.")]
+        [Tooltip("Over the whole screen, under the confirmation dialog and the save message; translucent.")]
         public Color ModalShadeColor;
+        [Tooltip("The save message: what a load or a save did with the save file (decision 68).")]
+        public MessageDialog MessageDialogPrefab = null!;
+        [Tooltip("The save message's warning rows shown at once, scrolled by whole rows (manifest message.warnings.rows); only these rows have views.")]
+        [Min(1)]
+        public int MessageWarningRows = 4;
+        [Tooltip("A failed save's reason is cut at this many lines with an ellipsis, whole in its tooltip (manifest message.note.reasonRows).")]
+        [Min(1)]
+        public int MessageReasonRows = 3;
 
         [Header("Stats")]
         [Tooltip("The stats as the interface names and writes them, in the order it lists them; one that isn't here isn't shown.")]
