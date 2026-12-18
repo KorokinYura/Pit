@@ -6,8 +6,9 @@ namespace Pit.Sim.Items
     public struct SharedStash : IComponentData
     {
         /// <summary>
-        /// How many filled slots it holds (SimConfig.StashCapacity). It limits what is added, not what is there: a save with
-        /// more loads whole (InventoryEditor).
+        /// How many filled slots it holds (SimConfig.StashCapacity). Only two things take it over: a save with more loads
+        /// whole, and the crystals of an item broken by enhancing always go in (ItemContainers.GetUncappedInventory). No
+        /// other operation makes a stash at or over it grow (InventoryEditor).
         /// </summary>
         public int Capacity;
     }

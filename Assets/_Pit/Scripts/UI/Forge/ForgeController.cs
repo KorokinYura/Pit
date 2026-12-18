@@ -22,11 +22,11 @@ namespace Pit.UI.Forge
     /// UiConfig.CraftCountMax) or back to 1 by Reset. Make, off while an ingredient is short for the count (its tooltip names
     /// the first) or its result doesn't fit the stash (the tooltip says so), sends the recipe and the count once and is held
     /// until a tick has run; on the frame the hold lets go the count goes back to 1 and, when nothing was made, the window
-    /// says the craft system's own refusal it sees. A made item says "Made: N x item." Dismantle (decision 42) is its <see cref="DismantlePage"/>: a right click on its grid lists a stash slot,
-    /// on its list takes a line back, a left click on either shows the item's card; Dismantle asks first and Yes sends the
-    /// list as one deal while the list is still the one asked about; the deal's answer is settled every frame, on either
-    /// tab. The window belongs to its building: it closes itself when the view leaves the hub view, and the list and an
-    /// open question go with it.
+    /// says the craft system's own refusal it sees. A made item says "Made: N x item." Dismantle (decision 42) is its
+    /// <see cref="DismantlePage"/>: a right click on its grid lists a stash slot, on its list takes a line back, a left
+    /// click on either shows the item's card; Dismantle asks first and Yes sends the list as one deal while the list is
+    /// still the one asked about; the deal's answer is settled every frame, on either tab. The window belongs to its
+    /// building: it closes itself when the view leaves the hub view, and the list and an open question go with it.
     /// </summary>
     public sealed class ForgeController : IWindow
     {

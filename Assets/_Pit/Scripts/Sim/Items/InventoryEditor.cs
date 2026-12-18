@@ -11,6 +11,8 @@ namespace Pit.Sim.Items
     /// slots, and trims trailing empty slots after removing, so filled slots never move. The limit is its capacity, or
     /// what it already holds when that is more, taken when the editor is made: make one per operation, before the
     /// operation removes anything, so the slots it frees count as room also over the capacity.
+    /// The forge's StashCounts mirrors the order TryRemove takes in and the room (CountEmptied, CalculateCapacity): change
+    /// both together; CraftRoomTests holds them to each other.
     /// </summary>
     public struct InventoryEditor : IItemCounts
     {

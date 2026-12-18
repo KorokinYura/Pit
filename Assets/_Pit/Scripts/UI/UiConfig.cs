@@ -182,7 +182,7 @@ namespace Pit.UI
         [Tooltip("A craft's count at most: the count field, its arrows and Max stop there (decision 41); the field takes as many digits.")]
         [Range(1, 999)]
         public int CraftCountMax = 999;
-        [Tooltip("A recipe row's icon while the stash can't make it once: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
+        [Tooltip("A recipe row's icon while the stash allows no run of it: the icon's tint, as dark as a dimmed slot's (DimColor over it).")]
         public Color DimmedIconColor = new Color(0.208f, 0.208f, 0.208f, 1f);
         [Tooltip("The Dismantle tab's grid's slots in a row (manifest forge.dismantle.grid.columns); the window's prefab is laid out for it.")]
         [Min(1)]

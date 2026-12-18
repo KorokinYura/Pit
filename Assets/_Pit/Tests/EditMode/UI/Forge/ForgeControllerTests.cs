@@ -255,6 +255,30 @@ namespace Pit.Tests.UI.Forge
             Assert.That(view.Count.Value, Is.EqualTo(1), "none: 1");
         }
 
+        /// <summary>
+        /// A thousand runs empty the leather's slot and so fit, 999 leave 5 leather there: their result has only the 600 free
+        /// places of its own stack.
+        /// </summary>
+        [Test]
+        public void Max_CapItselfDoesNotFit_TheMostBelowItThatDoes()
+        {
+            var content = new TestContent().Create();
+            content.Items.Find(item => item.Key == "leather").MaxStack = 5000;
+            Restage(content);
+            Sim.Put(_stage.Stash, 0, "leather", 5000);
+            Sim.Put(_stage.Stash, 1, "treated_leather", 399);
+            Sim.SetSingleton(new SharedStash { Capacity = 2 });
+            var view = Open();
+            Choose(view, TreatedLeather);
+            Assert.That(Config.CraftCountMax, Is.EqualTo(999), "precondition");
+            Assert.That(view.CanMake.text, Is.EqualTo("Can make: 1,000"), "above the cap");
+
+            _stage.Click(view.Max);
+
+            Assert.That(view.Count.Value, Is.EqualTo(600));
+            Assert.That(view.Make.interactable, Is.True);
+        }
+
         [Test]
         public void Ingredients_NeedForTheCount_HaveFromStashCounts_ShortInWarningColor()
         {
@@ -727,6 +751,11 @@ namespace Pit.Tests.UI.Forge
         private void Restage(int recipes)
         {
             var (catalog, content) = new ManyRecipes().Create(recipes, _copies);
+            Restage(content, catalog);
+        }
+
+        private void Restage(ContentDefinitions content, ContentCatalog? catalog = null)
+        {
             _stage.Dispose();
             _stage = null!;
             _stage = new InventoryStage(hasEnhancement: true, catalog: catalog, content: content);

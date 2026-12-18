@@ -450,7 +450,7 @@ namespace Pit.UI.Forge
 
         /// <summary>
         /// The shown recipes by whole rows from the list's scroll, never an empty row under the last; the chosen one chosen,
-        /// one the stash can't make once dimmed. Drawn again only when the rows' version, the scroll's first row or the
+        /// one the stash allows no run of dimmed. Drawn again only when the rows' version, the scroll's first row or the
         /// chosen recipe changed.
         /// </summary>
         /// <param name="shown">The shown recipes' indices in the read's recipes.</param>

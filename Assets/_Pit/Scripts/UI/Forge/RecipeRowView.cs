@@ -9,7 +9,7 @@ namespace Pit.UI.Forge
 {
     /// <summary>
     /// One row of the forge's recipe list, on its prefab: the result's icon and name (cut with an ellipsis, whole in its
-    /// tooltip), in the chosen row's color when chosen, dimmed while the stash can't make it once. It draws only what
+    /// tooltip), in the chosen row's color when chosen, dimmed while the stash allows no run of it. It draws only what
     /// changed.
     /// </summary>
     public sealed class RecipeRowView : MonoBehaviour, IViewReset

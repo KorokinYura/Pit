@@ -38,8 +38,10 @@ namespace Pit.Sim.Crafting
             }
 
             // Fewer runs empty no more slots, so they never have more room: when these runs don't fit, no number of them above
-            // what their room holds does, and the next to ask is that one. A step is taken only past a slot that fewer runs
-            // leave filled, so there are few.
+            // what their room holds does, and the next to ask is that one. Each step loses room: usually there are a few, at
+            // worst about one per stack the runs empty (a few more when the result is also an ingredient), and each reads the
+            // stacks of the recipe's items again. The cost multiplies with the number of recipes: with dozens of gear
+            // recipes, walk the emptied stacks once instead.
             while (runs > 0)
             {
                 int fitting = CalculateRoom(ref recipe, runs) / recipe.ResultCount;
