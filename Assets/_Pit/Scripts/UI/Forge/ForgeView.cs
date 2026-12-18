@@ -124,12 +124,12 @@ namespace Pit.UI.Forge
         private PickListView _list = null!;
         private RowList<RecipeRowView> _recipes = null!;
         private TabStrip _tabs = null!;
+        private FilterStrip _filters = null!;
         private ItemCategory[] _categories = Array.Empty<ItemCategory>();
         private UiConfig _config = null!;
         private ContentAssetIndex _assets = null!;
         private Tooltip _tooltip = null!;
         // What was drawn last; -1, nulls and 0 for nothing since the view was made or forgotten.
-        private int _chosenFilter = -1;
         private RecipeFacts? _detailsRecipe;
         private bool? _isDetailsShown;
         private int _detailsCount = -1;
@@ -161,7 +161,11 @@ namespace Pit.UI.Forge
 
         public Action<ForgeTab>? TabClicked { get; set; }
 
-        public Action<ItemCategory>? FilterClicked { get; set; }
+        public Action<ItemCategory>? FilterClicked
+        {
+            get => _filters.Clicked;
+            set => _filters.Clicked = value;
+        }
 
         public Action<ContentId>? RowClicked { get; set; }
 
@@ -227,13 +231,7 @@ namespace Pit.UI.Forge
                 Tabs[i].onClick.AddListener(() => TabClicked?.Invoke(tab));
             }
 
-            for (int i = 0; i < Filters.Length; i++)
-            {
-                var category = _categories[i];
-                Filters[i].onClick.AddListener(() => FilterClicked?.Invoke(category));
-                FilterTips[i].Attach(tooltip, FilterNames[i], "", TipSide.Below, (RectTransform)Filters[i].transform);
-                FilterGlyphs[i].color = config.TextColor;
-            }
+            _filters = new FilterStrip(Filters, FilterGlyphs, FilterTips, FilterNames, null, _categories, config, tooltip);
 
             Search.Attach(config);
             Count.Attach(config, config.CraftCountMax);
@@ -294,7 +292,7 @@ namespace Pit.UI.Forge
         public void Forget()
         {
             TabClicked = null;
-            FilterClicked = null;
+            _filters.Forget();
             RowClicked = null;
             SlotClicked = null;
             DownClicked = null;
@@ -312,7 +310,6 @@ namespace Pit.UI.Forge
                 box.Forget();
             }
 
-            _chosenFilter = -1;
             _detailsRecipe = null;
             _isDetailsShown = null;
             _detailsCount = -1;
@@ -448,19 +445,7 @@ namespace Pit.UI.Forge
         /// <summary>The chosen category's tab chosen, each glyph's plain or chosen tint; written only when it changed.</summary>
         public void DrawFilter(ItemCategory chosen)
         {
-            int index = Array.IndexOf(_categories, chosen);
-            if (index == _chosenFilter)
-            {
-                return;
-            }
-
-            _chosenFilter = index;
-            for (int i = 0; i < Filters.Length; i++)
-            {
-                bool isChosen = i == index;
-                Filters[i].Choose(isChosen);
-                FilterGlyphs[i].color = isChosen ? _config.DigitColor : _config.TextColor;
-            }
+            _filters.Draw(chosen);
         }
 
         /// <summary>

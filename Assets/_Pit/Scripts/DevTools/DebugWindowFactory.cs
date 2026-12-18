@@ -1,4 +1,5 @@
 using Pit.Commands;
+using Pit.Presentation;
 using Pit.Presentation.Follow;
 using Pit.Presentation.Map;
 using Pit.Presentation.Roster;
@@ -23,10 +24,16 @@ namespace Pit.DevTools
         private readonly UnitViews _units;
         private readonly RosterReader _roster;
         private readonly IDevCommandSender _commands;
+        private readonly DevItems _items;
+        private readonly World _world;
+        private readonly ContentAssetIndex _assets;
         private readonly UiConfig _config;
         private readonly Tooltip _tooltip;
+        private readonly SlotLooks _looks;
+        private readonly ItemTooltip _itemTooltip;
+        private readonly ItemCategories _categories;
 
-        public DebugWindowFactory(DevToolsConfig tools, QuickStart quickStart, GameSpeed speed, RejectionLog rejections, TickClock clock, WatchedLocation watched, Selection selection, UnitViews units, RosterReader roster, IDevCommandSender commands, UiConfig config, Tooltip tooltip)
+        public DebugWindowFactory(DevToolsConfig tools, QuickStart quickStart, GameSpeed speed, RejectionLog rejections, TickClock clock, WatchedLocation watched, Selection selection, UnitViews units, RosterReader roster, IDevCommandSender commands, DevItems items, World world, ContentAssetIndex assets, UiConfig config, Tooltip tooltip, SlotLooks looks, ItemTooltip itemTooltip, ItemCategories categories)
         {
             _tools = tools;
             _quickStart = quickStart;
@@ -38,20 +45,26 @@ namespace Pit.DevTools
             _units = units;
             _roster = roster;
             _commands = commands;
+            _items = items;
+            _world = world;
+            _assets = assets;
             _config = config;
             _tooltip = tooltip;
+            _looks = looks;
+            _itemTooltip = itemTooltip;
+            _categories = categories;
         }
 
         public WindowId Id => WindowId.Debug;
 
         public void Prepare(WindowView view)
         {
-            view.GetComponent<DebugView>().Attach(_tools, _config, _tooltip);
+            view.GetComponent<DebugView>().Attach(_tools, _config, _tooltip, _looks, _itemTooltip, _categories);
         }
 
         public IWindow Create(WindowView view, Entity character, IWindowOpener windows)
         {
-            return new DebugController(view.GetComponent<DebugView>(), _tools, _quickStart, _speed, _rejections, _clock, _watched, _selection, _units, _roster, _commands);
+            return new DebugController(view.GetComponent<DebugView>(), _tools, _quickStart, _speed, _rejections, _clock, _watched, _selection, _units, _roster, _commands, _items, new BagLines(_world, _assets));
         }
     }
 }

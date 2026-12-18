@@ -25,6 +25,7 @@ namespace Pit.DevTools
             builder.Register<RejectionLog>(Lifetime.Singleton);
             builder.Register<Recruiter>(Lifetime.Singleton);
             builder.Register<QuickStart>(Lifetime.Singleton);
+            builder.Register<DevItems>(Lifetime.Singleton);
             builder.Register<DebugWindowFactory>(Lifetime.Singleton);
             builder.RegisterEntryPoint<DebugTools>();
         }

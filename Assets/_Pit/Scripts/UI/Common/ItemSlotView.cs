@@ -148,6 +148,12 @@ namespace Pit.UI.Common
             _itemTooltip.Refresh(Rect, _tipItem, _lines != null);
         }
 
+        /// <summary>What its grid's own tooltip lines say changed (a count): the tooltip, while the pointer rests on it, follows.</summary>
+        public void RefreshTip()
+        {
+            _itemTooltip.Refresh(Rect, _tipItem, true);
+        }
+
         private void OnHovered(bool isOver)
         {
             if (isOver)

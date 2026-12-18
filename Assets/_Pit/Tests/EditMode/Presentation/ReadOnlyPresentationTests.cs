@@ -1159,6 +1159,9 @@ namespace Pit.Tests.Presentation
                 }
 
                 var bag = sim.InventoryOf(hero);
+                // No enemy drops it, so it isn't taken for loot.
+                var carried = new ContentId("armor_scroll");
+                sim.Put(bag, 2, "armor_scroll", 1);
                 if (readsEnhancement)
                 {
                     sim.Put(bag, 0, "iron_sword", 1);
@@ -1291,7 +1294,7 @@ namespace Pit.Tests.Presentation
                     if (readsInventory)
                     {
                         var inventory = stage.Canvas.GetComponentInChildren<InventoryView>();
-                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone), Is.True, "the window shows the loot");
+                        Assert.That(inventory.Bag.Any(slot => !slot.Item.IsNone && slot.Item.Id != carried), Is.True, "the window shows the loot");
                         Assert.That(inventory.Portrait.Layers[0].enabled, Is.True, "and the hero");
                     }
 
@@ -1332,6 +1335,9 @@ namespace Pit.Tests.Presentation
 
                     var debug = stage.Canvas.GetComponentInChildren<DebugView>();
                     Assert.That(debug.Status.text, Is.EqualTo($"Tick {sim.CurrentTick}"), "the Debug window was open and drawn");
+                    Assert.That(debug.CharacterName.text, Is.EqualTo("hero"), "with the hero");
+                    string carriedLine = $"{container.Resolve<ContentAssetIndex>().ItemName(carried)} \u00d71";
+                    Assert.That(debug.Bag.Rows.Where(row => row.gameObject.activeSelf).Select(row => row.Text.text), Has.Member(carriedLine), "and its bag");
                     Assert.That(container.Resolve<RosterReader>().Snapshot.Value.TryFindCharacter(hero, out var heroRow), Is.True);
                     Assert.That(isManual || heroRow.Xp > 0 || heroRow.Level > 1, Is.True, "the hero fought while read");
                     if (killsMember)

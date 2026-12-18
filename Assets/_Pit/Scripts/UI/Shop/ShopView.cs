@@ -100,11 +100,9 @@ namespace Pit.UI.Shop
         private long _gold = -1;
         private long _total = -1;
         private bool _isTotalShort;
-        private IReadOnlyList<ItemCategory> _categories = Array.Empty<ItemCategory>();
-        // The filter row as last drawn: shown or hidden, and the chosen tab; null and -1 for not drawn since the view was
-        // made or forgotten.
+        private FilterStrip _filters = null!;
+        // The filter row as last drawn, shown or hidden; null for not drawn since the view was made or forgotten.
         private bool? _wasFilterShown;
-        private int _chosenFilter = -1;
 
         /// <summary>The tab's left grid: goods, stash items or sales.</summary>
         public SlotGrid Goods { get; private set; } = null!;
@@ -136,7 +134,11 @@ namespace Pit.UI.Shop
         public Func<bool>? IsShiftHeld { get; set; }
 
         /// <summary>A filter tab was clicked: its category.</summary>
-        public Action<ItemCategory>? FilterClicked { get; set; }
+        public Action<ItemCategory>? FilterClicked
+        {
+            get => _filters.Clicked;
+            set => _filters.Clicked = value;
+        }
 
         /// <summary>Once, when the view is made: the slots of both grids, the filter's tabs.</summary>
         public void Attach(UiConfig config, SlotLooks looks, Tooltip tooltip, ItemTooltip itemTooltip, ItemCategories categories)
@@ -144,7 +146,6 @@ namespace Pit.UI.Shop
             _config = config;
             _tabs = new TabStrip(Tabs, TabLabels, config);
             _tooltip = tooltip;
-            _categories = categories.Row;
             Goods = new SlotGrid(Scroll.content, SlotTemplate, Pitch, Scroll);
             Goods.Attach(config.ShopGridColumns, config.ShopGridRows, (slot, view) =>
             {
@@ -183,14 +184,7 @@ namespace Pit.UI.Shop
                 Tabs[i].onClick.AddListener(() => TabClicked?.Invoke(tab));
             }
 
-            FilterLabel.color = config.TitleColor;
-            for (int i = 0; i < Filters.Length; i++)
-            {
-                var category = _categories[i];
-                Filters[i].onClick.AddListener(() => FilterClicked?.Invoke(category));
-                FilterTips[i].Attach(tooltip, FilterNames[i], "", TipSide.Below, (RectTransform)Filters[i].transform);
-                FilterGlyphs[i].color = config.TextColor;
-            }
+            _filters = new FilterStrip(Filters, FilterGlyphs, FilterTips, FilterNames, FilterLabel, categories.Row, config, tooltip);
 
             Present(ShopTab.Buy);
         }
@@ -207,9 +201,8 @@ namespace Pit.UI.Shop
             LineClicked = null;
             LineShiftRightClicked = null;
             IsShiftHeld = null;
-            FilterClicked = null;
+            _filters.Forget();
             _wasFilterShown = null;
-            _chosenFilter = -1;
             ShowTips(null, null);
             Goods.Forget();
             _list.Forget();
@@ -370,25 +363,10 @@ namespace Pit.UI.Shop
                 FilterRow.gameObject.SetActive(isShown);
             }
 
-            int index = IndexOf(chosen);
-            if (!isShown || index == _chosenFilter)
+            if (isShown)
             {
-                return;
+                _filters.Draw(chosen);
             }
-
-            _chosenFilter = index;
-            for (int i = 0; i < Filters.Length; i++)
-            {
-                bool isChosen = i == index;
-                Filters[i].Choose(isChosen);
-                var tint = isChosen ? _config.DigitColor : _config.TextColor;
-                if (FilterGlyphs[i].color != tint)
-                {
-                    FilterGlyphs[i].color = tint;
-                }
-            }
-
-            FilterLabel.SetText(index >= 0 ? FilterNames[index] : "");
         }
 
         /// <summary>The window's line; empty for none.</summary>
@@ -401,19 +379,6 @@ namespace Pit.UI.Shop
 
             _message = message;
             Message.SetText(message);
-        }
-
-        private int IndexOf(ItemCategory category)
-        {
-            for (int i = 0; i < _categories.Count; i++)
-            {
-                if (_categories[i] == category)
-                {
-                    return i;
-                }
-            }
-
-            return -1;
         }
 
         private bool ShiftHeld()

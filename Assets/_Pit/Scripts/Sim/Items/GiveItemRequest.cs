@@ -5,8 +5,8 @@ using Unity.Entities;
 namespace Pit.Sim.Items
 {
     /// <summary>
-    /// A test tool (the debug panel's Add item): puts Count of the item into the character's inventory, anywhere, a dead
-    /// character's too. Only in the editor and development builds.
+    /// A test tool (a click on an item in the Debug window): puts Count of the item into the character's
+    /// inventory, anywhere, a dead character's too. Only in the editor and development builds.
     /// </summary>
     public struct GiveItemRequest : IComponentData
     {

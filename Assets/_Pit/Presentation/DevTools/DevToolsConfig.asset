@@ -17,3 +17,4 @@ MonoBehaviour:
   RejectionCount: 8
   MaxGiveCount: 999
   MaxGiveGold: 9999999
+  MaxGiveXp: 20000000

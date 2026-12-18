@@ -352,6 +352,11 @@ namespace Pit.Tests.UI
             Assert.That(config.RejectionCount, Is.InRange(1, (int)debug["left"]!["rejections"]!["rows"]!));
             var speeds = debug["left"]!["speed"]!["buttons"]!;
             Assert.That((int)speeds["x"]! + (config.Speeds.Length - 1) * (int)speeds["pitch"]! + (int)speeds["w"]!, Is.LessThanOrEqualTo((int)debug["left"]!["w"]!));
+            var view = config.DebugWindowPrefab.GetComponent<DebugView>();
+            var grid = debug["right"]!["grid"]!;
+            Assert.That((view.ItemColumns, view.ItemRows, view.SlotPitch), Is.EqualTo(((int)grid["columns"]!, (int)grid["rows"]!, (float)grid["pitch"]!)));
+            var bag = debug["right"]!["bag"]!;
+            Assert.That((view.BagRows, view.BagPitch), Is.EqualTo(((int)bag["rows"]!, (float)bag["row"]!["pitch"]!)));
         }
 
         /// <summary>Version 11 (M3c, Yura's variant c of the top bar): the blocks this milestone reads, and the sprites they name are imported.</summary>
